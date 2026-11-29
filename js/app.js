@@ -57,6 +57,7 @@ const node = (tag, className, text) => { const el = document.createElement(tag);
 const isSecurity = () => securityTools.has(state.tool);
 const currentTool = () => toolDefinitions.find(tool => tool.id === state.tool);
 const isExplicit=()=>Boolean(currentTool()?.explicit);
+const explicitHint=()=>state.tool==='ocr'?'ocrStartHint':'advanced.explicitHint';
 const isImages=()=>currentTool()?.input==='images';
 const officeFormat=()=>['docx','xlsx','pptx'].includes(currentTool()?.input)?currentTool().input:null;
 const editableFields=()=>state.formFields.filter(field=>!field.readOnly&&['text','checkbox','dropdown','option-list','radio'].includes(field.type)&&(!Array.isArray(field.value)||field.value.length<=1));
@@ -83,7 +84,10 @@ function refresh() {
   $('fileInput').disabled = state.busy || state.loading;
   setFormDisabled($('toolOptions'), state.busy);
   setDisabled($('reverseBtn'), state.busy || state.loading);
-  setDisabled($('showPreviewBtn'),!state.files.length);
+  const ocr = state.tool === 'ocr';
+  setDisabled($('showPreviewBtn'), !state.files.length || (ocr && (state.busy || state.loading)));
+  $('ocrStartBtn').classList.toggle('hidden', !ocr || !state.files.length || state.busy || state.previewRevision === state.revision);
+  $('resultPreview').classList.toggle('hidden', ocr && state.busy && state.previewRevision !== state.revision);
 }
 function clearResults() { state.results = []; destroyWithin($('resultList')); $('resultList').replaceChildren(); $('resultPanel').classList.add('hidden'); }
 function invalidatePreview() {
@@ -94,7 +98,8 @@ function invalidatePreview() {
   $('resultPreviewText').textContent='';$('resultPreviewText').classList.add('hidden');
   $('resultPreviewOffice').replaceChildren(); $('resultPreviewOffice').classList.add('hidden'); $('resultPreviewOffice').removeAttribute('tabindex');
   $('resultWarnings').textContent='';
-  $('previewEmpty').classList.remove('hidden'); label($('previewEmpty'), isSecurity() ? 'securityPreview' : 'previewEmpty');
+  const emptyKey = state.tool === 'ocr' ? 'ocrStartHint' : isSecurity() ? 'securityPreview' : 'previewEmpty';
+  $('previewEmpty').classList.remove('hidden'); $('previewEmpty').dataset.i18n = 'work.' + emptyKey; label($('previewEmpty'), emptyKey);
   $('previewPageLabel').textContent = ''; destroyWithin($('previewOutputControl')); $('previewOutputControl').replaceChildren();
   setDisabled($('previewPrevBtn'), true); setDisabled($('previewNextBtn'), true); clearResults(); refresh();
 }
@@ -158,7 +163,7 @@ function openTool(id) {
   $('fileInput').multiple = Boolean(currentTool().multiple);
   if(id==='scan')$('fileInput').setAttribute('capture','environment');else $('fileInput').removeAttribute('capture');
   $('reverseBtn').classList.toggle('hidden', id !== 'reorder');
-  status(isExplicit() ? 'advanced.explicitHint' : 'startHint'); window.scrollTo(0, 0);
+  status(isExplicit() ? explicitHint() : 'startHint'); window.scrollTo(0, 0);
 }
 async function addFiles(incoming) {
   if (state.busy || state.loading || !state.tool) return;
@@ -189,7 +194,7 @@ async function addFiles(incoming) {
       if(!editableFields().length)notify(t('advanced.noForms'));
     }
     state.selection = null; state.order = state.files[0]?.pageCount ? Array.from({ length: state.files[0].pageCount }, (_, index) => index) : [];
-    changed = true; renderFiles(); renderSourcePages(); status(isExplicit()?'advanced.explicitHint':'ready');
+    changed = true; renderFiles(); renderSourcePages(); status(isExplicit()?explicitHint():'ready');
   } catch (error) { changed=false; status('previewError', { message: localizedError(error) }, true); }
   finally { state.loading = false; $('fileInput').value = ''; refresh(); if (changed) scheduleCandidate(); }
 }
@@ -301,7 +306,11 @@ function scheduleCandidate() {
   invalidatePreview();
   $('previewPanel').classList.toggle('hidden', !state.files.length);
   if (!state.files.length) { $('sourcePanel').classList.add('hidden'); return; }
-  if (isExplicit()) { previewStatus('advanced.explicitHint'); refresh(); return; }
+  if (isExplicit()) {
+    if (state.tool === 'ocr') { status('ocrStartHint'); previewStatus('ocrPreviewHint'); }
+    else previewStatus(explicitHint());
+    refresh(); return;
+  }
   previewStatus('previewDirty'); state.preparing = true; refresh(); const revision = state.revision;
   candidateTimer = setTimeout(() => buildCandidate(revision), 300);
 }
@@ -321,13 +330,18 @@ async function buildCandidate(revision, explicit = false) {
       engine = ({security:PDFSecurity,core:PDFTools,advanced:window.PDFAdvanced,html:window.PDFHTML,ocr:window.PDFOCR,office:window.PDFOffice})[engineName];
     }
     const results = await engine.process({ tool: state.tool==='scan'?'images':state.tool, files: state.files, options, signal: controller.signal,
-      onProgress: item => { if (revision === state.revision) { setProgress(item.total ? 100 * item.current / item.total : 0);if(['office','officeExport'].includes(engineName)&&item.message)previewStatus('office.officeProgress',{message:item.message}); } } });
+      onProgress: item => {
+        if (revision !== state.revision) return;
+        setProgress(item.total ? 100 * item.current / item.total : 0);
+        if (engineName === 'ocr' && item.message) previewStatus('ocrProgress', {message: item.message});
+        else if (['office','officeExport'].includes(engineName) && item.message) previewStatus('office.officeProgress', {message: item.message});
+      } });
     if (controller.signal.aborted || revision !== state.revision) return false;
     if(!options.outputName){const stem=state.files[0].name.replace(/\.[^.]+$/,'');results.forEach((result,index)=>{const extension=result.name.split('.').pop();result.name=stem+'_'+state.tool+(results.length>1?'_'+String(index+1).padStart(3,'0'):'')+'.'+extension;});}
     state.candidate = results; state.previewRevision = revision; state.outputIndex = 0; state.pageIndex = 0;
     renderOutputSelector(); const rendered = await renderCandidatePage();
     if (revision !== state.revision) return false;
-    if (engineName === 'officeExport' && rendered === false) throw new Error(w('reverse.previewFailed'));
+    if (rendered === false && ['ocr', 'officeExport'].includes(engineName)) throw new Error(engineName === 'ocr' ? w('previewUnsupported') : w('reverse.previewFailed'));
     if (!explicit) status('ready'); return true;
   } catch (error) {
     if (revision !== state.revision || controller.signal.aborted) return false;
@@ -431,11 +445,18 @@ async function run() {
   if (state.busy || state.loading || !state.files.length) return;
   state.busy = true; refresh();
   try {
-    if (isExplicit()&&state.previewRevision!==state.revision) { invalidatePreview(); state.busy = true; if (!await buildCandidate(state.revision, true)) return; }
+    if (state.tool === 'ocr') {
+      $('previewTitle').focus({preventScroll:true});
+      $('previewPanel').scrollIntoView({block:'start'});
+    }
+    if (isExplicit()&&state.previewRevision!==state.revision) {
+      invalidatePreview();
+      if (!await buildCandidate(state.revision, true)) return;
+    }
     if (state.previewRevision !== state.revision || !state.candidate.length) return;
     state.results = state.candidate.slice(); renderResults(); status('prepared', { count: state.results.length });
     if (isSecurity()) { for (const name of ['password', 'ownerPassword', 'confirmPassword']) setControlValue(name, '', $('toolOptions')); }
-    $('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (state.tool !== 'ocr') $('resultPanel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   } finally { state.busy = false; refresh(); }
 }
 function renderResults() {
@@ -491,7 +512,11 @@ $('fileList').ondragover = event => event.preventDefault(); $('fileList').ondrop
 $('reverseBtn').onclick = () => { if (state.busy) return; state.order.reverse(); renderSourcePages(); scheduleCandidate(); };
 $('morePagesBtn').onclick = () => { state.previewLimit += 24; renderSourcePages(); };
 $('settingsForm').onsubmit = event => event.preventDefault(); $('runBtn').onclick = run;
-$('showPreviewBtn').onclick=()=>$('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+$('ocrStartBtn').onclick = run;
+$('showPreviewBtn').onclick = () => {
+  if (state.tool === 'ocr') return run();
+  $('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
+};
 $('cancelBtn').onclick = () => { clearTimeout(candidateTimer); state.candidateController?.abort(); state.operationController?.abort(); invalidatePreview(); status('cancelled'); previewStatus('cancelled'); };
 $('previewPrevBtn').onclick = () => { if (state.pageIndex > 0) { state.pageIndex--; renderCandidatePage(); } };
 $('previewNextBtn').onclick = () => { state.pageIndex++; renderCandidatePage(); };

@@ -38,7 +38,7 @@
 
 ## 預覽與操作
 
-一般編輯的預覽是實際輸出檔案交給 PDF.js 渲染後的結果，儲存使用同一份結果資料。縮圖是原始文件的選頁操作區，不代表編輯後結果。TXT／Markdown 使用文字預覽；加密文件顯示保護狀態；OCR 與修復等明確執行的工具需按產生結果後再檢查輸出。
+一般編輯的預覽由 PDF.js 渲染實際輸出檔，儲存時使用同一份資料。來源頁面的縮圖用來選頁。TXT／Markdown 顯示輸出文字，加密文件顯示保護狀態。OCR 按「辨識並預覽文字」即可逐頁查看辨識結果。修復工具需按確認才執行。
 
 PDF 轉 Office 會直接讀回產出檔案內的段落、儲存格與文字方塊。Word 紙張每邊上限為 22 英吋，Excel 每個儲存格上限為 32,767 個字元。[Word 紙張規格](https://learn.microsoft.com/en-us/openspecs/office_standards/ms-oi29500/e7017520-06b4-438f-97d2-3e49f247ca9f) · [Excel 容量規格](https://support.microsoft.com/en-us/excel/excel-specifications-and-limits)
 

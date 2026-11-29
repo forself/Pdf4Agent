@@ -1,10 +1,14 @@
 {
   "suite": "recognized-text-preview",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "cases": [
     {
       "protocol": "http:",
       "offline": false,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
       "sourceTextLayer": [
         "",
         "",
@@ -20,7 +24,16 @@
         "",
         "THIRD PAGE \nBLUE OCEAN\n"
       ],
-      "downloadSHA256": "0c29a0b65f420ee41ca0209c94329ce908ac1a6dafc26664d5d842b10c3242e0",
+      "downloadSHA256": "765e79d9f82a67adf3e1abdd1897327cf1ccf12e7061df8a1f677f5243452918",
+      "previewActionShowsTextInViewport": true,
+      "repeatPreview": true,
+      "changedSettingsAndRanInViewport": true,
+      "inPanelActionShowsTextInViewport": true,
+      "progressPages": [
+        1,
+        2,
+        3
+      ],
       "blankPage": true,
       "backNavigation": true,
       "cleared": true,
@@ -30,6 +43,10 @@
     {
       "protocol": "file:",
       "offline": true,
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
       "sourceTextLayer": [
         "",
         "",
@@ -45,7 +62,16 @@
         "",
         "THIRD PAGE \nBLUE OCEAN\n"
       ],
-      "downloadSHA256": "6f807735af679270aca374e0449c5fcc2ddc88bdb235f2ec8cfd720c827371b1",
+      "downloadSHA256": "a7cc92975aa5ff293f4ec2acd91a3c01e371d09a3727f76578215b6ef7be9d85",
+      "previewActionShowsTextInViewport": true,
+      "repeatPreview": true,
+      "changedSettingsAndRanInViewport": true,
+      "inPanelActionShowsTextInViewport": true,
+      "progressPages": [
+        1,
+        2,
+        3
+      ],
       "blankPage": true,
       "backNavigation": true,
       "cleared": true,

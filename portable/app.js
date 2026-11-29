@@ -48033,6 +48033,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     startHint: ["加入檔案後，會自動產生結果預覽。", "Add files to generate a live result preview.", "ファイルを追加すると結果プレビューを生成します。"],
     previewTitle: ["所見即所得 · 結果預覽", "What you see is what you export", "表示した結果をそのまま保存"],
     ocrPreviewTitle: ["OCR 辨識文字", "OCR text", "OCR 認識テキスト"],
+    startOcrPreview: ["辨識並預覽文字", "Recognize and preview text", "文字を認識してプレビュー"],
+    ocrStartHint: ["選好辨識語言後，按「辨識並預覽文字」。", "Choose the document language and select “Recognize and preview text”.", "文書の言語を選び、「文字を認識してプレビュー」を押してください。"],
+    ocrProgress: ["{message}", "{message}", "{message}"],
     ocrPreviewEmptyPage: ["此頁未辨識出文字。", "No text was recognized on this page.", "このページでは文字が認識されませんでした。"],
     ocrPreviewHint: ["可選取並複製辨識文字。下載的 PDF 含有可搜尋的文字層。", "Select and copy the recognized text. The downloaded PDF includes a searchable text layer.", "認識した文字を選択してコピーできます。ダウンロードする PDF には検索可能なテキスト層が含まれます。"],
     previewEmpty: ["加入檔案並調整設定，這裡會顯示實際輸出結果。", "Add files and adjust settings to see the actual output here.", "ファイルと設定を変更すると実際の出力結果がここに表示されます。"],
@@ -48371,7 +48374,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }, candidateTimer, draggedId, searchControl, bytesLabel = (n2) => n2 < 1048576 ? (n2 / 1024).toFixed(1) + " KB" : (n2 / 1048576).toFixed(1) + " MB", node = (tag2, className, text2) => {
     let el = document.createElement(tag2);
     return className && (el.className = className), text2 != null && (el.textContent = text2), el;
-  }, isSecurity = () => securityTools.has(state2.tool), currentTool = () => toolDefinitions.find((tool) => tool.id === state2.tool), isExplicit = () => !!currentTool()?.explicit, isImages = () => currentTool()?.input === "images", officeFormat = () => ["docx", "xlsx", "pptx"].includes(currentTool()?.input) ? currentTool().input : null, editableFields = () => state2.formFields.filter((field2) => !field2.readOnly && ["text", "checkbox", "dropdown", "option-list", "radio"].includes(field2.type) && (!Array.isArray(field2.value) || field2.value.length <= 1));
+  }, isSecurity = () => securityTools.has(state2.tool), currentTool = () => toolDefinitions.find((tool) => tool.id === state2.tool), isExplicit = () => !!currentTool()?.explicit, explicitHint = () => state2.tool === "ocr" ? "ocrStartHint" : "advanced.explicitHint", isImages = () => currentTool()?.input === "images", officeFormat = () => ["docx", "xlsx", "pptx"].includes(currentTool()?.input) ? currentTool().input : null, editableFields = () => state2.formFields.filter((field2) => !field2.readOnly && ["text", "checkbox", "dropdown", "option-list", "radio"].includes(field2.type) && (!Array.isArray(field2.value) || field2.value.length <= 1));
   function sameOptions(left, right) {
     let keys = Object.keys(left);
     return keys.length === Object.keys(right).length && keys.every((key) => left[key] === right[key]);
@@ -48400,13 +48403,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return control;
   }
   function refresh() {
-    setDisabled($("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($("clearBtn"), state2.busy || state2.loading || !state2.files.length), $("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $("progressArea").classList.toggle("hidden", !state2.busy && !state2.preparing), $("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($("toolOptions"), state2.busy), setDisabled($("reverseBtn"), state2.busy || state2.loading), setDisabled($("showPreviewBtn"), !state2.files.length);
+    setDisabled($("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($("clearBtn"), state2.busy || state2.loading || !state2.files.length), $("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $("progressArea").classList.toggle("hidden", !state2.busy && !state2.preparing), $("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($("toolOptions"), state2.busy), setDisabled($("reverseBtn"), state2.busy || state2.loading);
+    let ocr = state2.tool === "ocr";
+    setDisabled($("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision);
   }
   function clearResults() {
     state2.results = [], destroyWithin($("resultList")), $("resultList").replaceChildren(), $("resultPanel").classList.add("hidden");
   }
   function invalidatePreview() {
-    clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $("resultPreviewImg").removeAttribute("src"), $("resultPreviewImg").classList.add("hidden"), $("resultPreviewText").textContent = "", $("resultPreviewText").classList.add("hidden"), $("resultPreviewOffice").replaceChildren(), $("resultPreviewOffice").classList.add("hidden"), $("resultPreviewOffice").removeAttribute("tabindex"), $("resultWarnings").textContent = "", $("previewEmpty").classList.remove("hidden"), label($("previewEmpty"), isSecurity() ? "securityPreview" : "previewEmpty"), $("previewPageLabel").textContent = "", destroyWithin($("previewOutputControl")), $("previewOutputControl").replaceChildren(), setDisabled($("previewPrevBtn"), !0), setDisabled($("previewNextBtn"), !0), clearResults(), refresh();
+    clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $("resultPreviewImg").removeAttribute("src"), $("resultPreviewImg").classList.add("hidden"), $("resultPreviewText").textContent = "", $("resultPreviewText").classList.add("hidden"), $("resultPreviewOffice").replaceChildren(), $("resultPreviewOffice").classList.add("hidden"), $("resultPreviewOffice").removeAttribute("tabindex"), $("resultWarnings").textContent = "";
+    let emptyKey = state2.tool === "ocr" ? "ocrStartHint" : isSecurity() ? "securityPreview" : "previewEmpty";
+    $("previewEmpty").classList.remove("hidden"), $("previewEmpty").dataset.i18n = "work." + emptyKey, label($("previewEmpty"), emptyKey), $("previewPageLabel").textContent = "", destroyWithin($("previewOutputControl")), $("previewOutputControl").replaceChildren(), setDisabled($("previewPrevBtn"), !0), setDisabled($("previewNextBtn"), !0), clearResults(), refresh();
   }
   function resetFiles() {
     invalidatePreview(), state2.sourceToken++, state2.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)), state2.files = [], state2.order = [], state2.selection = null, state2.previewLimit = 24, state2.formFields = [], $("fileInput").value = "", destroyWithin($("fileList")), $("fileList").replaceChildren(), destroyWithin($("pageGrid")), $("pageGrid").replaceChildren(), $("sourcePanel").classList.add("hidden"), $("previewPanel").classList.add("hidden"), label($("fileSummary"), "noFiles"), refresh();
@@ -48451,7 +48458,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       notify(w("busy"));
       return;
     }
-    resetFiles(), state2.tool = id, state2.options = {}, $("homeView").classList.add("hidden"), $("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", $("fileInput").multiple = !!currentTool().multiple, id === "scan" ? $("fileInput").setAttribute("capture", "environment") : $("fileInput").removeAttribute("capture"), $("reverseBtn").classList.toggle("hidden", id !== "reorder"), status(isExplicit() ? "advanced.explicitHint" : "startHint"), window.scrollTo(0, 0);
+    resetFiles(), state2.tool = id, state2.options = {}, $("homeView").classList.add("hidden"), $("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", $("fileInput").multiple = !!currentTool().multiple, id === "scan" ? $("fileInput").setAttribute("capture", "environment") : $("fileInput").removeAttribute("capture"), $("reverseBtn").classList.toggle("hidden", id !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
   }
   async function addFiles(incoming) {
     if (state2.busy || state2.loading || !state2.tool) return;
@@ -48484,7 +48491,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (!staged.length) return;
       multiple || resetFiles(), staged.forEach((file) => {
         images && (file.url = URL.createObjectURL(new Blob([file.bytes], { type: file.type }))), state2.files.push(file);
-      }), state2.tool === "forms" && (state2.formFields = await PDFAdvanced.inspectForms(state2.files[0].bytes), renderSettings(), editableFields().length || notify(t("advanced.noForms"))), state2.selection = null, state2.order = state2.files[0]?.pageCount ? Array.from({ length: state2.files[0].pageCount }, (_, index) => index) : [], changed = !0, renderFiles(), renderSourcePages(), status(isExplicit() ? "advanced.explicitHint" : "ready");
+      }), state2.tool === "forms" && (state2.formFields = await PDFAdvanced.inspectForms(state2.files[0].bytes), renderSettings(), editableFields().length || notify(t("advanced.noForms"))), state2.selection = null, state2.order = state2.files[0]?.pageCount ? Array.from({ length: state2.files[0].pageCount }, (_, index) => index) : [], changed = !0, renderFiles(), renderSourcePages(), status(isExplicit() ? explicitHint() : "ready");
     } catch (error) {
       changed = !1, status("previewError", { message: localizedError(error) }, !0);
     } finally {
@@ -48613,7 +48620,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       return;
     }
     if (isExplicit()) {
-      previewStatus("advanced.explicitHint"), refresh();
+      state2.tool === "ocr" ? (status("ocrStartHint"), previewStatus("ocrPreviewHint")) : previewStatus(explicitHint()), refresh();
       return;
     }
     previewStatus("previewDirty"), state2.preparing = !0, refresh();
@@ -48643,7 +48650,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         options,
         signal: controller.signal,
         onProgress: (item) => {
-          revision === state2.revision && (setProgress(item.total ? 100 * item.current / item.total : 0), ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message }));
+          revision === state2.revision && (setProgress(item.total ? 100 * item.current / item.total : 0), engineName === "ocr" && item.message ? previewStatus("ocrProgress", { message: item.message }) : ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message }));
         }
       });
       if (controller.signal.aborted || revision !== state2.revision) return !1;
@@ -48657,7 +48664,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       state2.candidate = results, state2.previewRevision = revision, state2.outputIndex = 0, state2.pageIndex = 0, renderOutputSelector();
       let rendered = await renderCandidatePage();
       if (revision !== state2.revision) return !1;
-      if (engineName === "officeExport" && rendered === !1) throw new Error(w("reverse.previewFailed"));
+      if (rendered === !1 && ["ocr", "officeExport"].includes(engineName)) throw new Error(w(engineName === "ocr" ? "previewUnsupported" : "reverse.previewFailed"));
       return explicit || status("ready"), !0;
     } catch (error) {
       if (revision !== state2.revision || controller.signal.aborted) return !1;
@@ -48735,10 +48742,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (!(state2.busy || state2.loading || !state2.files.length)) {
       state2.busy = !0, refresh();
       try {
-        if (isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), state2.busy = !0, !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
+        if (state2.tool === "ocr" && ($("previewTitle").focus({ preventScroll: !0 }), $("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
         if (state2.results = state2.candidate.slice(), renderResults(), status("prepared", { count: state2.results.length }), isSecurity())
           for (let name of ["password", "ownerPassword", "confirmPassword"]) setControlValue(name, "", $("toolOptions"));
-        $("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        state2.tool !== "ocr" && $("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       } finally {
         state2.busy = !1, refresh();
       }
@@ -48840,7 +48847,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   };
   $("settingsForm").onsubmit = (event) => event.preventDefault();
   $("runBtn").onclick = run;
-  $("showPreviewBtn").onclick = () => $("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  $("ocrStartBtn").onclick = run;
+  $("showPreviewBtn").onclick = () => {
+    if (state2.tool === "ocr") return run();
+    $("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+  };
   $("cancelBtn").onclick = () => {
     clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.operationController?.abort(), invalidatePreview(), status("cancelled"), previewStatus("cancelled");
   };

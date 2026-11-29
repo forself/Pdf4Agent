@@ -46,6 +46,24 @@ with fitz.open(stream=sys.stdin.buffer.read(), filetype='pdf') as doc:
     print(json.dumps([page.get_text() for page in doc]))
 `, pdf).toString());
 }
+async function visibleOCRText(page) {
+  const preview = page.locator('#resultPreviewText');
+  await preview.waitFor({timeout:180000});
+  // A visible DOM element can still be a full screen above the download button.
+  // Sample both ends of a settled scroll so passing through the text does not count.
+  await page.waitForFunction(async () => {
+    const text = document.getElementById('resultPreviewText');
+    if (!text.firstChild) return false;
+    const line = document.createRange();
+    line.selectNodeContents(text.firstChild);
+    const first = line.getClientRects()[0];
+    if (!first || first.top < 0 || first.bottom > innerHeight) return false;
+    await new Promise(resolve => setTimeout(resolve, 230));
+    const final = line.getClientRects()[0];
+    return final && Math.abs(final.top - first.top) < 1 && final.bottom <= innerHeight;
+  }, null, {timeout:8000});
+  return preview.textContent();
+}
 assert.deepEqual(readText(source), ['', '', '']);
 const server = deployed ? undefined : spawn(process.execPath, [path.join(root,'scripts/serve.mjs')], {cwd:root, env:{...process.env, PORT:'0'}, stdio:['ignore','pipe','inherit'], windowsHide:true});
 let browser;
@@ -77,7 +95,9 @@ try {
       await page.locator('#fileInput').setInputFiles({name:'three-scanned-pages.pdf',mimeType:'application/pdf',buffer:source});
       await page.locator('#select-language').click();
       await page.locator('.dropdown__menu:visible [data-value="eng"]').click();
-      await page.locator('#runBtn').click();
+      await page.locator('#showPreviewBtn').click();
+      const firstPreview = await visibleOCRText(page);
+      assert.equal(compact(firstPreview),compact(fixtureLines[0].join(' ')));
       await page.locator('[data-save="0"]').waitFor({timeout:180000});
 
       const preview = page.locator('#resultPreviewText');
@@ -111,14 +131,48 @@ try {
       for await (const chunk of await download.createReadStream()) chunks.push(chunk);
       const pdf = Buffer.concat(chunks), layer = readText(pdf);
       assert.deepEqual(layer.map(compact),visible.map(compact));
+      await page.locator('#showPreviewBtn').click();
+      assert.equal(await visibleOCRText(page),firstPreview);
+      const downloadSHA256 = createHash('sha256').update(pdf).digest('hex');
+      const snapshot = await page.evaluate(() => window.pdfToolboxDiagnostics());
+      assert.equal(snapshot.previewResults[0].sha256, downloadSHA256);
+
+      await page.locator('#select-scale').click();
+      await page.locator('.dropdown__menu:visible [data-value="2"]').click();
+      assert.equal(await preview.isVisible(),false);
+      assert.equal(await page.locator('[data-save]').count(),0);
+      await page.locator('#runBtn').click();
+      assert.equal(compact(await visibleOCRText(page)),compact(firstPreview));
+      await page.locator('[data-save="0"]').waitFor();
+      await page.locator('#select-scale').click();
+      await page.locator('.dropdown__menu:visible [data-value="1.5"]').click();
+      // Attach before clicking so fast recognition cannot hide intermediate page progress.
+      const stages = page.evaluate(() => new Promise(resolve => {
+        const status = document.getElementById('previewStatus');
+        const pages = new Set();
+        const observer = new MutationObserver(() => {
+          const match = status.textContent.match(/(\d+)\s*\/\s*3\s*頁/);
+          if (match) pages.add(Number(match[1]));
+          if (document.getElementById('resultPreviewText').getClientRects().length) {
+            observer.disconnect();
+            resolve(Array.from(pages));
+          }
+        });
+        observer.observe(document.getElementById('previewPanel'),{childList:true,subtree:true,characterData:true,attributes:true});
+      }));
+      const inPanel = page.locator('#previewPanel #ocrStartBtn[data-bricks-mounted="BasicButton"]');
+      await inPanel.click();
+      assert.equal(compact(await visibleOCRText(page)),compact(firstPreview));
+      const progressPages = await stages;
+      assert.deepEqual(progressPages,[1,2,3]);
       await page.locator('#clearBtn').click();
       assert.equal(await preview.textContent(),'');
       assert.equal(await preview.isVisible(),false);
       assert.equal(await page.locator('[data-save]').count(),0);
       assert.deepEqual(external,[]);
       assert.deepEqual(errors,[]);
-      report.cases.push({protocol,offline:disk,sourceTextLayer:['','',''],previewText:visible,pdfTextLayer:layer,downloadSHA256:createHash('sha256').update(pdf).digest('hex'),blankPage:true,backNavigation:true,cleared:true,networkOutsideOrigin:external,pass:true});
-      console.log('PASS '+protocol+' three OCR pages, blank state, navigation, actual PDF text layer and clearing');
+      report.cases.push({protocol,offline:disk,viewport:page.viewportSize(),sourceTextLayer:['','',''],previewText:visible,pdfTextLayer:layer,downloadSHA256,previewActionShowsTextInViewport:true,repeatPreview:true,changedSettingsAndRanInViewport:true,inPanelActionShowsTextInViewport:true,progressPages,blankPage:true,backNavigation:true,cleared:true,networkOutsideOrigin:external,pass:true});
+      console.log('PASS '+protocol+' all three OCR buttons show recognized text in the viewport, page progress, three page PDF download, settings reset and clearing');
     } finally { await context.close(); }
   }
   report.pass=true;

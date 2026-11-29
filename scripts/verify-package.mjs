@@ -31,7 +31,8 @@ for(const name of reports){
 const ocrPreview=await json('tests/ocr-text-preview-report.json');
 if(ocrPreview.version!==release.version || !ocrPreview.pass ||
    !['file:', 'http:'].every(protocol => ocrPreview.cases.some(c =>
-     c.protocol===protocol && c.pass && c.blankPage && c.backNavigation && c.cleared))) {
+     c.protocol===protocol && c.pass && c.blankPage && c.backNavigation && c.cleared &&
+     c.previewActionShowsTextInViewport && c.inPanelActionShowsTextInViewport && c.changedSettingsAndRanInViewport))) {
   throw Error('Missing OCR text preview verification for this release');
 }
 const reverseUI=await json('tests/reverse-office-verification-report.json');

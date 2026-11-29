@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-29T03:47:59.527Z",
+  "auditedAt": "2026-11-29T12:49:47.006Z",
   "passed": true,
   "scope": "Current publication candidates from Git, or a safe local traversal of a standalone extraction with the shipped ignores, plus complete vendored runtime and notices. Ignored private development folders are not publication inputs. No source repository is modified, staged, committed or pushed by this script.",
   "candidateSource": "git",
   "counts": {
     "files": 1326,
     "textFiles": 1053,
-    "bytes": 108953743,
+    "bytes": 108966577,
     "excludedUnverifiedAssets": 112,
     "excludedOfficeNativeAssets": 4
   },
