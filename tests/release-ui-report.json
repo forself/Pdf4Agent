@@ -1,12 +1,12 @@
 {
   "product": "Pdf4Agent",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "pass": true,
   "suites": {
     "all-tools": {
       "suite": "all-12-tools-real-ui",
-      "started": "2026-11-29T02:08:14.007Z",
-      "finished": "2026-11-29T02:08:57.773Z",
+      "started": "2026-11-29T02:44:36.793Z",
+      "finished": "2026-11-29T02:45:18.090Z",
       "cases": [
         {
           "tool": "merge",
@@ -114,8 +114,8 @@
     },
     "advanced": {
       "suite": "additional-13-tools-real-ui",
-      "started": "2026-11-29T02:08:14.055Z",
-      "finished": "2026-11-29T02:09:20.225Z",
+      "started": "2026-11-29T02:46:29.427Z",
+      "finished": "2026-11-29T02:47:33.027Z",
       "cases": [
         {
           "tool": "crop",
@@ -187,8 +187,8 @@
     },
     "office": {
       "suite": "office-6-mode-format-real-ui",
-      "started": "2026-11-29T02:10:35.231Z",
-      "finished": "2026-11-29T02:11:26.005Z",
+      "started": "2026-11-29T02:45:38.331Z",
+      "finished": "2026-11-29T02:46:25.036Z",
       "cases": [
         {
           "tool": "docx-pdf",
@@ -250,8 +250,8 @@
     },
     "reverse-office": {
       "suite": "pdf-to-editable-office-real-ui",
-      "started": "2026-11-29T02:08:14.060Z",
-      "finished": "2026-11-29T02:08:51.624Z",
+      "started": "2026-11-29T02:45:19.011Z",
+      "finished": "2026-11-29T02:45:53.820Z",
       "cases": [
         {
           "tool": "pdf-docx",

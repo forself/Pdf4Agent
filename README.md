@@ -6,13 +6,15 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 ## 離線使用
 
-1. 在首頁按「打包並下載離線版」，或從上方連結取得相同的 ZIP。
-2. 完整解壓縮。在已安裝 Node.js 的 Windows 電腦雙擊「啟動工具箱.cmd」，它會以可用的本機埠開啟瀏覽器。在 macOS、Linux、Windows 也可以執行 `node scripts/serve.mjs --open`。一般使用無須安裝 npm 依賴。
-3. 選擇工具、匯入檔案、檢查預覽，再下載結果。本機靜態服務只監聽 loopback。電腦和手機也可以用現代瀏覽器開啟 HTTPS 靜態部署。
+1. 下載完整 ZIP 並解壓，保留原有資料夾結構。
+2. 雙擊根目錄的 **`index.html`**，在桌面瀏覽器內選擇工具、匯入文件、檢查預覽並下載結果。可以在第一次開啟前就斷網，電腦無須安裝 Node.js、npm 或啟動本機伺服器。
+3. OCR 的英文、繁體中文、日文模型與 Office 輕量引擎都在 ZIP 內。DOCX／XLSX／PPTX 轉 PDF 在直接開檔模式使用輕量排版。完整 LibreOffice 引擎需在 HTTP(S) 網站模式首次連網取得。詳見[功能與格式限制](CAPABILITIES.md)。
 
-手動啟動固定埠可用 `node scripts/serve.mjs`，預設網址為 <http://127.0.0.1:8095/>。若該埠已被使用，PowerShell 可先設定 `$env:PORT=8096`。ES modules、Worker 與 WASM 需從 HTTP(S) 入口載入。手機可先在線開啟，等待頁首顯示離線就緒，再斷網重開。OCR 需先使用所選語言以快取模型。
+**需要啟動本機網站時**，在已安裝 Node.js 的 Windows 電腦雙擊 **`start.cmd`**。macOS、Linux 與 Windows 也可執行 `node scripts/serve.mjs --open`，它會選擇可用的本機埠。手動固定埠請執行 `node scripts/serve.mjs`，預設網址為 <http://127.0.0.1:8095/>。靜態服務只監聽 loopback。
 
-ZIP 內含 PDF、OCR 模型及 Office 輕量引擎。完整 Office 排版引擎由使用者選擇後直接向供應商取得，首次使用需要網路以及支援跨來源隔離的瀏覽器環境。斷網首次啟動請選輕量模式。詳見[功能及限制](CAPABILITIES.md)。
+手機可用 HTTPS 網站，等待頁首顯示離線就緒再斷網重開。如需從網站快取使用 OCR，請先使用所選語言一次。
+
+Windows 桌面直接開檔已使用 Chrome 與 Edge 各測試 31 項工具。逐項輸出與行動版面檢查見[驗證紀錄](VALIDATION.md)。
 
 ## 網頁 API 與 MCP
 
@@ -22,7 +24,7 @@ ZIP 內含 PDF、OCR 模型及 Office 輕量引擎。完整 Office 排版引擎�
 
 ## 網站如何打包自己
 
-首頁的打包按鈕讀取 `release-manifest.json`，逐檔核對長度與 SHA-256，依固定順序與 ZIP 時間戳重新建立壓縮檔。線上版可從同站的種子 ZIP 一次取得來源。已解壓的本機版直接從自己的靜態檔案重建，無須種子 ZIP。清單限於發行檔案，使用者匯入的文件與輸出都留在工作階段。可用空間足夠時，瀏覽器會保存本版離線包，供之後斷網下載。
+首頁的打包按鈕讀取 `release-manifest.json`，逐檔核對長度與 SHA-256，依固定順序與 ZIP 時間戳重新建立壓縮檔。線上版可從同站的種子 ZIP 一次取得來源。直接雙擊開啟的本機版在打包時會請你選擇含 `index.html` 的解壓資料夾，僅讀取發行清單所列檔案。本機 HTTP 版則可直接讀取同站靜態檔案。清單限於發行檔案，使用者匯入的文件與輸出都留在工作階段。可用空間足夠時，瀏覽器會保存本版離線包，供之後斷網下載。
 
 要發行修改過的版本，執行 `npm ci`、`npm test`、`npm run build`、`npm run verify:package`。將產生的清單與 `downloads/` 一起部署至 HTTPS 靜態空間。`dist/Pdf4Agent.zip` 與網站提供的檔案位元相同。
 
@@ -156,6 +158,8 @@ PDF 解析、轉換、ZIP 與加解密是應用的文件處理依賴，介面不
 index.html                  首頁與共用工作區
 api/                        瀏覽器 API、工具目錄與處理頁
 mcp/                        本機 stdio 轉接器與用戶端設定
+portable/                   直接從檔案啟動的瀏覽器程式與引擎資源
+start.cmd                   Windows 選用的本機 HTTP 服務啟動器
 release-manifest.json       自行打包所用的檔案大小與 SHA-256
 downloads/                  靜態站台提供的 ZIP 與校驗檔（解壓版可自行重建）
 css/app.css                 響應式介面

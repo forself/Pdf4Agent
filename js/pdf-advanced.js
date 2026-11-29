@@ -121,6 +121,7 @@
     }
   }
   async function pdfjs() {
+    if (global.Pdf4AgentFileEngines) return global.Pdf4AgentFileEngines.pdfjs();
     if (global.pdfjsLib) return global.pdfjsLib;
     if (!pdfjsPromise) pdfjsPromise = import(assetURL('vendor/pdfjs/pdf.mjs')).then(library => {
       library.GlobalWorkerOptions.workerSrc = assetURL('vendor/pdfjs/pdf.worker.mjs'); return library;
@@ -132,7 +133,7 @@
     const library = await pdfjs();
     const task = library.getDocument({ data: bytes(data, t).slice(), isEvalSupported: false, useSystemFonts: true,
       cMapUrl: assetURL('vendor/pdfjs/cmaps/'), cMapPacked: true,
-      standardFontDataUrl: assetURL('vendor/pdfjs/standard_fonts/'), wasmUrl: assetURL('vendor/pdfjs/wasm/') });
+      standardFontDataUrl: assetURL('vendor/pdfjs/standard_fonts/'), wasmUrl: assetURL('vendor/pdfjs/wasm/'), ...global.Pdf4AgentFileEngines?.pdfOptions });
     let passwordRequired = false;
     const stop = () => { task.destroy().catch(() => {}); };
     task.onPassword = () => { passwordRequired = true; stop(); };
@@ -198,6 +199,7 @@
     const standard = fonts.standard || (fonts.standard = await doc.embedFont(global.PDFLib.StandardFonts.Helvetica));
     try { standard.encodeText(text); return standard; } catch (_) { /* Use the bundled font for CJK and other supported glyphs. */ }
     ensure(global.fontkit, t('font'));
+    if (!cjkFontPromise && global.Pdf4AgentAssets) cjkFontPromise = global.Pdf4AgentAssets.prepare('font').then(() => global.Pdf4AgentAssets.bytes('fonts/NotoSansTC-Regular.otf')).catch(error => { cjkFontPromise = null; throw error; });
     if (!cjkFontPromise) cjkFontPromise = fetch(assetURL('fonts/NotoSansTC-Regular.otf')).then(response => {
       ensure(response.ok, t('font')); return response.arrayBuffer();
     }).then(buffer => new Uint8Array(buffer)).catch(error => { cjkFontPromise = null; throw error; });

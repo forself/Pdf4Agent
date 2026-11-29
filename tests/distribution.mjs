@@ -4,7 +4,7 @@ import {once} from 'node:events';
 import {mkdtemp, readFile, mkdir, writeFile, rm} from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import {fileURLToPath} from 'node:url';
+import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 import JSZip from 'jszip';
 import {sha256, readDescriptor, descriptor} from '../js/release-archive.js';
@@ -81,6 +81,20 @@ try {
   await clickDownload(phone,'Fresh extraction without seed ZIP or internet, at mobile width');
   assert.deepEqual(external,[]);
   await mobile.close();
+
+  const direct = await browser.newContext({offline:true, serviceWorkers:'block'});
+  const network = [];
+  await direct.route(/^https?:\/\//, route => { network.push(route.request().url()); return route.abort(); });
+  const disk = await direct.newPage();
+  await disk.goto(pathToFileURL(path.join(site, 'index.html')).href,{waitUntil:'domcontentloaded'});
+  await disk.locator('#packageBtn[data-bricks-mounted]').waitFor();
+  assert.equal(await disk.locator('#toolGrid [data-tool]').count(),31);
+  const chooser = disk.waitForEvent('filechooser');
+  const rebuilt = clickDownload(disk,'Direct file: rebuilt the identical ZIP with no server or network');
+  await (await chooser).setFiles(site);
+  await rebuilt;
+  assert.deepEqual(network,[]);
+  await direct.close();
 } finally {
   await browser?.close();
   await Promise.all(servers.map(server=>{

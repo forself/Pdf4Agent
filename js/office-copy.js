@@ -9,4 +9,15 @@ const delivery={
  en:'Full mode initially downloads about 263 MB of runtime resources directly from the original ZetaOffice provider. Your document is not uploaded. Offline reuse requires successful caching that has not been cleared. Prefer light mode on devices with limited memory. Provider CDN availability can change.',
  ja:'完全モードは初回に接続し、ZetaOffice の提供元から約 263 MB のエンジン資源を取得します。文書は送信しません。キャッシュが成功し削除されていない場合はオフラインで再利用できます。メモリの少ない端末では軽量モードを推奨します。提供元 CDN のサービスは変更される可能性があります。'
 };
-for(const[lang,messages]of Object.entries(copy))registerMessages(lang,'office',{...messages,officeProgress:'{message}',officeHelp:messages.officeHelp+'\n\n'+delivery[lang]});
+const portable = {
+ 'zh-TW':{description:'以離線輕量引擎轉成 PDF。',help:'直接開啟檔案時，使用內附的輕量引擎。複雜圖表或排版可能省略，請檢查 PDF 預覽。完整 LibreOffice 模式可透過 start.cmd 或線上版開啟，首次使用需要網路。'},
+ en:{description:'Convert to PDF with the offline light engine.',help:'The file edition uses the included light engine. Check the PDF preview for complex charts and layout. For the full LibreOffice engine, open the hosted site or use start.cmd. Its first run requires internet.'},
+ ja:{description:'オフラインの軽量エンジンで PDF に変換します。',help:'直接開いた場合は同梱の軽量エンジンを使用します。複雑な図表や配置はプレビューで確認してください。完全な LibreOffice エンジンはオンライン版または start.cmd から使用でき、初回はインターネット接続が必要です。'}
+};
+for (const [lang,messages] of Object.entries(copy)) {
+ const local = globalThis.location?.protocol === 'file:';
+ const tools = Object.fromEntries(Object.entries(messages.tools).map(([id,tool])=>
+  [id,local ? {...tool,description:portable[lang].description} : tool]));
+ registerMessages(lang,'office',{...messages,tools,officeProgress:'{message}',
+  officeHelp:local ? portable[lang].help : messages.officeHelp+'\n\n'+delivery[lang]});
+}

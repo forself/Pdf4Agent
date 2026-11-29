@@ -78,7 +78,9 @@
   async function fonts(context, content) {
     const doc = context.pdf, standard = { normal: await doc.embedFont(global.PDFLib.StandardFonts.Helvetica), bold: await doc.embedFont(global.PDFLib.StandardFonts.HelveticaBold), italic: await doc.embedFont(global.PDFLib.StandardFonts.HelveticaOblique) };
     try { standard.normal.encodeText(content.replace(/[\r\n\t]/g, '')); return standard; } catch (_) { /* Use a real embedded CJK font. */ }
-    ensure(global.fontkit, context, 'font'); if (!fontBytesPromise) fontBytesPromise = fetch(asset('fonts/NotoSansTC-Regular.otf')).then(response => { if (!response.ok) throw Error(context.t('font')); return response.arrayBuffer(); }).then(data => new Uint8Array(data)).catch(error => { fontBytesPromise = null; throw error; });
+    ensure(global.fontkit, context, 'font');
+    if (!fontBytesPromise && global.Pdf4AgentAssets) fontBytesPromise = global.Pdf4AgentAssets.prepare('font').then(() => global.Pdf4AgentAssets.bytes('fonts/NotoSansTC-Regular.otf')).catch(error => { fontBytesPromise = null; throw error; });
+    if (!fontBytesPromise) fontBytesPromise = fetch(asset('fonts/NotoSansTC-Regular.otf')).then(response => { if (!response.ok) throw Error(context.t('font')); return response.arrayBuffer(); }).then(data => new Uint8Array(data)).catch(error => { fontBytesPromise = null; throw error; });
     // The static upstream CFF font supports real subsetting, including correct
     // Unicode mappings for mixed CJK and digits, without a document-size font.
     doc.registerFontkit(global.fontkit); const cjk = await doc.embedFont((await fontBytesPromise).slice(), { subset: true });

@@ -32,6 +32,41 @@ const reverseUI=await json('tests/reverse-office-verification-report.json');
 const ui=await json('tests/release-ui-report.json');
 if(ui.version!==release.version||!ui.pass||Object.values(ui.suites).some(s=>[...s.cases,...s.checks].some(c=>c.pass!==true)))throw Error('Failed release UI verification');
 const api=await json('tests/api-verification-report.json'),catalog=await json('api/catalog.json');
+const tested = release.files.map(e=>e.path).filter(f=>f==='index.html'||/^(?:portable|js|css|vendor|fonts|lib)\//.test(f)).sort();
+const testedHash = createHash('sha256');
+for (const f of tested) testedHash.update(f).update(Buffer.from([0])).update(await bytes(f));
+const runtimeHash=testedHash.digest('hex');
+for (const reportFile of ['tests/file-ui-report.json','tests/file-edge-ui-report.json']) {
+  const direct=await json(reportFile);
+  if (!direct.pass || direct.version!==release.version || direct.entryProtocol!=='file:' || !direct.networkOffline ||
+      direct.cases.length!==catalog.tools.length || catalog.tools.some(t=>!direct.cases.some(c=>c.tool===t.id && c.pass && c.outputs?.length)) ||
+      direct.networkRequests.length || direct.pageErrors.length) throw Error('Incomplete offline file UI verification: '+reportFile);
+  if (tested.length!==direct.testedAssets.count || runtimeHash!==direct.testedAssets.sha256) throw Error('ZIP portable assets differ from those tested: '+reportFile);
+}
+await bytes('start.cmd');
+// A classic script is also a container for third-party bytes. Verify its
+// payloads against the separately inventoried originals, not just its outer hash.
+const embedded = new Set();
+let classicWorker = false;
+for (const entry of release.files.filter(e=>e.path.startsWith('portable/') && e.path!=='portable/app.js')) {
+  const source=(await bytes(entry.path)).toString();
+  const registration=source.match(/^Pdf4AgentAssets\.register\(([^\n]+)\);$/m);
+  if (!registration) throw Error('Invalid portable asset group: '+entry.path);
+  const [group, assets]=JSON.parse('['+registration[1]+']');
+  if (entry.path!=='portable/'+group+'.js') throw Error('Incorrect portable group: '+entry.path);
+  for (const [name, encoded] of Object.entries(assets)) {
+    const data=Buffer.from(encoded,'base64');
+    if (embedded.has(name)) throw Error('Duplicate portable asset: '+name);
+    embedded.add(name);
+    if (name==='portable/pdf.worker.classic.js') {
+      const worker=data.toString();
+      classicWorker=worker.includes('Mozilla') && worker.includes('Pdf4Agent modification:');
+    } else if (excludedOfficeRuntime(name) || !data.equals(await bytes(name))) {
+      throw Error('Portable copy differs from audited source: '+name);
+    }
+  }
+}
+if (!classicWorker) throw Error('Missing classic PDF.js worker attribution or modification notice');
 if(!api.pass||api.tools.length!==catalog.tools.length||catalog.tools.some(t=>!api.tools.some(r=>r.id===t.id&&r.pass)))throw Error('Static API output coverage differs from the catalog');
 const crossOrigin=await json('tests/api-cross-origin-report.json');
 if(!crossOrigin.pass || !crossOrigin.checks.length || crossOrigin.checks.some(c=>c.pass!==true))throw Error('Failed cross-origin API integration report');

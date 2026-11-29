@@ -1,6 +1,6 @@
 {
   "name": "pdf4agent",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "private": true,
   "type": "module",
   "description": "Private, browser-based PDF tools with a static JavaScript API and local MCP server",
@@ -31,7 +31,8 @@
     "tesseract.js": "6.0.1"
   },
   "devDependencies": {
-    "@playwright/cli": "0.1.25"
+    "@playwright/cli": "0.1.25",
+    "esbuild": "0.28.2"
   },
   "license": "MIT",
   "repository": "github:forself/Pdf4Agent",

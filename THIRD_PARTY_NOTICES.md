@@ -2,6 +2,12 @@
 
 本文件隨 Pdf4Agent 一同散布。Pdf4Agent 原創程式與本次隨附、專案擁有者有權授權的 Bricks4Agent 原創快照採根目錄 [MIT](LICENSE)，詳見 [授權範圍](licenses/PROJECT-LICENSE-SCOPE.md)。第三方程式、字型與資料維持以下各自的原授權；根目錄 MIT 不取代它們的條件，也不宣稱整個 Bricks4Agent 上游專案採 MIT。請連同 `vendor/licenses/`、字型與 PDF.js 內的原始授權檔一併保留。
 
+## 直接開檔版的建置
+
+`portable/` 的瀏覽器程式由 esbuild 0.28.2 於建置時產生。其 MIT 著作權與許可全文隨包保留。[esbuild 授權](vendor/licenses/esbuild-MIT.txt)
+
+直接開檔版將原程式、Worker、字型、WASM 與語言模型封裝為瀏覽器可從磁碟讀取的資源。其中 PDF.js 的 PDF Worker 另由 esbuild 將隨附的 pdf.worker.mjs 轉成 classic worker，供本機檔案頁啟動。Apache-2.0、Mozilla 著作權、修改說明與原始模組一併保留。下列原授權及通知也適用於這些重包裝的副本。
+
 ## 直接使用的文件處理程式庫
 
 | 程式庫 | 版本 | 散布採用的授權 | 授權及聲明 |

@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 9620,
-      "sha256": "e9e192ca49669f37f66db1b5cdadbfa2ac62f0622c73ce329168021eb547c45e"
+      "bytes": 10196,
+      "sha256": "64c9e1602265976344d608954e127478b72d5c1d02ecaa9046e778718def5de1"
     },
     {
       "path": "fonts/OFL.txt",
@@ -28,8 +28,8 @@
     },
     {
       "path": "licenses/PUBLICATION-AUDIT.md",
-      "bytes": 8493,
-      "sha256": "c3b9defc94bd31a991d7b141f3a51ea863450347f229584b6473c02eca7a633b"
+      "bytes": 8600,
+      "sha256": "acece8b3006af65c97610f4cac2c3ef95dfad8f25dac744f8dec01dd8222217f"
     },
     {
       "path": "licenses/bricks-third-party.json",
@@ -215,6 +215,11 @@
       "path": "vendor/licenses/dependencies/util-deprecate__LICENSE",
       "bytes": 1102,
       "sha256": "0154425673db15cdfa80ecba2c9b1f1a867f7197a006764712849bfc3a93cbb7"
+    },
+    {
+      "path": "vendor/licenses/esbuild-MIT.txt",
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
     },
     {
       "path": "vendor/licenses/fontkit-bundled-original-notices.txt",

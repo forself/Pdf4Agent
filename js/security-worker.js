@@ -10,8 +10,10 @@ self.onmessage = async function (event) {
   let qpdf;
   const progress = (current, message) => self.postMessage({ type: 'progress', progress: { current, total: 4, message } });
   try {
-    importScripts('../vendor/qpdf/qpdf.js');
-    qpdf = await Module({ noInitialRun: true, locateFile: () => new URL('../vendor/qpdf/qpdf.wasm', self.location.href).href });
+    const embedded = self.location.protocol === 'blob:' && event.data.wasm instanceof Blob;
+    if (!embedded) importScripts('../vendor/qpdf/qpdf.js');
+    const wasmURL = embedded ? URL.createObjectURL(event.data.wasm) : new URL('../vendor/qpdf/qpdf.wasm', self.location.href).href;
+    qpdf = await Module({ noInitialRun: true, locateFile: () => wasmURL });
     progress(1, '正在讀取 PDF…');
     qpdf.FS.writeFile('/input.pdf', new Uint8Array(bytes));
     let owner = ownerPassword;

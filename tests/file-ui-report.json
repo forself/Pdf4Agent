@@ -1,0 +1,960 @@
+{
+  "suite": "direct-file-offline-ui",
+  "version": "1.6.0",
+  "started": "2026-11-29T02:48:37.480Z",
+  "entryProtocol": "file:",
+  "networkOffline": true,
+  "networkRequests": [],
+  "pageErrors": [],
+  "cases": [
+    {
+      "tool": "merge",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_merge.pdf",
+          "bytes": 2208,
+          "sha256": "4d1eda34fc1c9beed83d49f27ca8d6a35823e4d6b775433773ccbf7d1b59fe83",
+          "verification": {
+            "pages": 5,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ],
+              [
+                610,
+                720
+              ],
+              [
+                620,
+                730
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2",
+              "A3",
+              "B1",
+              "B2"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "split",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_split_001.pdf",
+          "bytes": 1286,
+          "sha256": "be1f700ad347a21ab26b6e66f12eba6a558cfe431f9accb5c428a30f5d5d6bca",
+          "verification": {
+            "pages": 2,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2"
+            ]
+          }
+        },
+        {
+          "name": "sample-three-pages_split_002.pdf",
+          "bytes": 973,
+          "sha256": "4656d8895ff933ae79aea70625c57668be14ed9362b960f4e32ecf1cae85a34d",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                540,
+                660
+              ]
+            ],
+            "markers": [
+              "A3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "images",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample_images.pdf",
+          "bytes": 10443,
+          "sha256": "e8a0176d6b401a81304a80a5e09c8bfc77098dc10fd472d9e7da2fe38fe78dac",
+          "verification": {
+            "pages": 2,
+            "sizes": [
+              [
+                595,
+                420
+              ],
+              [
+                595,
+                420
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "pdf-images",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_pdf-images.png",
+          "bytes": 10640,
+          "sha256": "029341be22c148c43cc7d25ea6630a7679c31917c3273ed22609fec1b29d1cc5",
+          "verification": {
+            "format": "PNG",
+            "size": [
+              550,
+              430
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "extract",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_extract.pdf",
+          "bytes": 1291,
+          "sha256": "22e98b46223e0282e760a2c4afec614a0b77ab1c8e2450ec6a21ea49b72a8e00",
+          "verification": {
+            "pages": 2,
+            "sizes": [
+              [
+                540,
+                660
+              ],
+              [
+                320,
+                440
+              ]
+            ],
+            "markers": [
+              "A3",
+              "A1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "reorder",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_reorder.pdf",
+          "bytes": 1600,
+          "sha256": "8c9c6030e1081e0df1f9ec4260279b153b5698e3d6d8792fbcc787b67f3a904e",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                540,
+                660
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                320,
+                440
+              ]
+            ],
+            "markers": [
+              "A3",
+              "A2",
+              "A1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "delete",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_delete.pdf",
+          "bytes": 1292,
+          "sha256": "46c3b4d02b147acb83040749b35a2d43a392055d115e370e0fe02613c6d02fc0",
+          "verification": {
+            "pages": 2,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "rotate",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_rotate.pdf",
+          "bytes": 1640,
+          "sha256": "29fdd3e9806e0f085d2278eeae93949039bf19df6ad5b77df612933d57906b9c",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                430,
+                550
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2",
+              "A3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "watermark",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_watermark.pdf",
+          "bytes": 28401,
+          "sha256": "3e171dc82844857b647957fc9c7ea5d8f40900092b09702c8168695d30418a0b",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "markers": [
+              "測試文字",
+              "A1"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "page-numbers",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_page-numbers.pdf",
+          "bytes": 2508,
+          "sha256": "ec5228b0e9e0bb3188569a36cd5e729d94126e0f7dd133253734280dabd2262e",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "markers": [
+              "P7/3",
+              "P8/3",
+              "P9/3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "encrypt",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "password-protected",
+      "outputs": [
+        {
+          "name": "sample-three-pages_encrypt.pdf",
+          "bytes": 2495,
+          "sha256": "f8911913407f0f3f797d1c0d83c0d17dfa656285678392bb3a90cd52387e0169",
+          "verification": {
+            "encryption": "Standard V5 R6 256-bit AES",
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2",
+              "A3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "decrypt",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "password-fixture_decrypt.pdf",
+          "bytes": 2676,
+          "sha256": "fd69c30b6239204daf145d7ca7d112f4c4d656f4522cd26435e00dc28f38cb3d",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2",
+              "A3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "crop",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_crop.pdf",
+          "bytes": 1120,
+          "sha256": "d7a415481fdfa1df9183a9cbd200cee61da341964ab2053e49e534d978f96fe2",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                520,
+                700
+              ]
+            ],
+            "markers": [
+              "TOP SECRET 4281"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "compress",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_compress.pdf",
+          "bytes": 9209,
+          "sha256": "122de8fdf0ba7cd6c4f98f7b3423497dce6487a77cd6c89bf38720002c7d36ce",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                600,
+                800
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "repair",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-missing-eof_repair.pdf",
+          "bytes": 1195,
+          "sha256": "bccb2ed0c3abaeb7767f2282fb77247d84a345192422dca5717fdb41f592e81f",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                600,
+                800
+              ]
+            ],
+            "markers": [
+              "TOP SECRET 4281"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "edit",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_edit.pdf",
+          "bytes": 27809,
+          "sha256": "3e21684aa7c1e4ad78620b29506558c11910a16cda63849aa2d0b5bb483be1fa",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                600,
+                800
+              ]
+            ],
+            "markers": [
+              "EDIT 文字 2026",
+              "PUBLIC HEADER"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "sign",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_sign.pdf",
+          "bytes": 7289,
+          "sha256": "959d32993757f5a42e16b2dbcda9ec406b8f4f975340a0c23a436925adfeefd4",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                600,
+                800
+              ]
+            ],
+            "signaturePixels": 6832
+          }
+        }
+      ]
+    },
+    {
+      "tool": "redact-raster",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_redact-raster.pdf",
+          "bytes": 6630,
+          "sha256": "2fc3d5b260daa5d0561d3b1b5b43fbf8c2c7c8e0572904e5e0ff7a880fc577f4",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                600,
+                800
+              ]
+            ],
+            "redactedRGB": [
+              0,
+              0,
+              0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "compare",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_compare.pdf",
+          "bytes": 58987,
+          "sha256": "e5427050fbb26c63b71127a29dab78fcdd9256eedaf820504ce483d2486ae9e3",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                842,
+                595
+              ]
+            ],
+            "changedPixels": 2500
+          }
+        }
+      ]
+    },
+    {
+      "tool": "extract-text",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_extract-text.txt",
+          "bytes": 47,
+          "sha256": "b63e5b249951150bc99131a9acc3a2e13c181566924579be2528c67d1738f5e8",
+          "verification": {
+            "markers": [
+              "PUBLIC HEADER",
+              "TOP SECRET 4281"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "pdf-markdown",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_pdf-markdown.md",
+          "bytes": 61,
+          "sha256": "5245acf9f3ac9a39bc5e7cda96540b4ebc5f5809413185f91d32fd8030651449",
+          "verification": {
+            "markers": [
+              "PUBLIC HEADER",
+              "TOP SECRET 4281"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "forms",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-form_forms.pdf",
+          "bytes": 31217,
+          "sha256": "b9639e8b891eea094eab53b13686a66a81fa2d709b5dc4d8588e3e22d1eb1d6f",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                600,
+                800
+              ]
+            ],
+            "fields": [
+              "FullName",
+              "Accepted",
+              "Department"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "ocr",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-scan_ocr.pdf",
+          "bytes": 35747,
+          "sha256": "f62225825edd2820a45b149b62721c5365838d2279c5fe464bed62dadd11ea93",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                900,
+                500
+              ]
+            ],
+            "markers": [
+              "OFFLINE OCR TEST",
+              "2026",
+              "HELLO WORLD"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "html",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-local_html.pdf",
+          "bytes": 8151,
+          "sha256": "983f48b2b3fd9ea7509b51963bdc67f670f640c6a4c3cc2d3a70785ab886779c",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                595,
+                842
+              ]
+            ],
+            "inkPixels": 3462
+          }
+        }
+      ]
+    },
+    {
+      "tool": "scan",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-ocr_scan.pdf",
+          "bytes": 42774,
+          "sha256": "74d6cf69afa277d2d66b82d3480489d65ca3251f371703e5727f7f4160d92a2b",
+          "verification": {
+            "pages": 2,
+            "sizes": [
+              [
+                595,
+                842
+              ],
+              [
+                595,
+                842
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "docx-pdf",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "office-sample_docx-pdf.pdf",
+          "bytes": 34969,
+          "sha256": "64d0b337ba1a710fc77bafd198197c2fe6bc809266ac36c8ff5061ad7b70644e",
+          "verification": {
+            "pages": 2,
+            "sizes": [
+              [
+                595,
+                842
+              ],
+              [
+                595,
+                842
+              ]
+            ],
+            "markers": [
+              "DOCX ORIGINAL TEST 2026",
+              "SECOND DOCUMENT PAGE",
+              "繁體中文"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "xlsx-pdf",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "office-sample_xlsx-pdf.pdf",
+          "bytes": 29785,
+          "sha256": "04414d2a52f4226d354ad11edb8163d74f69226a98ed9a8c34e9942ed6263c80",
+          "verification": {
+            "pages": 2,
+            "sizes": [
+              [
+                842,
+                595
+              ],
+              [
+                595,
+                842
+              ]
+            ],
+            "markers": [
+              "OFFLINE WORKBOOK 2026",
+              "SECOND WORKSHEET",
+              "繁體中文"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "pptx-pdf",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "office-sample_pptx-pdf.pdf",
+          "bytes": 35193,
+          "sha256": "728d8658921fbda7a586c437c4c372ace238a71c4d4959231aac2379e7790ee6",
+          "verification": {
+            "pages": 2,
+            "sizes": [
+              [
+                960,
+                540
+              ],
+              [
+                960,
+                540
+              ]
+            ],
+            "markers": [
+              "SLIDE ONE",
+              "SLIDE TWO",
+              "繁體中文"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "pdf-docx",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "docx",
+      "outputs": [
+        {
+          "name": "reverse-office-source_pdf-docx.docx",
+          "bytes": 3757,
+          "sha256": "94fe07df845259e3330b473d1388933cd1fe73fa2d07855878084aef121bd0e2",
+          "verification": {
+            "markers": [
+              "R3 LAST PAGE",
+              "R1 ORIGINAL PAGE"
+            ],
+            "editedAndReopened": true
+          }
+        }
+      ]
+    },
+    {
+      "tool": "pdf-xlsx",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "xlsx",
+      "outputs": [
+        {
+          "name": "reverse-office-source_pdf-xlsx.xlsx",
+          "bytes": 4766,
+          "sha256": "a5ad41a7b86604500fc5f7593d2d766a6e06b2b92b53725bfdbfb41dea1f3445",
+          "verification": {
+            "markers": [
+              "R3 LAST PAGE",
+              "R1 ORIGINAL PAGE"
+            ],
+            "editedAndReopened": true
+          }
+        }
+      ]
+    },
+    {
+      "tool": "pdf-pptx",
+      "pass": true,
+      "previewMatchesDownload": true,
+      "view": "pptx",
+      "outputs": [
+        {
+          "name": "reverse-office-source_pdf-pptx.pptx",
+          "bytes": 23658,
+          "sha256": "ec76e925ee0fad4393d112b2c02372c7afc90a1c467a28cdfd847f8029cc9902",
+          "verification": {
+            "markers": [
+              "R3 LAST PAGE",
+              "R1 ORIGINAL PAGE"
+            ],
+            "editedAndReopened": true
+          }
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "id": "desktop-layout",
+      "pass": true,
+      "width": 1440
+    },
+    {
+      "id": "phone-touch-layout-and-merge",
+      "pass": true,
+      "width": 390,
+      "languages": [
+        "en",
+        "ja",
+        "zh-TW"
+      ],
+      "outputs": [
+        {
+          "name": "sample-three-pages_merge.pdf",
+          "bytes": 2208,
+          "sha256": "aaefbecb9e8fcad854030b434eeedc92171a24b7c87e5a074b184f05095f60c5",
+          "verification": {
+            "pages": 5,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ],
+              [
+                610,
+                720
+              ],
+              [
+                620,
+                730
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2",
+              "A3",
+              "B1",
+              "B2"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "pass": true,
+  "testedAssets": {
+    "algorithm": "SHA-256",
+    "scope": [
+      "index.html",
+      "portable/",
+      "js/",
+      "css/",
+      "vendor/",
+      "fonts/",
+      "lib/"
+    ],
+    "count": 1132,
+    "sha256": "cd93527a266cee35a92a91b8fa738e423d86f7a51b8629d01aa444465a21ae2f"
+  },
+  "browser": {
+    "channel": "chrome",
+    "version": "158.0.8127.38"
+  },
+  "finished": "2026-11-29T02:50:04.813Z"
+}

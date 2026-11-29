@@ -1,6 +1,6 @@
 {
-  "version": "37fa5fe729f9b3a0694d",
-  "bytes": 31391152,
+  "version": "cacbedc4aaadd7e4153e",
+  "bytes": 31406569,
   "files": [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
@@ -27,6 +27,10 @@
     "js/app-copy.js",
     "js/app.js",
     "js/bricks-ui.js",
+    "js/entry-policy.js",
+    "js/entry.js",
+    "js/file-assets.js",
+    "js/file-engine-assets.js",
     "js/i18n/catalogs.js",
     "js/office-copy.js",
     "js/office-export-config.js",
@@ -692,6 +696,7 @@
     "vendor/licenses/dependencies/string_decoder__LICENSE",
     "vendor/licenses/dependencies/tslib__LICENSE.txt",
     "vendor/licenses/dependencies/util-deprecate__LICENSE",
+    "vendor/licenses/esbuild-MIT.txt",
     "vendor/licenses/fontkit-bundled-original-notices.txt",
     "vendor/licenses/fontkit-dependencies/base64-arraybuffer-0.1.5__package__LICENSE-MIT.txt",
     "vendor/licenses/fontkit-dependencies/base64-js-1.3.0__package__LICENSE.txt",

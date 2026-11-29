@@ -108,6 +108,7 @@ async function abortable(promise, signal) {
   }
 }
 async function libraries() {
+  if (globalThis.Pdf4AgentFileEngines) return globalThis.Pdf4AgentFileEngines.pdfjs();
   if (!pdfjsPromise)
     pdfjsPromise = import(asset('vendor/pdfjs/pdf.mjs'))
       .then((library) => {
@@ -159,6 +160,7 @@ async function openPDF(data, context) {
     cMapPacked: true,
     standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'),
     wasmUrl: asset('vendor/pdfjs/wasm/'),
+    ...globalThis.Pdf4AgentFileEngines?.pdfOptions,
   });
   const stop = () => task.destroy().catch(() => {});
   context.signal?.addEventListener('abort', stop, { once: true });

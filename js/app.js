@@ -27,14 +27,17 @@ $('packageBtn').onclick = async () => {
   if (packaging) return;
   packaging = true;
   setDisabled($('packageBtn'), true);
-  packageStatus('packageStart');
+  packageStatus(location.protocol === 'file:' ? 'packageFolder' : 'packageStart');
   try {
     const { downloadOfflineBundle } = await import('./self-package.js');
     await downloadOfflineBundle(percent => packageStatus('packageProgress', {percent}));
     packageStatus('packageDone');
   } catch (error) {
-    console.error('Unable to build the offline ZIP', error);
-    packageStatus('packageError');
+    if (error.name === 'AbortError') packageStatus('packageCancelled');
+    else {
+      console.error('Unable to build the offline ZIP', error);
+      packageStatus(location.protocol === 'file:' ? 'packageFolderError' : 'packageError');
+    }
   } finally {
     packaging = false;
     setDisabled($('packageBtn'), false);

@@ -36,6 +36,11 @@
     return null;
   }
   async function libraries() {
+    if (global.Pdf4AgentFileEngines) {
+      await global.Pdf4AgentAssets.prepare('ocr');
+      const [pdfjs, module] = await Promise.all([global.Pdf4AgentFileEngines.pdfjs(), import(global.Pdf4AgentAssets.url('vendor/tesseract/tesseract.esm.min.js'))]);
+      return {pdfjs, Tesseract:module.default};
+    }
     if (!librariesPromise) librariesPromise = Promise.all([import(asset('vendor/pdfjs/pdf.mjs')), import(asset('vendor/tesseract/tesseract.esm.min.js'))]).then(([pdfjs, module]) => {
       pdfjs.GlobalWorkerOptions.workerSrc = asset('vendor/pdfjs/pdf.worker.mjs');
       return { pdfjs, Tesseract: module.default };
@@ -65,7 +70,7 @@
       progress(0, t('preparing'));
       const { pdfjs, Tesseract } = await abortable(libraries(), signal, t);
       check(signal, t);
-      loading = pdfjs.getDocument({ data, isEvalSupported: false, cMapUrl: asset('vendor/pdfjs/cmaps/'), cMapPacked: true, standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'), wasmUrl: asset('vendor/pdfjs/wasm/') });
+      loading = pdfjs.getDocument({ data, isEvalSupported: false, cMapUrl: asset('vendor/pdfjs/cmaps/'), cMapPacked: true, standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'), wasmUrl: asset('vendor/pdfjs/wasm/'), ...global.Pdf4AgentFileEngines?.pdfOptions });
       try { document = await abortable(loading.promise, signal, t); } catch (error) { if (error.name === 'AbortError') throw error; throw new Error(t('pdf')); }
       pageCount = document.numPages;
       if (!pageCount) throw new Error(t('pdf'));
@@ -78,8 +83,14 @@
         if (!Number.isFinite(area) || area > MAX_PAGE_PIXELS || pixels > MAX_DOCUMENT_PIXELS) throw new Error(t('size'));
         dimensions.push({ width: view.width, height: view.height }); page.cleanup();
       }
-      initializing = Tesseract.createWorker(language, Tesseract.OEM.LSTM_ONLY, {
-        workerPath: asset('vendor/tesseract/worker.min.js'), corePath: asset('vendor/tesseract/'), langPath: asset('vendor/tesseract/lang'),
+      let workerLanguage = language;
+      if (global.Pdf4AgentFileEngines) {
+        await global.Pdf4AgentAssets.prepare(language);
+        workerLanguage = [{code:language, data:global.Pdf4AgentAssets.bytes('vendor/tesseract/lang/' + language + '.traineddata.gz')}];
+      }
+      check(signal, t);
+      initializing = Tesseract.createWorker(workerLanguage, Tesseract.OEM.LSTM_ONLY, {
+        workerPath: global.Pdf4AgentFileEngines?.ocrWorker() || asset('vendor/tesseract/worker.min.js'), corePath: asset('vendor/tesseract/'), langPath: asset('vendor/tesseract/lang'),
         workerBlobURL: false, gzip: true, cacheMethod: 'none', legacyCore: false, legacyLang: false,
         logger: item => { if (item.status === 'recognizing text') progress(0.12 + 0.85 * (pageIndex + (Number(item.progress) || 0)) / pageCount, t('page', { current: pageIndex + 1, total: pageCount })); },
         errorHandler: () => {}

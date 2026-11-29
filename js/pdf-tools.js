@@ -9,6 +9,7 @@
   const scriptURL = typeof document !== 'undefined' && document.currentScript ? document.currentScript.src : null;
   function assetURL(path) { return scriptURL ? new URL('../' + path, scriptURL).href : path; }
   async function pdfjs() {
+    if (global.Pdf4AgentFileEngines) return global.Pdf4AgentFileEngines.pdfjs();
     if (global.pdfjsLib) return global.pdfjsLib;
     if (!pdfjsPromise) pdfjsPromise = import(assetURL('vendor/pdfjs/pdf.mjs')).then(library => {
       library.GlobalWorkerOptions.workerSrc = assetURL('vendor/pdfjs/pdf.worker.mjs');
@@ -87,7 +88,7 @@
     const library = await pdfjs();
     const loadingTask = library.getDocument({ data: bytes(data).slice(), isEvalSupported: false, useSystemFonts: true,
       cMapUrl: assetURL('vendor/pdfjs/cmaps/'), cMapPacked: true,
-      standardFontDataUrl: assetURL('vendor/pdfjs/standard_fonts/'), wasmUrl: assetURL('vendor/pdfjs/wasm/') });
+      standardFontDataUrl: assetURL('vendor/pdfjs/standard_fonts/'), wasmUrl: assetURL('vendor/pdfjs/wasm/'), ...global.Pdf4AgentFileEngines?.pdfOptions });
     let passwordRequired = false;
     loadingTask.onPassword = function () { passwordRequired = true; loadingTask.destroy(); };
     try { return await loadingTask.promise; }
@@ -169,6 +170,10 @@
       return standard;
     } catch (_) {
       assert(global.fontkit, '中文字型處理程式庫尚未載入。');
+      if (!chineseFontBytes && global.Pdf4AgentAssets) {
+        await global.Pdf4AgentAssets.prepare('font');
+        chineseFontBytes = global.Pdf4AgentAssets.bytes('fonts/NotoSansTC-Regular.otf');
+      }
       if (!chineseFontBytes) {
         const response = await fetch(assetURL('fonts/NotoSansTC-Regular.otf'));
         assert(response.ok, '無法載入中文字型，請確認 fonts/NotoSansTC-Regular.otf 已隨程式打包。');

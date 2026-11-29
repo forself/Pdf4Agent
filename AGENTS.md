@@ -1,6 +1,6 @@
 # Pdf4Agent for agents
 
-Pdf4Agent runs document conversions in a browser. A hosted copy serves static files. It has no upload endpoint. A complete local extraction can convert documents with internet access disabled.
+Pdf4Agent runs document conversions in a browser. A hosted copy serves static files. It has no upload endpoint. For the local human-facing UI, extract the ZIP and open `index.html` directly in a desktop browser. No server or Node.js is needed for that entry point. Use HTTP(S) for the browser client API and Node.js for stdio MCP.
 
 ## Browser integration
 

@@ -1,0 +1,240 @@
+/** Run real desktop/phone layouts on a cold file:// origin with all networking offline.
+ * node tests/file-ui.mjs [--root path/to/extracted/zip] [--report path/to/result.json] [--record] [tool-id ...]
+ * See file-inspect.py for the independent output-reader dependencies.
+ */
+import assert from 'node:assert/strict';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import {mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {chromium} from 'playwright';
+
+const repo = path.resolve(fileURLToPath(new URL('../',import.meta.url)));
+const argv = process.argv.slice(2);
+let app = repo, record = false, reportPath;
+const requested = new Set();
+for (let i=0;i<argv.length;i++) {
+  if (argv[i]==='--root') app=path.resolve(argv[++i]);
+  else if (argv[i]==='--record') record=true;
+  else if (argv[i]==='--report') reportPath=path.resolve(argv[++i]);
+  else requested.add(argv[i]);
+}
+assert.ok(!record || !requested.size, 'Record only a complete run');
+const entry=pathToFileURL(path.join(app,'index.html')).href;
+const fixtures=path.join(app,'tests/fixtures');
+const output=path.join(repo,'output/file-ui',new Date().toISOString().replace(/[:.]/g,'-'));
+await mkdir(output,{recursive:true});
+const simple='sample-three-pages.pdf', advanced='advanced-source.pdf', source='reverse-office-source.pdf';
+const password='Local-ui-2026';
+const scenarios = [
+  ['merge',[simple,'sample-two-pages.pdf']],
+  ['split',simple,{splitMode:'every',every:2}],
+  ['images',['sample.png','sample.jpg'],{paper:'A5',orientation:'landscape',margin:12}],
+  ['pdf-images',simple,{range:'2',format:'png',scale:1}],
+  ['extract',simple,{range:'3,1'}],
+  ['reorder',simple], ['delete',simple,{range:'2'}], ['rotate',simple,{range:'2',rotation:90}],
+  ['watermark',simple,{range:'1',text:'測試文字',angle:0,size:22,position:'top'}],
+  ['page-numbers',simple,{start:7,format:'P{page}/{total}',position:'bottom-right'}],
+  ['encrypt',simple,{password,confirmPassword:password}], ['decrypt','password-fixture.pdf',{password}],
+  ['crop',advanced,{left:30,right:50,top:60,bottom:40}],
+  ['compress',advanced,{scale:1,quality:'0.5'}], ['repair','advanced-missing-eof.pdf'],
+  ['edit',advanced,{text:'EDIT 文字 2026',x:10,y:40,width:60,height:15}],
+  ['sign',advanced,{signatureImage:'advanced-signature.png',x:10,y:40,width:60,height:20}],
+  ['redact-raster',advanced,{x:10,y:18,width:60,height:12,scale:1}],
+  ['compare',[advanced,'advanced-changed.pdf']], ['extract-text',advanced], ['pdf-markdown',advanced],
+  ['forms','advanced-form.pdf',{'form-0':'LOCAL 測試','form-1':'true','form-2':'Engineering'}],
+  ['ocr','advanced-scan.pdf',{language:'eng',scale:'1.5'}], ['html','advanced-local.html'],
+  ['scan',['advanced-ocr.png','sample.jpg'],{paper:'A4',orientation:'portrait',margin:20}],
+  ...['docx','xlsx','pptx'].map(ext=>[ext+'-pdf','office-sample.'+ext,{officeMode:'light'}]),
+  ...['docx','xlsx','pptx'].map(ext=>['pdf-'+ext,source,{range:'3,1',ocrMode:'off'}]),
+];
+const ids=scenarios.map(([id])=>id);
+for (const id of requested) assert.ok(ids.includes(id),'Unknown tool: '+id);
+const selected=scenarios.filter(([id])=>!requested.size || requested.has(id));
+const report = {suite:'direct-file-offline-ui',version:JSON.parse(await readFile(path.join(app,'package.json'),'utf8')).version,
+  started:new Date().toISOString(),entryProtocol:'file:',networkOffline:true,networkRequests:[],pageErrors:[],cases:[],checks:[],pass:false};
+const browserChannel=process.env.PDF4AGENT_BROWSER_CHANNEL || 'chrome';
+let browser;
+const safeError=err=>String(err?.message || err).split('\n')[0].replaceAll(repo,'<repo>').replaceAll(app,'<app>').replace(/file:\/\/\/\S+/g,'<file>');
+function python(args) {
+  const result=spawnSync(process.env.PYTHON || 'python',['-X','utf8',...args],{encoding:'utf8',windowsHide:true});
+  if(result.error) throw result.error;
+  if(result.status!==0) throw Error((result.stderr.trim().split('\n').at(-1) || 'Python reader failed').trim());
+  return result.stdout;
+}
+async function fingerprint() {
+  const files=['index.html'];
+  async function collect(dir){
+    for(const entry of await readdir(path.join(app,dir),{withFileTypes:true})){
+      const name=dir+'/'+entry.name;
+      if(entry.isDirectory())await collect(name);
+      else if(entry.isFile())files.push(name);
+    }
+  }
+  const directories=['portable','js','css','vendor','fonts','lib'];
+  for(const dir of directories)await collect(dir);
+  const hash=createHash('sha256');
+  for(const file of files.sort())hash.update(file,'utf8').update(Buffer.from([0])).update(await readFile(path.join(app,file)));
+  return {algorithm:'SHA-256',scope:['index.html',...directories.map(dir=>dir+'/')],count:files.length,sha256:hash.digest('hex')};
+}
+async function contextAt(mobile=false) {
+  const context=await browser.newContext({
+    viewport:mobile?{width:390,height:844}:{width:1440,height:960},
+    hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,offline:true,
+    acceptDownloads:true,bypassCSP:false,serviceWorkers:'block'
+  });
+  context.on('request',req=>{
+    const url=new URL(req.url());
+    if(['http:','https:','ws:','wss:'].includes(url.protocol))report.networkRequests.push({method:req.method(),host:url.host});
+  });
+  await context.route(/^https?:/i,route=>route.abort('internetdisconnected'));
+  const page=await context.newPage();
+  page.on('pageerror',err=>report.pageErrors.push(safeError(err)));
+  page.on('console',msg=>{if(msg.type()==='error') console.error(safeError(msg.text()).slice(0,400));});
+  page.setDefaultTimeout(25000);
+  await page.goto(entry,{waitUntil:'domcontentloaded'});
+  await page.locator('[data-tool="merge"][data-bricks-mounted="FeatureCard"]').waitFor();
+  assert.equal(await page.evaluate(()=>location.protocol),'file:');
+  assert.equal(await page.evaluate(()=>navigator.onLine),false);
+  assert.deepEqual((await page.locator('[data-tool]').evaluateAll(els=>els.map(el=>el.dataset.tool))).sort(),[...ids].sort());
+  return {context,page};
+}
+async function field(page,name,value) {
+  const input=page.locator('[name="'+name+'"]').first();
+  if(name==='signatureImage') {
+    await input.setInputFiles(path.join(fixtures,value));
+    return;
+  }
+  const select=page.locator('#select-'+name);
+  if(await select.count()){
+    if(name==='officeMode')assert.equal(await input.inputValue(),'light','Expected bundled Office light mode by default');
+    await select.click();
+    const item=page.locator('.dropdown__menu:visible .dropdown__option[data-value="'+value+'"]');
+    await item.waitFor({state:'visible'});
+    if(name==='officeMode')assert.deepEqual(
+      await page.locator('.dropdown__menu:visible .dropdown__option[data-value]').evaluateAll(items=>items.map(item=>item.dataset.value).filter(Boolean)),
+      ['light'],'Only the redistributable Office engine may be offered in the direct-file UI');
+    await item.click();
+    return;
+  }
+  await input.fill(String(value));
+  await input.dispatchEvent('change');
+}
+async function rendered(page,tool){
+  await page.waitForFunction(tool=>{
+    if(tool==='encrypt')return !document.querySelector('#previewEmpty').classList.contains('hidden');
+    const img=document.querySelector('#resultPreviewImg');
+    return (img && !img.classList.contains('hidden') && img.complete && img.naturalWidth>0) ||
+      !document.querySelector('#resultPreviewText').classList.contains('hidden') ||
+      !document.querySelector('#resultPreviewOffice').classList.contains('hidden');
+  },tool,{timeout:90000});
+  return page.evaluate(async()=>{
+    const d=await window.pdfToolboxDiagnostics();
+    return {current:d.revision===d.previewRevision && d.previewReady,results:d.previewResults,
+      view:d.rendered?.format ?? (d.rendered?'rendered':'password-protected')};
+  });
+}
+async function exercise(page,[tool,inputFiles,options={}],suffix=''){
+  if(await page.locator('#workspace').isVisible())await page.locator('#backBtn').click();
+  await page.locator('[data-tool="'+tool+'"]').click();
+  const files=(Array.isArray(inputFiles)?inputFiles:[inputFiles]).map(name=>path.join(name==='password-fixture.pdf'?output:fixtures,name));
+  await page.locator('#fileInput').setInputFiles(files);
+  await page.waitForFunction(n=>document.querySelectorAll('#fileList .file-row').length===n&&!document.getElementById('fileInput').disabled,files.length);
+  if(tool==='reorder')await page.locator('#reverseBtn').click();
+  if(tool==='forms')await page.locator('[name="form-0"]').waitFor();
+  if(tool==='decrypt'){
+    await field(page,'password','no such password');await page.locator('#runBtn').click();
+    await page.locator('#status.error').waitFor();
+    assert.equal(await page.locator('[data-save]').count(),0);
+  }
+  for(const [name,value] of Object.entries(options))await field(page,name,value);
+  await page.locator('#runBtn').click({timeout:30000});
+  await page.waitForFunction(()=>!document.getElementById('resultPanel').classList.contains('hidden') ||
+    (document.getElementById('status').classList.contains('error')&&!document.getElementById('runBtn').disabled),null,{timeout:180000});
+  assert.equal(await page.locator('#status.error').count(),0,await page.locator('#status').innerText());
+  await page.waitForFunction(()=>!document.getElementById('runBtn').disabled);
+  const preview=await rendered(page,tool);
+  assert.ok(preview.current,'UI preview revision differs from generated result');
+  const saves=page.locator('[data-save]'), count=await saves.count();
+  assert.equal(count,tool==='split'?2:1);
+  const outputs=[];
+  for(let i=0;i<count;i++){
+    const [download]=await Promise.all([page.waitForEvent('download'),saves.nth(i).click()]);
+    const name=download.suggestedFilename();
+    const target=path.join(output,tool+suffix+'-'+i+path.extname(name));
+    const stream=await download.createReadStream();
+    assert.ok(stream,'Browser did not save a complete download');
+    const chunks=[];
+    for await (const chunk of stream)chunks.push(chunk);
+    const bytes=Buffer.concat(chunks);
+    await writeFile(target,bytes);
+    const sha256=createHash('sha256').update(bytes).digest('hex');
+    assert.equal(sha256,preview.results[i].sha256,'Preview/download digest mismatch');
+    const verification=JSON.parse(python([path.join(repo,'tests/file-inspect.py'),tool,target,String(i)]));
+    outputs.push({name,bytes:bytes.length,sha256,verification});
+  }
+  return {tool,pass:true,previewMatchesDownload:true,view:preview.view,outputs};
+}
+try{
+  report.testedAssets=await fingerprint();
+  python(['-c','import fitz,PIL,docx,openpyxl,pptx']);
+  if(!requested.size||requested.has('decrypt'))python(['-c',
+    "import fitz,sys; d=fitz.open(sys.argv[1]); d.save(sys.argv[2],encryption=fitz.PDF_ENCRYPT_AES_256,user_pw=sys.argv[3],owner_pw='test-owner-password')",
+    path.join(fixtures,simple),path.join(output,'password-fixture.pdf'),password]);
+  browser=await chromium.launch({channel:browserChannel,ignoreDefaultArgs:['--allow-file-access-from-files']});
+  report.browser={channel:browserChannel,version:browser.version()};
+  const versionTab=await browser.newPage();
+  await versionTab.goto('chrome://version');
+  const command=await versionTab.locator('#command_line').innerText();
+  assert.ok(!/--(?:allow-file-access-from-files|disable-web-security)(?:\s|=|$)/.test(command),'Browser security flags changed');
+  await versionTab.context().close();
+  const {context,page}=await contextAt();
+  await page.screenshot({path:path.join(output,'desktop.png')});
+  for(const scenario of selected){
+    const id=scenario[0];
+    try {
+      report.cases.push(await exercise(page,scenario));
+      console.log('PASS',id);
+    }catch(err){
+      const state=await page.locator('#status').innerText().catch(()=>'');
+      const message=safeError(err)+' '+safeError(state);
+      console.error('FAIL',id,message);
+      report.cases.push({tool:id,pass:false,error:message});
+      await page.screenshot({path:path.join(output,'failed-'+id+'.png')}).catch(()=>{});
+      await page.reload({waitUntil:'domcontentloaded'});await page.locator('[data-tool="merge"]').waitFor();
+    }
+  }
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  report.checks.push({id:'desktop-layout',pass:true,width:1440});
+  await context.close();
+  if(!requested.size){
+    const {context:phone,page:mobile}=await contextAt(true);
+    assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await mobile.screenshot({path:path.join(output,'phone-home.png')});
+    for(const language of ['en','ja','zh-TW']){
+      await mobile.locator('#language-select').click();
+      await mobile.locator('.dropdown__menu:visible .dropdown__option[data-value="'+language+'"]').click();
+      assert.equal(await mobile.locator('html').getAttribute('lang'),language==='zh-TW'?'zh-Hant':language);
+    }
+    const check=await exercise(mobile,scenarios[0],'-phone');
+    assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await mobile.screenshot({path:path.join(output,'phone-merge.png')});
+    report.checks.push({id:'phone-touch-layout-and-merge',pass:true,width:390,languages:['en','ja','zh-TW'],outputs:check.outputs});
+    await phone.close();
+  }
+  assert.equal(report.networkRequests.length,0,'App tried to access the network');
+  assert.equal(report.pageErrors.length,0,'Browser reported uncaught JavaScript errors');
+  assert.ok(report.cases.length===selected.length&&report.cases.every(x=>x.pass),'One or more outputs failed');
+  assert.deepEqual(await fingerprint(),report.testedAssets,'Runtime resources changed during the test; rebuild and rerun');
+  report.pass=true;
+}catch(err){report.error=safeError(err);console.error(report.error);process.exitCode=1;}
+finally{
+  await browser?.close();
+  report.finished=new Date().toISOString();
+  const json=JSON.stringify(report,null,2)+'\n';
+  await writeFile(path.join(output,'report.json'),json);
+  if(reportPath){await mkdir(path.dirname(reportPath),{recursive:true});await writeFile(reportPath,json);}
+  if(record&&report.pass)await writeFile(path.join(repo,'tests/file-ui-report.json'),json);
+  console.log('File UI:',report.cases.filter(c=>c.pass).length+'/'+selected.length,report.pass?'PASS':'FAIL');
+}

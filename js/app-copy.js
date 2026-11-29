@@ -7,6 +7,9 @@ const messages = {
   downloadApp: ['打包並下載離線版', 'Build and download offline ZIP', 'オフライン版を作成して保存'],
   agentAPI: ['API 與代理整合', 'API and agent integration', 'API・エージェント連携'],
   packageStart: ['正在讀取發行檔案…', 'Reading release files…', '配布ファイルを読み込み中…'],
+  packageFolder: ['請選擇解壓後含有 index.html 的資料夾。', 'Choose the extracted folder that contains index.html.', '展開した index.html のあるフォルダーを選択してください。'],
+  packageFolderError: ['未能打包。請選取完整解壓的原版資料夾，再試一次。', 'Select the complete, unmodified extracted folder and try again.', '展開した配布フォルダー全体を選んで、もう一度お試しください。'],
+  packageCancelled: ['已取消打包。', 'Packaging cancelled.', '作成をキャンセルしました。'],
   packageProgress: ['正在建立離線包 {percent}%', 'Building offline ZIP {percent}%', 'オフライン版を作成中 {percent}%'],
   packageDone: ['已開始下載。解壓縮即可啟動本機版。', 'Download started. Extract the ZIP to run locally.', 'ダウンロードを開始しました。展開して起動できます。'],
   packageError: ['打包失敗。請重新連線，或從完整解壓的本機版重試。', 'Could not build the ZIP. Reconnect or retry from a fully extracted copy.', '作成できませんでした。再接続するか、展開済みの完全なコピーから再実行してください。'],
@@ -105,7 +108,7 @@ const messages = {
   light: ['淺色模式', 'Light mode', 'ライトモード'], dark: ['深色模式', 'Dark mode', 'ダークモード'],
   footer: ['Pdf4Agent', 'Pdf4Agent', 'Pdf4Agent'],
   footerPrivacy: ['無追蹤 · 無上傳 · 無廣告', 'No tracking · No uploads · No ads', '追跡なし · アップロードなし · 広告なし'],
-  localServer: ['請使用「啟動工具箱.cmd」開啟完整功能。', 'Use the included launcher or a local HTTP server for full functionality.', 'すべての機能を使うには付属ランチャーまたはローカル HTTP サーバーで開いてください。'],
+  localServer: ['使用 start.cmd 啟動本機網站。', 'Use start.cmd to launch the local website.', 'start.cmd でローカルサイトを起動できます。'],
   unnamed: ['Pdf4Agent_輸出', 'Pdf4Agent_results', 'Pdf4Agent_結果'],
 };
 ['zh-TW','en','ja'].forEach((lang,index)=>registerMessages(lang,'work',Object.fromEntries(Object.entries(messages).map(([key,values])=>[key,values[index]]))));

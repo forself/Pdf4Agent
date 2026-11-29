@@ -14,6 +14,7 @@ const raw = (local, url, mode = 'text') => entries.set(local, { path: local, url
 const npm = (local, name, version, member, mode = 'text') =>
   entries.set(local, { path: local, package: name, version, member, mode });
 
+npm('vendor/licenses/esbuild-MIT.txt', 'esbuild', '0.28.2', 'LICENSE.md');
 for (const item of (await json('licenses/runtime-packages.json')).packages) {
   if (item.name === '@pdf-lib/fontkit') continue;
   for (const local of item.notices) {

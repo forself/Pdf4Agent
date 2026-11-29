@@ -4,6 +4,15 @@
 
 ## 實際操作與輸出
 
+### Pdf4Agent 1.6.0 直接開檔
+
+在 Windows 解壓後，以桌面瀏覽器直接開啟根目錄的 `index.html`。測試使用全新瀏覽器工作階段、斷網模式及禁止 HTTP(S) 請求，檢查未使用放寬檔案權限的瀏覽器旗標。每個工具都透過介面選檔、操作、取得實際下載，並使用獨立的 PDF、影像或 Office 讀取器檢查內容。逐項的輸出名稱、大小、SHA-256 與讀回結果見 [Chrome 報告](tests/file-ui-report.json)與 [Edge 報告](tests/file-edge-ui-report.json)。
+
+- 封裝驗證會將 ZIP 中的入口、程式、元件、字型及引擎資源與兩份瀏覽器報告的整體 SHA-256 比對。
+- 另測純圖片的繁中及日文 OCR、傳統中文字型 CMap 取字，以及 JPEG2000 PDF 的色塊解碼。OCR 結果仍需依原稿校對。
+- Windows 的 `start.cmd` 在有 Node.js 時啟動可瀏覽的本機 HTTP 網站。直接開啟 `index.html` 的測試全程使用 `file://`。
+- 可用 `node tests/file-ui.mjs --root "<完整解壓的資料夾>"` 重跑。開發測試使用 Playwright、Python 與獨立文件讀取器，執行離線網頁本身只需瀏覽器。
+
 ### Pdf4Agent 1.5.0
 
 - 以 `node tests/ui-suites.mjs` 重新操作全部 31 項工具。基本 12 項、進階 13 項、Office 轉 PDF 三項的輕量與完整模式，以及 PDF 轉 Office 三項均有下載結果。測試涵蓋 320、390、1440 像素視窗及三語切換。[本版 UI 結果](tests/release-ui-report.json)

@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'sha256-UP0QZg7irvSMvOBz9mH2PIIE28+57UiavRfeVea0l3g='; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'sha256-UP0QZg7irvSMvOBz9mH2PIIE28+57UiavRfeVea0l3g='; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <script src="js/entry-policy.js"></script>
   <title>Pdf4Agent · PDF 工具箱</title>
   <link rel="icon" href="data:,">
   <link rel="describedby" type="application/json" href="api/catalog.json" title="Pdf4Agent tool catalog">
@@ -19,7 +20,7 @@
   <script defer src="js/pdf-html.js"></script>
   <script defer src="js/pdf-ocr.js"></script>
   <script defer src="js/pdf-office.js"></script>
-  <script type="module" src="js/app.js"></script>
+  <script defer src="js/entry.js"></script>
 </head>
 <body>
   <aside class="sidebar">
@@ -31,7 +32,7 @@
       <button data-category="pages" data-i18n="work.pages"></button><button data-category="images" data-i18n="work.images"></button><button data-category="edit" data-i18n="work.edit"></button><button data-category="security" data-i18n="work.security"></button><button data-category="convert" data-i18n="work.convert"></button>
     </nav>
     <div class="sidebar-note"><span class="shield" aria-hidden="true">◇</span><strong data-i18n="work.privacyTitle"></strong><p data-i18n="work.privacyBody"></p><span class="tiny-badge" data-i18n="work.offline"></span></div>
-    <div class="sidebar-bottom">Bricks4Agent<span>Pdf4Agent · v1.5</span></div>
+    <div class="sidebar-bottom">Bricks4Agent<span>Pdf4Agent · v1.6</span></div>
   </aside>
   <main>
     <header class="topbar"><div class="breadcrumb" id="breadcrumb" data-i18n="work.desk"></div><div class="topbar-actions"><div id="languageControl"></div><button id="themeBtn" class="text-button" data-i18n="work.dark"></button><span class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></span></div></header>

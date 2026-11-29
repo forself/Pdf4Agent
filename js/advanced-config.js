@@ -15,7 +15,15 @@ const h=key=>({component:'Text',textKey:'advanced.'+key});
 const range=()=>({name:'range',component:'TextInput',labelKey:'fields.range',value:'',placeholderKey:'fields.rangePlaceholder',hintKey:'fields.rangeHint'});
 const box=()=>[n('x','x',10,0,99),n('y','y',10,0,99),n('width','width',40,1,100),n('height','height',15,1,100),h('boxHelp')];
 const image=(name,label)=>f(name,'File',label,{accept:'.png,.jpg,.jpeg,image/png,image/jpeg'});
-const office=()=>[{name:'officeMode',component:'Dropdown',labelKey:'office.officeMode',value:'',required:true,items:[{value:'light',labelKey:'office.officeLight'},{value:'full',labelKey:'office.officeFull'}]},{component:'Text',textKey:'office.officeHelp'}];
+const fileEdition = globalThis.location?.protocol === 'file:';
+const office = () => {
+ const items = [{value:'light',labelKey:'office.officeLight'}];
+ if (!fileEdition) items.push({value:'full',labelKey:'office.officeFull'});
+ return [
+  {name:'officeMode',component:'Dropdown',labelKey:'office.officeMode',value:fileEdition?'light':'',required:true,items},
+  {component:'Text',textKey:'office.officeHelp'}
+ ];
+};
 export const additionalSchemas={
  compress:[ch('scale','scale',[['1','dpi72'],['1.5','dpi108'],['2','dpi144']],'1.5'),ch('quality','quality',[['0.5','q50'],['0.75','q75'],['0.9','q90']],'0.75'),h('compressHelp')],
  crop:[range(),n('left','left',20,0,2000),n('right','right',20,0,2000),n('top','top',20,0,2000),n('bottom','bottom',20,0,2000),h('cropHelp')],

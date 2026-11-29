@@ -6,7 +6,7 @@
 
 ## Same-origin or cross-origin client
 
-Serve the complete project over HTTP(S). `file://` cannot run workers reliably. Keep `api/`, `js/`, `vendor/`, `fonts/`, `lib/` and `css/` at their original relative paths; copying only `api/` is insufficient.
+Serve the project over HTTP(S) to use the cross-origin JavaScript API. The standalone tool UI can open directly from `index.html` using its bundled file-mode engines. Keep `api/`, `js/`, `vendor/`, `fonts/`, `lib/` and `css/` at their original relative paths; copying only `api/` is insufficient.
 
 ```js
 import { Pdf4AgentClient } from 'https://forself.github.io/Pdf4Agent/api/client.js';

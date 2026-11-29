@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-29T02:21:31.749Z",
+  "auditedAt": "2026-11-29T02:52:08.042Z",
   "passed": true,
   "scope": "Current publication candidates from Git, or a safe local traversal of a standalone extraction with the shipped ignores, plus complete vendored runtime and notices. Ignored private development folders are not publication inputs. No source repository is modified, staged, committed or pushed by this script.",
   "candidateSource": "git",
   "counts": {
-    "files": 1306,
-    "textFiles": 1033,
-    "bytes": 56134336,
+    "files": 1324,
+    "textFiles": 1051,
+    "bytes": 90866142,
     "excludedUnverifiedAssets": 112,
     "excludedOfficeNativeAssets": 4
   },
@@ -15,7 +15,7 @@
     {
       "name": "verify-licenses.mjs",
       "passed": true,
-      "detail": "PASS two fontkit CFF fixes d645151928f7536c7c1f3f97402000de441c80564f501fb2a9beb5e6176c0036 (verified offline without node_modules)\nPASS Bricks third-party notices: 8 entries, 8 full license files; 112 unverified unused assets excluded.\nPASS 138 license/notice/metadata files; full text present, SHA-256 matches, IJG acknowledgement present."
+      "detail": "PASS two fontkit CFF fixes d645151928f7536c7c1f3f97402000de441c80564f501fb2a9beb5e6176c0036 (verified offline without node_modules)\nPASS Bricks third-party notices: 8 entries, 8 full license files; 112 unverified unused assets excluded.\nPASS 139 license/notice/metadata files; full text present, SHA-256 matches, IJG acknowledgement present."
     },
     {
       "name": "vendor-bricks.mjs",
@@ -30,12 +30,12 @@
     {
       "name": "audit-upstream-licenses.mjs",
       "passed": true,
-      "detail": "PASS 336 upstream-verified notices/assets unchanged; no network used."
+      "detail": "PASS 337 upstream-verified notices/assets unchanged; no network used."
     },
     {
       "name": "public-file-and-privacy-scan",
       "passed": true,
-      "detail": "1306 publication candidates (git), 1033 text files; exact excluded hashes, native Office files, private development files, common credential formats and private account paths checked. Only path/line/category are emitted on failure. This is a defined-pattern audit, not proof that arbitrary credentials or copyright issues cannot exist."
+      "detail": "1324 publication candidates (git), 1051 text files; exact excluded hashes, native Office files, private development files, common credential formats and private account paths checked. Only path/line/category are emitted on failure. This is a defined-pattern audit, not proof that arbitrary credentials or copyright issues cannot exist."
     },
     {
       "name": "original-project-MIT-with-exceptions",

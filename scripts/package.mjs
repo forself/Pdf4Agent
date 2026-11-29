@@ -9,12 +9,12 @@ import {excludedOfficeRuntime} from './office-distribution.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = relative => readFile(path.join(root, relative));
 const metadata = JSON.parse(await read('package.json'));
-for (const args of [['scripts/audit-publication.mjs','--check'], ['api/build-catalog.mjs','--check'], ['scripts/build-offline.mjs']]) {
+for (const args of [['scripts/build-portable.mjs'], ['scripts/audit-publication.mjs','--check'], ['api/build-catalog.mjs','--check'], ['scripts/build-offline.mjs']]) {
   const result = spawnSync(process.execPath, args, {cwd:root, stdio:'inherit'});
   if (result.status !== 0) throw Error('Release check failed: ' + args[0]);
 }
-const directories = ['api','css','fonts','js','lib','licenses','mcp','scripts','tests','vendor'];
-const topFiles = ['.gitattributes','.gitignore','.nojekyll','index.html','sw.js','offline-manifest.json','LICENSE','package.json','package-lock.json','b4a.lock.json','啟動工具箱.cmd'];
+const directories = ['api','css','fonts','js','lib','licenses','mcp','portable','scripts','tests','vendor'];
+const topFiles = ['.gitattributes','.gitignore','.nojekyll','index.html','sw.js','offline-manifest.json','LICENSE','package.json','package-lock.json','b4a.lock.json','start.cmd'];
 const paths = [...topFiles];
 for (const entry of await readdir(root)) if (entry.endsWith('.md')) paths.push(entry);
 async function collect(relative) {

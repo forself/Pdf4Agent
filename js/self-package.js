@@ -1,7 +1,42 @@
 import {descriptor, makeArchive, readDescriptor, sha256} from './release-archive.js';
 
-const base = new URL('../', import.meta.url);
+const base = location.protocol === 'file:' ? new URL('./', document.baseURI) : new URL('../', import.meta.url);
 const cacheName = 'Pdf4Agent-distribution-' + base.href;
+
+// file: pages may open a user-selected directory but cannot fetch sibling
+// source files. Only read the files named in that directory's release manifest.
+function chooseReleaseDirectory() {
+  return new Promise((resolve, reject) => {
+    const picker = document.createElement('input');
+    picker.type = 'file';
+    picker.webkitdirectory = true;
+    picker.hidden = true;
+    const finish = (callback, value) => { picker.remove(); callback(value); };
+    picker.oncancel = () => finish(reject, new DOMException('Directory selection cancelled', 'AbortError'));
+    picker.onchange = () => {
+      const files = new Map();
+      for (const file of picker.files) {
+        const relative = file.webkitRelativePath;
+        files.set(relative.slice(relative.indexOf('/') + 1), file);
+      }
+      finish(resolve, files);
+    };
+    document.body.append(picker);
+    picker.click();
+  });
+}
+
+async function buildFromDirectory(onProgress) {
+  const files = await chooseReleaseDirectory();
+  async function read(path) {
+    const file = files.get(path);
+    if (!file) throw Error('Missing release file: ' + path);
+    return new Uint8Array(await file.arrayBuffer());
+  }
+  const archive = await makeArchive(JSZip, await read(descriptor), read, onProgress);
+  return new Blob([archive], {type:'application/zip'});
+}
+
 async function getBytes(url) {
   const response = await fetch(url, {cache:'no-store'});
   if (!response.ok) throw Error('Cannot read ' + url.pathname + ' (' + response.status + ')');
@@ -9,6 +44,7 @@ async function getBytes(url) {
 }
 
 export async function buildOfflineBundle(onProgress) {
+  if (location.protocol === 'file:') return buildFromDirectory(onProgress);
   const cache = await globalThis.caches?.open(cacheName).catch(() => null);
   const manifestURL = new URL(descriptor, base);
   let bytes;

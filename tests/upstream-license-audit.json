@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-29T02:10:29.549Z",
-  "definitionSha256": "8ced2aad9f6f84227aebe8f8d4601b0a4207c1d137f5761d645929f2312f7ea6",
+  "auditedAt": "2026-11-29T02:43:12.683Z",
+  "definitionSha256": "671aed685cfc1595c6a16f43571ebcc8bd70ae49afebb0a6a80bfecb08effe83",
   "passed": true,
   "scope": "Primary upstream notices and all distributed vendor runtime assets, with npm tarballs verified against publisher registry SHA-512. Binary assets compare byte-for-byte; gzip models compare the decompressed original. Reviewed fontkit changes compare both original and patched hashes. Text permits only CRLF/LF and surrounding whitespace normalization. Derived notices require exact source-contained text or exact comment blocks. This does not attest to native build reproducibility or ownership of original code.",
   "entries": [
@@ -425,6 +425,17 @@
       "packageIntegrity": "sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==",
       "packageLicense": "MIT",
       "metadataURL": "https://registry.npmjs.org/util-deprecate/1.0.2"
+    },
+    {
+      "path": "vendor/licenses/esbuild-MIT.txt",
+      "passed": true,
+      "comparison": "text",
+      "localSha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "sourceSha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "url": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz#package/LICENSE.md",
+      "packageIntegrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
+      "packageLicense": "MIT",
+      "metadataURL": "https://registry.npmjs.org/esbuild/0.28.2"
     },
     {
       "path": "vendor/licenses/fontkit-bundled-original-notices.txt",
