@@ -125,7 +125,8 @@ function updateHeadings() {
   label($('uploadTitle'),officeFormat()?'office.selectOffice':currentTool()?.input==='html'?'advanced.selectHtml':isImages()?'selectImages':'selectPdf',{format:officeFormat()?.toUpperCase()});
   label($('fileHint'),officeFormat()?'office.officeHint':currentTool()?.input==='html'?'advanced.htmlHint':isImages()?'imageHint':'pdfHint',{format:officeFormat()?.toUpperCase()});
   label($('previewHelp'), state.tool === 'reorder' ? 'reorderHelp' : ['extract', 'delete'].includes(state.tool) ? 'selectHelp' : 'sourceHelp');
-  label($('previewTitle'), currentTool()?.engine === 'officeExport' ? 'reverse.previewTitle' : 'previewTitle');
+  const previewHeading = state.tool === 'ocr' ? 'ocrPreviewTitle' : currentTool()?.engine === 'officeExport' ? 'reverse.previewTitle' : 'previewTitle';
+  label($('previewTitle'), previewHeading);
 }
 function showHome(category = 'all') {
   if (state.busy || state.loading) { notify(w('busy')); return; }
@@ -344,6 +345,11 @@ function renderOutputSelector() {
     value: String(state.outputIndex), onChange: value => { state.outputIndex = Number(value); state.pageIndex = 0; renderCandidatePage(); } });
   control.element.id = 'previewOutputSelect'; control.element.setAttribute('aria-label', w('previewDocument'));
 }
+function showPageNumber(pageIndex, pageCount) {
+  label($('previewPageLabel'), 'previewPage', { page: pageIndex + 1, total: pageCount });
+  setDisabled($('previewPrevBtn'), pageIndex === 0);
+  setDisabled($('previewNextBtn'), pageIndex === pageCount - 1);
+}
 async function renderCandidatePage() {
   const token = ++state.previewToken, revision = state.previewRevision, result = state.candidate[state.outputIndex];
   if (!result || revision !== state.revision) return;
@@ -362,6 +368,22 @@ async function renderCandidatePage() {
       setDisabled($('previewPrevBtn'), true); setDisabled($('previewNextBtn'), true); state.rendered = null; return;
     }
     const pdf = result.mime === 'application/pdf';
+    if (state.tool === 'ocr') {
+      const pageCount = result.ocrTextPages.length;
+      const pageIndex = Math.min(state.pageIndex, pageCount - 1);
+      const text = result.ocrTextPages[pageIndex];
+      const hasText = text.trim().length > 0;
+      const textView = $('resultPreviewText');
+      textView.textContent = text;
+      textView.classList.toggle('hidden', !hasText);
+      $('previewEmpty').classList.toggle('hidden', hasText);
+      if (!hasText) label($('previewEmpty'), 'ocrPreviewEmptyPage');
+      state.pageIndex = pageIndex;
+      state.rendered = { resultIndex: state.outputIndex, pageIndex, pageCount, text };
+      showPageNumber(pageIndex, pageCount);
+      previewStatus('ocrPreviewHint');
+      return true;
+    }
     if (officeExport) {
       const {readOfficePreview} = await import('./office-export-preview.js');
       const format=state.tool.slice(4);
@@ -393,8 +415,8 @@ async function renderCandidatePage() {
     img.src = url; img.alt = w('previewPage', { page: pageIndex + 1, total: info.pageCount }); await img.decode();
     if (token !== state.previewToken || revision !== state.revision) return;
     state.pageIndex = pageIndex; state.rendered = { resultIndex: state.outputIndex, pageIndex, scale, url };
-    img.classList.remove('hidden'); $('previewEmpty').classList.add('hidden'); label($('previewPageLabel'), 'previewPage', { page: pageIndex + 1, total: info.pageCount });
-    setDisabled($('previewPrevBtn'), pageIndex === 0); setDisabled($('previewNextBtn'), pageIndex === info.pageCount - 1); previewStatus('previewReady');
+    img.classList.remove('hidden'); $('previewEmpty').classList.add('hidden');
+    showPageNumber(pageIndex, info.pageCount); previewStatus('previewReady');
   } catch (error) { if (token === state.previewToken && revision === state.revision) { state.rendered = null; previewStatus('previewError', { message: officeExport ? w('reverse.previewFailed') : localizedError(error) }); return false; } }
 }
 function updateSheetNavigation() {

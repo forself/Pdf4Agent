@@ -156,6 +156,14 @@ async function exercise(page,[tool,inputFiles,options={}],suffix=''){
   await page.waitForFunction(()=>!document.getElementById('runBtn').disabled);
   const preview=await rendered(page,tool);
   assert.ok(preview.current,'UI preview revision differs from generated result');
+  if(tool==='ocr'){
+    const text=page.locator('#resultPreviewText');
+    assert.ok(await text.isVisible(),'Expected the recognized text to be visible');
+    assert.ok(await page.locator('#resultPreviewImg').isHidden(),'OCR result displayed a page image');
+    const recognized=(await text.innerText()).replace(/\s+/g,' ').trim();
+    for(const phrase of ['OFFLINE OCR TEST','2026','HELLO WORLD'])assert.ok(recognized.includes(phrase),'Missing OCR preview text: '+phrase);
+    preview.view='recognized-text';
+  }
   const saves=page.locator('[data-save]'), count=await saves.count();
   assert.equal(count,tool==='split'?2:1);
   const outputs=[];

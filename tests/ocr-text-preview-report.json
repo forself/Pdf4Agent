@@ -1,0 +1,58 @@
+{
+  "suite": "recognized-text-preview",
+  "version": "1.6.1",
+  "cases": [
+    {
+      "protocol": "http:",
+      "offline": false,
+      "sourceTextLayer": [
+        "",
+        "",
+        ""
+      ],
+      "previewText": [
+        "FIRST PAGE\nALPHA RIVER\n",
+        "",
+        "THIRD PAGE\nBLUE OCEAN\n"
+      ],
+      "pdfTextLayer": [
+        "FIRST PAGE \nALPHA RIVER\n",
+        "",
+        "THIRD PAGE \nBLUE OCEAN\n"
+      ],
+      "downloadSHA256": "0c29a0b65f420ee41ca0209c94329ce908ac1a6dafc26664d5d842b10c3242e0",
+      "blankPage": true,
+      "backNavigation": true,
+      "cleared": true,
+      "networkOutsideOrigin": [],
+      "pass": true
+    },
+    {
+      "protocol": "file:",
+      "offline": true,
+      "sourceTextLayer": [
+        "",
+        "",
+        ""
+      ],
+      "previewText": [
+        "FIRST PAGE\nALPHA RIVER\n",
+        "",
+        "THIRD PAGE\nBLUE OCEAN\n"
+      ],
+      "pdfTextLayer": [
+        "FIRST PAGE \nALPHA RIVER\n",
+        "",
+        "THIRD PAGE \nBLUE OCEAN\n"
+      ],
+      "downloadSHA256": "6f807735af679270aca374e0449c5fcc2ddc88bdb235f2ec8cfd720c827371b1",
+      "blankPage": true,
+      "backNavigation": true,
+      "cleared": true,
+      "networkOutsideOrigin": [],
+      "pass": true
+    }
+  ],
+  "browser": "158.0.8127.38",
+  "pass": true
+}

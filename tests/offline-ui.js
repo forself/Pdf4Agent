@@ -38,7 +38,7 @@ async (page)=>{
   await page.locator('#language-select').waitFor();
   await page.locator('#select-language').click();await page.locator('.dropdown__menu:visible .dropdown__option[data-value="eng"]').click();
   await page.locator('#runBtn').click();await page.locator('#resultPanel').waitFor({state:'visible',timeout:180000});
-  report.output=await page.evaluate(async()=>{const value=await window.pdfToolboxDiagnostics();if(!value.previewReady||!document.getElementById('resultPreviewImg').src.startsWith('data:image'))throw Error('No offline actual-output preview');return value.previewResults;});
+  report.output=await page.evaluate(async()=>{const value=await window.pdfToolboxDiagnostics();const text=document.getElementById('resultPreviewText');if(!value.previewReady||!text.getClientRects().length||!/OFFLINE\s+OCR\s+TEST/i.test(text.textContent)||document.getElementById('resultPreviewImg').getClientRects().length)throw Error('No offline recognized-text preview');return value.previewResults;});
   report.checks.push({name:'offline-reload-ui-ocr-pdf-preview',pass:true});
   const fileEvent=page.waitForEvent('download');await page.locator('[data-save="0"]').click();const file=await fileEvent;await file.saveAs('output/playwright/offline/searchable-offline.pdf');
   report.download=file.suggestedFilename();report.checks.push({name:'offline-real-result-download',pass:true});

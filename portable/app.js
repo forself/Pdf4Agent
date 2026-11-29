@@ -48032,6 +48032,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     cancel: ["取消處理", "Cancel", "キャンセル"],
     startHint: ["加入檔案後，會自動產生結果預覽。", "Add files to generate a live result preview.", "ファイルを追加すると結果プレビューを生成します。"],
     previewTitle: ["所見即所得 · 結果預覽", "What you see is what you export", "表示した結果をそのまま保存"],
+    ocrPreviewTitle: ["OCR 辨識文字", "OCR text", "OCR 認識テキスト"],
+    ocrPreviewEmptyPage: ["此頁未辨識出文字。", "No text was recognized on this page.", "このページでは文字が認識されませんでした。"],
+    ocrPreviewHint: ["可選取並複製辨識文字。下載的 PDF 含有可搜尋的文字層。", "Select and copy the recognized text. The downloaded PDF includes a searchable text layer.", "認識した文字を選択してコピーできます。ダウンロードする PDF には検索可能なテキスト層が含まれます。"],
     previewEmpty: ["加入檔案並調整設定，這裡會顯示實際輸出結果。", "Add files and adjust settings to see the actual output here.", "ファイルと設定を変更すると実際の出力結果がここに表示されます。"],
     previewBuilding: ["正在更新實際輸出預覽…", "Updating the actual output preview…", "実際の出力プレビューを更新中…"],
     previewReady: ["這份預覽與匯出的檔案內容相同。", "The preview and exported file contain the same result.", "このプレビューと保存するファイルの内容は同じです。"],
@@ -48419,7 +48422,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       $("workTitle").textContent = t(tool.titleKey), $("workDescription").textContent = t(tool.descriptionKey), $("breadcrumb").textContent = w("desk") + " / " + t(tool.titleKey);
     } else
       label($("toolsTitle"), state2.category === "all" ? "findTool" : state2.category), $("breadcrumb").textContent = w("desk") + " / " + w(state2.category);
-    label($("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "selectImages" : "selectPdf", { format: officeFormat()?.toUpperCase() }), label($("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label($("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp"), label($("previewTitle"), currentTool()?.engine === "officeExport" ? "reverse.previewTitle" : "previewTitle");
+    label($("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "selectImages" : "selectPdf", { format: officeFormat()?.toUpperCase() }), label($("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label($("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp");
+    let previewHeading = state2.tool === "ocr" ? "ocrPreviewTitle" : currentTool()?.engine === "officeExport" ? "reverse.previewTitle" : "previewTitle";
+    label($("previewTitle"), previewHeading);
   }
   function showHome(category = "all") {
     if (state2.busy || state2.loading) {
@@ -48674,6 +48679,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     });
     control.element.id = "previewOutputSelect", control.element.setAttribute("aria-label", w("previewDocument"));
   }
+  function showPageNumber(pageIndex, pageCount) {
+    label($("previewPageLabel"), "previewPage", { page: pageIndex + 1, total: pageCount }), setDisabled($("previewPrevBtn"), pageIndex === 0), setDisabled($("previewNextBtn"), pageIndex === pageCount - 1);
+  }
   async function renderCandidatePage() {
     let token = ++state2.previewToken, revision = state2.previewRevision, result = state2.candidate[state2.outputIndex];
     if (!result || revision !== state2.revision) return;
@@ -48692,6 +48700,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         return;
       }
       let pdf = result.mime === "application/pdf";
+      if (state2.tool === "ocr") {
+        let pageCount = result.ocrTextPages.length, pageIndex2 = Math.min(state2.pageIndex, pageCount - 1), text2 = result.ocrTextPages[pageIndex2], hasText = text2.trim().length > 0, textView = $("resultPreviewText");
+        return textView.textContent = text2, textView.classList.toggle("hidden", !hasText), $("previewEmpty").classList.toggle("hidden", hasText), hasText || label($("previewEmpty"), "ocrPreviewEmptyPage"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount, text: text2 }, showPageNumber(pageIndex2, pageCount), previewStatus("ocrPreviewHint"), !0;
+      }
       if (officeExport) {
         let { readOfficePreview: readOfficePreview2 } = await Promise.resolve().then(() => (init_office_export_preview(), office_export_preview_exports)), format = state2.tool.slice(4), preview = await readOfficePreview2(result, format), pageIndex2 = Math.min(state2.pageIndex, preview.count - 1), { element, name } = await preview.render(pageIndex2);
         return token !== state2.previewToken || revision !== state2.revision ? void 0 : (element.hasChildNodes() || (element.textContent = w("reverse.emptyPage")), officeHost.replaceChildren(element), officeHost.dataset.pageIndex = String(pageIndex2), officeHost.classList.remove("hidden"), $("previewEmpty").classList.add("hidden"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount: preview.count, format, text: element.textContent }, label($("previewPageLabel"), "reverse." + format + "Page", { page: pageIndex2 + 1, total: preview.count, name }), setDisabled($("previewPrevBtn"), pageIndex2 === 0), setDisabled($("previewNextBtn"), pageIndex2 === preview.count - 1), format === "xlsx" ? updateSheetNavigation() : previewStatus("reverse.preview"), !0);
@@ -48706,7 +48718,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let reader = new FileReader();
         reader.onload = () => resolve(reader.result), reader.onerror = reject, reader.readAsDataURL(new Blob([result.bytes], { type: result.mime }));
       }), token !== state2.previewToken || revision !== state2.revision || (img.src = url, img.alt = w("previewPage", { page: pageIndex + 1, total: info.pageCount }), await img.decode(), token !== state2.previewToken || revision !== state2.revision)) return;
-      state2.pageIndex = pageIndex, state2.rendered = { resultIndex: state2.outputIndex, pageIndex, scale, url }, img.classList.remove("hidden"), $("previewEmpty").classList.add("hidden"), label($("previewPageLabel"), "previewPage", { page: pageIndex + 1, total: info.pageCount }), setDisabled($("previewPrevBtn"), pageIndex === 0), setDisabled($("previewNextBtn"), pageIndex === info.pageCount - 1), previewStatus("previewReady");
+      state2.pageIndex = pageIndex, state2.rendered = { resultIndex: state2.outputIndex, pageIndex, scale, url }, img.classList.remove("hidden"), $("previewEmpty").classList.add("hidden"), showPageNumber(pageIndex, info.pageCount), previewStatus("previewReady");
     } catch (error) {
       if (token === state2.previewToken && revision === state2.revision)
         return state2.rendered = null, previewStatus("previewError", { message: officeExport ? w("reverse.previewFailed") : localizedError(error) }), !1;

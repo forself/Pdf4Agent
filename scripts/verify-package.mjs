@@ -28,6 +28,12 @@ for(const name of reports){
  const file='tests/'+name+'-report.json';
  const report=await json(file);if(report.pass!==true)throw Error('ZIP includes failed or missing verification: '+file);
 }
+const ocrPreview=await json('tests/ocr-text-preview-report.json');
+if(ocrPreview.version!==release.version || !ocrPreview.pass ||
+   !['file:', 'http:'].every(protocol => ocrPreview.cases.some(c =>
+     c.protocol===protocol && c.pass && c.blankPage && c.backNavigation && c.cleared))) {
+  throw Error('Missing OCR text preview verification for this release');
+}
 const reverseUI=await json('tests/reverse-office-verification-report.json');
 const ui=await json('tests/release-ui-report.json');
 if(ui.version!==release.version||!ui.pass||Object.values(ui.suites).some(s=>[...s.cases,...s.checks].some(c=>c.pass!==true)))throw Error('Failed release UI verification');

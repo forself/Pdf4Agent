@@ -4,6 +4,10 @@
 
 ## 實際操作與輸出
 
+### Pdf4Agent 1.6.1 OCR 文字預覽
+
+在手機寬度的 Chrome 中，以 HTTP 開啟工具及斷網直接開啟 `index.html`，分別辨識一份三頁純影像 PDF。第一、三頁顯示兩行不同的文字，第二頁顯示「此頁未辨識出文字。」。測試也確認往返換頁與清除後的預覽狀態，並逐頁讀回下載 PDF 的文字層，與畫面比對。[OCR 文字預覽實測紀錄](tests/ocr-text-preview-report.json)
+
 ### Pdf4Agent 1.6.0 直接開檔
 
 在 Windows 解壓後，以桌面瀏覽器直接開啟根目錄的 `index.html`。測試使用全新瀏覽器工作階段、斷網模式及禁止 HTTP(S) 請求，檢查未使用放寬檔案權限的瀏覽器旗標。每個工具都透過介面選檔、操作、取得實際下載，並使用獨立的 PDF、影像或 Office 讀取器檢查內容。逐項的輸出名稱、大小、SHA-256 與讀回結果見 [Chrome 報告](tests/file-ui-report.json)與 [Edge 報告](tests/file-edge-ui-report.json)。

@@ -101,6 +101,7 @@
       worker = await abortable(initializing, signal, t);
       await abortable(worker.setParameters({ user_defined_dpi: '150', tessedit_pageseg_mode: pageLayouts[layout] }), signal, t);
       const merged = await global.PDFLib.PDFDocument.create();
+      const ocrTextPages = [];
       for (pageIndex = 0; pageIndex < pageCount; pageIndex++) {
         check(signal, t); progress(0.12 + 0.85 * pageIndex / pageCount, t('page', { current: pageIndex + 1, total: pageCount }));
         const page = await document.getPage(pageIndex + 1), viewport = page.getViewport({ scale });
@@ -110,6 +111,7 @@
         const recognized = await abortable(worker.recognize(canvas, { pdfTitle: outputName(options, files[0]), pdfTextOnly: false }, { pdf: true, text: true }), signal, t);
         check(signal, t);
         if (!recognized.data.pdf || !recognized.data.pdf.length) throw new Error(t('failed'));
+        ocrTextPages.push(recognized.data.text ?? '');
         const ocrPDF = await global.PDFLib.PDFDocument.load(recognized.data.pdf);
         const [ocrPage] = await merged.copyPages(ocrPDF, [0]);
         const size = dimensions[pageIndex]; ocrPage.scale(size.width / ocrPage.getWidth(), size.height / ocrPage.getHeight()); merged.addPage(ocrPage);
@@ -117,7 +119,7 @@
       }
       check(signal, t); merged.setCreator('Offline PDF Toolbox / Tesseract.js'); merged.setProducer('pdf-lib / Tesseract');
       const output = await merged.save(); await offlineReady; check(signal, t); progress(1, t('done'));
-      return [{ name: outputName(options, files[0]), mime: 'application/pdf', bytes: output }];
+      return [{ name: outputName(options, files[0]), mime: 'application/pdf', bytes: output, ocrTextPages }];
     } catch (error) {
       if (signal && signal.aborted || error.name === 'AbortError') throw abortError(t);
       if (Object.values(messages).some(dictionary => Object.values(dictionary).includes(error.message))) throw error;
