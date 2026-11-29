@@ -1,0 +1,204 @@
+{
+  "suite": "offline-ocr-three-local-fast-models",
+  "checks": [
+    {
+      "name": "image-only-source",
+      "pass": true
+    },
+    {
+      "name": "eng-searchable-geometry-output",
+      "pass": true
+    },
+    {
+      "name": "chi_tra-searchable-geometry-output",
+      "pass": true
+    },
+    {
+      "name": "jpn-searchable-geometry-output",
+      "pass": true
+    },
+    {
+      "name": "abort-before-start",
+      "pass": true
+    },
+    {
+      "name": "abort-active-worker",
+      "pass": true
+    },
+    {
+      "name": "two-page-searchable-output-distinct-sizes",
+      "pass": true
+    },
+    {
+      "name": "chi_tra-actual-CJK-characters",
+      "pass": true
+    },
+    {
+      "name": "jpn-actual-CJK-characters",
+      "pass": true
+    }
+  ],
+  "timings": [
+    {
+      "language": "eng",
+      "milliseconds": 458
+    },
+    {
+      "language": "chi_tra",
+      "milliseconds": 509
+    },
+    {
+      "language": "jpn",
+      "milliseconds": 444
+    }
+  ],
+  "outputs": [
+    {
+      "language": "eng",
+      "name": "OCR-eng.pdf",
+      "bytes": 25163,
+      "hash": "7e083ac65ff962917bcf4ea14c48b230f1b5d8d16abecf37be370b973d9bc408",
+      "text": "OFFLINE   OCR   TEST   2026  Searchable   PDF   stays   on   this   device.",
+      "meanPixelDifference": 0,
+      "path": "output/playwright/ocr-engine/OCR-eng.pdf"
+    },
+    {
+      "language": "chi_tra",
+      "name": "OCR-chi_tra.pdf",
+      "bytes": 25163,
+      "hash": "7e083ac65ff962917bcf4ea14c48b230f1b5d8d16abecf37be370b973d9bc408",
+      "text": "OFFLINE   OCR   TEST   2026  Searchable   PDF   stays   on   this   device.",
+      "meanPixelDifference": 0,
+      "path": "output/playwright/ocr-engine/OCR-chi_tra.pdf"
+    },
+    {
+      "language": "jpn",
+      "name": "OCR-jpn.pdf",
+      "bytes": 25163,
+      "hash": "4c3f57aa53bbd30a8f0adbcc80cb621f4784fdaa9e96b31b79b8c36ad11ea1ad",
+      "text": "OFFLINE   OCR   TEST   2026  Searchable   PDF   stays   on   this   device.",
+      "meanPixelDifference": 0,
+      "path": "output/playwright/ocr-engine/OCR-jpn.pdf"
+    },
+    {
+      "language": "chi_tra",
+      "name": "OCR-chi_tra-characters.pdf",
+      "bytes": 20560,
+      "text": "葵骨中文離線文件測試",
+      "path": "output/playwright/ocr-engine/OCR-chi_tra-characters.pdf"
+    },
+    {
+      "language": "jpn",
+      "name": "OCR-jpn-characters.pdf",
+      "bytes": 18357,
+      "text": "日本語の文字認識テスト",
+      "path": "output/playwright/ocr-engine/OCR-jpn-characters.pdf"
+    }
+  ],
+  "characterRecognition": [
+    {
+      "language": "chi_tra",
+      "source": "繁體中文離線文件測試",
+      "auto": {
+        "recognized": "葵體\"文離線文件測試",
+        "editDistance": 2,
+        "characterErrorRate": 0.2
+      },
+      "line": {
+        "recognized": "葵骨中文離線文件測試",
+        "editDistance": 2,
+        "characters": 10,
+        "characterErrorRate": 0.2
+      },
+      "limitation": "A clean synthetic scan fixture; this is not a general document accuracy benchmark. Auto segmentation and recognition can misread or omit characters."
+    },
+    {
+      "language": "jpn",
+      "source": "日本語の文字認識テスト",
+      "auto": {
+        "recognized": "本語の文字誰識テスト",
+        "editDistance": 2,
+        "characterErrorRate": 0.18181818181818182
+      },
+      "line": {
+        "recognized": "日本語の文字認識テスト",
+        "editDistance": 0,
+        "characters": 11,
+        "characterErrorRate": 0
+      },
+      "limitation": "A clean synthetic scan fixture; this is not a general document accuracy benchmark. Auto segmentation and recognition can misread or omit characters."
+    }
+  ],
+  "errors": [],
+  "externalRequests": [],
+  "runtimeRequests": [
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract.esm.min.js",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/eng.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/chi_tra.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/jpn.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/eng.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/eng.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/fonts/NotoSansTC-Regular.otf",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/chi_tra.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/chi_tra.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/jpn.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/jpn.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs"
+  ],
+  "pass": true,
+  "recordedAt": "2026-11-28T20:14:35.097Z",
+  "fixtureFont": {
+    "path": "fonts/NotoSansTC-Regular.otf",
+    "bytes": 5683368,
+    "sha256": "5bab0cb3c1cf89dde07c4a95a4054b195afbcfe784d69d75c340780712237537"
+  }
+}

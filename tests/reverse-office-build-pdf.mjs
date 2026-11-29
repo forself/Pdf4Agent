@@ -1,0 +1,36 @@
+// Build valid original inputs with the same reviewed fontkit runtime; native
+// MuPDF validates the resulting file separately in the Python fixture script.
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {PDFDocument,StandardFonts,rgb} from 'pdf-lib';
+globalThis.self=globalThis;
+await import('../vendor/fontkit.umd.min.js');
+const project=path.resolve(fileURLToPath(new URL('../',import.meta.url)));
+const directory=path.join(project,'tests/fixtures');
+const doc=await PDFDocument.create();doc.registerFontkit(globalThis.fontkit);
+const font=await doc.embedFont(await fs.readFile(path.join(project,'fonts/NotoSansTC-Regular.otf')),{subset:true});
+const western=await doc.embedFont(StandardFonts.Helvetica),westernCharacters=new Set(western.getCharacterSet());
+const page=(width,height)=>doc.addPage([width,height]);
+const text=(p,value,x,y,size=16)=>{let run='',selected=null;const flush=()=>{if(!run)return;p.drawText(run,{x,y:p.getHeight()-y,size,font:selected,color:rgb(0,0,0)});x+=selected.widthOfTextAtSize(run,size);run='';};for(const char of value){const next=westernCharacters.has(char.codePointAt(0))?western:font;if(next!==selected){flush();selected=next;}run+=char;}flush();};
+const first=page(595.28,841.89);
+text(first,'R1 ORIGINAL PAGE',40,55,24);text(first,'繁體中文 日本語 測試',40,94,18);
+text(first,'Café & <Invoice> "quoted" O\'Reilly 2026',40,132,15);
+text(first,'Currency: € 12.50 ± 3 × 4 ÷ 2 – —',40,168,15);
+text(first,'Identifier 00123 and =SUM(A1:A2) stay editable text',40,205,14);
+first.drawRectangle({x:410,y:first.getHeight()-410,width:120,height:90,color:rgb(.18,.55,.82)});
+const second=page(680,520);
+text(second,'R2 TABLE PAGE',40,55,24);
+for(const y of [85,125,165,205,245])second.drawLine({start:{x:40,y:520-y},end:{x:620,y:520-y},thickness:.7,color:rgb(.45,.45,.45)});
+for(const x of [40,270,410,620])second.drawLine({start:{x,y:520-85},end:{x,y:520-245},thickness:.7,color:rgb(.45,.45,.45)});
+for(const[y,row]of [[110,['ITEM','QTY','PRICE']],[150,['ALPHA','2','12.50']],[190,['BETA','3','20.25']],[230,['00123','=SUM(A1:A2)','9007199254740993']]])row.forEach((value,index)=>text(second,value,[50,280,420][index],y));
+text(second,'TOTAL 85.75',40,290);
+const third=page(612,792);
+text(third,'R3 LAST PAGE',40,55,24);text(third,'繁體中文 日本語 第三頁',40,95,18);
+text(third,"XML <tag> & © 'apostrophe'",40,132);
+text(third,'New paragraph: line one',40,185);text(third,'Second line, keep spaces.',40,216);
+const scan=await doc.embedPng(await fs.readFile(path.join(directory,'reverse-office-scan.png')));
+page(900,500).drawImage(scan,{x:0,y:0,width:900,height:500});
+doc.setTitle('Original editable Office verification');doc.setAuthor('Local fixture generator');doc.setProducer('Original local verification fixture');
+doc.setCreationDate(new Date('2024-01-01T00:00:00Z'));doc.setModificationDate(new Date('2024-01-01T00:00:00Z'));
+await fs.writeFile(path.join(directory,'reverse-office-source.pdf'),await doc.save());

@@ -1,0 +1,40 @@
+{
+  "suite": "cross-origin-iframe-parent-CSP",
+  "checks": [
+    {
+      "name": "cross-origin host initialization",
+      "pass": true
+    },
+    {
+      "name": "ordinary parent has no isolation requirement for core tools",
+      "pass": true
+    },
+    {
+      "name": "strict worker-src none actually blocks a parent worker",
+      "pass": true
+    },
+    {
+      "name": "QPDF worker encryption succeeds inside cross-origin host",
+      "pass": true
+    },
+    {
+      "name": "local OCR worker+WASM succeeds despite parent worker ban",
+      "pass": true
+    },
+    {
+      "name": "HTML rendering has nonempty page image under parent style-src none",
+      "pass": true
+    },
+    {
+      "name": "no parent style-src violations from iframe placement",
+      "pass": true
+    },
+    {
+      "name": "no unexpected external requests",
+      "pass": true
+    }
+  ],
+  "started": "2026-11-29T02:20:34.490Z",
+  "pass": true,
+  "finished": "2026-11-29T02:20:36.443Z"
+}

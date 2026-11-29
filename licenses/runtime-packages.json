@@ -1,0 +1,226 @@
+{
+  "schemaVersion": 1,
+  "jszipLicenseChoice": "MIT",
+  "packages": [
+    {
+      "name": "pdf-lib",
+      "version": "1.17.1",
+      "license": "MIT",
+      "source": "https://pdf-lib.js.org",
+      "notices": [
+        "vendor/licenses/dependencies/pdf-lib__LICENSE.md"
+      ],
+      "scope": "distributed runtime",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "@pdf-lib/fontkit",
+      "version": "1.1.1",
+      "license": "MIT",
+      "source": "git://github.com/Hopding/fontkit.git",
+      "notices": [
+        "vendor/licenses/fontkit.txt"
+      ],
+      "scope": "distributed runtime",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "@pdf-lib/standard-fonts",
+      "version": "1.0.0",
+      "license": "MIT",
+      "source": "https://github.com/Hopding/standard-fonts",
+      "notices": [
+        "vendor/licenses/dependencies/pdf-lib__standard-fonts__LICENSE.md"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "@pdf-lib/upng",
+      "version": "1.0.1",
+      "license": "MIT",
+      "source": "https://github.com/Hopding/upng",
+      "notices": [
+        "vendor/licenses/dependencies/pdf-lib__upng__LICENSE"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "jszip",
+      "version": "3.10.1",
+      "license": "(MIT OR GPL-3.0-or-later)",
+      "source": "https://github.com/Stuk/jszip.git",
+      "notices": [
+        "vendor/licenses/dependencies/jszip__LICENSE.markdown"
+      ],
+      "scope": "distributed runtime",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "pako",
+      "version": "1.0.11",
+      "license": "(MIT AND Zlib)",
+      "source": "https://github.com/nodeca/pako",
+      "notices": [
+        "vendor/licenses/dependencies/pako__LICENSE"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "tslib",
+      "version": "1.14.1",
+      "license": "0BSD",
+      "source": "https://github.com/Microsoft/tslib.git",
+      "notices": [
+        "vendor/licenses/dependencies/tslib__LICENSE.txt"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "lie",
+      "version": "3.3.0",
+      "license": "MIT",
+      "source": "https://github.com/calvinmetcalf/lie.git",
+      "notices": [
+        "vendor/licenses/dependencies/lie__license.md"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "immediate",
+      "version": "3.0.6",
+      "license": "MIT",
+      "source": "git://github.com/calvinmetcalf/immediate.git",
+      "notices": [
+        "vendor/licenses/dependencies/immediate__LICENSE.txt"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "readable-stream",
+      "version": "2.3.8",
+      "license": "MIT",
+      "source": "git://github.com/nodejs/readable-stream",
+      "notices": [
+        "vendor/licenses/dependencies/readable-stream__LICENSE"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "core-util-is",
+      "version": "1.0.3",
+      "license": "MIT",
+      "source": "git://github.com/isaacs/core-util-is",
+      "notices": [
+        "vendor/licenses/dependencies/core-util-is__LICENSE"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "inherits",
+      "version": "2.0.4",
+      "license": "ISC",
+      "source": null,
+      "notices": [
+        "vendor/licenses/dependencies/inherits__LICENSE"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "isarray",
+      "version": "1.0.0",
+      "license": "MIT",
+      "source": "git://github.com/juliangruber/isarray.git",
+      "notices": [
+        "vendor/licenses/dependencies/isarray__README-license.txt"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "process-nextick-args",
+      "version": "2.0.1",
+      "license": "MIT",
+      "source": "https://github.com/calvinmetcalf/process-nextick-args.git",
+      "notices": [
+        "vendor/licenses/dependencies/process-nextick-args__license.md"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "safe-buffer",
+      "version": "5.1.2",
+      "license": "MIT",
+      "source": "git://github.com/feross/safe-buffer.git",
+      "notices": [
+        "vendor/licenses/dependencies/safe-buffer__LICENSE"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "string_decoder",
+      "version": "1.1.1",
+      "license": "MIT",
+      "source": "git://github.com/nodejs/string_decoder.git",
+      "notices": [
+        "vendor/licenses/dependencies/string_decoder__LICENSE"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "util-deprecate",
+      "version": "1.0.2",
+      "license": "MIT",
+      "source": "git://github.com/TooTallNate/util-deprecate.git",
+      "notices": [
+        "vendor/licenses/dependencies/util-deprecate__LICENSE"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "setimmediate",
+      "version": "1.0.5",
+      "license": "MIT",
+      "source": null,
+      "notices": [
+        "vendor/licenses/dependencies/setimmediate__LICENSE.txt"
+      ],
+      "scope": "companion notices for dependencies bundled into runtime UMD files",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "pdfjs-dist",
+      "version": "5.4.624",
+      "license": "Apache-2.0",
+      "source": "git+https://github.com/mozilla/pdf.js.git",
+      "notices": [
+        "vendor/licenses/dependencies/pdfjs-dist__LICENSE"
+      ],
+      "scope": "distributed runtime",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    },
+    {
+      "name": "@neslinesli93/qpdf-wasm",
+      "version": "0.3.1",
+      "license": "ISC",
+      "source": "https://github.com/neslinesli93/qpdf-wasm.git",
+      "notices": [
+        "vendor/licenses/dependencies/neslinesli93__qpdf-wasm__LICENSE"
+      ],
+      "scope": "distributed runtime",
+      "versionEvidence": "installed package-lock resolution; transitive browser bundle build versions are not asserted where upstream does not publish them"
+    }
+  ]
+}

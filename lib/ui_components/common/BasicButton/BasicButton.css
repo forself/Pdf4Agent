@@ -1,0 +1,557 @@
+/**
+ * BasicButton Component Styles
+ * 一般操作按鈕樣式
+ */
+
+/* ===== 按鈕群組 ===== */
+.basic-btn-group {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.basic-btn-group--vertical {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.basic-btn-group--right {
+    justify-content: flex-end;
+}
+
+.basic-btn-group--center {
+    justify-content: center;
+}
+
+.basic-btn-group--spread {
+    justify-content: space-between;
+    width: 100%;
+}
+
+/* ===== 基礎按鈕 ===== */
+.basic-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--cl-radius-md);
+    cursor: pointer;
+    transition: all var(--cl-transition-material);
+    font-weight: 500;
+    font-family: inherit;
+    position: relative;
+    white-space: nowrap;
+}
+
+.basic-btn:focus {
+    outline: none;
+}
+
+.basic-btn:focus-visible {
+    outline: 2px solid var(--cl-primary);
+    outline-offset: 2px;
+}
+
+.basic-btn__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.basic-btn__icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== 尺寸 ===== */
+.basic-btn--small {
+    padding: 6px 14px;
+    font-size: var(--cl-font-size-sm);
+    gap: 4px;
+}
+
+.basic-btn--small .basic-btn__icon {
+    width: 14px;
+    height: 14px;
+}
+
+.basic-btn--medium {
+    padding: 8px 18px;
+    font-size: var(--cl-font-size-lg);
+    gap: 6px;
+}
+
+.basic-btn--medium .basic-btn__icon {
+    width: 16px;
+    height: 16px;
+}
+
+.basic-btn--large {
+    padding: 12px 28px;
+    font-size: var(--cl-font-size-xl);
+    gap: 8px;
+}
+
+.basic-btn--large .basic-btn__icon {
+    width: 20px;
+    height: 20px;
+}
+
+/* ===== Primary 變體 ===== */
+.basic-btn--confirm.basic-btn--primary {
+    background: var(--cl-success);
+}
+
+.basic-btn--yes.basic-btn--primary {
+    background: var(--cl-success);
+}
+
+.basic-btn--cancel.basic-btn--primary {
+    background: var(--cl-grey);
+}
+
+.basic-btn--no.basic-btn--primary {
+    background: var(--cl-danger);
+}
+
+.basic-btn--done.basic-btn--primary {
+    background: var(--cl-primary);
+}
+
+.basic-btn--close.basic-btn--primary {
+    background: var(--cl-grey-dark);
+}
+
+.basic-btn--search.basic-btn--primary {
+    background: var(--cl-primary);
+}
+
+.basic-btn--clear.basic-btn--primary {
+    background: var(--cl-warning);
+}
+
+.basic-btn--reset.basic-btn--primary {
+    background: var(--cl-purple);
+}
+
+.basic-btn--save.basic-btn--primary {
+    background: var(--cl-success);
+}
+
+.basic-btn--apply.basic-btn--primary {
+    background: var(--cl-cyan);
+}
+
+.basic-btn--copy.basic-btn--primary {
+    background: var(--cl-blue-grey);
+}
+
+.basic-btn--refresh.basic-btn--primary {
+    background: var(--cl-info);
+}
+
+.basic-btn--addRow.basic-btn--primary {
+    background: var(--cl-light-green);
+}
+
+.basic-btn--selectAll.basic-btn--primary {
+    background: var(--cl-indigo);
+}
+
+.basic-btn--deselectAll.basic-btn--primary {
+    background: var(--cl-grey);
+}
+
+.basic-btn--back.basic-btn--primary {
+    background: var(--cl-blue-grey);
+}
+
+.basic-btn--next.basic-btn--primary {
+    background: var(--cl-primary);
+}
+
+.basic-btn--prev.basic-btn--primary {
+    background: var(--cl-blue-grey);
+}
+
+.basic-btn--expandAll.basic-btn--primary {
+    background: var(--cl-brown);
+}
+
+.basic-btn--collapseAll.basic-btn--primary {
+    background: var(--cl-brown);
+}
+
+.basic-btn--primary {
+    color: var(--cl-text-inverse);
+    border: none;
+}
+
+.basic-btn--primary:hover:not(:disabled) {
+    filter: brightness(0.9);
+}
+
+/* ===== Secondary 變體 ===== */
+.basic-btn--secondary {
+    background: var(--cl-bg);
+    border-width: 2px;
+    border-style: solid;
+}
+
+.basic-btn--confirm.basic-btn--secondary {
+    color: var(--cl-success);
+    border-color: var(--cl-success);
+}
+
+.basic-btn--yes.basic-btn--secondary {
+    color: var(--cl-success);
+    border-color: var(--cl-success);
+}
+
+.basic-btn--cancel.basic-btn--secondary {
+    color: var(--cl-grey);
+    border-color: var(--cl-grey);
+}
+
+.basic-btn--no.basic-btn--secondary {
+    color: var(--cl-danger);
+    border-color: var(--cl-danger);
+}
+
+.basic-btn--done.basic-btn--secondary {
+    color: var(--cl-primary);
+    border-color: var(--cl-primary);
+}
+
+.basic-btn--close.basic-btn--secondary {
+    color: var(--cl-grey-dark);
+    border-color: var(--cl-grey-dark);
+}
+
+.basic-btn--search.basic-btn--secondary {
+    color: var(--cl-primary);
+    border-color: var(--cl-primary);
+}
+
+.basic-btn--clear.basic-btn--secondary {
+    color: var(--cl-warning);
+    border-color: var(--cl-warning);
+}
+
+.basic-btn--reset.basic-btn--secondary {
+    color: var(--cl-purple);
+    border-color: var(--cl-purple);
+}
+
+.basic-btn--save.basic-btn--secondary {
+    color: var(--cl-success);
+    border-color: var(--cl-success);
+}
+
+.basic-btn--apply.basic-btn--secondary {
+    color: var(--cl-cyan);
+    border-color: var(--cl-cyan);
+}
+
+.basic-btn--copy.basic-btn--secondary {
+    color: var(--cl-blue-grey);
+    border-color: var(--cl-blue-grey);
+}
+
+.basic-btn--refresh.basic-btn--secondary {
+    color: var(--cl-info);
+    border-color: var(--cl-info);
+}
+
+.basic-btn--addRow.basic-btn--secondary {
+    color: var(--cl-light-green);
+    border-color: var(--cl-light-green);
+}
+
+.basic-btn--selectAll.basic-btn--secondary {
+    color: var(--cl-indigo);
+    border-color: var(--cl-indigo);
+}
+
+.basic-btn--deselectAll.basic-btn--secondary {
+    color: var(--cl-grey);
+    border-color: var(--cl-grey);
+}
+
+.basic-btn--back.basic-btn--secondary {
+    color: var(--cl-blue-grey);
+    border-color: var(--cl-blue-grey);
+}
+
+.basic-btn--next.basic-btn--secondary {
+    color: var(--cl-primary);
+    border-color: var(--cl-primary);
+}
+
+.basic-btn--prev.basic-btn--secondary {
+    color: var(--cl-blue-grey);
+    border-color: var(--cl-blue-grey);
+}
+
+.basic-btn--expandAll.basic-btn--secondary {
+    color: var(--cl-brown);
+    border-color: var(--cl-brown);
+}
+
+.basic-btn--collapseAll.basic-btn--secondary {
+    color: var(--cl-brown);
+    border-color: var(--cl-brown);
+}
+
+/* ===== Text 變體 ===== */
+.basic-btn--text {
+    background: transparent;
+    border: none;
+}
+
+.basic-btn--confirm.basic-btn--text {
+    color: var(--cl-success);
+}
+
+.basic-btn--yes.basic-btn--text {
+    color: var(--cl-success);
+}
+
+.basic-btn--cancel.basic-btn--text {
+    color: var(--cl-grey);
+}
+
+.basic-btn--no.basic-btn--text {
+    color: var(--cl-danger);
+}
+
+.basic-btn--done.basic-btn--text {
+    color: var(--cl-primary);
+}
+
+.basic-btn--close.basic-btn--text {
+    color: var(--cl-grey-dark);
+}
+
+.basic-btn--search.basic-btn--text {
+    color: var(--cl-primary);
+}
+
+.basic-btn--clear.basic-btn--text {
+    color: var(--cl-warning);
+}
+
+.basic-btn--reset.basic-btn--text {
+    color: var(--cl-purple);
+}
+
+.basic-btn--save.basic-btn--text {
+    color: var(--cl-success);
+}
+
+.basic-btn--apply.basic-btn--text {
+    color: var(--cl-cyan);
+}
+
+.basic-btn--copy.basic-btn--text {
+    color: var(--cl-blue-grey);
+}
+
+.basic-btn--refresh.basic-btn--text {
+    color: var(--cl-info);
+}
+
+.basic-btn--addRow.basic-btn--text {
+    color: var(--cl-light-green);
+}
+
+.basic-btn--selectAll.basic-btn--text {
+    color: var(--cl-indigo);
+}
+
+.basic-btn--deselectAll.basic-btn--text {
+    color: var(--cl-grey);
+}
+
+.basic-btn--back.basic-btn--text {
+    color: var(--cl-blue-grey);
+}
+
+.basic-btn--next.basic-btn--text {
+    color: var(--cl-primary);
+}
+
+.basic-btn--prev.basic-btn--text {
+    color: var(--cl-blue-grey);
+}
+
+.basic-btn--expandAll.basic-btn--text {
+    color: var(--cl-brown);
+}
+
+.basic-btn--collapseAll.basic-btn--text {
+    color: var(--cl-brown);
+}
+
+/* ===== Icon 變體 ===== */
+.basic-btn--icon {
+    background: transparent;
+    border: none;
+    border-radius: var(--cl-radius-round);
+    padding: 8px;
+}
+
+.basic-btn--confirm.basic-btn--icon {
+    color: var(--cl-success);
+}
+
+.basic-btn--yes.basic-btn--icon {
+    color: var(--cl-success);
+}
+
+.basic-btn--cancel.basic-btn--icon {
+    color: var(--cl-grey);
+}
+
+.basic-btn--no.basic-btn--icon {
+    color: var(--cl-danger);
+}
+
+.basic-btn--done.basic-btn--icon {
+    color: var(--cl-primary);
+}
+
+.basic-btn--close.basic-btn--icon {
+    color: var(--cl-grey-dark);
+}
+
+.basic-btn--search.basic-btn--icon {
+    color: var(--cl-primary);
+}
+
+.basic-btn--clear.basic-btn--icon {
+    color: var(--cl-warning);
+}
+
+.basic-btn--reset.basic-btn--icon {
+    color: var(--cl-purple);
+}
+
+.basic-btn--save.basic-btn--icon {
+    color: var(--cl-success);
+}
+
+.basic-btn--apply.basic-btn--icon {
+    color: var(--cl-cyan);
+}
+
+.basic-btn--copy.basic-btn--icon {
+    color: var(--cl-blue-grey);
+}
+
+.basic-btn--refresh.basic-btn--icon {
+    color: var(--cl-info);
+}
+
+.basic-btn--addRow.basic-btn--icon {
+    color: var(--cl-light-green);
+}
+
+.basic-btn--selectAll.basic-btn--icon {
+    color: var(--cl-indigo);
+}
+
+.basic-btn--deselectAll.basic-btn--icon {
+    color: var(--cl-grey);
+}
+
+.basic-btn--back.basic-btn--icon {
+    color: var(--cl-blue-grey);
+}
+
+.basic-btn--next.basic-btn--icon {
+    color: var(--cl-primary);
+}
+
+.basic-btn--prev.basic-btn--icon {
+    color: var(--cl-blue-grey);
+}
+
+.basic-btn--expandAll.basic-btn--icon {
+    color: var(--cl-brown);
+}
+
+.basic-btn--collapseAll.basic-btn--icon {
+    color: var(--cl-brown);
+}
+
+.basic-btn--icon:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.08);
+}
+
+/* ===== 停用狀態 ===== */
+.basic-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ===== 載入狀態 ===== */
+.basic-btn--loading {
+    pointer-events: none;
+    color: transparent !important;
+}
+
+.basic-btn--loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: var(--cl-radius-round);
+    animation: basic-btn-spin 0.8s linear infinite;
+}
+
+@keyframes basic-btn-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ===== 全寬 ===== */
+.basic-btn--fullWidth {
+    width: 100%;
+}
+
+/* ===== Hover 效果 ===== */
+.basic-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.basic-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+}
+
+/* ===== 對話框按鈕區 ===== */
+.dialog-buttons {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    padding-top: 20px;
+    border-top: 1px solid var(--cl-border-light);
+    margin-top: 20px;
+}
+
+/* ===== 表單按鈕區 ===== */
+.form-buttons {
+    display: flex;
+    gap: 8px;
+    padding: 16px 0;
+}
+
+.form-buttons--right {
+    justify-content: flex-end;
+}
+
+.form-buttons--center {
+    justify-content: center;
+}

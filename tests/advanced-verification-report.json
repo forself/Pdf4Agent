@@ -1,0 +1,1852 @@
+{
+  "suite": "additional-13-tools-real-ui",
+  "started": "2026-11-29T01:33:18.311Z",
+  "artifactDirectory": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z",
+  "tools": [
+    {
+      "tool": "crop",
+      "pass": true,
+      "components": {
+        "form": [
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "NumberInput",
+          "NumberInput",
+          "TextInput"
+        ],
+        "actualInstances": 59
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/crop.pdf",
+          "name": "advanced-source_crop.pdf"
+        },
+        "count": 1,
+        "sizes": [
+          [
+            600,
+            800
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 30,
+            "y": 40,
+            "width": 520,
+            "height": 700
+          }
+        ],
+        "text": [
+          "PUBLIC HEADER  TOP SECRET 4281  VISIBLE FOOTER"
+        ],
+        "subject": "Confidential marker: TOP SECRET 4281",
+        "fields": [],
+        "annotations": [
+          []
+        ],
+        "images": [
+          0
+        ],
+        "preview": {
+          "sha256": "d7a415481fdfa1df9183a9cbd200cee61da341964ab2053e49e534d978f96fe2",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "TextInput",
+        "NumberInput",
+        "NumberInput",
+        "NumberInput",
+        "NumberInput",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "compress",
+      "pass": true,
+      "components": {
+        "form": [
+          "Dropdown",
+          "Dropdown",
+          "TextInput"
+        ],
+        "actualInstances": 56
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compressed.pdf",
+          "name": "advanced-source_compress.pdf"
+        },
+        "count": 1,
+        "sizes": [
+          [
+            600,
+            800
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 600,
+            "height": 800
+          }
+        ],
+        "text": [
+          ""
+        ],
+        "subject": "",
+        "fields": [],
+        "annotations": [
+          []
+        ],
+        "images": [
+          1
+        ],
+        "raster": true,
+        "preview": {
+          "sha256": "a425362efbf42e29fa701217201d0443d1351e7e8fd0d59c093d207c15473e04",
+          "pixelsEqual": true
+        },
+        "imageFile": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compressed-image.pdf",
+          "name": "compression-image-source_compress.pdf"
+        },
+        "originalBytes": 2881835,
+        "compressedBytes": 54322,
+        "ratio": 0.018849795356083884,
+        "imagePreview": {
+          "sha256": "350984558cac7a0c030477cde0f4ffba7171dee1655260103ba5ac04a4cefcb9",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "Dropdown",
+        "Dropdown",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "repair",
+      "pass": true,
+      "components": {
+        "form": [
+          "TextInput"
+        ],
+        "actualInstances": 54
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/repaired.pdf",
+          "name": "advanced-missing-eof_repair.pdf"
+        },
+        "count": 1,
+        "sizes": [
+          [
+            600,
+            800
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 600,
+            "height": 800
+          }
+        ],
+        "text": [
+          "PUBLIC HEADER  TOP SECRET 4281  VISIBLE FOOTER"
+        ],
+        "subject": "Confidential marker: TOP SECRET 4281",
+        "fields": [],
+        "annotations": [
+          []
+        ],
+        "images": [
+          0
+        ],
+        "restoredEOF": true,
+        "unrecoverableXrefRejected": true,
+        "preview": {
+          "sha256": "16bb3c98778206cf6ef07d4f5fd63ac42beec2a2cd328ada11d9568d08d79e63",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "edit",
+      "pass": true,
+      "components": {
+        "form": [
+          "TextInput",
+          "Dropdown",
+          "TextInput",
+          "NumberInput",
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "NumberInput",
+          "NumberInput",
+          "TextInput"
+        ],
+        "actualInstances": 63
+      },
+      "details": {
+        "textFile": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/edited-text.pdf",
+          "name": "advanced-source_edit.pdf"
+        },
+        "imageFile": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/edited-image.pdf",
+          "name": "advanced-source_edit.pdf"
+        },
+        "shapeFile": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/edited-shape.pdf",
+          "name": "advanced-source_edit.pdf"
+        },
+        "textPreview": {
+          "sha256": "6c386bb29677d0433374ddab25ba22134e2d39726653c6250719ad0e01bdfe74",
+          "pixelsEqual": true
+        },
+        "imagePreview": {
+          "sha256": "b451ab3cfe377b0e296e1158d03ffad0703f5c13e5ebdcd96663c38bd59bd310",
+          "pixelsEqual": true
+        },
+        "shapePreview": {
+          "sha256": "42de32d86c35af198467b5c93c947c5f019b11751873be6bf83c9c4d3ee1a673",
+          "pixelsEqual": true
+        },
+        "region": {
+          "dark": 0,
+          "blue": 0,
+          "red": 10500,
+          "total": 10500
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "TextInput",
+        "Dropdown",
+        "TextInput",
+        "NumberInput",
+        "TextInput",
+        "NumberInput",
+        "NumberInput",
+        "NumberInput",
+        "NumberInput",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "sign",
+      "pass": true,
+      "components": {
+        "form": [
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "NumberInput",
+          "NumberInput",
+          "TextInput"
+        ],
+        "actualInstances": 59
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/signed.pdf",
+          "name": "advanced-source_sign.pdf"
+        },
+        "count": 1,
+        "sizes": [
+          [
+            600,
+            800
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 600,
+            "height": 800
+          }
+        ],
+        "text": [
+          "PUBLIC HEADER  TOP SECRET 4281  VISIBLE FOOTER"
+        ],
+        "subject": "Confidential marker: TOP SECRET 4281",
+        "fields": [],
+        "annotations": [
+          []
+        ],
+        "images": [
+          1
+        ],
+        "region": {
+          "dark": 2524,
+          "blue": 7384,
+          "red": 0,
+          "total": 57600
+        },
+        "preview": {
+          "sha256": "959d32993757f5a42e16b2dbcda9ec406b8f4f975340a0c23a436925adfeefd4",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "TextInput",
+        "NumberInput",
+        "NumberInput",
+        "NumberInput",
+        "NumberInput",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "redact-raster",
+      "pass": true,
+      "components": {
+        "form": [
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "NumberInput",
+          "NumberInput",
+          "Dropdown",
+          "TextInput"
+        ],
+        "actualInstances": 60
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/redacted.pdf",
+          "name": "advanced-source_redact-raster.pdf"
+        },
+        "count": 1,
+        "sizes": [
+          [
+            600,
+            800
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 600,
+            "height": 800
+          }
+        ],
+        "text": [
+          ""
+        ],
+        "subject": "",
+        "fields": [],
+        "annotations": [
+          []
+        ],
+        "images": [
+          1
+        ],
+        "coveredPixel": [
+          0,
+          0,
+          0,
+          255
+        ],
+        "originalTextAndMetadataRemoved": true,
+        "preview": {
+          "sha256": "aedf94a4e4fd5102580ba49b24c45e61a3e9de2a006313158c485bc9ff8c8054",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "TextInput",
+        "NumberInput",
+        "NumberInput",
+        "NumberInput",
+        "NumberInput",
+        "Dropdown",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "compare",
+      "pass": true,
+      "components": {
+        "form": [
+          "TextInput"
+        ],
+        "actualInstances": 54
+      },
+      "details": {
+        "sameFile": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compare-identical.pdf",
+          "name": "advanced-source_compare.pdf"
+        },
+        "changedFile": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compare-changed.pdf",
+          "name": "advanced-source_compare.pdf"
+        },
+        "same": {
+          "format": "pdf-toolbox-visual-comparison-v1",
+          "threshold": 20,
+          "scale": 1,
+          "comparisons": [
+            {
+              "page": 1,
+              "changedPixels": 0,
+              "totalPixels": 480000,
+              "ratio": 0,
+              "missingA": false,
+              "missingB": false
+            }
+          ]
+        },
+        "changed": {
+          "format": "pdf-toolbox-visual-comparison-v1",
+          "threshold": 20,
+          "scale": 1,
+          "comparisons": [
+            {
+              "page": 1,
+              "changedPixels": 2500,
+              "totalPixels": 480000,
+              "ratio": 0.005208333333333333,
+              "missingA": false,
+              "missingB": false
+            }
+          ]
+        },
+        "sameDiffPixels": {
+          "dark": 0,
+          "blue": 0,
+          "red": 0,
+          "total": 102960
+        },
+        "changedDiffPixels": {
+          "dark": 0,
+          "blue": 0,
+          "red": 462,
+          "total": 102960
+        },
+        "samePreview": {
+          "sha256": "2a383025918c1ce8183dc4f1fa947715a551e152fe2878b7b418c245917ed415",
+          "pixelsEqual": true
+        },
+        "changedPreview": {
+          "sha256": "6d5cf38f9b20da11a769f6c96ac24f80300f852b6e5b6e9a65bed5f2809d6f11",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "extract-text",
+      "pass": true,
+      "components": {
+        "form": [
+          "TextInput",
+          "TextInput"
+        ],
+        "actualInstances": 55
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/extracted.txt",
+          "name": "advanced-source_extract-text.txt"
+        },
+        "text": "PUBLIC HEADER\n\nTOP SECRET 4281\n\nVISIBLE FOOTER\n",
+        "preview": {
+          "sha256": "b63e5b249951150bc99131a9acc3a2e13c181566924579be2528c67d1738f5e8",
+          "textEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "TextInput",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "pdf-markdown",
+      "pass": true,
+      "components": {
+        "form": [
+          "TextInput",
+          "TextInput"
+        ],
+        "actualInstances": 55
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/extracted.md",
+          "name": "advanced-source_pdf-markdown.md"
+        },
+        "text": "## 第 1 頁\n\nPUBLIC HEADER\n\nTOP SECRET 4281\n\nVISIBLE FOOTER\n",
+        "preview": {
+          "sha256": "5245acf9f3ac9a39bc5e7cda96540b4ebc5f5809413185f91d32fd8030651449",
+          "textEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "TextInput",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "forms",
+      "pass": true,
+      "components": {
+        "form": [
+          "Dropdown",
+          "TextInput"
+        ],
+        "actualInstances": 55
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/form-filled.pdf",
+          "name": "advanced-form_forms.pdf"
+        },
+        "count": 1,
+        "sizes": [
+          [
+            600,
+            800
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 600,
+            "height": 800
+          }
+        ],
+        "text": [
+          "OFFLINE APPLICATION FORM  KEEP LINK ANNOTATION"
+        ],
+        "subject": "",
+        "fields": [
+          {
+            "name": "FullName",
+            "type": "r",
+            "value": "Offline Tester 繁體中文"
+          },
+          {
+            "name": "Accepted",
+            "type": "e",
+            "value": true
+          },
+          {
+            "name": "Department",
+            "type": "r",
+            "value": [
+              "Engineering"
+            ]
+          }
+        ],
+        "annotations": [
+          [
+            {
+              "type": "/Widget",
+              "uri": ""
+            },
+            {
+              "type": "/Widget",
+              "uri": ""
+            },
+            {
+              "type": "/Widget",
+              "uri": ""
+            },
+            {
+              "type": "/Link",
+              "uri": "https://example.invalid/retained-link"
+            }
+          ]
+        ],
+        "images": [
+          0
+        ],
+        "flatFile": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/form-flattened.pdf",
+          "name": "advanced-form_forms.pdf"
+        },
+        "flattened": {
+          "count": 1,
+          "sizes": [
+            [
+              600,
+              800
+            ]
+          ],
+          "cropBoxes": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 600,
+              "height": 800
+            }
+          ],
+          "text": [
+            "OFFLINE APPLICATION FORM  KEEP LINK ANNOTATION Offline Tester 繁體中文 Engineering"
+          ],
+          "subject": "",
+          "fields": [],
+          "annotations": [
+            [
+              {
+                "type": "/Link",
+                "uri": "https://example.invalid/retained-link"
+              }
+            ]
+          ],
+          "images": [
+            0
+          ]
+        },
+        "editablePreview": {
+          "sha256": "0844270a3e2fe8f5f7b075a3103a29f61e794db276d8da30d1130053d220c270",
+          "pixelsEqual": true
+        },
+        "flatPreview": {
+          "sha256": "5e40f9e3283c7cfb06cfe52b2fbb737bbf68fa1f40d35d824cbe23a6fe88ed4d",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "Dropdown",
+        "TextInput",
+        "Dropdown",
+        "Dropdown",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "ocr",
+      "pass": true,
+      "components": {
+        "form": [
+          "Dropdown",
+          "Dropdown",
+          "Dropdown",
+          "TextInput"
+        ],
+        "actualInstances": 57
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/searchable-ocr.pdf",
+          "name": "advanced-scan_ocr.pdf"
+        },
+        "count": 1,
+        "sizes": [
+          [
+            900,
+            500
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 900,
+            "height": 500
+          }
+        ],
+        "text": [
+          "OFFLINE   OCR   TEST DOCUMENT   2026 HELLO   WORLD"
+        ],
+        "subject": "",
+        "fields": [],
+        "annotations": [
+          []
+        ],
+        "images": [
+          1
+        ],
+        "recognized": "OFFLINE OCR TEST DOCUMENT 2026 HELLO WORLD",
+        "inputHadNoText": true,
+        "preview": {
+          "sha256": "368ddef9ce6e6f4b31eccb634637232ebbd11529b043d78977bc03494595177f",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "Dropdown",
+        "Dropdown",
+        "Dropdown",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "html",
+      "pass": true,
+      "components": {
+        "form": [
+          "TextInput"
+        ],
+        "actualInstances": 54
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/local-html.pdf",
+          "name": "advanced-local_html.pdf"
+        },
+        "count": 1,
+        "sizes": [
+          [
+            595.28,
+            841.89
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 595.28,
+            "height": 841.89
+          }
+        ],
+        "text": [
+          ""
+        ],
+        "subject": "",
+        "fields": [],
+        "annotations": [
+          []
+        ],
+        "images": [
+          1
+        ],
+        "region": {
+          "dark": 4670,
+          "blue": 0,
+          "red": 0,
+          "total": 500395
+        },
+        "scriptsNotExecuted": true,
+        "sanitizedInputs": [
+          {
+            "text": "OFFLINE HTML DOCUMENTLOCAL FILE CONTENT 2026ItemValuePDF25",
+            "forbiddenElements": 0,
+            "inlineHandlers": false,
+            "remoteImages": 0
+          },
+          {
+            "text": "OFFLINE HTML DOCUMENTLOCAL FILE CONTENT 2026ItemValuePDF25",
+            "forbiddenElements": 0,
+            "inlineHandlers": false,
+            "remoteImages": 0
+          }
+        ],
+        "preview": {
+          "sha256": "c10f978b637c4f2ef13defa57c744ebaedfb9f1d97d1e5063e20250c90b74a23",
+          "pixelsEqual": true
+        },
+        "attack": {
+          "file": {
+            "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/hostile-html-sanitized.pdf",
+            "name": "advanced-hostile_html.pdf"
+          },
+          "scriptAndHandlersNotExecuted": true,
+          "unsafeInlineAbsent": true,
+          "expectedInlineHandlerBlocks": 1,
+          "preview": {
+            "sha256": "7870a5c01f3ca8c5e7098489541e3e4195e64cb7319bcb3951df708b41ad76ee",
+            "pixelsEqual": true
+          }
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    },
+    {
+      "tool": "scan",
+      "pass": true,
+      "components": {
+        "form": [
+          "Dropdown",
+          "Dropdown",
+          "NumberInput",
+          "Dropdown",
+          "TextInput"
+        ],
+        "actualInstances": 58
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-29T01-33-18-311Z/photo-scan.pdf",
+          "name": "advanced-ocr_scan.pdf"
+        },
+        "count": 2,
+        "sizes": [
+          [
+            595.28,
+            841.89
+          ],
+          [
+            595.28,
+            841.89
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 595.28,
+            "height": 841.89
+          },
+          {
+            "x": 0,
+            "y": 0,
+            "width": 595.28,
+            "height": 841.89
+          }
+        ],
+        "text": [
+          "",
+          ""
+        ],
+        "subject": "",
+        "fields": [],
+        "annotations": [
+          [],
+          []
+        ],
+        "images": [
+          1,
+          1
+        ],
+        "preview": {
+          "sha256": "068a6f60145689aab8d97b269a08111bed49d15521b0fd2679850b34a8e88c4b",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "Dropdown",
+        "Dropdown",
+        "NumberInput",
+        "Dropdown",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "all31-language-en",
+      "pass": true,
+      "titles": [
+        "\n                        Merge PDF\n                        Popular\n                    ",
+        "\n                        Split PDF\n                        \n                    ",
+        "\n                        Images to PDF\n                        Popular\n                    ",
+        "\n                        PDF to images\n                        \n                    ",
+        "\n                        Extract pages\n                        \n                    ",
+        "\n                        Reorder pages\n                        \n                    ",
+        "\n                        Delete pages\n                        \n                    ",
+        "\n                        Rotate pages\n                        \n                    ",
+        "\n                        Add watermark\n                        \n                    ",
+        "\n                        Add page numbers\n                        \n                    ",
+        "\n                        Encrypt PDF\n                        \n                    ",
+        "\n                        Decrypt PDF\n                        \n                    ",
+        "\n                        Raster compress PDF\n                        \n                    ",
+        "\n                        Crop PDF\n                        \n                    ",
+        "\n                        Edit PDF\n                        \n                    ",
+        "\n                        Sign PDF\n                        \n                    ",
+        "\n                        Permanent redaction\n                        \n                    ",
+        "\n                        Repair PDF\n                        \n                    ",
+        "\n                        Compare PDF\n                        \n                    ",
+        "\n                        PDF to text\n                        \n                    ",
+        "\n                        PDF to Markdown\n                        \n                    ",
+        "\n                        Fill PDF forms\n                        \n                    ",
+        "\n                        OCR PDF\n                        \n                    ",
+        "\n                        HTML to PDF\n                        \n                    ",
+        "\n                        Scan to PDF\n                        \n                    ",
+        "\n                        Word to PDF\n                        \n                    ",
+        "\n                        Excel to PDF\n                        \n                    ",
+        "\n                        PowerPoint to PDF\n                        \n                    ",
+        "\n                        PDF to Word\n                        \n                    ",
+        "\n                        PDF to Excel\n                        \n                    ",
+        "\n                        PDF to PowerPoint\n                        \n                    "
+      ]
+    },
+    {
+      "name": "all31-language-ja",
+      "pass": true,
+      "titles": [
+        "\n                        PDF を結合\n                        よく使う\n                    ",
+        "\n                        PDF を分割\n                        \n                    ",
+        "\n                        画像を PDF に変換\n                        よく使う\n                    ",
+        "\n                        PDF を画像に変換\n                        \n                    ",
+        "\n                        ページを抽出\n                        \n                    ",
+        "\n                        ページを並べ替え\n                        \n                    ",
+        "\n                        ページを削除\n                        \n                    ",
+        "\n                        ページを回転\n                        \n                    ",
+        "\n                        透かしを追加\n                        \n                    ",
+        "\n                        ページ番号を追加\n                        \n                    ",
+        "\n                        PDF を暗号化\n                        \n                    ",
+        "\n                        暗号化を解除\n                        \n                    ",
+        "\n                        画像圧縮 PDF\n                        \n                    ",
+        "\n                        PDF を切り抜く\n                        \n                    ",
+        "\n                        PDF を編集\n                        \n                    ",
+        "\n                        PDF に署名\n                        \n                    ",
+        "\n                        永久墨消し\n                        \n                    ",
+        "\n                        PDF を修復\n                        \n                    ",
+        "\n                        PDF を比較\n                        \n                    ",
+        "\n                        PDF をテキストに\n                        \n                    ",
+        "\n                        PDF を Markdown に\n                        \n                    ",
+        "\n                        PDF フォームに入力\n                        \n                    ",
+        "\n                        OCR 文字認識\n                        \n                    ",
+        "\n                        HTML を PDF に\n                        \n                    ",
+        "\n                        スキャンを PDF に\n                        \n                    ",
+        "\n                        Word を PDF に\n                        \n                    ",
+        "\n                        Excel を PDF に\n                        \n                    ",
+        "\n                        PowerPoint を PDF に\n                        \n                    ",
+        "\n                        PDF を Word に\n                        \n                    ",
+        "\n                        PDF を Excel に\n                        \n                    ",
+        "\n                        PDF を PowerPoint に\n                        \n                    "
+      ]
+    },
+    {
+      "name": "all31-language-zh-TW",
+      "pass": true,
+      "titles": [
+        "\n                        合併 PDF\n                        常用\n                    ",
+        "\n                        分割 PDF\n                        \n                    ",
+        "\n                        圖片轉 PDF\n                        常用\n                    ",
+        "\n                        PDF 轉圖片\n                        \n                    ",
+        "\n                        擷取頁面\n                        \n                    ",
+        "\n                        頁面排序\n                        \n                    ",
+        "\n                        刪除頁面\n                        \n                    ",
+        "\n                        旋轉頁面\n                        \n                    ",
+        "\n                        加入浮水印\n                        \n                    ",
+        "\n                        加入頁碼\n                        \n                    ",
+        "\n                        PDF 加密\n                        \n                    ",
+        "\n                        解除加密\n                        \n                    ",
+        "\n                        影像壓縮 PDF\n                        \n                    ",
+        "\n                        裁切 PDF\n                        \n                    ",
+        "\n                        編輯 PDF\n                        \n                    ",
+        "\n                        簽署 PDF\n                        \n                    ",
+        "\n                        永久遮蔽\n                        \n                    ",
+        "\n                        修復 PDF\n                        \n                    ",
+        "\n                        比較 PDF\n                        \n                    ",
+        "\n                        PDF 轉文字\n                        \n                    ",
+        "\n                        PDF 轉 Markdown\n                        \n                    ",
+        "\n                        填寫 PDF 表單\n                        \n                    ",
+        "\n                        OCR 文字辨識\n                        \n                    ",
+        "\n                        HTML 轉 PDF\n                        \n                    ",
+        "\n                        掃描轉 PDF\n                        \n                    ",
+        "\n                        Word 轉 PDF\n                        \n                    ",
+        "\n                        Excel 轉 PDF\n                        \n                    ",
+        "\n                        PowerPoint 轉 PDF\n                        \n                    ",
+        "\n                        PDF 轉 Word\n                        \n                    ",
+        "\n                        PDF 轉 Excel\n                        \n                    ",
+        "\n                        PDF 轉 PowerPoint\n                        \n                    "
+      ]
+    }
+  ],
+  "errors": [],
+  "cspViolations": [],
+  "expectedPolicyBlocks": [
+    {
+      "phase": "hostile-html-inline-event-attributes",
+      "message": "Executing inline event handler violates the following Content Security Policy directive 'script-src 'self' 'wasm-unsafe-eval''. Either the 'unsafe-inline' keyword, a hash ('sha256-...'), or a nonce ('nonce-...') is required to enable inline execution. Note that hashes do not apply to event handlers, style attributes and javascript: navigations unless the 'unsafe-hashes' keyword is present. The act"
+    }
+  ],
+  "requests": [
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/crop.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/crop.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compressed.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compressed.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compressed-image.pdf?artifact=0",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compressed-image.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compressed-image.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/js/security-worker.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.wasm",
+    "http://127.0.0.1:8080/js/security-worker.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.wasm",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/repaired.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/repaired.pdf?artifact=0",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/repaired.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/edited-text.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/edited-text.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/edited-image.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/edited-image.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/edited-shape.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/edited-shape.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/signed.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/signed.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/signed.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/redacted.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/redacted.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/redacted.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/fonts/NotoSansTC-Regular.otf",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compare-identical.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compare-identical.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compare-identical.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compare-changed.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compare-changed.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/compare-changed.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/extracted.txt?artifact=0",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/extracted.txt?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/extracted.md?artifact=0",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/extracted.md?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/form-filled.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/form-filled.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/form-flattened.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/form-flattened.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/tests/fixtures/advanced-scan.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract.esm.min.js",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/tesseract/worker.min.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm.js",
+    "http://127.0.0.1:8080/vendor/tesseract/tesseract-core-simd-lstm.wasm",
+    "http://127.0.0.1:8080/vendor/tesseract/lang/eng.traineddata.gz",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/searchable-ocr.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/searchable-ocr.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/lib/ui_components/vendor/html2canvas/html2canvas.min.js",
+    "http://127.0.0.1:8080/lib/ui_components/theme.css",
+    "http://127.0.0.1:8080/css/app.css",
+    "http://127.0.0.1:8080/css/editor.css",
+    "http://127.0.0.1:8080/lib/ui_components/palette.css",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/local-html.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/local-html.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/local-html.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/lib/ui_components/theme.css",
+    "http://127.0.0.1:8080/css/app.css",
+    "http://127.0.0.1:8080/css/editor.css",
+    "http://127.0.0.1:8080/lib/ui_components/palette.css",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/hostile-html-sanitized.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/photo-scan.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/advanced/run-2026-11-29T01-33-18-311Z/photo-scan.pdf?artifact=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs"
+  ],
+  "requestedToolIds": "all13",
+  "availableToolCount": 31,
+  "remoteRequests": [],
+  "finished": "2026-11-29T01:34:18.271Z",
+  "pass": true
+}

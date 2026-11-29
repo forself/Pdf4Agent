@@ -1,0 +1,30 @@
+{
+  "pass": true,
+  "renderer": "MuPDF",
+  "cases": [
+    {
+      "phrase": "繁體中文・日本語",
+      "pass": true,
+      "bytes": 32445,
+      "sha256": "afc7a8930ada931392474676035d484e8e17789da4183cf9616bac568d12dba7",
+      "text": "SECRET ALPHA 90\n繁體中文・日本語\n",
+      "fontWarnings": ""
+    },
+    {
+      "phrase": "繁體中文 2026 ABC123",
+      "pass": true,
+      "bytes": 30203,
+      "sha256": "0279b75634092504c2b654f88b5807f6d8b8aeacbae41a751feaf9404bde167e",
+      "text": "SECRET ALPHA 90\n繁體中文 2026 ABC123\n",
+      "fontWarnings": ""
+    },
+    {
+      "phrase": "頁 1／1 2026",
+      "pass": true,
+      "bytes": 31026,
+      "sha256": "e80b3c3d25526758dca5d3c4fb1969f80cd7485b6cde2be40ef537c865172566",
+      "text": "SECRET ALPHA 90\n頁 1／1 2026\n",
+      "fontWarnings": ""
+    }
+  ]
+}

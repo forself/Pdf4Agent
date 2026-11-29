@@ -1,0 +1,6374 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "Pdf4Agent",
+  "apiVersion": "1.0.0",
+  "protocolVersion": 1,
+  "binaryTransport": "transferable-arraybuffer",
+  "limits": {
+    "maxFiles": 100,
+    "maxFileBytes": 67108864,
+    "maxTotalBytes": 134217728,
+    "maxAttachmentBytes": 20971520,
+    "maxOutputBytes": 268435456,
+    "maxConcurrentJobs": 1
+  },
+  "methods": [
+    "listTools",
+    "getCatalog",
+    "run",
+    "inspectPdf",
+    "capabilities",
+    "cancel"
+  ],
+  "source": {
+    "definitions": "js/tool-config.js",
+    "options": [
+      "js/tool-config.js",
+      "js/advanced-config.js",
+      "js/office-export-config.js"
+    ],
+    "generator": "api/build-catalog.mjs"
+  },
+  "tools": [
+    {
+      "id": "merge",
+      "title": "Merge PDF",
+      "description": "Combine PDFs in input order; each input may specify its own 1-based page range.",
+      "engine": "core",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 100,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "merge"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "split",
+      "title": "Split PDF",
+      "description": "Produce one PDF per page, per fixed-size group, or per specified range.",
+      "engine": "core",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "splitMode": {
+            "title": "splitMode",
+            "x-ui-label-key": "fields.splitMode",
+            "type": "string",
+            "enum": [
+              "each",
+              "every",
+              "ranges"
+            ],
+            "default": "each"
+          },
+          "every": {
+            "title": "every",
+            "x-ui-label-key": "fields.every",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100000,
+            "default": 2
+          },
+          "ranges": {
+            "title": "ranges",
+            "x-ui-label-key": "fields.ranges",
+            "x-ui-hint-key": "fields.rangesHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": ""
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "splitMode": {
+                  "const": "ranges"
+                }
+              },
+              "required": [
+                "splitMode"
+              ]
+            },
+            "then": {
+              "required": [
+                "ranges"
+              ]
+            }
+          }
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "split"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "splitMode": {
+                "title": "splitMode",
+                "x-ui-label-key": "fields.splitMode",
+                "type": "string",
+                "enum": [
+                  "each",
+                  "every",
+                  "ranges"
+                ],
+                "default": "each"
+              },
+              "every": {
+                "title": "every",
+                "x-ui-label-key": "fields.every",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100000,
+                "default": 2
+              },
+              "ranges": {
+                "title": "ranges",
+                "x-ui-label-key": "fields.ranges",
+                "x-ui-hint-key": "fields.rangesHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": ""
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "splitMode": {
+                      "const": "ranges"
+                    }
+                  },
+                  "required": [
+                    "splitMode"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "ranges"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "images",
+      "title": "Images to PDF",
+      "description": "Combine PNG/JPEG files into a PDF using the selected paper and fitting settings.",
+      "engine": "core",
+      "inputTypes": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 100,
+        "maxFileBytes": 20971520,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paper": {
+            "title": "paper",
+            "x-ui-label-key": "fields.paper",
+            "type": "string",
+            "enum": [
+              "A4",
+              "A5",
+              "Letter",
+              "original"
+            ],
+            "default": "A4"
+          },
+          "orientation": {
+            "title": "orientation",
+            "x-ui-label-key": "fields.orientation",
+            "type": "string",
+            "enum": [
+              "portrait",
+              "landscape"
+            ],
+            "default": "portrait"
+          },
+          "margin": {
+            "title": "margin",
+            "x-ui-label-key": "fields.margin",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 20,
+            "x-unit": "PDF points"
+          },
+          "fit": {
+            "title": "fit",
+            "x-ui-label-key": "fields.fit",
+            "type": "string",
+            "enum": [
+              "contain",
+              "cover"
+            ],
+            "default": "contain"
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "images"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "paper": {
+                "title": "paper",
+                "x-ui-label-key": "fields.paper",
+                "type": "string",
+                "enum": [
+                  "A4",
+                  "A5",
+                  "Letter",
+                  "original"
+                ],
+                "default": "A4"
+              },
+              "orientation": {
+                "title": "orientation",
+                "x-ui-label-key": "fields.orientation",
+                "type": "string",
+                "enum": [
+                  "portrait",
+                  "landscape"
+                ],
+                "default": "portrait"
+              },
+              "margin": {
+                "title": "margin",
+                "x-ui-label-key": "fields.margin",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 20,
+                "x-unit": "PDF points"
+              },
+              "fit": {
+                "title": "fit",
+                "x-ui-label-key": "fields.fit",
+                "type": "string",
+                "enum": [
+                  "contain",
+                  "cover"
+                ],
+                "default": "contain"
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "pdf-images",
+      "title": "PDF to images",
+      "description": "Render selected PDF pages into separate PNG/JPEG files.",
+      "engine": "core",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "format": {
+            "title": "format",
+            "x-ui-label-key": "fields.imageFormat",
+            "type": "string",
+            "enum": [
+              "png",
+              "jpeg"
+            ],
+            "default": "png"
+          },
+          "scale": {
+            "title": "scale",
+            "x-ui-label-key": "fields.resolution",
+            "type": "number",
+            "enum": [
+              1,
+              1.5,
+              2,
+              3
+            ],
+            "default": 1.5
+          },
+          "quality": {
+            "title": "quality",
+            "x-ui-label-key": "fields.quality",
+            "type": "number",
+            "enum": [
+              0.65,
+              0.85,
+              0.95
+            ],
+            "default": 0.85
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "indices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100000,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "pdf-images"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "format": {
+                "title": "format",
+                "x-ui-label-key": "fields.imageFormat",
+                "type": "string",
+                "enum": [
+                  "png",
+                  "jpeg"
+                ],
+                "default": "png"
+              },
+              "scale": {
+                "title": "scale",
+                "x-ui-label-key": "fields.resolution",
+                "type": "number",
+                "enum": [
+                  1,
+                  1.5,
+                  2,
+                  3
+                ],
+                "default": 1.5
+              },
+              "quality": {
+                "title": "quality",
+                "x-ui-label-key": "fields.quality",
+                "type": "number",
+                "enum": [
+                  0.65,
+                  0.85,
+                  0.95
+                ],
+                "default": 0.85
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "indices": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "extract",
+      "title": "Extract PDF pages",
+      "description": "Copy selected pages into a new PDF.",
+      "engine": "core",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "indices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100000,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "extract"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "indices": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "reorder",
+      "title": "Reorder PDF pages",
+      "description": "Copy PDF pages in the order of the required zero-based indices array.",
+      "engine": "core",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "indices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100000,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+          }
+        },
+        "required": [
+          "indices"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "reorder"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "indices": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+              }
+            },
+            "required": [
+              "indices"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "delete",
+      "title": "Delete PDF pages",
+      "description": "Remove the specified pages; deleting every page is rejected.",
+      "engine": "core",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.deleteRange",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "indices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100000,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "delete"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.deleteRange",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "indices": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "rotate",
+      "title": "Rotate PDF pages",
+      "description": "Rotate selected pages relative to their current rotation.",
+      "engine": "core",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "rotation": {
+            "title": "rotation",
+            "x-ui-label-key": "fields.rotation",
+            "type": "number",
+            "enum": [
+              90,
+              180,
+              270
+            ],
+            "default": 90
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "indices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100000,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "rotate"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "rotation": {
+                "title": "rotation",
+                "x-ui-label-key": "fields.rotation",
+                "type": "number",
+                "enum": [
+                  90,
+                  180,
+                  270
+                ],
+                "default": 90
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "indices": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "watermark",
+      "title": "Add watermark",
+      "description": "Overlay text or a supplied PNG/JPEG image on selected PDF pages.",
+      "engine": "core",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "watermarkType": {
+            "title": "watermarkType",
+            "x-ui-label-key": "fields.watermarkType",
+            "type": "string",
+            "enum": [
+              "text",
+              "image"
+            ],
+            "default": "text"
+          },
+          "text": {
+            "title": "text",
+            "x-ui-label-key": "fields.watermarkText",
+            "type": "string",
+            "maxLength": 80,
+            "default": "FOR REFERENCE"
+          },
+          "size": {
+            "title": "size",
+            "x-ui-label-key": "fields.fontSize",
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 200,
+            "default": 40,
+            "x-unit": "PDF points"
+          },
+          "angle": {
+            "title": "angle",
+            "x-ui-label-key": "fields.angle",
+            "type": "integer",
+            "minimum": -180,
+            "maximum": 180,
+            "default": -35
+          },
+          "watermarkImage": {
+            "title": "watermarkImage",
+            "x-ui-label-key": "fields.watermarkImage",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            },
+            "description": "A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB."
+          },
+          "opacity": {
+            "title": "opacity",
+            "x-ui-label-key": "fields.opacity",
+            "type": "number",
+            "enum": [
+              0.15,
+              0.25,
+              0.5,
+              1
+            ],
+            "default": 0.25
+          },
+          "position": {
+            "title": "position",
+            "x-ui-label-key": "fields.position",
+            "type": "string",
+            "enum": [
+              "center",
+              "top",
+              "bottom"
+            ],
+            "default": "center"
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "indices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100000,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "watermarkType": {
+                  "const": "text"
+                }
+              },
+              "required": [
+                "watermarkType"
+              ]
+            },
+            "then": {
+              "required": [
+                "text"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "watermarkType": {
+                  "const": "image"
+                }
+              },
+              "required": [
+                "watermarkType"
+              ]
+            },
+            "then": {
+              "required": [
+                "watermarkImage"
+              ]
+            }
+          }
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "watermark"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "watermarkType": {
+                "title": "watermarkType",
+                "x-ui-label-key": "fields.watermarkType",
+                "type": "string",
+                "enum": [
+                  "text",
+                  "image"
+                ],
+                "default": "text"
+              },
+              "text": {
+                "title": "text",
+                "x-ui-label-key": "fields.watermarkText",
+                "type": "string",
+                "maxLength": 80,
+                "default": "FOR REFERENCE"
+              },
+              "size": {
+                "title": "size",
+                "x-ui-label-key": "fields.fontSize",
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 200,
+                "default": 40,
+                "x-unit": "PDF points"
+              },
+              "angle": {
+                "title": "angle",
+                "x-ui-label-key": "fields.angle",
+                "type": "integer",
+                "minimum": -180,
+                "maximum": 180,
+                "default": -35
+              },
+              "watermarkImage": {
+                "title": "watermarkImage",
+                "x-ui-label-key": "fields.watermarkImage",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "bytes"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "bytes": {
+                    "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "contentEncoding": "base64"
+                      },
+                      {
+                        "type": "object",
+                        "description": "Browser binary object (not a JSON object containing numeric keys)."
+                      }
+                    ]
+                  },
+                  "mime": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "type": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "range": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+                  }
+                },
+                "description": "A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB."
+              },
+              "opacity": {
+                "title": "opacity",
+                "x-ui-label-key": "fields.opacity",
+                "type": "number",
+                "enum": [
+                  0.15,
+                  0.25,
+                  0.5,
+                  1
+                ],
+                "default": 0.25
+              },
+              "position": {
+                "title": "position",
+                "x-ui-label-key": "fields.position",
+                "type": "string",
+                "enum": [
+                  "center",
+                  "top",
+                  "bottom"
+                ],
+                "default": "center"
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "indices": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "watermarkType": {
+                      "const": "text"
+                    }
+                  },
+                  "required": [
+                    "watermarkType"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "text"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "watermarkType": {
+                      "const": "image"
+                    }
+                  },
+                  "required": [
+                    "watermarkType"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "watermarkImage"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "page-numbers",
+      "title": "Add page numbers",
+      "description": "Add page numbers; {page} and {total} are available in the format string.",
+      "engine": "core",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "format": {
+            "title": "format",
+            "x-ui-label-key": "fields.pageFormat",
+            "x-ui-hint-key": "fields.pageFormatHint",
+            "type": "string",
+            "maxLength": 80,
+            "default": "{page} / {total}"
+          },
+          "start": {
+            "title": "start",
+            "x-ui-label-key": "fields.start",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999,
+            "default": 1
+          },
+          "size": {
+            "title": "size",
+            "x-ui-label-key": "fields.fontSize",
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 200,
+            "default": 11,
+            "x-unit": "PDF points"
+          },
+          "position": {
+            "title": "position",
+            "x-ui-label-key": "fields.position",
+            "type": "string",
+            "enum": [
+              "bottom-center",
+              "bottom-left",
+              "bottom-right",
+              "top-center",
+              "top-left",
+              "top-right"
+            ],
+            "default": "bottom-center"
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "indices": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100000,
+            "uniqueItems": true,
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 10000000
+            },
+            "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+          }
+        },
+        "required": [
+          "format"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "page-numbers"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "format": {
+                "title": "format",
+                "x-ui-label-key": "fields.pageFormat",
+                "x-ui-hint-key": "fields.pageFormatHint",
+                "type": "string",
+                "maxLength": 80,
+                "default": "{page} / {total}"
+              },
+              "start": {
+                "title": "start",
+                "x-ui-label-key": "fields.start",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 999999,
+                "default": 1
+              },
+              "size": {
+                "title": "size",
+                "x-ui-label-key": "fields.fontSize",
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 200,
+                "default": 11,
+                "x-unit": "PDF points"
+              },
+              "position": {
+                "title": "position",
+                "x-ui-label-key": "fields.position",
+                "type": "string",
+                "enum": [
+                  "bottom-center",
+                  "bottom-left",
+                  "bottom-right",
+                  "top-center",
+                  "top-left",
+                  "top-right"
+                ],
+                "default": "bottom-center"
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "indices": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100000,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "description": "Zero-based source page indices, in output order. Actual document bounds are checked by the engine."
+              }
+            },
+            "required": [
+              "format"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "encrypt",
+      "title": "Encrypt PDF",
+      "description": "Protect a PDF with an AES-256 opening password; passwords remain in memory.",
+      "engine": "security",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "title": "password",
+            "x-ui-label-key": "fields.password",
+            "x-ui-hint-key": "fields.passwordHint",
+            "type": "string",
+            "maxLength": 100,
+            "writeOnly": true,
+            "description": "Never logged or persisted. The QPDF engine also checks the 127-byte UTF-8 limit.",
+            "default": ""
+          },
+          "confirmPassword": {
+            "title": "confirmPassword",
+            "x-ui-label-key": "fields.confirmPassword",
+            "type": "string",
+            "maxLength": 100,
+            "writeOnly": true,
+            "description": "Optional API confirmation. If supplied, it must equal password.",
+            "default": ""
+          },
+          "ownerPassword": {
+            "title": "ownerPassword",
+            "x-ui-label-key": "fields.ownerPassword",
+            "x-ui-hint-key": "fields.ownerPasswordHint",
+            "type": "string",
+            "maxLength": 100,
+            "writeOnly": true,
+            "description": "Never logged or persisted. The QPDF engine also checks the 127-byte UTF-8 limit.",
+            "default": ""
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "encrypt"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "password": {
+                "title": "password",
+                "x-ui-label-key": "fields.password",
+                "x-ui-hint-key": "fields.passwordHint",
+                "type": "string",
+                "maxLength": 100,
+                "writeOnly": true,
+                "description": "Never logged or persisted. The QPDF engine also checks the 127-byte UTF-8 limit.",
+                "default": ""
+              },
+              "confirmPassword": {
+                "title": "confirmPassword",
+                "x-ui-label-key": "fields.confirmPassword",
+                "type": "string",
+                "maxLength": 100,
+                "writeOnly": true,
+                "description": "Optional API confirmation. If supplied, it must equal password.",
+                "default": ""
+              },
+              "ownerPassword": {
+                "title": "ownerPassword",
+                "x-ui-label-key": "fields.ownerPassword",
+                "x-ui-hint-key": "fields.ownerPasswordHint",
+                "type": "string",
+                "maxLength": 100,
+                "writeOnly": true,
+                "description": "Never logged or persisted. The QPDF engine also checks the 127-byte UTF-8 limit.",
+                "default": ""
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            },
+            "required": [
+              "password"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "decrypt",
+      "title": "Decrypt PDF",
+      "description": "Remove PDF encryption using the supplied original password.",
+      "engine": "security",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "password": {
+            "title": "password",
+            "x-ui-label-key": "fields.originalPassword",
+            "x-ui-hint-key": "fields.originalPasswordHint",
+            "type": "string",
+            "maxLength": 100,
+            "writeOnly": true,
+            "description": "Never logged or persisted. The QPDF engine also checks the 127-byte UTF-8 limit.",
+            "default": ""
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "decrypt"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "password": {
+                "title": "password",
+                "x-ui-label-key": "fields.originalPassword",
+                "x-ui-hint-key": "fields.originalPasswordHint",
+                "type": "string",
+                "maxLength": 100,
+                "writeOnly": true,
+                "description": "Never logged or persisted. The QPDF engine also checks the 127-byte UTF-8 limit.",
+                "default": ""
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compress",
+      "title": "Raster PDF compression",
+      "description": "Rebuild rendered pages as JPEG images; text layers, forms and vector objects are lost.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "scale": {
+            "title": "scale",
+            "x-ui-label-key": "advanced.scale",
+            "type": "number",
+            "enum": [
+              1,
+              1.5,
+              2
+            ],
+            "default": 1.5
+          },
+          "quality": {
+            "title": "quality",
+            "x-ui-label-key": "advanced.quality",
+            "type": "number",
+            "enum": [
+              0.5,
+              0.75,
+              0.9
+            ],
+            "default": 0.75
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "compress"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "scale": {
+                "title": "scale",
+                "x-ui-label-key": "advanced.scale",
+                "type": "number",
+                "enum": [
+                  1,
+                  1.5,
+                  2
+                ],
+                "default": 1.5
+              },
+              "quality": {
+                "title": "quality",
+                "x-ui-label-key": "advanced.quality",
+                "type": "number",
+                "enum": [
+                  0.5,
+                  0.75,
+                  0.9
+                ],
+                "default": 0.75
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      },
+      "rasterizesPages": true
+    },
+    {
+      "id": "crop",
+      "title": "Crop PDF view",
+      "description": "Change displayed crop margins in PDF points; this does not erase hidden page content.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "left": {
+            "title": "left",
+            "x-ui-label-key": "advanced.left",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 20,
+            "x-unit": "PDF points"
+          },
+          "right": {
+            "title": "right",
+            "x-ui-label-key": "advanced.right",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 20,
+            "x-unit": "PDF points"
+          },
+          "top": {
+            "title": "top",
+            "x-ui-label-key": "advanced.top",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 20,
+            "x-unit": "PDF points"
+          },
+          "bottom": {
+            "title": "bottom",
+            "x-ui-label-key": "advanced.bottom",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2000,
+            "default": 20,
+            "x-unit": "PDF points"
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "crop"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "left": {
+                "title": "left",
+                "x-ui-label-key": "advanced.left",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000,
+                "default": 20,
+                "x-unit": "PDF points"
+              },
+              "right": {
+                "title": "right",
+                "x-ui-label-key": "advanced.right",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000,
+                "default": 20,
+                "x-unit": "PDF points"
+              },
+              "top": {
+                "title": "top",
+                "x-ui-label-key": "advanced.top",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000,
+                "default": 20,
+                "x-unit": "PDF points"
+              },
+              "bottom": {
+                "title": "bottom",
+                "x-ui-label-key": "advanced.bottom",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2000,
+                "default": 20,
+                "x-unit": "PDF points"
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "edit",
+      "title": "Overlay PDF content",
+      "description": "Place text, an image or a rectangle at a displayed-page percentage position.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "kind": {
+            "title": "kind",
+            "x-ui-label-key": "advanced.kind",
+            "type": "string",
+            "enum": [
+              "text",
+              "image",
+              "rectangle"
+            ],
+            "default": "text"
+          },
+          "text": {
+            "title": "text",
+            "x-ui-label-key": "advanced.text",
+            "type": "string",
+            "maxLength": 1000,
+            "default": "PDF"
+          },
+          "fontSize": {
+            "title": "fontSize",
+            "x-ui-label-key": "advanced.fontSize",
+            "type": "integer",
+            "minimum": 4,
+            "maximum": 200,
+            "default": 20,
+            "x-unit": "PDF points"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#[0-9a-fA-F]{6}$",
+            "default": "#1a1a2e"
+          },
+          "editImage": {
+            "title": "editImage",
+            "x-ui-label-key": "advanced.image",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            },
+            "description": "A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB."
+          },
+          "x": {
+            "title": "x",
+            "x-ui-label-key": "advanced.x",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "default": 10,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "y": {
+            "title": "y",
+            "x-ui-label-key": "advanced.y",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "default": 10,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "width": {
+            "title": "width",
+            "x-ui-label-key": "advanced.width",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 40,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "height": {
+            "title": "height",
+            "x-ui-label-key": "advanced.height",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 15,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1,
+            "default": 1
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "text"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "text"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "image"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "editImage"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "text"
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "then": {
+              "required": [
+                "text"
+              ]
+            }
+          }
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "edit"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "kind": {
+                "title": "kind",
+                "x-ui-label-key": "advanced.kind",
+                "type": "string",
+                "enum": [
+                  "text",
+                  "image",
+                  "rectangle"
+                ],
+                "default": "text"
+              },
+              "text": {
+                "title": "text",
+                "x-ui-label-key": "advanced.text",
+                "type": "string",
+                "maxLength": 1000,
+                "default": "PDF"
+              },
+              "fontSize": {
+                "title": "fontSize",
+                "x-ui-label-key": "advanced.fontSize",
+                "type": "integer",
+                "minimum": 4,
+                "maximum": 200,
+                "default": 20,
+                "x-unit": "PDF points"
+              },
+              "color": {
+                "type": "string",
+                "pattern": "^#[0-9a-fA-F]{6}$",
+                "default": "#1a1a2e"
+              },
+              "editImage": {
+                "title": "editImage",
+                "x-ui-label-key": "advanced.image",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "bytes"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "bytes": {
+                    "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "contentEncoding": "base64"
+                      },
+                      {
+                        "type": "object",
+                        "description": "Browser binary object (not a JSON object containing numeric keys)."
+                      }
+                    ]
+                  },
+                  "mime": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "type": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "range": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+                  }
+                },
+                "description": "A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB."
+              },
+              "x": {
+                "title": "x",
+                "x-ui-label-key": "advanced.x",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99,
+                "default": 10,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "y": {
+                "title": "y",
+                "x-ui-label-key": "advanced.y",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99,
+                "default": 10,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "width": {
+                "title": "width",
+                "x-ui-label-key": "advanced.width",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 40,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "height": {
+                "title": "height",
+                "x-ui-label-key": "advanced.height",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 15,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 1,
+                "default": 1
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "text"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "text"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "image"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "editImage"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "kind": {
+                      "const": "text"
+                    }
+                  },
+                  "required": [
+                    "kind"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "text"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "sign",
+      "title": "Place signature image",
+      "description": "Place a supplied signature image; this is a visual signature, not a certificate signature.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "signatureImage": {
+            "title": "signatureImage",
+            "x-ui-label-key": "advanced.signatureImage",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            },
+            "description": "A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB."
+          },
+          "x": {
+            "title": "x",
+            "x-ui-label-key": "advanced.x",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "default": 10,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "y": {
+            "title": "y",
+            "x-ui-label-key": "advanced.y",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "default": 10,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "width": {
+            "title": "width",
+            "x-ui-label-key": "advanced.width",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 40,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "height": {
+            "title": "height",
+            "x-ui-label-key": "advanced.height",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 15,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "opacity": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 1,
+            "default": 1
+          }
+        },
+        "required": [
+          "signatureImage"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "sign"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "signatureImage": {
+                "title": "signatureImage",
+                "x-ui-label-key": "advanced.signatureImage",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "bytes"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "bytes": {
+                    "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "contentEncoding": "base64"
+                      },
+                      {
+                        "type": "object",
+                        "description": "Browser binary object (not a JSON object containing numeric keys)."
+                      }
+                    ]
+                  },
+                  "mime": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "type": {
+                    "type": "string",
+                    "maxLength": 150
+                  },
+                  "range": {
+                    "type": "string",
+                    "maxLength": 4096,
+                    "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+                  }
+                },
+                "description": "A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB."
+              },
+              "x": {
+                "title": "x",
+                "x-ui-label-key": "advanced.x",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99,
+                "default": 10,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "y": {
+                "title": "y",
+                "x-ui-label-key": "advanced.y",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99,
+                "default": 10,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "width": {
+                "title": "width",
+                "x-ui-label-key": "advanced.width",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 40,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "height": {
+                "title": "height",
+                "x-ui-label-key": "advanced.height",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 15,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "opacity": {
+                "type": "number",
+                "minimum": 0.01,
+                "maximum": 1,
+                "default": 1
+              }
+            },
+            "required": [
+              "signatureImage"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "redact-raster",
+      "title": "Permanent raster redaction",
+      "description": "Cover a rectangle, then rebuild the page without the original objects or text layer.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "x": {
+            "title": "x",
+            "x-ui-label-key": "advanced.x",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "default": 10,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "y": {
+            "title": "y",
+            "x-ui-label-key": "advanced.y",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 99,
+            "default": 10,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "width": {
+            "title": "width",
+            "x-ui-label-key": "advanced.width",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 40,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "height": {
+            "title": "height",
+            "x-ui-label-key": "advanced.height",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 15,
+            "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+          },
+          "scale": {
+            "title": "scale",
+            "x-ui-label-key": "advanced.scale",
+            "type": "number",
+            "enum": [
+              1,
+              1.5,
+              2
+            ],
+            "default": 1.5
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "redact-raster"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "x": {
+                "title": "x",
+                "x-ui-label-key": "advanced.x",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99,
+                "default": 10,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "y": {
+                "title": "y",
+                "x-ui-label-key": "advanced.y",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 99,
+                "default": 10,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "width": {
+                "title": "width",
+                "x-ui-label-key": "advanced.width",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 40,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "height": {
+                "title": "height",
+                "x-ui-label-key": "advanced.height",
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 15,
+                "description": "Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates)."
+              },
+              "scale": {
+                "title": "scale",
+                "x-ui-label-key": "advanced.scale",
+                "type": "number",
+                "enum": [
+                  1,
+                  1.5,
+                  2
+                ],
+                "default": 1.5
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      },
+      "rasterizesPages": true
+    },
+    {
+      "id": "repair",
+      "title": "Repair PDF",
+      "description": "Use local QPDF WASM to repair readable structural damage.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "repair"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "compare",
+      "title": "Compare two PDFs",
+      "description": "Produce a visual difference report PDF for exactly two PDFs.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 2,
+        "maxFiles": 2,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "scale": {
+            "type": "number",
+            "minimum": 0.25,
+            "maximum": 3,
+            "default": 1
+          },
+          "threshold": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 255,
+            "default": 24
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "compare"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "scale": {
+                "type": "number",
+                "minimum": 0.25,
+                "maximum": 3,
+                "default": 1
+              },
+              "threshold": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 255,
+                "default": 24
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "extract-text",
+      "title": "Extract PDF text",
+      "description": "Export the selected text-layer content as UTF-8 text.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "text/plain"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "extract-text"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "pdf-markdown",
+      "title": "PDF to Markdown",
+      "description": "Export inferred text structure as UTF-8 Markdown.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "text/markdown"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "pdf-markdown"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "forms",
+      "title": "Fill PDF forms",
+      "description": "Fill supported AcroForm fields by name and optionally flatten the widgets. Use inspectPdf to discover fields.",
+      "engine": "advanced",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "flatten": {
+            "title": "flatten",
+            "x-ui-label-key": "advanced.flatten",
+            "type": "boolean",
+            "enum": [
+              false,
+              true
+            ],
+            "default": false
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "formValues": {
+            "type": "object",
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "array",
+                  "maxItems": 1000,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              ]
+            },
+            "maxProperties": 10000,
+            "default": {},
+            "description": "Actual AcroForm field names -> values. Discover supported names, choices and types with inspectPdf."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "forms"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "flatten": {
+                "title": "flatten",
+                "x-ui-label-key": "advanced.flatten",
+                "type": "boolean",
+                "enum": [
+                  false,
+                  true
+                ],
+                "default": false
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "formValues": {
+                "type": "object",
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "boolean"
+                    },
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 1000,
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  ]
+                },
+                "maxProperties": 10000,
+                "default": {},
+                "description": "Actual AcroForm field names -> values. Discover supported names, choices and types with inspectPdf."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "ocr",
+      "title": "Searchable PDF OCR",
+      "description": "Recognize a scan locally using the selected fast language model and retain its appearance with a searchable text layer.",
+      "engine": "ocr",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "title": "language",
+            "x-ui-label-key": "advanced.ocrLanguage",
+            "type": "string",
+            "enum": [
+              "eng",
+              "chi_tra",
+              "jpn"
+            ],
+            "default": "chi_tra"
+          },
+          "layout": {
+            "title": "layout",
+            "x-ui-label-key": "advanced.ocrLayout",
+            "type": "string",
+            "enum": [
+              "auto",
+              "block",
+              "line"
+            ],
+            "default": "auto"
+          },
+          "scale": {
+            "title": "scale",
+            "x-ui-label-key": "advanced.scale",
+            "type": "number",
+            "enum": [
+              1.5,
+              2
+            ],
+            "default": 1.5
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "ocr"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "language": {
+                "title": "language",
+                "x-ui-label-key": "advanced.ocrLanguage",
+                "type": "string",
+                "enum": [
+                  "eng",
+                  "chi_tra",
+                  "jpn"
+                ],
+                "default": "chi_tra"
+              },
+              "layout": {
+                "title": "layout",
+                "x-ui-label-key": "advanced.ocrLayout",
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "block",
+                  "line"
+                ],
+                "default": "auto"
+              },
+              "scale": {
+                "title": "scale",
+                "x-ui-label-key": "advanced.scale",
+                "type": "number",
+                "enum": [
+                  1.5,
+                  2
+                ],
+                "default": 1.5
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "html",
+      "title": "Local HTML to PDF",
+      "description": "Render restricted local HTML. Scripts, external links, styles and remote resources are omitted.",
+      "engine": "html",
+      "inputTypes": [
+        "text/html"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 5242880,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "html"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "scan",
+      "title": "Photos to PDF",
+      "description": "Combine local PNG/JPEG photos into PDF pages. No camera permission is requested by the API.",
+      "engine": "core",
+      "inputTypes": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 100,
+        "maxFileBytes": 20971520,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "paper": {
+            "title": "paper",
+            "x-ui-label-key": "fields.paper",
+            "type": "string",
+            "enum": [
+              "A4",
+              "A5",
+              "Letter",
+              "original"
+            ],
+            "default": "A4"
+          },
+          "orientation": {
+            "title": "orientation",
+            "x-ui-label-key": "fields.orientation",
+            "type": "string",
+            "enum": [
+              "portrait",
+              "landscape"
+            ],
+            "default": "portrait"
+          },
+          "margin": {
+            "title": "margin",
+            "x-ui-label-key": "fields.margin",
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 20,
+            "x-unit": "PDF points"
+          },
+          "fit": {
+            "title": "fit",
+            "x-ui-label-key": "fields.fit",
+            "type": "string",
+            "enum": [
+              "contain",
+              "cover"
+            ],
+            "default": "contain"
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "scan"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "paper": {
+                "title": "paper",
+                "x-ui-label-key": "fields.paper",
+                "type": "string",
+                "enum": [
+                  "A4",
+                  "A5",
+                  "Letter",
+                  "original"
+                ],
+                "default": "A4"
+              },
+              "orientation": {
+                "title": "orientation",
+                "x-ui-label-key": "fields.orientation",
+                "type": "string",
+                "enum": [
+                  "portrait",
+                  "landscape"
+                ],
+                "default": "portrait"
+              },
+              "margin": {
+                "title": "margin",
+                "x-ui-label-key": "fields.margin",
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100,
+                "default": 20,
+                "x-unit": "PDF points"
+              },
+              "fit": {
+                "title": "fit",
+                "x-ui-label-key": "fields.fit",
+                "type": "string",
+                "enum": [
+                  "contain",
+                  "cover"
+                ],
+                "default": "contain"
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "docx-pdf",
+      "title": "Word to PDF",
+      "description": "Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.",
+      "engine": "office",
+      "inputTypes": [
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "officeMode": {
+            "title": "officeMode",
+            "x-ui-label-key": "office.officeMode",
+            "type": "string",
+            "enum": [
+              "light",
+              "full"
+            ]
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        },
+        "required": [
+          "officeMode"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "docx-pdf"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "officeMode": {
+                "title": "officeMode",
+                "x-ui-label-key": "office.officeMode",
+                "type": "string",
+                "enum": [
+                  "light",
+                  "full"
+                ]
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            },
+            "required": [
+              "officeMode"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      },
+      "modeRequirements": {
+        "light": {
+          "network": false
+        },
+        "full": {
+          "explicitNetworkOptIn": true,
+          "crossOriginIsolated": true,
+          "completeRuntimeCacheForOffline": true,
+          "initialRuntimeBytesApprox": 263000000
+        }
+      }
+    },
+    {
+      "id": "xlsx-pdf",
+      "title": "Excel to PDF",
+      "description": "Convert XLSX sheets using explicit light or full mode. Light mode uses cached formula results.",
+      "engine": "office",
+      "inputTypes": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "officeMode": {
+            "title": "officeMode",
+            "x-ui-label-key": "office.officeMode",
+            "type": "string",
+            "enum": [
+              "light",
+              "full"
+            ]
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        },
+        "required": [
+          "officeMode"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "xlsx-pdf"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "officeMode": {
+                "title": "officeMode",
+                "x-ui-label-key": "office.officeMode",
+                "type": "string",
+                "enum": [
+                  "light",
+                  "full"
+                ]
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            },
+            "required": [
+              "officeMode"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      },
+      "modeRequirements": {
+        "light": {
+          "network": false
+        },
+        "full": {
+          "explicitNetworkOptIn": true,
+          "crossOriginIsolated": true,
+          "completeRuntimeCacheForOffline": true,
+          "initialRuntimeBytesApprox": 263000000
+        }
+      }
+    },
+    {
+      "id": "pptx-pdf",
+      "title": "PowerPoint to PDF",
+      "description": "Convert PPTX using explicit light or full mode. Inspect the PDF for layout differences.",
+      "engine": "office",
+      "inputTypes": [
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "officeMode": {
+            "title": "officeMode",
+            "x-ui-label-key": "office.officeMode",
+            "type": "string",
+            "enum": [
+              "light",
+              "full"
+            ]
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        },
+        "required": [
+          "officeMode"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "pptx-pdf"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "officeMode": {
+                "title": "officeMode",
+                "x-ui-label-key": "office.officeMode",
+                "type": "string",
+                "enum": [
+                  "light",
+                  "full"
+                ]
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            },
+            "required": [
+              "officeMode"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      },
+      "modeRequirements": {
+        "light": {
+          "network": false
+        },
+        "full": {
+          "explicitNetworkOptIn": true,
+          "crossOriginIsolated": true,
+          "completeRuntimeCacheForOffline": true,
+          "initialRuntimeBytesApprox": 263000000
+        }
+      }
+    },
+    {
+      "id": "pdf-docx",
+      "title": "PDF to editable Word",
+      "description": "Reconstruct actual PDF text as editable DOCX paragraphs with tab-aligned columns; this is an approximate reconstruction.",
+      "engine": "officeExport",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "ocrMode": {
+            "title": "ocrMode",
+            "x-ui-label-key": "reverse.source",
+            "type": "string",
+            "enum": [
+              "off",
+              "auto"
+            ],
+            "default": "off"
+          },
+          "language": {
+            "title": "language",
+            "x-ui-label-key": "advanced.ocrLanguage",
+            "type": "string",
+            "enum": [
+              "chi_tra",
+              "eng",
+              "jpn"
+            ],
+            "default": "chi_tra"
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "pdf-docx"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "ocrMode": {
+                "title": "ocrMode",
+                "x-ui-label-key": "reverse.source",
+                "type": "string",
+                "enum": [
+                  "off",
+                  "auto"
+                ],
+                "default": "off"
+              },
+              "language": {
+                "title": "language",
+                "x-ui-label-key": "advanced.ocrLanguage",
+                "type": "string",
+                "enum": [
+                  "chi_tra",
+                  "eng",
+                  "jpn"
+                ],
+                "default": "chi_tra"
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "pdf-xlsx",
+      "title": "PDF to editable Excel",
+      "description": "Infer rows and columns as real XLSX cells, preserving leading-zero identifiers and literal formula-like text.",
+      "engine": "officeExport",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "ocrMode": {
+            "title": "ocrMode",
+            "x-ui-label-key": "reverse.source",
+            "type": "string",
+            "enum": [
+              "off",
+              "auto"
+            ],
+            "default": "off"
+          },
+          "language": {
+            "title": "language",
+            "x-ui-label-key": "advanced.ocrLanguage",
+            "type": "string",
+            "enum": [
+              "chi_tra",
+              "eng",
+              "jpn"
+            ],
+            "default": "chi_tra"
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "pdf-xlsx"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "ocrMode": {
+                "title": "ocrMode",
+                "x-ui-label-key": "reverse.source",
+                "type": "string",
+                "enum": [
+                  "off",
+                  "auto"
+                ],
+                "default": "off"
+              },
+              "language": {
+                "title": "language",
+                "x-ui-label-key": "advanced.ocrLanguage",
+                "type": "string",
+                "enum": [
+                  "chi_tra",
+                  "eng",
+                  "jpn"
+                ],
+                "default": "chi_tra"
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "pdf-pptx",
+      "title": "PDF to editable PowerPoint",
+      "description": "Create real editable text boxes. A verified text-free graphic layer may be retained; scans are text-only after optional OCR.",
+      "engine": "officeExport",
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [
+        "application/vnd.openxmlformats-officedocument.presentationml.presentation"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 67108864,
+        "maxTotalBytes": 134217728
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "range": {
+            "title": "range",
+            "x-ui-label-key": "fields.range",
+            "x-ui-hint-key": "fields.rangeHint",
+            "type": "string",
+            "maxLength": 4096,
+            "default": "",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+          },
+          "ocrMode": {
+            "title": "ocrMode",
+            "x-ui-label-key": "reverse.source",
+            "type": "string",
+            "enum": [
+              "off",
+              "auto"
+            ],
+            "default": "off"
+          },
+          "language": {
+            "title": "language",
+            "x-ui-label-key": "advanced.ocrLanguage",
+            "type": "string",
+            "enum": [
+              "chi_tra",
+              "eng",
+              "jpn"
+            ],
+            "default": "chi_tra"
+          },
+          "outputName": {
+            "title": "outputName",
+            "x-ui-label-key": "fields.outputName",
+            "type": "string",
+            "maxLength": 100,
+            "default": ""
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "preserveGraphics": {
+            "type": "boolean",
+            "default": true,
+            "description": "Keep a verified text-free image/vector background where safe. Unsafe/scan backgrounds fall back to editable text with warnings."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "pdf-pptx"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "range": {
+                "title": "range",
+                "x-ui-label-key": "fields.range",
+                "x-ui-hint-key": "fields.rangeHint",
+                "type": "string",
+                "maxLength": 4096,
+                "default": "",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected."
+              },
+              "ocrMode": {
+                "title": "ocrMode",
+                "x-ui-label-key": "reverse.source",
+                "type": "string",
+                "enum": [
+                  "off",
+                  "auto"
+                ],
+                "default": "off"
+              },
+              "language": {
+                "title": "language",
+                "x-ui-label-key": "advanced.ocrLanguage",
+                "type": "string",
+                "enum": [
+                  "chi_tra",
+                  "eng",
+                  "jpn"
+                ],
+                "default": "chi_tra"
+              },
+              "outputName": {
+                "title": "outputName",
+                "x-ui-label-key": "fields.outputName",
+                "type": "string",
+                "maxLength": 100,
+                "default": ""
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "preserveGraphics": {
+                "type": "boolean",
+                "default": true,
+                "description": "Keep a verified text-free image/vector background where safe. Unsafe/scan backgrounds fall back to editable text with warnings."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

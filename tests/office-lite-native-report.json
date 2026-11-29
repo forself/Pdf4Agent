@@ -1,0 +1,75 @@
+{
+  "pass": true,
+  "renderer": "MuPDF",
+  "cases": [
+    {
+      "format": "docx",
+      "pass": true,
+      "bytes": 34454,
+      "sha256": "fe86a6cda7fbabb13ccbf97972b19fd2cfdd4f9a3a71d799148c610daef0062b",
+      "pages": [
+        {
+          "size": [
+            595.2999877929688,
+            841.9000244140625
+          ],
+          "text": "DOCX ORIGINAL TEST 2026\nDocument body generated locally.\n繁體中文 測試\nITEM\nVALUE\nALPHA\n42\n"
+        },
+        {
+          "size": [
+            595.2999877929688,
+            841.9000244140625
+          ],
+          "text": "SECOND DOCUMENT PAGE\nBETA 84\n"
+        }
+      ],
+      "fontWarnings": ""
+    },
+    {
+      "format": "xlsx",
+      "pass": true,
+      "bytes": 29249,
+      "sha256": "be84567c64be1aedbafa3049a4697f04fcfc3f1591e859692eaf714d38245275",
+      "pages": [
+        {
+          "size": [
+            841.8900146484375,
+            595.280029296875
+          ],
+          "text": "Summary\nA\nB\nOFFLINE WORKBOOK 2026\nALPHA\n42\nBETA\n84\nTOTAL\n126\n繁體中文\n報表\n"
+        },
+        {
+          "size": [
+            595.280029296875,
+            841.8900146484375
+          ],
+          "text": "Second\nA\nB\nSECOND WORKSHEET\nGAMMA\n7\n"
+        }
+      ],
+      "fontWarnings": ""
+    },
+    {
+      "format": "pptx",
+      "pass": true,
+      "bytes": 34578,
+      "sha256": "f2724f3f0bc2b3da666775a4b2560614098f31e41a2925fe5cf6f07ca4700375",
+      "pages": [
+        {
+          "size": [
+            959.9999389648438,
+            540.0
+          ],
+          "text": "SLIDE ONE\nPPTX ORIGINAL TEST 2026\n繁體中文 簡報\nALPHA 42\n"
+        },
+        {
+          "size": [
+            959.9999389648438,
+            540.0
+          ],
+          "text": "SLIDE TWO\nPPTX ORIGINAL TEST 2026\n繁體中文 簡報\nBETA 84\n"
+        }
+      ],
+      "fontWarnings": ""
+    }
+  ]
+}

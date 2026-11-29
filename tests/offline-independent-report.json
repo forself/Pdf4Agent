@@ -1,0 +1,45 @@
+{
+  "pass": true,
+  "renderer": "MuPDF",
+  "manifest": "227087eaa5b9107ccfca",
+  "workerVersion": "227087eaa5b9107ccfca",
+  "cases": [
+    {
+      "file": "searchable-offline.pdf",
+      "bytes": 35747,
+      "sha256": "10d02b667eff43b73e33596f87dacc64bec97283be1ba1e3d7edef644f0b98d1",
+      "pages": [
+        {
+          "size": [
+            900.0,
+            500.0
+          ],
+          "text": "OFFLINE OCR TEST \nDOCUMENT 2026 \nHELLO WORLD\n"
+        }
+      ],
+      "fontWarnings": ""
+    },
+    {
+      "file": "office-light-offline.pdf",
+      "bytes": 29785,
+      "sha256": "9ed131b1e7fb1f083e27eee408fe2435dadb525814f0180ddb9022a6a1823d13",
+      "pages": [
+        {
+          "size": [
+            841.8900146484375,
+            595.280029296875
+          ],
+          "text": "Summary\nA\nB\nOFFLINE WORKBOOK 2026\nALPHA\n42\nBETA\n84\nTOTAL\n126\n繁體中文 日本語\n報表\n"
+        },
+        {
+          "size": [
+            595.280029296875,
+            841.8900146484375
+          ],
+          "text": "Second\nA\nB\nSECOND WORKSHEET\nGAMMA\n7\n"
+        }
+      ],
+      "fontWarnings": ""
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "suite": "advanced-pdf-engine",
+  "recordedAt": "2026-11-28T20:32:28.692Z",
+  "done": true,
+  "checks": [
+    {
+      "name": "crop: displayed margins on all four rotations, content retained",
+      "pass": true
+    },
+    {
+      "name": "compress: real JPEG reconstruction, flattened rotation, no text layer",
+      "pass": true
+    },
+    {
+      "name": "edit text: CJK Unicode and existing text preserved, selected pages only",
+      "pass": true
+    },
+    {
+      "name": "edit rectangle: rotation-aware top-left percentage placement",
+      "pass": true
+    },
+    {
+      "name": "sign image: visible signature embedded without replacing source text",
+      "pass": true
+    },
+    {
+      "name": "redact: opaque pixels, all text layers and original metadata removed",
+      "pass": true
+    },
+    {
+      "name": "compare: identical zero, changed positive, exported metrics transparent",
+      "pass": true
+    },
+    {
+      "name": "compare: a missing blank page is a real difference",
+      "pass": true
+    },
+    {
+      "name": "extract-text and Markdown: selected source text exported as real UTF-8 files",
+      "pass": true
+    },
+    {
+      "name": "forms: public inspection, text/check/dropdown/radio/list filled",
+      "pass": true
+    },
+    {
+      "name": "forms: flatten removes editable fields but retains visible appearance",
+      "pass": true
+    },
+    {
+      "name": "repair: QPDF restores a missing EOF marker and preserves text",
+      "pass": true
+    },
+    {
+      "name": "validation: out-of-page placement and unknown form field reject",
+      "pass": true
+    },
+    {
+      "name": "cancellation: preflight and active rendering produce AbortError",
+      "pass": true
+    },
+    {
+      "name": "core watermark regression: all four CJK glyph outlines are visible",
+      "pass": true
+    },
+    {
+      "name": "static font: mixed CJK, Latin and digits remain searchable in overlays and flattened forms",
+      "pass": true
+    },
+    {
+      "name": "input buffers remain intact after all engines",
+      "pass": true
+    }
+  ],
+  "pass": true
+}

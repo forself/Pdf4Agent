@@ -1,0 +1,91 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "name": "text-watermark-en",
+      "pass": true,
+      "hashes": [
+        "df19d227e4d9b880a42769d55fb630ddafbd36b5233e7e0e153a5acaa57d75e6"
+      ]
+    },
+    {
+      "name": "text-watermark-ja",
+      "pass": true,
+      "hashes": [
+        "df19d227e4d9b880a42769d55fb630ddafbd36b5233e7e0e153a5acaa57d75e6"
+      ]
+    },
+    {
+      "name": "text-watermark-zh-TW",
+      "pass": true,
+      "hashes": [
+        "df19d227e4d9b880a42769d55fb630ddafbd36b5233e7e0e153a5acaa57d75e6"
+      ]
+    },
+    {
+      "name": "text-watermark-first-confirm-download",
+      "pass": true,
+      "hash": "df19d227e4d9b880a42769d55fb630ddafbd36b5233e7e0e153a5acaa57d75e6",
+      "path": "output/playwright/i18n-state/text-watermark.pdf"
+    },
+    {
+      "name": "image-watermark-en",
+      "pass": true,
+      "hashes": [
+        "d032c98a76c356a5771b9371ae90cc3a1e6159ce7ffefbb598402ff452e13276"
+      ]
+    },
+    {
+      "name": "image-watermark-ja",
+      "pass": true,
+      "hashes": [
+        "d032c98a76c356a5771b9371ae90cc3a1e6159ce7ffefbb598402ff452e13276"
+      ]
+    },
+    {
+      "name": "image-watermark-zh-TW",
+      "pass": true,
+      "hashes": [
+        "d032c98a76c356a5771b9371ae90cc3a1e6159ce7ffefbb598402ff452e13276"
+      ]
+    },
+    {
+      "name": "image-watermark-first-confirm-download",
+      "pass": true,
+      "hash": "d032c98a76c356a5771b9371ae90cc3a1e6159ce7ffefbb598402ff452e13276",
+      "path": "output/playwright/i18n-state/image-watermark.pdf"
+    },
+    {
+      "name": "numeric-live-first-confirm-download",
+      "pass": true,
+      "hash": "0304fad2a4c0bae0f52c51bc9a7f4cd8c71254dc228fbc5db0b414759a6f7307",
+      "path": "output/playwright/i18n-state/numeric-live.pdf"
+    },
+    {
+      "name": "numeric-live-value-export",
+      "pass": true,
+      "numbers": [
+        "A1  320 x 440 pt / rotation 0  P7/3",
+        "A2  430 x 550 pt / rotation 90  P8/3",
+        "A3  540 x 660 pt / rotation 180  P9/3"
+      ]
+    },
+    {
+      "name": "numeric-invalid-draft-\"-\"",
+      "pass": true
+    },
+    {
+      "name": "numeric-invalid-draft-\"\"",
+      "pass": true
+    },
+    {
+      "name": "numeric-invalid-draft-\"1000000\"",
+      "pass": true
+    },
+    {
+      "name": "numeric-invalid-draft-\"1.5\"",
+      "pass": true
+    }
+  ],
+  "errors": []
+}

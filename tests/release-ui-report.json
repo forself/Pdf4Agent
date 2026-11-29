@@ -1,0 +1,375 @@
+{
+  "product": "Pdf4Agent",
+  "version": "1.5.0",
+  "pass": true,
+  "suites": {
+    "all-tools": {
+      "suite": "all-12-tools-real-ui",
+      "started": "2026-11-29T02:08:14.007Z",
+      "finished": "2026-11-29T02:08:57.773Z",
+      "cases": [
+        {
+          "tool": "merge",
+          "pass": true
+        },
+        {
+          "tool": "split",
+          "pass": true
+        },
+        {
+          "tool": "images",
+          "pass": true
+        },
+        {
+          "tool": "pdf-images",
+          "pass": true
+        },
+        {
+          "tool": "extract",
+          "pass": true
+        },
+        {
+          "tool": "reorder",
+          "pass": true
+        },
+        {
+          "tool": "delete",
+          "pass": true
+        },
+        {
+          "tool": "rotate",
+          "pass": true
+        },
+        {
+          "tool": "watermark",
+          "pass": true
+        },
+        {
+          "tool": "page-numbers",
+          "pass": true
+        },
+        {
+          "tool": "encrypt",
+          "pass": true
+        },
+        {
+          "tool": "decrypt",
+          "pass": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "genuine-Bricks4Agent-instances",
+          "pass": true
+        },
+        {
+          "name": "layout-1440-light",
+          "pass": true
+        },
+        {
+          "name": "layout-1440-dark",
+          "pass": true
+        },
+        {
+          "name": "layout-390-light",
+          "pass": true
+        },
+        {
+          "name": "layout-390-dark",
+          "pass": true
+        },
+        {
+          "name": "layout-320-light",
+          "pass": true
+        },
+        {
+          "name": "layout-320-dark",
+          "pass": true
+        },
+        {
+          "name": "language-en",
+          "pass": true
+        },
+        {
+          "name": "language-ja",
+          "pass": true
+        },
+        {
+          "name": "language-zh-TW",
+          "pass": true
+        },
+        {
+          "name": "live-edit-invalidation-and-invalid-range",
+          "pass": true
+        },
+        {
+          "name": "language-preserves-files-options-preview",
+          "pass": true
+        },
+        {
+          "name": "number-draft-and-validation",
+          "pass": true
+        }
+      ]
+    },
+    "advanced": {
+      "suite": "additional-13-tools-real-ui",
+      "started": "2026-11-29T02:08:14.055Z",
+      "finished": "2026-11-29T02:09:20.225Z",
+      "cases": [
+        {
+          "tool": "crop",
+          "pass": true
+        },
+        {
+          "tool": "compress",
+          "pass": true
+        },
+        {
+          "tool": "repair",
+          "pass": true
+        },
+        {
+          "tool": "edit",
+          "pass": true
+        },
+        {
+          "tool": "sign",
+          "pass": true
+        },
+        {
+          "tool": "redact-raster",
+          "pass": true
+        },
+        {
+          "tool": "compare",
+          "pass": true
+        },
+        {
+          "tool": "extract-text",
+          "pass": true
+        },
+        {
+          "tool": "pdf-markdown",
+          "pass": true
+        },
+        {
+          "tool": "forms",
+          "pass": true
+        },
+        {
+          "tool": "ocr",
+          "pass": true
+        },
+        {
+          "tool": "html",
+          "pass": true
+        },
+        {
+          "tool": "scan",
+          "pass": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "all31-language-en",
+          "pass": true
+        },
+        {
+          "name": "all31-language-ja",
+          "pass": true
+        },
+        {
+          "name": "all31-language-zh-TW",
+          "pass": true
+        }
+      ]
+    },
+    "office": {
+      "suite": "office-6-mode-format-real-ui",
+      "started": "2026-11-29T02:10:35.231Z",
+      "finished": "2026-11-29T02:11:26.005Z",
+      "cases": [
+        {
+          "tool": "docx-pdf",
+          "mode": "light",
+          "pass": true
+        },
+        {
+          "tool": "xlsx-pdf",
+          "mode": "light",
+          "pass": true
+        },
+        {
+          "tool": "pptx-pdf",
+          "mode": "light",
+          "pass": true
+        },
+        {
+          "tool": "docx-pdf",
+          "mode": "full",
+          "pass": true
+        },
+        {
+          "tool": "xlsx-pdf",
+          "mode": "full",
+          "pass": true
+        },
+        {
+          "tool": "pptx-pdf",
+          "mode": "full",
+          "pass": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "full-runtime-not-loaded-during-light-mode",
+          "pass": true
+        },
+        {
+          "name": "all31-language-en",
+          "pass": true
+        },
+        {
+          "name": "all31-language-ja",
+          "pass": true
+        },
+        {
+          "name": "all31-language-zh-TW",
+          "pass": true
+        },
+        {
+          "name": "offline-after-prime-light",
+          "pass": true
+        },
+        {
+          "name": "offline-after-prime-full",
+          "pass": true
+        }
+      ]
+    },
+    "reverse-office": {
+      "suite": "pdf-to-editable-office-real-ui",
+      "started": "2026-11-29T02:08:14.060Z",
+      "finished": "2026-11-29T02:08:51.624Z",
+      "cases": [
+        {
+          "tool": "pdf-docx",
+          "format": "docx",
+          "scenario": "all",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "format": "xlsx",
+          "scenario": "all",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "format": "pptx",
+          "scenario": "all",
+          "pass": true
+        },
+        {
+          "tool": "pdf-docx",
+          "format": "docx",
+          "scenario": "selected",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "format": "xlsx",
+          "scenario": "selected",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "format": "pptx",
+          "scenario": "selected",
+          "pass": true
+        },
+        {
+          "tool": "pdf-docx",
+          "format": "docx",
+          "scenario": "scan-off",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "format": "xlsx",
+          "scenario": "scan-off",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "format": "pptx",
+          "scenario": "scan-off",
+          "pass": true
+        },
+        {
+          "tool": "pdf-docx",
+          "format": "docx",
+          "scenario": "invalid-range",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "format": "xlsx",
+          "scenario": "invalid-range",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "format": "pptx",
+          "scenario": "invalid-range",
+          "pass": true
+        },
+        {
+          "tool": "pdf-docx",
+          "format": "docx",
+          "scenario": "scan-auto",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "format": "xlsx",
+          "scenario": "scan-auto",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "format": "pptx",
+          "scenario": "scan-auto",
+          "pass": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "language-en",
+          "pass": true
+        },
+        {
+          "name": "language-ja",
+          "pass": true
+        },
+        {
+          "name": "language-zh-TW",
+          "pass": true
+        },
+        {
+          "name": "offline-docx",
+          "pass": true
+        },
+        {
+          "name": "offline-xlsx",
+          "pass": true
+        },
+        {
+          "name": "offline-pptx",
+          "pass": true
+        }
+      ]
+    }
+  }
+}

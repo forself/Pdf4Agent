@@ -1,0 +1,258 @@
+{
+  "started": "2026-11-29T02:21:05.352Z",
+  "runtime": "v24.16.0",
+  "transport": "stdio",
+  "browser": "installed Chromium via native CDP",
+  "cases": [
+    {
+      "name": "modern discovery without initialize",
+      "status": "PASS",
+      "durationMs": 116,
+      "details": {
+        "supportedVersions": [
+          "2026-07-28",
+          "2025-11-25"
+        ]
+      }
+    },
+    {
+      "name": "complete generated tool catalog and local schemas",
+      "status": "PASS",
+      "durationMs": 4,
+      "details": {
+        "count": 32
+      }
+    },
+    {
+      "name": "protocol version and required metadata errors",
+      "status": "PASS",
+      "durationMs": 3
+    },
+    {
+      "name": "legacy initialize and initialized notification",
+      "status": "PASS",
+      "durationMs": 2
+    },
+    {
+      "name": "UTF-8 framing, parse errors, invalid batches and modern metadata isolation",
+      "status": "PASS",
+      "durationMs": 18
+    },
+    {
+      "name": "workspace traversal, absolute paths, hardlinks and symlinks blocked",
+      "status": "PASS",
+      "durationMs": 12
+    },
+    {
+      "name": "real browser inspect including form schema",
+      "status": "PASS",
+      "durationMs": 752,
+      "details": {
+        "ok": true,
+        "pageCount": 1,
+        "pages": [
+          {
+            "width": 600,
+            "height": 800,
+            "rotation": 0
+          }
+        ],
+        "name": "advanced-form.pdf",
+        "forms": [
+          {
+            "name": "FullName",
+            "type": "text",
+            "value": "Original Name",
+            "readOnly": false
+          },
+          {
+            "name": "Accepted",
+            "type": "checkbox",
+            "value": false,
+            "readOnly": false
+          },
+          {
+            "name": "Department",
+            "type": "dropdown",
+            "value": [
+              "Design"
+            ],
+            "options": [
+              "Engineering",
+              "Design"
+            ],
+            "readOnly": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "merge actual PDFs and inspect five output pages",
+      "status": "PASS",
+      "durationMs": 217,
+      "details": {
+        "output": {
+          "mime": "application/pdf",
+          "path": "pdf4agent-output-a71effc9-8518-4f9c-90b9-1f1ca057409f/001-合併文件.pdf",
+          "name": "合併文件.pdf",
+          "size": 2208,
+          "sha256": "6c52ec69fa13029d295aed35c0963716c9016456d64cc68f50c7f616c38ea625"
+        },
+        "pages": 5
+      }
+    },
+    {
+      "name": "per-input range and reorder preserve selected actual pages",
+      "status": "PASS",
+      "durationMs": 596,
+      "details": {
+        "output": {
+          "mime": "application/pdf",
+          "path": "pdf4agent-output-fdf14d4d-1794-411d-8747-142569260f1b/001-001-合併文件_重新排序.pdf",
+          "name": "001-合併文件_重新排序.pdf",
+          "size": 1605,
+          "sha256": "f2aad2abd43db5711fbe7aeb5cd9deda8c37d489620c72593edacabc3e07b66d"
+        }
+      }
+    },
+    {
+      "name": "image attachment, PNG to PDF and actual output rendering",
+      "status": "PASS",
+      "durationMs": 433,
+      "details": {
+        "rendered": {
+          "mime": "image/png",
+          "path": "pdf4agent-output-ef2b23eb-4046-4999-8b38-8b6a6754cf2d/001-001-sample-three-pages_浮水印_第001頁.png",
+          "name": "001-sample-three-pages_浮水印_第001頁.png",
+          "size": 12203,
+          "sha256": "9ec63cde93ff28bc72e86972628bdb8a22e372e1b0d768ac6a0d6befd82f364d"
+        }
+      }
+    },
+    {
+      "name": "HTML conversion in API iframe has visible rendered document pixels",
+      "status": "PASS",
+      "durationMs": 422,
+      "details": {
+        "output": {
+          "mime": "application/pdf",
+          "path": "pdf4agent-output-c53fe439-c5a6-4156-b057-643868b2ded7/001-advanced-local.pdf",
+          "name": "advanced-local.pdf",
+          "size": 6948,
+          "sha256": "3e84f9924944975d6e3b25b1adad3d26b34d8bcf5815450b9fb4e31b2f6f1f14"
+        },
+        "rendered": {
+          "mime": "image/png",
+          "path": "pdf4agent-output-697e6a0e-415c-4a15-a565-8c7e2cf64891/001-001-advanced-local_第001頁.png",
+          "name": "001-advanced-local_第001頁.png",
+          "size": 24601,
+          "sha256": "9912b7056a632c762477eeeb2a8b71e4f83a9ebec5f8ac9f2b5accaf15551112"
+        },
+        "width": 596,
+        "height": 842,
+        "darkPixels": 3192
+      }
+    },
+    {
+      "name": "encryption, wrong password and successful decryption",
+      "status": "PASS",
+      "durationMs": 591,
+      "details": {
+        "encrypted": {
+          "mime": "application/pdf",
+          "path": "pdf4agent-output-d4bc7b14-7b18-4220-aa63-3eb505073ba1/001-sample-two-pages_已加密.pdf",
+          "name": "sample-two-pages_已加密.pdf",
+          "size": 2144,
+          "sha256": "c9f3d6af0a9a68ecbf1b305b59f7b1621dac0b6221e5b15cff1f53fed704c3c6"
+        },
+        "decrypted": {
+          "mime": "application/pdf",
+          "path": "pdf4agent-output-97047b7f-1244-4df3-b2fb-eb2e7242550c/001-001-sample-two-pages_已加密_已解密.pdf",
+          "name": "001-sample-two-pages_已加密_已解密.pdf",
+          "size": 1499,
+          "sha256": "93696303c5a6f57ce160746f9d75c2d1005f59147d56bc082825d6ce09953a85"
+        }
+      }
+    },
+    {
+      "name": "offline lightweight DOCX input and editable PDF-to-DOCX output",
+      "status": "PASS",
+      "durationMs": 583,
+      "details": {
+        "output": {
+          "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "warnings": [
+            "reverse.warnings.layout",
+            "reverse.warnings.graphicsOmitted",
+            "reverse.warnings.docxReflow"
+          ],
+          "warningKeys": [
+            "reverse.warnings.layout",
+            "reverse.warnings.graphicsOmitted",
+            "reverse.warnings.docxReflow"
+          ],
+          "skippedPages": [],
+          "ocrPages": [],
+          "sourcePages": 4,
+          "editablePages": 2,
+          "path": "pdf4agent-output-1352649d-88eb-4ac6-935b-95242b41f474/001-reverse-office-source.docx",
+          "name": "reverse-office-source.docx",
+          "size": 3891,
+          "sha256": "e2abf66123ba51c68d50bc10d38a98a8bab16727c31fd804682948845576ab1b"
+        }
+      }
+    },
+    {
+      "name": "malformed files, out-of-range pages, invalid options and missing paths",
+      "status": "PASS",
+      "durationMs": 183
+    },
+    {
+      "name": "genuine scan OCR produces searchable text using local worker/model",
+      "status": "PASS",
+      "durationMs": 673,
+      "details": {
+        "output": {
+          "mime": "application/pdf",
+          "path": "pdf4agent-output-ac00020f-2686-416b-96db-0b445e98b781/001-advanced-scan_OCR.pdf",
+          "name": "advanced-scan_OCR.pdf",
+          "size": 35782,
+          "sha256": "dc28d075068e6c2d16169fc780555d3e2f614257e42f29cb4a2aae0acdd25f98"
+        },
+        "progressMessages": 7,
+        "text": "OFFLINE OCR TEST\nDOCUMENT 2026\nHELLO WORLD"
+      }
+    },
+    {
+      "name": "cancel active OCR: no response/output and reusable frontend client",
+      "status": "PASS",
+      "durationMs": 444,
+      "details": {
+        "cancelledRequest": 45
+      }
+    },
+    {
+      "name": "all outputs unique, original inputs unchanged, pure JSON stdout",
+      "status": "PASS",
+      "durationMs": 208,
+      "details": {
+        "first": "pdf4agent-output-6d4b0c75-8b34-4f17-a829-25a8fc8636e3/001-same.pdf",
+        "second": "pdf4agent-output-aac002b3-dd0b-4048-9ba7-64b8dd2d4980/001-same.pdf"
+      }
+    },
+    {
+      "name": "browser external network blocked in page and worker; static server confines assets",
+      "status": "PASS",
+      "durationMs": 581,
+      "details": {
+        "blockedRequests": [
+          "https://example.com/mcp-verification",
+          "https://example.com/mcp-worker"
+        ]
+      }
+    }
+  ],
+  "finished": "2026-11-29T02:21:12.932Z",
+  "passed": 18,
+  "failed": 0
+}

@@ -1,0 +1,92 @@
+# Pdf4Agent 本機 MCP
+
+文件由本機無介面的 Chromium 執行 `api/client.js` 處理。Node 只負責 stdio、工作目錄與瀏覽器控制，沒有將 PDF／OCR／Office 文件引擎改寫成 Node 服務。所有處理檔案均留在電腦內。
+
+## 啟動
+
+需要 Node.js 22.15 或更新版本，以及已安裝的 Microsoft Edge、Google Chrome 或 Chromium。解壓完整專案即可執行，無須 `npm install`，也不會下載瀏覽器。
+
+先建立供本次文件處理使用的目錄，例如 `C:/PdfJobs`，將來源文件放入其中，再啟動：
+
+```powershell
+node ./mcp/server.mjs --workspace C:/PdfJobs
+```
+
+請由 MCP 客戶端啟動此程式；直接在終端啟動會等待 stdin 的 JSON-RPC 訊息。stdout 只輸出一行一筆的 MCP 訊息，診斷訊息使用 stderr。
+
+MCP 客戶端設定範例（請替換專案與工作目錄的絕對路徑）：
+
+```json
+{
+  "mcpServers": {
+    "Pdf4Agent": {
+      "command": "node",
+      "args": ["C:/Apps/Pdf4Agent/mcp/server.mjs", "--workspace", "C:/PdfJobs"]
+    }
+  }
+}
+```
+
+可選參數：`--browser <瀏覽器執行檔>`、`--timeout <1000–600000毫秒>`。預設處理期限為 240000 毫秒。亦可使用 `PDF4AGENT_WORKSPACE`／`PDF4AGENT_BROWSER` 環境變數。工作目錄必須明確指定且已存在。
+
+## 工具與檔案
+
+`tools/list` 直接依 `api/catalog.json` 產生每項文件工具的名稱、說明與選項 schema，另提供 `pdf4agent.inspect` 查詢頁數、大小、旋轉與表單欄位。沒有任意 JavaScript 或命令執行工具。
+
+```json
+{
+  "name": "pdf4agent.merge",
+  "arguments": {
+    "inputs": [{"path":"first.pdf","range":"1-3"},{"path":"second.pdf"}],
+    "options": {"outputName":"combined","locale":"zh-TW"}
+  }
+}
+```
+
+```json
+{
+  "name": "pdf4agent.reorder",
+  "arguments": {
+    "inputs": [{"path":"source.pdf"}],
+    "options": {"indices":[2,0,1]}
+  }
+}
+```
+
+`range` 使用從 1 起算的頁碼；`indices` 使用從 0 起算的索引。表單填寫前可呼叫 `pdf4agent.inspect`，再將實際欄位名稱放入 `options.formValues`。浮水印、圖片編輯與簽名附件分別使用 `options.watermarkImage`、`options.editImage`、`options.signatureImage`，值為 `{"path":"signature.png"}`。
+
+輸出包含人類可讀說明及 `structuredContent`，列出工作目錄內的相對路徑、MIME、位元組數、SHA-256 與引擎警告。每次呼叫建立獨立的 `pdf4agent-output-<隨機識別碼>` 目錄，已存在檔案不會被覆寫。這些相對路徑可接續作為下一項工具的輸入。檔案不經 MCP inline base64 傳回，亦不會自動開啟或分享。
+
+一般來源每檔最多 64 MiB、合計 128 MiB；圖片附件 20 MiB；輸出合計最多 256 MiB、128 檔。個別工具可能有更小的類型／大小限制。處理要求依序執行；在前一項完成前仍可送出取消通知。
+
+## 離線與隔離範圍
+
+每個 MCP 程序使用專屬暫存瀏覽器設定檔，不會讀取使用者既有分頁、Cookie 或瀏覽器資料。靜態服務與 CDP 僅監聽 `127.0.0.1` 的隨機連接埠。工作目錄沒有被掛載成 HTTP 資源；瀏覽器只收到本次呼叫讀取的檔案位元組。
+
+瀏覽器請求受 CDP 攔截與本機代理限制，外部網路不允許。OCR 模型與 WASM 使用專案隨附資源。DOCX／XLSX／PPTX 轉 PDF 請指定 `options.officeMode: "light"`；需要下載供應商 runtime 的 `full` 模式沒有在此離線 MCP 介面開放。
+
+拒絕絕對路徑、URL、`..`、符號連結、目錄 junction、多重硬連結，以及工作目錄外路徑。使用獨占建立寫入輸出，失敗或取消時刪除本次尚未完成的輸出目錄。請使用自己控制的工作目錄；這是應用程式的檔案政策，不是隔離惡意本機程序的作業系統沙箱。擁有相同帳號檔案修改權限的程序仍可能製造檢查與使用之間的競態。
+
+## MCP 相容性與取消
+
+遵循正式 [2026-07-28 stdio 規格](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio)、[版本規範](https://modelcontextprotocol.io/specification/2026-07-28/basic/versioning)及 [tools 規格](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)。新版客戶端每次要求提供 `params._meta`：
+
+```json
+{
+  "io.modelcontextprotocol/protocolVersion":"2026-07-28",
+  "io.modelcontextprotocol/clientInfo":{"name":"MyClient","version":"1.0"},
+  "io.modelcontextprotocol/clientCapabilities":{}
+}
+```
+
+支援 `server/discover`、`ping`、`tools/list`、`tools/call`。新版回覆附 `resultType: "complete"`。亦支援 [2025-11-25 initialize 流程](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle)，供既有 MCP 客戶端使用。
+
+如要求的 `_meta.progressToken` 為字串或整數，會回傳遞增的 `notifications/progress`；進度為事件序號，沒有假定跨不同引擎一致的百分比。依[取消規範](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation)，送出 `notifications/cancelled` 與 `requestId` 後，該要求不再收到回覆，並中止瀏覽器工作。不回應取消的引擎會連同該暫存瀏覽器重啟，後續要求可繼續。
+
+## 驗證
+
+```powershell
+node tests/mcp-smoke.mjs
+```
+
+這項測試實際啟動 stdio 子程序及已安裝的瀏覽器，驗證協定、頁數與內容、影像、加解密、Office、掃描 OCR、取消、錯誤與工作目錄限制。結果寫入 `tests/mcp-verification-report.json`，實際產物保存在忽略封裝的 `output/mcp/latest/`，重跑會更換這個測試產物目錄。沒有引入 MCP SDK／Playwright／WebSocket npm runtime，也無新增第三方可重散布依賴。

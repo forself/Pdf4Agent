@@ -1,0 +1,136 @@
+{
+  "suite": "office-light-three-formats",
+  "pass": true,
+  "cases": [
+    {
+      "format": "docx",
+      "pass": true,
+      "bytes": 34454,
+      "warnings": [
+        "Light mode reflows paragraphs, tables and PNG/JPG images. Original fonts, headers, footers, floating objects, columns and advanced formatting may differ."
+      ],
+      "pages": [
+        {
+          "number": 1,
+          "size": [
+            595.3,
+            841.9
+          ],
+          "text": "DOCX ORIGINAL TEST 2026  Document body generated locally.  繁體中文   測試  ITEM   VALUE  ALPHA   42",
+          "ink": 25103,
+          "colored": 29250,
+          "cjkInk": 308
+        },
+        {
+          "number": 2,
+          "size": [
+            595.3,
+            841.9
+          ],
+          "text": "SECOND DOCUMENT PAGE  BETA 84",
+          "ink": 2679,
+          "colored": 0,
+          "cjkInk": 0
+        }
+      ]
+    },
+    {
+      "format": "xlsx",
+      "pass": true,
+      "bytes": 29249,
+      "warnings": [
+        "Light mode converts worksheets, cells and merged ranges. Formulas use stored cached values without recalculation. Charts, drawings and advanced print settings are omitted."
+      ],
+      "pages": [
+        {
+          "number": 1,
+          "size": [
+            841.89,
+            595.28
+          ],
+          "text": "Summary  A   B  OFFLINE WORKBOOK 2026  ALPHA   42  BETA   84  TOTAL   126  繁體中文   報表",
+          "ink": 2034,
+          "colored": 0,
+          "cjkInk": 269
+        },
+        {
+          "number": 2,
+          "size": [
+            595.28,
+            841.89
+          ],
+          "text": "Second  A   B  SECOND WORKSHEET  GAMMA   7",
+          "ink": 1037,
+          "colored": 0,
+          "cjkInk": 0
+        }
+      ]
+    },
+    {
+      "format": "pptx",
+      "pass": true,
+      "bytes": 34578,
+      "warnings": [
+        "Light mode converts slide text, PNG/JPG images and basic shapes. Master decorations, animations, charts, SmartArt and advanced effects may be omitted.",
+        "Some advanced layout or objects were simplified."
+      ],
+      "pages": [
+        {
+          "number": 1,
+          "size": [
+            959.9999212598424,
+            540
+          ],
+          "text": "SLIDE ONE  PPTX ORIGINAL TEST 2026  繁體中文   簡報  ALPHA 42",
+          "ink": 48393,
+          "colored": 92726,
+          "cjkInk": 1111
+        },
+        {
+          "number": 2,
+          "size": [
+            959.9999212598424,
+            540
+          ],
+          "text": "SLIDE TWO  PPTX ORIGINAL TEST 2026  繁體中文   簡報  BETA 84",
+          "ink": 7901,
+          "colored": 31838,
+          "cjkInk": 1111
+        }
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "pre-cancel",
+      "pass": true
+    },
+    {
+      "name": "entity-XML-rejected",
+      "pass": true
+    },
+    {
+      "name": "active-cancel",
+      "pass": true
+    },
+    {
+      "name": "expanded-XML-limit",
+      "pass": true
+    },
+    {
+      "name": "image-header-before-inflate-limit",
+      "pass": true
+    },
+    {
+      "name": "localized-warnings-three-languages",
+      "pass": true
+    },
+    {
+      "name": "mixed-CJK-ASCII-numeric-cell",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "fontWarnings": [],
+  "externalRequests": []
+}

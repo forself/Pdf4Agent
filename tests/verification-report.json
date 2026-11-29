@@ -1,0 +1,1867 @@
+{
+  "suite": "all-12-tools-real-ui",
+  "started": "2026-11-29T01:33:18.333Z",
+  "tools": [
+    {
+      "tool": "merge",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput"
+        ],
+        "expected": []
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/merge.pdf",
+          "name": "merge.v2.pdf"
+        },
+        "count": 3,
+        "widths": [
+          540,
+          320,
+          620
+        ],
+        "heights": [
+          660,
+          440,
+          730
+        ],
+        "rotations": [
+          180,
+          0,
+          0
+        ],
+        "text": [
+          "A3  540 x 660 pt / rotation 180",
+          "A1  320 x 440 pt / rotation 0",
+          "B2  620 x 730 pt / rotation 0"
+        ],
+        "hash": "7ac699efd1f6d063111908d01552a1a03a24ca68be3608ce8fd5f93f3986daa0",
+        "preview": {
+          "supported": true,
+          "byteHash": "7ac699efd1f6d063111908d01552a1a03a24ca68be3608ce8fd5f93f3986daa0",
+          "pixelsEqual": true,
+          "page": 0
+        }
+      }
+    },
+    {
+      "tool": "split",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "Dropdown",
+          "NumberInput",
+          "TextInput",
+          "TextInput"
+        ],
+        "form": [
+          "Dropdown",
+          "NumberInput",
+          "TextInput",
+          "TextInput"
+        ],
+        "expected": [
+          "Dropdown",
+          "NumberInput",
+          "TextInput"
+        ]
+      },
+      "details": {
+        "files": [
+          {
+            "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/split-1.pdf",
+            "name": "sample-three-pages_split_001.pdf"
+          },
+          {
+            "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/split-2.pdf",
+            "name": "sample-three-pages_split_002.pdf"
+          }
+        ],
+        "counts": [
+          2,
+          1
+        ],
+        "zip": [
+          "sample-three-pages_split_001.pdf",
+          "sample-three-pages_split_002.pdf"
+        ],
+        "preview": {
+          "supported": true,
+          "byteHash": "7d38b73b6a6b23e21a27b4e7229d27768564dc4baea54f73b8fdc296be8034e6",
+          "pixelsEqual": true,
+          "page": 0
+        }
+      }
+    },
+    {
+      "tool": "images",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "Dropdown",
+          "Dropdown",
+          "NumberInput",
+          "Dropdown",
+          "TextInput"
+        ],
+        "form": [
+          "Dropdown",
+          "Dropdown",
+          "NumberInput",
+          "Dropdown",
+          "TextInput"
+        ],
+        "expected": [
+          "Dropdown",
+          "Dropdown",
+          "NumberInput",
+          "Dropdown"
+        ]
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/images.pdf",
+          "name": "sample_images.pdf"
+        },
+        "count": 2,
+        "widths": [
+          595,
+          595
+        ],
+        "heights": [
+          420,
+          420
+        ],
+        "rotations": [
+          0,
+          0
+        ],
+        "text": [
+          "",
+          ""
+        ],
+        "hash": "25d35e2a36cf2afd78cdfa7c5da9f212e3f16a05688d410fbf47c2e191f09588",
+        "preview": {
+          "supported": true,
+          "byteHash": "25d35e2a36cf2afd78cdfa7c5da9f212e3f16a05688d410fbf47c2e191f09588",
+          "pixelsEqual": true,
+          "page": 0
+        }
+      }
+    },
+    {
+      "tool": "pdf-images",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput",
+          "Dropdown",
+          "Dropdown",
+          "Dropdown",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput",
+          "Dropdown",
+          "Dropdown",
+          "Dropdown",
+          "TextInput"
+        ],
+        "expected": [
+          "TextInput",
+          "Dropdown",
+          "Dropdown",
+          "Dropdown"
+        ]
+      },
+      "details": {
+        "png": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/page2.png",
+          "name": "sample-three-pages_pdf-images.png"
+        },
+        "jpg": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/page2.jpg",
+          "name": "sample-three-pages_pdf-images.jpg"
+        },
+        "image": {
+          "width": 550,
+          "height": 430,
+          "signature": [
+            137,
+            80,
+            78,
+            71,
+            13,
+            10,
+            26,
+            10
+          ]
+        },
+        "pngPreview": {
+          "supported": true,
+          "byteHash": "746bee28338202a1ff3093930ecefdffd95499ea628c9065549abd1e810f2b67",
+          "pixelsEqual": true
+        },
+        "jpgPreview": {
+          "supported": true,
+          "byteHash": "af1fd1cb4dbb5ad17c1ab5175e27176c7374519d761f62e6ab15b165be8afe92",
+          "pixelsEqual": true
+        }
+      }
+    },
+    {
+      "tool": "extract",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput",
+          "TextInput"
+        ],
+        "expected": [
+          "TextInput"
+        ]
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/extract.pdf",
+          "name": "sample-three-pages_extract.pdf"
+        },
+        "count": 2,
+        "widths": [
+          540,
+          320
+        ],
+        "heights": [
+          660,
+          440
+        ],
+        "rotations": [
+          180,
+          0
+        ],
+        "text": [
+          "A3  540 x 660 pt / rotation 180",
+          "A1  320 x 440 pt / rotation 0"
+        ],
+        "hash": "e497605fda3d1d3f105bd51babafc80931a0d0caa12b1af69f50c11e6b10bc2e",
+        "preview": {
+          "supported": true,
+          "byteHash": "e497605fda3d1d3f105bd51babafc80931a0d0caa12b1af69f50c11e6b10bc2e",
+          "pixelsEqual": true,
+          "page": 0
+        }
+      }
+    },
+    {
+      "tool": "reorder",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput"
+        ],
+        "expected": []
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/reorder.pdf",
+          "name": "sample-three-pages_reorder.pdf"
+        },
+        "count": 3,
+        "widths": [
+          540,
+          430,
+          320
+        ],
+        "heights": [
+          660,
+          550,
+          440
+        ],
+        "rotations": [
+          180,
+          90,
+          0
+        ],
+        "text": [
+          "A3  540 x 660 pt / rotation 180",
+          "A2  430 x 550 pt / rotation 90",
+          "A1  320 x 440 pt / rotation 0"
+        ],
+        "hash": "001573b1f67ac52de43206196fa1e03a6393bdd03acefdf00311e984e1cbd023",
+        "preview": {
+          "supported": true,
+          "byteHash": "001573b1f67ac52de43206196fa1e03a6393bdd03acefdf00311e984e1cbd023",
+          "pixelsEqual": true,
+          "page": 0
+        }
+      }
+    },
+    {
+      "tool": "delete",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput",
+          "TextInput"
+        ],
+        "expected": [
+          "TextInput"
+        ]
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/delete.pdf",
+          "name": "sample-three-pages_delete.pdf"
+        },
+        "count": 2,
+        "widths": [
+          320,
+          540
+        ],
+        "heights": [
+          440,
+          660
+        ],
+        "rotations": [
+          0,
+          180
+        ],
+        "text": [
+          "A1  320 x 440 pt / rotation 0",
+          "A3  540 x 660 pt / rotation 180"
+        ],
+        "hash": "2bfb5c5f39f8d5a35fe508885dc5c17dd3f315900c0014c3caac61128f026756",
+        "preview": {
+          "supported": true,
+          "byteHash": "2bfb5c5f39f8d5a35fe508885dc5c17dd3f315900c0014c3caac61128f026756",
+          "pixelsEqual": true,
+          "page": 0
+        }
+      }
+    },
+    {
+      "tool": "rotate",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput",
+          "Dropdown",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput",
+          "Dropdown",
+          "TextInput"
+        ],
+        "expected": [
+          "TextInput",
+          "Dropdown"
+        ]
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/rotate.pdf",
+          "name": "sample-three-pages_rotate.pdf"
+        },
+        "count": 3,
+        "widths": [
+          320,
+          430,
+          540
+        ],
+        "heights": [
+          440,
+          550,
+          660
+        ],
+        "rotations": [
+          0,
+          180,
+          180
+        ],
+        "text": [
+          "A1  320 x 440 pt / rotation 0",
+          "A2  430 x 550 pt / rotation 90",
+          "A3  540 x 660 pt / rotation 180"
+        ],
+        "hash": "eb4ad647852c00a344b94f36afaab509bdae066cb65493b6a4b12ec07a7ca0dc",
+        "preview": {
+          "supported": true,
+          "byteHash": "eb4ad647852c00a344b94f36afaab509bdae066cb65493b6a4b12ec07a7ca0dc",
+          "pixelsEqual": true,
+          "page": 0
+        }
+      }
+    },
+    {
+      "tool": "watermark",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput",
+          "Dropdown",
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "Dropdown",
+          "Dropdown",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput",
+          "Dropdown",
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "Dropdown",
+          "Dropdown",
+          "TextInput"
+        ],
+        "expected": [
+          "TextInput",
+          "Dropdown",
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "Dropdown",
+          "Dropdown"
+        ]
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/watermark.pdf",
+          "name": "sample-three-pages_watermark.pdf"
+        },
+        "count": 3,
+        "widths": [
+          320,
+          430,
+          540
+        ],
+        "heights": [
+          440,
+          550,
+          660
+        ],
+        "rotations": [
+          0,
+          90,
+          180
+        ],
+        "text": [
+          "A1  320 x 440 pt / rotation 0  VISIBLE TEST",
+          "A2  430 x 550 pt / rotation 90",
+          "A3  540 x 660 pt / rotation 180"
+        ],
+        "hash": "6eb5fe584bdc425d62d076ffb4fff7816e03858eed1890d53ea7be22edf8d357",
+        "preview": {
+          "supported": true,
+          "byteHash": "6eb5fe584bdc425d62d076ffb4fff7816e03858eed1890d53ea7be22edf8d357",
+          "pixelsEqual": true,
+          "page": 0
+        }
+      }
+    },
+    {
+      "tool": "page-numbers",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput",
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "Dropdown",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput",
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "Dropdown",
+          "TextInput"
+        ],
+        "expected": [
+          "TextInput",
+          "TextInput",
+          "NumberInput",
+          "NumberInput",
+          "Dropdown"
+        ]
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/numbers.pdf",
+          "name": "sample-three-pages_page-numbers.pdf"
+        },
+        "count": 3,
+        "widths": [
+          320,
+          430,
+          540
+        ],
+        "heights": [
+          440,
+          550,
+          660
+        ],
+        "rotations": [
+          0,
+          90,
+          180
+        ],
+        "text": [
+          "A1  320 x 440 pt / rotation 0  P7/3",
+          "A2  430 x 550 pt / rotation 90  P8/3",
+          "A3  540 x 660 pt / rotation 180  P9/3"
+        ],
+        "hash": "4f72be0ad09a39c1667af0fa078b7ec3e2f0e8a1675a0464ec122df14f658442",
+        "preview": {
+          "supported": true,
+          "byteHash": "4f72be0ad09a39c1667af0fa078b7ec3e2f0e8a1675a0464ec122df14f658442",
+          "pixelsEqual": true,
+          "page": 0
+        }
+      }
+    },
+    {
+      "tool": "encrypt",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput",
+          "TextInput",
+          "TextInput",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput",
+          "TextInput",
+          "TextInput",
+          "TextInput"
+        ],
+        "expected": [
+          "TextInput",
+          "TextInput",
+          "TextInput"
+        ]
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/encrypted.pdf",
+          "name": "sample-three-pages_encrypt.pdf"
+        },
+        "encryption": {
+          "rejected": true,
+          "aes256": true,
+          "count": 3,
+          "text": "A1  320 x 440 pt / rotation 0"
+        }
+      }
+    },
+    {
+      "tool": "decrypt",
+      "pass": true,
+      "components": {
+        "mounted": [
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "BasicButton",
+          "Dropdown",
+          "Progress",
+          "BasicButton",
+          "TextInput",
+          "Notification",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "FeatureCard",
+          "TextInput",
+          "TextInput"
+        ],
+        "form": [
+          "TextInput",
+          "TextInput"
+        ],
+        "expected": [
+          "TextInput"
+        ]
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/decrypted.pdf",
+          "name": "encrypted_decrypt.pdf"
+        },
+        "count": 3,
+        "widths": [
+          320,
+          430,
+          540
+        ],
+        "heights": [
+          440,
+          550,
+          660
+        ],
+        "rotations": [
+          0,
+          90,
+          180
+        ],
+        "text": [
+          "A1  320 x 440 pt / rotation 0",
+          "A2  430 x 550 pt / rotation 90",
+          "A3  540 x 660 pt / rotation 180"
+        ],
+        "hash": "fc920dc80383a84ff69cda90a45d55cc351818646977640214429a3f3b9b956a",
+        "wrongPasswordRejected": true
+      }
+    }
+  ],
+  "checks": [
+    {
+      "name": "genuine-Bricks4Agent-instances",
+      "pass": true,
+      "diagnostics": [
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "Dropdown",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "Progress",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "BasicButton",
+          "real": true,
+          "element": "BUTTON"
+        },
+        {
+          "type": "TextInput",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "TextInput",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "TextInput",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "Notification",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        },
+        {
+          "type": "FeatureCard",
+          "real": true,
+          "element": "DIV"
+        }
+      ]
+    },
+    {
+      "name": "layout-1440-light",
+      "pass": true,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "svg": 0
+    },
+    {
+      "name": "layout-1440-dark",
+      "pass": true,
+      "width": 1440,
+      "scrollWidth": 1440,
+      "svg": 0
+    },
+    {
+      "name": "layout-390-light",
+      "pass": true,
+      "width": 390,
+      "scrollWidth": 390,
+      "svg": 0
+    },
+    {
+      "name": "layout-390-dark",
+      "pass": true,
+      "width": 390,
+      "scrollWidth": 390,
+      "svg": 0
+    },
+    {
+      "name": "layout-320-light",
+      "pass": true,
+      "width": 320,
+      "scrollWidth": 320,
+      "svg": 0
+    },
+    {
+      "name": "layout-320-dark",
+      "pass": true,
+      "width": 320,
+      "scrollWidth": 320,
+      "svg": 0
+    },
+    {
+      "name": "language-en",
+      "pass": true,
+      "titles": [
+        "\n                        Merge PDF\n                        Popular\n                    ",
+        "\n                        Split PDF\n                        \n                    ",
+        "\n                        Images to PDF\n                        Popular\n                    ",
+        "\n                        PDF to images\n                        \n                    ",
+        "\n                        Extract pages\n                        \n                    ",
+        "\n                        Reorder pages\n                        \n                    ",
+        "\n                        Delete pages\n                        \n                    ",
+        "\n                        Rotate pages\n                        \n                    ",
+        "\n                        Add watermark\n                        \n                    ",
+        "\n                        Add page numbers\n                        \n                    ",
+        "\n                        Encrypt PDF\n                        \n                    ",
+        "\n                        Decrypt PDF\n                        \n                    ",
+        "\n                        Raster compress PDF\n                        \n                    ",
+        "\n                        Crop PDF\n                        \n                    ",
+        "\n                        Edit PDF\n                        \n                    ",
+        "\n                        Sign PDF\n                        \n                    ",
+        "\n                        Permanent redaction\n                        \n                    ",
+        "\n                        Repair PDF\n                        \n                    ",
+        "\n                        Compare PDF\n                        \n                    ",
+        "\n                        PDF to text\n                        \n                    ",
+        "\n                        PDF to Markdown\n                        \n                    ",
+        "\n                        Fill PDF forms\n                        \n                    ",
+        "\n                        OCR PDF\n                        \n                    ",
+        "\n                        HTML to PDF\n                        \n                    ",
+        "\n                        Scan to PDF\n                        \n                    ",
+        "\n                        Word to PDF\n                        \n                    ",
+        "\n                        Excel to PDF\n                        \n                    ",
+        "\n                        PowerPoint to PDF\n                        \n                    ",
+        "\n                        PDF to Word\n                        \n                    ",
+        "\n                        PDF to Excel\n                        \n                    ",
+        "\n                        PDF to PowerPoint\n                        \n                    "
+      ]
+    },
+    {
+      "name": "language-ja",
+      "pass": true,
+      "titles": [
+        "\n                        PDF を結合\n                        よく使う\n                    ",
+        "\n                        PDF を分割\n                        \n                    ",
+        "\n                        画像を PDF に変換\n                        よく使う\n                    ",
+        "\n                        PDF を画像に変換\n                        \n                    ",
+        "\n                        ページを抽出\n                        \n                    ",
+        "\n                        ページを並べ替え\n                        \n                    ",
+        "\n                        ページを削除\n                        \n                    ",
+        "\n                        ページを回転\n                        \n                    ",
+        "\n                        透かしを追加\n                        \n                    ",
+        "\n                        ページ番号を追加\n                        \n                    ",
+        "\n                        PDF を暗号化\n                        \n                    ",
+        "\n                        暗号化を解除\n                        \n                    ",
+        "\n                        画像圧縮 PDF\n                        \n                    ",
+        "\n                        PDF を切り抜く\n                        \n                    ",
+        "\n                        PDF を編集\n                        \n                    ",
+        "\n                        PDF に署名\n                        \n                    ",
+        "\n                        永久墨消し\n                        \n                    ",
+        "\n                        PDF を修復\n                        \n                    ",
+        "\n                        PDF を比較\n                        \n                    ",
+        "\n                        PDF をテキストに\n                        \n                    ",
+        "\n                        PDF を Markdown に\n                        \n                    ",
+        "\n                        PDF フォームに入力\n                        \n                    ",
+        "\n                        OCR 文字認識\n                        \n                    ",
+        "\n                        HTML を PDF に\n                        \n                    ",
+        "\n                        スキャンを PDF に\n                        \n                    ",
+        "\n                        Word を PDF に\n                        \n                    ",
+        "\n                        Excel を PDF に\n                        \n                    ",
+        "\n                        PowerPoint を PDF に\n                        \n                    ",
+        "\n                        PDF を Word に\n                        \n                    ",
+        "\n                        PDF を Excel に\n                        \n                    ",
+        "\n                        PDF を PowerPoint に\n                        \n                    "
+      ]
+    },
+    {
+      "name": "language-zh-TW",
+      "pass": true,
+      "titles": [
+        "\n                        合併 PDF\n                        常用\n                    ",
+        "\n                        分割 PDF\n                        \n                    ",
+        "\n                        圖片轉 PDF\n                        常用\n                    ",
+        "\n                        PDF 轉圖片\n                        \n                    ",
+        "\n                        擷取頁面\n                        \n                    ",
+        "\n                        頁面排序\n                        \n                    ",
+        "\n                        刪除頁面\n                        \n                    ",
+        "\n                        旋轉頁面\n                        \n                    ",
+        "\n                        加入浮水印\n                        \n                    ",
+        "\n                        加入頁碼\n                        \n                    ",
+        "\n                        PDF 加密\n                        \n                    ",
+        "\n                        解除加密\n                        \n                    ",
+        "\n                        影像壓縮 PDF\n                        \n                    ",
+        "\n                        裁切 PDF\n                        \n                    ",
+        "\n                        編輯 PDF\n                        \n                    ",
+        "\n                        簽署 PDF\n                        \n                    ",
+        "\n                        永久遮蔽\n                        \n                    ",
+        "\n                        修復 PDF\n                        \n                    ",
+        "\n                        比較 PDF\n                        \n                    ",
+        "\n                        PDF 轉文字\n                        \n                    ",
+        "\n                        PDF 轉 Markdown\n                        \n                    ",
+        "\n                        填寫 PDF 表單\n                        \n                    ",
+        "\n                        OCR 文字辨識\n                        \n                    ",
+        "\n                        HTML 轉 PDF\n                        \n                    ",
+        "\n                        掃描轉 PDF\n                        \n                    ",
+        "\n                        Word 轉 PDF\n                        \n                    ",
+        "\n                        Excel 轉 PDF\n                        \n                    ",
+        "\n                        PowerPoint 轉 PDF\n                        \n                    ",
+        "\n                        PDF 轉 Word\n                        \n                    ",
+        "\n                        PDF 轉 Excel\n                        \n                    ",
+        "\n                        PDF 轉 PowerPoint\n                        \n                    "
+      ]
+    },
+    {
+      "name": "live-edit-invalidation-and-invalid-range",
+      "pass": true,
+      "revisionBefore": 81,
+      "revisionAfter": 82
+    },
+    {
+      "name": "language-preserves-files-options-preview",
+      "pass": true
+    },
+    {
+      "name": "number-draft-and-validation",
+      "pass": true,
+      "drafts": [
+        "-",
+        "",
+        "999999999",
+        "1.5"
+      ]
+    }
+  ],
+  "errors": [],
+  "requests": [
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/merge.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/merge.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/split-1.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/split-2.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/split-1.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/split.zip?read=0",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/split.zip?read=1",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/images.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/images.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/page2.png?read=0",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/page2.png?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/page2.jpg?read=0",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/page2.jpg?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/extract.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/extract.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/reorder.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/reorder.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/delete.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/delete.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/rotate.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/rotate.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/watermark.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/watermark.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/numbers.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/numbers.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/js/security-worker.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.wasm",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/encrypted.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/js/security-worker.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.wasm",
+    "http://127.0.0.1:8080/js/security-worker.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.js",
+    "http://127.0.0.1:8080/vendor/qpdf/qpdf.wasm",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/output/playwright/all-tools/run-2026-11-29T01-33-18-333Z/decrypted.pdf?read=0",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/fonts/NotoSansTC-Regular.otf",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8080/vendor/pdfjs/pdf.worker.mjs"
+  ],
+  "artifactDirectory": "output/playwright/all-tools/run-2026-11-29T01-33-18-333Z",
+  "availableToolCount": 31,
+  "finished": "2026-11-29T01:33:58.493Z",
+  "pass": true,
+  "remoteRequests": []
+}

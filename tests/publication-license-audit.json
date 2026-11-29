@@ -1,0 +1,55 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-11-29T02:21:31.749Z",
+  "passed": true,
+  "scope": "Current publication candidates from Git, or a safe local traversal of a standalone extraction with the shipped ignores, plus complete vendored runtime and notices. Ignored private development folders are not publication inputs. No source repository is modified, staged, committed or pushed by this script.",
+  "candidateSource": "git",
+  "counts": {
+    "files": 1306,
+    "textFiles": 1033,
+    "bytes": 56134336,
+    "excludedUnverifiedAssets": 112,
+    "excludedOfficeNativeAssets": 4
+  },
+  "checks": [
+    {
+      "name": "verify-licenses.mjs",
+      "passed": true,
+      "detail": "PASS two fontkit CFF fixes d645151928f7536c7c1f3f97402000de441c80564f501fb2a9beb5e6176c0036 (verified offline without node_modules)\nPASS Bricks third-party notices: 8 entries, 8 full license files; 112 unverified unused assets excluded.\nPASS 138 license/notice/metadata files; full text present, SHA-256 matches, IJG acknowledgement present."
+    },
+    {
+      "name": "vendor-bricks.mjs",
+      "passed": true,
+      "detail": "PASS Bricks4Agent snapshot: 752 files, 5.6 MB; base commit e028057a24644c93034c8befe062e23b6c6bfd81; reviewed patches 3; excluded assets 112"
+    },
+    {
+      "name": "vendor-office-full.mjs",
+      "passed": true,
+      "detail": "Verified MIT bridge and 4 pinned provider-direct asset records; native files are excluded from distribution."
+    },
+    {
+      "name": "audit-upstream-licenses.mjs",
+      "passed": true,
+      "detail": "PASS 336 upstream-verified notices/assets unchanged; no network used."
+    },
+    {
+      "name": "public-file-and-privacy-scan",
+      "passed": true,
+      "detail": "1306 publication candidates (git), 1033 text files; exact excluded hashes, native Office files, private development files, common credential formats and private account paths checked. Only path/line/category are emitted on failure. This is a defined-pattern audit, not proof that arbitrary credentials or copyright issues cannot exist."
+    },
+    {
+      "name": "original-project-MIT-with-exceptions",
+      "passed": true,
+      "detail": "MIT covers the original project and owner-authorized included Bricks4Agent source only; third-party notices, fonts and data retain their own terms. No assertion of a license for the entire upstream B4A repository."
+    }
+  ],
+  "findings": [],
+  "limitations": [
+    "MIT grant for included original Bricks4Agent code relies on the project owner's explicit ownership and licensing instruction. The pinned upstream tree itself has no root LICENSE; this audit does not assert ownership of every upstream contribution.",
+    "Unknown-source legacy map/icon assets are excluded, not licensed. Unused map components reference external providers; no map datasets are distributed and provider service/data terms are not covered by MIT.",
+    "Exact Qt build/relinking provenance for the optional native Office runtime is unresolved. Native redistribution is not approved. User-initiated verified direct provider downloads are separate from this Git/ZIP distribution.",
+    "Native QPDF/OCR provenance is based on published package bytes and upstream build/submodule evidence; reproducible native builds were not independently established.",
+    "Generated fixtures contain original synthetic data. Public fixture passwords are test values, not user secrets. Upstream copyright contacts are intentionally retained.",
+    "Pattern scans cannot establish absence of all personal information, credentials, unmarked copied code, patents or third-party claims. No blanket legal assurance or third-party endorsement is made."
+  ]
+}

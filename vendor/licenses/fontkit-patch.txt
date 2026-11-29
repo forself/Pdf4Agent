@@ -1,0 +1,10 @@
+Paperdesk local modification of @pdf-lib/fontkit 1.1.1 (MIT).
+
+Two reviewed CFF fixes backported from foliojs/fontkit commit 5d723995b4ff35ce78c9a486d89ede93672f047a:
+1. CFFSubset.encode Header OffSize: offSize:this.cff.length -> offSize:4.
+2. CFFSubset.subsetFontdict: preserve each FontDict index and its local subroutine bank when glyph order returns to a previously used dictionary.
+All upstream copyright and permission notices remain unchanged.
+
+Reproduce with: node scripts/patch-fontkit.mjs
+Verify with: node scripts/patch-fontkit.mjs --verify
+Exact original/result SHA-256, pinned upstream source and the CFF specification reference are recorded in licenses/fontkit-patch.json.

@@ -1,0 +1,205 @@
+# Pdf4Agent
+
+Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／English／日本語介面、靜態 JavaScript API 與本機 MCP。入口是 `index.html`，介面使用隨附的 Bricks4Agent 元件。
+
+[開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
+
+## 離線使用
+
+1. 在首頁按「打包並下載離線版」，或從上方連結取得相同的 ZIP。
+2. 完整解壓縮。在已安裝 Node.js 的 Windows 電腦雙擊「啟動工具箱.cmd」，它會以可用的本機埠開啟瀏覽器。在 macOS、Linux、Windows 也可以執行 `node scripts/serve.mjs --open`。一般使用無須安裝 npm 依賴。
+3. 選擇工具、匯入檔案、檢查預覽，再下載結果。本機靜態服務只監聽 loopback。電腦和手機也可以用現代瀏覽器開啟 HTTPS 靜態部署。
+
+手動啟動固定埠可用 `node scripts/serve.mjs`，預設網址為 <http://127.0.0.1:8095/>。若該埠已被使用，PowerShell 可先設定 `$env:PORT=8096`。ES modules、Worker 與 WASM 需從 HTTP(S) 入口載入。手機可先在線開啟，等待頁首顯示離線就緒，再斷網重開。OCR 需先使用所選語言以快取模型。
+
+ZIP 內含 PDF、OCR 模型及 Office 輕量引擎。完整 Office 排版引擎由使用者選擇後直接向供應商取得，首次使用需要網路以及支援跨來源隔離的瀏覽器環境。斷網首次啟動請選輕量模式。詳見[功能及限制](CAPABILITIES.md)。
+
+## 網頁 API 與 MCP
+
+外部網站或瀏覽器代理可匯入 `api/client.js`，從 `api/catalog.json` 查詢工具，再將記憶體中的檔案交給 API。GitHub Pages 僅供應程式檔案，轉換在呼叫端瀏覽器執行。當基底網址指向本機部署，同一份 API 可在離線環境使用。詳見[網頁 API](api/README.md)。
+
+具備 MCP 的本機代理可透過 stdio 啟動隨附的 Node.js 轉接器，指定允許讀寫的工作目錄。轉接器會啟用本機 Chromium 系瀏覽器執行同一套引擎。啟動設定、工具探索與檔案轉換範例見 [MCP 文件](mcp/README.md)。
+
+## 網站如何打包自己
+
+首頁的打包按鈕讀取 `release-manifest.json`，逐檔核對長度與 SHA-256，依固定順序與 ZIP 時間戳重新建立壓縮檔。線上版可從同站的種子 ZIP 一次取得來源。已解壓的本機版直接從自己的靜態檔案重建，無須種子 ZIP。清單限於發行檔案，使用者匯入的文件與輸出都留在工作階段。可用空間足夠時，瀏覽器會保存本版離線包，供之後斷網下載。
+
+要發行修改過的版本，執行 `npm ci`、`npm test`、`npm run build`、`npm run verify:package`。將產生的清單與 `downloads/` 一起部署至 HTTPS 靜態空間。`dist/Pdf4Agent.zip` 與網站提供的檔案位元相同。
+
+## 授權
+
+Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其他隨附元件各自適用原授權與通知。再散布時請保留 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、`licenses/`、`vendor/licenses/`、字型及各元件隨附的授權。Bricks4Agent 的快照來源、修改與排除素材記錄於 [BRICKS4AGENT.md](BRICKS4AGENT.md)。
+
+## 31 項工具
+
+| 工具 | 支援功能 |
+| --- | --- |
+| 合併 PDF | 多檔、檔案排序、各檔指定頁碼 |
+| 分割 PDF | 每頁、每 N 頁、自訂多組範圍 |
+| 圖片轉 PDF | PNG／JPG／JPEG 混合排序；A4／A5／Letter／原圖尺寸；方向、邊界、完整置入／填滿裁切 |
+| PDF 轉圖片 | PNG／JPG；指定頁碼；解析度與 JPEG 品質 |
+| 擷取頁面 | 頁碼範圍或縮圖勾選；另存新 PDF |
+| 頁面排序 | 縮圖前移／後移、一鍵倒序 |
+| 刪除頁面 | 指定頁碼／縮圖勾選；至少保留一頁 |
+| 旋轉頁面 | 指定頁面順時針增加 90／180／270 度 |
+| 加入浮水印 | 繁體中文文字／PNG／JPG 圖片、透明度、位置；文字角度與字級 |
+| 加入頁碼 | 自訂起始編號、格式、位置與字級 |
+| PDF 加密 | AES-256，設定開啟密碼與選填管理密碼 |
+| 解除加密 | 以提供的密碼解密，輸出可直接開啟的 PDF |
+| 影像壓縮 PDF | JPEG 逐頁重建，選擇解析度及品質；文字層、表單、向量會消失，不保證檔案更小 |
+| 裁切 PDF | 依頁碼調整顯示邊界，支援旋轉頁；CropBox 外的內容仍存在 |
+| 編輯 PDF | 疊加文字、PNG／JPG 或色塊，指定頁碼、座標、尺寸與顏色；不修改原段落 |
+| 簽署 PDF | 放置簽名圖片；屬於視覺簽名，非憑證數位簽章 |
+| 永久遮蔽 | 在指定頁面燒入黑色區域，全部頁面重新建立為 PNG；捨棄原文字、註解、附件及表單 |
+| 修復 PDF | 使用 QPDF 重寫仍可讀取的結構，例如缺漏結尾標記；嚴重交叉參照損壞與遺失內容可能無法恢復 |
+| 比較 PDF | 兩份文件並排及差異熱圖；結果含每頁差異像素統計，非語意比較 |
+| PDF 轉文字 | 擷取既有文字層為 TXT，保留分頁 |
+| PDF 轉 Markdown | 簡易文字與分頁標題，不重建複雜表格與版面 |
+| 填寫 PDF 表單 | 讀取既有 AcroForm 的文字、勾選與單選選項；可平面化，唯讀與不支援欄位保留 |
+| OCR 文字辨識 | 英文／繁中／日文離線辨識，輸出有可搜尋文字層的掃描 PDF |
+| HTML 轉 PDF | 本機安全 HTML 內容，使用固定列印樣式，轉為影像 PDF；不執行腳本或讀取外部資源 |
+| 掃描轉 PDF | 手機相機／相簿取得 PNG／JPG，調整順序及紙張；不含自動偵測紙張邊緣 |
+| Word 轉 PDF | DOCX；選擇輕量重排或 LibreOffice 完整引擎 |
+| Excel 轉 PDF | XLSX 多工作表；選擇輕量儲存值表格或完整試算表引擎 |
+| PowerPoint 轉 PDF | PPTX 投影片；選擇輕量基本物件或完整簡報引擎 |
+| PDF 轉 Word | 依文字位置重建可編輯段落，指定來源頁面及順序 |
+| PDF 轉 Excel | 將文字與數值分列、分欄，每個有文字的來源頁各建一張工作表 |
+| PDF 轉 PowerPoint | 每個有文字的來源頁建立一張投影片，可分別移動與修改文字方塊 |
+
+各功能的支援範圍與限制列在 [功能對照表](CAPABILITIES.md)。工具選項參考 [iLovePDF](https://www.ilovepdf.com/)。
+
+所有工具均可自訂輸出名稱。單檔結果採此名稱，多檔結果保留各頁／各組名稱，且可使用此名稱打包 ZIP。原始檔案不被覆寫。
+
+頁碼從 1 開始，例如 `1-3,5,8`。分割自訂範圍使用分號，例如 `1-3;4-6;7`；未指定頁面不會輸出。重複、越界、倒置範圍會提示錯誤。擷取留白代表全部；刪除需要明確指定頁碼。
+
+## 語言與所見即所得
+
+頁首使用 Bricks4Agent Dropdown 切換繁體中文、English、日本語。介面、表單、驗證、按鈕與實際使用元件的內建提示均由集中語系字典提供。語言切換保留目前工具、檔案、表單值及已選取的浮水印圖片，不會翻譯使用者輸入的文件內容。
+
+一般工具在檔案或設定變更後，會自動以實際 PDF 引擎建立新結果，再由 PDF.js 顯示。旋轉、排序、刪頁、擷取、紙張配置、浮水印與頁碼均會反映在「所見即所得」結果預覽。可切換結果檔與頁面；手機可按「查看即時結果」跳回預覽。
+
+「來源頁面與操作」是原始文件的操作區，與上方實際結果預覽分開。確認輸出直接使用已預覽的同一份位元組資料；設定改變會取消舊工作並停用舊結果，不會重新生成另一份看似相同的文件。即時預覽以 300ms 防抖避免每個按鍵都重做工作；一般 PDF 處理的取消在步驟間生效。
+
+密碼、修復與 OCR 工具須明確按確認才執行。解密後可預覽實際結果；加密結果維持受密碼保護，顯示保護狀態。文字／Markdown 顯示實際輸出文字，其他新增編輯功能同樣顯示真正的結果位元組。
+
+## 小型離線 OCR
+
+採用 Tesseract.js 6.0.1、Tesseract.js-core 6.1.2 的 LSTM WASM，以及固定版本的 `tessdata_fast` 8-bit 模型；並非大型語言模型。全部模型與引擎隨 ZIP 提供，不依賴執行時 CDN。
+
+| 資源 | 檔案大小（十進位 MB） |
+| --- | ---: |
+| 英文模型 gzip | 1.96 MB |
+| 繁中模型 gzip | 1.66 MB |
+| 日文模型 gzip | 1.52 MB |
+| 單一核心 WASM | 2.87 MB |
+| 核心載入器 | 約 0.125 MB |
+| JS 入口及 Worker | 約 0.174 MB |
+
+執行時只載入所選語言與瀏覽器適用的單一核心；ZIP 同時含 SIMD 與一般核心以支援不同裝置。解壓、頁面影像與辨識另需記憶體。清晰的印刷文字效果較佳；手寫、低解析度、斜拍、複雜版面與閱讀順序需自行校對。模型來源、原始／壓縮大小及 SHA-256 位於 `licenses/ocr.json`。
+
+## Office 轉 PDF 的兩種模式
+
+每種格式都有「輕量」及「完整」選項，按確認後才載入所選引擎。先檢視真正生成的 PDF，再儲存同一份結果。
+
+| 模式 | 適用情況 | 載入與限制 |
+| --- | --- | --- |
+| 輕量 | 基本文字、表格、PNG／JPG、簡單投影片 | 直接讀取 OOXML，以既有 JSZip／pdf-lib 生成 PDF；沒有額外 UI 框架。會重新排版，複雜物件可能省略；Excel 使用儲存的公式結果，不重新計算。結果顯示具體限制提示。 |
+| 完整 | 希望保留更多 Office 排版、列印設定與圖表 | LibreOffice／ZetaJS 在本機瀏覽器執行。首次直接向 ZetaOffice 原供應商下載約 263 MB 資源，逐項驗證 SHA-256。快取成功且未清除時可離線重用；低記憶體裝置建議使用輕量模式。 |
+
+完整模式沒有把文件上傳到 CDN；供應商只提供程式與靜態引擎。供應商目前提供 beta／付費服務，未承諾永久免費或可用性。原供應商的原生組建尚欠可驗證的完整 Qt 重新連結來源資料，因此 **ZIP 不重散布 soffice 原生執行檔**，改由選用該模式的瀏覽器直接向供應商取得。MIT 的 ZetaJS 包裝程式不能取代 LibreOffice、Qt 與其他依賴的授權；詳見授權清單。
+
+完整模式需要 HTTPS／localhost 與跨來源隔離。隨附伺服器已設定 COOP／COEP；部署靜態空間可設定相同回應標頭。Service Worker 也會替受控回應加上隔離標頭；若初次開啟時尚未受控，先重新整理頁面，再選入文件。程式不會為此默默重新整理並丟棄已選文件。
+
+完整模式在獨立 iframe 執行，需要的 eval／Qt 樣式例外限於該引擎頁，主工具箱 CSP 保持限制。文件巨集與外部連結更新停用；取消或結束會釋放該引擎實例。即使使用完整模式，缺少原文件字型或不同排版引擎仍可能與 Microsoft Office 有差異，請核對輸出預覽。
+
+## PDF 轉可編輯 Office
+
+在「Office 轉換」選擇 **PDF 轉 Word／Excel／PowerPoint**，加入 PDF。頁碼留白會處理全部，輸入 `3,1` 會依指定順序匯出。按下確認後，工具箱會在瀏覽器內建立 Office 檔並讀回內容，供你逐段、逐表或逐張檢查，再儲存同一份檔案。此方向所需的程式隨 ZIP 提供，可透過本機靜態服務離線執行。
+
+- **DOCX** 適合要改寫文字的文件。段落由頁面上的文字位置重建，多欄與直排需校對閱讀順序。
+- **XLSX** 適合欄位對齊的報表。請核對空白欄、數值及欄界。PDF 中顯示的合計可以匯出，原始公式和圖表資料則需另行建立。
+- **PPTX** 適合沿用頁面上的文字位置。文字可逐框編輯。可分離的圖片和向量圖形合為背景，文字依背景對比選用黑色或白色。掃描頁與無法可靠分離文字的頁面採文字輸出。簡報使用統一投影片尺寸，混合紙張會等比縮放。
+
+掃描文件可在「文字來源」選擇「無文字的頁面使用 OCR」，指定繁中、英文或日文。仍無法取得文字的頁面會列出頁碼並略過；若選取範圍全部沒有文字，介面會提示原因。OCR 輸出請校對人名與數字。瀏覽器預覽使用產出檔案的段落、儲存格與投影片物件，實際字型與分頁取決於開檔的 Office 軟體。
+
+三個匯出器由工具箱實作，使用既有的 PDF.js 擷取文字及幾何位置、JSZip 封裝 Office Open XML，選用 OCR 時沿用 Tesseract.js。桌面 Office 和 Python 套件僅用於獨立測試。
+
+此方向單份輸入上限為 64 MiB，一次最多選取 200 頁。超過上限時可先使用「分割 PDF」。文字密集或掃描解析度高的文件亦受裝置記憶體與處理上限影響。
+
+## 密碼處理細節
+
+- 加密採 QPDF 12.2.0 的 256-bit AES，使用標準 PDF 加密格式，並非只設定介面開關或檔名。
+- 開啟密碼需要非空值並重複確認。管理密碼留白時會以 Web Crypto 產生隨機值；仍可用開啟密碼解除加密。
+- 解密使用一次提供的原密碼，不含猜密碼或暴力破解。僅有權限限制、開啟密碼為空的 PDF，可留白原密碼解密。
+- 密碼最多 127 個 UTF-8 位元組；中文通常每字 3 位元組。密碼不放入網址、設定或記錄；成功後清空密碼欄位。
+- 每次運算使用獨立 Web Worker 與 WASM 虛擬檔案系統，完成、失敗或取消後終止 Worker。JavaScript 不保證對實體記憶體進行安全抹除。
+- 其他編輯工具不直接修改加密 PDF；先解除加密，下載後重新選取結果即可使用。已加密檔案也請先解密再設定新密碼。
+
+## B4A／Bricks4Agent 整合
+
+整合與來源說明位於 [BRICKS4AGENT.md](BRICKS4AGENT.md)。使用實際 Bricks4Agent 元件，不是僅加上名稱：
+
+- `lib/ui_components/index.js`：所有 UI 元件由官方 barrel 匯入。
+- `lib/ui_components/theme.css`：沿用 `--cl-*` 主題 token，支援明亮與深色主題。
+- `js/bricks-ui.js`：使用 BasicButton、FeatureCard、Notification、TextInput、NumberInput、Dropdown、Checkbox、Progress 與 Locale，處理元件生命週期。
+- `js/tool-config.js`：資料驅動的工具與欄位定義，無手刻表單元件 HTML。
+- `js/i18n/catalogs.js`、`js/app-copy.js`：三語字典，無雜湊假語系或元件中的中文字串。
+- `lib/`：自含實體檔案快照，沒有 junction，也不依賴交付電腦上的 `D:` 路徑。
+
+隨附的 Bricks4Agent 快照包含三項元件修正：FeatureCard 主題狀態、Dropdown 首次開啟位置、NumberInput 無效草稿保留與確認事件。各項修正均有回歸測試。交付快照以固定 Git 版本加上三項經核對的修正產生，記錄於 `scripts/bricks/patches/` 與 lock，不靠私有 CSS 或時間延遲補救。
+
+PDF 解析、轉換、ZIP 與加解密是應用的文件處理依賴，介面不採用第三方 UI 框架。根目錄入口是本工具的消費端，不是宣稱由 SPA 產生器直接輸出的頁面。
+
+## 專案結構與開發
+
+```text
+index.html                  首頁與共用工作區
+api/                        瀏覽器 API、工具目錄與處理頁
+mcp/                        本機 stdio 轉接器與用戶端設定
+release-manifest.json       自行打包所用的檔案大小與 SHA-256
+downloads/                  靜態站台提供的 ZIP 與校驗檔（解壓版可自行重建）
+css/app.css                 響應式介面
+css/editor.css              結果預覽與多語系響應式版面
+js/app.js                   選檔、預覽、工具設定、結果下載
+js/pdf-tools.js             PDF 與圖片處理引擎
+js/pdf-security.js          加解密工作派送與取消
+js/security-worker.js       QPDF WASM Worker
+js/bricks-ui.js             Bricks4Agent 元件與生命週期整合
+js/tool-config.js           工具／欄位宣告
+js/i18n/catalogs.js         三語元件與表單字典
+js/app-copy.js              三語工作區字典
+lib/                        Bricks4Agent 元件庫與來源快照
+vendor/                     本機程式庫、PDF.js Worker／CMap／WASM、授權
+fonts/                      Noto Sans TC 與 OFL 授權
+scripts/                    靜態服務、依賴更新及交付打包
+tests/                      自動測試與自行產生的範例檔案
+BRICKS4AGENT.md              B4A 來源、整合與快照說明
+```
+
+開發環境重建：`npm ci` 後執行 `npm run vendor` 及 `npm run vendor:ocr`；元件快照依 `BRICKS4AGENT.md` 的固定來源重建。安裝／重建需要網路，日常使用不需要。依賴版本固定於 package-lock.json；重建授權資源後須經檢查並更新授權雜湊清單，打包會拒絕未核對的變更。
+
+## 驗證
+
+- `npm test`：17 項實際 PDF 輸出測試，加上三語字典鍵、插值與程式引用完整性檢查。
+- 啟動本機服務，瀏覽 `http://127.0.0.1:8095/tests/browser.html`：圖片互轉、PDF.js 縮圖、本機繁體中文字型、ZIP、真實 AES-256、正確／錯誤密碼及取消。此頁使用與正式頁面相同的 CSP。
+- `tests/create-fixtures.cjs` 可重建測試 PDF；所有測試素材為專案自行產生。
+- UI 可透過 Playwright CLI 執行 `run-code --filename=tests/all-tools-ui.js`（已開啟首頁的 session），逐項操作 12 工具，下載並核對實際 PDF／圖片／ZIP，檢查預覽／下載 SHA-256 與獨立渲染畫面是否相同。
+- UI 測試截圖與結果記錄位於開發時的 `output/playwright/`；驗證摘要另見 `VALIDATION.md`。
+
+執行 `node scripts/package.mjs` 可重建包含 Bricks4Agent 快照的 `dist/Pdf4Agent.zip`。
+
+## 限制與處理方式
+
+- 單檔 100 MB、清單合計 200 MB，圖片最多 4800 萬像素；手機實際承載量依記憶體而異。PDF 轉圖片使用逐頁渲染及像素上限，不保證超大文件成功。
+- 取消一般處理在每頁／步驟之間生效；加解密可直接終止 Worker。PDF 解析或寫出期間可能要稍候。
+- 實際結果預覽會套用編輯；來源縮圖保留原始頁面，避免混淆頁碼。預覽不是任意編輯原有段落的文字編輯器。
+- 合併、擷取與重排採頁面複製，互動表單、書籤、標記結構等文件級資訊不保證保留。修改可能使數位簽章失效。
+- 圖片浮水印與編輯色塊為可見標記。需移除敏感內容時使用「永久遮蔽」並逐頁檢查。要修改原文可先轉成可編輯的 Office 文件。
+- 關閉、切換工具或清空會釋放目前工作內容；未儲存結果不會長期保存，瀏覽器被系統回收也不會自動復原。
+- 結果透過瀏覽器下載，請查看下載清單確認檔案已儲存。
+
+## 開源來源與授權
+
+本專案參考 [PDF 合併器](https://pdfcombine.yay.boo/) 的本機處理概念，重新實作介面與工作流程，未載入該站的外部腳本。
+
+隨附 [pdf-lib](https://pdf-lib.js.org/) 1.17.1（MIT）、[@pdf-lib/fontkit](https://github.com/Hopding/fontkit) 1.1.1（MIT）、[PDF.js](https://mozilla.github.io/pdf.js/) 5.4.624（Apache-2.0）、[JSZip](https://stuk.github.io/jszip/) 3.10.1（MIT／GPL 雙重授權，採 MIT）、[@neslinesli93/qpdf-wasm](https://github.com/neslinesli93/qpdf-wasm) 0.3.1（ISC）及 [QPDF](https://qpdf.readthedocs.io/) 12.2.0（Apache-2.0），授權與通知位於 `vendor/licenses/`。Noto Sans TC 字型依 SIL OFL 發行，授權位於 `fonts/OFL.txt`。

@@ -1,0 +1,5787 @@
+{
+  "schema_version": 1,
+  "component_count": 134,
+  "components": [
+    {
+      "schema_version": 1,
+      "component_id": "analytics.data_explorer",
+      "registry_name": "DataExplorer",
+      "display_name": "DataExplorer",
+      "category": "analytics",
+      "kind": "atomic",
+      "source_path": "ui_components/analytics/DataExplorer.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change",
+          "click"
+        ],
+        "target_actions": [
+          "reload"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "pageSize"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.action_button",
+      "registry_name": "ActionButton",
+      "display_name": "ActionButton",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/ActionButton/ActionButton.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "action",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "loading",
+          "size",
+          "variant"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.alert",
+      "registry_name": "Alert",
+      "display_name": "Alert",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/Alert/Alert.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "feedback",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "variant"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.approval_timeline",
+      "registry_name": "ApprovalTimeline",
+      "display_name": "ApprovalTimeline",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/ApprovalTimeline/ApprovalTimeline.js",
+      "docs_path": "ui_components/common/ApprovalTimeline/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "workflow",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.auth_button",
+      "registry_name": "AuthButton",
+      "display_name": "AuthButton",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/AuthButton/AuthButton.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "action",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size",
+          "variant"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.badge",
+      "registry_name": "Badge",
+      "display_name": "Badge",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Badge/Badge.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size",
+          "variant"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.basic_button",
+      "registry_name": "BasicButton",
+      "display_name": "BasicButton",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/BasicButton/BasicButton.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": true,
+        "usage_mode": "definition_explicit",
+        "supported_field_types": [],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "action",
+        "requires_form_field_wrapper": false,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "loading",
+          "size",
+          "variant"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.breadcrumb",
+      "registry_name": "Breadcrumb",
+      "display_name": "Breadcrumb",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/Breadcrumb/Breadcrumb.js",
+      "docs_path": "ui_components/common/Breadcrumb/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "navigation",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "reloadOptions"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.button_group",
+      "registry_name": "ButtonGroup",
+      "display_name": "ButtonGroup",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/ButtonGroup/ButtonGroup.js",
+      "docs_path": "ui_components/common/ButtonGroup/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "definition_explicit",
+        "supported_field_types": [],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "clear"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "theme"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.card_grid",
+      "registry_name": "CardGrid",
+      "display_name": "CardGrid",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/CardGrid/CardGrid.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.code_block",
+      "registry_name": "CodeBlock",
+      "display_name": "CodeBlock",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/CodeBlock/CodeBlock.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.color_picker",
+      "registry_name": "ColorPicker",
+      "display_name": "ColorPicker",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/ColorPicker/ColorPicker.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "color"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.conflict_notice",
+      "registry_name": "ConflictNotice",
+      "display_name": "ConflictNotice",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/ConflictNotice/ConflictNotice.js",
+      "docs_path": "ui_components/common/ConflictNotice/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "feedback",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.countdown",
+      "registry_name": "Countdown",
+      "display_name": "Countdown",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Countdown/Countdown.js",
+      "docs_path": "ui_components/common/Countdown/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "feedback",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "complete"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.description_list",
+      "registry_name": "DescriptionList",
+      "display_name": "DescriptionList",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/DescriptionList/DescriptionList.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.divider",
+      "registry_name": "Divider",
+      "display_name": "Divider",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Divider/Divider.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.download_button",
+      "registry_name": "DownloadButton",
+      "display_name": "DownloadButton",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/DownloadButton/DownloadButton.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "action",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.dropdown_menu",
+      "registry_name": "DropdownMenu",
+      "display_name": "DropdownMenu",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/DropdownMenu/DropdownMenu.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "navigation",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.editor_button",
+      "registry_name": "EditorButton",
+      "display_name": "EditorButton",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/EditorButton/EditorButton.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": true,
+        "usage_mode": "definition_explicit",
+        "supported_field_types": [],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "action",
+        "requires_form_field_wrapper": false,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "size",
+          "theme",
+          "variant"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.empty_state",
+      "registry_name": "EmptyState",
+      "display_name": "EmptyState",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/EmptyState/EmptyState.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.feature_card",
+      "registry_name": "FeatureCard",
+      "display_name": "FeatureCard",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/FeatureCard/FeatureCard.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.filter_bar",
+      "registry_name": "FilterBar",
+      "display_name": "FilterBar",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/FilterBar/FilterBar.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.heading",
+      "registry_name": "Heading",
+      "display_name": "Heading",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Heading/Heading.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.icon",
+      "registry_name": "Icon",
+      "display_name": "Icon",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Icon/Icon.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.image_viewer",
+      "registry_name": "ImageViewer",
+      "display_name": "ImageViewer",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/ImageViewer/ImageViewer.js",
+      "docs_path": "ui_components/common/ImageViewer/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "image"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.issue_list",
+      "registry_name": "IssueList",
+      "display_name": "IssueList",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/IssueList/IssueList.js",
+      "docs_path": "ui_components/common/IssueList/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "feedback",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "clear"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.link",
+      "registry_name": "Link",
+      "display_name": "Link",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Link/Link.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "navigation",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.list",
+      "registry_name": "List",
+      "display_name": "List",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/List/List.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "reloadOptions"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.loading_spinner",
+      "registry_name": "LoadingSpinner",
+      "display_name": "LoadingSpinner",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/LoadingSpinner/LoadingSpinner.js",
+      "docs_path": "ui_components/common/LoadingSpinner/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "feedback",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size",
+          "variant"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.media_player",
+      "registry_name": "MediaPlayer",
+      "display_name": "MediaPlayer",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/MediaPlayer/MediaPlayer.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.notification",
+      "registry_name": "Notification",
+      "display_name": "Notification",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Notification/Notification.js",
+      "docs_path": "ui_components/common/Notification/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "feedback",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.notification_center",
+      "registry_name": "NotificationCenter",
+      "display_name": "NotificationCenter",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/NotificationCenter/NotificationCenter.js",
+      "docs_path": "ui_components/common/NotificationCenter/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "feedback",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "reloadOptions"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.pagination",
+      "registry_name": "Pagination",
+      "display_name": "Pagination",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/Pagination/Pagination.js",
+      "docs_path": "ui_components/common/Pagination/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "navigation",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change",
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "pageSize"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.photo_card",
+      "registry_name": "PhotoCard",
+      "display_name": "PhotoCard",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/PhotoCard/PhotoCard.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.popover",
+      "registry_name": "Popover",
+      "display_name": "Popover",
+      "category": "common",
+      "kind": "container",
+      "source_path": "ui_components/common/Popover/Popover.js",
+      "docs_path": "ui_components/common/Popover/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.progress",
+      "registry_name": "Progress",
+      "display_name": "Progress",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Progress/Progress.js",
+      "docs_path": "ui_components/common/Progress/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "feedback",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.result_list",
+      "registry_name": "ResultList",
+      "display_name": "ResultList",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/ResultList/ResultList.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.simple_dialog",
+      "registry_name": "SimpleDialog",
+      "display_name": "SimpleDialog",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Dialog/SimpleDialog.js",
+      "docs_path": "ui_components/common/Dialog/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.skeleton",
+      "registry_name": "Skeleton",
+      "display_name": "Skeleton",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Skeleton/Skeleton.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "height",
+          "variant",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.sort_button",
+      "registry_name": "SortButton",
+      "display_name": "SortButton",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/SortButton/SortButton.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "action",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.stat_grid",
+      "registry_name": "StatGrid",
+      "display_name": "StatGrid",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/StatGrid/StatGrid.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.step_indicator",
+      "registry_name": "StepIndicator",
+      "display_name": "StepIndicator",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/StepIndicator/StepIndicator.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.tag",
+      "registry_name": "Tag",
+      "display_name": "Tag",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Tag/Tag.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size",
+          "variant"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.text",
+      "registry_name": "Text",
+      "display_name": "Text",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Text/Text.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "variant"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.tooltip",
+      "registry_name": "Tooltip",
+      "display_name": "Tooltip",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/Tooltip/Tooltip.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.tree_list",
+      "registry_name": "TreeList",
+      "display_name": "TreeList",
+      "category": "common",
+      "kind": "composite",
+      "source_path": "ui_components/common/TreeList/TreeList.js",
+      "docs_path": "ui_components/common/TreeList/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "theme",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "common.upload_button",
+      "registry_name": "UploadButton",
+      "display_name": "UploadButton",
+      "category": "common",
+      "kind": "atomic",
+      "source_path": "ui_components/common/UploadButton/UploadButton.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "action",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "data.region_map",
+      "registry_name": "RegionMap",
+      "display_name": "RegionMap",
+      "category": "data",
+      "kind": "visualizer",
+      "source_path": "ui_components/data/RegionMap/RegionMap.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change",
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "height",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "editor.web_text_editor",
+      "registry_name": "WebTextEditor",
+      "display_name": "WebTextEditor",
+      "category": "editor",
+      "kind": "composite",
+      "source_path": "ui_components/editor/WebTextEditor/WebTextEditor.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "richtext"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "editor",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change",
+          "click"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "height"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.batch_uploader",
+      "registry_name": "BatchUploader",
+      "display_name": "BatchUploader",
+      "category": "form",
+      "kind": "composite",
+      "source_path": "ui_components/form/BatchUploader/BatchUploader.js",
+      "docs_path": "ui_components/form/BatchUploader/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "file"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "complete"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "error",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.checkbox",
+      "registry_name": "Checkbox",
+      "display_name": "Checkbox",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/Checkbox/Checkbox.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "checkbox"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.command_composer",
+      "registry_name": "CommandComposer",
+      "display_name": "CommandComposer",
+      "category": "form",
+      "kind": "composite",
+      "source_path": "ui_components/form/CommandComposer/CommandComposer.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "command_input",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "loading"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.condition_builder",
+      "registry_name": "ConditionBuilder",
+      "display_name": "ConditionBuilder",
+      "category": "form",
+      "kind": "composite",
+      "source_path": "ui_components/form/ConditionBuilder/ConditionBuilder.js",
+      "docs_path": "ui_components/form/ConditionBuilder/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.date_picker",
+      "registry_name": "DatePicker",
+      "display_name": "DatePicker",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/DatePicker/DatePicker.js",
+      "docs_path": "ui_components/form/DatePicker/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "date",
+          "rocDate"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.date_range_picker",
+      "registry_name": "DateRangePicker",
+      "display_name": "DateRangePicker",
+      "category": "form",
+      "kind": "composite",
+      "source_path": "ui_components/form/DateRangePicker/DateRangePicker.js",
+      "docs_path": "ui_components/form/DateRangePicker/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.dropdown",
+      "registry_name": "Dropdown",
+      "display_name": "Dropdown",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/Dropdown/Dropdown.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "select"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "reloadOptions",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "size",
+          "variant",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.form",
+      "registry_name": "Form",
+      "display_name": "Form",
+      "category": "form",
+      "kind": "composite",
+      "source_path": "ui_components/form/Form/Form.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.form_field",
+      "registry_name": "FormField",
+      "display_name": "FormField",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/FormField/FormField.js",
+      "docs_path": "ui_components/form/FormField/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "error",
+          "hint",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.multi_select_dropdown",
+      "registry_name": "MultiSelectDropdown",
+      "display_name": "MultiSelectDropdown",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/MultiSelectDropdown/MultiSelectDropdown.js",
+      "docs_path": "ui_components/form/MultiSelectDropdown/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "multiselect"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "reloadOptions",
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "size",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.number_input",
+      "registry_name": "NumberInput",
+      "display_name": "NumberInput",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/NumberInput/NumberInput.js",
+      "docs_path": "ui_components/form/NumberInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "number"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change",
+          "click"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "size",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.radio",
+      "registry_name": "Radio",
+      "display_name": "Radio",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/Radio/Radio.js",
+      "docs_path": "ui_components/form/Radio/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "radio"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.rating",
+      "registry_name": "Rating",
+      "display_name": "Rating",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/Rating/Rating.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.remote_select",
+      "registry_name": "RemoteSelect",
+      "display_name": "RemoteSelect",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/RemoteSelect/RemoteSelect.js",
+      "docs_path": "ui_components/form/RemoteSelect/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "reload",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "pageSize",
+          "readonly",
+          "required",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.search_form",
+      "registry_name": "SearchForm",
+      "display_name": "SearchForm",
+      "category": "form",
+      "kind": "composite",
+      "source_path": "ui_components/form/SearchForm/SearchForm.js",
+      "docs_path": "ui_components/form/SearchForm/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "search",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.slider",
+      "registry_name": "Slider",
+      "display_name": "Slider",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/Slider/Slider.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "slider"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.tag_input",
+      "registry_name": "TagInput",
+      "display_name": "TagInput",
+      "category": "form",
+      "kind": "composite",
+      "source_path": "ui_components/form/TagInput/TagInput.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.text_area",
+      "registry_name": "TextArea",
+      "display_name": "TextArea",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/TextArea/TextArea.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "memo",
+          "plaintext",
+          "textarea"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "blur",
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.text_input",
+      "registry_name": "TextInput",
+      "display_name": "TextInput",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/TextInput/TextInput.js",
+      "docs_path": "ui_components/form/TextInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "email",
+          "password",
+          "text"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "blur",
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "error",
+          "hint",
+          "readonly",
+          "required",
+          "size",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.time_picker",
+      "registry_name": "TimePicker",
+      "display_name": "TimePicker",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/TimePicker/TimePicker.js",
+      "docs_path": "ui_components/form/TimePicker/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "time"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.time_range_picker",
+      "registry_name": "TimeRangePicker",
+      "display_name": "TimeRangePicker",
+      "category": "form",
+      "kind": "composite",
+      "source_path": "ui_components/form/TimeRangePicker/TimeRangePicker.js",
+      "docs_path": "ui_components/form/TimeRangePicker/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.toggle_switch",
+      "registry_name": "ToggleSwitch",
+      "display_name": "ToggleSwitch",
+      "category": "form",
+      "kind": "atomic",
+      "source_path": "ui_components/form/ToggleSwitch/ToggleSwitch.js",
+      "docs_path": "ui_components/form/ToggleSwitch/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "toggle"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "form.transfer",
+      "registry_name": "Transfer",
+      "display_name": "Transfer",
+      "category": "form",
+      "kind": "composite",
+      "source_path": "ui_components/form/Transfer/Transfer.js",
+      "docs_path": "ui_components/form/Transfer/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "reloadOptions",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "height",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.address_input",
+      "registry_name": "AddressInput",
+      "display_name": "AddressInput",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/AddressInput/AddressInput.js",
+      "docs_path": "ui_components/input/AddressInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "address"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.address_list_input",
+      "registry_name": "AddressListInput",
+      "display_name": "AddressListInput",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/AddressListInput/AddressListInput.js",
+      "docs_path": "ui_components/input/AddressListInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "addresslist"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.chained_input",
+      "registry_name": "ChainedInput",
+      "display_name": "ChainedInput",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/ChainedInput/ChainedInput.js",
+      "docs_path": "ui_components/input/ChainedInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "chained"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "layout",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.date_time_input",
+      "registry_name": "DateTimeInput",
+      "display_name": "DateTimeInput",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/DateTimeInput/DateTimeInput.js",
+      "docs_path": "ui_components/input/DateTimeInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "datetime"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.date_time_range_picker",
+      "registry_name": "DateTimeRangePicker",
+      "display_name": "DateTimeRangePicker",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/DateTimeRangePicker/DateTimeRangePicker.js",
+      "docs_path": "ui_components/input/DateTimeRangePicker/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.list_input",
+      "registry_name": "ListInput",
+      "display_name": "ListInput",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/ListInput/ListInput.js",
+      "docs_path": "ui_components/input/ListInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "list"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.organization_input",
+      "registry_name": "OrganizationInput",
+      "display_name": "OrganizationInput",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/OrganizationInput/OrganizationInput.js",
+      "docs_path": "ui_components/input/OrganizationInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "organization"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.person_info_list",
+      "registry_name": "PersonInfoList",
+      "display_name": "PersonInfoList",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/PersonInfoList/PersonInfoList.js",
+      "docs_path": "ui_components/input/PersonInfoList/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "personinfo"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.phone_list_input",
+      "registry_name": "PhoneListInput",
+      "display_name": "PhoneListInput",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/PhoneListInput/PhoneListInput.js",
+      "docs_path": "ui_components/input/PhoneListInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "phonelist"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.social_media_list",
+      "registry_name": "SocialMediaList",
+      "display_name": "SocialMediaList",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/SocialMediaList/SocialMediaList.js",
+      "docs_path": "ui_components/input/SocialMediaList/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "socialmedia"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "input.student_input",
+      "registry_name": "StudentInput",
+      "display_name": "StudentInput",
+      "category": "input",
+      "kind": "composite",
+      "source_path": "ui_components/input/StudentInput/StudentInput.js",
+      "docs_path": "ui_components/input/StudentInput/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "student"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "input",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "readonly",
+          "required"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.data_grid",
+      "registry_name": "DataGrid",
+      "display_name": "DataGrid",
+      "category": "layout",
+      "kind": "composite",
+      "source_path": "ui_components/layout/DataGrid/DataGrid.js",
+      "docs_path": "ui_components/layout/DataGrid/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "data_view",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "clear",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "disabled",
+          "height"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.data_table",
+      "registry_name": "DataTable",
+      "display_name": "DataTable",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/DataTable/DataTable.js",
+      "docs_path": "ui_components/layout/DataTable/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "data_view",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": [
+          "reload"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.document_wall",
+      "registry_name": "DocumentWall",
+      "display_name": "DocumentWall",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/DocumentWall/DocumentWall.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.editable_table",
+      "registry_name": "EditableTable",
+      "display_name": "EditableTable",
+      "category": "layout",
+      "kind": "composite",
+      "source_path": "ui_components/layout/EditableTable/EditableTable.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "data_view",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.form_designer",
+      "registry_name": "FormDesigner",
+      "display_name": "FormDesigner",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/FormDesigner/FormDesigner.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": true,
+        "usage_mode": "definition_explicit",
+        "supported_field_types": [],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list",
+          "dashboard"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [
+          "blur",
+          "change",
+          "click"
+        ],
+        "target_actions": [
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.form_row",
+      "registry_name": "FormRow",
+      "display_name": "FormRow",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/FormRow/FormRow.js",
+      "docs_path": "ui_components/layout/FormRow/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.function_menu",
+      "registry_name": "FunctionMenu",
+      "display_name": "FunctionMenu",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/FunctionMenu/FunctionMenu.js",
+      "docs_path": "ui_components/layout/FunctionMenu/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.import_wizard",
+      "registry_name": "ImportWizard",
+      "display_name": "ImportWizard",
+      "category": "layout",
+      "kind": "composite",
+      "source_path": "ui_components/layout/ImportWizard/ImportWizard.js",
+      "docs_path": "ui_components/layout/ImportWizard/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "workflow",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.info_panel",
+      "registry_name": "InfoPanel",
+      "display_name": "InfoPanel",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/InfoPanel/InfoPanel.js",
+      "docs_path": "ui_components/layout/InfoPanel/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.panel_manager",
+      "registry_name": "PanelManager",
+      "display_name": "PanelManager",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/Panel/PanelManager.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "runtime_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.photo_wall",
+      "registry_name": "PhotoWall",
+      "display_name": "PhotoWall",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/PhotoWall/PhotoWall.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.print_layout",
+      "registry_name": "PrintLayout",
+      "display_name": "PrintLayout",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/PrintLayout/PrintLayout.js",
+      "docs_path": "ui_components/layout/PrintLayout/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "layout",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "pageSize"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.side_menu",
+      "registry_name": "SideMenu",
+      "display_name": "SideMenu",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/SideMenu/SideMenu.js",
+      "docs_path": "ui_components/layout/SideMenu/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "navigation",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "reloadOptions"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.stepper",
+      "registry_name": "Stepper",
+      "display_name": "Stepper",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/Stepper/Stepper.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.tab_container",
+      "registry_name": "TabContainer",
+      "display_name": "TabContainer",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/TabContainer/TabContainer.js",
+      "docs_path": "ui_components/layout/TabContainer/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "container",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.time_grid",
+      "registry_name": "TimeGrid",
+      "display_name": "TimeGrid",
+      "category": "layout",
+      "kind": "composite",
+      "source_path": "ui_components/layout/TimeGrid/TimeGrid.js",
+      "docs_path": "ui_components/layout/TimeGrid/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "data_view",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": [
+          "reloadOptions"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "height",
+          "readonly",
+          "selectable"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "layout.workflow_panel",
+      "registry_name": "WorkflowPanel",
+      "display_name": "WorkflowPanel",
+      "category": "layout",
+      "kind": "container",
+      "source_path": "ui_components/layout/WorkflowPanel/WorkflowPanel.js",
+      "docs_path": "ui_components/layout/WorkflowPanel/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "workflow",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "sections.banner_section",
+      "registry_name": "BannerSection",
+      "display_name": "BannerSection",
+      "category": "sections",
+      "kind": "composite",
+      "source_path": "ui_components/sections/BannerSection/BannerSection.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "sections.content_section",
+      "registry_name": "ContentSection",
+      "display_name": "ContentSection",
+      "category": "sections",
+      "kind": "composite",
+      "source_path": "ui_components/sections/ContentSection/ContentSection.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "layout",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "sections.page_footer",
+      "registry_name": "PageFooter",
+      "display_name": "PageFooter",
+      "category": "sections",
+      "kind": "composite",
+      "source_path": "ui_components/sections/PageFooter/PageFooter.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "sections.page_header",
+      "registry_name": "PageHeader",
+      "display_name": "PageHeader",
+      "category": "sections",
+      "kind": "composite",
+      "source_path": "ui_components/sections/PageHeader/PageHeader.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "navigation",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "social.avatar",
+      "registry_name": "Avatar",
+      "display_name": "Avatar",
+      "category": "social",
+      "kind": "atomic",
+      "source_path": "ui_components/social/Avatar/Avatar.js",
+      "docs_path": "ui_components/social/Avatar/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "size"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "social.connection_card",
+      "registry_name": "ConnectionCard",
+      "display_name": "ConnectionCard",
+      "category": "social",
+      "kind": "composite",
+      "source_path": "ui_components/social/ConnectionCard/ConnectionCard.js",
+      "docs_path": "ui_components/social/ConnectionCard/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "social.feed_card",
+      "registry_name": "FeedCard",
+      "display_name": "FeedCard",
+      "category": "social",
+      "kind": "composite",
+      "source_path": "ui_components/social/FeedCard/FeedCard.js",
+      "docs_path": "ui_components/social/FeedCard/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "social.stat_card",
+      "registry_name": "StatCard",
+      "display_name": "StatCard",
+      "category": "social",
+      "kind": "composite",
+      "source_path": "ui_components/social/StatCard/StatCard.js",
+      "docs_path": "ui_components/social/StatCard/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "social.timeline",
+      "registry_name": "Timeline",
+      "display_name": "Timeline",
+      "category": "social",
+      "kind": "container",
+      "source_path": "ui_components/social/Timeline/Timeline.js",
+      "docs_path": "ui_components/social/Timeline/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "display",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.bar_chart",
+      "registry_name": "BarChart",
+      "display_name": "BarChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/BarChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.barcode",
+      "registry_name": "Barcode",
+      "display_name": "Barcode",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/Barcode/Barcode.js",
+      "docs_path": "ui_components/viz/Barcode/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [],
+        "target_actions": [
+          "clear",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.canvas_map",
+      "registry_name": "CanvasMap",
+      "display_name": "CanvasMap",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/CanvasMap.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": [
+          "height",
+          "width"
+        ]
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.cluster_graph",
+      "registry_name": "ClusterGraph",
+      "display_name": "ClusterGraph",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/ClusterGraph.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.drawing_board",
+      "registry_name": "DrawingBoard",
+      "display_name": "DrawingBoard",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/DrawingBoard/DrawingBoard.js",
+      "docs_path": "ui_components/viz/DrawingBoard/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "field_direct",
+        "supported_field_types": [
+          "canvas"
+        ],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list",
+          "dashboard"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": true,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": [
+          "clear",
+          "setReadonly",
+          "setRequired"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.flame_chart",
+      "registry_name": "FlameChart",
+      "display_name": "FlameChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/FlameChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.heatmap_chart",
+      "registry_name": "HeatmapChart",
+      "display_name": "HeatmapChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/HeatmapChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.hierarchy_chart",
+      "registry_name": "HierarchyChart",
+      "display_name": "HierarchyChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/HierarchyChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.leaflet_map",
+      "registry_name": "LeafletMap",
+      "display_name": "LeafletMap",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/LeafletMap.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.line_chart",
+      "registry_name": "LineChart",
+      "display_name": "LineChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/LineChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.map_editor",
+      "registry_name": "MapEditor",
+      "display_name": "MapEditor",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/MapEditor.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change",
+          "click"
+        ],
+        "target_actions": [
+          "clear"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.map_editor_v2",
+      "registry_name": "MapEditorV2",
+      "display_name": "MapEditorV2",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/MapEditorV2.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change",
+          "click"
+        ],
+        "target_actions": [
+          "clear"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.org_chart",
+      "registry_name": "OrgChart",
+      "display_name": "OrgChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/OrgChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.osm_map_editor",
+      "registry_name": "OSMMapEditor",
+      "display_name": "OSMMapEditor",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/OSMMapEditor/OSMMapEditor.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "click"
+        ],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.pie_chart",
+      "registry_name": "PieChart",
+      "display_name": "PieChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/PieChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.qr_code",
+      "registry_name": "QrCode",
+      "display_name": "QrCode",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/QrCode/QrCode.js",
+      "docs_path": "ui_components/viz/QrCode/README.md",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": true,
+        "listener_events": [],
+        "target_actions": [
+          "clear",
+          "setValue"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.relation_chart",
+      "registry_name": "RelationChart",
+      "display_name": "RelationChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/RelationChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.rose_chart",
+      "registry_name": "RoseChart",
+      "display_name": "RoseChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/RoseChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.sankey_chart",
+      "registry_name": "SankeyChart",
+      "display_name": "SankeyChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/SankeyChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.scatter_chart",
+      "registry_name": "ScatterChart",
+      "display_name": "ScatterChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/ScatterChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.sparkline",
+      "registry_name": "Sparkline",
+      "display_name": "Sparkline",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/Sparkline.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.sunburst_chart",
+      "registry_name": "SunburstChart",
+      "display_name": "SunburstChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/SunburstChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.tgos_map_editor",
+      "registry_name": "TGOSMapEditor",
+      "display_name": "TGOSMapEditor",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/TGOSMapEditor/TGOSMapEditor.js",
+      "docs_path": "",
+      "maturity": "beta",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.timeline_chart",
+      "registry_name": "TimelineChart",
+      "display_name": "TimelineChart",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/TimelineChart.js",
+      "docs_path": "ui_components/viz/README_MapEditor.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": false,
+        "usage_mode": "manual_only",
+        "supported_field_types": [],
+        "supported_page_types": [],
+        "definition_runtime": false
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": true
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [],
+        "target_actions": []
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    },
+    {
+      "schema_version": 1,
+      "component_id": "viz.web_painter",
+      "registry_name": "WebPainter",
+      "display_name": "WebPainter",
+      "category": "viz",
+      "kind": "visualizer",
+      "source_path": "ui_components/viz/WebPainter/WebPainter.js",
+      "docs_path": "ui_components/viz/WebPainter/README.md",
+      "maturity": "stable",
+      "generator": {
+        "usable": true,
+        "usage_mode": "definition_explicit",
+        "supported_field_types": [],
+        "supported_page_types": [
+          "form",
+          "detail",
+          "list",
+          "dashboard"
+        ],
+        "definition_runtime": true
+      },
+      "composition": {
+        "role": "visualizer",
+        "requires_form_field_wrapper": false,
+        "manual_only": false
+      },
+      "binding": {
+        "value_io": false,
+        "listener_events": [
+          "change",
+          "click"
+        ],
+        "target_actions": [
+          "clear"
+        ]
+      },
+      "styling": {
+        "theme_token_only": true,
+        "style_knobs": []
+      }
+    }
+  ],
+  "by_registry_name": {
+    "DataExplorer": 0,
+    "ActionButton": 1,
+    "Alert": 2,
+    "ApprovalTimeline": 3,
+    "AuthButton": 4,
+    "Badge": 5,
+    "BasicButton": 6,
+    "Breadcrumb": 7,
+    "ButtonGroup": 8,
+    "CardGrid": 9,
+    "CodeBlock": 10,
+    "ColorPicker": 11,
+    "ConflictNotice": 12,
+    "Countdown": 13,
+    "DescriptionList": 14,
+    "Divider": 15,
+    "DownloadButton": 16,
+    "DropdownMenu": 17,
+    "EditorButton": 18,
+    "EmptyState": 19,
+    "FeatureCard": 20,
+    "FilterBar": 21,
+    "Heading": 22,
+    "Icon": 23,
+    "ImageViewer": 24,
+    "IssueList": 25,
+    "Link": 26,
+    "List": 27,
+    "LoadingSpinner": 28,
+    "MediaPlayer": 29,
+    "Notification": 30,
+    "NotificationCenter": 31,
+    "Pagination": 32,
+    "PhotoCard": 33,
+    "Popover": 34,
+    "Progress": 35,
+    "ResultList": 36,
+    "SimpleDialog": 37,
+    "Skeleton": 38,
+    "SortButton": 39,
+    "StatGrid": 40,
+    "StepIndicator": 41,
+    "Tag": 42,
+    "Text": 43,
+    "Tooltip": 44,
+    "TreeList": 45,
+    "UploadButton": 46,
+    "RegionMap": 47,
+    "WebTextEditor": 48,
+    "BatchUploader": 49,
+    "Checkbox": 50,
+    "CommandComposer": 51,
+    "ConditionBuilder": 52,
+    "DatePicker": 53,
+    "DateRangePicker": 54,
+    "Dropdown": 55,
+    "Form": 56,
+    "FormField": 57,
+    "MultiSelectDropdown": 58,
+    "NumberInput": 59,
+    "Radio": 60,
+    "Rating": 61,
+    "RemoteSelect": 62,
+    "SearchForm": 63,
+    "Slider": 64,
+    "TagInput": 65,
+    "TextArea": 66,
+    "TextInput": 67,
+    "TimePicker": 68,
+    "TimeRangePicker": 69,
+    "ToggleSwitch": 70,
+    "Transfer": 71,
+    "AddressInput": 72,
+    "AddressListInput": 73,
+    "ChainedInput": 74,
+    "DateTimeInput": 75,
+    "DateTimeRangePicker": 76,
+    "ListInput": 77,
+    "OrganizationInput": 78,
+    "PersonInfoList": 79,
+    "PhoneListInput": 80,
+    "SocialMediaList": 81,
+    "StudentInput": 82,
+    "DataGrid": 83,
+    "DataTable": 84,
+    "DocumentWall": 85,
+    "EditableTable": 86,
+    "FormDesigner": 87,
+    "FormRow": 88,
+    "FunctionMenu": 89,
+    "ImportWizard": 90,
+    "InfoPanel": 91,
+    "PanelManager": 92,
+    "PhotoWall": 93,
+    "PrintLayout": 94,
+    "SideMenu": 95,
+    "Stepper": 96,
+    "TabContainer": 97,
+    "TimeGrid": 98,
+    "WorkflowPanel": 99,
+    "BannerSection": 100,
+    "ContentSection": 101,
+    "PageFooter": 102,
+    "PageHeader": 103,
+    "Avatar": 104,
+    "ConnectionCard": 105,
+    "FeedCard": 106,
+    "StatCard": 107,
+    "Timeline": 108,
+    "BarChart": 109,
+    "Barcode": 110,
+    "CanvasMap": 111,
+    "ClusterGraph": 112,
+    "DrawingBoard": 113,
+    "FlameChart": 114,
+    "HeatmapChart": 115,
+    "HierarchyChart": 116,
+    "LeafletMap": 117,
+    "LineChart": 118,
+    "MapEditor": 119,
+    "MapEditorV2": 120,
+    "OrgChart": 121,
+    "OSMMapEditor": 122,
+    "PieChart": 123,
+    "QrCode": 124,
+    "RelationChart": 125,
+    "RoseChart": 126,
+    "SankeyChart": 127,
+    "ScatterChart": 128,
+    "Sparkline": 129,
+    "SunburstChart": 130,
+    "TGOSMapEditor": 131,
+    "TimelineChart": 132,
+    "WebPainter": 133
+  },
+  "by_category": {
+    "analytics": [
+      "DataExplorer"
+    ],
+    "common": [
+      "ActionButton",
+      "Alert",
+      "ApprovalTimeline",
+      "AuthButton",
+      "Badge",
+      "BasicButton",
+      "Breadcrumb",
+      "ButtonGroup",
+      "CardGrid",
+      "CodeBlock",
+      "ColorPicker",
+      "ConflictNotice",
+      "Countdown",
+      "DescriptionList",
+      "Divider",
+      "DownloadButton",
+      "DropdownMenu",
+      "EditorButton",
+      "EmptyState",
+      "FeatureCard",
+      "FilterBar",
+      "Heading",
+      "Icon",
+      "ImageViewer",
+      "IssueList",
+      "Link",
+      "List",
+      "LoadingSpinner",
+      "MediaPlayer",
+      "Notification",
+      "NotificationCenter",
+      "Pagination",
+      "PhotoCard",
+      "Popover",
+      "Progress",
+      "ResultList",
+      "SimpleDialog",
+      "Skeleton",
+      "SortButton",
+      "StatGrid",
+      "StepIndicator",
+      "Tag",
+      "Text",
+      "Tooltip",
+      "TreeList",
+      "UploadButton"
+    ],
+    "data": [
+      "RegionMap"
+    ],
+    "editor": [
+      "WebTextEditor"
+    ],
+    "form": [
+      "BatchUploader",
+      "Checkbox",
+      "CommandComposer",
+      "ConditionBuilder",
+      "DatePicker",
+      "DateRangePicker",
+      "Dropdown",
+      "Form",
+      "FormField",
+      "MultiSelectDropdown",
+      "NumberInput",
+      "Radio",
+      "Rating",
+      "RemoteSelect",
+      "SearchForm",
+      "Slider",
+      "TagInput",
+      "TextArea",
+      "TextInput",
+      "TimePicker",
+      "TimeRangePicker",
+      "ToggleSwitch",
+      "Transfer"
+    ],
+    "input": [
+      "AddressInput",
+      "AddressListInput",
+      "ChainedInput",
+      "DateTimeInput",
+      "DateTimeRangePicker",
+      "ListInput",
+      "OrganizationInput",
+      "PersonInfoList",
+      "PhoneListInput",
+      "SocialMediaList",
+      "StudentInput"
+    ],
+    "layout": [
+      "DataGrid",
+      "DataTable",
+      "DocumentWall",
+      "EditableTable",
+      "FormDesigner",
+      "FormRow",
+      "FunctionMenu",
+      "ImportWizard",
+      "InfoPanel",
+      "PanelManager",
+      "PhotoWall",
+      "PrintLayout",
+      "SideMenu",
+      "Stepper",
+      "TabContainer",
+      "TimeGrid",
+      "WorkflowPanel"
+    ],
+    "sections": [
+      "BannerSection",
+      "ContentSection",
+      "PageFooter",
+      "PageHeader"
+    ],
+    "social": [
+      "Avatar",
+      "ConnectionCard",
+      "FeedCard",
+      "StatCard",
+      "Timeline"
+    ],
+    "viz": [
+      "BarChart",
+      "Barcode",
+      "CanvasMap",
+      "ClusterGraph",
+      "DrawingBoard",
+      "FlameChart",
+      "HeatmapChart",
+      "HierarchyChart",
+      "LeafletMap",
+      "LineChart",
+      "MapEditor",
+      "MapEditorV2",
+      "OSMMapEditor",
+      "OrgChart",
+      "PieChart",
+      "QrCode",
+      "RelationChart",
+      "RoseChart",
+      "SankeyChart",
+      "ScatterChart",
+      "Sparkline",
+      "SunburstChart",
+      "TGOSMapEditor",
+      "TimelineChart",
+      "WebPainter"
+    ]
+  },
+  "by_kind": {
+    "atomic": [
+      "ApprovalTimeline",
+      "Avatar",
+      "Badge",
+      "BasicButton",
+      "Checkbox",
+      "CodeBlock",
+      "ColorPicker",
+      "Countdown",
+      "DataExplorer",
+      "DatePicker",
+      "Divider",
+      "DownloadButton",
+      "Dropdown",
+      "EditorButton",
+      "FeatureCard",
+      "FormField",
+      "Heading",
+      "Icon",
+      "ImageViewer",
+      "Link",
+      "LoadingSpinner",
+      "MediaPlayer",
+      "MultiSelectDropdown",
+      "Notification",
+      "NumberInput",
+      "PhotoCard",
+      "Progress",
+      "Radio",
+      "Rating",
+      "RemoteSelect",
+      "SimpleDialog",
+      "Skeleton",
+      "Slider",
+      "SortButton",
+      "Tag",
+      "Text",
+      "TextArea",
+      "TextInput",
+      "TimePicker",
+      "ToggleSwitch",
+      "Tooltip",
+      "UploadButton"
+    ],
+    "composite": [
+      "ActionButton",
+      "AddressInput",
+      "AddressListInput",
+      "Alert",
+      "AuthButton",
+      "BannerSection",
+      "BatchUploader",
+      "Breadcrumb",
+      "ButtonGroup",
+      "CardGrid",
+      "ChainedInput",
+      "CommandComposer",
+      "ConditionBuilder",
+      "ConflictNotice",
+      "ConnectionCard",
+      "ContentSection",
+      "DataGrid",
+      "DateRangePicker",
+      "DateTimeInput",
+      "DateTimeRangePicker",
+      "DescriptionList",
+      "DropdownMenu",
+      "EditableTable",
+      "EmptyState",
+      "FeedCard",
+      "FilterBar",
+      "Form",
+      "ImportWizard",
+      "IssueList",
+      "List",
+      "ListInput",
+      "NotificationCenter",
+      "OrganizationInput",
+      "PageFooter",
+      "PageHeader",
+      "Pagination",
+      "PersonInfoList",
+      "PhoneListInput",
+      "ResultList",
+      "SearchForm",
+      "SocialMediaList",
+      "StatCard",
+      "StatGrid",
+      "StepIndicator",
+      "StudentInput",
+      "TagInput",
+      "TimeGrid",
+      "TimeRangePicker",
+      "Transfer",
+      "TreeList",
+      "WebTextEditor"
+    ],
+    "container": [
+      "DataTable",
+      "DocumentWall",
+      "FormDesigner",
+      "FormRow",
+      "FunctionMenu",
+      "InfoPanel",
+      "PanelManager",
+      "PhotoWall",
+      "Popover",
+      "PrintLayout",
+      "SideMenu",
+      "Stepper",
+      "TabContainer",
+      "Timeline",
+      "WorkflowPanel"
+    ],
+    "visualizer": [
+      "BarChart",
+      "Barcode",
+      "CanvasMap",
+      "ClusterGraph",
+      "DrawingBoard",
+      "FlameChart",
+      "HeatmapChart",
+      "HierarchyChart",
+      "LeafletMap",
+      "LineChart",
+      "MapEditor",
+      "MapEditorV2",
+      "OSMMapEditor",
+      "OrgChart",
+      "PieChart",
+      "QrCode",
+      "RegionMap",
+      "RelationChart",
+      "RoseChart",
+      "SankeyChart",
+      "ScatterChart",
+      "Sparkline",
+      "SunburstChart",
+      "TGOSMapEditor",
+      "TimelineChart",
+      "WebPainter"
+    ]
+  },
+  "by_maturity": {
+    "beta": [
+      "ActionButton",
+      "Alert",
+      "ApprovalTimeline",
+      "AuthButton",
+      "Badge",
+      "BannerSection",
+      "Barcode",
+      "BasicButton",
+      "CardGrid",
+      "Checkbox",
+      "CodeBlock",
+      "ColorPicker",
+      "CommandComposer",
+      "ConditionBuilder",
+      "ConflictNotice",
+      "ContentSection",
+      "Countdown",
+      "DataExplorer",
+      "DataGrid",
+      "DateRangePicker",
+      "DateTimeRangePicker",
+      "DescriptionList",
+      "Divider",
+      "DocumentWall",
+      "DownloadButton",
+      "Dropdown",
+      "DropdownMenu",
+      "EditableTable",
+      "EditorButton",
+      "EmptyState",
+      "FeatureCard",
+      "FilterBar",
+      "Form",
+      "FormDesigner",
+      "Heading",
+      "Icon",
+      "ImportWizard",
+      "IssueList",
+      "Link",
+      "List",
+      "MediaPlayer",
+      "NotificationCenter",
+      "OSMMapEditor",
+      "PageFooter",
+      "PageHeader",
+      "PanelManager",
+      "PhotoCard",
+      "PhotoWall",
+      "Popover",
+      "PrintLayout",
+      "QrCode",
+      "Rating",
+      "RegionMap",
+      "RemoteSelect",
+      "ResultList",
+      "Skeleton",
+      "Slider",
+      "SortButton",
+      "StatGrid",
+      "StepIndicator",
+      "Stepper",
+      "TGOSMapEditor",
+      "Tag",
+      "TagInput",
+      "Text",
+      "TextArea",
+      "TimeGrid",
+      "TimeRangePicker",
+      "Tooltip",
+      "Transfer",
+      "UploadButton",
+      "WebTextEditor"
+    ],
+    "stable": [
+      "AddressInput",
+      "AddressListInput",
+      "Avatar",
+      "BarChart",
+      "BatchUploader",
+      "Breadcrumb",
+      "ButtonGroup",
+      "CanvasMap",
+      "ChainedInput",
+      "ClusterGraph",
+      "ConnectionCard",
+      "DataTable",
+      "DatePicker",
+      "DateTimeInput",
+      "DrawingBoard",
+      "FeedCard",
+      "FlameChart",
+      "FormField",
+      "FormRow",
+      "FunctionMenu",
+      "HeatmapChart",
+      "HierarchyChart",
+      "ImageViewer",
+      "InfoPanel",
+      "LeafletMap",
+      "LineChart",
+      "ListInput",
+      "LoadingSpinner",
+      "MapEditor",
+      "MapEditorV2",
+      "MultiSelectDropdown",
+      "Notification",
+      "NumberInput",
+      "OrgChart",
+      "OrganizationInput",
+      "Pagination",
+      "PersonInfoList",
+      "PhoneListInput",
+      "PieChart",
+      "Progress",
+      "Radio",
+      "RelationChart",
+      "RoseChart",
+      "SankeyChart",
+      "ScatterChart",
+      "SearchForm",
+      "SideMenu",
+      "SimpleDialog",
+      "SocialMediaList",
+      "Sparkline",
+      "StatCard",
+      "StudentInput",
+      "SunburstChart",
+      "TabContainer",
+      "TextInput",
+      "TimePicker",
+      "Timeline",
+      "TimelineChart",
+      "ToggleSwitch",
+      "TreeList",
+      "WebPainter",
+      "WorkflowPanel"
+    ]
+  },
+  "by_usage_mode": {
+    "manual_only": [
+      "ActionButton",
+      "Alert",
+      "ApprovalTimeline",
+      "AuthButton",
+      "Avatar",
+      "Badge",
+      "BannerSection",
+      "BarChart",
+      "Barcode",
+      "Breadcrumb",
+      "CanvasMap",
+      "CardGrid",
+      "ClusterGraph",
+      "CodeBlock",
+      "CommandComposer",
+      "ConditionBuilder",
+      "ConflictNotice",
+      "ConnectionCard",
+      "ContentSection",
+      "Countdown",
+      "DataExplorer",
+      "DataGrid",
+      "DataTable",
+      "DateRangePicker",
+      "DateTimeRangePicker",
+      "DescriptionList",
+      "Divider",
+      "DocumentWall",
+      "DownloadButton",
+      "DropdownMenu",
+      "EditableTable",
+      "EmptyState",
+      "FeatureCard",
+      "FeedCard",
+      "FilterBar",
+      "FlameChart",
+      "Form",
+      "FormField",
+      "FormRow",
+      "FunctionMenu",
+      "Heading",
+      "HeatmapChart",
+      "HierarchyChart",
+      "Icon",
+      "ImportWizard",
+      "InfoPanel",
+      "IssueList",
+      "LeafletMap",
+      "LineChart",
+      "Link",
+      "List",
+      "LoadingSpinner",
+      "MapEditor",
+      "MapEditorV2",
+      "MediaPlayer",
+      "Notification",
+      "NotificationCenter",
+      "OSMMapEditor",
+      "OrgChart",
+      "PageFooter",
+      "PageHeader",
+      "Pagination",
+      "PhotoCard",
+      "PhotoWall",
+      "PieChart",
+      "Popover",
+      "PrintLayout",
+      "Progress",
+      "QrCode",
+      "Rating",
+      "RegionMap",
+      "RelationChart",
+      "RemoteSelect",
+      "ResultList",
+      "RoseChart",
+      "SankeyChart",
+      "ScatterChart",
+      "SearchForm",
+      "SideMenu",
+      "SimpleDialog",
+      "Skeleton",
+      "SortButton",
+      "Sparkline",
+      "StatCard",
+      "StatGrid",
+      "StepIndicator",
+      "Stepper",
+      "SunburstChart",
+      "TGOSMapEditor",
+      "TabContainer",
+      "Tag",
+      "TagInput",
+      "Text",
+      "TimeGrid",
+      "TimeRangePicker",
+      "Timeline",
+      "TimelineChart",
+      "Tooltip",
+      "Transfer",
+      "TreeList",
+      "UploadButton",
+      "WorkflowPanel"
+    ],
+    "definition_explicit": [
+      "BasicButton",
+      "ButtonGroup",
+      "EditorButton",
+      "FormDesigner",
+      "WebPainter"
+    ],
+    "field_direct": [
+      "AddressInput",
+      "AddressListInput",
+      "BatchUploader",
+      "ChainedInput",
+      "Checkbox",
+      "ColorPicker",
+      "DatePicker",
+      "DateTimeInput",
+      "DrawingBoard",
+      "Dropdown",
+      "ImageViewer",
+      "ListInput",
+      "MultiSelectDropdown",
+      "NumberInput",
+      "OrganizationInput",
+      "PersonInfoList",
+      "PhoneListInput",
+      "Radio",
+      "Slider",
+      "SocialMediaList",
+      "StudentInput",
+      "TextArea",
+      "TextInput",
+      "TimePicker",
+      "ToggleSwitch",
+      "WebTextEditor"
+    ],
+    "runtime_only": [
+      "PanelManager"
+    ]
+  }
+}

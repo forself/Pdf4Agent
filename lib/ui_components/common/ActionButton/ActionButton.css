@@ -1,0 +1,445 @@
+/**
+ * ActionButton Component Styles
+ * 流程操作按鈕樣式
+ */
+
+/* ===== 按鈕群組 ===== */
+.action-btn-group {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.action-btn-group--vertical {
+    flex-direction: column;
+    align-items: stretch;
+}
+
+.action-btn-group--divider>.action-btn:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: -5px;
+    top: 20%;
+    height: 60%;
+    width: 1px;
+    background: var(--cl-divider-subtle);
+}
+
+/* ===== 基礎按鈕 ===== */
+.action-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--cl-radius-lg);
+    cursor: pointer;
+    transition: all var(--cl-transition-material);
+    font-weight: 500;
+    font-family: inherit;
+    position: relative;
+    overflow: hidden;
+}
+
+.action-btn:focus {
+    outline: none;
+}
+
+.action-btn:focus-visible {
+    outline: 2px solid var(--cl-primary);
+    outline-offset: 2px;
+}
+
+.action-btn__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.action-btn__icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== 尺寸 ===== */
+.action-btn--small {
+    padding: 6px 12px;
+    font-size: var(--cl-font-size-sm);
+    gap: 4px;
+}
+
+.action-btn--small .action-btn__icon {
+    width: 14px;
+    height: 14px;
+}
+
+.action-btn--medium {
+    padding: 8px 16px;
+    font-size: var(--cl-font-size-lg);
+    gap: 6px;
+}
+
+.action-btn--medium .action-btn__icon {
+    width: 18px;
+    height: 18px;
+}
+
+.action-btn--large {
+    padding: 12px 24px;
+    font-size: var(--cl-font-size-xl);
+    gap: 8px;
+}
+
+.action-btn--large .action-btn__icon {
+    width: 22px;
+    height: 22px;
+}
+
+/* ===== 純圖示尺寸 ===== */
+.action-btn--icon.action-btn--small {
+    width: 28px;
+    height: 28px;
+    padding: 6px;
+}
+
+.action-btn--icon.action-btn--medium {
+    width: 36px;
+    height: 36px;
+    padding: 8px;
+}
+
+.action-btn--icon.action-btn--large {
+    width: 48px;
+    height: 48px;
+    padding: 12px;
+}
+
+/* ===== 填滿樣式 (Filled) ===== */
+.action-btn--add.action-btn--filled {
+    background: var(--cl-success);
+    color: var(--cl-text-inverse);
+}
+
+.action-btn--add.action-btn--filled:hover {
+    background: var(--cl-success-dark);
+}
+
+.action-btn--delete.action-btn--filled {
+    background: var(--cl-danger);
+    color: var(--cl-text-inverse);
+}
+
+.action-btn--delete.action-btn--filled:hover {
+    background: var(--cl-danger-dark);
+}
+
+.action-btn--edit.action-btn--filled {
+    background: var(--cl-warning);
+    color: var(--cl-text-inverse);
+}
+
+.action-btn--edit.action-btn--filled:hover {
+    background: var(--cl-warning-dark);
+}
+
+.action-btn--detail.action-btn--filled {
+    background: var(--cl-primary);
+    color: var(--cl-text-inverse);
+}
+
+.action-btn--detail.action-btn--filled:hover {
+    background: var(--cl-primary-dark);
+}
+
+.action-btn--submit.action-btn--filled {
+    background: var(--cl-teal);
+    color: var(--cl-text-inverse);
+}
+
+.action-btn--submit.action-btn--filled:hover {
+    background: var(--cl-teal-dark);
+}
+
+.action-btn--reject.action-btn--filled {
+    background: var(--cl-pink);
+    color: var(--cl-text-inverse);
+}
+
+.action-btn--reject.action-btn--filled:hover {
+    background: var(--cl-pink-dark);
+}
+
+.action-btn--archive.action-btn--filled {
+    background: var(--cl-brown);
+    color: var(--cl-text-inverse);
+}
+
+.action-btn--archive.action-btn--filled:hover {
+    background: var(--cl-brown-dark);
+}
+
+.action-btn--merge.action-btn--filled {
+    background: var(--cl-deep-purple);
+    color: var(--cl-text-inverse);
+}
+
+.action-btn--merge.action-btn--filled:hover {
+    background: var(--cl-deep-purple-dark);
+}
+
+/* ===== 外框樣式 (Outlined) ===== */
+.action-btn--add.action-btn--outlined {
+    color: var(--cl-success);
+    border: 2px solid var(--cl-success);
+}
+
+.action-btn--add.action-btn--outlined:hover {
+    background: rgba(var(--cl-success-rgb), 0.1);
+}
+
+.action-btn--delete.action-btn--outlined {
+    color: var(--cl-danger);
+    border: 2px solid var(--cl-danger);
+}
+
+.action-btn--delete.action-btn--outlined:hover {
+    background: rgba(var(--cl-danger-rgb), 0.1);
+}
+
+.action-btn--edit.action-btn--outlined {
+    color: var(--cl-warning);
+    border: 2px solid var(--cl-warning);
+}
+
+.action-btn--edit.action-btn--outlined:hover {
+    background: rgba(var(--cl-warning-rgb), 0.1);
+}
+
+.action-btn--detail.action-btn--outlined {
+    color: var(--cl-primary);
+    border: 2px solid var(--cl-primary);
+}
+
+.action-btn--detail.action-btn--outlined:hover {
+    background: rgba(var(--cl-primary-rgb), 0.1);
+}
+
+.action-btn--submit.action-btn--outlined {
+    color: var(--cl-teal);
+    border: 2px solid var(--cl-teal);
+}
+
+.action-btn--submit.action-btn--outlined:hover {
+    background: rgba(var(--cl-teal-rgb), 0.1);
+}
+
+.action-btn--reject.action-btn--outlined {
+    color: var(--cl-pink);
+    border: 2px solid var(--cl-pink);
+}
+
+.action-btn--reject.action-btn--outlined:hover {
+    background: rgba(var(--cl-pink-rgb), 0.1);
+}
+
+.action-btn--archive.action-btn--outlined {
+    color: var(--cl-brown);
+    border: 2px solid var(--cl-brown);
+}
+
+.action-btn--archive.action-btn--outlined:hover {
+    background: rgba(var(--cl-brown-rgb), 0.1);
+}
+
+.action-btn--merge.action-btn--outlined {
+    color: var(--cl-deep-purple);
+    border: 2px solid var(--cl-deep-purple);
+}
+
+.action-btn--merge.action-btn--outlined:hover {
+    background: rgba(var(--cl-deep-purple-rgb), 0.1);
+}
+
+/* ===== 文字樣式 (Text) ===== */
+.action-btn--text {
+    background: transparent;
+    border: none;
+}
+
+.action-btn--add.action-btn--text {
+    color: var(--cl-success);
+}
+
+.action-btn--delete.action-btn--text {
+    color: var(--cl-danger);
+}
+
+.action-btn--edit.action-btn--text {
+    color: var(--cl-warning);
+}
+
+.action-btn--detail.action-btn--text {
+    color: var(--cl-primary);
+}
+
+.action-btn--submit.action-btn--text {
+    color: var(--cl-teal);
+}
+
+.action-btn--reject.action-btn--text {
+    color: var(--cl-pink);
+}
+
+.action-btn--archive.action-btn--text {
+    color: var(--cl-brown);
+}
+
+.action-btn--merge.action-btn--text {
+    color: var(--cl-deep-purple);
+}
+
+/* ===== 純圖示樣式 (Icon) ===== */
+.action-btn--icon {
+    background: transparent;
+    border: none;
+    border-radius: var(--cl-radius-round);
+}
+
+.action-btn--add.action-btn--icon {
+    color: var(--cl-success);
+}
+
+.action-btn--add.action-btn--icon:hover {
+    background: rgba(var(--cl-success-rgb), 0.15);
+}
+
+.action-btn--delete.action-btn--icon {
+    color: var(--cl-danger);
+}
+
+.action-btn--delete.action-btn--icon:hover {
+    background: rgba(var(--cl-danger-rgb), 0.15);
+}
+
+.action-btn--edit.action-btn--icon {
+    color: var(--cl-warning);
+}
+
+.action-btn--edit.action-btn--icon:hover {
+    background: rgba(var(--cl-warning-rgb), 0.15);
+}
+
+.action-btn--detail.action-btn--icon {
+    color: var(--cl-primary);
+}
+
+.action-btn--detail.action-btn--icon:hover {
+    background: rgba(var(--cl-primary-rgb), 0.15);
+}
+
+.action-btn--submit.action-btn--icon {
+    color: var(--cl-teal);
+}
+
+.action-btn--submit.action-btn--icon:hover {
+    background: rgba(var(--cl-teal-rgb), 0.15);
+}
+
+.action-btn--reject.action-btn--icon {
+    color: var(--cl-pink);
+}
+
+.action-btn--reject.action-btn--icon:hover {
+    background: rgba(var(--cl-pink-rgb), 0.15);
+}
+
+.action-btn--archive.action-btn--icon {
+    color: var(--cl-brown);
+}
+
+.action-btn--archive.action-btn--icon:hover {
+    background: rgba(var(--cl-brown-rgb), 0.15);
+}
+
+.action-btn--merge.action-btn--icon {
+    color: var(--cl-deep-purple);
+}
+
+.action-btn--merge.action-btn--icon:hover {
+    background: rgba(var(--cl-deep-purple-rgb), 0.15);
+}
+
+/* ===== 停用狀態 ===== */
+.action-btn:disabled,
+.action-btn--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ===== 載入狀態 ===== */
+.action-btn--loading {
+    pointer-events: none;
+    color: transparent !important;
+}
+
+.action-btn--loading .action-btn__icon,
+.action-btn--loading .action-btn__label {
+    visibility: hidden;
+}
+
+.action-btn--loading::after {
+    content: '';
+    position: absolute;
+    width: 16px;
+    height: 16px;
+    border: 2px solid currentColor;
+    border-top-color: transparent;
+    border-radius: var(--cl-radius-round);
+    animation: action-btn-spin 0.8s linear infinite;
+}
+
+.action-btn--loading.action-btn--filled::after {
+    border-color: var(--cl-bg-inverse-muted);
+    border-top-color: var(--cl-text-inverse);
+}
+
+@keyframes action-btn-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ===== Hover 效果增強 ===== */
+.action-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+}
+
+.action-btn:active:not(:disabled) {
+    transform: translateY(0) scale(0.97);
+}
+
+
+/* ===== 工具列樣式 ===== */
+.action-toolbar {
+    display: flex;
+    gap: 8px;
+    padding: 12px;
+    background: var(--cl-bg-secondary);
+    border-radius: var(--cl-radius-lg);
+    border: 1px solid var(--cl-border);
+}
+
+.action-toolbar--dark {
+    background: var(--cl-bg-dark);
+    border-color: var(--cl-border-dark);
+}
+
+.action-toolbar__divider {
+    width: 1px;
+    background: var(--cl-border);
+    margin: 0 4px;
+}
+
+.action-toolbar--dark .action-toolbar__divider {
+    background: var(--cl-border-dark);
+}

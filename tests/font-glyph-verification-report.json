@@ -1,0 +1,21 @@
+{
+  "pass": true,
+  "output": [
+    {
+      "phrase": "繁體中文・日本語",
+      "bytes": 32445,
+      "text": "SECRET ALPHA 90  繁體中文・日本語"
+    },
+    {
+      "phrase": "繁體中文 2026 ABC123",
+      "bytes": 30203,
+      "text": "SECRET ALPHA 90  繁體中文 2026 ABC123"
+    },
+    {
+      "phrase": "頁 1／1 2026",
+      "bytes": 31026,
+      "text": "SECRET ALPHA 90  頁 1／1 2026"
+    }
+  ],
+  "warnings": []
+}

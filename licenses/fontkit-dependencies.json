@@ -1,0 +1,322 @@
+{
+  "schemaVersion": 1,
+  "lockSource": "https://raw.githubusercontent.com/Hopding/fontkit/master/yarn.lock",
+  "packages": [
+    {
+      "name": "@pdf-lib/brotli",
+      "version": "0.0.0",
+      "license": "MIT",
+      "author": {
+        "name": "Andrew Dillon",
+        "email": "andrew.dillon.j@gmail.com"
+      },
+      "source": "https://github.com/Hopding/brotli.js.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/pdf-lib__brotli-0.0.0__package__README.md.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "@pdf-lib/restructure",
+      "version": "0.0.1",
+      "license": "MIT",
+      "author": {
+        "name": "Andrew Dillon",
+        "email": "andrew.dillon.j@gmail.com"
+      },
+      "source": "git://github.com/Hopding/restructure.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/pdf-lib__restructure-0.0.1__package__README.md.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "@pdf-lib/unicode-properties",
+      "version": "0.0.1",
+      "license": "MIT",
+      "author": {
+        "name": "Andrew Dillon",
+        "email": "andrew.dillon.j@gmail.com"
+      },
+      "source": "git://github.com/Hopding/unicode-properties.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/pdf-lib__unicode-properties-0.0.1__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "base64-arraybuffer",
+      "version": "0.1.5",
+      "license": "MIT",
+      "author": {
+        "url": "http://hertzen.com",
+        "name": "Niklas von Hertzen",
+        "email": "niklasvh@gmail.com"
+      },
+      "source": "git+https://github.com/niklasvh/base64-arraybuffer.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/base64-arraybuffer-0.1.5__package__LICENSE-MIT.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "base64-js",
+      "version": "1.3.1",
+      "license": "MIT",
+      "author": {
+        "name": "T. Jameson Little",
+        "email": "t.jameson.little@gmail.com"
+      },
+      "source": "git://github.com/beatgammit/base64-js.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/base64-js-1.3.1__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "base64-js",
+      "version": "1.3.0",
+      "license": "MIT",
+      "author": {
+        "name": "T. Jameson Little",
+        "email": "t.jameson.little@gmail.com"
+      },
+      "source": "git://github.com/beatgammit/base64-js.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/base64-js-1.3.0__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "buffer",
+      "version": "5.6.0",
+      "license": "MIT",
+      "author": {
+        "url": "http://feross.org",
+        "name": "Feross Aboukhadijeh",
+        "email": "feross@feross.org"
+      },
+      "source": "git://github.com/feross/buffer.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/buffer-5.6.0__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "dfa",
+      "version": "1.2.0",
+      "license": "MIT",
+      "author": {
+        "name": "Devon Govett",
+        "email": "devongovett@gmail.com"
+      },
+      "source": "git+ssh://git@github.com/devongovett/dfa.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/dfa-1.2.0__package__README.md.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "ieee754",
+      "version": "1.1.13",
+      "license": "BSD-3-Clause",
+      "author": {
+        "url": "http://feross.org",
+        "name": "Feross Aboukhadijeh",
+        "email": "feross@feross.org"
+      },
+      "source": "git://github.com/feross/ieee754.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/ieee754-1.1.13__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "inherits",
+      "version": "2.0.4",
+      "license": "ISC",
+      "source": "git://github.com/isaacs/inherits.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/inherits-2.0.4__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "inherits",
+      "version": "2.0.3",
+      "license": "ISC",
+      "source": "git://github.com/isaacs/inherits.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/inherits-2.0.3__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "isarray",
+      "version": "0.0.1",
+      "license": "MIT",
+      "author": {
+        "url": "http://juliangruber.com",
+        "name": "Julian Gruber",
+        "email": "mail@juliangruber.com"
+      },
+      "source": "git://github.com/juliangruber/isarray.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/isarray-0.0.1__package__README.md.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "isarray",
+      "version": "1.0.0",
+      "license": "MIT",
+      "author": {
+        "url": "http://juliangruber.com",
+        "name": "Julian Gruber",
+        "email": "mail@juliangruber.com"
+      },
+      "source": "git://github.com/juliangruber/isarray.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/isarray-1.0.0__package__README.md.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "readable-stream",
+      "version": "1.1.13",
+      "license": "MIT",
+      "author": {
+        "url": "http://blog.izs.me/",
+        "name": "Isaac Z. Schlueter",
+        "email": "i@izs.me"
+      },
+      "source": "git://github.com/isaacs/readable-stream",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/readable-stream-1.1.13__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "readable-stream",
+      "version": "1.1.14",
+      "license": "MIT",
+      "author": {
+        "url": "http://blog.izs.me/",
+        "name": "Isaac Z. Schlueter",
+        "email": "i@izs.me"
+      },
+      "source": "git://github.com/isaacs/readable-stream",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/readable-stream-1.1.14__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "readable-stream",
+      "version": "2.3.7",
+      "license": "MIT",
+      "source": "git://github.com/nodejs/readable-stream.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/readable-stream-2.3.7__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "readable-stream",
+      "version": "2.3.6",
+      "license": "MIT",
+      "source": "git://github.com/nodejs/readable-stream.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/readable-stream-2.3.6__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "readable-stream",
+      "version": "1.0.34",
+      "license": "MIT",
+      "author": {
+        "url": "http://blog.izs.me/",
+        "name": "Isaac Z. Schlueter",
+        "email": "i@izs.me"
+      },
+      "source": "git://github.com/isaacs/readable-stream",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/readable-stream-1.0.34__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "safe-buffer",
+      "version": "5.1.2",
+      "license": "MIT",
+      "author": {
+        "url": "http://feross.org",
+        "name": "Feross Aboukhadijeh",
+        "email": "feross@feross.org"
+      },
+      "source": "git://github.com/feross/safe-buffer.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/safe-buffer-5.1.2__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "safe-buffer",
+      "version": "5.2.1",
+      "license": "MIT",
+      "author": {
+        "url": "https://feross.org",
+        "name": "Feross Aboukhadijeh",
+        "email": "feross@feross.org"
+      },
+      "source": "git://github.com/feross/safe-buffer.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/safe-buffer-5.2.1__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "tiny-inflate",
+      "version": "1.0.2",
+      "license": "MIT",
+      "author": {
+        "name": "Devon Govett",
+        "email": "devongovett@gmail.com"
+      },
+      "source": "git://github.com/devongovett/tiny-inflate.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/tiny-inflate-1.0.2__package__readme.md.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "tiny-inflate",
+      "version": "1.0.3",
+      "license": "MIT",
+      "author": {
+        "name": "Devon Govett",
+        "email": "devongovett@gmail.com"
+      },
+      "source": "git://github.com/devongovett/tiny-inflate.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/tiny-inflate-1.0.3__package__LICENSE.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    },
+    {
+      "name": "unicode-trie",
+      "version": "0.3.1",
+      "license": "MIT",
+      "author": {
+        "name": "Devon Govett",
+        "email": "devongovett@gmail.com"
+      },
+      "source": "git://github.com/devongovett/unicode-trie.git",
+      "notices": [
+        "vendor/licenses/fontkit-dependencies/unicode-trie-0.3.1__package__README.md.txt"
+      ],
+      "versionEvidence": "upstream fork yarn.lock; conservative companion notices for bundled UMD dependencies, not a claim that every listed version is active"
+    }
+  ]
+}

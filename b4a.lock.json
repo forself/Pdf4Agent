@@ -1,0 +1,603 @@
+{
+  "version": 2,
+  "source": ".",
+  "tree": "7fc5ed33b056b00dff3e8bddf96f17b630e3344f",
+  "pinnedAtUtc": "2026-11-28T19:35:59.284Z",
+  "localPatches": [
+    {
+      "id": "dropdown-position-populated-menu",
+      "path": "ui_components/form/Dropdown/Dropdown.js",
+      "reason": "Measure the populated menu on first open so options near the viewport bottom are placed above the selector and remain clickable.",
+      "baseSha256": "7fbe958ab0552d3a563349197a19ae6980c90ff9c867aec18bc924168b74c1ef",
+      "resultSha256": "1536583c19c997dbda92736e5e20f6251d4b1a1c91e2abfe8b74db24b59e1c05",
+      "definition": "scripts/bricks/patches/dropdown-first-open-position.json",
+      "definitionSha256": "446fc2e2c337f12492c62f7173b5acaf7aee5b403fc8f63857d1209a216ef583"
+    },
+    {
+      "id": "feature-card-public-light-mode",
+      "path": "ui_components/common/FeatureCard/FeatureCard.js",
+      "reason": "Make the public setLightMode API update internal theme state and apply styles, removing the need for application-side private CSS overrides.",
+      "baseSha256": "7b50daf88155a6acf6afe6a6e9a57cb97b3a1cde9e745adf1e602821aa6bca1f",
+      "resultSha256": "769b288057d620726472566a72e6d261f1444cafc44eaadcb894efccca5182e3",
+      "definition": "scripts/bricks/patches/feature-card-light-mode.json",
+      "definitionSha256": "7e0d43b37bbcf34e2198b87ed72531a4295edf4271936327cddf6cc07f3d0972"
+    },
+    {
+      "id": "number-input-preserve-invalid-draft",
+      "path": "ui_components/form/NumberInput/NumberInput.js",
+      "reason": "Provide a public opt-in for hosts with live previews to preserve invalid visible drafts, and avoid overwriting text on focus-only state transitions. Default numeric normalization stays compatible.",
+      "baseSha256": "b288034192dd3178c338a954e8da67e72646dea34e57fa1910bb102f8bdb3d61",
+      "resultSha256": "1e90b43382b0085dbd862d7993c0340dd54d66aaa53aa84795a987cb09785f57",
+      "definition": "scripts/bricks/patches/number-input-preserve-draft.json",
+      "definitionSha256": "76484555af4bb055d047a27237749546c8897ea174f91c59ab59c502d15b39df"
+    }
+  ],
+  "distributionExclusions": {
+    "version": 1,
+    "policy": "scripts/bricks/distribution-exclusions.json",
+    "policySha256": "05ed08a58c07fda7db37a72c4cb9a5c854ffc0970efe8e1a95ce863492c28400",
+    "reason": "Omit unused legacy/schematic binary assets with unverified redistribution provenance. PDF tool runtime components and all Leaflet distribution images remain present. Do not delete source repository files.",
+    "entries": [
+      {
+        "path": "ui_components/common/icons/download-icons.svg",
+        "sha256": "cf1703540b84e1a7b532deaf6da626a5a5a49fb8bbffcd61314010ff68032857",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/HsinchuCity.svg",
+        "sha256": "1ea3583ef3229932df61a6f02f7c0151c54991bbcc4338c9dfc0eebb1e3ed1d0",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/HsinchuCounty.svg",
+        "sha256": "bd5c5a7a4ed1472ff8218bebedc7eee077087a2bdc8ea209ed8db107b5b6c444",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/Keelung.svg",
+        "sha256": "bbcdc7a1f940b27dc854982b594d11710dec44f4671234859a86cc9ad5d7e331",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/NewTaipei.svg",
+        "sha256": "28616d6ba792097a838d2194a8d16f74ad84b7ecc0421321fb61333e18317004",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/Taipei.svg",
+        "sha256": "676df88bc2deaf6fadb46f4679bcbd2ac7ca83e901bd08473452ad879bbd471f",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/Taiwan.svg",
+        "sha256": "fa953679445348b6e6628a973d9f57a94a431c48e4e0017cc42a306e9bb56bc1",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/Taoyuan.svg",
+        "sha256": "6bfdb2878833f902bddd312515e0dff64c159a49d58b89ab719c2b040401499b",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Changhua.png",
+        "sha256": "67a7308a5800d87aa35d4d314cc02851ceb56cf72242327fc714f4544849f618",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Chiayi.png",
+        "sha256": "6802103f7176c7465ea33636369fc57498adc27b96dec1d6b9cfb0f3b3fa4463",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/ChiayiCountry.png",
+        "sha256": "bd655da1a90ff011ebfa0daa62c0f68435aaadebd6ff4a592ebbee5e3d3a4b24",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Daito.png",
+        "sha256": "30fae6c4391a13ed24aaa5563bcbe3076f794400c2e1528126224506ef61bfac",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/GoldenGate.png",
+        "sha256": "2b2d7f3a8d554bb3df55b49d998cad33ec052bb861d45fd01000134d2d540b9c",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Hsinchu.png",
+        "sha256": "282766803798ec0d6cbb27b9004b16a9d6b347492c0365a60b9bee9f13a58a95",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/HsinchuCounty.png",
+        "sha256": "e9f06a821de023047eec5d10170d6fdc0e460cba94e137a06415a9fe4f577e4b",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Hualien.png",
+        "sha256": "4ab3bb42c64c2c5143463e8ac5ebe3aed229bdbaabb87f536902ca3fe6b4cf1f",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Kaohsiung1.png",
+        "sha256": "cbeee326ceab82b9c12a357690b27e52354de9d80597120365d887103c16dbc4",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Kaohsiung2.png",
+        "sha256": "302b610764fa0a668dd533ed64c8c74583fdfb136756ec0c515cbc3e7a54ed44",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Keelung.png",
+        "sha256": "4c1a7557111162935c44fe9dd995f60403e8a032130f4ff9dc45f82eaf4b4415",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Lianjiang.png",
+        "sha256": "9a7d3ab8f9a5cb4a438b7d961b605394daef8e8fa29b4c9ffe43b6fbf565fd95",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Miaoli.png",
+        "sha256": "b83efe4553a4b85c820b6d1e35a0ef1e2e035f86483da65510a43d054bcf89b6",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Nantou.png",
+        "sha256": "c94cc308407a7f13d6e8815cdff9218303d323bce9dd91ca0ac17e1d2b8685ef",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/NewTaipei1.png",
+        "sha256": "f50df68c2a31daa9147fb10bf3348c883eeaa2bcdc1227e947dd307222f8bb27",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/NewTaipei2.png",
+        "sha256": "59b98e751fac7d4bbd79e6199711d837eb647a8600ebd66cdc6249f97b1f0405",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Penghu.png",
+        "sha256": "0b02e828c17bceea33cfa993c2316ccc7e39863e52593cd5d95dc8d2f2d314f6",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Pingtung1.png",
+        "sha256": "e1e45d18d160453318dee9cb08fe2a8312b169dbf66b0037455d46478465af38",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Pingtung2.png",
+        "sha256": "e56812711cfb11d136efefddeb7a6cb1fb052bd9240e86d9a34014eefcecf22f",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Taichung1.png",
+        "sha256": "7b76fce583e6225aecb4e594c8b5d0a65f3ce55142980895685a03cb18f1a02e",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Taichung2.png",
+        "sha256": "bafe4573d60c1c230d86637e2cdba9b82d3f646139b328e49c31c906b4c36279",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Tainan1.png",
+        "sha256": "1f4bae7f81c2949670d170c26cf733690ef3e43bd09208269f4ec44fa3891c4a",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Tainan2.png",
+        "sha256": "0995715b82647f7093229be399ec353d962f559eaca245cb2601a234767363ea",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Taipei.png",
+        "sha256": "241ab6981e39e850f4b2e7a89e6eca6ec7a99d3ba5fae17cdc95fad0455b5c3a",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Taiwan.png",
+        "sha256": "9f442d48b38ad40b59e45f249e139558124ad7bed4f7c50c647eebdd4f232183",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Taoyuan.png",
+        "sha256": "b0c404fa95f12f7b370892aa4bb662183361c86447f8740972ae4cbebd6800d1",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Yilan.png",
+        "sha256": "37220fb8c70f4b03423d1a10bedd83134fa941312972b3231adaec4595241fd4",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/city/Yunlin.png",
+        "sha256": "09075348ded54095c197e851ad964ac8b7f7f7c2f9602f57900b26c42576023a",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Changhua.png",
+        "sha256": "9707feee33cfdd1e731182c4f19da8f4f90fb5f0fa9b8dec54820038246c715f",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Chiayi.png",
+        "sha256": "3eb90f5434170fa9a199d79d3bec2f0e7bcc02caece6af773f90543410508b01",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/ChiayiCountry.png",
+        "sha256": "4fafe4bcde0e4bf31706c3f72ecd75521972f2767c242137bba5023669344c86",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Daito.png",
+        "sha256": "772a75340122bdf18331a3b1e34009482ee2c79e9e270a7e76842f21efe4cad0",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/GoldenGate.png",
+        "sha256": "7c32de1bf06abc5d07adbbf8861a430e517a10a963c82756c86edd2582a7db84",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Hsinchu.png",
+        "sha256": "7b00464ccaa238cb17c5cd85de5a0c69d3ead15a7a2e5645b3c48b26a29d8eb5",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/HsinchuCounty.png",
+        "sha256": "ade0a9a0fb66325d4992c2356b78a385bf5a1a8f749708b180241c2e858f5b51",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Hualien.png",
+        "sha256": "fc580eaf202ec1c3db845d02a9fd3b809c840e2f28f596dd670060c4b85bbc65",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Kaohsiung.png",
+        "sha256": "d696588a225a4d18cbbd52f04531e83d5f8cbae2251dd3d48c2848488d761e10",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Keelung.png",
+        "sha256": "cacdcbda0bf07889b9c3850ac372a508da461743b94e00b926b5a74a8fccb4bc",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Lianjiang.png",
+        "sha256": "fc670cd0b20837bd2ed41ae39fa06d3d181d4a4cbcaadc5c2463e2557ee91b7c",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Miaoli.png",
+        "sha256": "25a272c09c0466d9bb263c40ab9883cd4746ca3110e46d7a6a51d2fd0a9a139f",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Nantou.png",
+        "sha256": "d66c5cac79bc64c08df99bb7701d78685be6c5d29fb6c808f8e8e22b531ac079",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/NewTaipei.png",
+        "sha256": "a8de8b01533f42a69a5058c7d7fd80ad0737f584056baea33549c38a9b344e13",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Penghu.png",
+        "sha256": "aa2978e042df57f708d69168062dd6983cf68e8e30c11fdfd375c531d7c38db9",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Pingtung.png",
+        "sha256": "d8f0c6b5803df3c580d10d4ca9015408ab5945bae3114864f2a2c53523e3e4c2",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Taichung.png",
+        "sha256": "148e8d9ffcefa946658fa1dc52fda8f4cd968705023112d12dc70aebd893dc6e",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Tainan.png",
+        "sha256": "234c16129695c4faa9005741aec772c3bc9f8d61cd29c30930d69a15bca94169",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Taipei.png",
+        "sha256": "3ab7d0966b61d56dcc70fc7b244ba3cd414bf96b72b8dd1b39634255d10698ee",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Taiwan.png",
+        "sha256": "9f442d48b38ad40b59e45f249e139558124ad7bed4f7c50c647eebdd4f232183",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Taoyuan.png",
+        "sha256": "5a554b3bc018045838e54a0afd9c2b195a7e1ea5895e812ca03ee6afae3591b7",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Yilan.png",
+        "sha256": "3c58806d2863165a8977e34a5292e68bf5a9ce95f894b8fc9900848b5444cea6",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/Yunlin.png",
+        "sha256": "7bfda4648bdb2c1dbda05cf23c2e834958ccc2c242ffbb3e61f530e80ef4566d",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/data/RegionMap/maps/legacy/jurisdiction/全臺灣.png",
+        "sha256": "9f442d48b38ad40b59e45f249e139558124ad7bed4f7c50c647eebdd4f232183",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Changhua.png",
+        "sha256": "67a7308a5800d87aa35d4d314cc02851ceb56cf72242327fc714f4544849f618",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Chiayi.png",
+        "sha256": "6802103f7176c7465ea33636369fc57498adc27b96dec1d6b9cfb0f3b3fa4463",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/ChiayiCountry.png",
+        "sha256": "bd655da1a90ff011ebfa0daa62c0f68435aaadebd6ff4a592ebbee5e3d3a4b24",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Daito.png",
+        "sha256": "30fae6c4391a13ed24aaa5563bcbe3076f794400c2e1528126224506ef61bfac",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/GoldenGate.png",
+        "sha256": "2b2d7f3a8d554bb3df55b49d998cad33ec052bb861d45fd01000134d2d540b9c",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Hsinchu.png",
+        "sha256": "282766803798ec0d6cbb27b9004b16a9d6b347492c0365a60b9bee9f13a58a95",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/HsinchuCounty.png",
+        "sha256": "e9f06a821de023047eec5d10170d6fdc0e460cba94e137a06415a9fe4f577e4b",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Hualien.png",
+        "sha256": "4ab3bb42c64c2c5143463e8ac5ebe3aed229bdbaabb87f536902ca3fe6b4cf1f",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Kaohsiung1.png",
+        "sha256": "cbeee326ceab82b9c12a357690b27e52354de9d80597120365d887103c16dbc4",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Kaohsiung2.png",
+        "sha256": "302b610764fa0a668dd533ed64c8c74583fdfb136756ec0c515cbc3e7a54ed44",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Keelung.png",
+        "sha256": "4c1a7557111162935c44fe9dd995f60403e8a032130f4ff9dc45f82eaf4b4415",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Lianjiang.png",
+        "sha256": "9a7d3ab8f9a5cb4a438b7d961b605394daef8e8fa29b4c9ffe43b6fbf565fd95",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Miaoli.png",
+        "sha256": "b83efe4553a4b85c820b6d1e35a0ef1e2e035f86483da65510a43d054bcf89b6",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Nantou.png",
+        "sha256": "c94cc308407a7f13d6e8815cdff9218303d323bce9dd91ca0ac17e1d2b8685ef",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/NewTaipei1.png",
+        "sha256": "f50df68c2a31daa9147fb10bf3348c883eeaa2bcdc1227e947dd307222f8bb27",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/NewTaipei2.png",
+        "sha256": "59b98e751fac7d4bbd79e6199711d837eb647a8600ebd66cdc6249f97b1f0405",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Penghu.png",
+        "sha256": "0b02e828c17bceea33cfa993c2316ccc7e39863e52593cd5d95dc8d2f2d314f6",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Pingtung1.png",
+        "sha256": "e1e45d18d160453318dee9cb08fe2a8312b169dbf66b0037455d46478465af38",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Pingtung2.png",
+        "sha256": "e56812711cfb11d136efefddeb7a6cb1fb052bd9240e86d9a34014eefcecf22f",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Taichung1.png",
+        "sha256": "7b76fce583e6225aecb4e594c8b5d0a65f3ce55142980895685a03cb18f1a02e",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Taichung2.png",
+        "sha256": "bafe4573d60c1c230d86637e2cdba9b82d3f646139b328e49c31c906b4c36279",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Tainan1.png",
+        "sha256": "1f4bae7f81c2949670d170c26cf733690ef3e43bd09208269f4ec44fa3891c4a",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Tainan2.png",
+        "sha256": "0995715b82647f7093229be399ec353d962f559eaca245cb2601a234767363ea",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Taipei.png",
+        "sha256": "241ab6981e39e850f4b2e7a89e6eca6ec7a99d3ba5fae17cdc95fad0455b5c3a",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Taiwan.png",
+        "sha256": "9f442d48b38ad40b59e45f249e139558124ad7bed4f7c50c647eebdd4f232183",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Taoyuan.png",
+        "sha256": "b0c404fa95f12f7b370892aa4bb662183361c86447f8740972ae4cbebd6800d1",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Yilan.png",
+        "sha256": "37220fb8c70f4b03423d1a10bedd83134fa941312972b3231adaec4595241fd4",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/City/Yunlin.png",
+        "sha256": "09075348ded54095c197e851ad964ac8b7f7f7c2f9602f57900b26c42576023a",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Changhua.png",
+        "sha256": "9707feee33cfdd1e731182c4f19da8f4f90fb5f0fa9b8dec54820038246c715f",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Chiayi.png",
+        "sha256": "3eb90f5434170fa9a199d79d3bec2f0e7bcc02caece6af773f90543410508b01",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/ChiayiCountry.png",
+        "sha256": "4fafe4bcde0e4bf31706c3f72ecd75521972f2767c242137bba5023669344c86",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Daito.png",
+        "sha256": "772a75340122bdf18331a3b1e34009482ee2c79e9e270a7e76842f21efe4cad0",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/GoldenGate.png",
+        "sha256": "7c32de1bf06abc5d07adbbf8861a430e517a10a963c82756c86edd2582a7db84",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Hsinchu.png",
+        "sha256": "7b00464ccaa238cb17c5cd85de5a0c69d3ead15a7a2e5645b3c48b26a29d8eb5",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/HsinchuCounty.png",
+        "sha256": "ade0a9a0fb66325d4992c2356b78a385bf5a1a8f749708b180241c2e858f5b51",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Hualien.png",
+        "sha256": "fc580eaf202ec1c3db845d02a9fd3b809c840e2f28f596dd670060c4b85bbc65",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Kaohsiung.png",
+        "sha256": "d696588a225a4d18cbbd52f04531e83d5f8cbae2251dd3d48c2848488d761e10",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Keelung.png",
+        "sha256": "cacdcbda0bf07889b9c3850ac372a508da461743b94e00b926b5a74a8fccb4bc",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Lianjiang.png",
+        "sha256": "fc670cd0b20837bd2ed41ae39fa06d3d181d4a4cbcaadc5c2463e2557ee91b7c",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Miaoli.png",
+        "sha256": "25a272c09c0466d9bb263c40ab9883cd4746ca3110e46d7a6a51d2fd0a9a139f",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Nantou.png",
+        "sha256": "d66c5cac79bc64c08df99bb7701d78685be6c5d29fb6c808f8e8e22b531ac079",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/NewTaipei.png",
+        "sha256": "a8de8b01533f42a69a5058c7d7fd80ad0737f584056baea33549c38a9b344e13",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Penghu.png",
+        "sha256": "aa2978e042df57f708d69168062dd6983cf68e8e30c11fdfd375c531d7c38db9",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Pingtung.png",
+        "sha256": "d8f0c6b5803df3c580d10d4ca9015408ab5945bae3114864f2a2c53523e3e4c2",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Taichung.png",
+        "sha256": "148e8d9ffcefa946658fa1dc52fda8f4cd968705023112d12dc70aebd893dc6e",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Tainan.png",
+        "sha256": "234c16129695c4faa9005741aec772c3bc9f8d61cd29c30930d69a15bca94169",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Taipei.png",
+        "sha256": "3ab7d0966b61d56dcc70fc7b244ba3cd414bf96b72b8dd1b39634255d10698ee",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Taiwan.png",
+        "sha256": "9f442d48b38ad40b59e45f249e139558124ad7bed4f7c50c647eebdd4f232183",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Taoyuan.png",
+        "sha256": "5a554b3bc018045838e54a0afd9c2b195a7e1ea5895e812ca03ee6afae3591b7",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Yilan.png",
+        "sha256": "3c58806d2863165a8977e34a5292e68bf5a9ce95f894b8fc9900848b5444cea6",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/Yunlin.png",
+        "sha256": "7bfda4648bdb2c1dbda05cf23c2e834958ccc2c242ffbb3e61f530e80ef4566d",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      },
+      {
+        "path": "ui_components/refresource/Jurisdiction/全臺灣.png",
+        "sha256": "9f442d48b38ad40b59e45f249e139558124ad7bed4f7c50c647eebdd4f232183",
+        "reason": "Unused by the PDF application; legacy/schematic source asset has no independently identified redistribution license or attribution. Omit from the portable PDF distribution rather than invent a license."
+      }
+    ]
+  }
+}

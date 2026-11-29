@@ -1,0 +1,695 @@
+{
+  "schemaVersion": 1,
+  "entries": [
+    {
+      "path": "LICENSE",
+      "bytes": 1079,
+      "sha256": "3ccc41794daadd295bf2d90dbd76e73a4216fd76408f9f8a4201e152c6a04df3"
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "bytes": 9620,
+      "sha256": "e9e192ca49669f37f66db1b5cdadbfa2ac62f0622c73ce329168021eb547c45e"
+    },
+    {
+      "path": "fonts/OFL.txt",
+      "bytes": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "path": "fonts/SOURCE.json",
+      "bytes": 559,
+      "sha256": "2d19704652140f720d431df485d2a713e9a21ca54df49975af0971dea3e9ac55"
+    },
+    {
+      "path": "licenses/PROJECT-LICENSE-SCOPE.md",
+      "bytes": 2200,
+      "sha256": "b69c043b01942ca1e5d03752ea1904ceebdec3c662a1b54927b718c0ca5f7925"
+    },
+    {
+      "path": "licenses/PUBLICATION-AUDIT.md",
+      "bytes": 8493,
+      "sha256": "c3b9defc94bd31a991d7b141f3a51ea863450347f229584b6473c02eca7a633b"
+    },
+    {
+      "path": "licenses/bricks-third-party.json",
+      "bytes": 22584,
+      "sha256": "9f8a9cd50509df97a67c2e14150c4411325efe055c8f974133c5b34b4134122c"
+    },
+    {
+      "path": "licenses/fontkit-dependencies.json",
+      "bytes": 12395,
+      "sha256": "ac8ad3d847ef7b68b1b8be320f46d25d697aeea3dd408b396aa34ee0e94ea183"
+    },
+    {
+      "path": "licenses/fontkit-patch.json",
+      "bytes": 3382,
+      "sha256": "135eb52cb179d5e22dc766485f0a51e5c7cfef025537bec1ecd6616695768fe7"
+    },
+    {
+      "path": "licenses/fontkit-upstream-CFFSubset.txt",
+      "bytes": 4522,
+      "sha256": "d595a914cf96eca5b55be02003e040ae34e27442925e35f40e90342bab6976ab"
+    },
+    {
+      "path": "licenses/ocr.json",
+      "bytes": 18976,
+      "sha256": "047abff128bf118c233601e4d32e066546a220fa11bd07493324064f448967ec"
+    },
+    {
+      "path": "licenses/office-full.json",
+      "bytes": 246819,
+      "sha256": "f4a6fa670dbdcca84f2dd5c3b44e1ae90b318be1170efb3aff0bf0297877b95f"
+    },
+    {
+      "path": "licenses/runtime-packages.json",
+      "bytes": 9458,
+      "sha256": "f66a8f813a8bc3c91bf232b458678c7a4e60e9a512a4888b02eb2bb75b061dac"
+    },
+    {
+      "path": "licenses/wasm-dependencies.json",
+      "bytes": 2378,
+      "sha256": "4551d9233186d051f4ed92ee15d184cace1ad1e99505318bb62058a1f0dfaca6"
+    },
+    {
+      "path": "vendor/licenses/MIT-permission-reference.txt",
+      "bytes": 1194,
+      "sha256": "39ef45458800bcde35128075ad171b266a5a490e5a9720f650971caef08b02ed"
+    },
+    {
+      "path": "vendor/licenses/bricks-base64-arraybuffer-1.0.2-LICENSE.txt",
+      "bytes": 1062,
+      "sha256": "f3eca6ff762533fa5a77caf954a143e48afa204668cf97dce758c45a9e006be3"
+    },
+    {
+      "path": "vendor/licenses/bricks-css-line-break-2.1.0-LICENSE.txt",
+      "bytes": 1061,
+      "sha256": "ce1ee0539f7fe1f7b75b76d121e674cb897c709c3e24ddba7f9a10fe2d0d88a5"
+    },
+    {
+      "path": "vendor/licenses/bricks-html2canvas-1.4.1-LICENSE.txt",
+      "bytes": 1061,
+      "sha256": "86200ce4e92d9a22c41c8647a55f7a5fddff304ff89b4d36ecc699ed8c123d2c"
+    },
+    {
+      "path": "vendor/licenses/bricks-html2canvas-bundle-preserved-notices.txt",
+      "bytes": 1009,
+      "sha256": "90a6ded44282055fa09a6c93b055667f7d5b49d931fb9674a1c5aa60ed77cd53"
+    },
+    {
+      "path": "vendor/licenses/bricks-leaflet-1.9.4-LICENSE.txt",
+      "bytes": 1395,
+      "sha256": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb"
+    },
+    {
+      "path": "vendor/licenses/bricks-text-segmentation-1.0.3-LICENSE.txt",
+      "bytes": 1061,
+      "sha256": "8b00952cd8d0f5cbbefb13576778e1185dc963943151353d90c4e14a5a4caf40"
+    },
+    {
+      "path": "vendor/licenses/bricks-tslib-2.3.0-LICENSE.txt",
+      "bytes": 655,
+      "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+    },
+    {
+      "path": "vendor/licenses/bricks-unicode-data-2020-LICENSE.txt",
+      "bytes": 1763,
+      "sha256": "0efaca9742a27a3f5a7f6f2b5c40a1d227295246e2483308bf83e05871fa202a"
+    },
+    {
+      "path": "vendor/licenses/bricks-utrie-1.0.2-LICENSE.txt",
+      "bytes": 1061,
+      "sha256": "8b00952cd8d0f5cbbefb13576778e1185dc963943151353d90c4e14a5a4caf40"
+    },
+    {
+      "path": "vendor/licenses/dependencies/core-util-is__LICENSE",
+      "bytes": 1077,
+      "sha256": "33b734d60042d0fe0c92dd1fc1e874193a1c899ec3e276a2eb935d2d0bf5b710"
+    },
+    {
+      "path": "vendor/licenses/dependencies/immediate__LICENSE.txt",
+      "bytes": 1115,
+      "sha256": "809e66de579fb7d92503848bbe6d1f348f4f6521a71e5d294fe7cc0c87a3b4ff"
+    },
+    {
+      "path": "vendor/licenses/dependencies/inherits__LICENSE",
+      "bytes": 749,
+      "sha256": "5ffe28e7ade7d8f10d85d5337a73fd793dac5c462fb9a28fbf8c5046c7fbca3b"
+    },
+    {
+      "path": "vendor/licenses/dependencies/isarray__README-license.txt",
+      "bytes": 1890,
+      "sha256": "ff138e683771b187f3629c383db72ee7d632009010a36d08e18e8d2a34222ec7"
+    },
+    {
+      "path": "vendor/licenses/dependencies/jszip__LICENSE.markdown",
+      "bytes": 33753,
+      "sha256": "566c953c6090b1218ca6217dd7359d45dde46581968586dc607d59a78af6a9c4"
+    },
+    {
+      "path": "vendor/licenses/dependencies/lie__license.md",
+      "bytes": 1084,
+      "sha256": "5c81b0caa98593408b03125efa25efe622341ed87ae55561968828cd887d64a4"
+    },
+    {
+      "path": "vendor/licenses/dependencies/neslinesli93__qpdf-wasm__LICENSE",
+      "bytes": 746,
+      "sha256": "68f98c117f69f4e2838603ebef2b05187a6fd2a1aefe0d4d4806a8fb5d3407b7"
+    },
+    {
+      "path": "vendor/licenses/dependencies/pako__LICENSE",
+      "bytes": 1104,
+      "sha256": "a04665b3b2de56c66730c1f720f528175739e4104f79073614aa611da1e85539"
+    },
+    {
+      "path": "vendor/licenses/dependencies/pdf-lib__LICENSE.md",
+      "bytes": 1070,
+      "sha256": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb"
+    },
+    {
+      "path": "vendor/licenses/dependencies/pdf-lib__standard-fonts__LICENSE.md",
+      "bytes": 1070,
+      "sha256": "45cc2bb9957ed43f5c7f5eb1912f9f670730394d614079510477cae626194649"
+    },
+    {
+      "path": "vendor/licenses/dependencies/pdf-lib__upng__LICENSE",
+      "bytes": 1065,
+      "sha256": "c1fb8861eca211bf5aea574358aba7039396c0c1824c2a1477cc126d398efd89"
+    },
+    {
+      "path": "vendor/licenses/dependencies/pdfjs-dist__LICENSE",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "vendor/licenses/dependencies/process-nextick-args__license.md",
+      "bytes": 1064,
+      "sha256": "ecdccbcf39024f624ded480c01c0b25458e1eca8f26ecf040933865ce56d9a4f"
+    },
+    {
+      "path": "vendor/licenses/dependencies/readable-stream__LICENSE",
+      "bytes": 2337,
+      "sha256": "ec62dc96da0099b87f4511736c87309335527fb7031639493e06c95728dc8c54"
+    },
+    {
+      "path": "vendor/licenses/dependencies/safe-buffer__LICENSE",
+      "bytes": 1081,
+      "sha256": "c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac"
+    },
+    {
+      "path": "vendor/licenses/dependencies/setimmediate__LICENSE.txt",
+      "bytes": 1103,
+      "sha256": "c4b4ad3a5746f1f5249a6dd90396ec519264e1bb02e01e48a6522c48a3a97cb4"
+    },
+    {
+      "path": "vendor/licenses/dependencies/string_decoder__LICENSE",
+      "bytes": 2338,
+      "sha256": "11f2aafb37d06b3ee5bdaf06e9811141d0da05263c316f3d627f45c20d43261b"
+    },
+    {
+      "path": "vendor/licenses/dependencies/tslib__LICENSE.txt",
+      "bytes": 655,
+      "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+    },
+    {
+      "path": "vendor/licenses/dependencies/util-deprecate__LICENSE",
+      "bytes": 1102,
+      "sha256": "0154425673db15cdfa80ecba2c9b1f1a867f7197a006764712849bfc3a93cbb7"
+    },
+    {
+      "path": "vendor/licenses/fontkit-bundled-original-notices.txt",
+      "bytes": 9867,
+      "sha256": "ab5b4548615ee29a377a5ecaf21c16bd57e6899fcf5775cc8f3e1cc7436239c9"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/base64-arraybuffer-0.1.5__package__LICENSE-MIT.txt",
+      "bytes": 1062,
+      "sha256": "f3eca6ff762533fa5a77caf954a143e48afa204668cf97dce758c45a9e006be3"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/base64-js-1.3.0__package__LICENSE.txt",
+      "bytes": 1066,
+      "sha256": "136239d1783a151cdbf6fd7935dd945082b9d0ee2cbb8497cc0ae49e8a743a47"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/base64-js-1.3.1__package__LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/buffer-5.6.0__package__LICENSE.txt",
+      "bytes": 1106,
+      "sha256": "06bafa45fdad2579ba0e43b0c9b2c6290287c99c4203c300254a462b38a307f6"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/dfa-1.2.0__package__README.md.txt",
+      "bytes": 3201,
+      "sha256": "30bd445925aa53205ff7f9afa6a43e21358fab656e471df6e028431aefc426c7"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/ieee754-1.1.13__package__LICENSE.txt",
+      "bytes": 1465,
+      "sha256": "18d45466ba3253deae04667e267a91ea8de8548f18c1125264d1c9db28194cc1"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/inherits-2.0.3__package__LICENSE.txt",
+      "bytes": 749,
+      "sha256": "5ffe28e7ade7d8f10d85d5337a73fd793dac5c462fb9a28fbf8c5046c7fbca3b"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/inherits-2.0.4__package__LICENSE.txt",
+      "bytes": 749,
+      "sha256": "5ffe28e7ade7d8f10d85d5337a73fd793dac5c462fb9a28fbf8c5046c7fbca3b"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/isarray-0.0.1__package__README.md.txt",
+      "bytes": 1557,
+      "sha256": "5601c343c9aa96449e18aca7a4562038b1d4062f4742a2c9c7f9039f1a303f72"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/isarray-1.0.0__package__README.md.txt",
+      "bytes": 1890,
+      "sha256": "ff138e683771b187f3629c383db72ee7d632009010a36d08e18e8d2a34222ec7"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/pdf-lib__brotli-0.0.0__package__README.md.txt",
+      "bytes": 1913,
+      "sha256": "8a8bac543fccf52a64708ff3315ca2be90e3e4c270634df1e4e4b51f0ee9c5d7"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/pdf-lib__restructure-0.0.1__package__README.md.txt",
+      "bytes": 9339,
+      "sha256": "ce2da05fd77e6356bbb80448ef9841cf38179701dff78d7b24ec0f30fa7ff2d1"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/pdf-lib__unicode-properties-0.0.1__package__LICENSE.txt",
+      "bytes": 1040,
+      "sha256": "43439dbd4f43837aadab215cdbe5a422cc6323a50c4ea84d8d6bbc3671666a1d"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/readable-stream-1.0.34__package__LICENSE.txt",
+      "bytes": 1096,
+      "sha256": "6239c6144c31e58cf925c34483606969c555574d64ffa96518ab5d7f45c75d43"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/readable-stream-1.1.13__package__LICENSE.txt",
+      "bytes": 1096,
+      "sha256": "6239c6144c31e58cf925c34483606969c555574d64ffa96518ab5d7f45c75d43"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/readable-stream-1.1.14__package__LICENSE.txt",
+      "bytes": 1096,
+      "sha256": "6239c6144c31e58cf925c34483606969c555574d64ffa96518ab5d7f45c75d43"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/readable-stream-2.3.6__package__LICENSE.txt",
+      "bytes": 2337,
+      "sha256": "ec62dc96da0099b87f4511736c87309335527fb7031639493e06c95728dc8c54"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/readable-stream-2.3.7__package__LICENSE.txt",
+      "bytes": 2337,
+      "sha256": "ec62dc96da0099b87f4511736c87309335527fb7031639493e06c95728dc8c54"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/safe-buffer-5.1.2__package__LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/safe-buffer-5.2.1__package__LICENSE.txt",
+      "bytes": 1081,
+      "sha256": "c7cc929b57080f4b9d0c6cf57669f0463fc5b39906344dfc8d3bc43426b30eac"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/tiny-inflate-1.0.2__package__readme.md.txt",
+      "bytes": 1027,
+      "sha256": "ffb20903ee9c7557edf44716dbdec981999d6b80adda72908b70332db0779764"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/tiny-inflate-1.0.3__package__LICENSE.txt",
+      "bytes": 1077,
+      "sha256": "c0df7f551401f8f80197ff31bf69b8cd23727d127423403282514d242a3ab132"
+    },
+    {
+      "path": "vendor/licenses/fontkit-dependencies/unicode-trie-0.3.1__package__README.md.txt",
+      "bytes": 2324,
+      "sha256": "a129a4457c412b27902f30036737e51b0932e0637536cfef7e73a104b3b38ff3"
+    },
+    {
+      "path": "vendor/licenses/fontkit-patch.txt",
+      "bytes": 687,
+      "sha256": "205b139eccae1851387ee3b42820599bf6045fe4a89213c0a85fb01fb3fd41a7"
+    },
+    {
+      "path": "vendor/licenses/fontkit.txt",
+      "bytes": 1077,
+      "sha256": "cf22b8198f0886a8d4626121579114f23141070e1fceab02ab3c1c361e163440"
+    },
+    {
+      "path": "vendor/licenses/jszip.txt",
+      "bytes": 33753,
+      "sha256": "566c953c6090b1218ca6217dd7359d45dde46581968586dc607d59a78af6a9c4"
+    },
+    {
+      "path": "vendor/licenses/ocr/base64-js-LICENSE",
+      "bytes": 1081,
+      "sha256": "5b37224c080cdcc97c871ada971c224e9926370fe74f11b539aa1cf9f3b1aca1"
+    },
+    {
+      "path": "vendor/licenses/ocr/bmp-js-LICENSE",
+      "bytes": 1077,
+      "sha256": "9f165f5bd2b462122cacb8c6dc32028be1abb4d8ad0322e9a332f30b2ebdb833"
+    },
+    {
+      "path": "vendor/licenses/ocr/buffer-LICENSE",
+      "bytes": 1106,
+      "sha256": "06bafa45fdad2579ba0e43b0c9b2c6290287c99c4203c300254a462b38a307f6"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-giflib-COPYING.txt",
+      "bytes": 1088,
+      "sha256": "0c9b7990ecdca88b676db232c226548ac408b279f550d424d996f0d83591dd8e"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-leptonica-leptonica-license.txt.txt",
+      "bytes": 1521,
+      "sha256": "87829abb5bbb00b55a107365da89e9a33f86c4250169e5a1e5588505be7d5806"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-libjpeg-README.txt",
+      "bytes": 19110,
+      "sha256": "c791da525733040e622ed257c7b096b8f5191b332604ead0c6bc2b54cbd8e0d1"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-libpng-LICENSE.txt",
+      "bytes": 5345,
+      "sha256": "33ba4e187d8b0c8d7ab2bc2e522bb095219e03089e9aa0122b4fb9eb2b7de82b"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-libtiff-COPYRIGHT.txt",
+      "bytes": 1146,
+      "sha256": "fbd6fed7938541d2c809c0826225fc85e551fdbfa8732b10f0c87e0847acafd7"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-libwebp-COPYING.txt",
+      "bytes": 1496,
+      "sha256": "5aec868f669e384a22372a4e8a1a6cd7d44c64cd451f960ca69cc170d1e13acf"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-libwebp-PATENTS.txt",
+      "bytes": 1436,
+      "sha256": "cc3273e0694ea5896145e0677699b53471b03ea43021ddc50e7923fbb9f5023c"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-openlibm-LICENSE.md.txt",
+      "bytes": 5857,
+      "sha256": "b1843fbf5b03f519a5f0a44fce751bdd1022ae7148614923f9d6293e17a18b17"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-tesseract-LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "vendor/licenses/ocr/core-zlib-README.txt",
+      "bytes": 5368,
+      "sha256": "fc2c3368901700f0acdeb1d8afeaca5923296768ec6824ecdf627aac396001fd"
+    },
+    {
+      "path": "vendor/licenses/ocr/emscripten-3.1.38-LICENSE.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "vendor/licenses/ocr/idb-keyval-LICENCE",
+      "bytes": 555,
+      "sha256": "20c27d6339619eeb3113cb865d4e98a3f559e52964fc75caea9cb5fa72674565"
+    },
+    {
+      "path": "vendor/licenses/ocr/ieee754-LICENSE",
+      "bytes": 1465,
+      "sha256": "18d45466ba3253deae04667e267a91ea8de8548f18c1125264d1c9db28194cc1"
+    },
+    {
+      "path": "vendor/licenses/ocr/is-url-LICENSE-MIT",
+      "bytes": 1036,
+      "sha256": "80957b522b0ea4ce24290953d74d818220c804d1f42cad02b8d7da1c12ce1fc1"
+    },
+    {
+      "path": "vendor/licenses/ocr/musl-COPYRIGHT.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "vendor/licenses/ocr/regenerator-runtime-LICENSE",
+      "bytes": 1080,
+      "sha256": "51887a3d47051ac2fce1210562e5b9fe0830a8a8fabeb272c2d586eeb18a05fd"
+    },
+    {
+      "path": "vendor/licenses/ocr/tessdata-fast-APACHE-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "vendor/licenses/ocr/tesseract-core-APACHE-2.0.txt",
+      "bytes": 11358,
+      "sha256": "c6596eb7be8581c18be736c846fb9173b69eccf6ef94c5135893ec56bd92ba08"
+    },
+    {
+      "path": "vendor/licenses/ocr/tesseract-js-APACHE-2.0.txt",
+      "bytes": 11357,
+      "sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    },
+    {
+      "path": "vendor/licenses/ocr/tesseract.min.js.LICENSE.txt",
+      "bytes": 149,
+      "sha256": "cdf963ced7d25a0f98901a547647b4d6e2dbe0197fd78c87a059a87b0e542fe2"
+    },
+    {
+      "path": "vendor/licenses/ocr/wasm-feature-detect-LICENSE",
+      "bytes": 11341,
+      "sha256": "bcf29b4fd3ec2cb5f9d40a0866da446f6da62170d2ccedf4aeca9cf9406dd20c"
+    },
+    {
+      "path": "vendor/licenses/ocr/worker.min.js.LICENSE.txt",
+      "bytes": 466,
+      "sha256": "45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac"
+    },
+    {
+      "path": "vendor/licenses/ocr/zlibjs-LICENSE",
+      "bytes": 1222,
+      "sha256": "131afe3f7bdce1698beb292fb8de1a968de01bce876122a60ef5db230471c866"
+    },
+    {
+      "path": "vendor/licenses/office-full/Emscripten-LICENSE",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "vendor/licenses/office-full/LibreOffice-COPYING",
+      "bytes": 35147,
+      "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903"
+    },
+    {
+      "path": "vendor/licenses/office-full/LibreOffice-COPYING.LGPL",
+      "bytes": 7639,
+      "sha256": "a853c2ffec17057872340eee242ae4d96cbf2b520ae27d903e1b2fef1a5f9d1c"
+    },
+    {
+      "path": "vendor/licenses/office-full/LibreOffice-COPYING.MPL",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "path": "vendor/licenses/office-full/LibreOffice-build-WASM.md",
+      "bytes": 19701,
+      "sha256": "0b3daab9598b67f6f9b2d88956aae7f529196c238acfdf52f1bd3c5613e1a378"
+    },
+    {
+      "path": "vendor/licenses/office-full/LibreOffice-download.lst",
+      "bytes": 30296,
+      "sha256": "d211d7f90d8f2eabe8e8f1291359b2832c4e196320c2f273d727919fa91dd593"
+    },
+    {
+      "path": "vendor/licenses/office-full/LibreOffice-source-README.md",
+      "bytes": 6609,
+      "sha256": "703ed2861b43fd24bf55165cf09fb7da1f4aa6c4ca24affa7fea5d1a35ba61b8"
+    },
+    {
+      "path": "vendor/licenses/office-full/LibreOffice-third-party-license.html",
+      "bytes": 588864,
+      "sha256": "0fc511d0cdf0b1098b2000f186840629f4a4740a0efe9a8cf60753d7de0f6af8"
+    },
+    {
+      "path": "vendor/licenses/office-full/Qt5-LICENSE.GPLv2",
+      "bytes": 15351,
+      "sha256": "edfe70e99be2a7c109d860b19204609e582720b211c50caedac729da372a1253"
+    },
+    {
+      "path": "vendor/licenses/office-full/Qt5-LICENSE.GPLv3",
+      "bytes": 35641,
+      "sha256": "245248009fd0af1725d183248380e476c1283383909358a13686606352bf2a17"
+    },
+    {
+      "path": "vendor/licenses/office-full/Qt5-LICENSE.LGPLv21",
+      "bytes": 26828,
+      "sha256": "1996a36160b2158c2be264d2ddfa6148ebe0f1ececff55aca8d754a1ddcc7bb8"
+    },
+    {
+      "path": "vendor/licenses/office-full/Qt5-LICENSE.LGPLv3",
+      "bytes": 8174,
+      "sha256": "5ceb37d1c7c1d92878b82af3c0fd5558087f3d5a08a3a4d43850bad4ad265a52"
+    },
+    {
+      "path": "vendor/licenses/office-full/README.md",
+      "bytes": 1683,
+      "sha256": "9f745dc199d4a2089cf9f7826c7d0ea1b3da05bf8a74bac52fce322bd14cc757"
+    },
+    {
+      "path": "vendor/licenses/office-full/SOURCES.md",
+      "bytes": 2634,
+      "sha256": "a21dd361c545398177ab4a5dd256571087b23612415231d82d215eb239adafd8"
+    },
+    {
+      "path": "vendor/licenses/office-full/ZetaJS-LICENSE.txt",
+      "bytes": 1098,
+      "sha256": "a8c9b7d037ed112c3b9f85d5a1122aedd218947b21cf3f2c4200d13d7fe1a7d9"
+    },
+    {
+      "path": "vendor/licenses/office-full/ZetaJS-source-README.md",
+      "bytes": 7326,
+      "sha256": "9cf8ba7c4ca7705de106c340df6355302e8de675769b936526dd5f2d209e6701"
+    },
+    {
+      "path": "vendor/licenses/pdf-lib.txt",
+      "bytes": 1070,
+      "sha256": "f2c9fc00fdb66eb99ac156ba52d734af66d8d309f65753ae809ad34ee2883bcb"
+    },
+    {
+      "path": "vendor/licenses/pdfjs.txt",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "vendor/licenses/qpdf-notice.md",
+      "bytes": 2729,
+      "sha256": "d590610848429da713cef608a0183dbf3c7726d738c3be6fa5b36c507444b645"
+    },
+    {
+      "path": "vendor/licenses/qpdf-wasm.txt",
+      "bytes": 746,
+      "sha256": "68f98c117f69f4e2838603ebef2b05187a6fd2a1aefe0d4d4806a8fb5d3407b7"
+    },
+    {
+      "path": "vendor/licenses/qpdf.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "vendor/licenses/wasm/Dockerfile.txt",
+      "bytes": 996,
+      "sha256": "f2cf00512bc685c0d5296911719e4c132036b0e74769653114221f03bd045df0"
+    },
+    {
+      "path": "vendor/licenses/wasm/Emscripten.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "vendor/licenses/wasm/build.sh.txt",
+      "bytes": 1671,
+      "sha256": "eace10a86a49faf58908ac6712e6f25e509a224fad98a6d955b4514a5282d6a0"
+    },
+    {
+      "path": "vendor/licenses/wasm/compiler-rt.txt",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "path": "vendor/licenses/wasm/libcxx.txt",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+      "path": "vendor/licenses/wasm/libjpeg-IJG.txt",
+      "bytes": 12732,
+      "sha256": "4b7b9f8c03bb8d60270dfd12684e70ab21e4abfd27e73905cd1a7c4cae6f5cdb"
+    },
+    {
+      "path": "vendor/licenses/wasm/libjpeg-turbo.txt",
+      "bytes": 5213,
+      "sha256": "7d8683a7f048e715e08b4cada8b7f0d9a6ab8afad88ed09c1143ef764ecbc0f2"
+    },
+    {
+      "path": "vendor/licenses/wasm/musl-libc.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "vendor/licenses/wasm/patches__jpeg-turbo.patch.txt",
+      "bytes": 543,
+      "sha256": "96a45cf176965b0cfef68ac98c777901929f5b2df0a827789e233721c4856585"
+    },
+    {
+      "path": "vendor/licenses/wasm/zlib.txt",
+      "bytes": 5368,
+      "sha256": "fc2c3368901700f0acdeb1d8afeaca5923296768ec6824ecdf627aac396001fd"
+    },
+    {
+      "path": "vendor/office-full/ZETAJS-LICENSE.txt",
+      "bytes": 1098,
+      "sha256": "a8c9b7d037ed112c3b9f85d5a1122aedd218947b21cf3f2c4200d13d7fe1a7d9"
+    },
+    {
+      "path": "vendor/pdfjs/cmaps/LICENSE",
+      "bytes": 2080,
+      "sha256": "aa92ab5a472974865a96fd4a4e9c13bb41bf6fe1b309cb6b8da48bc9e19839a2"
+    },
+    {
+      "path": "vendor/pdfjs/iccs/LICENSE",
+      "bytes": 6553,
+      "sha256": "286e4fd7b447330b2c88e23890e3cd0a9d38cb398d4a59cb247f578ccbda3213"
+    },
+    {
+      "path": "vendor/pdfjs/standard_fonts/LICENSE_FOXIT",
+      "bytes": 1553,
+      "sha256": "b578cdd2345840ada550bd12519533812320d5f1d21cf4c1c7e1b1b0a31c98b7"
+    },
+    {
+      "path": "vendor/pdfjs/standard_fonts/LICENSE_LIBERATION",
+      "bytes": 4414,
+      "sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b"
+    },
+    {
+      "path": "vendor/pdfjs/wasm/LICENSE_JBIG2",
+      "bytes": 12862,
+      "sha256": "9e66b7f1b934a28b37f3bc4dac97915de1674271e79a0a88182a18ed9731b4d1"
+    },
+    {
+      "path": "vendor/pdfjs/wasm/LICENSE_OPENJPEG",
+      "bytes": 2112,
+      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6"
+    },
+    {
+      "path": "vendor/pdfjs/wasm/LICENSE_PDFJS_JBIG2",
+      "bytes": 555,
+      "sha256": "aad3cce09842e00e9e11ad5e8fef8cc02fbc3a3768fe2f007443b9cee37aaee5"
+    },
+    {
+      "path": "vendor/pdfjs/wasm/LICENSE_PDFJS_OPENJPEG",
+      "bytes": 1285,
+      "sha256": "717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425"
+    },
+    {
+      "path": "vendor/pdfjs/wasm/LICENSE_PDFJS_QCMS",
+      "bytes": 1285,
+      "sha256": "eb5104ca33552be007857a28351bc408f379ddd4bfacab1226b09c6d1e9fd7c4"
+    },
+    {
+      "path": "vendor/pdfjs/wasm/LICENSE_QCMS",
+      "bytes": 1121,
+      "sha256": "36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+# 驗證紀錄
+
+日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
+
+## 實際操作與輸出
+
+### Pdf4Agent 1.5.0
+
+- 以 `node tests/ui-suites.mjs` 重新操作全部 31 項工具。基本 12 項、進階 13 項、Office 轉 PDF 三項的輕量與完整模式，以及 PDF 轉 Office 三項均有下載結果。測試涵蓋 320、390、1440 像素視窗及三語切換。[本版 UI 結果](tests/release-ui-report.json)
+- 已修正第一次開啟網頁、Service Worker 接管前所選 Office 引擎可能漏存的問題。重新載入離線頁面後，輕量及已準備的完整模式均可輸出 PDF。
+- `node tests/distribution.mjs` 比對瀏覽器自行打包、斷網重開再下載，以及解壓到新目錄後從零重建的 ZIP。三者的 SHA-256 必須等於命令列產物。解壓測試拒絕所有對外請求。
+- `node tests/public-site.mjs <部署網址>` 從不同來源匯入公開 API，查詢 31 個工具與樣本頁數，並從實際 DOCX 檔案的 Word XML 讀回來源文字。
+- 本機 MCP 的 18 個 stdio 測試涵蓋工具探索、合併、加解密、OCR、Office、檔案邊界與取消後再次使用。[MCP 實測紀錄](tests/mcp-verification-report.json)
+- 靜態 API 每個工具的輸出大小、檔名與驗證結果見 [API 實測紀錄](tests/api-verification-report.json)。
+- 授權來源、固定版本與未散布項目記錄於[公開發行稽核](licenses/PUBLICATION-AUDIT.md)。
+
+### PDF 轉可編輯 Office（v1.4）
+
+| 工具 | Windows 桌面實測 | 內容核對 |
+| --- | --- | --- |
+| PDF 轉 DOCX | 用 Word 16.0 開啟三個區段、16 個段落的輸出，在第一個段落加入文字。存檔並重新開啟後仍可讀到修改。 | 核對繁中、日文、特殊符號、選取頁序與預覽段落。 |
+| PDF 轉 XLSX | 用 Excel 16.0 開啟三張工作表，修改既有儲存格，再存檔重開。 | 核對列欄、數字型別與兩位小數。前導零編號、長整數識別碼、開頭等號的字串保留為文字。 |
+| PDF 轉 PPTX | 用 PowerPoint 16.0 開啟三張投影片，直接改寫第一張投影片的文字方塊，再存檔重開。 | 獨立核對位置、旋轉及圖片。背景測試中，藍底原有的白色字元未殘留於背景，字元由可編輯文字方塊呈現。 |
+
+- 瀏覽器端逐格式操作全部頁面、非連續倒序選頁、掃描頁關閉 OCR、掃描頁啟用英文 OCR，以及無效頁碼。共 15 個情境。另檢查三語切換與三個格式的斷網轉換。比對實際下載檔的 SHA-256、讀回的 OOXML 內容及桌面／手機寬度顯示的內容。報告在 `tests/reverse-office-verification-report.json`。
+- 桌面 Office 的測試只改寫下載檔副本。三個輸入雜湊與各格式的瀏覽器下載紀錄相符。報告在 `tests/reverse-office-desktop-report.json`。
+- 再以 python-docx、openpyxl、python-pptx 獨立開啟、修改、存檔並重開 12 個實際下載檔。每種格式均包含一般文字、倒序選頁、掃描 OCR 與離線產生的檔案，12/12 通過。報告在 `tests/reverse-office-independent-report.json`。
+- 擷取與輸出引擎 14 項檢查通過，包含背景分離、局部掃描的隱形文字層、選用 OCR、90 度旋轉和 PDF UserUnit、取消、受控錯誤。OOXML 寫入器另通過 10 項檢查，包含靠右數字對齊、略縮排的表頭、2 萬列推算、字串跳脫與格式上限。報告在 `tests/pdf-office-export-engine-report.json` 和 `tests/office-export-writers-verification-report.json`。
+- 手機寬度測試涵蓋 390 與 320 px。工作表可在預覽區左右滑動，翻頁期間會清除上一頁的內容與就緒狀態。發行版的離線清單含 966 個資源，版本 `227087eaa5b9107ccfca`。桌面、手機寬度與格式預覽截圖見 `tests/evidence/`。
+
+### 既有功能
+
+- 原有 12 工具：12/12 操作通過，另有 13 項元件、語言、版面及錯誤輸入檢查通過。機器報告：`tests/verification-report.json`。
+- 新增 13 工具：逐項選檔、設定、實際下載並重新讀取輸出；報告：`tests/advanced-verification-report.json`。涵蓋裁切、影像壓縮、修復、三種編輯內容、視覺簽名、永久遮蔽、比較、TXT、Markdown、表單、OCR、HTML、照片掃描。
+- 進階引擎：17/17 通過。報告：`tests/advanced-engine-verification-report.json`。包含四種旋轉裁切、原內容保留、中文字元逐字可見像素、混合中文／英文／數字搜尋、表單外觀、真正移除文字層的遮蔽、比較像素統計、錯誤與取消。另以 MuPDF 檢查實際生成的 PDF，報告為 `tests/advanced-native-verification-report.json`。
+- 核心 PDF 輸出：`npm test` 的 17/17 實際文件測試通過，另檢查三語字典、插值及所有 HTML／工具欄位引用。
+- 一般工具先渲染真正的候選輸出，確認後下載同一份 bytes。UI 測試比對預覽與下載 SHA-256，再獨立渲染下載檔比較像素；文字輸出比對 UTF-8 內容。
+- 加密驗證真實 AES-256、正確／錯誤密碼、解密後原頁面與文字、取消，沒有以檔名或 UI 狀態冒充加密。
+- 影像壓縮測試：2,881,836 bytes 的影像文件在 72 dpi／品質 50% 下輸出 54,323 bytes。這是特定樣本，不保證每份文件都縮小。
+- 比較測試：相同文件為 0/480000 差異像素，修改範例為 2500/480000；另獨立檢查輸出熱圖。
+- 修復的正向案例是缺少 EOF 標記且仍可讀取的文件。嚴重交叉參照損壞正確回報失敗，不宣稱任意損壞均可恢復。
+
+## OCR 與斷網
+
+- `tests/ocr-verification-report.json`：9/9 通過。三種本機模型、無文字層輸入、可搜尋輸出、不同頁面尺寸、來源視覺像素、預先取消及運算中取消。
+- 真正 CJK 字元測試完整記錄原文、辨識文字與錯誤率。最終正常字重單一合成樣本的繁中自動／單行 CER 為 20%／20%，日文為 18.2%／0%。這不是通用準確率；錯字完整保留，介面提供自動／區塊／單行模式，結果需要校對。
+- `tests/offline-verification-report.json`：10/10 通過。冷啟動快取基本資源，使用 OCR 前不載入模型，選英文時只載入英文模型及適用核心；Office 引擎也在使用者選擇並確認後才載入。另實際斷網轉換輕量 XLSX、下載兩工作表 PDF，並驗證語言切換保留結果 SHA。
+- 使用瀏覽器 `context.setOffline(true)`，重新載入入口，再從 UI 選入掃描 PDF、辨識、預覽、下載。獨立讀回 PDF，確認 SHA-256 與預覽一致、900×500 pt、1 頁，且有 `OFFLINE OCR TEST DOCUMENT 2026 HELLO WORLD` 可搜尋文字。
+- CacheStorage 只含清單中的靜態資源，沒有輸入或結果文件。離線報告記錄實際資源版本；ZIP 核對要求報告版本與隨附 manifest 一致。
+
+## 真正的 Bricks4Agent 元件
+
+- 動態匯入正式 `lib/ui_components/index.js`，檢查每個掛載實例確實為對應建構子的 `instanceof`，包含動態表單欄位。
+- 使用 BasicButton、FeatureCard、Notification、TextInput、NumberInput、Dropdown、Checkbox、Progress、Locale，使用公開 API 與銷毀流程。工具與欄位為資料宣告，沒有仿製元件 HTML 或第三方 UI 框架。
+- 基底提交 `e028057a24644c93034c8befe062e23b6c6bfd81`；752 個實體元件庫檔案、三個經核對的修正、112 個明確排除素材。`npm run verify:bricks` 逐檔雜湊通過。
+- 同步修正使用者來源庫的 FeatureCard 主題狀態、Dropdown 首次定位、NumberInput 無效草稿與確認互動，保留來源其他既有變更。
+- 來源庫：65 個 Vitest 檔案、1183 測試通過；Node UI 70、自訂元件 14、生成器 86 檢查通過。CSP 稽核 444 檔零問題，樣式稽核 373 檔零問題；hard-zero 回歸與 metadata 核對通過。
+- OneDrive Dirent 誤判由消費端相容層處理：lstat 確認一般檔案，再用逐位元組副本交給未修改的官方 inventory helper；真正符號連結仍拒絕。ZIP 也使用 lstat，避免遺漏雲端檔案。
+
+## 版面、語言與修正
+
+- 原有工具檢查 1440／390／320 px 及明暗模式；新增工具逐項檢查 1440／390／320 px，沒有水平溢位，手機按鈕可達。
+- 三語切換保留檔案順序、使用者文字、圖片 File 參照、表單值與候選結果。無效數字草稿保留原樣並阻止匯出，改正後恢復預覽。
+- 修正變數中文字型子集化漏字、CJK 表單外觀與裁切、欄位字型互相影響、Dropdown 定位、數字草稿被覆寫、過期預覽、手機版面與本機服務路徑。
+- 平面化另外修正 pdf-lib 刪除欄位後殘留 widget 參照的問題，只清理已平面化的 widget 與不再使用的 AcroForm；原有連結、文字註解保留。另有跨頁、多個 widget、計算順序與原生 MuPDF 回歸。
+- 改用固定來源靜態 OTF 字型並修正 fontkit 兩項上游 CFF 缺陷，讓字形、數字搜尋與原生 PDF 引擎均正確；Office 輕量範例縮至約 29–35 KB。精確修正與 SHA 記錄於 `licenses/fontkit-patch.json`，無字元特判。截圖在轉場完成或停用動畫後拍攝，證據位於 `tests/evidence/`。
+- HTML 以獨立的惰性文件解析，重建安全節點後才進入主文件；腳本、事件屬性與外部資源不轉入。html2canvas 的固定偽元素樣式以原文 SHA-256 精確放行，沒有開啟 `unsafe-inline`，第三方原檔未修改。
+- 正常 HTML 轉換沒有 CSP 違規；刻意含惡意事件屬性的輸入產生一筆預期的 CSP 阻擋，獨立記錄於 `expectedPolicyBlocks`，同時確認沒有執行腳本或外部請求。其他違規仍視為失敗。
+- 手機版面使用 Chromium 視窗模擬，沒有宣稱已測過所有實體手機、iOS 或 PDF 閱讀器。
+
+## 授權與交付
+
+- `npm run verify:licenses`：135 個授權／NOTICE／來源中繼資料檔案完整性與 SHA-256 通過，另核對 OCR、靜態字型、fontkit 修正、Office bridge 與 Bricks 供應商檔案。JSZip 選 MIT；Apache／BSD／ISC／OFL／Unicode 原文與必要 IJG 致謝隨附。沒有替整個使用者專案假設授權。
+- 無法確認散布權利的 112 個未使用舊圖檔不納入 ZIP，來源專案不刪除，排除政策與原始雜湊明確記錄。
+- `node scripts/package.mjs` 核對元件及授權，重建離線 manifest。`node scripts/verify-package.mjs` 解讀 ZIP，比對 752 個 Bricks 檔案、授權、所有離線資源、作用中的離線版本與測試報告。
+- 完整 31 項工具與限制列於 `CAPABILITIES.md`。
+
+## Office 兩種模式
+
+- `tests/office-verification-report.json`：DOCX／XLSX／PPTX × 輕量／完整，6/6 真實 UI 轉換、下載、預覽 SHA 與像素核對通過；1440／390／320 px、三語、兩模式選項、手機選單操作與真正 Bricks 元件檢查通過。
+- 原始 OOXML 檔含兩頁／兩工作表／兩張投影片、圖片、表格、合併格、儲存公式值 126、繁體中文與日本語。完整模式保留 A4 橫直向及 16:9 幾何。公式數值、英文、數字及七個中文字形均驗證。
+- 獨立 MuPDF 重新開啟六個實際下載檔、驗證 SHA、每頁渲染並確認字形有不同可見筆畫；六檔均無字型回退或 PDF 警告。報告：`tests/office-independent-report.json`。
+- 輕量三格式之前沒有請求完整引擎。完整模式首次只有四個官方 CDN GET，沒有 POST、Cookie、文件上傳或其他外部請求；每項先核對 SHA 才執行。兩模式暖機後都在真正斷網及重新載入下完成 UI 轉換、預覽與下載。
+- 完整引擎另以三格式皆斷網轉換、損毀快取拒絕執行、容量不足仍完成並警告、跨語言警告不重新轉檔等檢查通過。停用巨集與連結更新使用正確 UNO short 型別。
+- Office 原生檔案未納入 ZIP；供應商授權來源、Qt 重新連結資料未能確認的限制、直接下載及快取政策見 `licenses/office-full.json`。

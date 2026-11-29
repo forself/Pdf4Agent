@@ -1,0 +1,136 @@
+/** API schemas derive option names/defaults from the same data used by the UI. */
+import { toolDefinitions, toolSchemas, outputNameField } from '../js/tool-config.js';
+import { catalogs } from '../js/i18n/catalogs.js';
+
+export const PROTOCOL_VERSION = 1;
+export const API_VERSION = '1.0.0';
+export const LIMITS = Object.freeze({ maxFiles: 100, maxFileBytes: 64 * 1048576, maxTotalBytes: 128 * 1048576, maxAttachmentBytes: 20 * 1048576, maxOutputBytes: 256 * 1048576, maxConcurrentJobs: 1 });
+const copy = value => JSON.parse(JSON.stringify(value));
+const metadata = {
+  merge: ['Merge PDF', 'Combine PDFs in input order; each input may specify its own 1-based page range.'],
+  split: ['Split PDF', 'Produce one PDF per page, per fixed-size group, or per specified range.'],
+  images: ['Images to PDF', 'Combine PNG/JPEG files into a PDF using the selected paper and fitting settings.'],
+  'pdf-images': ['PDF to images', 'Render selected PDF pages into separate PNG/JPEG files.'],
+  extract: ['Extract PDF pages', 'Copy selected pages into a new PDF.'],
+  reorder: ['Reorder PDF pages', 'Copy PDF pages in the order of the required zero-based indices array.'],
+  delete: ['Delete PDF pages', 'Remove the specified pages; deleting every page is rejected.'],
+  rotate: ['Rotate PDF pages', 'Rotate selected pages relative to their current rotation.'],
+  watermark: ['Add watermark', 'Overlay text or a supplied PNG/JPEG image on selected PDF pages.'],
+  'page-numbers': ['Add page numbers', 'Add page numbers; {page} and {total} are available in the format string.'],
+  encrypt: ['Encrypt PDF', 'Protect a PDF with an AES-256 opening password; passwords remain in memory.'],
+  decrypt: ['Decrypt PDF', 'Remove PDF encryption using the supplied original password.'],
+  compress: ['Raster PDF compression', 'Rebuild rendered pages as JPEG images; text layers, forms and vector objects are lost.'],
+  crop: ['Crop PDF view', 'Change displayed crop margins in PDF points; this does not erase hidden page content.'],
+  edit: ['Overlay PDF content', 'Place text, an image or a rectangle at a displayed-page percentage position.'],
+  sign: ['Place signature image', 'Place a supplied signature image; this is a visual signature, not a certificate signature.'],
+  'redact-raster': ['Permanent raster redaction', 'Cover a rectangle, then rebuild the page without the original objects or text layer.'],
+  repair: ['Repair PDF', 'Use local QPDF WASM to repair readable structural damage.'],
+  compare: ['Compare two PDFs', 'Produce a visual difference report PDF for exactly two PDFs.'],
+  'extract-text': ['Extract PDF text', 'Export the selected text-layer content as UTF-8 text.'],
+  'pdf-markdown': ['PDF to Markdown', 'Export inferred text structure as UTF-8 Markdown.'],
+  forms: ['Fill PDF forms', 'Fill supported AcroForm fields by name and optionally flatten the widgets. Use inspectPdf to discover fields.'],
+  ocr: ['Searchable PDF OCR', 'Recognize a scan locally using the selected fast language model and retain its appearance with a searchable text layer.'],
+  html: ['Local HTML to PDF', 'Render restricted local HTML. Scripts, external links, styles and remote resources are omitted.'],
+  scan: ['Photos to PDF', 'Combine local PNG/JPEG photos into PDF pages. No camera permission is requested by the API.'],
+  'docx-pdf': ['Word to PDF', 'Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.'],
+  'xlsx-pdf': ['Excel to PDF', 'Convert XLSX sheets using explicit light or full mode. Light mode uses cached formula results.'],
+  'pptx-pdf': ['PowerPoint to PDF', 'Convert PPTX using explicit light or full mode. Inspect the PDF for layout differences.'],
+  'pdf-docx': ['PDF to editable Word', 'Reconstruct actual PDF text as editable DOCX paragraphs with tab-aligned columns; this is an approximate reconstruction.'],
+  'pdf-xlsx': ['PDF to editable Excel', 'Infer rows and columns as real XLSX cells, preserving leading-zero identifiers and literal formula-like text.'],
+  'pdf-pptx': ['PDF to editable PowerPoint', 'Create real editable text boxes. A verified text-free graphic layer may be retained; scans are text-only after optional OCR.'],
+};
+const mimeByInput = {
+  pdf: ['application/pdf'], 'pdf-pair': ['application/pdf'], images: ['image/png', 'image/jpeg'], html: ['text/html'],
+  docx: ['application/vnd.openxmlformats-officedocument.wordprocessingml.document'], xlsx: ['application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'], pptx: ['application/vnd.openxmlformats-officedocument.presentationml.presentation'],
+};
+const binary = { description: 'Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.', anyOf: [{ type: 'string', contentEncoding: 'base64' }, { type: 'object', description: 'Browser binary object (not a JSON object containing numeric keys).' }] };
+const fileDefinition = { type: 'object', additionalProperties: false, required: ['name', 'bytes'], properties: { name: { type: 'string', minLength: 1, maxLength: 255 }, bytes: binary, mime: { type: 'string', maxLength: 150 }, type: { type: 'string', maxLength: 150 }, range: { type: 'string', maxLength: 4096, description: 'Optional 1-based page range for this merge input, e.g. 1-3,5.' } } };
+const indices = { type: 'array', minItems: 1, maxItems: 100000, uniqueItems: true, items: { type: 'integer', minimum: 0, maximum: 10000000 }, description: 'Zero-based source page indices, in output order. Actual document bounds are checked by the engine.' };
+const fieldValue = { anyOf: [{ type: 'string' }, { type: 'number' }, { type: 'boolean' }, { type: 'null' }, { type: 'array', maxItems: 1000, items: { type: 'string' } }] };
+function lookup(key) { return String(key || '').split('.').reduce((value, part) => value?.[part], catalogs.en); }
+function typed(value) { if (value === 'true') return true; if (value === 'false') return false; if (typeof value === 'string' && /^-?(?:\d+\.?\d*|\.\d+)$/.test(value)) return Number(value); return value; }
+function fieldSchema(field) {
+  const result = { title: field.name, 'x-ui-label-key': field.labelKey };
+  if (field.hintKey) result['x-ui-hint-key'] = field.hintKey;
+  if (field.component === 'File') return { ...result, ...copy(fileDefinition), description: 'A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB.' };
+  if (field.component === 'NumberInput') Object.assign(result, { type: 'integer', minimum: field.min, maximum: field.max });
+  else if (field.component === 'Dropdown') { const values = field.items.map(item => typed(item.value)); Object.assign(result, { type: typeof values[0], enum: values }); }
+  else Object.assign(result, { type: 'string', maxLength: field.maxLength || 4096 });
+  if (field.type === 'password') { result.writeOnly = true; result.description = 'Never logged or persisted. The QPDF engine also checks the 127-byte UTF-8 limit.'; }
+  if ('value' in field) { const value = field.component === 'Dropdown' ? typed(field.value) : field.value; if (!result.enum || result.enum.includes(value)) result.default = value; }
+  else if (field.defaultKey) result.default = lookup(field.defaultKey) || '';
+  if (field.name === 'range') result.description = '1-based pages, e.g. 1-3,5. Empty means every page. Duplicate/out-of-bounds pages are rejected.';
+  if (['x', 'y', 'width', 'height'].includes(field.name)) result.description = 'Percentage of the displayed page, using its top-left origin (not PDF bottom-left coordinates).';
+  if (['left', 'right', 'top', 'bottom', 'margin', 'size', 'fontSize'].includes(field.name)) result['x-unit'] = 'PDF points';
+  return result;
+}
+function optionsFor(tool) {
+  const fields = [...(toolSchemas[tool.id] || []), outputNameField].filter(field => field.name), properties = {}, required = [], allOf = [];
+  for (const field of fields) {
+    properties[field.name] = fieldSchema(field);
+    const visibleWhen = tool.id === 'edit' && field.name === 'editImage' ? { kind: 'image' } : field.visibleWhen;
+    const needed = field.required && field.name !== 'confirmPassword' || field.component === 'File';
+    if (needed && visibleWhen) allOf.push({ if: { properties: Object.fromEntries(Object.entries(visibleWhen).map(([name, value]) => [name, { const: typed(value) }])), required: Object.keys(visibleWhen) }, then: { required: [field.name] } });
+    else if (needed) required.push(field.name);
+  }
+  properties.locale = { type: 'string', enum: ['en', 'zh-TW', 'ja'], default: 'en', description: 'Progress/error language. API defaults to English; UI language is independent.' };
+  if (['extract', 'delete', 'reorder', 'rotate', 'pdf-images', 'watermark', 'page-numbers'].includes(tool.id)) properties.indices = copy(indices);
+  if (tool.id === 'reorder') required.push('indices');
+  if (tool.id === 'encrypt') properties.confirmPassword.description = 'Optional API confirmation. If supplied, it must equal password.';
+  if (tool.id === 'forms') properties.formValues = { type: 'object', additionalProperties: fieldValue, maxProperties: 10000, default: {}, description: 'Actual AcroForm field names -> values. Discover supported names, choices and types with inspectPdf.' };
+  if (tool.id === 'edit') { properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 }; properties.color = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$', default: '#1a1a2e' }; allOf.push({ if: { properties: { kind: { const: 'text' } }, required: ['kind'] }, then: { required: ['text'] } }); }
+  if (tool.id === 'sign') properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 };
+  if (tool.id === 'compare') { properties.scale = { type: 'number', minimum: 0.25, maximum: 3, default: 1 }; properties.threshold = { type: 'integer', minimum: 0, maximum: 255, default: 24 }; }
+  if (tool.id === 'pdf-pptx') properties.preserveGraphics = { type: 'boolean', default: true, description: 'Keep a verified text-free image/vector background where safe. Unsafe/scan backgrounds fall back to editable text with warnings.' };
+  const schema = { type: 'object', additionalProperties: false, properties, ...(required.length ? { required } : {}), ...(allOf.length ? { allOf } : {}) };
+  return schema;
+}
+function outputTypes(tool) { if (tool === 'pdf-images') return ['image/png', 'image/jpeg']; if (tool === 'extract-text') return ['text/plain']; if (tool === 'pdf-markdown') return ['text/markdown']; if (tool === 'pdf-docx') return [mimeByInput.docx[0]]; if (tool === 'pdf-xlsx') return [mimeByInput.xlsx[0]]; if (tool === 'pdf-pptx') return [mimeByInput.pptx[0]]; return ['application/pdf']; }
+export function getCatalog() {
+  return {
+    $schema: 'https://json-schema.org/draft/2020-12/schema', name: 'Pdf4Agent', apiVersion: API_VERSION, protocolVersion: PROTOCOL_VERSION, binaryTransport: 'transferable-arraybuffer', limits: LIMITS,
+    methods: ['listTools', 'getCatalog', 'run', 'inspectPdf', 'capabilities', 'cancel'],
+    source: { definitions: 'js/tool-config.js', options: ['js/tool-config.js', 'js/advanced-config.js', 'js/office-export-config.js'], generator: 'api/build-catalog.mjs' },
+    tools: toolDefinitions.map(tool => {
+      const [title, description] = metadata[tool.id] || [tool.id, tool.id], optionsSchema = optionsFor(tool), maxFiles = tool.input === 'pdf-pair' ? 2 : tool.multiple ? LIMITS.maxFiles : 1, minFiles = tool.input === 'pdf-pair' ? 2 : 1;
+      const files = { type: 'array', minItems: minFiles, maxItems: maxFiles, items: { $ref: '#/$defs/file' } };
+      return { id: tool.id, title, description, engine: tool.engine, inputTypes: mimeByInput[tool.input] || ['application/pdf'], outputTypes: outputTypes(tool.id), fileConstraints: { minFiles, maxFiles, maxFileBytes: tool.id === 'html' ? 5 * 1048576 : tool.input === 'images' ? LIMITS.maxAttachmentBytes : LIMITS.maxFileBytes, maxTotalBytes: LIMITS.maxTotalBytes }, optionsSchema,
+        inputSchema: { type: 'object', additionalProperties: false, required: ['tool', 'files'], properties: { tool: { const: tool.id }, files, options: optionsSchema }, $defs: { file: copy(fileDefinition) } },
+        ...(tool.engine === 'office' ? { modeRequirements: { light: { network: false }, full: { explicitNetworkOptIn: true, crossOriginIsolated: true, completeRuntimeCacheForOffline: true, initialRuntimeBytesApprox: 263000000 } } } : {}),
+        ...(tool.id === 'compress' || tool.id === 'redact-raster' ? { rasterizesPages: true } : {}),
+      };
+    })
+  };
+}
+export const CATALOG = getCatalog();
+export function getTool(id) { return CATALOG.tools.find(tool => tool.id === id); }
+function validationError(message, path) { const error = new Error(message); error.code = 'VALIDATION_ERROR'; error.details = { path }; return error; }
+function plain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.prototype.toString.call(value) === '[object Object]'; }
+function validate(value, schema, path) {
+  if (schema.anyOf) { if (!schema.anyOf.some(candidate => { try { validate(value, candidate, path); return true; } catch (_) { return false; } })) throw validationError('Invalid value at ' + path, path); return; }
+  if (schema.const !== undefined && value !== schema.const) throw validationError('Unexpected value at ' + path, path);
+  if (schema.enum && !schema.enum.includes(value)) throw validationError('Unsupported value at ' + path, path);
+  if (schema.type === 'string') { if (typeof value !== 'string' || schema.maxLength && value.length > schema.maxLength || schema.minLength && value.length < schema.minLength || schema.pattern && !new RegExp(schema.pattern).test(value)) throw validationError('Expected bounded text at ' + path, path); }
+  else if (schema.type === 'number' || schema.type === 'integer') { if (typeof value !== 'number' || !Number.isFinite(value) || schema.type === 'integer' && !Number.isInteger(value) || schema.minimum !== undefined && value < schema.minimum || schema.maximum !== undefined && value > schema.maximum) throw validationError('Expected a number within declared bounds at ' + path, path); }
+  else if (schema.type === 'boolean') { if (typeof value !== 'boolean') throw validationError('Expected boolean at ' + path, path); }
+  else if (schema.type === 'null') { if (value !== null) throw validationError('Expected null at ' + path, path); }
+  else if (schema.type === 'array') { if (!Array.isArray(value) || schema.minItems && value.length < schema.minItems || schema.maxItems && value.length > schema.maxItems || schema.uniqueItems && new Set(value).size !== value.length) throw validationError('Invalid array at ' + path, path); value.forEach((item, index) => validate(item, schema.items, path + '[' + index + ']')); }
+  else if (schema.type === 'object') {
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) throw validationError('Expected an object at ' + path, path);
+    if (!plain(value) && schema.properties) throw validationError('Expected an object at ' + path, path);
+    if (!plain(value) && schema.additionalProperties) throw validationError('Expected an object at ' + path, path);
+    if (!plain(value) && !schema.properties && !schema.additionalProperties) return;
+    if (schema.maxProperties && Object.keys(value).length > schema.maxProperties) throw validationError('Too many fields at ' + path, path);
+    for (const [key, item] of Object.entries(value)) { const property = schema.properties && Object.hasOwn(schema.properties,key) ? schema.properties[key] : undefined; if (property) validate(item, property, path + '.' + key); else if (schema.additionalProperties === false) throw validationError('Unknown option ' + key, path + '.' + key); else if (schema.additionalProperties && typeof schema.additionalProperties === 'object') validate(item, schema.additionalProperties, path + '.' + key); }
+    for (const key of schema.required || []) if (!Object.hasOwn(value, key) || value[key] === '') throw validationError('Missing required option ' + key, path + '.' + key);
+    for (const rule of schema.allOf || []) if ((rule.if.required || []).every(key => Object.hasOwn(value, key)) && Object.entries(rule.if.properties || {}).every(([key, condition]) => value[key] === condition.const)) for (const key of rule.then.required || []) if (!Object.hasOwn(value, key) || value[key] === '' || value[key] === null) throw validationError('Missing required option ' + key, path + '.' + key);
+  }
+}
+export function normalizeOptions(id, input = {}) {
+  const tool = getTool(id); if (!tool) { const error = new Error('Unknown PDF tool: ' + id); error.code = 'UNKNOWN_TOOL'; throw error; }
+  if (!plain(input)) throw validationError('options must be an object', 'options');
+  const result = Object.fromEntries(Object.entries(tool.optionsSchema.properties).filter(([, value]) => 'default' in value).map(([key, value]) => [key, copy(value.default)]));
+  for (const [key, value] of Object.entries(input)) Object.defineProperty(result, key, { value, enumerable: true, configurable: true, writable: true }); validate(result, tool.optionsSchema, 'options');
+  if (id === 'encrypt' && input.confirmPassword !== undefined && result.password !== input.confirmPassword) throw validationError('Password confirmation does not match', 'options.confirmPassword');
+  return result;
+}

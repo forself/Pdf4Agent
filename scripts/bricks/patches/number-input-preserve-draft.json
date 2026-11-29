@@ -1,0 +1,33 @@
+{
+  "id": "number-input-preserve-invalid-draft",
+  "path": "ui_components/form/NumberInput/NumberInput.js",
+  "reason": "Provide a public opt-in for hosts with live previews to preserve invalid visible drafts, and avoid overwriting text on focus-only state transitions. Default numeric normalization stays compatible.",
+  "baseSha256": "b288034192dd3178c338a954e8da67e72646dea34e57fa1910bb102f8bdb3d61",
+  "resultSha256": "1e90b43382b0085dbd862d7993c0340dd54d66aaa53aa84795a987cb09785f57",
+  "edits": [
+    {
+      "from": "            precision: 0,\n            disabled: false,",
+      "to": "            precision: 0,\n            preserveInvalidDraft: false, // opt in to host validation without normalizing invalid drafts\n            disabled: false,"
+    },
+    {
+      "from": "    _validateAndUpdate(inputValue) {\n        const previous = this.value;\n        let num = Number.parseFloat(inputValue);",
+      "to": "    _validateAndUpdate(inputValue) {\n        const previous = this.value;\n        if (this.options.preserveInvalidDraft) {\n            const text = inputValue.trim();\n            const draft = Number(text);\n            // Hosts with live previews may validate the visible draft themselves.\n            // Keep it intact instead of replacing it with a prior/clamped value.\n            if (!/^[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)$/.test(text) || !Number.isFinite(draft)\n                || draft < this.options.min || draft > this.options.max\n                || (this.options.precision === 0 && !Number.isInteger(draft))) return;\n        }\n        let num = Number.parseFloat(inputValue);"
+    },
+    {
+      "from": "    _applyState() {\n        const state = this.snapshot();",
+      "to": "    _applyState({ syncValue = true } = {}) {\n        const state = this.snapshot();"
+    },
+    {
+      "from": "            this.input.value = text;\n            this.input.disabled",
+      "to": "            if (syncValue) this.input.value = text;\n            this.input.disabled"
+    },
+    {
+      "from": "            this._adjustFontSize(text);",
+      "to": "            this._adjustFontSize(syncValue ? text : this.input.value);"
+    },
+    {
+      "from": "        this._syncOptionsFromState(nextState);\n        this._applyState();\n        return nextState;",
+      "to": "        this._syncOptionsFromState(nextState);\n        this._applyState({ syncValue: event !== 'FOCUS' && event !== 'BLUR' });\n        return nextState;"
+    }
+  ]
+}

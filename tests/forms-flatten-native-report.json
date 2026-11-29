@@ -1,0 +1,11 @@
+{
+  "pass": true,
+  "pages": 2,
+  "warnings": "",
+  "text": [
+    "Flattened name\nFirst\nSecond\n",
+    "Flattened name\n"
+  ],
+  "linkPreserved": true,
+  "commentPreserved": true
+}

@@ -1,0 +1,458 @@
+{
+  "schemaVersion": 1,
+  "auditDate": "2026-11-29",
+  "scope": "Third-party software and associated assets redistributed inside the Bricks4Agent library snapshot; PDF-domain dependencies are inventoried separately.",
+  "software": [
+    {
+      "component": "Leaflet",
+      "name": "leaflet",
+      "version": "1.9.4",
+      "license": "BSD 2-Clause License",
+      "spdx": "BSD-2-Clause",
+      "homepage": "https://leafletjs.com/",
+      "sourceURL": "https://raw.githubusercontent.com/Leaflet/Leaflet/v1.9.4/LICENSE",
+      "path": [
+        "lib/ui_components/vendor/leaflet/leaflet.js",
+        "lib/ui_components/vendor/leaflet/leaflet.css",
+        "lib/ui_components/vendor/leaflet/images/marker-icon.png",
+        "lib/ui_components/vendor/leaflet/images/marker-icon-2x.png",
+        "lib/ui_components/vendor/leaflet/images/marker-shadow.png",
+        "lib/ui_components/vendor/leaflet/images/layers.png",
+        "lib/ui_components/vendor/leaflet/images/layers-2x.png"
+      ],
+      "copyright": [
+        "Copyright (c) 2010-2023, Volodymyr Agafonkin",
+        "Copyright (c) 2010-2011, CloudMade"
+      ],
+      "note": "Published JS and all five PNG assets are byte-identical; CSS differs only in CRLF/LF line endings.",
+      "noticefiles": [
+        "vendor/licenses/bricks-leaflet-1.9.4-LICENSE.txt"
+      ],
+      "noticeSha256": "53e8dc25862014e4324741ca18fbe3611e11d42ef69f59f86ea8c5389647d4cb",
+      "publishedPackage": "https://registry.npmjs.org/leaflet/-/leaflet-1.9.4.tgz",
+      "packageIntegrity": "sha512-nxS1ynzJOmOlHp+iL3FyWqK89GtNL8U8rvlMOsQdTTssxZwCXh8N2NB3GDQOL+YR3XnWyZAxwQixURb+FA74PA==",
+      "runtimeUseByPdfApp": false,
+      "distribution": "included",
+      "assets": [
+        {
+          "path": "lib/ui_components/vendor/leaflet/leaflet.js",
+          "sha256": "db49d009c841f5ca34a888c96511ae936fd9f5533e90d8b2c4d57596f4e5641a"
+        },
+        {
+          "path": "lib/ui_components/vendor/leaflet/leaflet.css",
+          "sha256": "337bfca5cabd03b39815b2700febe2b3b7edf55921c59cd49f88ecb328212303"
+        },
+        {
+          "path": "lib/ui_components/vendor/leaflet/images/marker-icon.png",
+          "sha256": "574c3a5cca85f4114085b6841596d62f00d7c892c7b03f28cbfa301deb1dc437"
+        },
+        {
+          "path": "lib/ui_components/vendor/leaflet/images/marker-icon-2x.png",
+          "sha256": "00179c4c1ee830d3a108412ae0d294f55776cfeb085c60129a39aa6fc4ae2528"
+        },
+        {
+          "path": "lib/ui_components/vendor/leaflet/images/marker-shadow.png",
+          "sha256": "264f5c640339f042dd729062cfc04c17f8ea0f29882b538e3848ed8f10edb4da"
+        },
+        {
+          "path": "lib/ui_components/vendor/leaflet/images/layers.png",
+          "sha256": "1dbbe9d028e292f36fcba8f8b3a28d5e8932754fc2215b9ac69e4cdecf5107c6"
+        },
+        {
+          "path": "lib/ui_components/vendor/leaflet/images/layers-2x.png",
+          "sha256": "066daca850d8ffbef007af00b06eac0015728dee279c51f3cb6c716df7c42edf"
+        }
+      ]
+    },
+    {
+      "component": "html2canvas",
+      "name": "html2canvas",
+      "version": "1.4.1",
+      "license": "MIT License",
+      "spdx": "MIT",
+      "homepage": "https://html2canvas.hertzen.com/",
+      "sourceURL": "https://raw.githubusercontent.com/niklasvh/html2canvas/v1.4.1/LICENSE",
+      "path": [
+        "lib/ui_components/vendor/html2canvas/html2canvas.min.js"
+      ],
+      "copyright": [
+        "Copyright (c) 2012 Niklas von Hertzen",
+        "Distributed bundle header: Copyright (c) 2022 Niklas von Hertzen"
+      ],
+      "note": "Bundle is byte-identical to the published html2canvas 1.4.1 npm dist file.",
+      "noticefiles": [
+        "vendor/licenses/bricks-html2canvas-1.4.1-LICENSE.txt"
+      ],
+      "noticeSha256": "86200ce4e92d9a22c41c8647a55f7a5fddff304ff89b4d36ecc699ed8c123d2c",
+      "publishedPackage": "https://registry.npmjs.org/html2canvas/-/html2canvas-1.4.1.tgz",
+      "packageIntegrity": "sha512-fPU6BHNpsyIhr8yyMpTLLxAbkaK8ArIBcmZIRiBLiDhjeqvXolaEmDGmELFuX9I4xDcaKKcJl+TKZLqruBbmWA==",
+      "runtimeUseByPdfApp": false,
+      "distribution": "included",
+      "assets": [
+        {
+          "path": "lib/ui_components/vendor/html2canvas/html2canvas.min.js",
+          "sha256": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb"
+        }
+      ]
+    },
+    {
+      "component": "css-line-break (embedded in html2canvas)",
+      "name": "css-line-break",
+      "version": "2.1.0",
+      "license": "MIT License",
+      "spdx": "MIT",
+      "homepage": "https://github.com/niklasvh/css-line-break",
+      "sourceURL": "https://raw.githubusercontent.com/niklasvh/css-line-break/v2.1.0/LICENSE",
+      "path": [
+        "lib/ui_components/vendor/html2canvas/html2canvas.min.js"
+      ],
+      "copyright": [
+        "Copyright (c) 2017 Niklas von Hertzen"
+      ],
+      "noticefiles": [
+        "vendor/licenses/bricks-css-line-break-2.1.0-LICENSE.txt"
+      ],
+      "noticeSha256": "ce1ee0539f7fe1f7b75b76d121e674cb897c709c3e24ddba7f9a10fe2d0d88a5",
+      "publishedPackage": "https://registry.npmjs.org/css-line-break/-/css-line-break-2.1.0.tgz",
+      "packageIntegrity": "sha512-FHcKFCZcAha3LwfVBhCQbW2nCNbkZXn7KVUJcsT5/P8YmfsVja0FMPJr0B903j/E69HUphKiV9iQArX8SDYA4w==",
+      "runtimeUseByPdfApp": false,
+      "distribution": "included",
+      "assets": [
+        {
+          "path": "lib/ui_components/vendor/html2canvas/html2canvas.min.js",
+          "sha256": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb"
+        }
+      ]
+    },
+    {
+      "component": "text-segmentation (embedded in html2canvas)",
+      "name": "text-segmentation",
+      "version": "1.0.3",
+      "license": "MIT License",
+      "spdx": "MIT",
+      "homepage": "https://github.com/niklasvh/text-segmentation",
+      "sourceURL": "https://raw.githubusercontent.com/niklasvh/text-segmentation/v1.0.3/LICENSE",
+      "path": [
+        "lib/ui_components/vendor/html2canvas/html2canvas.min.js"
+      ],
+      "copyright": [
+        "Copyright (c) 2021 Niklas von Hertzen"
+      ],
+      "noticefiles": [
+        "vendor/licenses/bricks-text-segmentation-1.0.3-LICENSE.txt"
+      ],
+      "noticeSha256": "8b00952cd8d0f5cbbefb13576778e1185dc963943151353d90c4e14a5a4caf40",
+      "publishedPackage": "https://registry.npmjs.org/text-segmentation/-/text-segmentation-1.0.3.tgz",
+      "packageIntegrity": "sha512-iOiPUo/BGnZ6+54OsWxZidGCsdU8YbE4PSpdPinp7DeMtUJNJBoJ/ouUSTJjHkh1KntHaltHl/gDs2FC4i5+Nw==",
+      "runtimeUseByPdfApp": false,
+      "distribution": "included",
+      "assets": [
+        {
+          "path": "lib/ui_components/vendor/html2canvas/html2canvas.min.js",
+          "sha256": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb"
+        }
+      ]
+    },
+    {
+      "component": "utrie (embedded in html2canvas)",
+      "name": "utrie",
+      "version": "1.0.2",
+      "license": "MIT License",
+      "spdx": "MIT",
+      "homepage": "https://github.com/niklasvh/utrie",
+      "sourceURL": "https://raw.githubusercontent.com/niklasvh/utrie/v1.0.2/LICENSE",
+      "path": [
+        "lib/ui_components/vendor/html2canvas/html2canvas.min.js"
+      ],
+      "copyright": [
+        "Copyright (c) 2021 Niklas von Hertzen"
+      ],
+      "noticefiles": [
+        "vendor/licenses/bricks-utrie-1.0.2-LICENSE.txt"
+      ],
+      "noticeSha256": "8b00952cd8d0f5cbbefb13576778e1185dc963943151353d90c4e14a5a4caf40",
+      "publishedPackage": "https://registry.npmjs.org/utrie/-/utrie-1.0.2.tgz",
+      "packageIntegrity": "sha512-1MLa5ouZiOmQzUbjbu9VmjLzn1QLXBhwpUa7kdLUQK+KQ5KA9I1vk5U4YHe/X2Ch7PYnJfWuWT+VbuxbGwljhw==",
+      "runtimeUseByPdfApp": false,
+      "distribution": "included",
+      "assets": [
+        {
+          "path": "lib/ui_components/vendor/html2canvas/html2canvas.min.js",
+          "sha256": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb"
+        }
+      ]
+    },
+    {
+      "component": "base64-arraybuffer (embedded in html2canvas)",
+      "name": "base64-arraybuffer",
+      "version": "1.0.2",
+      "license": "MIT License",
+      "spdx": "MIT",
+      "homepage": "https://github.com/niklasvh/base64-arraybuffer",
+      "sourceURL": "https://registry.npmjs.org/base64-arraybuffer/-/base64-arraybuffer-1.0.2.tgz#package/LICENSE",
+      "path": [
+        "lib/ui_components/vendor/html2canvas/html2canvas.min.js"
+      ],
+      "copyright": [
+        "Copyright (c) 2012 Niklas von Hertzen"
+      ],
+      "noticefiles": [
+        "vendor/licenses/bricks-base64-arraybuffer-1.0.2-LICENSE.txt"
+      ],
+      "noticeSha256": "f3eca6ff762533fa5a77caf954a143e48afa204668cf97dce758c45a9e006be3",
+      "publishedPackage": "https://registry.npmjs.org/base64-arraybuffer/-/base64-arraybuffer-1.0.2.tgz",
+      "packageIntegrity": "sha512-I3yl4r9QB5ZRY3XuJVEPfc2XhZO6YweFPI+UovAzn+8/hb3oJ6lnysaFcjVpkCPfVWFUDvoZ8kmVDP7WyRtYtQ==",
+      "runtimeUseByPdfApp": false,
+      "distribution": "included",
+      "assets": [
+        {
+          "path": "lib/ui_components/vendor/html2canvas/html2canvas.min.js",
+          "sha256": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb"
+        }
+      ]
+    },
+    {
+      "component": "tslib helper code (embedded in html2canvas)",
+      "name": "tslib",
+      "version": "2.3.0",
+      "license": "BSD Zero Clause License",
+      "spdx": "0BSD",
+      "homepage": "https://github.com/microsoft/tslib",
+      "sourceURL": "https://raw.githubusercontent.com/microsoft/tslib/2.3.0/LICENSE.txt",
+      "path": [
+        "lib/ui_components/vendor/html2canvas/html2canvas.min.js"
+      ],
+      "copyright": [
+        "Copyright (c) Microsoft Corporation."
+      ],
+      "noticefiles": [
+        "vendor/licenses/bricks-tslib-2.3.0-LICENSE.txt"
+      ],
+      "noticeSha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
+      "publishedPackage": "https://registry.npmjs.org/tslib/-/tslib-2.3.0.tgz",
+      "packageIntegrity": "sha512-N82ooyxVNm6h1riLCoyS9e3fuJ3AMG2zIZs2Gd1ATcSFjSA23Q0fzjjZeh0jbJvWVDZ0cJT8yaNNaaXHzueNjg==",
+      "runtimeUseByPdfApp": false,
+      "distribution": "included",
+      "assets": [
+        {
+          "path": "lib/ui_components/vendor/html2canvas/html2canvas.min.js",
+          "sha256": "e87e550794322e574a1fda0c1549a3c70dae5a93d9113417a429016838eab8cb"
+        }
+      ]
+    },
+    {
+      "component": "Unicode-derived line/grapheme property tables in html2canvas dependencies",
+      "version": "Unicode 10.0.0 / 13.0.0 referenced by upstream dependency documentation",
+      "license": "Unicode Data Files and Software License",
+      "spdx": "Unicode-DFS-2016",
+      "path": [
+        "lib/ui_components/vendor/html2canvas/html2canvas.min.js"
+      ],
+      "homepage": "https://www.unicode.org/",
+      "sourceURL": "https://raw.githubusercontent.com/unicode-org/icu/release-67-1/icu4c/LICENSE",
+      "copyright": [
+        "Copyright © 1991-2020 Unicode, Inc. All rights reserved."
+      ],
+      "noticefiles": [
+        "vendor/licenses/bricks-unicode-data-2020-LICENSE.txt"
+      ],
+      "noticeSha256": "0efaca9742a27a3f5a7f6f2b5c40a1d227295246e2483308bf83e05871fa202a",
+      "runtimeUseByPdfApp": false,
+      "distribution": "included",
+      "evidence": [
+        "https://raw.githubusercontent.com/niklasvh/css-line-break/v2.1.0/README.md",
+        "https://raw.githubusercontent.com/niklasvh/text-segmentation/v1.0.3/README.md"
+      ],
+      "note": "Unicode copyright/permission section copied exactly from Unicode-owned ICU release 67.1, excluding unrelated ICU third-party sections. No ICU binary is distributed."
+    }
+  ],
+  "html2canvasBuildEvidence": {
+    "packageLockURL": "https://raw.githubusercontent.com/niklasvh/html2canvas/v1.4.1/package-lock.json",
+    "dependencies": [
+      {
+        "path": "node_modules/css-line-break",
+        "version": "2.1.0",
+        "resolved": "https://registry.npmjs.org/css-line-break/-/css-line-break-2.1.0.tgz"
+      },
+      {
+        "path": "node_modules/text-segmentation",
+        "version": "1.0.3",
+        "resolved": "https://registry.npmjs.org/text-segmentation/-/text-segmentation-1.0.3.tgz"
+      },
+      {
+        "path": "node_modules/utrie",
+        "version": "1.0.2",
+        "resolved": "https://registry.npmjs.org/utrie/-/utrie-1.0.2.tgz"
+      },
+      {
+        "path": "node_modules/utrie/node_modules/base64-arraybuffer",
+        "version": "1.0.2",
+        "resolved": "https://registry.npmjs.org/base64-arraybuffer/-/base64-arraybuffer-1.0.2.tgz"
+      },
+      {
+        "path": "node_modules/tslib",
+        "version": "2.3.0",
+        "resolved": "https://registry.npmjs.org/tslib/-/tslib-2.3.0.tgz"
+      }
+    ],
+    "sourceMapBundledDependencies": [
+      "../node_modules/tslib/tslib.es6.js",
+      "../node_modules/src/Util.ts",
+      "../node_modules/css-line-break/node_modules/src/Util.ts",
+      "../node_modules/css-line-break/node_modules/src/Trie.ts",
+      "../node_modules/css-line-break/node_modules/utrie/node_modules/src/index.ts",
+      "../node_modules/src/linebreak-trie.ts",
+      "../node_modules/src/LineBreak.ts",
+      "../node_modules/src/grapheme-break-trie.ts",
+      "../node_modules/text-segmentation/node_modules/src/Util.ts",
+      "../node_modules/text-segmentation/node_modules/src/Trie.ts",
+      "../node_modules/text-segmentation/node_modules/utrie/node_modules/src/index.ts",
+      "../node_modules/src/GraphemeBreak.ts"
+    ],
+    "preservedBundleNotices": "vendor/licenses/bricks-html2canvas-bundle-preserved-notices.txt"
+  },
+  "excludedAssets": [
+    {
+      "component": "User-supplied Bricks4Agent legacy/schematic map and download-icon assets",
+      "version": null,
+      "license": null,
+      "spdx": "NOASSERTION",
+      "homepage": null,
+      "sourceURL": "Bricks4Agent committed snapshot; no external origin or license identified",
+      "copyright": null,
+      "noticefiles": [],
+      "distribution": "excluded by scripts/bricks/distribution-exclusions.json",
+      "count": 112,
+      "paths": [
+        "ui_components/common/icons/download-icons.svg",
+        "ui_components/data/RegionMap/maps/HsinchuCity.svg",
+        "ui_components/data/RegionMap/maps/HsinchuCounty.svg",
+        "ui_components/data/RegionMap/maps/Keelung.svg",
+        "ui_components/data/RegionMap/maps/legacy/city/Changhua.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Chiayi.png",
+        "ui_components/data/RegionMap/maps/legacy/city/ChiayiCountry.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Daito.png",
+        "ui_components/data/RegionMap/maps/legacy/city/GoldenGate.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Hsinchu.png",
+        "ui_components/data/RegionMap/maps/legacy/city/HsinchuCounty.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Hualien.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Kaohsiung1.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Kaohsiung2.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Keelung.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Lianjiang.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Miaoli.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Nantou.png",
+        "ui_components/data/RegionMap/maps/legacy/city/NewTaipei1.png",
+        "ui_components/data/RegionMap/maps/legacy/city/NewTaipei2.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Penghu.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Pingtung1.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Pingtung2.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Taichung1.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Taichung2.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Tainan1.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Tainan2.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Taipei.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Taiwan.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Taoyuan.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Yilan.png",
+        "ui_components/data/RegionMap/maps/legacy/city/Yunlin.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Changhua.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Chiayi.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/ChiayiCountry.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Daito.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/GoldenGate.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Hsinchu.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/HsinchuCounty.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Hualien.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Kaohsiung.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Keelung.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Lianjiang.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Miaoli.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Nantou.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/NewTaipei.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Penghu.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Pingtung.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Taichung.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Tainan.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Taipei.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Taiwan.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Taoyuan.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Yilan.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/Yunlin.png",
+        "ui_components/data/RegionMap/maps/legacy/jurisdiction/全臺灣.png",
+        "ui_components/data/RegionMap/maps/NewTaipei.svg",
+        "ui_components/data/RegionMap/maps/Taipei.svg",
+        "ui_components/data/RegionMap/maps/Taiwan.svg",
+        "ui_components/data/RegionMap/maps/Taoyuan.svg",
+        "ui_components/refresource/City/Changhua.png",
+        "ui_components/refresource/City/Chiayi.png",
+        "ui_components/refresource/City/ChiayiCountry.png",
+        "ui_components/refresource/City/Daito.png",
+        "ui_components/refresource/City/GoldenGate.png",
+        "ui_components/refresource/City/Hsinchu.png",
+        "ui_components/refresource/City/HsinchuCounty.png",
+        "ui_components/refresource/City/Hualien.png",
+        "ui_components/refresource/City/Kaohsiung1.png",
+        "ui_components/refresource/City/Kaohsiung2.png",
+        "ui_components/refresource/City/Keelung.png",
+        "ui_components/refresource/City/Lianjiang.png",
+        "ui_components/refresource/City/Miaoli.png",
+        "ui_components/refresource/City/Nantou.png",
+        "ui_components/refresource/City/NewTaipei1.png",
+        "ui_components/refresource/City/NewTaipei2.png",
+        "ui_components/refresource/City/Penghu.png",
+        "ui_components/refresource/City/Pingtung1.png",
+        "ui_components/refresource/City/Pingtung2.png",
+        "ui_components/refresource/City/Taichung1.png",
+        "ui_components/refresource/City/Taichung2.png",
+        "ui_components/refresource/City/Tainan1.png",
+        "ui_components/refresource/City/Tainan2.png",
+        "ui_components/refresource/City/Taipei.png",
+        "ui_components/refresource/City/Taiwan.png",
+        "ui_components/refresource/City/Taoyuan.png",
+        "ui_components/refresource/City/Yilan.png",
+        "ui_components/refresource/City/Yunlin.png",
+        "ui_components/refresource/Jurisdiction/Changhua.png",
+        "ui_components/refresource/Jurisdiction/Chiayi.png",
+        "ui_components/refresource/Jurisdiction/ChiayiCountry.png",
+        "ui_components/refresource/Jurisdiction/Daito.png",
+        "ui_components/refresource/Jurisdiction/GoldenGate.png",
+        "ui_components/refresource/Jurisdiction/Hsinchu.png",
+        "ui_components/refresource/Jurisdiction/HsinchuCounty.png",
+        "ui_components/refresource/Jurisdiction/Hualien.png",
+        "ui_components/refresource/Jurisdiction/Kaohsiung.png",
+        "ui_components/refresource/Jurisdiction/Keelung.png",
+        "ui_components/refresource/Jurisdiction/Lianjiang.png",
+        "ui_components/refresource/Jurisdiction/Miaoli.png",
+        "ui_components/refresource/Jurisdiction/Nantou.png",
+        "ui_components/refresource/Jurisdiction/NewTaipei.png",
+        "ui_components/refresource/Jurisdiction/Penghu.png",
+        "ui_components/refresource/Jurisdiction/Pingtung.png",
+        "ui_components/refresource/Jurisdiction/Taichung.png",
+        "ui_components/refresource/Jurisdiction/Tainan.png",
+        "ui_components/refresource/Jurisdiction/Taipei.png",
+        "ui_components/refresource/Jurisdiction/Taiwan.png",
+        "ui_components/refresource/Jurisdiction/Taoyuan.png",
+        "ui_components/refresource/Jurisdiction/Yilan.png",
+        "ui_components/refresource/Jurisdiction/Yunlin.png",
+        "ui_components/refresource/Jurisdiction/全臺灣.png"
+      ],
+      "reason": "Not required by any of the 12 PDF tools. No claim that these assets are MIT, public domain, government open data, or otherwise licensed for third-party redistribution."
+    }
+  ],
+  "notBundled": [
+    {
+      "component": "OpenStreetMap / HOT / CARTO / NLSC/TGOS map tile services",
+      "reason": "Map provider URL references/attribution strings exist in unused map-component source, but no tile images/service response data were downloaded or bundled; the PDF application does not instantiate these map components."
+    },
+    {
+      "component": "Font Awesome (optional historical documentation reference)",
+      "reason": "No Font Awesome font/software file bundled. Current application component icons use the Bricks4Agent Canvas icon implementation."
+    }
+  ],
+  "notes": [
+    "User-authored Bricks4Agent code has no blanket third-party license assigned by this audit.",
+    "All known redistributed third-party software in this scope is permissively licensed; required full copyright, permission, condition and disclaimer texts have been copied to vendor/licenses.",
+    "This inventory does not treat unknown-source legacy image assets as approved third-party content; they are explicitly omitted from the PDF distribution."
+  ]
+}

@@ -1,0 +1,319 @@
+{
+  "suite": "additional-13-tools-real-ui",
+  "started": "2026-11-28T20:33:54.591Z",
+  "artifactDirectory": "output/playwright/advanced/run-2026-11-28T20-33-54-591Z",
+  "tools": [
+    {
+      "tool": "forms",
+      "pass": true,
+      "components": {
+        "form": [
+          "Dropdown",
+          "TextInput"
+        ],
+        "actualInstances": 52
+      },
+      "details": {
+        "file": {
+          "path": "output/playwright/advanced/run-2026-11-28T20-33-54-591Z/form-filled.pdf",
+          "name": "advanced-form_forms.pdf"
+        },
+        "count": 1,
+        "sizes": [
+          [
+            600,
+            800
+          ]
+        ],
+        "cropBoxes": [
+          {
+            "x": 0,
+            "y": 0,
+            "width": 600,
+            "height": 800
+          }
+        ],
+        "text": [
+          "OFFLINE APPLICATION FORM  KEEP LINK ANNOTATION"
+        ],
+        "subject": "",
+        "fields": [
+          {
+            "name": "FullName",
+            "type": "r",
+            "value": "Offline Tester 繁體中文"
+          },
+          {
+            "name": "Accepted",
+            "type": "e",
+            "value": true
+          },
+          {
+            "name": "Department",
+            "type": "r",
+            "value": [
+              "Engineering"
+            ]
+          }
+        ],
+        "annotations": [
+          [
+            {
+              "type": "/Widget",
+              "uri": ""
+            },
+            {
+              "type": "/Widget",
+              "uri": ""
+            },
+            {
+              "type": "/Widget",
+              "uri": ""
+            },
+            {
+              "type": "/Link",
+              "uri": "https://example.invalid/retained-link"
+            }
+          ]
+        ],
+        "images": [
+          0
+        ],
+        "flatFile": {
+          "path": "output/playwright/advanced/run-2026-11-28T20-33-54-591Z/form-flattened.pdf",
+          "name": "advanced-form_forms.pdf"
+        },
+        "flattened": {
+          "count": 1,
+          "sizes": [
+            [
+              600,
+              800
+            ]
+          ],
+          "cropBoxes": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 600,
+              "height": 800
+            }
+          ],
+          "text": [
+            "OFFLINE APPLICATION FORM  KEEP LINK ANNOTATION Offline Tester 繁體中文 Engineering"
+          ],
+          "subject": "",
+          "fields": [],
+          "annotations": [
+            [
+              {
+                "type": "/Link",
+                "uri": "https://example.invalid/retained-link"
+              }
+            ]
+          ],
+          "images": [
+            0
+          ]
+        },
+        "editablePreview": {
+          "sha256": "0844270a3e2fe8f5f7b075a3103a29f61e794db276d8da30d1130053d220c270",
+          "pixelsEqual": true
+        },
+        "flatPreview": {
+          "sha256": "5e40f9e3283c7cfb06cfe52b2fbb737bbf68fa1f40d35d824cbe23a6fe88ed4d",
+          "pixelsEqual": true
+        }
+      },
+      "afterComponents": [
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "BasicButton",
+        "Dropdown",
+        "Progress",
+        "BasicButton",
+        "TextInput",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "FeatureCard",
+        "Dropdown",
+        "TextInput",
+        "Dropdown",
+        "Dropdown",
+        "TextInput",
+        "BasicButton",
+        "BasicButton",
+        "Notification"
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "all28-language-en",
+      "pass": true,
+      "titles": [
+        "\n                        Merge PDF\n                        Popular\n                    ",
+        "\n                        Split PDF\n                        \n                    ",
+        "\n                        Images to PDF\n                        Popular\n                    ",
+        "\n                        PDF to images\n                        \n                    ",
+        "\n                        Extract pages\n                        \n                    ",
+        "\n                        Reorder pages\n                        \n                    ",
+        "\n                        Delete pages\n                        \n                    ",
+        "\n                        Rotate pages\n                        \n                    ",
+        "\n                        Add watermark\n                        \n                    ",
+        "\n                        Add page numbers\n                        \n                    ",
+        "\n                        Encrypt PDF\n                        \n                    ",
+        "\n                        Decrypt PDF\n                        \n                    ",
+        "\n                        Raster compress PDF\n                        \n                    ",
+        "\n                        Crop PDF\n                        \n                    ",
+        "\n                        Edit PDF\n                        \n                    ",
+        "\n                        Sign PDF\n                        \n                    ",
+        "\n                        Permanent redaction\n                        \n                    ",
+        "\n                        Repair PDF\n                        \n                    ",
+        "\n                        Compare PDF\n                        \n                    ",
+        "\n                        PDF to text\n                        \n                    ",
+        "\n                        PDF to Markdown\n                        \n                    ",
+        "\n                        Fill PDF forms\n                        \n                    ",
+        "\n                        OCR PDF\n                        \n                    ",
+        "\n                        HTML to PDF\n                        \n                    ",
+        "\n                        Scan to PDF\n                        \n                    ",
+        "\n                        Word to PDF\n                        \n                    ",
+        "\n                        Excel to PDF\n                        \n                    ",
+        "\n                        PowerPoint to PDF\n                        \n                    "
+      ]
+    },
+    {
+      "name": "all28-language-ja",
+      "pass": true,
+      "titles": [
+        "\n                        PDF を結合\n                        よく使う\n                    ",
+        "\n                        PDF を分割\n                        \n                    ",
+        "\n                        画像を PDF に変換\n                        よく使う\n                    ",
+        "\n                        PDF を画像に変換\n                        \n                    ",
+        "\n                        ページを抽出\n                        \n                    ",
+        "\n                        ページを並べ替え\n                        \n                    ",
+        "\n                        ページを削除\n                        \n                    ",
+        "\n                        ページを回転\n                        \n                    ",
+        "\n                        透かしを追加\n                        \n                    ",
+        "\n                        ページ番号を追加\n                        \n                    ",
+        "\n                        PDF を暗号化\n                        \n                    ",
+        "\n                        暗号化を解除\n                        \n                    ",
+        "\n                        画像圧縮 PDF\n                        \n                    ",
+        "\n                        PDF を切り抜く\n                        \n                    ",
+        "\n                        PDF を編集\n                        \n                    ",
+        "\n                        PDF に署名\n                        \n                    ",
+        "\n                        永久墨消し\n                        \n                    ",
+        "\n                        PDF を修復\n                        \n                    ",
+        "\n                        PDF を比較\n                        \n                    ",
+        "\n                        PDF をテキストに\n                        \n                    ",
+        "\n                        PDF を Markdown に\n                        \n                    ",
+        "\n                        PDF フォームに入力\n                        \n                    ",
+        "\n                        OCR 文字認識\n                        \n                    ",
+        "\n                        HTML を PDF に\n                        \n                    ",
+        "\n                        スキャンを PDF に\n                        \n                    ",
+        "\n                        Word を PDF に\n                        \n                    ",
+        "\n                        Excel を PDF に\n                        \n                    ",
+        "\n                        PowerPoint を PDF に\n                        \n                    "
+      ]
+    },
+    {
+      "name": "all28-language-zh-TW",
+      "pass": true,
+      "titles": [
+        "\n                        合併 PDF\n                        常用\n                    ",
+        "\n                        分割 PDF\n                        \n                    ",
+        "\n                        圖片轉 PDF\n                        常用\n                    ",
+        "\n                        PDF 轉圖片\n                        \n                    ",
+        "\n                        擷取頁面\n                        \n                    ",
+        "\n                        頁面排序\n                        \n                    ",
+        "\n                        刪除頁面\n                        \n                    ",
+        "\n                        旋轉頁面\n                        \n                    ",
+        "\n                        加入浮水印\n                        \n                    ",
+        "\n                        加入頁碼\n                        \n                    ",
+        "\n                        PDF 加密\n                        \n                    ",
+        "\n                        解除加密\n                        \n                    ",
+        "\n                        影像壓縮 PDF\n                        \n                    ",
+        "\n                        裁切 PDF\n                        \n                    ",
+        "\n                        編輯 PDF\n                        \n                    ",
+        "\n                        簽署 PDF\n                        \n                    ",
+        "\n                        永久遮蔽\n                        \n                    ",
+        "\n                        修復 PDF\n                        \n                    ",
+        "\n                        比較 PDF\n                        \n                    ",
+        "\n                        PDF 轉文字\n                        \n                    ",
+        "\n                        PDF 轉 Markdown\n                        \n                    ",
+        "\n                        填寫 PDF 表單\n                        \n                    ",
+        "\n                        OCR 文字辨識\n                        \n                    ",
+        "\n                        HTML 轉 PDF\n                        \n                    ",
+        "\n                        掃描轉 PDF\n                        \n                    ",
+        "\n                        Word 轉 PDF\n                        \n                    ",
+        "\n                        Excel 轉 PDF\n                        \n                    ",
+        "\n                        PowerPoint 轉 PDF\n                        \n                    "
+      ]
+    }
+  ],
+  "errors": [],
+  "cspViolations": [],
+  "expectedPolicyBlocks": [],
+  "requests": [
+    "http://127.0.0.1:8082/vendor/pdfjs/pdf.mjs",
+    "http://127.0.0.1:8082/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8082/fonts/NotoSansTC-Regular.otf",
+    "http://127.0.0.1:8082/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8082/output/playwright/advanced/run-2026-11-28T20-33-54-591Z/form-filled.pdf?artifact=0",
+    "http://127.0.0.1:8082/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8082/output/playwright/advanced/run-2026-11-28T20-33-54-591Z/form-filled.pdf?artifact=0",
+    "http://127.0.0.1:8082/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8082/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8082/output/playwright/advanced/run-2026-11-28T20-33-54-591Z/form-flattened.pdf?artifact=0",
+    "http://127.0.0.1:8082/vendor/pdfjs/pdf.worker.mjs",
+    "http://127.0.0.1:8082/output/playwright/advanced/run-2026-11-28T20-33-54-591Z/form-flattened.pdf?artifact=0",
+    "http://127.0.0.1:8082/vendor/pdfjs/pdf.worker.mjs"
+  ],
+  "requestedToolIds": [
+    "forms"
+  ],
+  "availableToolCount": 28,
+  "remoteRequests": [],
+  "finished": "2026-11-28T20:34:00.484Z",
+  "pass": true
+}

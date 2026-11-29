@@ -1,0 +1,28 @@
+{
+  "inspector": "PyMuPDF / MuPDF",
+  "cases": [
+    {
+      "name": "editable",
+      "pass": true,
+      "sha256": "0844270a3e2fe8f5f7b075a3103a29f61e794db276d8da30d1130053d220c270",
+      "widgetCount": 3,
+      "retainedLinks": [
+        "https://example.invalid/retained-link"
+      ],
+      "text": "OFFLINE APPLICATION FORM\nKEEP LINK ANNOTATION\nOffline Tester 繁體中文\nEngineering\n",
+      "warnings": ""
+    },
+    {
+      "name": "flattened",
+      "pass": true,
+      "sha256": "5e40f9e3283c7cfb06cfe52b2fbb737bbf68fa1f40d35d824cbe23a6fe88ed4d",
+      "widgetCount": 0,
+      "retainedLinks": [
+        "https://example.invalid/retained-link"
+      ],
+      "text": "OFFLINE APPLICATION FORM\nKEEP LINK ANNOTATION\nOffline Tester 繁體中文\nEngineering\n",
+      "warnings": ""
+    }
+  ],
+  "pass": true
+}

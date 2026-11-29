@@ -1,0 +1,83 @@
+# 第三方軟體、字型與資料授權聲明
+
+本文件隨 Pdf4Agent 一同散布。Pdf4Agent 原創程式與本次隨附、專案擁有者有權授權的 Bricks4Agent 原創快照採根目錄 [MIT](LICENSE)，詳見 [授權範圍](licenses/PROJECT-LICENSE-SCOPE.md)。第三方程式、字型與資料維持以下各自的原授權；根目錄 MIT 不取代它們的條件，也不宣稱整個 Bricks4Agent 上游專案採 MIT。請連同 `vendor/licenses/`、字型與 PDF.js 內的原始授權檔一併保留。
+
+## 直接使用的文件處理程式庫
+
+| 程式庫 | 版本 | 散布採用的授權 | 授權及聲明 |
+| --- | --- | --- | --- |
+| pdf-lib | 1.17.1 | MIT | [原文](vendor/licenses/pdf-lib.txt) |
+| @pdf-lib/fontkit | 1.1.1 | MIT；內含其他授權的解碼與相容程式 | [MIT](vendor/licenses/fontkit.txt)、[原 bundle 內的著作權／授權註解](vendor/licenses/fontkit-bundled-original-notices.txt)、[相依套件紀錄](licenses/fontkit-dependencies.json) |
+| PDF.js / pdfjs-dist | 5.4.624 | Apache-2.0 | [原文](vendor/licenses/pdfjs.txt)；附屬字型、CMap 與 WASM 見下表 |
+| JSZip | 3.10.1 | **選擇 MIT 選項** | [保留原雙授權全文](vendor/licenses/jszip.txt)；原套件另提供 GPLv3 選項，本交付選用 MIT |
+| @neslinesli93/qpdf-wasm | 0.3.1 | ISC | [原文](vendor/licenses/qpdf-wasm.txt) |
+| QPDF | 12.2.0 | Apache-2.0 | [LICENSE](vendor/licenses/qpdf.txt)、[NOTICE](vendor/licenses/qpdf-notice.md) |
+| Tesseract.js | 6.0.1 | Apache-2.0 | [LICENSE](vendor/licenses/ocr/tesseract-js-APACHE-2.0.txt)、原 bundle 通知與相依套件見 OCR 清單 |
+| Tesseract.js-core | 6.1.2 | Apache-2.0 與隨附原生程式庫各別授權 | [LICENSE](vendor/licenses/ocr/tesseract-core-APACHE-2.0.txt)、[完整清單](licenses/ocr.json) |
+| tessdata_fast 語言模型 | 4.1.0 固定 Git 物件 | Apache-2.0 | [LICENSE](vendor/licenses/ocr/tessdata-fast-APACHE-2.0.txt)；英文、繁中、日文模型只作 gzip，未重新訓練 |
+| ZetaJS 包裝程式 | 1.2.0 | MIT | [LICENSE](vendor/office-full/ZETAJS-LICENSE.txt)、[來源與交付政策](licenses/office-full.json) |
+
+程式庫原檔未被去除授權標頭。QPDF 使用的是上游提供的 WASM 組建；組建依據、連結的 zlib／JPEG 與 Emscripten 標準函式庫聲明位於 [WASM 清單](licenses/wasm-dependencies.json) 及 `vendor/licenses/wasm/`。上游 JPEG 組建修補檔也隨附以交代來源變更。
+
+**This software is based in part on the work of the Independent JPEG Group.**
+
+這是隨附 libjpeg／libjpeg-turbo 所需的產品文件致謝。其 IJG、BSD、zlib 授權全文與其他 WASM 工具鏈通知均完整保留；Emscripten 本身採 MIT 選項，libc++／compiler-rt 另依含 LLVM exception 的授權保留。
+
+OCR 的 Leptonica、Tesseract、GIF/JPEG/PNG/TIFF/WebP、openlibm、zlib、Emscripten 與 musl 原文通知在 `vendor/licenses/ocr/`。其來源版本與已發布核心的原生 submodule 依據見 `licenses/ocr.json`；這是保守通知清單，不宣稱獨立重建或驗證過上游 WASM 的完整編譯來源。核心載入器與 WASM 取自同版發布包，保留內容，只將外置 WASM 版本的載入器存為上游動態載入約定的檔名，沒有修改程式內容。OCR 的 JavaScript bundle 依賴著作權與原始 bundle `.LICENSE.txt` 亦完整隨附。
+
+## 字型、色彩資料與 PDF.js 解碼器
+
+| 隨附內容 | 授權／條件來源 |
+| --- | --- |
+| Noto Sans TC Regular 靜態 OTF，未更動字型內容 | [SIL Open Font License 1.1](fonts/OFL.txt)；字型維持 OFL，不另行單售或改作其他授權；[固定來源及 SHA](fonts/SOURCE.json) |
+| Liberation Sans 標準字型 | [原 OFL 及 Reserved Font Names 聲明](vendor/pdfjs/standard_fonts/LICENSE_LIBERATION) |
+| Foxit／PDFium 標準字型 | [原 BSD-style 授權](vendor/pdfjs/standard_fonts/LICENSE_FOXIT) |
+| Adobe CMap 資料 | [原 Adobe 再散布授權與聲明](vendor/pdfjs/cmaps/LICENSE) |
+| ICC 色彩描述檔 | [CC0 1.0 原文](vendor/pdfjs/iccs/LICENSE) |
+| OpenJPEG | [BSD-2-Clause 原文](vendor/pdfjs/wasm/LICENSE_OPENJPEG)，[PDF.js wrapper 聲明](vendor/pdfjs/wasm/LICENSE_PDFJS_OPENJPEG) |
+| JBIG2 解碼器／PDFium | [BSD-3-Clause 原文](vendor/pdfjs/wasm/LICENSE_JBIG2)，[PDF.js wrapper 聲明](vendor/pdfjs/wasm/LICENSE_PDFJS_JBIG2) |
+| qcms 色彩轉換 | [MIT-style 原文](vendor/pdfjs/wasm/LICENSE_QCMS)，[PDF.js wrapper 聲明](vendor/pdfjs/wasm/LICENSE_PDFJS_QCMS) |
+
+## Bricks4Agent 快照中的第三方內容
+
+Bricks4Agent 為使用者自己的專案；這裡只列出其快照中另外隨附的第三方部分。即使 PDF 工具沒有執行下列程式，因為程式碼仍隨快照散布，也保留對應通知。
+
+| 項目 | 版本 | 授權 |
+| --- | --- | --- |
+| Leaflet 與原套件內的圖示 | 1.9.4 | [BSD-2-Clause](vendor/licenses/bricks-leaflet-1.9.4-LICENSE.txt) |
+| html2canvas | 1.4.1 | MIT，完整路徑與聲明見下列清單 |
+| css-line-break、text-segmentation、utrie、base64-arraybuffer | 依上游 html2canvas 組建鎖定版本 | MIT |
+| tslib 輔助程式 | 上游組建版本 | 0BSD |
+| 衍生 Unicode 資料表 | 依原始通知 | Unicode-DFS-2016 |
+
+完整版本、著作權、來源網址、散布檔案與授權全文位置記錄於 [Bricks4Agent 第三方清單](licenses/bricks-third-party.json)。原 bundle 的著作權通知也保留於 `vendor/licenses/bricks-*`。
+
+快照另有 112 個與 PDF 工具無關、無法確認來源授權的舊地圖／示意圖素材，**沒有隨此交付散布**。排除路徑、原始 SHA-256 與理由記錄於 [排除政策](scripts/bricks/distribution-exclusions.json) 及 `lib/SNAPSHOT.json`；來源專案中的素材未刪除，也未替它們假設任何授權。
+
+## 完整 Office 模式的供應商引擎
+
+ZIP 只包含 MIT 的 ZetaJS bridge 及應用的 frame／Worker 整合來源，**不包含** `soffice.js`、`soffice.wasm`、`soffice.data` 或其檔案系統中繼資料。使用者明確執行完整模式後，瀏覽器才直接向 ZetaOffice 原供應商取得這四個未修改的檔案，逐項核對長度及 SHA-256，再於瀏覽器快取。文件不會上傳。
+
+原生引擎的 LibreOffice 核心是 MPL-2.0，Qt 與其他原生相依程式各有 LGPL／GPL／BSD／字型等條件，不能以 ZetaJS 的 MIT 取代。已找到確切 LibreOffice build commit，但上游公開資料不足以確認該二進位的完整 Qt 建置版本與重新連結來源；本交付因此不重散布這組原生二進位，也不製作未獲授權的多年原始碼提供承諾。
+
+[Office 清單](licenses/office-full.json) 區分實際散布的 MIT 原始碼與由供應商直接提供的原生內容，保留原始來源、137 個供應商 VFS 字型路徑及已取得的聲明。`vendor/licenses/office-full/` 包含 MPL、LGPL、GPL、Qt、Emscripten、上游完整第三方通知及來源／重建指引，供查核；這不代表已獨立驗證過上游二進位的可重現建置或滿足自行重散布所需的全部條件。
+
+ZetaOffice 官方目前說明 CDN／支援服務處於 beta 並提供付費服務，沒有永久免費或可用性保證。直接供應商下載的資源不納入本工具的 ZIP 與基本靜態預快取。若要自行託管原生引擎，需另外完成該次組建的散布、對應原始碼與重新連結條件核對。
+
+## 壓縮、polyfill 與 bundle 內的相依程式
+
+[runtime-packages.json](licenses/runtime-packages.json) 保存直接套件與已安裝相依套件的版本、授權、來源及通知位置。pako、standard-fonts、UPNG、tslib、lie、immediate、readable-stream、Node 相容輔助程式等通知位於 `vendor/licenses/dependencies/`。
+
+[fontkit-dependencies.json](licenses/fontkit-dependencies.json) 另保留 fork 上游建置鎖檔可辨識之 Brotli、restructure、Unicode trie、Buffer 等相依程式通知。這是對 bundle 的保守補充通知集合；沒有聲稱每一個列出的建置版本都會在本工具執行。Google Brotli 的 Apache-2.0 著作權標頭與 Node 相容程式的通知，另由原始未壓縮 bundle 保留在 `fontkit-bundled-original-notices.txt`。
+
+部分舊 npm 發布包只有 README 的 MIT 聲明；該原始 README 與套件作者資訊照原樣保留，通用 MIT 許可／免責文字另附於 `vendor/licenses/MIT-permission-reference.txt`。沒有替原作者虛構著作權年份或把別的套件作者當成其著作權人。
+
+Node.js、npm、Playwright 是開發或測試環境工具；這份 ZIP 不散布其執行檔或 `node_modules`。若另行將它們打包交付，需另外保留該次實際散布內容的授權與第三方通知。
+
+## 變更與核對
+
+fontkit 的 CFF 子集編碼有兩個經原生 PDF 引擎確認的缺陷：header 的 `offSize` 超出有效範圍，以及返回先前 FontDict 時選錯子常式集合。交付保留原 MIT 標頭與全文，回移官方上游固定提交中的兩項通用修正，沒有依字元硬編碼。修改前後 SHA、四段精確差異、來源提交與 CFF 規格記錄於 `licenses/fontkit-patch.json`；`scripts/patch-fontkit.mjs` 可離線核對及重建。其他第三方處理原檔保持原樣。
+
+應用的設定、WASM 載入與 Worker 程式為整合碼。Bricks4Agent 公開元件 API 的修正列於 reviewed patch 清單與快照 provenance，沒有混入來源其他未提交變更。
+
+離線執行 `npm run verify:licenses` 可核對必需的授權／NOTICE、通知檔雜湊、已知供應商檔案及 112 項素材排除。授權全文是適用條件的原始依據，本清單用於查找與散布核對，不取代原文。

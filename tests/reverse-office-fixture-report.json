@@ -1,0 +1,21 @@
+{
+  "file": "tests\\fixtures\\reverse-office-source.pdf",
+  "pages": 4,
+  "textPages": [
+    1,
+    2,
+    3
+  ],
+  "imageOnlyPages": [
+    4
+  ],
+  "sha256": "5f947e9e009ef80f1fc42b0d14939b9d8e800802b59d4529e9bc151007fec6c9",
+  "bytes": 75806,
+  "text": [
+    "R1 ORIGINAL PAGE\n繁體中文 日本語 測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text\n",
+    "R2 TABLE PAGE\nITEM\nQTY\nPRICE\nALPHA\n2\n12.50\nBETA\n3\n20.25\n00123\n=SUM(A1:A2)\n9007199254740993\nTOTAL 85.75\n",
+    "R3 LAST PAGE\n繁體中文 日本語 第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.\n",
+    ""
+  ],
+  "nativeWarnings": ""
+}

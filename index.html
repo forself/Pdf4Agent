@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'sha256-UP0QZg7irvSMvOBz9mH2PIIE28+57UiavRfeVea0l3g='; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>Pdf4Agent · PDF 工具箱</title>
+  <link rel="icon" href="data:,">
+  <link rel="describedby" type="application/json" href="api/catalog.json" title="Pdf4Agent tool catalog">
+  <link rel="stylesheet" href="lib/ui_components/theme.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <script defer src="vendor/pdf-lib.min.js"></script>
+  <script defer src="vendor/fontkit.umd.min.js"></script>
+  <script defer src="vendor/jszip.min.js"></script>
+  <script defer src="js/pdf-tools.js"></script>
+  <script defer src="js/pdf-security.js"></script>
+  <script defer src="js/pdf-advanced.js"></script>
+  <script defer src="js/pdf-html.js"></script>
+  <script defer src="js/pdf-ocr.js"></script>
+  <script defer src="js/pdf-office.js"></script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="#"><span class="brand-icon" aria-hidden="true">紙</span><span><span data-i18n="work.brand"></span><small>PDF TOOLBOX</small></span></a>
+    <div class="nav-label" data-i18n="work.desk"></div>
+    <button class="nav-home active" id="homeBtn" data-i18n="work.all"></button>
+    <div class="nav-label" data-i18n="work.categories"></div>
+    <nav id="categoryNav" data-i18n-aria-label="work.categories">
+      <button data-category="pages" data-i18n="work.pages"></button><button data-category="images" data-i18n="work.images"></button><button data-category="edit" data-i18n="work.edit"></button><button data-category="security" data-i18n="work.security"></button><button data-category="convert" data-i18n="work.convert"></button>
+    </nav>
+    <div class="sidebar-note"><span class="shield" aria-hidden="true">◇</span><strong data-i18n="work.privacyTitle"></strong><p data-i18n="work.privacyBody"></p><span class="tiny-badge" data-i18n="work.offline"></span></div>
+    <div class="sidebar-bottom">Bricks4Agent<span>Pdf4Agent · v1.5</span></div>
+  </aside>
+  <main>
+    <header class="topbar"><div class="breadcrumb" id="breadcrumb" data-i18n="work.desk"></div><div class="topbar-actions"><div id="languageControl"></div><button id="themeBtn" class="text-button" data-i18n="work.dark"></button><span class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></span></div></header>
+    <section id="homeView">
+      <div class="hero"><div><span class="eyebrow" data-i18n="work.eyebrow"></span><h1><span data-i18n="work.hero"></span><br><em data-i18n="work.heroAccent"></em></h1><p data-i18n="work.heroBody"></p><div class="hero-tags"><span data-i18n="work.noUpload"></span><span data-i18n="work.offline"></span><span data-i18n="work.previewFirst"></span></div></div><div class="paper-art" aria-hidden="true"><div class="art-shadow"></div><div class="art-paper back"></div><div class="art-paper front"><span class="art-label">PDF</span><div class="art-line wide"></div><div class="art-line"></div><div class="art-line short"></div><div class="art-chart"><i></i><i></i><i></i><i></i></div></div><div class="art-spark">✦</div><div class="art-check">✓</div></div></div>
+      <div class="distribution"><button id="packageBtn" class="secondary" data-i18n="work.downloadApp"></button><a href="api/README.md" data-i18n="work.agentAPI"></a><span id="packageStatus" role="status" aria-live="polite"></span></div>
+      <div class="tools-heading"><div><h2 id="toolsTitle" data-i18n="work.findTool"></h2><p data-i18n="work.previewFirst"></p></div><div id="searchControl" class="search-control"></div></div>
+      <div id="toolGrid" class="tool-grid"></div><p id="emptySearch" class="empty hidden" data-i18n="work.noTools"></p>
+      <div class="workflow-note"><span class="note-icon" aria-hidden="true">↗</span><div><strong data-i18n="work.workflowTitle"></strong><p data-i18n="work.workflowBody"></p></div></div>
+    </section>
+    <section id="workspace" class="hidden" aria-labelledby="workTitle">
+      <button class="back-link" id="backBtn" data-i18n="work.back"></button>
+      <div class="work-heading"><div><span class="eyebrow" data-i18n="work.workspaceEyebrow"></span><h1 id="workTitle"></h1><p id="workDescription"></p></div><span class="work-badge" data-i18n="work.offline"></span></div>
+      <div class="workspace-grid"><div class="file-area">
+        <div class="panel upload-panel"><div class="section-title"><h2 data-i18n="work.addFiles"></h2><button id="clearBtn" class="text-button" data-i18n="work.clear"></button></div>
+          <label id="dropzone" class="dropzone" tabindex="0" role="button"><span class="upload-icon" aria-hidden="true">↥</span><strong id="uploadTitle" data-i18n="work.selectPdf"></strong><span data-i18n="work.drop"></span><span id="fileHint" class="file-hint" data-i18n="work.pdfHint"></span><input id="fileInput" type="file" accept=".pdf,application/pdf" multiple></label>
+          <div id="fileList" class="file-list"></div><div class="file-summary" id="fileSummary" data-i18n="work.noFiles"></div>
+        </div>
+        <div id="previewPanel" class="panel hidden" aria-labelledby="previewTitle">
+          <div class="section-title"><h2 id="previewTitle" data-i18n="work.previewTitle"></h2></div><div id="previewOutputControl"></div>
+          <div class="preview-toolbar"><button id="previewPrevBtn" class="secondary" data-i18n="work.previous"></button><span id="previewPageLabel" aria-live="polite"></span><button id="previewNextBtn" class="secondary" data-i18n="work.next"></button></div>
+          <div class="result-preview-stage" id="resultPreview"><img id="resultPreviewImg" class="hidden" alt=""><pre id="resultPreviewText" class="hidden"></pre><div id="resultPreviewOffice" class="hidden" data-user-content></div><p id="previewEmpty" data-i18n="work.previewEmpty"></p></div><p id="previewStatus" class="help preview-status" role="status" aria-live="polite"></p><p id="resultWarnings" class="help output-warnings" role="status"></p>
+        </div>
+        <div id="sourcePanel" class="panel hidden"><div class="section-title"><h2 data-i18n="work.sourceTitle"></h2><button id="reverseBtn" class="text-button hidden" data-i18n="work.reverse"></button></div><p class="help" id="previewHelp" data-i18n="work.sourceHelp"></p><div id="pageGrid" class="page-grid"></div><button id="morePagesBtn" class="secondary hidden" data-i18n="work.more"></button></div>
+      </div><aside class="settings-area"><div class="panel settings-panel"><div class="section-title"><h2 data-i18n="work.options"></h2></div><form id="settingsForm"><div id="toolOptions"></div></form><div class="action-zone"><button id="showPreviewBtn" class="secondary" data-i18n="work.showPreview"></button><button id="runBtn" class="primary" disabled data-i18n="work.generate"></button><button id="cancelBtn" class="secondary hidden" data-i18n="work.cancel"></button><div class="progress hidden" id="progressArea"></div><p id="status" role="status" aria-live="polite" data-i18n="work.startHint"></p></div><p class="privacy-line" data-i18n="work.privacyBody"></p></div></aside></div>
+      <section id="resultPanel" class="panel result-panel hidden" aria-labelledby="resultTitle"><div class="section-title"><h2 id="resultTitle" data-i18n="work.resultTitle"></h2><button id="zipBtn" class="secondary hidden" data-i18n="work.zip"></button></div><div id="resultList"></div><p class="help" data-i18n="work.resultHint"></p></section>
+    </section>
+    <footer><span data-i18n="work.footer"></span><button id="helpBtn" class="footer-link" data-i18n="work.help"></button><a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" data-i18n="advanced.licenses"></a><span data-i18n="work.footerPrivacy"></span></footer>
+  </main>
+  <dialog id="helpDialog"><div class="section-title"><h2 data-i18n="work.helpTitle"></h2><button id="closeHelpBtn" class="icon-button" data-i18n="work.close"></button></div><p data-i18n="work.helpFlow"></p><p data-i18n="work.helpPages"></p><p data-i18n="work.helpSecurity"></p><p data-i18n="work.helpPrivacy"></p><p data-i18n="work.helpLimit"></p></dialog>
+</body>
+</html>
+

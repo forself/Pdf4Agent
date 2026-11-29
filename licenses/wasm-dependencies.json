@@ -1,0 +1,69 @@
+{
+  "schemaVersion": 1,
+  "buildEvidence": "@neslinesli93/qpdf-wasm 0.3.1 commit a9a7f0aafa4ce373517fcdb3999e6311e76490c0 Dockerfile/build.sh",
+  "packages": [
+    {
+      "name": "zlib",
+      "version": "21767c654d31d2dccdde4330529775c6c5fd5389",
+      "license": "Zlib",
+      "source": "https://raw.githubusercontent.com/madler/zlib/21767c654d31d2dccdde4330529775c6c5fd5389/README",
+      "notices": [
+        "vendor/licenses/wasm/zlib.txt"
+      ]
+    },
+    {
+      "name": "libjpeg-turbo",
+      "version": "7aa2a898c564041a24b09d0a6e780aaa632d08d3",
+      "license": "BSD-3-Clause AND IJG AND Zlib",
+      "source": "https://raw.githubusercontent.com/ImageMagick/jpeg-turbo/7aa2a898c564041a24b09d0a6e780aaa632d08d3/LICENSE.md",
+      "notices": [
+        "vendor/licenses/wasm/libjpeg-turbo.txt"
+      ]
+    },
+    {
+      "name": "libjpeg-IJG",
+      "version": "7aa2a898c564041a24b09d0a6e780aaa632d08d3",
+      "license": "IJG",
+      "source": "https://raw.githubusercontent.com/ImageMagick/jpeg-turbo/7aa2a898c564041a24b09d0a6e780aaa632d08d3/README.ijg",
+      "notices": [
+        "vendor/licenses/wasm/libjpeg-IJG.txt"
+      ]
+    },
+    {
+      "name": "Emscripten",
+      "version": "3.1.74",
+      "license": "MIT OR NCSA",
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.74/LICENSE",
+      "notices": [
+        "vendor/licenses/wasm/Emscripten.txt"
+      ]
+    },
+    {
+      "name": "musl-libc",
+      "version": "Emscripten-3.1.74",
+      "license": "MIT (see individual notices)",
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.74/system/lib/libc/musl/COPYRIGHT",
+      "notices": [
+        "vendor/licenses/wasm/musl-libc.txt"
+      ]
+    },
+    {
+      "name": "libcxx",
+      "version": "Emscripten-3.1.74",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.74/system/lib/libcxx/LICENSE.TXT",
+      "notices": [
+        "vendor/licenses/wasm/libcxx.txt"
+      ]
+    },
+    {
+      "name": "compiler-rt",
+      "version": "Emscripten-3.1.74",
+      "license": "Apache-2.0 WITH LLVM-exception",
+      "source": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.74/system/lib/compiler-rt/LICENSE.TXT",
+      "notices": [
+        "vendor/licenses/wasm/compiler-rt.txt"
+      ]
+    }
+  ]
+}

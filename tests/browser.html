@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <base href="../">
+  <link rel="icon" href="data:,">
+  <title>PDF 工具箱｜離線瀏覽器驗證</title>
+  <link rel="stylesheet" href="lib/ui_components/theme.css">
+  <link rel="stylesheet" href="tests/browser.css">
+</head>
+<body>
+  <h1>離線瀏覽器功能驗證</h1>
+  <p>測試檔案在記憶體中產生，所有程式與字型均由本機載入。</p>
+  <pre id="results" aria-live="polite">開始驗證…</pre>
+  <div id="previews"></div>
+  <script src="vendor/pdf-lib.min.js"></script>
+  <script src="vendor/fontkit.umd.min.js"></script>
+  <script src="vendor/jszip.min.js"></script>
+  <script src="js/pdf-tools.js"></script>
+  <script src="js/pdf-security.js"></script>
+  <script src="tests/browser.js"></script>
+</body>
+</html>

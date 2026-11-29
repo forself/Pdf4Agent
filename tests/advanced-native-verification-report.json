@@ -1,0 +1,126 @@
+{
+  "suite": "advanced-native-mupdf",
+  "files": [
+    {
+      "name": "crop-01.pdf",
+      "tool": "crop",
+      "case": "crop: displayed margins on all four rotations, content retained",
+      "mime": "application/pdf",
+      "pages": 4,
+      "warnings": "",
+      "text": "SECRET ALPHA 0\n\nECRET ALPHA 90\n\nSECRET ALPHA 180\n\nCRET ALPHA 270\n",
+      "pass": true
+    },
+    {
+      "name": "compress-02.pdf",
+      "tool": "compress",
+      "case": "compress: real JPEG reconstruction, flattened rotation, no text layer",
+      "mime": "application/pdf",
+      "pages": 4,
+      "warnings": "",
+      "text": "\n\n\n",
+      "pass": true
+    },
+    {
+      "name": "edit-03.pdf",
+      "tool": "edit",
+      "case": "edit text: CJK Unicode and existing text preserved, selected pages only",
+      "mime": "application/pdf",
+      "pages": 4,
+      "warnings": "",
+      "text": "SECRET ALPHA 0\n\nSECRET ALPHA 90\n繁體中文・日本語\n\nSECRET ALPHA 180\n\nSECRET ALPHA 270\n",
+      "pass": true
+    },
+    {
+      "name": "edit-04.pdf",
+      "tool": "edit",
+      "case": "edit rectangle: rotation-aware top-left percentage placement",
+      "mime": "application/pdf",
+      "pages": 4,
+      "warnings": "",
+      "text": "SECRET ALPHA 0\n\nSECRET ALPHA 90\n\nSECRET ALPHA 180\n\nSECRET ALPHA 270\n",
+      "pass": true
+    },
+    {
+      "name": "sign-05.pdf",
+      "tool": "sign",
+      "case": "sign image: visible signature embedded without replacing source text",
+      "mime": "application/pdf",
+      "pages": 4,
+      "warnings": "",
+      "text": "SECRET ALPHA 0\n\nSECRET ALPHA 90\n\nSECRET ALPHA 180\n\nSECRET ALPHA 270\n",
+      "pass": true
+    },
+    {
+      "name": "redact-raster-06.pdf",
+      "tool": "redact-raster",
+      "case": "redact: opaque pixels, all text layers and original metadata removed",
+      "mime": "application/pdf",
+      "pages": 4,
+      "warnings": "",
+      "text": "\n\n\n",
+      "pass": true
+    },
+    {
+      "name": "edit-07.pdf",
+      "tool": "edit",
+      "case": "compare: identical zero, changed positive, exported metrics transparent",
+      "mime": "application/pdf",
+      "pages": 4,
+      "warnings": "",
+      "text": "SECRET ALPHA 0\n\nSECRET ALPHA 90\n\nSECRET ALPHA 180\n\nSECRET ALPHA 270\n",
+      "pass": true
+    },
+    {
+      "name": "forms-10.pdf",
+      "tool": "forms",
+      "case": "forms: public inspection, text/check/dropdown/radio/list filled",
+      "mime": "application/pdf",
+      "pages": 1,
+      "warnings": "",
+      "text": "繁體中文\nBeta\nFirst\nSecond\n",
+      "pass": true
+    },
+    {
+      "name": "forms-11.pdf",
+      "tool": "forms",
+      "case": "forms: flatten removes editable fields but retains visible appearance",
+      "mime": "application/pdf",
+      "pages": 1,
+      "warnings": "",
+      "text": "Flattened name\nFirst\nSecond\n",
+      "pass": true
+    },
+    {
+      "name": "repair-12.pdf",
+      "tool": "repair",
+      "case": "repair: QPDF restores a missing EOF marker and preserves text",
+      "mime": "application/pdf",
+      "pages": 1,
+      "warnings": "",
+      "text": "PUBLIC HEADER\nTOP SECRET 4281\nVISIBLE FOOTER\n",
+      "pass": true
+    },
+    {
+      "name": "edit-13.pdf",
+      "tool": "edit",
+      "case": "static font: mixed CJK, Latin and digits remain searchable in overlays and flattened forms",
+      "mime": "application/pdf",
+      "pages": 1,
+      "warnings": "",
+      "text": "繁體中文 2026 ABC123\n",
+      "pass": true
+    },
+    {
+      "name": "forms-14.pdf",
+      "tool": "forms",
+      "case": "static font: mixed CJK, Latin and digits remain searchable in overlays and flattened forms",
+      "mime": "application/pdf",
+      "pages": 1,
+      "warnings": "",
+      "text": "中文2026ABC123\nFirst\nSecond\n",
+      "pass": true
+    }
+  ],
+  "pass": true
+}

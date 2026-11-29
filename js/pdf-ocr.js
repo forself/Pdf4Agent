@@ -1,0 +1,122 @@
+/* Searchable PDF OCR. Engine, WASM and selected fast model load locally on demand. */
+(function (global) {
+  'use strict';
+  const scriptURL = document.currentScript && document.currentScript.src;
+  const asset = path => new URL('../' + path, scriptURL || document.baseURI).href;
+  const languages = new Set(['eng', 'chi_tra', 'jpn']);
+  const pageLayouts = Object.freeze({ auto: '3', block: '6', line: '7' });
+  const MAX_PAGE_PIXELS = 16000000, MAX_DOCUMENT_PIXELS = 120000000;
+  let librariesPromise;
+  const messages = {
+    'zh-TW': { cancelled: '已取消文字辨識。', file: '請選取一份 PDF。', language: '請選擇英文、繁體中文或日文辨識模型。', scale: '辨識解析度必須介於 0.5 至 3。', library: '無法載入離線文字辨識元件。', pdf: '無法讀取 PDF；若有密碼，請先解除加密。', size: '文件或頁面過大，請降低解析度或先分割 PDF。', preparing: '正在載入本機文字辨識模型…', page: '正在辨識第 {current} / {total} 頁…', done: '文字辨識完成。', failed: '文字辨識失敗，請確認文件清晰且可讀取。' },
+    en: { cancelled: 'OCR cancelled.', file: 'Select one PDF.', language: 'Choose the English, Traditional Chinese or Japanese model.', scale: 'OCR resolution must be between 0.5 and 3.', library: 'The offline OCR engine could not be loaded.', pdf: 'Cannot read the PDF. Unlock password-protected files first.', size: 'The page or document is too large. Lower the resolution or split the PDF.', preparing: 'Loading the local OCR model…', page: 'Recognizing page {current} / {total}…', done: 'OCR complete.', failed: 'OCR failed. Check that the document is clear and readable.' },
+    ja: { cancelled: '文字認識をキャンセルしました。', file: 'PDF を1件選択してください。', language: '英語、繁体字中国語、日本語のモデルを選択してください。', scale: '認識解像度は 0.5 ～ 3 の範囲で指定してください。', library: 'オフライン文字認識エンジンを読み込めません。', pdf: 'PDF を読み込めません。パスワード付きの場合は先に暗号化を解除してください。', size: 'ページまたは文書が大きすぎます。解像度を下げるか PDF を分割してください。', preparing: 'ローカルの文字認識モデルを読み込み中…', page: '{current} / {total} ページを認識中…', done: '文字認識が完了しました。', failed: '文字認識に失敗しました。読み取り可能な鮮明な文書を使用してください。' }
+  };
+  messages['zh-TW'].layout = '請選擇自動版面、單一區塊或單行文字。';
+  messages.en.layout = 'Choose automatic page layout, one text block or a single line.';
+  messages.ja.layout = '自動レイアウト、単一ブロック、1行のいずれかを選択してください。';
+  function translator(locale) {
+    const code = String(locale || 'zh-TW');
+    const dictionary = messages[code] || messages[code.startsWith('ja') ? 'ja' : code.startsWith('en') ? 'en' : 'zh-TW'];
+    return (key, values = {}) => dictionary[key].replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
+  }
+  function abortError(t) { return new DOMException(t('cancelled'), 'AbortError'); }
+  function check(signal, t) { if (signal && signal.aborted) throw abortError(t); }
+  async function abortable(promise, signal, t) {
+    if (!signal) return promise;
+    check(signal, t);
+    let listener;
+    try { return await Promise.race([promise, new Promise((_, reject) => { listener = () => reject(abortError(t)); signal.addEventListener('abort', listener, { once: true }); })]); }
+    finally { if (listener) signal.removeEventListener('abort', listener); }
+  }
+  function inputBytes(value) {
+    if (value instanceof Uint8Array) return value.slice();
+    if (value instanceof ArrayBuffer) return new Uint8Array(value.slice(0));
+    if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength).slice();
+    return null;
+  }
+  async function libraries() {
+    if (!librariesPromise) librariesPromise = Promise.all([import(asset('vendor/pdfjs/pdf.mjs')), import(asset('vendor/tesseract/tesseract.esm.min.js'))]).then(([pdfjs, module]) => {
+      pdfjs.GlobalWorkerOptions.workerSrc = asset('vendor/pdfjs/pdf.worker.mjs');
+      return { pdfjs, Tesseract: module.default };
+    }).catch(error => { librariesPromise = null; throw error; });
+    return librariesPromise;
+  }
+  function outputName(options, file) {
+    return (String(options.outputName || String(file.name || 'document').replace(/\.pdf$/i, '') + '_OCR').replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'document_OCR') + '.pdf';
+  }
+  async function process({ tool = 'ocr', files = [], options = {}, signal, onProgress } = {}) {
+    const t = translator(options.locale), language = options.language || 'eng', layout = options.layout || 'auto';
+    if (tool !== 'ocr' || files.length !== 1) throw new Error(t('file'));
+    if (!languages.has(language)) throw new Error(t('language'));
+    if (!Object.prototype.hasOwnProperty.call(pageLayouts, layout)) throw new Error(t('layout'));
+    const scale = options.scale == null || options.scale === '' ? 1.5 : Number(options.scale);
+    if (!Number.isFinite(scale) || scale < 0.5 || scale > 3) throw new Error(t('scale'));
+    const data = inputBytes(files[0].bytes);
+    if (!data || !data.length) throw new Error(t('pdf'));
+    check(signal, t);
+    if (!global.PDFLib) throw new Error(t('library'));
+    const offlineReady = global.primeEarlyPdfAssets?.(language);
+    let worker, initializing, loading, document, canvas, renderTask, disposed = false, pageIndex = 0, pageCount = 1;
+    const progress = (fraction, message) => { if (!disposed && onProgress) onProgress({ current: Math.min(1, Math.max(0, fraction)), total: 1, message }); };
+    const stop = () => { if (renderTask) renderTask.cancel(); if (worker) worker.terminate().catch(() => {}); if (loading && !document) loading.destroy().catch(() => {}); };
+    if (signal) signal.addEventListener('abort', stop, { once: true });
+    try {
+      progress(0, t('preparing'));
+      const { pdfjs, Tesseract } = await abortable(libraries(), signal, t);
+      check(signal, t);
+      loading = pdfjs.getDocument({ data, isEvalSupported: false, cMapUrl: asset('vendor/pdfjs/cmaps/'), cMapPacked: true, standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'), wasmUrl: asset('vendor/pdfjs/wasm/') });
+      try { document = await abortable(loading.promise, signal, t); } catch (error) { if (error.name === 'AbortError') throw error; throw new Error(t('pdf')); }
+      pageCount = document.numPages;
+      if (!pageCount) throw new Error(t('pdf'));
+      // Keep source sizing in PDF points. One page canvas and one OCR worker are
+      // retained at a time, rather than a bitmap for every page of the document.
+      const dimensions = []; let pixels = 0;
+      for (let number = 1; number <= pageCount; number++) {
+        check(signal, t); const page = await document.getPage(number), view = page.getViewport({ scale: 1 });
+        const area = Math.ceil(view.width * scale) * Math.ceil(view.height * scale); pixels += area;
+        if (!Number.isFinite(area) || area > MAX_PAGE_PIXELS || pixels > MAX_DOCUMENT_PIXELS) throw new Error(t('size'));
+        dimensions.push({ width: view.width, height: view.height }); page.cleanup();
+      }
+      initializing = Tesseract.createWorker(language, Tesseract.OEM.LSTM_ONLY, {
+        workerPath: asset('vendor/tesseract/worker.min.js'), corePath: asset('vendor/tesseract/'), langPath: asset('vendor/tesseract/lang'),
+        workerBlobURL: false, gzip: true, cacheMethod: 'none', legacyCore: false, legacyLang: false,
+        logger: item => { if (item.status === 'recognizing text') progress(0.12 + 0.85 * (pageIndex + (Number(item.progress) || 0)) / pageCount, t('page', { current: pageIndex + 1, total: pageCount })); },
+        errorHandler: () => {}
+      });
+      // createWorker only exposes its public terminate method after startup.
+      // An aborted initialization is terminated as soon as that handle exists.
+      initializing.then(value => { if (disposed || signal && signal.aborted) value.terminate().catch(() => {}); }, () => {});
+      worker = await abortable(initializing, signal, t);
+      await abortable(worker.setParameters({ user_defined_dpi: '150', tessedit_pageseg_mode: pageLayouts[layout] }), signal, t);
+      const merged = await global.PDFLib.PDFDocument.create();
+      for (pageIndex = 0; pageIndex < pageCount; pageIndex++) {
+        check(signal, t); progress(0.12 + 0.85 * pageIndex / pageCount, t('page', { current: pageIndex + 1, total: pageCount }));
+        const page = await document.getPage(pageIndex + 1), viewport = page.getViewport({ scale });
+        canvas = global.document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
+        renderTask = page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport, background: 'rgb(255,255,255)' });
+        await abortable(renderTask.promise, signal, t); renderTask = null;
+        const recognized = await abortable(worker.recognize(canvas, { pdfTitle: outputName(options, files[0]), pdfTextOnly: false }, { pdf: true, text: true }), signal, t);
+        check(signal, t);
+        if (!recognized.data.pdf || !recognized.data.pdf.length) throw new Error(t('failed'));
+        const ocrPDF = await global.PDFLib.PDFDocument.load(recognized.data.pdf);
+        const [ocrPage] = await merged.copyPages(ocrPDF, [0]);
+        const size = dimensions[pageIndex]; ocrPage.scale(size.width / ocrPage.getWidth(), size.height / ocrPage.getHeight()); merged.addPage(ocrPage);
+        canvas.width = canvas.height = 1; canvas = null; page.cleanup();
+      }
+      check(signal, t); merged.setCreator('Offline PDF Toolbox / Tesseract.js'); merged.setProducer('pdf-lib / Tesseract');
+      const output = await merged.save(); await offlineReady; check(signal, t); progress(1, t('done'));
+      return [{ name: outputName(options, files[0]), mime: 'application/pdf', bytes: output }];
+    } catch (error) {
+      if (signal && signal.aborted || error.name === 'AbortError') throw abortError(t);
+      if (Object.values(messages).some(dictionary => Object.values(dictionary).includes(error.message))) throw error;
+      throw new Error(t('failed'));
+    } finally {
+      disposed = true; if (signal) signal.removeEventListener('abort', stop);
+      if (canvas) canvas.width = canvas.height = 1;
+      if (worker) await worker.terminate().catch(() => {});
+      if (document) await document.destroy().catch(() => {}); else if (loading) await loading.destroy().catch(() => {});
+    }
+  }
+  global.PDFOCR = Object.freeze({ process, languages: Object.freeze(Array.from(languages)) });
+})(typeof window !== 'undefined' ? window : globalThis);

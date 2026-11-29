@@ -1,0 +1,62 @@
+/**
+ * WebTextEditor - 元件樣式表
+ *
+ * 由 WebTextEditor.js 於建構時以同源 <link rel="stylesheet"> 自動注入
+ * (固定 id 去重,存在即不重複)。同源樣式表在嚴格 CSP(style-src 'self',
+ * 無 unsafe-inline)下合規;本檔取代原本動態 <style> 注入的內容。
+ *
+ * 僅收錄無法以 CSSOM 逐節點表達的規則:
+ * 偽元素 content、動態子孫 selector、:hover、全螢幕 class。
+ * 顏色一律使用 var(--cl-*) 主題變數,不硬編色碼。
+ */
+
+/* RWD: 搜尋框等 absolute 子元素以編輯器為定位基準,窄容器不外溢
+   (.web-text-editor.fullscreen 特異度較高,position:fixed 不受影響) */
+.web-text-editor { position: relative; }
+
+/* Placeholder(:empty 偽類 + 偽元素 content) */
+.wte-content:empty:before {
+    content: attr(data-placeholder);
+    color: var(--cl-text-placeholder);
+    pointer-events: none;
+}
+
+/* 內容區動態子孫元素樣式 */
+.wte-content h1 { font-size: 2em; margin: 0.5em 0; border-bottom: 2px solid var(--cl-border-light); padding-bottom: 5px; }
+.wte-content h2 { font-size: 1.5em; margin: 0.5em 0; color: var(--cl-text); }
+.wte-content blockquote { border-left: 4px solid var(--cl-border); padding-left: 10px; color: var(--cl-text-secondary); margin: 10px 0; }
+.wte-content img { max-width: 100%; border-radius: var(--cl-radius-sm); box-shadow: var(--cl-shadow-md); }
+.wte-content ul, .wte-content ol { padding-left: 20px; }
+.wte-content a { color: var(--cl-primary); text-decoration: underline; }
+
+/* 表格樣式 */
+.wte-content table { border-collapse: collapse; width: 100%; margin: 15px 0; }
+.wte-content table td, .wte-content table th { border: 1px solid var(--cl-border); padding: 8px; text-align: left; }
+.wte-content table th { background: var(--cl-bg-secondary); font-weight: bold; }
+.wte-content table tr:hover { background: var(--cl-bg-disabled); }
+
+/* 分頁符樣式 */
+.wte-page-break {
+    margin: 20px 0; padding: 10px; border-top: 2px dashed var(--cl-text-placeholder);
+    position: relative; text-align: center; color: var(--cl-text-placeholder); font-size: var(--cl-font-size-sm);
+    page-break-after: always;
+}
+/* 固定繁中文案:原 JS 版誤把 Locale.t(...) 寫成 CSS 字面量(從未生效),
+   此處改為 zh-TW 語系檔的固定字串 */
+.wte-page-break::before { content: '--- 分頁符 (列印時此處分頁) ---'; }
+
+/* 分章節顯示(頁首/頁尾) */
+.wte-header, .wte-footer {
+    padding: 10px 20px; font-size: var(--cl-font-size-md); color: var(--cl-text-muted); border: 1px dashed var(--cl-border-light);
+    margin: 5px 0; background: var(--cl-bg-input); position: relative;
+}
+.wte-header::after { content: '頁首區'; position: absolute; right: 10px; top: 5px; font-size: var(--cl-font-size-2xs); opacity: 0.5; }
+.wte-footer::after { content: '頁尾區'; position: absolute; right: 10px; bottom: 5px; font-size: var(--cl-font-size-2xs); opacity: 0.5; }
+
+.wte-page-number { font-weight: bold; color: var(--cl-text); }
+
+/* 全螢幕樣式 */
+.web-text-editor.fullscreen {
+    position: fixed; top: 0; left: 0; width: 100vw !important; height: 100vh !important;
+    z-index: 10000; border-radius: 0;
+}

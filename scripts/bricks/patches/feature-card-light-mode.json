@@ -1,0 +1,9 @@
+{
+  "id": "feature-card-public-light-mode",
+  "path": "ui_components/common/FeatureCard/FeatureCard.js",
+  "reason": "Make the public setLightMode API update internal theme state and apply styles, removing the need for application-side private CSS overrides.",
+  "baseSha256": "7b50daf88155a6acf6afe6a6e9a57cb97b3a1cde9e745adf1e602821aa6bca1f",
+  "resultSha256": "769b288057d620726472566a72e6d261f1444cafc44eaadcb894efccca5182e3",
+  "from": "    setLightMode(light) {\n        if (light) {\n            this.element.classList.add('feature-card--light');\n        } else {\n            this.element.classList.remove('feature-card--light');\n        }\n    }",
+  "to": "    setLightMode(light) {\n        this._light = Boolean(light);\n        this.element.classList.toggle('feature-card--light', this._light);\n        this._applyThemeStyles();\n    }"
+}

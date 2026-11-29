@@ -1,0 +1,122 @@
+{
+  "suite": "PDF-to-editable-Office-engine",
+  "pass": true,
+  "checks": [
+    {
+      "name": "extract-editable-text-and-explicit-skipped-pages",
+      "pass": true,
+      "skippedPages": [
+        2,
+        3
+      ]
+    },
+    {
+      "name": "pptx-text-free-graphics-background-and-contrast",
+      "pass": true,
+      "retainedImages": 1,
+      "whiteLetterPixels": 0
+    },
+    {
+      "name": "docx-real-editable-OOXML-content",
+      "pass": true,
+      "bytes": 3545,
+      "warningKeys": [
+        "reverse.warnings.layout",
+        "reverse.warnings.graphicsOmitted",
+        "reverse.warnings.docxReflow"
+      ]
+    },
+    {
+      "name": "xlsx-real-editable-OOXML-content",
+      "pass": true,
+      "bytes": 3920,
+      "warningKeys": [
+        "reverse.warnings.layout",
+        "reverse.warnings.graphicsOmitted",
+        "reverse.warnings.xlsxGridInferred"
+      ]
+    },
+    {
+      "name": "pptx-real-editable-OOXML-content",
+      "pass": true,
+      "bytes": 20226,
+      "warningKeys": [
+        "reverse.warnings.layout",
+        "reverse.warnings.graphicsBackground"
+      ]
+    },
+    {
+      "name": "selected-scans-local-OCR-into-editable-text",
+      "pass": true,
+      "skippedPages": [
+        2
+      ],
+      "recognized": "OFFLINE OCR TEST DOCUMENT 2026 HELLO WORLD"
+    },
+    {
+      "name": "pure-text-page-no-background-bitmap",
+      "pass": true
+    },
+    {
+      "name": "optimized-operator-index-mismatch-safe-text-fallback",
+      "pass": true
+    },
+    {
+      "name": "existing-hidden-OCR-layer-no-duplicate-scan-background",
+      "pass": true
+    },
+    {
+      "name": "rotated-editable-frame-and-PDF-UserUnit",
+      "pass": true,
+      "item": {
+        "text": "TURN 90",
+        "x": 107.94000000000003,
+        "y": 396.66,
+        "width": 166.67999999999995,
+        "height": 40,
+        "visualBounds": {
+          "x": 171.28,
+          "y": 333.32000000000005,
+          "width": 40,
+          "height": 166.67999999999995
+        },
+        "fontSize": 40,
+        "fontFamily": "sans-serif",
+        "bold": false,
+        "italic": false,
+        "color": "000000",
+        "rotation": -90,
+        "hasEOL": false,
+        "dir": "ltr",
+        "baseline": [
+          200,
+          500
+        ],
+        "naturalWidth": 166.67999999999995,
+        "fontHeight": 40
+      },
+      "pageSize": [
+        1000,
+        800
+      ]
+    },
+    {
+      "name": "PDF_OFFICE_NO_TEXT",
+      "pass": true
+    },
+    {
+      "name": "PDF_OFFICE_RANGE",
+      "pass": true
+    },
+    {
+      "name": "active-cancel-no-partial-office-file",
+      "pass": true
+    },
+    {
+      "name": "source-buffer-preserved",
+      "pass": true
+    }
+  ],
+  "errors": [],
+  "externalRequests": []
+}

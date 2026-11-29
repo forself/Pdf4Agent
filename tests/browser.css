@@ -1,0 +1,1 @@
+body{font-family:var(--cl-font-family);font-size:var(--cl-font-size-md);max-width:900px;margin:2rem auto;padding:1rem;background:var(--cl-bg-secondary);color:var(--cl-text)}pre{white-space:pre-wrap;line-height:1.8;padding:1rem;background:var(--cl-bg);border-radius:var(--cl-radius-xl)}img{max-width:200px;border:1px solid var(--cl-border)}

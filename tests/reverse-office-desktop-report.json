@@ -1,0 +1,29 @@
+{
+    "suite":  "Microsoft Office desktop edit, save and reopen",
+    "pass":  true,
+    "cases":  [
+                  {
+                      "format":  "docx",
+                      "inputSha256":  "648428816a602094ffffaa0ebc6f097e5c21b26feabb71148225ffb3ff926998",
+                      "pass":  true,
+                      "sections":  3,
+                      "paragraphs":  16,
+                      "version":  "16.0"
+                  },
+                  {
+                      "format":  "xlsx",
+                      "inputSha256":  "461b2cb41d39d6493dc611afb5d7993d3658e6a62915b81ae188e82ffbc2e5fc",
+                      "pass":  true,
+                      "worksheets":  3,
+                      "version":  "16.0"
+                  },
+                  {
+                      "format":  "pptx",
+                      "inputSha256":  "1d758ae329bef1c38c99de1b270f5d1f9bb5c80b336b16c8588b7c6578cc2b7a",
+                      "pass":  true,
+                      "slides":  3,
+                      "shapeIndex":  2,
+                      "version":  "16.0"
+                  }
+              ]
+}

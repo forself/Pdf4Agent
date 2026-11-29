@@ -1,0 +1,17 @@
+{
+  "id": "dropdown-position-populated-menu",
+  "path": "ui_components/form/Dropdown/Dropdown.js",
+  "reason": "Measure the populated menu on first open so options near the viewport bottom are placed above the selector and remain clickable.",
+  "baseSha256": "7fbe958ab0552d3a563349197a19ae6980c90ff9c867aec18bc924168b74c1ef",
+  "resultSha256": "1536583c19c997dbda92736e5e20f6251d4b1a1c91e2abfe8b74db24b59e1c05",
+  "edits": [
+    {
+      "from": "            this.menu.style.display = state.open ? 'block' : 'none';\n            if (state.open) this._positionMenu();",
+      "to": "            this.menu.style.display = state.open ? 'block' : 'none';"
+    },
+    {
+      "from": "        if (state.open) {\n            this._renderItems();\n        } else if (this.menu) {",
+      "to": "        if (state.open) {\n            this._renderItems();\n            // Position the populated menu: first-open option height is zero\n            // before rendering and would incorrectly choose an off-screen side.\n            this._positionMenu();\n        } else if (this.menu) {"
+    }
+  ]
+}

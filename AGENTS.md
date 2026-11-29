@@ -1,0 +1,29 @@
+# Pdf4Agent for agents
+
+Pdf4Agent runs document conversions in a browser. A hosted copy serves static files. It has no upload endpoint. A complete local extraction can convert documents with internet access disabled.
+
+## Browser integration
+
+1. Read [api/catalog.json](api/catalog.json) to discover tool IDs, file counts, option schemas and limits. The same catalog is available at the `api/catalog.json` path of any installation.
+2. Import [api/client.js](api/client.js) from that installation and follow the [client example](api/README.md). Supply file bytes, names and options. The selected PDF engine runs in the installation's browser frame.
+3. Read each output's name, MIME type and bytes. A split or image export can produce multiple outputs. Return all outputs the user requested. Surface conversion warnings, especially for scanned pages and reconstructed Office layouts.
+
+## Local MCP client
+
+Configure the stdio command as `node` with the absolute path to `mcp/server.mjs`, followed by `--workspace` and the absolute path to an existing input/output directory. The bridge uses an installed Chrome, Edge or Chromium. The ZIP includes its JavaScript dependencies. See [MCP setup](mcp/README.md).
+
+Discover tools with `tools/list`. The following are example arguments to `tools/call` for a file named `invoice.pdf` at the workspace root.
+
+```json
+{"name":"pdf4agent.inspect","arguments":{"input":"invoice.pdf"}}
+```
+
+```json
+{"name":"pdf4agent.pdf-docx","arguments":{"inputs":[{"path":"invoice.pdf"}],"options":{"outputName":"invoice-editable"}}}
+```
+
+Use workspace-relative paths. The tool returns the paths of newly created files. For a scanned input, request OCR through the relevant options in the tool schema. For an Office input, select the `light` mode to convert locally. A regular MCP client does not need a public website or a separately started local web server.
+
+## Distribution
+
+The website, local UI, client, MCP server, source, license texts and test fixtures ship in [Pdf4Agent.zip](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip). The homepage can rebuild this ZIP from its own release manifest. Open the bundled `README.md` for local startup and rebuilding instructions.

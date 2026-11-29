@@ -1,0 +1,10 @@
+import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { PDFDocument } from 'pdf-lib';
+const report = JSON.parse(await readFile('output/playwright/offline/report.json', 'utf8'));
+const bytes = await readFile('output/playwright/offline/searchable-offline.pdf');
+const actual = createHash('sha256').update(bytes).digest('hex');
+if (actual !== report.output[0].sha256) throw Error('Offline downloaded bytes differ from the preview candidate');
+const document = await PDFDocument.load(bytes);
+if (document.getPageCount() !== 1 || document.getPage(0).getWidth() !== 900 || document.getPage(0).getHeight() !== 500) throw Error('Offline downloaded PDF geometry differs from the scan');
+console.log(JSON.stringify({ pass: true, bytes: bytes.length, sha256: actual, pageCount: document.getPageCount(), size: [900, 500], previewMatchesDownload: true }));

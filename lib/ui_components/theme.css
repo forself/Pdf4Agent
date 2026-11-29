@@ -1,0 +1,269 @@
+/**
+ * Bricks4Agent 主題系統
+ * 統一的 CSS 變數定義，所有元件透過此檔案控制外觀
+ * 前綴 --cl- 避免與應用層 CSS 變數衝突
+ */
+
+@import './palette.css';
+
+:root {
+    /* 品牌色 */
+    --cl-primary: var(--cl-blue-500);
+    --cl-primary-dark: var(--cl-blue-700);
+    --cl-primary-light: var(--cl-blue-50);
+    --cl-primary-rgb: 33, 150, 243;
+    --cl-primary-soft-subtle: rgba(var(--cl-primary-rgb), 0.05);
+
+    /* 語意色 */
+    --cl-success: var(--cl-green-500);
+    --cl-success-light: var(--cl-green-50);
+    --cl-success-rgb: 76, 175, 80;
+    --cl-success-dark-rgb: 46, 125, 50;
+    --cl-warning: var(--cl-orange-500);
+    --cl-warning-light: var(--cl-orange-50);
+    --cl-warning-rgb: 255, 152, 0;
+    --cl-warning-dark-rgb: 230, 81, 0;
+    --cl-danger: var(--cl-red-500);
+    --cl-danger-light: #fdecea;
+    --cl-danger-rgb: 244, 67, 54;
+    --cl-danger-dark-rgb: 198, 40, 40;
+    --cl-info: var(--cl-blue-500);
+    --cl-info-light: var(--cl-blue-50);
+
+    /* 文字 */
+    --cl-text: #333333;
+    --cl-text-secondary: #666666;
+    --cl-text-muted: #888888;
+    --cl-text-placeholder: #999999;
+    --cl-text-light: #aaaaaa;
+    --cl-text-inverse: #ffffff;
+
+    /* 背景 */
+    --cl-bg: #ffffff;
+    --cl-bg-secondary: var(--cl-grey-100);
+    --cl-bg-tertiary: #f8f9fa;
+    --cl-bg-hover: #f0f2f5;
+    --cl-bg-active: var(--cl-blue-50);
+    --cl-bg-disabled: #f9f9f9;
+    --cl-bg-overlay: rgba(0, 0, 0, 0.5);
+    --cl-bg-overlay-medium: rgba(0, 0, 0, 0.4);
+    --cl-bg-overlay-strong: rgba(0, 0, 0, 0.85);
+    --cl-bg-overlay-heavy: rgba(0, 0, 0, 0.9);
+    --cl-bg-overlay-soft: rgba(0, 0, 0, 0.3);
+    --cl-bg-overlay-soft-hover: rgba(0, 0, 0, 0.6);
+    --cl-bg-inverse-soft: rgba(255, 255, 255, 0.1);
+    --cl-bg-inverse-soft-hover: rgba(255, 255, 255, 0.2);
+    --cl-bg-inverse-muted: rgba(255, 255, 255, 0.3);
+    --cl-bg-surface-overlay: rgba(255, 255, 255, 0.95);
+    --cl-bg-dark: #2b2b2b;
+    --cl-surface-contrast: #000000;
+    --cl-divider-subtle: rgba(0, 0, 0, 0.1);
+    --cl-divider-inverse: rgba(255, 255, 255, 0.3);
+
+    /* 邊框 */
+    --cl-border: #dddddd;
+    --cl-border-light: var(--cl-grey-200);
+    --cl-border-dark: #cccccc;
+    --cl-border-focus: var(--cl-primary);
+
+    /* 陰影 */
+    --cl-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --cl-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.15);
+    --cl-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.2);
+    --cl-shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.25);
+
+    /* 圓角 */
+    --cl-radius-xs: 3px;
+    --cl-radius-sm: 4px;
+    --cl-radius-md: 6px;
+    --cl-radius-lg: 8px;
+    --cl-radius-pill: 10px;
+    --cl-radius-xl: 12px;
+    --cl-radius-round: 50%;
+
+    /* Spacing */
+    --cl-space-xs: 3px;
+    --cl-space-sm: 4px;
+    --cl-space-md: 6px;
+    --cl-space-lg: 8px;
+    --cl-space-xl: 12px;
+
+    /* 字體 */
+    --cl-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --cl-font-family-mono: Consolas, Monaco, 'Courier New', monospace;
+    --cl-font-family-cjk: 'Microsoft JhengHei', 'PingFang TC', 'Noto Sans TC', 'SimSun', serif;
+    --cl-font-size-2xs: 10px;
+    --cl-font-size-xs: 11px;
+    --cl-font-size-sm: 12px;
+    --cl-font-size-md: 13px;
+    --cl-font-size-lg: 14px;
+    --cl-font-size-xl: 16px;
+    --cl-font-size-2xl: 18px;
+    --cl-font-size-3xl: 24px;
+    --cl-font-size-4xl: 28px;
+    --cl-font-size-5xl: 36px;
+
+    /* 擴充語意色 */
+    --cl-success-dark: var(--cl-green-800);
+    --cl-danger-dark: var(--cl-red-800);
+    --cl-warning-dark: var(--cl-orange-900);
+
+    /* Material 色板 — 按鈕 variant / 圖示色 */
+    --cl-purple: var(--cl-purple-500);
+    --cl-purple-dark: var(--cl-purple-700);
+    --cl-purple-light: var(--cl-purple-200);
+    --cl-purple-rgb: 156, 39, 176;
+    --cl-purple-dark-rgb: 123, 31, 162;
+    --cl-indigo: var(--cl-indigo-500);
+    --cl-indigo-dark: var(--cl-indigo-700);
+    --cl-indigo-rgb: 63, 81, 181;
+    --cl-indigo-dark-rgb: 48, 63, 159;
+    --cl-teal: var(--cl-teal-500);
+    --cl-teal-dark: var(--cl-teal-700);
+    --cl-teal-rgb: 0, 150, 136;
+    --cl-teal-dark-rgb: 0, 121, 107;
+    --cl-cyan: var(--cl-cyan-500);
+    --cl-cyan-dark: var(--cl-cyan-800);
+    --cl-cyan-rgb: 0, 188, 212;
+    --cl-cyan-dark-rgb: 0, 131, 143;
+    --cl-pink: var(--cl-pink-500);
+    --cl-pink-dark: var(--cl-pink-700);
+    --cl-pink-rgb: 233, 30, 99;
+    --cl-pink-dark-rgb: 194, 24, 91;
+    --cl-deep-purple: #673AB7;
+    --cl-deep-purple-dark: #512DA8;
+    --cl-deep-purple-rgb: 103, 58, 183;
+    --cl-deep-purple-dark-rgb: 81, 45, 168;
+    --cl-deep-orange: var(--cl-deep-orange-500);
+    --cl-deep-orange-dark: var(--cl-deep-orange-700);
+    --cl-brown: var(--cl-brown-500);
+    --cl-brown-dark: var(--cl-brown-700);
+    --cl-brown-rgb: 121, 85, 72;
+    --cl-brown-dark-rgb: 93, 64, 55;
+    --cl-blue-grey: var(--cl-blue-grey-500);
+    --cl-blue-grey-dark: var(--cl-blue-grey-700);
+    --cl-blue-grey-rgb: 96, 125, 139;
+    --cl-blue-grey-dark-rgb: 69, 90, 100;
+    --cl-grey: var(--cl-grey-500);
+    --cl-grey-dark: var(--cl-grey-600);
+    --cl-grey-light: var(--cl-grey-400);
+    --cl-light-green: var(--cl-light-green-500);
+    --cl-lime: #84cc16;
+    --cl-amber: var(--cl-amber-500);
+
+    /* Office / 品牌色 */
+    --cl-brand-word: #2B579A;
+    --cl-brand-excel: #217346;
+    --cl-brand-word-rgb: 43, 87, 154;
+    --cl-brand-excel-rgb: 33, 115, 70;
+    --cl-brand-discord: #5865f2;
+    --cl-brand-linkedin: #0a66c2;
+
+    /* 功能色 — 繪圖 / 圖表 */
+    --cl-canvas-red: #ff0000;
+    --cl-canvas-blue: #0066ff;
+    --cl-canvas-highlight: #fff9c4;
+    --cl-chart-link: #3388ff;
+    --cl-gradient-start: #667eea;
+    --cl-gradient-end: #764ba2;
+
+    /* 額外背景 */
+    --cl-bg-input: var(--cl-grey-50);
+    --cl-bg-subtle: #f0f0f0;
+    --cl-bg-danger-light: var(--cl-red-50);
+    --cl-bg-danger-lighter: var(--cl-red-100);
+    --cl-bg-success-light: var(--cl-light-green-50);
+    --cl-bg-info-light: #f0f7ff;
+    --cl-bg-code: #37352f;
+
+    /* 額外邊框 */
+    --cl-border-medium: #dee2e6;
+    --cl-border-subtle: #e9ecef;
+    --cl-border-muted: var(--cl-blue-grey-100);
+
+    /* 額外文字 */
+    --cl-text-dark: #000000;
+    --cl-text-heading: #495057;
+    --cl-text-dim: #8c8c8c;
+
+    /* 過渡 */
+    --cl-transition-fast: 0.15s ease;
+    --cl-transition: 0.2s ease;
+    --cl-transition-slow: 0.3s ease;
+    --cl-transition-material: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* 深色主題 */
+[data-theme="dark"] {
+    --cl-primary: var(--cl-blue-300);
+    --cl-primary-dark: var(--cl-blue-400);
+    --cl-primary-light: #1a2a4a;
+    --cl-primary-rgb: 100, 181, 246;
+    --cl-primary-soft-subtle: rgba(var(--cl-primary-rgb), 0.08);
+
+    --cl-success: var(--cl-green-400);
+    --cl-success-light: #1b3a1b;
+    --cl-success-rgb: 102, 187, 106;
+    --cl-warning: var(--cl-orange-400);
+    --cl-warning-light: #3a2a1a;
+    --cl-warning-rgb: 255, 167, 38;
+    --cl-danger: var(--cl-red-400);
+    --cl-danger-light: #3a1a1a;
+    --cl-danger-rgb: 239, 83, 80;
+    --cl-info: var(--cl-blue-300);
+    --cl-info-light: #1a2a4a;
+
+    --cl-text: #e4e4e7;
+    --cl-text-secondary: #a1a1aa;
+    --cl-text-muted: #71717a;
+    --cl-text-placeholder: #52525b;
+    --cl-text-light: #3f3f46;
+    --cl-text-inverse: #1a1a2e;
+
+    --cl-bg: #1a1a2e;
+    --cl-bg-secondary: #252542;
+    --cl-bg-tertiary: #2d2d4a;
+    --cl-bg-hover: #2d2d4a;
+    --cl-bg-active: #1a2a4a;
+    --cl-bg-disabled: #252542;
+    --cl-bg-overlay: rgba(0, 0, 0, 0.7);
+    --cl-bg-overlay-medium: rgba(0, 0, 0, 0.4);
+    --cl-bg-overlay-strong: rgba(0, 0, 0, 0.85);
+    --cl-bg-overlay-heavy: rgba(0, 0, 0, 0.9);
+    --cl-bg-overlay-soft: rgba(0, 0, 0, 0.45);
+    --cl-bg-overlay-soft-hover: rgba(0, 0, 0, 0.7);
+    --cl-bg-inverse-soft: rgba(255, 255, 255, 0.08);
+    --cl-bg-inverse-soft-hover: rgba(255, 255, 255, 0.16);
+    --cl-bg-inverse-muted: rgba(255, 255, 255, 0.3);
+    --cl-bg-surface-overlay: rgba(26, 26, 46, 0.95);
+    --cl-bg-dark: #0f0f1e;
+    --cl-surface-contrast: #0f0f1e;
+    --cl-divider-subtle: rgba(255, 255, 255, 0.12);
+    --cl-divider-inverse: rgba(255, 255, 255, 0.3);
+
+    --cl-border: #3f3f5a;
+    --cl-border-light: #2d2d4a;
+    --cl-border-dark: #52527a;
+    --cl-border-focus: var(--cl-primary);
+
+    --cl-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --cl-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+    --cl-shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.5);
+    --cl-shadow-xl: 0 12px 48px rgba(0, 0, 0, 0.6);
+
+    --cl-bg-input: #252542;
+    --cl-bg-subtle: #2d2d4a;
+    --cl-bg-danger-light: #3a1a1a;
+    --cl-bg-danger-lighter: #3a1a1a;
+    --cl-bg-success-light: #1b3a1b;
+    --cl-bg-info-light: #1a2a4a;
+    --cl-bg-code: #0f0f1e;
+
+    --cl-border-medium: #3f3f5a;
+    --cl-border-subtle: #2d2d4a;
+    --cl-border-muted: #3f3f5a;
+
+    --cl-text-dark: #e4e4e7;
+    --cl-text-heading: #a1a1aa;
+    --cl-text-dim: #71717a;
+}

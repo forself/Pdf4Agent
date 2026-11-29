@@ -1,0 +1,134 @@
+# Pdf4Agent browser API
+
+瀏覽器、靜態網站與網頁代理可呼叫這個 API，以本機檔案位元組執行31種工具並取得結果。跨站可直接匯入 `https://forself.github.io/Pdf4Agent/api/client.js`；本機專案則從首頁相對路徑 `./api/client.js` 匯入。受嚴格 CSP 限制的父頁可將單一 client.js 複製至自己網站，並將 hostUrl 指向正式站的 `https://forself.github.io/Pdf4Agent/api/host.html`。處理在該 iframe 本機完成，文件不會上傳；完整選項請讀 catalog.json。
+
+31 local document tools share their option names, presets and defaults with the UI. The public API accepts document **bytes**, returns real output bytes, and does not open a download dialog or send documents to a service. A JSON catalog is available at [`catalog.json`](./catalog.json); its `tools[].inputSchema` and `optionsSchema` describe input types, constraints, conditional requirements and defaults. `apiVersion` is `1.0.0`; MessageChannel `protocolVersion` is `1`.
+
+## Same-origin or cross-origin client
+
+Serve the complete project over HTTP(S). `file://` cannot run workers reliably. Keep `api/`, `js/`, `vendor/`, `fonts/`, `lib/` and `css/` at their original relative paths; copying only `api/` is insufficient.
+
+```js
+import { Pdf4AgentClient } from 'https://forself.github.io/Pdf4Agent/api/client.js';
+
+const pdf = new Pdf4AgentClient({
+  allowNetwork: false,             // default: bundled local engines only
+});
+await pdf.ready();
+const tools = await pdf.listTools();
+const catalog = await pdf.getCatalog();
+
+const controller = new AbortController();
+const result = await pdf.run({
+  tool: 'merge',
+  files: [
+    { name: 'first.pdf', bytes: new Uint8Array(firstBuffer), range: '3,1' },
+    { name: 'second.pdf', bytes: secondFile }, // bytes may be a File/Blob
+  ],
+  options: { outputName: 'combined', locale: 'zh-TW' },
+}, {
+  signal: controller.signal,
+  onProgress: ({ ratio, message }) => console.log(ratio, message),
+  timeoutMs: 300000,
+});
+
+const output = result.outputs[0];
+// output: { name, mime, bytes: Uint8Array, ...optionalMetadata }
+const blob = new Blob([output.bytes], { type: output.mime });
+console.log(result.warnings, result.warningKeys);
+// Explicitly create a download/share/upload flow in your own application.
+pdf.dispose();
+```
+
+For a locally served project, replace the import above with `import { Pdf4AgentClient } from './api/client.js'` when your module is beside index.html. The default host URL is relative to client.js, so it works under both a domain root and a Pages project subdirectory.
+
+The client is one standalone module with no imports. A parent site whose `script-src` forbids the PDF host can copy `client.js` onto its own origin and import that copy. Set `hostUrl:'https://forself.github.io/Pdf4Agent/api/host.html'` explicitly in that case. Allow the PDF host in the parent's `frame-src`; its workers, fonts, WASM and engines then load inside the host origin under the host's own CSP. The parent does **not** need `worker-src`, `connect-src` or `script-src` access to that other origin. A transparent, noninteractive iframe retains layout and intersects the viewport: Chromium suspends animation-frame rendering in offscreen cross-origin frames, which would stall PDF.js/OCR. Avoid CSS that hides all iframes with `display:none !important` or moves this processor frame offscreen.
+
+The handshake verifies the exact parent window, HTTP(S) origin, protocol version and unpredictable nonce. All subsequent jobs use a dedicated MessagePort. There is no public wildcard command listener. Operators can restrict embedding origins in `host-policy.js`; the default accepts HTTP(S) parents. That policy is controlled by the host deployment, never by a request option.
+
+## Direct same-origin runtime
+
+```js
+import { createRuntime } from './api/runtime.js';
+const runtime = createRuntime({ allowNetwork: false });
+const result = await runtime.run({ tool: 'extract', files, options: { range: '1-3' } });
+runtime.dispose();
+```
+
+The direct runtime loads workers and scripts in the calling document. Its CSP must allow the bundled script/worker/WASM/font resources. Use the iframe client when you cannot grant that access in a parent page. `api/runner.html` exposes `window.pdf4agent`, `window.Pdf4AgentClient` and `window.pdf4agentReady` for a headless browser agent. Await `window.pdf4agent.ready()` before calling it.
+
+## Bytes, page selection and attachments
+
+`bytes` accepts `Uint8Array`, `ArrayBuffer`, another typed-array view, `Blob`/`File`, or a **standard base64 string**. JSON clients use base64; plain number arrays, paths, HTTP URLs and `data:` URLs are rejected. A file descriptor is `{name, bytes, mime?}`. MIME is inferred from signatures/extensions; misleading input still must pass the actual engine parser. The client copies transferable buffers so the caller's original array remains attached. Output bytes belong to the caller.
+
+Page ranges are **1-based**, such as `1-3,5`; an empty range means every page. Duplicate and out-of-bounds selections are rejected. `merge` accepts `files[].range` to choose different pages from each input. `reorder` requires `options.indices`, a **zero-based** array such as `[2,0,1]`. Its array order becomes the output order. `extract`, `delete`, `rotate`, `pdf-images`, `watermark` and `page-numbers` also accept explicit `indices`. Use either ranges or indices consistently; explicit indices take precedence in the core engine.
+
+For image watermarking, signature placement and image overlays, pass a local descriptor through the same field names as the UI:
+
+```js
+await pdf.run({
+  tool: 'watermark', files: [{ name: 'source.pdf', bytes: source }],
+  options: {
+    watermarkType: 'image', watermarkImage: { name: 'mark.png', bytes: image },
+    opacity: 0.25, position: 'center',
+  },
+});
+// edit: { kind:'image', editImage:{name,bytes}, x:10,y:10,width:40,height:15 }
+// sign: { signatureImage:{name,bytes}, x:10,y:10,width:40,height:15 }
+```
+
+Overlay `x/y/width/height` are percentages of the displayed page, measured from its top-left corner. Crop margins and font sizes use PDF points. Numeric options are actual numbers and boolean options are actual booleans; UI dropdown string values are converted in the catalog defaults. Unknown option names are rejected. Consult each tool's schema for supported presets rather than sending an arbitrary scale or quality.
+
+## Discover and fill forms
+
+```js
+const info = await pdf.inspectPdf({name:'form.pdf',bytes}, {includeForms:true});
+console.log(info.pageCount, info.pages, info.forms);
+const result = await pdf.run({
+  tool:'forms', files:[{name:'form.pdf',bytes}],
+  options:{formValues:{FullName:'Example',Accepted:true,Department:'Engineering'},flatten:true},
+});
+```
+
+The inspector returns page dimensions/rotations and, when requested, supported field names, types, current values and choices. Supply real field names and valid choices from that result. Flattening removes editable widgets while preserving their visible values.
+
+## Tool groups and limits
+
+| Group | Tool IDs |
+|---|---|
+| Pages/security | `merge`, `split`, `extract`, `reorder`, `delete`, `rotate`, `watermark`, `page-numbers`, `encrypt`, `decrypt`, `repair` |
+| Images/HTML/OCR | `images`, `pdf-images`, `scan`, `html`, `ocr` |
+| Content | `compress`, `crop`, `edit`, `sign`, `redact-raster`, `compare`, `extract-text`, `pdf-markdown`, `forms` |
+| Office → PDF | `docx-pdf`, `xlsx-pdf`, `pptx-pdf` |
+| PDF → editable Office | `pdf-docx`, `pdf-xlsx`, `pdf-pptx` |
+
+Global bounds are 100 inputs, 64 MiB per document, 128 MiB combined input and 256 MiB combined output. Images/attachments are capped at 20 MiB; HTML at 5 MiB. Individual engines impose additional page/pixel/ZIP/shape limits. `compare` requires exactly two PDFs; most tools require exactly one input. One runtime/client executes one document job at a time; parallel jobs receive `BUSY`. Use a queue or separate clients with awareness of memory costs.
+
+`compress` and `redact-raster` rebuild raster pages and lose the original text/forms/vectors. `crop` changes the view box and does not erase hidden content. `sign` places a visual image rather than a cryptographic signature. Local HTML omits scripts, remote resources and unsupported styling. Office reconstruction is approximate; warning keys describe reflow, inferred grids, skipped pages or other limitations. PDF → Office writes actual editable XML text/cells/shapes, not a full-page bitmap disguised as editable content. With `ocrMode:'off'`, pages without text are skipped; all-empty selections are rejected. `ocrMode:'auto'` recognizes those pages locally with `language:'eng'|'chi_tra'|'jpn'`. Recognition accuracy depends on the scan.
+
+API progress/errors default to English independently of the UI. `options.locale` accepts `en`, `zh-TW` or `ja`. Outputs may expose `warningKeys`, `warnings`, `skippedPages`, `ocrPages`, `sourcePages` and `editablePages`; preserve these when presenting a result. Binary identity and filenames are preserved except the engine's normal safe filename handling.
+
+## Offline and full Office mode
+
+All 31 tools can use bundled local engines. Office → PDF requires an explicit `officeMode:'light'|'full'`. **Light** mode is bundled and uses supported OOXML features/cached formula results. API/runner pages do not register a service worker; an ordinary browser fetch still requires an HTTP server or previously provisioned deployment cache. The local MCP adapter serves all assets itself and blocks external network access. Static deployments can use the site's normal offline cache separately.
+
+**Full** Office mode additionally requires client/runtime `allowNetwork:true`, host policy permission, `crossOriginIsolated`, `SharedArrayBuffer`, the host's same-origin worker/WASM permissions and a first provider download of approximately 263 MB from the explicitly allowed provider. A remote embedded iframe cannot manufacture cross-origin isolation for an ordinary non-isolated parent. Configure top-level COOP/COEP and iframe permissions, or open the application directly for this mode. `capabilities()` reports `crossOriginIsolated`, `sharedArrayBuffer`, `allowNetwork` and `fullOfficeEnabled`. Successful first provisioning permits use of the complete provider cache; incomplete caches require re-provisioning. Documents remain local. The default offline-only policy rejects full mode **before** its provider is invoked.
+
+## Cancellation, lifetime and errors
+
+Abort the per-call `AbortController`, or call `client.cancel()` for active document operations. Cancellation rejects with `name:'AbortError'`, `code:'ABORTED'` after the host job settles/cleans up; reuse the same client for the next call. The default job deadline is five minutes. A timed-out operation rejects with `code:'TIMEOUT'`. If a parser does not cooperate within the ten-second cancellation grace, the client destroys its iframe to release workers and creates a new one for the next request. JavaScript cannot interrupt synchronous work until the browser event loop can run; synchronous engine limits remain important. `dispose()` removes the iframe, closes the port and rejects pending requests.
+
+Errors provide `code`, `message` and optional `details`. Stable API codes include `VALIDATION_ERROR`, `UNKNOWN_TOOL`, `RESOURCE_LIMIT`, `BUSY`, `NETWORK_DISABLED`, `ISOLATION_REQUIRED`, `ENGINE_UNAVAILABLE`, `HOST_LOAD_FAILED`, `INVALID_ORIGIN`, `PROTOCOL_ERROR`, `DISPOSED`, `ABORTED` and `TIMEOUT`. Engine errors use `ENGINE_ERROR` and preserve a specific code as `details.engineCode` when available. Initialization failures commonly mean a denied `frame-src`, wrong host path or incompatible deployment headers. Neither progress nor API diagnostics include input bytes/passwords.
+
+## Reproducible checks
+
+```sh
+node api/build-catalog.mjs --check
+node tests/api-catalog.mjs
+node tests/api-browser.mjs
+node tests/api-cross-origin.mjs
+```
+
+The last two commands launch an installed Edge/Chrome/Chromium with a fresh profile and temporary local HTTP ports, then clean up. Set `PDF4AGENT_BROWSER` to its executable if needed. No browser/dependency download is performed by those tests. The browser suite runs all 31 engines through the public iframe API, independently parses PDF text/geometry, renders pixels, inspects actual OOXML ZIP/XML, checks buffer ownership, cancellation/reuse and external-request denial. The cross-origin suite uses a parent with `worker-src 'none'` and `style-src 'none'` and verifies real QPDF/OCR/HTML work inside the host. Reports are written to `tests/api-verification-report.json` and `tests/api-cross-origin-report.json`.
+
+After changing shared UI schemas, run `node api/build-catalog.mjs` to regenerate the machine-readable catalog. The catalog check prevents stale declarations from being distributed.

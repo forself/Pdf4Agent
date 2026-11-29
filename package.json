@@ -1,0 +1,41 @@
+{
+  "name": "pdf4agent",
+  "version": "1.5.0",
+  "private": true,
+  "type": "module",
+  "description": "Private, browser-based PDF tools with a static JavaScript API and local MCP server",
+  "scripts": {
+    "vendor": "node scripts/vendor.mjs",
+    "vendor:ocr": "node scripts/vendor-ocr.mjs",
+    "vendor:bricks": "node scripts/vendor-bricks.mjs",
+    "verify:bricks": "node scripts/vendor-bricks.mjs --verify",
+    "verify:licenses": "node scripts/verify-licenses.mjs",
+    "verify:package": "node scripts/verify-package.mjs",
+    "start": "node scripts/serve.mjs",
+    "test": "node tests/engine.cjs && node tests/locales.mjs",
+    "build": "node scripts/package.mjs",
+    "test:distribution": "node tests/distribution.mjs",
+    "mcp": "node mcp/server.mjs",
+    "test:ui": "node tests/ui-suites.mjs",
+    "audit:publication": "node scripts/audit-publication.mjs --check",
+    "test:mcp": "node tests/mcp-smoke.mjs",
+    "test:published": "node tests/public-site.mjs",
+    "test:api": "node tests/api-catalog.mjs && node tests/api-browser.mjs && node tests/api-cross-origin.mjs"
+  },
+  "dependencies": {
+    "@neslinesli93/qpdf-wasm": "0.3.1",
+    "@pdf-lib/fontkit": "1.1.1",
+    "jszip": "3.10.1",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "5.4.624",
+    "tesseract.js": "6.0.1"
+  },
+  "devDependencies": {
+    "@playwright/cli": "0.1.25"
+  },
+  "license": "MIT",
+  "repository": "github:forself/Pdf4Agent",
+  "engines": {
+    "node": ">=22.15.0"
+  }
+}

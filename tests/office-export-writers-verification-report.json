@@ -1,0 +1,92 @@
+{
+  "suite": "editable-ooxml-writers",
+  "recordedAt": "2026-11-29T01:44:04.075Z",
+  "pass": true,
+  "checks": 10,
+  "reports": [
+    {
+      "name": "right-aligned numeric column and separate text column",
+      "pass": true,
+      "columns": [
+        30,
+        220
+      ]
+    },
+    {
+      "name": "nearby title and total do not create empty leading column",
+      "pass": true,
+      "columns": [
+        40,
+        280,
+        420
+      ]
+    },
+    {
+      "name": "safe values, identifiers, formulas and decimal formatting",
+      "pass": true
+    },
+    {
+      "name": "Word page and Excel cell hard limits reject unsafe output",
+      "pass": true
+    },
+    {
+      "name": "20,000 distinct rows without quadratic search",
+      "pass": true,
+      "milliseconds": 132
+    },
+    {
+      "name": "docx standard editable package",
+      "pass": true,
+      "bytes": 5413,
+      "warningKeys": [
+        "reverse.warnings.docxReflow"
+      ]
+    },
+    {
+      "name": "xlsx standard editable package",
+      "pass": true,
+      "bytes": 7568,
+      "warningKeys": [
+        "reverse.warnings.xlsxGridInferred"
+      ]
+    },
+    {
+      "name": "pptx standard editable package",
+      "pass": true,
+      "bytes": 9681,
+      "warningKeys": [
+        "reverse.warnings.pptxPageSizeScaled"
+      ]
+    },
+    {
+      "name": "preflight and active cancellation",
+      "pass": true
+    },
+    {
+      "name": "independent XML, relationships, editable semantics and Xstring round-trip",
+      "pass": true,
+      "files": [
+        {
+          "file": "explicit-table.xlsx",
+          "xmlParts": 8,
+          "pass": true
+        },
+        {
+          "file": "writer.docx",
+          "xmlParts": 8,
+          "pass": true
+        },
+        {
+          "file": "writer.pptx",
+          "xmlParts": 15,
+          "pass": true
+        },
+        {
+          "file": "writer.xlsx",
+          "xmlParts": 12,
+          "pass": true
+        }
+      ]
+    }
+  ]
+}

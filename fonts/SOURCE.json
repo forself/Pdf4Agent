@@ -1,0 +1,11 @@
+{
+  "commit": "f8d157532fbfaeda587e826d4cd5b21a49186f7c",
+  "source": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/SubsetOTF/TC/NotoSansTC-Regular.otf",
+  "bytes": 5683368,
+  "sha256": "5bab0cb3c1cf89dde07c4a95a4054b195afbcfe784d69d75c340780712237537",
+  "licenseSource": "https://raw.githubusercontent.com/notofonts/noto-cjk/f8d157532fbfaeda587e826d4cd5b21a49186f7c/Sans/LICENSE",
+  "path": "fonts/NotoSansTC-Regular.otf",
+  "license": "OFL-1.1",
+  "licensePath": "fonts/OFL.txt",
+  "modified": false
+}

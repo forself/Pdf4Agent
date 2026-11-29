@@ -1,0 +1,167 @@
+/**
+ * DownloadButton Component Styles
+ * 下載按鈕樣式
+ */
+
+/* ===== 按鈕容器 ===== */
+.download-btn-container {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+}
+
+/* ===== 基礎按鈕樣式 ===== */
+.download-btn {
+    padding: 0;
+    border: none;
+    border-radius: var(--cl-radius-lg);
+    cursor: pointer;
+    transition: all var(--cl-transition-material);
+    background: transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.download-btn:focus {
+    outline: none;
+}
+
+.download-btn:focus-visible {
+    outline: 2px solid var(--cl-primary);
+    outline-offset: 2px;
+}
+
+.download-btn svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* ===== Hover & Active 效果 ===== */
+.download-btn:hover {
+    transform: translateY(-2px);
+}
+
+.download-btn:active {
+    transform: translateY(0) scale(0.95);
+}
+
+/* 各類型的陰影效果 */
+.download-btn--xls:hover {
+    box-shadow: 0 4px 12px rgba(var(--cl-brand-excel-rgb), 0.4);
+}
+
+.download-btn--word:hover {
+    box-shadow: 0 4px 12px rgba(var(--cl-brand-word-rgb), 0.4);
+}
+
+.download-btn--pdf:hover {
+    box-shadow: 0 4px 12px rgba(var(--cl-danger-rgb), 0.4);
+}
+
+.download-btn--image:hover {
+    box-shadow: 0 4px 12px rgba(var(--cl-purple-dark-rgb), 0.4);
+}
+
+.download-btn--portrait:hover {
+    box-shadow: 0 4px 12px rgba(var(--cl-cyan-dark-rgb), 0.4);
+}
+
+/* ===== 尺寸變體 ===== */
+.download-btn--small {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--cl-radius-md);
+}
+
+.download-btn--medium {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--cl-radius-lg);
+}
+
+.download-btn--large {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--cl-radius-xl);
+}
+
+/* ===== 標籤樣式 ===== */
+.download-btn-label {
+    font-size: var(--cl-font-size-2xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.download-btn--xls + .download-btn-label { color: var(--cl-success-dark); }
+.download-btn--word + .download-btn-label { color: var(--cl-indigo-dark); }
+.download-btn--pdf + .download-btn-label { color: var(--cl-danger); }
+.download-btn--image + .download-btn-label { color: var(--cl-purple-dark); }
+.download-btn--portrait + .download-btn-label { color: var(--cl-cyan-dark); }
+
+/* ===== 按鈕群組 ===== */
+.download-btn-group {
+    display: inline-flex;
+    gap: 8px;
+    align-items: flex-start;
+}
+
+.download-btn-group--vertical {
+    flex-direction: column;
+}
+
+.download-btn-group--compact {
+    gap: 4px;
+}
+
+.download-btn-group--spacious {
+    gap: 16px;
+}
+
+/* ===== 停用狀態 ===== */
+.download-btn:disabled,
+.download-btn--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    pointer-events: none;
+}
+
+/* ===== 載入狀態 ===== */
+.download-btn--loading {
+    pointer-events: none;
+}
+
+.download-btn--loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid var(--cl-bg-inverse-muted);
+    border-top-color: var(--cl-text-inverse);
+    border-radius: var(--cl-radius-round);
+    animation: download-btn-spin 0.8s linear infinite;
+}
+
+@keyframes download-btn-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+
+/* ===== 響應式調整 ===== */
+@media (max-width: 480px) {
+    .download-btn-group {
+        gap: 6px;
+    }
+    
+    .download-btn--large {
+        width: 48px;
+        height: 48px;
+    }
+}

@@ -1,0 +1,88 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-28T20:02:42.246Z",
+  "engine": "ZetaOffice / LibreOffice WebAssembly",
+  "distribution": "provider-direct-only",
+  "nativeRedistributionApproved": false,
+  "distributionBaseURL": "https://cdn.zetaoffice.net/zetaoffice_latest/",
+  "distributionNote": "Native files are NOT included in this project or ZIP. Explicit Full mode downloads the unchanged official provider files directly into the user browser, verifies each SHA-256, and caches them locally. The mutable upstream alias is pinned by these reviewed hashes; changes fail closed.",
+  "versionrc": "[Version]\nAllLanguages=en-US\nbuildid=efaf0670b4d055f838a2849becb10f08aa06a257\nExtensionUpdateURL=https://updateexte.libreoffice.org/ExtensionUpdateService/check.Update\nUpdateChannel=\nReferenceOOoMajorMinor=4.1\nUpdateID=ZetaOffice_24_en-US\nUpdateURL=\nUpdateUserAgent=<PRODUCT> (${buildid}; ${_OS}; ${_ARCH}; <OPTIONAL_OS_HW_DATA>)\nVendor=allotropia software GmbH\n",
+  "zetaJS": {
+    "version": "1.2.0",
+    "sourceCommit": "57360bcb0e7726ffa0e66567c8041261b959f8dd",
+    "tarball": "https://registry.npmjs.org/zetajs/-/zetajs-1.2.0.tgz",
+    "integrity": "sha512-lAY5Q7qvvGYlmsMyuAByL/re9uIbDmJhHLXvF2FNhOdnv8V1/jUTS5EwIB6dAohFtzrd9HhP//5eoAvNGc9hPA=="
+  },
+  "assets": [
+    {
+      "path": "soffice.js",
+      "bytes": 858124,
+      "sha256": "5143e5354f470b87f86ba272bcfef857bd13e6f07b59666e48a7ccb89643cd77",
+      "sourceURL": "https://cdn.zetaoffice.net/zetaoffice_latest/soffice.js",
+      "lastModified": "Tue, 13 May 2025 15:18:07 GMT",
+      "etag": "W/\"682362af-d180c\"",
+      "bundled": false,
+      "delivery": "provider-direct-browser-cache"
+    },
+    {
+      "path": "soffice.wasm",
+      "bytes": 161667499,
+      "sha256": "9ebd9a487e849a24b9c69f843ebdb451709c27b7722c010e36846433474a5bd4",
+      "sourceURL": "https://cdn.zetaoffice.net/zetaoffice_latest/soffice.wasm",
+      "lastModified": "Tue, 13 May 2025 15:18:14 GMT",
+      "etag": "\"682362b6-22993d2\"",
+      "bundled": false,
+      "delivery": "provider-direct-browser-cache"
+    },
+    {
+      "path": "soffice.data",
+      "bytes": 99520604,
+      "sha256": "3dab0a5448e599dccc1b1e69f4f86ea9eb30777c3f1ed7b9c386a5f4163e361c",
+      "sourceURL": "https://cdn.zetaoffice.net/zetaoffice_latest/soffice.data",
+      "lastModified": "Tue, 13 May 2025 15:18:11 GMT",
+      "etag": "\"682362b3-f27a45\"",
+      "bundled": false,
+      "delivery": "provider-direct-browser-cache"
+    },
+    {
+      "path": "soffice.data.js.metadata",
+      "bytes": 215180,
+      "sha256": "5d9d909d0b9b38443c0f19704032d0fc12d654f6c9c24c2c3b237739c4848ae3",
+      "sourceURL": "https://cdn.zetaoffice.net/zetaoffice_latest/soffice.data.js.metadata",
+      "lastModified": "Tue, 13 May 2025 15:18:06 GMT",
+      "etag": "\"682362ae-3488c\"",
+      "bundled": false,
+      "delivery": "provider-direct-browser-cache"
+    },
+    {
+      "path": "ZETAJS-LICENSE.txt",
+      "bytes": 1098,
+      "sha256": "a8c9b7d037ed112c3b9f85d5a1122aedd218947b21cf3f2c4200d13d7fe1a7d9",
+      "sourceURL": "https://registry.npmjs.org/zetajs/-/zetajs-1.2.0.tgz",
+      "archivePath": "package/LICENSE",
+      "archiveIntegrity": "sha512-lAY5Q7qvvGYlmsMyuAByL/re9uIbDmJhHLXvF2FNhOdnv8V1/jUTS5EwIB6dAohFtzrd9HhP//5eoAvNGc9hPA==",
+      "bundled": true,
+      "delivery": "bundled-MIT-source"
+    },
+    {
+      "path": "zeta.js",
+      "bytes": 42946,
+      "sha256": "b70ee7022908822c512535bbf43c4e44c297acc364e7542abba0d3071f5f9bfd",
+      "sourceURL": "https://registry.npmjs.org/zetajs/-/zetajs-1.2.0.tgz",
+      "archivePath": "package/source/zeta.js",
+      "archiveIntegrity": "sha512-lAY5Q7qvvGYlmsMyuAByL/re9uIbDmJhHLXvF2FNhOdnv8V1/jUTS5EwIB6dAohFtzrd9HhP//5eoAvNGc9hPA==",
+      "bundled": true,
+      "delivery": "bundled-MIT-source"
+    },
+    {
+      "path": "zetaHelper.js",
+      "bytes": 9207,
+      "sha256": "c07abdbc0d210ac803823d002520fac20d34ff18f20cbd5a78d203b5c9901a96",
+      "sourceURL": "https://registry.npmjs.org/zetajs/-/zetajs-1.2.0.tgz",
+      "archivePath": "package/source/zetaHelper.js",
+      "archiveIntegrity": "sha512-lAY5Q7qvvGYlmsMyuAByL/re9uIbDmJhHLXvF2FNhOdnv8V1/jUTS5EwIB6dAohFtzrd9HhP//5eoAvNGc9hPA==",
+      "bundled": true,
+      "delivery": "bundled-MIT-source"
+    }
+  ]
+}

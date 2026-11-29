@@ -1,0 +1,196 @@
+/**
+ * MultiSelectDropdown Component Styles
+ * 多選下拉選單元件樣式
+ */
+
+.msd {
+    position: relative;
+    display: inline-block;
+    font-family: inherit;
+}
+
+.msd__selector {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--cl-bg);
+    border: 1px solid var(--cl-border);
+    border-radius: var(--cl-radius-md);
+    cursor: pointer;
+    transition: border-color var(--cl-transition);
+    position: relative;
+}
+
+.msd__selector:hover:not(.msd--disabled .msd__selector) {
+    border-color: var(--cl-primary);
+}
+
+.msd--open .msd__selector {
+    border-color: var(--cl-primary);
+    box-shadow: 0 0 0 3px rgba(var(--cl-primary-rgb), 0.1);
+}
+
+/* Tags */
+.msd__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    flex: 1;
+    align-items: center;
+    min-width: 0;
+}
+
+.msd__tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 0 6px;
+    background: var(--cl-primary-light);
+    color: var(--cl-primary-dark);
+    border-radius: var(--cl-radius-sm);
+    font-size: var(--cl-font-size-sm);
+    white-space: nowrap;
+    max-width: 120px;
+}
+
+.msd__tag-remove {
+    cursor: pointer;
+    font-size: var(--cl-font-size-lg);
+    line-height: 1;
+    margin-left: 2px;
+    opacity: 0.7;
+}
+
+.msd__tag-remove:hover {
+    opacity: 1;
+}
+
+/* 搜尋輸入 */
+.msd__input {
+    border: none;
+    outline: none;
+    background: transparent;
+    min-width: 60px;
+    flex: 1;
+}
+
+.msd__input::placeholder {
+    color: var(--cl-text-placeholder);
+}
+
+/* 箭頭 */
+.msd__arrow {
+    display: flex;
+    transition: transform var(--cl-transition);
+}
+
+.msd--open .msd__arrow {
+    transform: rotate(180deg);
+}
+
+/* 展開按鈕 */
+.msd__expand-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border: none;
+    background: transparent;
+    border-radius: var(--cl-radius-sm);
+    cursor: pointer;
+    transition: background var(--cl-transition-fast);
+    padding: 0;
+}
+
+.msd__expand-btn:hover {
+    background: var(--cl-bg-hover);
+}
+
+/* 下拉選單 */
+.msd__menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    background: var(--cl-bg);
+    border: 1px solid var(--cl-border);
+    border-radius: var(--cl-radius-md);
+    box-shadow: var(--cl-shadow-md);
+    max-height: 240px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+/* 選項 */
+.msd__option {
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background var(--cl-transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--cl-font-size-lg);
+}
+
+.msd__option:hover:not(.msd__option--disabled) {
+    background: var(--cl-bg-secondary);
+}
+
+/* Checkbox */
+.msd__checkbox {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--cl-border-dark);
+    border-radius: var(--cl-radius-sm);
+    background: var(--cl-bg);
+    transition: all var(--cl-transition-fast);
+    flex-shrink: 0;
+}
+
+.msd__checkbox--checked {
+    border-color: var(--cl-primary);
+    background: var(--cl-primary);
+}
+
+/* 無結果 */
+.msd__empty {
+    padding: 12px;
+    text-align: center;
+    color: var(--cl-text-placeholder);
+    font-size: var(--cl-font-size-md);
+}
+
+/* 停用 */
+.msd--disabled .msd__selector {
+    opacity: 0.6;
+    cursor: not-allowed;
+    background: var(--cl-bg-secondary);
+}
+
+/* 捲軸 */
+.msd__menu::-webkit-scrollbar {
+    width: 6px;
+}
+
+.msd__menu::-webkit-scrollbar-track {
+    background: var(--cl-bg-secondary);
+    border-radius: var(--cl-radius-sm);
+}
+
+.msd__menu::-webkit-scrollbar-thumb {
+    background: var(--cl-border-dark);
+    border-radius: var(--cl-radius-sm);
+}
+
+.msd__menu::-webkit-scrollbar-thumb:hover {
+    background: var(--cl-text-light);
+}
+
+/* Modal 樣式已由 ModalPanel 元件統一管理 */

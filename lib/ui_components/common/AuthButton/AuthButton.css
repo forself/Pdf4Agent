@@ -1,0 +1,176 @@
+/**
+ * AuthButton Component Styles
+ * 登入/登出按鈕樣式
+ */
+
+.auth-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--cl-radius-md);
+    cursor: pointer;
+    transition: all var(--cl-transition);
+    font-weight: 500;
+    font-family: inherit;
+}
+
+.auth-btn:focus {
+    outline: none;
+}
+
+.auth-btn:focus-visible {
+    outline: 2px solid var(--cl-primary);
+    outline-offset: 2px;
+}
+
+.auth-btn__icon {
+    display: inline-flex;
+}
+
+.auth-btn__icon svg {
+    width: 100%;
+    height: 100%;
+}
+
+/* ===== Filled 變體 ===== */
+.auth-btn--login.auth-btn--filled {
+    background: var(--cl-success);
+    color: var(--cl-text-inverse);
+}
+
+.auth-btn--login.auth-btn--filled:hover {
+    background: var(--cl-success-dark);
+}
+
+.auth-btn--logout.auth-btn--filled {
+    background: var(--cl-danger);
+    color: var(--cl-text-inverse);
+}
+
+.auth-btn--logout.auth-btn--filled:hover {
+    background: var(--cl-danger-dark);
+}
+
+/* ===== Outlined 變體 ===== */
+.auth-btn--login.auth-btn--outlined {
+    background: transparent;
+    color: var(--cl-success);
+    border: 2px solid var(--cl-success);
+}
+
+.auth-btn--login.auth-btn--outlined:hover {
+    background: rgba(var(--cl-success-rgb), 0.1);
+}
+
+.auth-btn--logout.auth-btn--outlined {
+    background: transparent;
+    color: var(--cl-danger);
+    border: 2px solid var(--cl-danger);
+}
+
+.auth-btn--logout.auth-btn--outlined:hover {
+    background: rgba(var(--cl-danger-rgb), 0.1);
+}
+
+/* ===== Text 變體 ===== */
+.auth-btn--login.auth-btn--text {
+    background: transparent;
+    color: var(--cl-success);
+    border: none;
+}
+
+.auth-btn--login.auth-btn--text:hover {
+    background: rgba(var(--cl-success-rgb), 0.1);
+}
+
+.auth-btn--logout.auth-btn--text {
+    background: transparent;
+    color: var(--cl-danger);
+    border: none;
+}
+
+.auth-btn--logout.auth-btn--text:hover {
+    background: rgba(var(--cl-danger-rgb), 0.1);
+}
+
+/* ===== Icon 變體 ===== */
+.auth-btn--icon {
+    border-radius: var(--cl-radius-round);
+}
+
+.auth-btn--login.auth-btn--icon {
+    color: var(--cl-success);
+}
+
+.auth-btn--login.auth-btn--icon:hover {
+    background: rgba(var(--cl-success-rgb), 0.15);
+}
+
+.auth-btn--logout.auth-btn--icon {
+    color: var(--cl-danger);
+}
+
+.auth-btn--logout.auth-btn--icon:hover {
+    background: rgba(var(--cl-danger-rgb), 0.15);
+}
+
+/* ===== 尺寸 ===== */
+.auth-btn--small {
+    padding: 6px 12px;
+    font-size: var(--cl-font-size-sm);
+    gap: 4px;
+}
+
+.auth-btn--small .auth-btn__icon {
+    width: 14px;
+    height: 14px;
+}
+
+.auth-btn--small.auth-btn--icon {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+}
+
+.auth-btn--medium {
+    padding: 8px 16px;
+    font-size: var(--cl-font-size-lg);
+    gap: 6px;
+}
+
+.auth-btn--medium .auth-btn__icon {
+    width: 18px;
+    height: 18px;
+}
+
+.auth-btn--medium.auth-btn--icon {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+}
+
+.auth-btn--large {
+    padding: 12px 24px;
+    font-size: var(--cl-font-size-xl);
+    gap: 8px;
+}
+
+.auth-btn--large .auth-btn__icon {
+    width: 22px;
+    height: 22px;
+}
+
+.auth-btn--large.auth-btn--icon {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+}
+
+/* Hover 效果 */
+.auth-btn:hover {
+    transform: translateY(-1px);
+}
+
+.auth-btn:active {
+    transform: scale(0.97);
+}

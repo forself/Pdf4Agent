@@ -1,0 +1,141 @@
+{
+  "libraries": [
+    "python-docx",
+    "openpyxl",
+    "python-pptx"
+  ],
+  "sourceUIReport": "output\\playwright\\reverse-office\\report.json",
+  "cases": [
+    {
+      "format": "docx",
+      "scenario": "all",
+      "pass": true,
+      "tableRepresentation": "editable paragraphs with tab stops (not a native Word table)",
+      "sha256": "648428816a602094ffffaa0ebc6f097e5c21b26feabb71148225ffb3ff926998",
+      "logicalPages": 3,
+      "text": "R1 ORIGINAL PAGE\n繁體中文 日本語 測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text\nR2 TABLE PAGE\nITEM\tQTY\tPRICE\nALPHA\t2\t12.50\nBETA\t3\t20.25\n00123\t=SUM(A1:A2)\t9007199254740993\nTOTAL 85.75\nR3 LAST PAGE\n繁體中文 日本語 第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\docx-all-edited.docx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "xlsx",
+      "scenario": "all",
+      "pass": true,
+      "safeLiteralCells": [
+        "00123",
+        "=SUM(A1:A2)",
+        "9007199254740993"
+      ],
+      "sha256": "461b2cb41d39d6493dc611afb5d7993d3658e6a62915b81ae188e82ffbc2e5fc",
+      "logicalPages": 3,
+      "text": "R1 ORIGINAL PAGE\n繁體中文 日本語 測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text\nR2 TABLE PAGE\nITEM\nQTY\nPRICE\nALPHA\n2\n12.5\nBETA\n3\n20.25\n00123\n=SUM(A1:A2)\n9007199254740993\nTOTAL 85.75\nR3 LAST PAGE\n繁體中文 日本語 第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\xlsx-all-edited.xlsx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "pptx",
+      "scenario": "all",
+      "pass": true,
+      "textFreeBackground": {
+        "darkPixels": 0,
+        "bluePixels": 24300
+      },
+      "sha256": "1d758ae329bef1c38c99de1b270f5d1f9bb5c80b336b16c8588b7c6578cc2b7a",
+      "logicalPages": 3,
+      "text": "R1 ORIGINAL PAGE\n繁體中文\n日本語\n測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text\nR2 TABLE PAGE\nITEM\nQTY\nPRICE\nALPHA\n2\n12.50\nBETA\n3\n20.25\n00123\n=SUM(A1:A2)\n9007199254740993\nTOTAL 85.75\nR3 LAST PAGE\n繁體中文\n日本語\n第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\pptx-all-edited.pptx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "docx",
+      "scenario": "selected",
+      "pass": true,
+      "sha256": "3064472c81f87bce7dcc8e7642bd2bf7591030476b9d5237b2b615f70ae58260",
+      "logicalPages": 2,
+      "text": "R3 LAST PAGE\n繁體中文 日本語 第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.\nR1 ORIGINAL PAGE\n繁體中文 日本語 測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\docx-selected-edited.docx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "xlsx",
+      "scenario": "selected",
+      "pass": true,
+      "sha256": "a64483b1f4e63c238f1d6a17c231cc9905faaf6fe4f9c32d27753031c33c0ce4",
+      "logicalPages": 2,
+      "text": "R3 LAST PAGE\n繁體中文 日本語 第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.\nR1 ORIGINAL PAGE\n繁體中文 日本語 測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\xlsx-selected-edited.xlsx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "pptx",
+      "scenario": "selected",
+      "pass": true,
+      "sha256": "e128d291efe265d02a35b32b823f02a6318ca80275d27a1577c9e7f2d9e5c4f4",
+      "logicalPages": 2,
+      "text": "R3 LAST PAGE\n繁體中文\n日本語\n第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.\nR1 ORIGINAL PAGE\n繁體中文\n日本語\n測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\pptx-selected-edited.pptx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "docx",
+      "scenario": "scan-auto",
+      "pass": true,
+      "sha256": "abb9702f8d74d0e59882fca381b70c9eeaa77575290c4e1d853b9c14249aa0bf",
+      "logicalPages": 1,
+      "text": "SCANNED\tREVERSE\nDOCUMENT\t2026\nEDITABLE\tAFTER\tOCR",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\docx-scan-auto-edited.docx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "xlsx",
+      "scenario": "scan-auto",
+      "pass": true,
+      "sha256": "1c7605788ab8fbad632073fb7824439a09d15c0f6217e0cc40e739c073c73636",
+      "logicalPages": 1,
+      "text": "SCANNED\nREVERSE\nDOCUMENT\n2026\nEDITABLE\nAFTER\nOCR",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\xlsx-scan-auto-edited.xlsx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "pptx",
+      "scenario": "scan-auto",
+      "pass": true,
+      "sha256": "2d13cc7e96a1a2e319e723ed901a67d01f017b8af5560259bed124ceaa5ce897",
+      "logicalPages": 1,
+      "text": "SCANNED\nREVERSE\nDOCUMENT\n2026\nEDITABLE\nAFTER\nOCR",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\pptx-scan-auto-edited.pptx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "docx",
+      "scenario": "offline",
+      "pass": true,
+      "sha256": "a403fef21ed828cdda798fc28a0527b4ad973305d9bfbc1de4ffb323510aa1a3",
+      "logicalPages": 2,
+      "text": "R3 LAST PAGE\n繁體中文 日本語 第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.\nR1 ORIGINAL PAGE\n繁體中文 日本語 測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\docx-offline-edited.docx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "xlsx",
+      "scenario": "offline",
+      "pass": true,
+      "sha256": "795fc2b304c58d4c2f23e8f42caa4c88ed0537b3bcb62dc770246eef8569cbbe",
+      "logicalPages": 2,
+      "text": "R3 LAST PAGE\n繁體中文 日本語 第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.\nR1 ORIGINAL PAGE\n繁體中文 日本語 測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\xlsx-offline-edited.xlsx",
+      "editedAndReopened": true
+    },
+    {
+      "format": "pptx",
+      "scenario": "offline",
+      "pass": true,
+      "sha256": "1411d41d03d7c479a94e9e1e120071f185d6b687042a4486a1df77bb0dcd1f72",
+      "logicalPages": 2,
+      "text": "R3 LAST PAGE\n繁體中文\n日本語\n第三頁\nXML <tag> & © 'apostrophe'\nNew paragraph: line one\nSecond line, keep spaces.\nR1 ORIGINAL PAGE\n繁體中文\n日本語\n測試\nCafé & <Invoice> \"quoted\" O'Reilly 2026\nCurrency: € 12.50 ± 3 × 4 ÷ 2 – —\nIdentifier 00123 and =SUM(A1:A2) stay editable text",
+      "editedFile": "output\\playwright\\reverse-office\\run-2026-11-29T01-48-07-130Z\\independent\\pptx-offline-edited.pptx",
+      "editedAndReopened": true
+    }
+  ],
+  "pass": true
+}

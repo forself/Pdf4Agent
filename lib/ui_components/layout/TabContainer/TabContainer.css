@@ -1,0 +1,285 @@
+/**
+ * TabContainer 樣式
+ */
+
+/* 容器 */
+.tab-container {
+    display: flex;
+    width: 100%;
+    min-height: 300px;
+    background: var(--cl-bg);
+    border: 1px solid var(--cl-border);
+    border-radius: var(--cl-radius-lg);
+    overflow: hidden;
+}
+
+/* 上下排列 */
+.tab-container-top,
+.tab-container-bottom {
+    flex-direction: column;
+}
+
+/* 左右排列 */
+.tab-container-left,
+.tab-container-right {
+    flex-direction: row;
+}
+
+/* 頁籤導航欄 */
+.tab-nav {
+    background: var(--cl-bg-tertiary);
+    border-bottom: 1px solid var(--cl-border);
+}
+
+.tab-container-bottom .tab-nav {
+    border-bottom: none;
+    border-top: 1px solid var(--cl-border);
+}
+
+.tab-container-left .tab-nav {
+    border-bottom: none;
+    border-right: 1px solid var(--cl-border);
+}
+
+.tab-container-right .tab-nav {
+    border-bottom: none;
+    border-left: 1px solid var(--cl-border);
+}
+
+/* 頁籤列表 */
+.tab-list {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    gap: 4px;
+}
+
+.tab-container-top .tab-list,
+.tab-container-bottom .tab-list {
+    flex-direction: row;
+    padding: 8px 12px 0;
+}
+
+.tab-container-left .tab-list,
+.tab-container-right .tab-list {
+    flex-direction: column;
+    padding: 12px 0 12px 8px;
+}
+
+/* 頁籤項目 */
+.tab-item {
+    margin: 0;
+    padding: 0;
+}
+
+/* 頁籤按鈕 */
+.tab-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--cl-radius-md) var(--cl-radius-md) 0 0;
+    cursor: pointer;
+    font-size: var(--cl-font-size-lg);
+    color: var(--cl-text-secondary);
+    transition: all var(--cl-transition);
+    white-space: nowrap;
+    position: relative;
+}
+
+.tab-container-left .tab-button,
+.tab-container-right .tab-button {
+    border-radius: var(--cl-radius-md) 0 0 var(--cl-radius-md);
+    width: 100%;
+}
+
+.tab-container-right .tab-button {
+    border-radius: 0 var(--cl-radius-md) var(--cl-radius-md) 0;
+}
+
+.tab-container-bottom .tab-button {
+    border-radius: 0 0 var(--cl-radius-md) var(--cl-radius-md);
+}
+
+.tab-button:hover {
+    background: var(--cl-bg-hover);
+    color: var(--cl-text);
+}
+
+/* 激活狀態 */
+.tab-item.active .tab-button {
+    background: var(--cl-bg);
+    border-color: var(--cl-border);
+    border-bottom-color: var(--cl-bg);
+    color: var(--cl-primary-dark);
+    font-weight: 500;
+}
+
+.tab-container-bottom .tab-item.active .tab-button {
+    border-bottom-color: var(--cl-border);
+    border-top-color: var(--cl-bg);
+}
+
+.tab-container-left .tab-item.active .tab-button {
+    border-bottom-color: var(--cl-border);
+    border-right-color: var(--cl-bg);
+}
+
+.tab-container-right .tab-item.active .tab-button {
+    border-bottom-color: var(--cl-border);
+    border-left-color: var(--cl-bg);
+}
+
+/* 圖示 */
+.tab-button i {
+    font-size: var(--cl-font-size-xl);
+}
+
+/* 標題 */
+.tab-title {
+    flex: 1;
+}
+
+/* 徽章 */
+.tab-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    background: var(--cl-danger);
+    color: var(--cl-text-inverse);
+    border-radius: var(--cl-radius-pill);
+    font-size: var(--cl-font-size-xs);
+    font-weight: 600;
+    line-height: 1;
+}
+
+/* 關閉按鈕 */
+.tab-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    background: transparent;
+    border: none;
+    border-radius: var(--cl-radius-sm);
+    cursor: pointer;
+    font-size: var(--cl-font-size-2xl);
+    line-height: 1;
+    color: var(--cl-text-placeholder);
+    transition: all var(--cl-transition);
+    padding: 0;
+}
+
+.tab-close:hover {
+    background: var(--cl-bg-hover);
+    color: var(--cl-danger);
+}
+
+/* 內容區域 */
+.tab-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    background: var(--cl-bg);
+}
+
+/* 內容面板 */
+.tab-panel {
+    width: 100%;
+    height: 100%;
+}
+
+/* 動畫 */
+@keyframes tabFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 響應式設計 */
+@media (max-width: 768px) {
+    .tab-list {
+        overflow-x: auto;
+        scrollbar-width: thin;
+    }
+
+    .tab-button {
+        font-size: var(--cl-font-size-md);
+        padding: 8px 12px;
+    }
+
+    .tab-content {
+        padding: 16px;
+    }
+}
+
+/* 滾動條樣式 */
+.tab-list::-webkit-scrollbar {
+    height: 6px;
+}
+
+.tab-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tab-list::-webkit-scrollbar-thumb {
+    background: var(--cl-border-dark);
+    border-radius: var(--cl-radius-xs);
+}
+
+.tab-list::-webkit-scrollbar-thumb:hover {
+    background: var(--cl-text-placeholder);
+}
+
+/* 左右布局時的內容區域調整 */
+.tab-container-left .tab-content,
+.tab-container-right .tab-content {
+    min-height: 400px;
+}
+
+/* 禁用狀態 */
+.tab-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.tab-button:disabled:hover {
+    background: transparent;
+    color: var(--cl-text-secondary);
+}
+
+/* 載入狀態 */
+.tab-panel.loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 200px;
+}
+
+.tab-panel.loading::after {
+    content: '';
+    width: 40px;
+    height: 40px;
+    border: 4px solid var(--cl-bg-secondary);
+    border-top-color: var(--cl-primary-dark);
+    border-radius: var(--cl-radius-round);
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
