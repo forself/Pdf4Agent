@@ -1,0 +1,50 @@
+{
+  "id": "chalkboard-drinks",
+  "photographer": "Andy Li",
+  "writer": "unknown",
+  "source": "https://commons.wikimedia.org/wiki/File:噹噹茶餐廳2021年7月初的午餐餐牌-tweaked.jpg",
+  "license": "CC0-1.0",
+  "licenseURL": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "url": "https://upload.wikimedia.org/wikipedia/commons/2/21/%E5%99%B9%E5%99%B9%E8%8C%B6%E9%A4%90%E5%BB%B32021%E5%B9%B47%E6%9C%88%E5%88%9D%E7%9A%84%E5%8D%88%E9%A4%90%E9%A4%90%E7%89%8C-tweaked.jpg",
+  "sha256": "723ce65b4cd0590a1b6e22f150bd16ca8a34799b39de904886bb0a6a341ad8d8",
+  "imageSize": [
+    3041,
+    2224
+  ],
+  "clip": [
+    1750,
+    1290,
+    2860,
+    1990
+  ],
+  "pixelsPerPoint": 4,
+  "rows": [
+    [
+      "奉送咖啡或茶",
+      [
+        1866,
+        1340,
+        2771,
+        1560
+      ]
+    ],
+    [
+      "凍飲加$2",
+      [
+        1877,
+        1568,
+        2564,
+        1767
+      ]
+    ],
+    [
+      "汽水加$3",
+      [
+        1885,
+        1773,
+        2565,
+        1954
+      ]
+    ]
+  ]
+}

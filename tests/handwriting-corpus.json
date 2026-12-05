@@ -1,0 +1,562 @@
+{
+  "format": 1,
+  "index": "https://www.districtcouncils.gov.hk/kt/tc_chi/records/reg_interests.php?dc=6",
+  "coordinateSystem": "1-based PDF page number; x0,y0,x1,y1 in original top-left page points. Each region is a single historical scan area.",
+  "sources": [
+    {
+      "id": "chanyiuhung",
+      "writer": "陳耀雄先生",
+      "split": "dev",
+      "url": "https://www.districtcouncils.gov.hk/kt/doc/2020_2023/reg_member/1814/chanyiuhung.pdf",
+      "sha256": "db5f66c3d5b3a47d4915ee59153c20ab96fbd8ffb87f3b69a3a984671b70a11a",
+      "regions": [
+        {
+          "id": "occupation",
+          "page": 7,
+          "clip": [
+            76,
+            478,
+            158,
+            507
+          ],
+          "rows": [
+            [
+              "總經理",
+              [
+                78,
+                478,
+                154,
+                505
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "sector",
+          "page": 7,
+          "clip": [
+            322,
+            477,
+            411,
+            508
+          ],
+          "rows": [
+            [
+              "五金製造",
+              [
+                326,
+                479,
+                410,
+                504
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fupikchun",
+      "writer": "符碧珍女士",
+      "split": "dev",
+      "url": "https://www.districtcouncils.gov.hk/kt/doc/2020_2023/reg_member/1851/fupikchun.pdf",
+      "sha256": "9f3ec3a98cb2c370511a387ccca5a3eceb6f1d38853019fb81d5bc3f74bc2d8b",
+      "regions": [
+        {
+          "id": "roles",
+          "page": 6,
+          "clip": [
+            56,
+            459,
+            154,
+            520
+          ],
+          "rows": [
+            [
+              "部門經理",
+              [
+                60,
+                462,
+                149,
+                487
+              ]
+            ],
+            [
+              "旅遊業",
+              [
+                70,
+                491,
+                146,
+                516
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "sector",
+          "page": 6,
+          "clip": [
+            306,
+            462,
+            378,
+            494
+          ],
+          "rows": [
+            [
+              "旅遊",
+              [
+                310,
+                467,
+                374,
+                492
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cheungpuikong",
+      "writer": "張培剛先生",
+      "split": "dev",
+      "url": "https://www.districtcouncils.gov.hk/kt/doc/2020_2023/reg_member/1818/cheungpuikong.pdf",
+      "sha256": "33e084d78ac4500f88bb1cf50edde835ab5047ef9a31c400f55b16f4210cc30e",
+      "regions": [
+        {
+          "id": "roles",
+          "page": 1,
+          "clip": [
+            93,
+            457,
+            284,
+            525
+          ],
+          "rows": [
+            [
+              "助理統籌主任",
+              [
+                99,
+                461,
+                246,
+                491
+              ]
+            ],
+            [
+              "高級公共關係主任",
+              [
+                97,
+                493,
+                280,
+                521
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "sectors",
+          "page": 1,
+          "clip": [
+            317,
+            457,
+            382,
+            524
+          ],
+          "rows": [
+            [
+              "政黨",
+              [
+                321,
+                459,
+                379,
+                494
+              ]
+            ],
+            [
+              "建築",
+              [
+                321,
+                493,
+                379,
+                524
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nganmanyu",
+      "writer": "顏汶羽博士",
+      "split": "dev",
+      "url": "https://www.districtcouncils.gov.hk/kt/doc/2020_2023/reg_member/1892/nganmanyu.pdf",
+      "sha256": "1709a02b87cd7f94615ec72c9dd271a4d1b598d16ba5156ccd82e6df81a3ec0e",
+      "regions": [
+        {
+          "id": "roles",
+          "page": 19,
+          "clip": [
+            67,
+            98,
+            373,
+            259
+          ],
+          "rows": [
+            [
+              "彩盈邨居民聯會主席",
+              [
+                67,
+                101,
+                188,
+                125
+              ]
+            ],
+            [
+              "青言社召集人",
+              [
+                67,
+                134,
+                147,
+                157
+              ]
+            ],
+            [
+              "九龍社團聯會副秘書長兼青年事務委員會主席",
+              [
+                67,
+                161,
+                367,
+                192
+              ]
+            ],
+            [
+              "民建聯副秘書長",
+              [
+                68,
+                200,
+                180,
+                224
+              ]
+            ],
+            [
+              "香港龍獅節籌備委員會秘書長",
+              [
+                68,
+                229,
+                255,
+                256
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hsuyauwai",
+      "writer": "許有為先生",
+      "split": "holdout",
+      "url": "https://www.districtcouncils.gov.hk/kt/doc/2020_2023/reg_member/1853/hsuyauwai.pdf",
+      "sha256": "1aa56859bde37d2691d29208f982b68e0a492837909062e11b65b40055f2ffed",
+      "regions": [
+        {
+          "id": "occupation",
+          "page": 6,
+          "clip": [
+            146,
+            458,
+            295,
+            490
+          ],
+          "rows": [
+            [
+              "風險管理部門法務主任",
+              [
+                148,
+                460,
+                289,
+                488
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "sector",
+          "page": 6,
+          "clip": [
+            309,
+            460,
+            345,
+            491
+          ],
+          "rows": [
+            [
+              "貿易",
+              [
+                311,
+                462,
+                338,
+                489
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "orchongshing",
+      "writer": "柯創盛先生",
+      "split": "holdout",
+      "url": "https://www.districtcouncils.gov.hk/kt/doc/2020_2023/reg_member/1893/orchongshing.pdf",
+      "sha256": "973092ec1f2486a4a669f04987456ae7e714a9f8b29940e18ca985a9c0d9768b",
+      "regions": [
+        {
+          "id": "position",
+          "page": 6,
+          "clip": [
+            61,
+            467,
+            288,
+            532
+          ],
+          "rows": [
+            [
+              "香港特別行政區立法會",
+              [
+                69,
+                469,
+                281,
+                507
+              ]
+            ],
+            [
+              "議員",
+              [
+                76,
+                503,
+                138,
+                531
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "sector",
+          "page": 6,
+          "clip": [
+            337,
+            465,
+            474,
+            500
+          ],
+          "rows": [
+            [
+              "社會服務",
+              [
+                345,
+                468,
+                466,
+                496
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tamsiucheuk",
+      "writer": "譚肇卓先生",
+      "split": "holdout",
+      "url": "https://www.districtcouncils.gov.hk/kt/doc/2020_2023/reg_member/1897/tamsiucheuk.pdf",
+      "sha256": "ac8b846a26b47fd1d77c204bd18d94b74026d9f2c990ee6011a471136e953775",
+      "regions": [
+        {
+          "id": "occupation",
+          "page": 6,
+          "clip": [
+            129,
+            443,
+            225,
+            478
+          ],
+          "rows": [
+            [
+              "項目主任",
+              [
+                134,
+                446,
+                218,
+                475
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "sector",
+          "page": 6,
+          "clip": [
+            341,
+            447,
+            430,
+            480
+          ],
+          "rows": [
+            [
+              "社區服務",
+              [
+                344,
+                450,
+                425,
+                478
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "associations",
+          "page": 19,
+          "clip": [
+            129,
+            87,
+            330,
+            216
+          ],
+          "rows": [
+            [
+              "彩盈邨居民聯會",
+              [
+                133,
+                89,
+                325,
+                114
+              ]
+            ],
+            [
+              "彩德邨居民聯會",
+              [
+                137,
+                117,
+                324,
+                145
+              ]
+            ],
+            [
+              "觀塘民聯會",
+              [
+                140,
+                152,
+                259,
+                176
+              ]
+            ],
+            [
+              "九龍社團聯會",
+              [
+                146,
+                187,
+                275,
+                211
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "titles",
+          "page": 19,
+          "clip": [
+            377,
+            84,
+            472,
+            212
+          ],
+          "rows": [
+            [
+              "總幹事",
+              [
+                382,
+                86,
+                438,
+                111
+              ]
+            ],
+            [
+              "總幹事",
+              [
+                385,
+                119,
+                438,
+                142
+              ]
+            ],
+            [
+              "部長",
+              [
+                387,
+                153,
+                429,
+                173
+              ]
+            ],
+            [
+              "常務理事",
+              [
+                389,
+                187,
+                466,
+                208
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pangchisang",
+      "writer": "龐智笙先生",
+      "split": "holdout",
+      "url": "https://www.districtcouncils.gov.hk/kt/doc/2020_2023/reg_member/1894/pangchisang.pdf",
+      "sha256": "2c81f904370cb4bb836395e27dfd365f38a4bd1dc11fcaed5303e603465adcf2",
+      "regions": [
+        {
+          "id": "company-suffix",
+          "page": 9,
+          "clip": [
+            132,
+            477,
+            249,
+            521
+          ],
+          "rows": [
+            [
+              "設計有限公司",
+              [
+                134,
+                478,
+                244,
+                520
+              ]
+            ]
+          ]
+        },
+        {
+          "id": "sector",
+          "page": 9,
+          "clip": [
+            324,
+            477,
+            374,
+            515
+          ],
+          "rows": [
+            [
+              "設計",
+              [
+                326,
+                482,
+                371,
+                514
+              ]
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

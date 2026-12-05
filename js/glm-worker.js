@@ -91,12 +91,21 @@ function pdf4AgentGlmWorker() {
   async function recognize(canvas,box) {
     const [x,y,right,bottom]=box;
     const w=right-x,h=bottom-y;
-    const margin=Math.max(3,Math.ceil(h*0.20));
-    const scale=Math.min(1,1280/(w+margin*2),224/(h+margin*2));
-    const width=Math.max(28,Math.round((w+margin*2)*scale)),height=Math.max(28,Math.round((h+margin*2)*scale));
-    const crop=new OffscreenCanvas(width,height), ctx=crop.getContext('2d',{willReadFrequently:true});
+    // The vision processor independently rounds width and height to a grid.
+    // Fit the ink at three merged-patch heights and center it on an aligned
+    // white canvas. Long lines use the width budget to limit GPU work.
+    const vision = processor.image_processor;
+    const cell = vision.patch_size * vision.merge_size;
+    const margin = Math.max(3, Math.ceil(h * 0.2));
+    const scale = Math.min(3 * cell / h, 45 * cell / (w + 2 * margin), 8 * cell / (h + 2 * margin));
+    const rows = Math.max(1, Math.ceil((h + 2 * margin) * scale / cell));
+    const minCells = Math.ceil(vision.min_pixels / (cell * cell * vision.config.temporal_patch_size));
+    const cols = Math.max(1, Math.ceil((w + 2 * margin) * scale / cell), Math.ceil(minCells / rows));
+    const width = cols * cell, height = rows * cell;
+    const crop = new OffscreenCanvas(width,height), ctx = crop.getContext('2d',{willReadFrequently:true});
     ctx.fillStyle='#fff';ctx.fillRect(0,0,width,height);
-    ctx.drawImage(canvas,x,y,w,h,margin*scale,margin*scale,w*scale,h*scale);
+    const inkWidth = w * scale, inkHeight = h * scale;
+    ctx.drawImage(canvas,x,y,w,h,(width - inkWidth)/2,(height - inkHeight)/2,inkWidth,inkHeight);
     const rgba=ctx.getImageData(0,0,width,height).data;
     const image=new library.RawImage(rgba,width,height,4).rgb();
     const inputs=await processor(prompt,image);

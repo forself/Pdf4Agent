@@ -1,5 +1,5 @@
 {
-  "started": "2026-12-05T08:52:05.778Z",
+  "started": "2026-12-05T13:38:28.820Z",
   "runtime": "v24.16.0",
   "transport": "stdio",
   "browser": "installed Chromium via native CDP",
@@ -7,7 +7,7 @@
     {
       "name": "modern discovery without initialize",
       "status": "PASS",
-      "durationMs": 120,
+      "durationMs": 165,
       "details": {
         "supportedVersions": [
           "2026-07-28",
@@ -18,7 +18,7 @@
     {
       "name": "complete generated tool catalog and local schemas",
       "status": "PASS",
-      "durationMs": 4,
+      "durationMs": 5,
       "details": {
         "count": 32
       }
@@ -31,22 +31,22 @@
     {
       "name": "legacy initialize and initialized notification",
       "status": "PASS",
-      "durationMs": 1
+      "durationMs": 2
     },
     {
       "name": "UTF-8 framing, parse errors, invalid batches and modern metadata isolation",
       "status": "PASS",
-      "durationMs": 13
+      "durationMs": 20
     },
     {
       "name": "workspace traversal, absolute paths, hardlinks and symlinks blocked",
       "status": "PASS",
-      "durationMs": 19
+      "durationMs": 13
     },
     {
       "name": "real browser inspect including form schema",
       "status": "PASS",
-      "durationMs": 882,
+      "durationMs": 971,
       "details": {
         "ok": true,
         "pageCount": 1,
@@ -89,14 +89,14 @@
     {
       "name": "merge actual PDFs and inspect five output pages",
       "status": "PASS",
-      "durationMs": 218,
+      "durationMs": 216,
       "details": {
         "output": {
           "mime": "application/pdf",
-          "path": "pdf4agent-output-f81e2a1f-882f-482e-b642-0cbc31da620c/001-合併文件.pdf",
+          "path": "pdf4agent-output-7b16ce8d-d1df-4915-bb89-193c1ce9c73e/001-合併文件.pdf",
           "name": "合併文件.pdf",
           "size": 2207,
-          "sha256": "29326742708d1120d080b9d3333db7c9025e933d493fda334865b9f44bd29509"
+          "sha256": "e243bf67bb3ad6baf40746846d7002c2b99cee92524f7e6ead7bce3ef718b11d"
         },
         "pages": 5
       }
@@ -104,25 +104,25 @@
     {
       "name": "per-input range and reorder preserve selected actual pages",
       "status": "PASS",
-      "durationMs": 624,
+      "durationMs": 629,
       "details": {
         "output": {
           "mime": "application/pdf",
-          "path": "pdf4agent-output-6eb6b703-5138-4c44-ae82-121c24c23e65/001-001-合併文件_重新排序.pdf",
+          "path": "pdf4agent-output-e9410b56-676a-4cf4-b32f-babd8779fe04/001-001-合併文件_重新排序.pdf",
           "name": "001-合併文件_重新排序.pdf",
-          "size": 1605,
-          "sha256": "513c8644bfcb680cbfb6f6c3b4b99494a22d663371dadf1a240589bbc247de20"
+          "size": 1606,
+          "sha256": "d8ae5264aee9b1e582b4f6dd8fe182fce4b51c3c22cd5f08313ffe2f2cd62fa2"
         }
       }
     },
     {
       "name": "image attachment, PNG to PDF and actual output rendering",
       "status": "PASS",
-      "durationMs": 454,
+      "durationMs": 462,
       "details": {
         "rendered": {
           "mime": "image/png",
-          "path": "pdf4agent-output-efdbfe2c-7bcc-41c3-8bbd-48fa2346b26b/001-001-sample-three-pages_浮水印_第001頁.png",
+          "path": "pdf4agent-output-c16b7613-d62f-4a5c-aab9-b936ad48791a/001-001-sample-three-pages_浮水印_第001頁.png",
           "name": "001-sample-three-pages_浮水印_第001頁.png",
           "size": 12068,
           "sha256": "c7059a18e7651cf11e66446ba6461314e8e55a9482f6b8cd3e67ba2db0892106"
@@ -132,18 +132,18 @@
     {
       "name": "HTML conversion in API iframe has visible rendered document pixels",
       "status": "PASS",
-      "durationMs": 374,
+      "durationMs": 454,
       "details": {
         "output": {
           "mime": "application/pdf",
-          "path": "pdf4agent-output-5fe6be51-3680-44e0-9745-5302763c8c63/001-advanced-local.pdf",
+          "path": "pdf4agent-output-fd22ffbe-7b83-4cf6-916f-ac6ec348a5f2/001-advanced-local.pdf",
           "name": "advanced-local.pdf",
           "size": 6883,
-          "sha256": "8e8f7bd336789f46d656af415c8ad589891b0755d7b6f4f6b2f75c8d3cb26ed9"
+          "sha256": "9b393be62f7b6d1042a62fe99f72575f57e5d4a3b69e8ba96f87e1d50c96252d"
         },
         "rendered": {
           "mime": "image/png",
-          "path": "pdf4agent-output-676069d1-ef93-4ff4-9705-3a41f5563239/001-001-advanced-local_第001頁.png",
+          "path": "pdf4agent-output-0d59e9e4-1c7b-457c-bbf6-2c8645bc79b5/001-001-advanced-local_第001頁.png",
           "name": "001-advanced-local_第001頁.png",
           "size": 24808,
           "sha256": "8b50756e22644a64ac60b24d25a534cd43ec27901b4558a162d275feb3183f48"
@@ -156,28 +156,28 @@
     {
       "name": "encryption, wrong password and successful decryption",
       "status": "PASS",
-      "durationMs": 509,
+      "durationMs": 410,
       "details": {
         "encrypted": {
           "mime": "application/pdf",
-          "path": "pdf4agent-output-ba936551-327e-46c7-9955-bd7516a996ce/001-sample-two-pages_已加密.pdf",
+          "path": "pdf4agent-output-6f23ba0e-dfdb-4f63-afa6-e4dbb76940fe/001-sample-two-pages_已加密.pdf",
           "name": "sample-two-pages_已加密.pdf",
           "size": 2144,
-          "sha256": "0bf268ca49f3caecb8adb261e3df518ce5c3236251a2d70459de75a60694629b"
+          "sha256": "d5c4cdfe3561aff232fb14f65452f6fa63bb7b9ce75e108146d23b80d1abd9c3"
         },
         "decrypted": {
           "mime": "application/pdf",
-          "path": "pdf4agent-output-7169f02d-1fe5-4cca-9a1a-e0b6b136e2a0/001-001-sample-two-pages_已加密_已解密.pdf",
+          "path": "pdf4agent-output-fd0bda72-3941-42f2-b5b9-6e3c19d82e22/001-001-sample-two-pages_已加密_已解密.pdf",
           "name": "001-sample-two-pages_已加密_已解密.pdf",
           "size": 1499,
-          "sha256": "d0ca9c2db9da2697a1cbac5ef5a15a3b013621c43f22fd72ccf09817cda516bf"
+          "sha256": "c016e42daf2df9c3a3c3e7a37878acc5bde17e07912867097322b079b650267d"
         }
       }
     },
     {
       "name": "offline lightweight DOCX input and editable PDF-to-DOCX output",
       "status": "PASS",
-      "durationMs": 788,
+      "durationMs": 445,
       "details": {
         "output": {
           "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -195,29 +195,29 @@
           "ocrPages": [],
           "sourcePages": 4,
           "editablePages": 2,
-          "path": "pdf4agent-output-1eef7fb5-4675-461c-b972-5dbbee7d187a/001-reverse-office-source.docx",
+          "path": "pdf4agent-output-87fa0c39-34b3-4c52-846d-f37b523f7c54/001-reverse-office-source.docx",
           "name": "reverse-office-source.docx",
           "size": 3892,
-          "sha256": "7abe694622aef3589144634b9bec1f4f3b7f8b61f3d296c89b7eccddc12f50a0"
+          "sha256": "6ae95610d8ef04f802a2a9c8ec352e40810f7b0093399149a63af80b3f80fa24"
         }
       }
     },
     {
       "name": "malformed files, out-of-range pages, invalid options and missing paths",
       "status": "PASS",
-      "durationMs": 198
+      "durationMs": 209
     },
     {
       "name": "genuine scan OCR produces searchable text using local worker/model",
       "status": "PASS",
-      "durationMs": 827,
+      "durationMs": 878,
       "details": {
         "output": {
           "mime": "application/pdf",
-          "path": "pdf4agent-output-34509a21-a7b9-47cb-9e7b-2ee73945bf14/001-advanced-scan_OCR.pdf",
+          "path": "pdf4agent-output-a8172a0e-0c8d-491e-bd2d-205fdf78778d/001-advanced-scan_OCR.pdf",
           "name": "advanced-scan_OCR.pdf",
-          "size": 35746,
-          "sha256": "ef52bd8cb8073122e0e833440f0733af65355b9e66e1496385040dcf6f4d832f"
+          "size": 35747,
+          "sha256": "deb4b01192834ee38fd4da9e3c08eb84663cc65843f05bd7857f86f9b74ec1b6"
         },
         "progressMessages": 19,
         "text": "OFFLINE OCR TEST\nDOCUMENT 2026\nHELLO WORLD"
@@ -226,7 +226,7 @@
     {
       "name": "cancel active OCR: no response/output and reusable frontend client",
       "status": "PASS",
-      "durationMs": 457,
+      "durationMs": 454,
       "details": {
         "cancelledRequest": 45
       }
@@ -236,14 +236,14 @@
       "status": "PASS",
       "durationMs": 211,
       "details": {
-        "first": "pdf4agent-output-1f30341d-5fbd-4a94-866c-9ca909d9b1cc/001-same.pdf",
-        "second": "pdf4agent-output-387f926b-2d04-4261-a5eb-a22c47865d41/001-same.pdf"
+        "first": "pdf4agent-output-99619ebf-5edd-4658-88a4-328061176a90/001-same.pdf",
+        "second": "pdf4agent-output-a8c68a81-ca2c-44a8-bcfe-4fc43736bd50/001-same.pdf"
       }
     },
     {
       "name": "browser external network blocked in page and worker; static server confines assets",
       "status": "PASS",
-      "durationMs": 613,
+      "durationMs": 600,
       "details": {
         "blockedRequests": [
           "https://example.com/mcp-verification",
@@ -252,7 +252,7 @@
       }
     }
   ],
-  "finished": "2026-12-05T08:52:13.801Z",
+  "finished": "2026-12-05T13:38:36.712Z",
   "passed": 18,
   "failed": 0
 }

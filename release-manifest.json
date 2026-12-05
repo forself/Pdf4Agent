@@ -1,7 +1,7 @@
 {
   "format": 1,
   "product": "Pdf4Agent",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "files": [
     {
       "path": ".gitattributes",
@@ -40,8 +40,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 24364,
-      "sha256": "6e3396f09332778c34544a48d22c8eab9feccb6aa2a882c795719805acd1c1d4"
+      "bytes": 24466,
+      "sha256": "6652b2bf7b5232dd94883bcdd2bfe296bff4b67ef9fca0a838c705022d9354c9"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -50,8 +50,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "bytes": 18372,
-      "sha256": "050f92071a47d2cf7a0e5c773df176bedd21ff16e7576a15a9ee8d097f6d4c3f"
+      "bytes": 23343,
+      "sha256": "14ef0b2b98d33e389eaed1203a34ff8727ad4e08a739fd10bdbe08265c0cd81d"
     },
     {
       "path": "api/README.md",
@@ -205,8 +205,8 @@
     },
     {
       "path": "js/glm-worker.js",
-      "bytes": 7136,
-      "sha256": "4bab9890e0822ef5bbce7480422cfc1e8eeb923abf776d3c9e411db68cbb1457"
+      "bytes": 7805,
+      "sha256": "11250b0e0f509748911a79801622680b3337d4c441d1e86a7994fbea705f4ef5"
     },
     {
       "path": "js/handwriting-pack-info.js",
@@ -4411,17 +4411,17 @@
     {
       "path": "offline-manifest.json",
       "bytes": 54001,
-      "sha256": "2b578f0ba45a9c2ba03d14f3db590ab782b91a7c609b25c2ebb851f70da2d670"
+      "sha256": "bca62e0d50630e2a0920f1059b46f2cbf3efada4f9da6dd870cb4ced8aa28813"
     },
     {
       "path": "package-lock.json",
       "bytes": 36696,
-      "sha256": "5dcf5ead8ce794a6b2146b5b2ea00d4a9d2e4ec34b802b7be736cfddd0212810"
+      "sha256": "20266708b45bdc28dacd79ef9c4f6cc5b350134d1417e2324b74645a938d5dbe"
     },
     {
       "path": "package.json",
       "bytes": 1518,
-      "sha256": "d8105ec90d557efe3ee505135815ed0c29b9a2a602c603f8976178a9e8b6f7d5"
+      "sha256": "1ca28736b854ce5157a820300d9850afb7bfaf9a3a70d5b076c2bfecd3b1a0e4"
     },
     {
       "path": "portable/app.js",
@@ -4605,8 +4605,8 @@
     },
     {
       "path": "scripts/verify-package.mjs",
-      "bytes": 11057,
-      "sha256": "d3b7bbc13066b3724854624ba0eeb50a7c583a4db7efd5ceb5f9b4b2a14cc9a3"
+      "bytes": 12187,
+      "sha256": "2f61f757ed46411c75133203afbd5bb262baea0c0667400099cc4b2a7ea038d7"
     },
     {
       "path": "start.cmd",
@@ -4666,7 +4666,7 @@
     {
       "path": "tests/api-cross-origin-report.json",
       "bytes": 971,
-      "sha256": "a78747c68a61a3ecc3704f07802724085bab9821ddc24cc1c9ab0b2935f891a6"
+      "sha256": "3d8b9f646ccbda4e21fdb527a39a23289c9b7a0de73ec11def0a66f00e467180"
     },
     {
       "path": "tests/api-cross-origin.mjs",
@@ -4675,8 +4675,8 @@
     },
     {
       "path": "tests/api-verification-report.json",
-      "bytes": 25764,
-      "sha256": "f463d692f4571d3c3df2bc3f981d9c1cbbe5ff317bfd01b9f57b47fd6557da1f"
+      "bytes": 25765,
+      "sha256": "30c7f54331d3fb657a2b22843123786a82a4b624f653b42058ee6f63697b8980"
     },
     {
       "path": "tests/browser.css",
@@ -4811,7 +4811,7 @@
     {
       "path": "tests/file-edge-ui-report.json",
       "bytes": 21687,
-      "sha256": "1e80182bd8affd8a61ef51528a749a7476201a704fa29701b0ffcd47c7217179"
+      "sha256": "35c2eee159ccc72a4d64c1ba67e7b0d11b3d8441b4574bf35e92906cc62f0700"
     },
     {
       "path": "tests/file-inspect.py",
@@ -4821,7 +4821,7 @@
     {
       "path": "tests/file-ui-report.json",
       "bytes": 21687,
-      "sha256": "f31d3eb0ab2b9ce8507fb2c5ae3734d7f6e8e26e85af1108ecf9ee5499c2bce0"
+      "sha256": "493c7a6141c1e26aa19ccaf1ecfff4c10bc6be83111f274fbf460e54ed014fc3"
     },
     {
       "path": "tests/file-ui.mjs",
@@ -4991,12 +4991,12 @@
     {
       "path": "tests/glm-api-mcp-report.json",
       "bytes": 815,
-      "sha256": "b140914d8b411809ab8407c7ec03ba35555a613d9613ce614136dfa439554da3"
+      "sha256": "22d446c6095b28c256b94bae60db620f36dd303cb8b9f026e935ed06207147ea"
     },
     {
       "path": "tests/glm-ocr-report.json",
-      "bytes": 26924,
-      "sha256": "116caa610ba8de9d289bb3e5da65c7e2619c4a4a147ab7b7d0d905671d667cca"
+      "bytes": 26931,
+      "sha256": "824bf687072da744438feae669f966b8180495fcfa1def9f0e8aa7438c8cd00e"
     },
     {
       "path": "tests/glm-ocr.mjs",
@@ -5004,14 +5004,74 @@
       "sha256": "a28757641e4d84296b124f9c29b716b8b801d004e1d5183a53a5d44ba4eef1db"
     },
     {
+      "path": "tests/handwriting-ablation-report.json",
+      "bytes": 282973,
+      "sha256": "2e554b959bd7266b335d6d41ad04c523e14a723fe4cc43da768ca6097fdd9261"
+    },
+    {
+      "path": "tests/handwriting-ablation-summary.mjs",
+      "bytes": 5610,
+      "sha256": "fa69fe6137e4f95352cf5013ba2c3bc7211b86882a2ac8dc6b33bb2787e5cbc2"
+    },
+    {
+      "path": "tests/handwriting-ablation-ui-report.json",
+      "bytes": 1756,
+      "sha256": "44bf227557f45415d4f3701b1cf2d780f1bbb6153d29d1dc3ad63042ea164de0"
+    },
+    {
+      "path": "tests/handwriting-ablation-ui.mjs",
+      "bytes": 6013,
+      "sha256": "7a44dbf47a7692ad381465eb12e9ccb391636a8ef8440d237985e441a6ea454b"
+    },
+    {
+      "path": "tests/handwriting-ablation.mjs",
+      "bytes": 13102,
+      "sha256": "efff87097703fda0109748da034a5b330c14b0a6c7ffe9df0a3453cd0d24fa5c"
+    },
+    {
       "path": "tests/handwriting-api-mcp.mjs",
       "bytes": 9556,
       "sha256": "e973199aa5f7144458779b40a2fc42070d29f03fe861dbbaae1a9c1eb26130af"
     },
     {
+      "path": "tests/handwriting-chalkboard.json",
+      "bytes": 1027,
+      "sha256": "c858c78dd89e792de922122adc39fbfce4338dbd5d5b466ccae1457edb137275"
+    },
+    {
+      "path": "tests/handwriting-context-candidate.patch",
+      "bytes": 3166,
+      "sha256": "40562c305792966705404341c5c27bb2447d9737f23ba38c30661ba94f708df0"
+    },
+    {
+      "path": "tests/handwriting-corpus.json",
+      "bytes": 11666,
+      "sha256": "c09219bb4c1d3ffdda3849583449e6cef07d16a2628f47081cae60c5161d04dc"
+    },
+    {
+      "path": "tests/handwriting-corpus.md",
+      "bytes": 5774,
+      "sha256": "248b01a08c8a4cec642a8f03ce6cff4bb248620f407a979f8bb7b25f6a4c8e3c"
+    },
+    {
+      "path": "tests/handwriting-corpus.py",
+      "bytes": 5938,
+      "sha256": "264da02f6e73453bb7101432f9b41535914d835a1cae430373c775ff07ca1899"
+    },
+    {
+      "path": "tests/handwriting-crop-alternatives.mjs",
+      "bytes": 2429,
+      "sha256": "5c626646aea8e282539474ba834151d137717be8ab86fc157d65631c80736c3d"
+    },
+    {
       "path": "tests/handwriting-geometry.py",
       "bytes": 8975,
       "sha256": "2c8fddab0c38168d4148de119430fd841bda6d48f661f017a12341ac2c23572f"
+    },
+    {
+      "path": "tests/handwriting-legacy-ablation-report.json",
+      "bytes": 29457,
+      "sha256": "6b8e0b35d051c1805e5f90a485a738e6c7adb5e6401ceee410cced9564c60e2a"
     },
     {
       "path": "tests/handwriting-pack.mjs",
@@ -5026,7 +5086,7 @@
     {
       "path": "tests/handwriting-verification-report.json",
       "bytes": 17642,
-      "sha256": "2cabd21805ef92c54d1434761f69cec0bc04eb6a0b58621175c2e2fe8cda1663"
+      "sha256": "8ed6d26908c7183ad0d27a18f5501022f8aa367e14a1f734071aeae20cbaac00"
     },
     {
       "path": "tests/html-parser-probe.js",
@@ -5071,7 +5131,7 @@
     {
       "path": "tests/mcp-verification-report.json",
       "bytes": 8067,
-      "sha256": "6f8aea628b0e9abf9c0c93a825ca3fd13e2e12efb6a87630283cd803a540160a"
+      "sha256": "34c0309ecf016421940b6f83dd6c9a6f74234d9784595f970bd7b749d5605fd5"
     },
     {
       "path": "tests/ocr-engine-ui.js",
@@ -5091,7 +5151,7 @@
     {
       "path": "tests/ocr-text-preview-report.json",
       "bytes": 1933,
-      "sha256": "cc09dcb07f1334a109d79752fb65db1888fffff31c89abd509f12f08f212f9ba"
+      "sha256": "059c241e5a03ebb0e7328f7acbff32a3477aac9edad5ecf4b44a747be773a0c4"
     },
     {
       "path": "tests/ocr-text-preview.mjs",
@@ -5201,17 +5261,17 @@
     {
       "path": "tests/publication-license-audit.json",
       "bytes": 3870,
-      "sha256": "aaddcf9ec270135a81203e8827a859800b52c41db28c1c4a39f6054275545734"
+      "sha256": "52794e18b4d9af1032cd11e2775cdee42601fa1a5c4a04507d965499d106c038"
     },
     {
       "path": "tests/release-ui-report.json",
       "bytes": 7790,
-      "sha256": "0b0be2565d215ff171e7fe1491ba065f66dab34f72903c0c36ad6e4d23f74ae4"
+      "sha256": "816095432c5a78b81ebc69d5f9e528f40514a948b1e33f966112b983bbbd3fc0"
     },
     {
       "path": "tests/resource-progress-report.json",
       "bytes": 11046,
-      "sha256": "1df649fc234bae4c028a0e0d0d453a1dc46a482dd750993ebecf4b6b92453e13"
+      "sha256": "1ad13e94ce9d16960c4e6d9cecec32fdf39f5f3b70f4fd2ce98a06967f8316df"
     },
     {
       "path": "tests/resource-progress.mjs",

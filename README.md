@@ -17,7 +17,7 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 | 橫排手寫文字（PP-OCRv6） | 手機、一般電腦，或優先考慮速度 | [手寫模型包](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) |
 | GLM-OCR 手寫辨識（Q4） | 想以視覺語言模型複查橫排手稿、具備 WebGPU 的高效能電腦 | [GLM-OCR 獨立包](https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip) |
 
-**下載及 OCR 時間可能大幅增加。** GLM-OCR 獨立包約 740 MiB，需要支援 WebGPU 的瀏覽器與顯示卡，建議使用記憶體充足的電腦。同一頁 34 個繁中手寫字的斷網實測中，PP-OCRv6 為 4 個字元差異、平均 1.88 秒，GLM-OCR 為 7 個字元差異、平均 8.61 秒。可先用一頁評估自己的筆跡。[實測方法與結果](VALIDATION.md)
+**下載及 OCR 時間可能大幅增加。** GLM-OCR 獨立包約 740 MiB，需要支援 WebGPU 的瀏覽器與顯示卡，建議使用記憶體充足的電腦。v1.8.1 調整送入 GLM-OCR 的文字行尺寸。另留出的四位填報人共有 81 個參考字元，在 1.5 倍解析度，舊版與新版 GLM-OCR 分別有 48、44 個字元差異，PP-OCRv6 有 18 個。這批繁中手寫表格以 PP-OCRv6 較準。可先用一頁評估自己的筆跡。[實測方法與結果](VALIDATION.md)
 
 先下載主程式及選用的單一模型包，僅解壓主程式。斷網後以瀏覽器開啟 `index.html`，進入「OCR 文字辨識」，選擇 PDF、原稿類型及對應的模型 ZIP，再執行辨識。畫面會顯示模型包讀取與校驗進度、引擎初始化及目前頁碼。完成後可逐頁校對預覽，下載的 PDF 可搜尋相同文字。兩個模型可分次辨識同一份文件。這一版的 GLM-OCR 會依橫排墨跡切行轉錄，適合行距清楚的手稿。直書、多欄或圖表頁請特別檢查分行和閱讀順序。
 

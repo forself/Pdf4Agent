@@ -74,6 +74,18 @@ if (!glmAgent.pass || glmAgent.pack?.sha256!==glmPin[1] || !glmAgent.apiAndMcpEx
     !glmAgent.api?.crossOrigin || glmAgent.api.externalRequests!==0 || !glmAgent.ordinaryLimitsChecked) {
   throw Error('Missing GLM-OCR browser API or local MCP verification for this pack');
 }
+const ablation=await json('tests/handwriting-ablation-report.json');
+const ablationUI=await json('tests/handwriting-ablation-ui-report.json');
+const selectedHash=hash(await bytes('js/glm-worker.js'));
+const selected=Object.entries(ablation.workerSHA256).find(([key,sha])=>key.startsWith('glm:') && sha===selectedHash);
+const baseline=ablation.results.find(c=>c.split==='holdout' && c.mode==='glm' && c.variant==='release' && c.scale===1.5 && c.crop==='auto');
+const winner=ablation.results.find(c=>c.split==='holdout' && c.mode==='glm' && 'glm:'+c.variant===selected?.[0] && c.scale===1.5 && c.crop==='auto');
+if(!baseline || !winner || baseline.characters!==winner.characters || winner.writers.length<4 ||
+   winner.edits>=baseline.edits || ablation.networkRequests.length || !ablationUI.pass ||
+   ablationUI.workerSHA256!==selectedHash || ablationUI.pages.length!==winner.pages ||
+   ablationUI.webRequests.length || !ablationUI.pages.every(p=>p.bothReadersMatch && p.unchangedPixels && p.previewMatchesWorker)){
+  throw Error('The packaged handwriting recognizer needs matching held-out accuracy and offline PDF evidence');
+}
 const reverseUI=await json('tests/reverse-office-verification-report.json');
 const ui=await json('tests/release-ui-report.json');
 if(ui.version!==release.version||!ui.pass||Object.values(ui.suites).some(s=>[...s.cases,...s.checks].some(c=>c.pass!==true)))throw Error('Failed release UI verification');

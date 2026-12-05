@@ -1,6 +1,6 @@
 {
   "suite": "recognized-text-preview",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "cases": [
     {
       "protocol": "http:",
@@ -24,7 +24,7 @@
         "",
         "THIRD PAGE \nBLUE OCEAN\n"
       ],
-      "downloadSHA256": "1c6b0f68ae5fda9fd51bf8d4d0e10a8fc2749b8d49a32657220ed81d70ec4420",
+      "downloadSHA256": "0aa24ed76097496065ddace8ecaf6b470556d6810ad5f932bb51de4de14d7756",
       "previewActionShowsTextInViewport": true,
       "repeatPreview": true,
       "changedSettingsAndRanInViewport": true,
@@ -62,7 +62,7 @@
         "",
         "THIRD PAGE \nBLUE OCEAN\n"
       ],
-      "downloadSHA256": "ac507c2d62742b0c8d8546f3624c6184e0f3d9fcd687ff1280e2fab36dfe4f27",
+      "downloadSHA256": "d08e9f14241ba644bdcffb8a642d1d69a29ed0be94bdf597bc95ae4c4189e066",
       "previewActionShowsTextInViewport": true,
       "repeatPreview": true,
       "changedSettingsAndRanInViewport": true,

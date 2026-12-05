@@ -1,0 +1,71 @@
+{
+  "browser": "158.0.8127.38",
+  "entry": "file:",
+  "webRequests": [],
+  "scriptErrors": [],
+  "variant": "grid84-final",
+  "workerSHA256": "11250b0e0f509748911a79801622680b3337d4c441d1e86a7994fbea705f4ef5",
+  "pages": [
+    {
+      "sample": "hsuyauwai-occupation",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    },
+    {
+      "sample": "orchongshing-position",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    },
+    {
+      "sample": "orchongshing-sector",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    },
+    {
+      "sample": "pangchisang-sector",
+      "previewMatchesWorker": true,
+      "bothReadersMatch": true,
+      "unchangedPixels": true
+    }
+  ],
+  "pass": true
+}

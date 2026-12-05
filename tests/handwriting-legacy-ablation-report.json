@@ -1,0 +1,1519 @@
+{
+  "schema": 1,
+  "browser": "158.0.8127.38",
+  "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+  "workerSHA256": {
+    "pp:release": "8b65697a36be5c522c5af4f97c007e830a4234a60499204ebafb1e7bcca30ffa",
+    "glm:release": "4bab9890e0822ef5bbce7480422cfc1e8eeb923abf776d3c9e411db68cbb1457",
+    "glm:block": "59a0c87b13cc3cfb92ddf3b3eb943ea24de80311ddc3ac0a1805b101d2b40cde"
+  },
+  "modelPackSHA256": {
+    "pp": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
+    "glm": "403b36f36d09d28d218ce54c01e5ae0da6dbaa516b5514c9ef02264b9da90a88"
+  },
+  "annotations": [
+    "tests/handwriting-corpus.json",
+    "tests/handwriting-chalkboard.json"
+  ],
+  "timing": "Seconds describe warm recognition for individual experimental jobs. Some independent accuracy jobs shared the GPU, so these timings should not be used to rank end-to-end product latency. See the separate cold UI benchmark for that measurement.",
+  "method": "Native file:// PDF.js page rendering, unmodified installed model packs, one warm worker per model. Wall time from worker message to line results, excluding initialization, PDF rendering and export. Character edit distance on NFC text with whitespace removed; case, punctuation and character forms retained.",
+  "geometry": "For auto detection, two rectangles match when their horizontal overlap covers at least 25% of the narrower rectangle and their vertical overlap covers at least 40% of the shorter rectangle. Counts of uncovered/split references, orphan or joined detections are diagnostics. Oracle uses the exact independently annotated boxes for both models. Whole-page GLM is a native page input bypassing per-line resampling, capped at 768 output tokens.",
+  "corpusSHA256": [
+    "c9053ab044b3965622513223b14aec575b133d00fdda8258bdc3b9b369313648"
+  ],
+  "scoring": "CER = character insertions, substitutions and deletions divided by the reference length. The primary result concatenates all lines in page order, removes whitespace and normalizes NFC. All other marks, traditional/simplified distinctions and case are scored literally. Empty output from a bounded run is explicitly recorded as a failure and scored as full deletion.",
+  "networkRequests": [],
+  "samples": [
+    {
+      "sample": "legacy",
+      "writer": "mixed-legacy",
+      "split": "dev",
+      "sourceSHA256": "5b2cc80e24a940059a31b805a0c53077bd6175c3af614d9bfe3f386041138138",
+      "reference": "旅遊業\n遊學教育有限公司董事總經理\n中國內地光伏發電\n中國智慧能源有限公司",
+      "refChars": 34
+    }
+  ],
+  "results": [
+    {
+      "split": "dev",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1,
+      "crop": "auto",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 5,
+          "seconds": 0.821,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.1471
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "edits": 5,
+      "characters": 34,
+      "cer": 0.1471,
+      "macroWriterCER": 0.1471,
+      "workerSeconds": 0.821,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1,
+      "crop": "oracle",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 6,
+          "seconds": 0.447,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.1765
+        }
+      ],
+      "layout": {},
+      "edits": 6,
+      "characters": 34,
+      "cer": 0.1765,
+      "macroWriterCER": 0.1765,
+      "workerSeconds": 0.447,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 4,
+          "seconds": 0.889,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.1176
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "edits": 4,
+      "characters": 34,
+      "cer": 0.1176,
+      "macroWriterCER": 0.1176,
+      "workerSeconds": 0.889,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "oracle",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 6,
+          "seconds": 0.438,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.1765
+        }
+      ],
+      "layout": {},
+      "edits": 6,
+      "characters": 34,
+      "cer": 0.1765,
+      "macroWriterCER": 0.1765,
+      "workerSeconds": 0.438,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 3,
+      "crop": "auto",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 5,
+          "seconds": 0.916,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.1471
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "edits": 5,
+      "characters": 34,
+      "cer": 0.1471,
+      "macroWriterCER": 0.1471,
+      "workerSeconds": 0.916,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 3,
+      "crop": "oracle",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 6,
+          "seconds": 0.446,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.1765
+        }
+      ],
+      "layout": {},
+      "edits": 6,
+      "characters": 34,
+      "cer": 0.1765,
+      "macroWriterCER": 0.1765,
+      "workerSeconds": 0.446,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1,
+      "crop": "auto",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 11,
+          "seconds": 3.617,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.3235
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "edits": 11,
+      "characters": 34,
+      "cer": 0.3235,
+      "macroWriterCER": 0.3235,
+      "workerSeconds": 3.617,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1,
+      "crop": "oracle",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 6,
+          "seconds": 2.318,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.1765
+        }
+      ],
+      "layout": {},
+      "edits": 6,
+      "characters": 34,
+      "cer": 0.1765,
+      "macroWriterCER": 0.1765,
+      "workerSeconds": 2.318,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 7,
+          "seconds": 2.991,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.2059
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "edits": 7,
+      "characters": 34,
+      "cer": 0.2059,
+      "macroWriterCER": 0.2059,
+      "workerSeconds": 2.991,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "oracle",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 7,
+          "seconds": 3.927,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.2059
+        }
+      ],
+      "layout": {},
+      "edits": 7,
+      "characters": 34,
+      "cer": 0.2059,
+      "macroWriterCER": 0.2059,
+      "workerSeconds": 3.927,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "page",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 4,
+          "seconds": 8.977,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.1176
+        }
+      ],
+      "layout": {},
+      "edits": 4,
+      "characters": 34,
+      "cer": 0.1176,
+      "macroWriterCER": 0.1176,
+      "workerSeconds": 8.977,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 3,
+      "crop": "auto",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 11,
+          "seconds": 8.316,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.3235
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 5,
+        "unmatchedReference": 0,
+        "splitReference": 1,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "edits": 11,
+      "characters": 34,
+      "cer": 0.3235,
+      "macroWriterCER": 0.3235,
+      "workerSeconds": 8.316,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 3,
+      "crop": "oracle",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 8,
+          "seconds": 12.423,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.2353
+        }
+      ],
+      "layout": {},
+      "edits": 8,
+      "characters": 34,
+      "cer": 0.2353,
+      "macroWriterCER": 0.2353,
+      "workerSeconds": 12.423,
+      "failures": 0,
+      "pages": 1
+    },
+    {
+      "split": "dev",
+      "mode": "glm",
+      "variant": "block",
+      "scale": 1.5,
+      "crop": "auto",
+      "writers": [
+        {
+          "writer": "mixed-legacy",
+          "characters": 34,
+          "edits": 1,
+          "seconds": 6.583,
+          "pages": 1,
+          "failures": 0,
+          "cer": 0.0294
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "edits": 1,
+      "characters": 34,
+      "cer": 0.0294,
+      "macroWriterCER": 0.0294,
+      "workerSeconds": 6.583,
+      "failures": 0,
+      "pages": 1
+    }
+  ],
+  "runs": [
+    {
+      "sample": "legacy",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1,
+      "crop": "auto",
+      "edits": 5,
+      "seconds": 0.821,
+      "lines": [
+        {
+          "box": [
+            31,
+            16,
+            127,
+            62
+          ],
+          "text": "旅游業"
+        },
+        {
+          "box": [
+            26,
+            88,
+            398,
+            130
+          ],
+          "text": "游學教育有限公司董事總经理"
+        },
+        {
+          "box": [
+            22,
+            157,
+            227,
+            205
+          ],
+          "text": "中國內地，光伏发電"
+        },
+        {
+          "box": [
+            22,
+            228,
+            239,
+            268
+          ],
+          "text": "中國智慧能源有限公司"
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          25,
+          17,
+          175,
+          63
+        ],
+        [
+          25,
+          85,
+          399,
+          131
+        ],
+        [
+          25,
+          153,
+          230,
+          199
+        ],
+        [
+          25,
+          221,
+          238,
+          267
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          31,
+          16,
+          127,
+          62
+        ],
+        [
+          26,
+          88,
+          398,
+          130
+        ],
+        [
+          22,
+          157,
+          227,
+          205
+        ],
+        [
+          22,
+          228,
+          239,
+          268
+        ]
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1,
+      "crop": "oracle",
+      "edits": 6,
+      "seconds": 0.447,
+      "lines": [
+        {
+          "box": [
+            25,
+            17,
+            175,
+            63
+          ],
+          "text": "旅游業"
+        },
+        {
+          "box": [
+            25,
+            85,
+            399,
+            131
+          ],
+          "text": "游學教育有限公司董事總经理"
+        },
+        {
+          "box": [
+            25,
+            153,
+            230,
+            199
+          ],
+          "text": "中國內地，光伏发電"
+        },
+        {
+          "box": [
+            25,
+            221,
+            238,
+            267
+          ],
+          "text": "中国智慧能源有限公司"
+        }
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 4,
+      "seconds": 0.889,
+      "lines": [
+        {
+          "box": [
+            51,
+            26,
+            187,
+            91
+          ],
+          "text": "旅游業"
+        },
+        {
+          "box": [
+            40,
+            131,
+            596,
+            196
+          ],
+          "text": "游學教育有限公司董事總經理"
+        },
+        {
+          "box": [
+            38,
+            240,
+            337,
+            307
+          ],
+          "text": "中國內地，光伏发電"
+        },
+        {
+          "box": [
+            37,
+            344,
+            357,
+            401
+          ],
+          "text": "中國智慧能源有限公司"
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          37,
+          25,
+          263,
+          95
+        ],
+        [
+          37,
+          127,
+          599,
+          197
+        ],
+        [
+          37,
+          229,
+          345,
+          299
+        ],
+        [
+          37,
+          331,
+          357,
+          401
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          51,
+          26,
+          187,
+          91
+        ],
+        [
+          40,
+          131,
+          596,
+          196
+        ],
+        [
+          38,
+          240,
+          337,
+          307
+        ],
+        [
+          37,
+          344,
+          357,
+          401
+        ]
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "oracle",
+      "edits": 6,
+      "seconds": 0.438,
+      "lines": [
+        {
+          "box": [
+            37,
+            25,
+            263,
+            95
+          ],
+          "text": "旅避業"
+        },
+        {
+          "box": [
+            37,
+            127,
+            599,
+            197
+          ],
+          "text": "游學教育有限公司董事總经理"
+        },
+        {
+          "box": [
+            37,
+            229,
+            345,
+            299
+          ],
+          "text": "中國內地，光伏发電"
+        },
+        {
+          "box": [
+            37,
+            331,
+            357,
+            401
+          ],
+          "text": "中国智慧能源有限公司"
+        }
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 3,
+      "crop": "auto",
+      "edits": 5,
+      "seconds": 0.916,
+      "lines": [
+        {
+          "box": [
+            102,
+            51,
+            372,
+            177
+          ],
+          "text": "旅游業"
+        },
+        {
+          "box": [
+            74,
+            260,
+            1193,
+            393
+          ],
+          "text": "避學教育有限公司董事總经理"
+        },
+        {
+          "box": [
+            75,
+            480,
+            671,
+            612
+          ],
+          "text": "中國內地，光伏发電"
+        },
+        {
+          "box": [
+            74,
+            689,
+            712,
+            800
+          ],
+          "text": "中國智慧能源有限公司"
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          75,
+          51,
+          525,
+          189
+        ],
+        [
+          75,
+          255,
+          1197,
+          393
+        ],
+        [
+          75,
+          459,
+          690,
+          597
+        ],
+        [
+          75,
+          663,
+          713,
+          801
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          102,
+          51,
+          372,
+          177
+        ],
+        [
+          74,
+          260,
+          1193,
+          393
+        ],
+        [
+          75,
+          480,
+          671,
+          612
+        ],
+        [
+          74,
+          689,
+          712,
+          800
+        ]
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 3,
+      "crop": "oracle",
+      "edits": 6,
+      "seconds": 0.446,
+      "lines": [
+        {
+          "box": [
+            75,
+            51,
+            525,
+            189
+          ],
+          "text": "旅游業"
+        },
+        {
+          "box": [
+            75,
+            255,
+            1197,
+            393
+          ],
+          "text": "游察教育有限公司董事總任理"
+        },
+        {
+          "box": [
+            75,
+            459,
+            690,
+            597
+          ],
+          "text": "中國內地，光伏发電"
+        },
+        {
+          "box": [
+            75,
+            663,
+            713,
+            801
+          ],
+          "text": "中國智慧能源有限公司"
+        }
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1,
+      "crop": "auto",
+      "edits": 11,
+      "seconds": 3.617,
+      "lines": [
+        {
+          "box": [
+            36,
+            22,
+            122,
+            61
+          ],
+          "text": "浓 油 紫"
+        },
+        {
+          "box": [
+            30,
+            92,
+            393,
+            127
+          ],
+          "text": "遊學教育有限公司華爾總經理"
+        },
+        {
+          "box": [
+            30,
+            164,
+            219,
+            199
+          ],
+          "text": "中国内地，光伏发電"
+        },
+        {
+          "box": [
+            29,
+            233,
+            233,
+            264
+          ],
+          "text": "中国智鲸能源有限公司"
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          25,
+          17,
+          175,
+          63
+        ],
+        [
+          25,
+          85,
+          399,
+          131
+        ],
+        [
+          25,
+          153,
+          230,
+          199
+        ],
+        [
+          25,
+          221,
+          238,
+          267
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          36,
+          22,
+          122,
+          61
+        ],
+        [
+          30,
+          92,
+          393,
+          127
+        ],
+        [
+          30,
+          164,
+          219,
+          199
+        ],
+        [
+          29,
+          233,
+          233,
+          264
+        ]
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1,
+      "crop": "oracle",
+      "edits": 6,
+      "seconds": 2.318,
+      "lines": [
+        {
+          "box": [
+            25,
+            17,
+            175,
+            63
+          ],
+          "text": "旅游景"
+        },
+        {
+          "box": [
+            25,
+            85,
+            399,
+            131
+          ],
+          "text": "遊.學教育有限公司 萱事總經理"
+        },
+        {
+          "box": [
+            25,
+            153,
+            230,
+            199
+          ],
+          "text": "中國內地，光伏发電"
+        },
+        {
+          "box": [
+            25,
+            221,
+            238,
+            267
+          ],
+          "text": "中國智慧能源有限公司"
+        }
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 7,
+      "seconds": 2.991,
+      "lines": [
+        {
+          "box": [
+            55,
+            32,
+            183,
+            92
+          ],
+          "text": "旅游景"
+        },
+        {
+          "box": [
+            46,
+            138,
+            590,
+            191
+          ],
+          "text": "遊學教育有限公司 董事總經理"
+        },
+        {
+          "box": [
+            46,
+            246,
+            329,
+            299
+          ],
+          "text": "中国内地，光伏发電"
+        },
+        {
+          "box": [
+            44,
+            349,
+            348,
+            397
+          ],
+          "text": "中國智惠能源有限公司"
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          37,
+          25,
+          263,
+          95
+        ],
+        [
+          37,
+          127,
+          599,
+          197
+        ],
+        [
+          37,
+          229,
+          345,
+          299
+        ],
+        [
+          37,
+          331,
+          357,
+          401
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          55,
+          32,
+          183,
+          92
+        ],
+        [
+          46,
+          138,
+          590,
+          191
+        ],
+        [
+          46,
+          246,
+          329,
+          299
+        ],
+        [
+          44,
+          349,
+          348,
+          397
+        ]
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "oracle",
+      "edits": 7,
+      "seconds": 3.927,
+      "lines": [
+        {
+          "box": [
+            37,
+            25,
+            263,
+            95
+          ],
+          "text": "旅游紫"
+        },
+        {
+          "box": [
+            37,
+            127,
+            599,
+            197
+          ],
+          "text": "遊學教育有限公司 董事總經理"
+        },
+        {
+          "box": [
+            37,
+            229,
+            345,
+            299
+          ],
+          "text": "中国内地，光伏发電"
+        },
+        {
+          "box": [
+            37,
+            331,
+            357,
+            401
+          ],
+          "text": "中国智慧能源有限公司"
+        }
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "page",
+      "edits": 4,
+      "seconds": 8.977,
+      "lines": [
+        {
+          "box": [
+            0,
+            0,
+            825,
+            453
+          ],
+          "text": "旅遊紫\n遊學教育有限公司 萤事總經理\n中國內地，光伏發電\n中國智電能源有限公司"
+        }
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 3,
+      "crop": "auto",
+      "edits": 11,
+      "seconds": 8.316,
+      "lines": [
+        {
+          "box": [
+            109,
+            63,
+            366,
+            184
+          ],
+          "text": "旅游景"
+        },
+        {
+          "box": [
+            92,
+            276,
+            1180,
+            382
+          ],
+          "text": "遊學教育有限公司 董事總經理"
+        },
+        {
+          "box": [
+            617,
+            459,
+            621,
+            462
+          ],
+          "text": "---"
+        },
+        {
+          "box": [
+            91,
+            493,
+            656,
+            597
+          ],
+          "text": "中国内地，光伏发雹"
+        },
+        {
+          "box": [
+            87,
+            698,
+            698,
+            793
+          ],
+          "text": "中国智慧能源有限公司"
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 5,
+        "unmatchedReference": 0,
+        "splitReference": 1,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          75,
+          51,
+          525,
+          189
+        ],
+        [
+          75,
+          255,
+          1197,
+          393
+        ],
+        [
+          75,
+          459,
+          690,
+          597
+        ],
+        [
+          75,
+          663,
+          713,
+          801
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          109,
+          63,
+          366,
+          184
+        ],
+        [
+          92,
+          276,
+          1180,
+          382
+        ],
+        [
+          617,
+          459,
+          621,
+          462
+        ],
+        [
+          91,
+          493,
+          656,
+          597
+        ],
+        [
+          87,
+          698,
+          698,
+          793
+        ]
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "glm",
+      "variant": "release",
+      "scale": 3,
+      "crop": "oracle",
+      "edits": 8,
+      "seconds": 12.423,
+      "lines": [
+        {
+          "box": [
+            75,
+            51,
+            525,
+            189
+          ],
+          "text": "旅游景"
+        },
+        {
+          "box": [
+            75,
+            255,
+            1197,
+            393
+          ],
+          "text": "遊學教育有限公司 董事總經理"
+        },
+        {
+          "box": [
+            75,
+            459,
+            690,
+            597
+          ],
+          "text": "中国内地，光伏发雹"
+        },
+        {
+          "box": [
+            75,
+            663,
+            713,
+            801
+          ],
+          "text": "中国智慧能源有限公司"
+        }
+      ]
+    },
+    {
+      "sample": "legacy",
+      "mode": "glm",
+      "variant": "block",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 1,
+      "seconds": 6.583,
+      "lines": [
+        {
+          "box": [
+            55,
+            32,
+            183,
+            92
+          ],
+          "text": "旅遊業"
+        },
+        {
+          "box": [
+            46,
+            138,
+            590,
+            191
+          ],
+          "text": "遊學教育有限公司 董事總經理"
+        },
+        {
+          "box": [
+            46,
+            246,
+            329,
+            299
+          ],
+          "text": "中國內地，光伏發電"
+        },
+        {
+          "box": [
+            44,
+            349,
+            348,
+            397
+          ],
+          "text": "中國智慧能源有限公司"
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          37,
+          25,
+          263,
+          95
+        ],
+        [
+          37,
+          127,
+          599,
+          197
+        ],
+        [
+          37,
+          229,
+          345,
+          299
+        ],
+        [
+          37,
+          331,
+          357,
+          401
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          55,
+          32,
+          183,
+          92
+        ],
+        [
+          46,
+          138,
+          590,
+          191
+        ],
+        [
+          46,
+          246,
+          329,
+          299
+        ],
+        [
+          44,
+          349,
+          348,
+          397
+        ]
+      ]
+    }
+  ]
+}
