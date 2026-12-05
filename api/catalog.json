@@ -4779,7 +4779,7 @@
     {
       "id": "ocr",
       "title": "Searchable PDF OCR",
-      "description": "Recognize a scan locally using the selected fast language model and retain its appearance with a searchable text layer.",
+      "description": "Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, select handwriting and supply the separate offline model ZIP.",
       "engine": "ocr",
       "inputTypes": [
         "application/pdf"
@@ -4797,6 +4797,16 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "ocrMode": {
+            "title": "ocrMode",
+            "x-ui-label-key": "advanced.ocrMode",
+            "type": "string",
+            "enum": [
+              "print",
+              "handwriting"
+            ],
+            "default": "print"
+          },
           "language": {
             "title": "language",
             "x-ui-label-key": "advanced.ocrLanguage",
@@ -4818,6 +4828,42 @@
               "line"
             ],
             "default": "auto"
+          },
+          "handwritingPack": {
+            "title": "handwritingPack",
+            "x-ui-label-key": "advanced.handwritingPack",
+            "x-ui-hint-key": "advanced.handwritingHelp",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              }
+            },
+            "description": "The unmodified Pdf4Agent handwriting ZIP for this version, supplied as local bytes. Required for handwriting OCR. Maximum 64 MiB."
           },
           "scale": {
             "title": "scale",
@@ -4846,7 +4892,26 @@
             "default": "en",
             "description": "Progress/error language. API defaults to English; UI language is independent."
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "ocrMode": {
+                  "const": "handwriting"
+                }
+              },
+              "required": [
+                "ocrMode"
+              ]
+            },
+            "then": {
+              "required": [
+                "handwritingPack"
+              ]
+            }
+          }
+        ]
       },
       "inputSchema": {
         "type": "object",
@@ -4871,6 +4936,16 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "ocrMode": {
+                "title": "ocrMode",
+                "x-ui-label-key": "advanced.ocrMode",
+                "type": "string",
+                "enum": [
+                  "print",
+                  "handwriting"
+                ],
+                "default": "print"
+              },
               "language": {
                 "title": "language",
                 "x-ui-label-key": "advanced.ocrLanguage",
@@ -4892,6 +4967,42 @@
                   "line"
                 ],
                 "default": "auto"
+              },
+              "handwritingPack": {
+                "title": "handwritingPack",
+                "x-ui-label-key": "advanced.handwritingPack",
+                "x-ui-hint-key": "advanced.handwritingHelp",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "bytes"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "bytes": {
+                    "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "contentEncoding": "base64"
+                      },
+                      {
+                        "type": "object",
+                        "description": "Browser binary object (not a JSON object containing numeric keys)."
+                      }
+                    ]
+                  },
+                  "mime": {
+                    "type": "string",
+                    "maxLength": 150
+                  }
+                },
+                "description": "The unmodified Pdf4Agent handwriting ZIP for this version, supplied as local bytes. Required for handwriting OCR. Maximum 64 MiB."
               },
               "scale": {
                 "title": "scale",
@@ -4920,7 +5031,26 @@
                 "default": "en",
                 "description": "Progress/error language. API defaults to English; UI language is independent."
               }
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "ocrMode": {
+                      "const": "handwriting"
+                    }
+                  },
+                  "required": [
+                    "ocrMode"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "handwritingPack"
+                  ]
+                }
+              }
+            ]
           }
         },
         "$defs": {

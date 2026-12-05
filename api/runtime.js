@@ -18,11 +18,14 @@ async function base({ zip = false, font = false, core = false } = {}) {
   if (zip) await loadScript('vendor/jszip.min.js', 'JSZip');
   if (core) await loadScript('js/pdf-tools.js', 'PDFTools');
 }
-async function engineFor(tool) {
+async function engineFor(tool, options) {
   if (tool.engine === 'core') { await base({ font: true, core: true }); return globalThis.PDFTools; }
   if (tool.engine === 'security') { await base(); return loadScript('js/pdf-security.js', 'PDFSecurity'); }
   if (tool.engine === 'advanced') { await base({ font: true }); if (tool.id === 'repair') await loadScript('js/pdf-security.js', 'PDFSecurity'); return loadScript('js/pdf-advanced.js', 'PDFAdvanced'); }
-  if (tool.engine === 'ocr') { await base(); return loadScript('js/pdf-ocr.js', 'PDFOCR'); }
+  if (tool.engine === 'ocr') {
+    await base(options.ocrMode === 'handwriting' ? { zip: true, font: true, core: true } : {});
+    return loadScript('js/pdf-ocr.js', 'PDFOCR');
+  }
   if (tool.engine === 'html') { await base(); return loadScript('js/pdf-html.js', 'PDFHTML'); }
   if (tool.engine === 'office') { await base({ font: true, zip: true }); return loadScript('js/pdf-office.js', 'PDFOffice'); }
   if (tool.engine === 'officeExport') { await base({ font: true, zip: true, core: true }); return import('../js/pdf-office-export.js'); }
@@ -94,7 +97,11 @@ export function createRuntime({ allowNetwork = false } = {}) {
       if (options.officeMode === 'full') { ensure(allowNetwork === true, 'NETWORK_DISABLED', 'Full Office mode requires an explicit allowNetwork:true runtime/client policy. Use light mode for an offline-only call.'); ensure(globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer === 'function', 'ISOLATION_REQUIRED', 'Full Office needs a cross-origin-isolated top-level page and iframe permissions.'); }
       for (const value of request.files) { abort(localSignal); const file = await inputFile(value, tool.fileConstraints.maxFileBytes, total); ensure(tool.inputTypes.includes(file.mime), 'VALIDATION_ERROR', 'Unsupported input type for ' + tool.id, { accepted: tool.inputTypes }); files.push(file); }
       for (const [field, prefix] of [['watermarkImage', 'image'], ['editImage', 'image'], ['signatureImage', 'signature']]) if (options[field] !== undefined) { const file = await inputFile(options[field], LIMITS.maxAttachmentBytes, total); ensure(['image/png', 'image/jpeg'].includes(file.mime), 'VALIDATION_ERROR', 'Attachment must be PNG or JPEG.'); options[prefix + 'Bytes'] = file.bytes; options[prefix + 'Type'] = file.mime; delete options[field]; }
-      abort(localSignal); const engine = await engineFor(tool); abort(localSignal);
+      if (options.handwritingPack !== undefined) {
+        const pack = await inputFile(options.handwritingPack, LIMITS.maxFileBytes, total);
+        options.handwritingPack = pack.bytes;
+      }
+      abort(localSignal); const engine = await engineFor(tool, options); abort(localSignal);
       const results = await engine.process({ tool: tool.id === 'scan' ? 'images' : tool.id, files, options, signal: localSignal, onProgress: item => { if (localSignal.aborted) return; const current = Number(item?.current) || 0, total = Number(item?.total) || 0; onProgress?.({ tool: tool.id, current, total, ratio: total ? Math.max(0, Math.min(1, current / total)) : 0, ...(item?.message ? { message: String(item.message) } : {}), ...(item?.phase ? { phase: String(item.phase) } : {}) }); } });
       abort(localSignal); return publicResult(results, tool);
     }, signal);

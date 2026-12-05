@@ -47658,7 +47658,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     "extract-text": [range(), h("textHelp")],
     "pdf-markdown": [range(), h("markdownHelp")],
     forms: [ch("flatten", "flatten", [["false", "keepFields"], ["true", "flattenYes"]], "false"), h("formsHelp")],
-    ocr: [ch("language", "ocrLanguage", [["eng", "english"], ["chi_tra", "traditional"], ["jpn", "japanese"]], "chi_tra"), ch("layout", "ocrLayout", [["auto", "layoutAuto"], ["block", "layoutBlock"], ["line", "layoutLine"]], "auto"), ch("scale", "scale", [["1.5", "dpi108"], ["2", "dpi144"]], "1.5"), h("ocrHelp")],
+    ocr: [
+      ch("ocrMode", "ocrMode", [["print", "ocrPrint"], ["handwriting", "ocrHand"]], "print"),
+      { ...ch("language", "ocrLanguage", [["eng", "english"], ["chi_tra", "traditional"], ["jpn", "japanese"]], "chi_tra"), visibleWhen: { ocrMode: "print" } },
+      { ...ch("layout", "ocrLayout", [["auto", "layoutAuto"], ["block", "layoutBlock"], ["line", "layoutLine"]], "auto"), visibleWhen: { ocrMode: "print" } },
+      f("handwritingPack", "File", "handwritingPack", { accept: ".zip,application/zip", hintKey: "advanced.handwritingHelp", visibleWhen: { ocrMode: "handwriting" }, download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip", labelKey: "advanced.downloadHandwritingPack" } }),
+      ch("scale", "scale", [["1.5", "dpi108"], ["2", "dpi144"]], "1.5"),
+      h("ocrHelp")
+    ],
     html: [h("htmlHelp")],
     scan: [],
     "docx-pdf": office(),
@@ -47903,10 +47910,24 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let labelElement = document.createElement("label");
         labelElement.textContent = label2, labelElement.htmlFor = definition.name, host.append(labelElement);
         let input = document.createElement("input");
-        if (input.type = "file", input.accept = definition.accept, input.name = input.id = definition.name, input.setAttribute("aria-label", label2), host.append(input), record.input = input, record.file = value instanceof File ? value : values.imageFile || null, record.file) {
-          let filename = document.createElement("span");
-          filename.className = "help", filename.dataset.userContent = "", filename.textContent = record.file.name, host.append(filename);
+        if (input.type = "file", input.accept = definition.accept, input.name = input.id = definition.name, input.setAttribute("aria-label", label2), host.append(input), record.input = input, record.file = value instanceof File ? value : null, definition.download) {
+          let link = document.createElement("a");
+          link.className = "field-download", link.href = definition.download.href, link.textContent = t(definition.download.labelKey), link.target = "_blank", link.rel = "noopener", host.append(link);
         }
+        if (record.file) {
+          try {
+            let selected = new DataTransfer();
+            selected.items.add(record.file), input.files = selected.files;
+          } catch {
+          }
+          if (!input.files.length) {
+            let filename = document.createElement("span");
+            filename.className = "help", filename.dataset.userContent = "", filename.textContent = record.file.name, host.append(filename), input.addEventListener("change", () => filename.remove(), { once: !0 });
+          }
+        }
+        input.addEventListener("change", () => {
+          record.file = input.files[0] || null;
+        });
       } else if (definition.component === "Dropdown") {
         let labelElement = document.createElement("label");
         labelElement.id = "label-" + definition.name, labelElement.textContent = label2, host.append(labelElement);
@@ -48034,7 +48055,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     previewTitle: ["所見即所得 · 結果預覽", "What you see is what you export", "表示した結果をそのまま保存"],
     ocrPreviewTitle: ["OCR 辨識文字", "OCR text", "OCR 認識テキスト"],
     startOcrPreview: ["辨識並預覽文字", "Recognize and preview text", "文字を認識してプレビュー"],
-    ocrStartHint: ["選好辨識語言後，按「辨識並預覽文字」。", "Choose the document language and select “Recognize and preview text”.", "文書の言語を選び、「文字を認識してプレビュー」を押してください。"],
+    ocrStartHint: ["選好原稿類型後，按「辨識並預覽文字」。", "Choose the document type and select “Recognize and preview text”.", "原稿の種類を選び、「文字を認識してプレビュー」を押してください。"],
     ocrProgress: ["{message}", "{message}", "{message}"],
     ocrPreviewEmptyPage: ["此頁未辨識出文字。", "No text was recognized on this page.", "このページでは文字が認識されませんでした。"],
     ocrPreviewHint: ["可選取並複製辨識文字。下載的 PDF 含有可搜尋的文字層。", "Select and copy the recognized text. The downloaded PDF includes a searchable text layer.", "認識した文字を選択してコピーできます。ダウンロードする PDF には検索可能なテキスト層が含まれます。"],
@@ -48151,8 +48172,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     "zh-TW": { ocrLayout: "原稿版面", layoutAuto: "自動偵測整頁", layoutBlock: "單一文字區塊", layoutLine: "單行文字", licenses: "第三方授權" },
     en: { ocrLayout: "Page layout", layoutAuto: "Automatic page detection", layoutBlock: "Single text block", layoutLine: "Single text line", licenses: "Third-party licenses" },
     ja: { ocrLayout: "原稿のレイアウト", layoutAuto: "ページを自動検出", layoutBlock: "単一の文字ブロック", layoutLine: "1 行の文字", licenses: "第三者ライセンス" }
+  }, handwritingCopy = {
+    "zh-TW": { ocrMode: "原稿類型", ocrPrint: "印刷文字", ocrHand: "橫排手寫文字", handwritingPack: "手寫模型包（ZIP）", downloadHandwritingPack: "下載手寫離線包", handwritingHelp: "選取已下載的 ZIP，無須解壓。每行自動偵測，請校對連筆、標點與繁簡字形。" },
+    en: { ocrMode: "Document type", ocrPrint: "Printed text", ocrHand: "Horizontal handwriting", handwritingPack: "Handwriting model pack (ZIP)", downloadHandwritingPack: "Download the offline handwriting pack", handwritingHelp: "Select the downloaded ZIP as it is. Lines are detected automatically. Check cursive, punctuation and Chinese character variants." },
+    ja: { ocrMode: "原稿の種類", ocrPrint: "印刷文字", ocrHand: "横書きの手書き文字", handwritingPack: "手書きモデルパック（ZIP）", downloadHandwritingPack: "手書きオフラインパックをダウンロード", handwritingHelp: "ダウンロードした ZIP をそのまま選択してください。行は自動検出されます。続け字、句読点、漢字の字体を確認してください。" }
   };
-  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy[lang], ...repairCopy[lang], ...layoutCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
+  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
 
   // js/office-copy.js
   var copy2 = {

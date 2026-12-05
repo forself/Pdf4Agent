@@ -55,6 +55,23 @@ MCP 客戶端設定範例（請替換專案與工作目錄的絕對路徑）：
 
 `range` 使用從 1 起算的頁碼；`indices` 使用從 0 起算的索引。表單填寫前可呼叫 `pdf4agent.inspect`，再將實際欄位名稱放入 `options.formValues`。浮水印、圖片編輯與簽名附件分別使用 `options.watermarkImage`、`options.editImage`、`options.signatureImage`，值為 `{"path":"signature.png"}`。
 
+辨識橫排手寫文字時，將同版本的 `Pdf4Agent-handwriting.zip` 放進工作目錄，保留 ZIP 格式。模型包上限為 64 MiB，並計入每次呼叫的 128 MiB 總量。以下呼叫會寫出可搜尋的 PDF，可將回傳的輸出路徑傳給 `pdf4agent.extract-text` 再取得辨識文字。
+
+```json
+{
+  "name": "pdf4agent.ocr",
+  "arguments": {
+    "inputs": [{ "path": "handwritten-scan.pdf" }],
+    "options": {
+      "ocrMode": "handwriting",
+      "handwritingPack": { "path": "Pdf4Agent-handwriting.zip" }
+    }
+  }
+}
+```
+
+For horizontal handwriting, put the matching release’s model ZIP inside the workspace and pass its relative path as shown above. This mode runs offline. Review the text for cursive and similar characters. Printed OCR is the default and uses the bundled language models.
+
 輸出包含人類可讀說明及 `structuredContent`，列出工作目錄內的相對路徑、MIME、位元組數、SHA-256 與引擎警告。每次呼叫建立獨立的 `pdf4agent-output-<隨機識別碼>` 目錄，已存在檔案不會被覆寫。這些相對路徑可接續作為下一項工具的輸入。檔案不經 MCP inline base64 傳回，亦不會自動開啟或分享。
 
 一般來源每檔最多 64 MiB、合計 128 MiB；圖片附件 20 MiB；輸出合計最多 256 MiB、128 檔。個別工具可能有更小的類型／大小限制。處理要求依序執行；在前一項完成前仍可送出取消通知。
@@ -87,6 +104,9 @@ MCP 客戶端設定範例（請替換專案與工作目錄的絕對路徑）：
 
 ```powershell
 node tests/mcp-smoke.mjs
+node tests/handwriting-api-mcp.mjs --pack dist/Pdf4Agent-handwriting.zip
 ```
 
 這項測試實際啟動 stdio 子程序及已安裝的瀏覽器，驗證協定、頁數與內容、影像、加解密、Office、掃描 OCR、取消、錯誤與工作目錄限制。結果寫入 `tests/mcp-verification-report.json`，實際產物保存在忽略封裝的 `output/mcp/latest/`，重跑會更換這個測試產物目錄。沒有引入 MCP SDK／Playwright／WebSocket npm runtime，也無新增第三方可重散布依賴。
+
+第二個指令用瀏覽器 API 和 MCP 讀取同一個模型包，並以 PyMuPDF 獨立讀回輸出 PDF 的文字。此開發測試需要 Playwright 和 Python 的 PyMuPDF。可加上 `--pdf scan.pdf --expect "預期詞句"` 測試自己的掃描檔。

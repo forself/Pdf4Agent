@@ -31,8 +31,15 @@ if(officeRuntime.distribution!=='provider-direct-only'||officeRuntime.nativeRedi
 for(const asset of officeRuntime.assets)if(!asset.bundled&&!/^https:\/\/cdn\.zetaoffice\.net\/zetaoffice_latest\/soffice\.(?:js|wasm|data|data\.js\.metadata)$/.test(asset.sourceURL))throw Error('Unexpected Office runtime provider URL');
 const fontkitCheck=spawnSync(process.execPath,['scripts/patch-fontkit.mjs','--verify'],{cwd:root,encoding:'utf8'});if(fontkitCheck.status!==0)throw Error(fontkitCheck.stderr||fontkitCheck.stdout);process.stdout.write(fontkitCheck.stdout);
 const program=spawnSync(process.execPath,['scripts/check-bricks-licenses.mjs'],{cwd:root,encoding:'utf8'});if(program.status!==0)throw Error(program.stderr||program.stdout);process.stdout.write(program.stdout);
+const handwriting=spawnSync(process.execPath,['scripts/handwriting-pack.mjs','--verify-notices'],{cwd:root,encoding:'utf8'});
+if(handwriting.status!==0)throw Error(handwriting.stderr||handwriting.stdout);
+process.stdout.write(handwriting.stdout);
 for(const file of required){if((await read(file)).length<40)throw Error('Empty/missing license '+file);}
 const notice=await read('THIRD_PARTY_NOTICES.md');if(!notice.toString().includes('This software is based in part on the work of the Independent JPEG Group.'))throw Error('Missing required IJG product acknowledgement');
+for(const language of ['zh-TW','en']){
+ const document='licenses/handwriting-pack/README.'+language+'.md';
+ if(!notice.toString().includes(']('+document+')'))throw Error('Missing link to handwriting pack notices: '+document);
+}
 const paths=new Set(required);
 async function walk(relative){for(const entry of await readdir(path.join(root,relative),{withFileTypes:true})){const child=relative+'/'+entry.name;if(entry.isDirectory())await walk(child);else if(child!=='licenses/license-files.json')paths.add(child);}}
 await walk('vendor/licenses');await walk('licenses');

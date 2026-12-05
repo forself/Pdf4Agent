@@ -10,6 +10,7 @@ import {inside,PolicyError,limits} from './paths.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const CHUNK=192*1024;
+const attachmentKeys=['watermarkImage','editImage','signatureImage','handwritingPack'];
 export async function findBrowser(explicit){
   const candidates=explicit?[explicit]:[
     process.env.PDF4AGENT_BROWSER,
@@ -84,10 +85,11 @@ export class BrowserEngine {
     if(result.exceptionDetails)throw new Error(result.exceptionDetails.exception?.description?.split('\n')[0]||result.exceptionDetails.text||'Frontend execution failed.');
     return result.result.value;
   }
-  async upload(descriptor,target){
+  async upload(descriptor,target,signal){
     const bytes=descriptor.bytes;
     await this.evaluate(`(()=>{const d={name:${JSON.stringify(descriptor.name)},mime:${JSON.stringify(descriptor.mime||'')},bytes:new Uint8Array(${bytes.length})${descriptor.range!==undefined?`,range:${JSON.stringify(descriptor.range)}`:''}};${target}=d;})()`);
     for(let offset=0;offset<bytes.length;offset+=CHUNK){
+      signal?.throwIfAborted();
       const encoded=Buffer.from(bytes.subarray(offset,offset+CHUNK)).toString('base64');
       await this.evaluate(`(()=>{const s=atob(${JSON.stringify(encoded)}),a=${target}.bytes;for(let i=0;i<s.length;i++)a[${offset}+i]=s.charCodeAt(i);})()`);
     }
@@ -96,15 +98,17 @@ export class BrowserEngine {
     await this.ready();signal?.throwIfAborted();
     if(options.officeMode==='full'||options.allowNetwork===true)throw new PolicyError('OFFLINE_ONLY','This MCP server permits offline local engines only. Choose officeMode="light".');
     const wireOptions={...options};
-    for(const key of ['watermarkImage','editImage','signatureImage'])if(wireOptions[key]?.bytes)delete wireOptions[key];
+    for(const key of attachmentKeys)if(wireOptions[key]?.bytes)delete wireOptions[key];
     await this.evaluate(`window.__mcpJob={files:[],options:${JSON.stringify(wireOptions)},controller:new AbortController(),done:false,events:[]}`);
-    for(let i=0;i<files.length;i++){signal?.throwIfAborted();await this.upload(files[i],`window.__mcpJob.files[${i}]`);}
-    for(const key of ['watermarkImage','editImage','signatureImage'])if(options[key]?.bytes){await this.upload(options[key],`window.__mcpJob.options[${JSON.stringify(key)}]`);}
-    signal?.throwIfAborted();
-    const invocation=inspect?'window.pdf4agent.inspectPdf(j.files[0],{includeForms:true,signal:j.controller.signal})':`window.pdf4agent.run({tool:${JSON.stringify(tool)},files:j.files,options:j.options},{signal:j.controller.signal,onProgress:event=>{if(j.events.length<100)j.events.push(typeof event==='string'?{message:event}:event);}})`;
-    await this.evaluate(`void (async()=>{const j=window.__mcpJob;try{j.result=await ${invocation};j.done=true;}catch(e){j.error={name:e.name,message:e.message,code:e.code};j.done=true;}})()`);
-    const started=Date.now();
+    let invoked=false;
     try{
+      for(let i=0;i<files.length;i++){signal?.throwIfAborted();await this.upload(files[i],`window.__mcpJob.files[${i}]`,signal);}
+      for(const key of attachmentKeys)if(options[key]?.bytes)await this.upload(options[key],`window.__mcpJob.options[${JSON.stringify(key)}]`,signal);
+      signal?.throwIfAborted();
+      const invocation=inspect?'window.pdf4agent.inspectPdf(j.files[0],{includeForms:true,signal:j.controller.signal})':`window.pdf4agent.run({tool:${JSON.stringify(tool)},files:j.files,options:j.options},{signal:j.controller.signal,onProgress:event=>{if(j.events.length<100)j.events.push(typeof event==='string'?{message:event}:event);}})`;
+      await this.evaluate(`void (async()=>{const j=window.__mcpJob;try{j.result=await ${invocation};j.done=true;}catch(e){j.error={name:e.name,message:e.message,code:e.code};j.done=true;}})()`);
+      invoked=true;
+      const started=Date.now();
       while(true){
         signal?.throwIfAborted();if(Date.now()-started>this.timeout)throw new PolicyError('TIMEOUT','Document processing exceeded the configured timeout.');
         const status=await this.evaluate(`(()=>{const j=window.__mcpJob;return {done:j.done,error:j.error,events:j.events.splice(0),outputs:j.done&&!j.error?(j.result.outputs||[]).map(o=>({...Object.fromEntries(Object.entries(o).filter(([k])=>k!=='bytes')),size:o.bytes.byteLength})):undefined,metadata:j.done&&!j.error?Object.fromEntries(Object.entries(j.result).filter(([k])=>k!=='outputs')):undefined};})()`);
@@ -128,6 +132,7 @@ export class BrowserEngine {
         await delay(80,undefined,{signal});
       }
     }catch(error){
+      if(!invoked)throw error;
       await this.evaluate('window.__mcpJob?.controller.abort()').catch(()=>{});
       // A non-cooperative synchronous parser cannot retain the shared runner.
       const settled=await Promise.race([this.evaluate('window.__mcpJob.done||Promise.race([new Promise(r=>{const t=setInterval(()=>{if(window.__mcpJob.done){clearInterval(t);r(true);}},30);}),new Promise(r=>setTimeout(()=>r(false),1200))])').catch(()=>false),delay(1800).then(()=>false)]);

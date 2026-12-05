@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 10470,
-      "sha256": "9ad8f9db2c265be7ff9638a9c845f31227f109d0ba6718a56c064abfacf1d284"
+      "bytes": 11592,
+      "sha256": "26ba71ccc123e10955150b9b698f83c50e0f598b310d79a110162d43e59f2c3a"
     },
     {
       "path": "fonts/OFL.txt",
@@ -60,6 +60,96 @@
       "path": "licenses/fontkit-upstream-CFFSubset.txt",
       "bytes": 4522,
       "sha256": "d595a914cf96eca5b55be02003e040ae34e27442925e35f40e90342bab6976ab"
+    },
+    {
+      "path": "licenses/handwriting-pack.json",
+      "bytes": 10644,
+      "sha256": "986b893d5b5f666d7797830a99120ca2d5bd05a8933f729fa14f6d721604cb9a"
+    },
+    {
+      "path": "licenses/handwriting-pack/Emscripten-LICENSE.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "licenses/handwriting-pack/ONNXRuntime-LICENSE.txt",
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+      "path": "licenses/handwriting-pack/ONNXRuntime-ThirdPartyNotices.txt",
+      "bytes": 326866,
+      "sha256": "e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc"
+    },
+    {
+      "path": "licenses/handwriting-pack/ORT-build-deps.txt",
+      "bytes": 6961,
+      "sha256": "468529b3ae2d75569da5002aa21d79f3e0a673ba12e5742ec77cd12fb7309510"
+    },
+    {
+      "path": "licenses/handwriting-pack/ORT-eigen-vcpkg.cmake.txt",
+      "bytes": 1495,
+      "sha256": "fb2304afbb8f71650c255926732de8aa6f55f7dba9abcf3a318b741f794fd402"
+    },
+    {
+      "path": "licenses/handwriting-pack/ORT-eigen.cmake.txt",
+      "bytes": 421,
+      "sha256": "663b248776b2e7fd38063caa817016c0a6b477351d104141e3f5afae407f0ec2"
+    },
+    {
+      "path": "licenses/handwriting-pack/PaddleOCR-LICENSE.txt",
+      "bytes": 11376,
+      "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e"
+    },
+    {
+      "path": "licenses/handwriting-pack/PaddleOCR-small_rec-model-card.md",
+      "bytes": 16585,
+      "sha256": "7d46dbd183ac09bd5a2e6b4577dcb29240751b1c00eb6813eca308d529f86806"
+    },
+    {
+      "path": "licenses/handwriting-pack/PaddleOCR-tiny_det-model-card.md",
+      "bytes": 16064,
+      "sha256": "f48628931a5dc994ce5c67e32c94d71b4a7e96b8c5c1b00663284999c3c566bc"
+    },
+    {
+      "path": "licenses/handwriting-pack/README.en.md",
+      "bytes": 3217,
+      "sha256": "6897005065de97603a8e09a92e89d245f4161f6bfa4921f6ff01c1a03ebd8bc0"
+    },
+    {
+      "path": "licenses/handwriting-pack/README.zh-TW.md",
+      "bytes": 2896,
+      "sha256": "36d6a5aa336bc2b38ae530dcb1d4a99556b3fb2a4990fcd73504138e7ffba0d7"
+    },
+    {
+      "path": "licenses/handwriting-pack/compiler-rt-LICENSE.txt",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "path": "licenses/handwriting-pack/libcxx-LICENSE.txt",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+      "path": "licenses/handwriting-pack/libcxxabi-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "path": "licenses/handwriting-pack/libunwind-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+      "path": "licenses/handwriting-pack/musl-COPYRIGHT.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "licenses/handwriting-pack/nlohmann-json-MIT.txt",
+      "bytes": 1076,
+      "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14"
     },
     {
       "path": "licenses/ocr.json",

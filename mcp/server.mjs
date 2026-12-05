@@ -27,6 +27,7 @@ const fileSchema={type:'object',additionalProperties:false,required:['path'],pro
 function adaptTool(tool){
   const options=structuredClone(tool.optionsSchema);
   for(const key of ['watermarkImage','editImage','signatureImage'])if(options.properties?.[key])options.properties[key]={...fileSchema,description:'Local PNG/JPEG attachment inside the workspace (maximum 20 MiB).'};
+  if(options.properties.handwritingPack)options.properties.handwritingPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Matching offline Pdf4Agent handwriting model ZIP inside the workspace (maximum 64 MiB).'};
   if(options.properties?.officeMode){options.properties.officeMode={...options.properties.officeMode,enum:['light'],description:'Offline light OOXML mode only. Full mode requires provider downloads and is intentionally unavailable through this offline MCP server.'};}
   return {name:`pdf4agent.${tool.id}`,title:tool.title,description:`${tool.description}\nInputs and newly created outputs stay within the configured workspace. Processing runs in a headless local browser with external requests blocked.${tool.id.startsWith('pdf-')&&['pdf-docx','pdf-xlsx','pdf-pptx'].includes(tool.id)?' Editable layout is inferred; scan pages need ocrMode="auto".':''}`,inputSchema:{type:'object',additionalProperties:false,required:['inputs',...(options.required?.length?['options']:[])],properties:{inputs:{type:'array',minItems:tool.fileConstraints.minFiles,maxItems:tool.fileConstraints.maxFiles,items:fileSchema},options}},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false}};
 }
@@ -44,6 +45,7 @@ async function executeCall(params,signal,progress){
     for(const file of inspection?[{path:input.input}]:input.inputs){const loaded=await workspace.read(file.path);if(file.range!==undefined)loaded.range=file.range;total+=loaded.bytes.length;files.push(loaded);}
     const options={...(input.options||{})};
     for(const key of ['watermarkImage','editImage','signatureImage'])if(options[key]){options[key]=await workspace.read(options[key].path);if(options[key].bytes.length>20*1024*1024)throw new PolicyError('LIMIT','An image attachment exceeds 20 MiB.');total+=options[key].bytes.length;}
+    if(options.handwritingPack){options.handwritingPack=await workspace.read(options.handwritingPack.path);total+=options.handwritingPack.bytes.length;}
     if(total>limits.total)throw new PolicyError('LIMIT','Total input exceeds 128 MiB.');
     const result=await engine.execute({tool:params.name.slice('pdf4agent.'.length),files,options,inspect:inspection},signal,progress);
     signal.throwIfAborted();

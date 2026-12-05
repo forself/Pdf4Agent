@@ -1,0 +1,632 @@
+{
+  "suite": "handwriting-preview-and-searchable-output",
+  "version": "1.7.0",
+  "cases": [
+    {
+      "protocol": "http:",
+      "offline": false,
+      "missingPack": true,
+      "invalidPack": true,
+      "cancelledAndRetried": true,
+      "outsideRequests": [],
+      "pageErrors": [],
+      "scans": [
+        {
+          "scan": "synthetic",
+          "fileSHA256": "5df0739627ad5958dc7ba3fa20570aac6f097c5dfac35deaffb8e3e144a94bdb",
+          "reference": [
+            "中文文件\nOPEN DATA",
+            "",
+            "中文文件\nOPEN DATA"
+          ],
+          "preview": [
+            "中文文件\nOPEN DATA",
+            "",
+            "中文文件\nOPEN DATA"
+          ],
+          "downloadSHA256": "9c42c9255af723bd550e19e5b868f95f3b94da88b1731366ac8e5ea2bffddee3",
+          "pages": [
+            {
+              "text": "中文文件\nOPEN DATA\n",
+              "words": [
+                {
+                  "text": "中文文件",
+                  "xyxy": [
+                    16.67,
+                    18.26,
+                    149.33,
+                    64.21
+                  ]
+                },
+                {
+                  "text": "OPEN",
+                  "xyxy": [
+                    16.67,
+                    94.04,
+                    105.34,
+                    135.89
+                  ]
+                },
+                {
+                  "text": "DATA",
+                  "xyxy": [
+                    112.73,
+                    94.04,
+                    195.33,
+                    135.89
+                  ]
+                }
+              ],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            },
+            {
+              "text": "",
+              "words": [],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            },
+            {
+              "text": "中文文件\nOPEN DATA\n",
+              "words": [
+                {
+                  "text": "中文文件",
+                  "xyxy": [
+                    22.65,
+                    22.77,
+                    186.52,
+                    81.76
+                  ]
+                },
+                {
+                  "text": "OPEN",
+                  "xyxy": [
+                    22.65,
+                    120.55,
+                    132.41,
+                    168.07
+                  ]
+                },
+                {
+                  "text": "DATA",
+                  "xyxy": [
+                    141.56,
+                    120.55,
+                    243.81,
+                    168.07
+                  ]
+                }
+              ],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            }
+          ],
+          "edits": 0,
+          "referenceCharacters": 24
+        },
+        {
+          "scan": "real-zh",
+          "fileSHA256": "5b2cc80e24a940059a31b805a0c53077bd6175c3af614d9bfe3f386041138138",
+          "reference": [
+            "旅遊業\n遊學教育有限公司董事總經理\n中國內地光伏發電\n中國智慧能源有限公司"
+          ],
+          "preview": [
+            "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司"
+          ],
+          "downloadSHA256": "e6df685bd868d10d9a5093b60e1a0129e96373e2aca5e80c57d946910176c50b",
+          "pages": [
+            {
+              "text": "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司\n",
+              "words": [
+                {
+                  "text": "旅游業",
+                  "xyxy": [
+                    34,
+                    11.44,
+                    124.67,
+                    64.77
+                  ]
+                },
+                {
+                  "text": "游學教育有限公司董事總經理",
+                  "xyxy": [
+                    26.67,
+                    81.44,
+                    397.33,
+                    134.77
+                  ]
+                },
+                {
+                  "text": "中國內地，光伏发電",
+                  "xyxy": [
+                    25.33,
+                    153.93,
+                    224.67,
+                    208.9
+                  ]
+                },
+                {
+                  "text": "中國智慧能源有限公司",
+                  "xyxy": [
+                    24.67,
+                    224.17,
+                    238,
+                    270.94
+                  ]
+                }
+              ],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            }
+          ],
+          "edits": 4,
+          "referenceCharacters": 34,
+          "printBaseline": {
+            "language": "chi_tra",
+            "text": "英罕於條有參4引 人多全誤\n\n中園放邵,赦伙錫\n生生多共和而有有限名引\n",
+            "edits": 31
+          }
+        },
+        {
+          "scan": "real-en",
+          "fileSHA256": "4502eaa8b2fc658e946b44143f87cfd8a3b55fdb502b6cfa406ef04cb5275d0a",
+          "reference": [
+            "The quick brown fox\nThe quick brown fox"
+          ],
+          "preview": [
+            "The guich brown jox\nThe quick brown fox"
+          ],
+          "downloadSHA256": "91731b241708234e7d17431e3f79cf3f66f86e6c32f7dde70950b7a4cd067c45",
+          "pages": [
+            {
+              "text": "The guich brown jox\nThe quick brown fox\n",
+              "words": [
+                {
+                  "text": "The",
+                  "xyxy": [
+                    22.67,
+                    8.62,
+                    87.09,
+                    69.34
+                  ]
+                },
+                {
+                  "text": "guich",
+                  "xyxy": [
+                    95.29,
+                    8.62,
+                    189.1,
+                    69.34
+                  ]
+                },
+                {
+                  "text": "brown",
+                  "xyxy": [
+                    197.3,
+                    8.62,
+                    307.99,
+                    69.34
+                  ]
+                },
+                {
+                  "text": "jox",
+                  "xyxy": [
+                    316.19,
+                    8.62,
+                    366.67,
+                    69.34
+                  ]
+                },
+                {
+                  "text": "The",
+                  "xyxy": [
+                    22.67,
+                    81.83,
+                    86.49,
+                    137.63
+                  ]
+                },
+                {
+                  "text": "quick",
+                  "xyxy": [
+                    94.62,
+                    81.83,
+                    187.6,
+                    137.63
+                  ]
+                },
+                {
+                  "text": "brown",
+                  "xyxy": [
+                    195.72,
+                    81.83,
+                    305.39,
+                    137.63
+                  ]
+                },
+                {
+                  "text": "fox",
+                  "xyxy": [
+                    313.51,
+                    81.83,
+                    365.33,
+                    137.63
+                  ]
+                }
+              ],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            }
+          ],
+          "edits": 3,
+          "referenceCharacters": 32,
+          "printBaseline": {
+            "language": "eng",
+            "text": "TAL Quich biown gor\n\nThe quick brown fox\n",
+            "edits": 6
+          }
+        }
+      ],
+      "pass": true
+    },
+    {
+      "protocol": "file:",
+      "offline": true,
+      "missingPack": true,
+      "invalidPack": true,
+      "cancelledAndRetried": true,
+      "outsideRequests": [],
+      "pageErrors": [],
+      "scans": [
+        {
+          "scan": "synthetic",
+          "fileSHA256": "5df0739627ad5958dc7ba3fa20570aac6f097c5dfac35deaffb8e3e144a94bdb",
+          "reference": [
+            "中文文件\nOPEN DATA",
+            "",
+            "中文文件\nOPEN DATA"
+          ],
+          "preview": [
+            "中文文件\nOPEN DATA",
+            "",
+            "中文文件\nOPEN DATA"
+          ],
+          "downloadSHA256": "cb9ea256b07d3a1150004d930ccedf648610bcfeb865361d178e1a9ed42162c6",
+          "pages": [
+            {
+              "text": "中文文件\nOPEN DATA\n",
+              "words": [
+                {
+                  "text": "中文文件",
+                  "xyxy": [
+                    16.67,
+                    18.26,
+                    149.33,
+                    64.21
+                  ]
+                },
+                {
+                  "text": "OPEN",
+                  "xyxy": [
+                    16.67,
+                    94.04,
+                    105.34,
+                    135.89
+                  ]
+                },
+                {
+                  "text": "DATA",
+                  "xyxy": [
+                    112.73,
+                    94.04,
+                    195.33,
+                    135.89
+                  ]
+                }
+              ],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            },
+            {
+              "text": "",
+              "words": [],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            },
+            {
+              "text": "中文文件\nOPEN DATA\n",
+              "words": [
+                {
+                  "text": "中文文件",
+                  "xyxy": [
+                    22.65,
+                    22.77,
+                    186.52,
+                    81.76
+                  ]
+                },
+                {
+                  "text": "OPEN",
+                  "xyxy": [
+                    22.65,
+                    120.55,
+                    132.41,
+                    168.07
+                  ]
+                },
+                {
+                  "text": "DATA",
+                  "xyxy": [
+                    141.56,
+                    120.55,
+                    243.81,
+                    168.07
+                  ]
+                }
+              ],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            }
+          ],
+          "edits": 0,
+          "referenceCharacters": 24
+        },
+        {
+          "scan": "real-zh",
+          "fileSHA256": "5b2cc80e24a940059a31b805a0c53077bd6175c3af614d9bfe3f386041138138",
+          "reference": [
+            "旅遊業\n遊學教育有限公司董事總經理\n中國內地光伏發電\n中國智慧能源有限公司"
+          ],
+          "preview": [
+            "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司"
+          ],
+          "downloadSHA256": "f44283e654766a7594d4f01466dbb585c789b7b71a42dbd4cadbcaf352ab3ba5",
+          "pages": [
+            {
+              "text": "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司\n",
+              "words": [
+                {
+                  "text": "旅游業",
+                  "xyxy": [
+                    34,
+                    11.44,
+                    124.67,
+                    64.77
+                  ]
+                },
+                {
+                  "text": "游學教育有限公司董事總經理",
+                  "xyxy": [
+                    26.67,
+                    81.44,
+                    397.33,
+                    134.77
+                  ]
+                },
+                {
+                  "text": "中國內地，光伏发電",
+                  "xyxy": [
+                    25.33,
+                    153.93,
+                    224.67,
+                    208.9
+                  ]
+                },
+                {
+                  "text": "中國智慧能源有限公司",
+                  "xyxy": [
+                    24.67,
+                    224.17,
+                    238,
+                    270.94
+                  ]
+                }
+              ],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            }
+          ],
+          "edits": 4,
+          "referenceCharacters": 34,
+          "printBaseline": {
+            "language": "chi_tra",
+            "text": "英罕於條有參4引 人多全誤\n\n中園放邵,赦伙錫\n生生多共和而有有限名引\n",
+            "edits": 31
+          }
+        },
+        {
+          "scan": "real-en",
+          "fileSHA256": "4502eaa8b2fc658e946b44143f87cfd8a3b55fdb502b6cfa406ef04cb5275d0a",
+          "reference": [
+            "The quick brown fox\nThe quick brown fox"
+          ],
+          "preview": [
+            "The guich brown jox\nThe quick brown fox"
+          ],
+          "downloadSHA256": "2f0241fdcbc230e5648c82887462daa12e45995b99bce20163134a83a5bbc10b",
+          "pages": [
+            {
+              "text": "The guich brown jox\nThe quick brown fox\n",
+              "words": [
+                {
+                  "text": "The",
+                  "xyxy": [
+                    22.67,
+                    8.62,
+                    87.09,
+                    69.34
+                  ]
+                },
+                {
+                  "text": "guich",
+                  "xyxy": [
+                    95.29,
+                    8.62,
+                    189.1,
+                    69.34
+                  ]
+                },
+                {
+                  "text": "brown",
+                  "xyxy": [
+                    197.3,
+                    8.62,
+                    307.99,
+                    69.34
+                  ]
+                },
+                {
+                  "text": "jox",
+                  "xyxy": [
+                    316.19,
+                    8.62,
+                    366.67,
+                    69.34
+                  ]
+                },
+                {
+                  "text": "The",
+                  "xyxy": [
+                    22.67,
+                    81.83,
+                    86.49,
+                    137.63
+                  ]
+                },
+                {
+                  "text": "quick",
+                  "xyxy": [
+                    94.62,
+                    81.83,
+                    187.6,
+                    137.63
+                  ]
+                },
+                {
+                  "text": "brown",
+                  "xyxy": [
+                    195.72,
+                    81.83,
+                    305.39,
+                    137.63
+                  ]
+                },
+                {
+                  "text": "fox",
+                  "xyxy": [
+                    313.51,
+                    81.83,
+                    365.33,
+                    137.63
+                  ]
+                }
+              ],
+              "meanPixelDifference": 0,
+              "relativeInkDifference": 0
+            }
+          ],
+          "edits": 3,
+          "referenceCharacters": 32,
+          "printBaseline": {
+            "language": "eng",
+            "text": "TAL Quich biown gor\n\nThe quick brown fox\n",
+            "edits": 6
+          }
+        }
+      ],
+      "pass": true
+    }
+  ],
+  "characterErrorMetric": "Levenshtein edits / reference characters; NFC, case-insensitive, all whitespace removed.",
+  "realSampleSources": [
+    {
+      "id": 2,
+      "source": "https://commons.wikimedia.org/wiki/File:Marco_Ma_Yat_Chiu%27s_handwriting.png",
+      "sha256": "57f5d0a78a50c149b7879e5fe90df5773faa1e41e6205e2fc486ab54e993eb1a",
+      "license": "PD-text (factual short text; Commons assessment)"
+    },
+    {
+      "id": 3,
+      "source": "https://commons.wikimedia.org/wiki/File:Pun_Hau_Man%27s_handwriting.png",
+      "sha256": "c004a25c7ab9cc7679f2324b792cac3b4a9d0170cbaa5425addf6cab8c69fc2c",
+      "license": "PD-text (factual short text; Commons assessment)"
+    },
+    {
+      "id": 5,
+      "source": "https://commons.wikimedia.org/wiki/File:Handwriting.png",
+      "sha256": "ce444e9bfec22a40e8d5744edbceff655014510c9a512906e5729ae80763a47f",
+      "license": "PD-user-en (Max Naylor, author dedication)"
+    }
+  ],
+  "realSampleCrops": [
+    {
+      "name": "zh-marco-travel",
+      "sourceId": 2,
+      "cropXYXY": [
+        835,
+        0,
+        1164,
+        101
+      ],
+      "text": "旅遊業"
+    },
+    {
+      "name": "zh-marco-education",
+      "sourceId": 2,
+      "cropXYXY": [
+        1,
+        0,
+        814,
+        100
+      ],
+      "text": "遊學教育有限公司董事總經理"
+    },
+    {
+      "name": "zh-pun-power",
+      "sourceId": 3,
+      "cropXYXY": [
+        786,
+        103,
+        1258,
+        209
+      ],
+      "text": "中國內地光伏發電"
+    },
+    {
+      "name": "zh-pun-company",
+      "sourceId": 3,
+      "cropXYXY": [
+        787,
+        216,
+        1277,
+        322
+      ],
+      "text": "中國智慧能源有限公司"
+    },
+    {
+      "name": "en-pen-line1",
+      "sourceId": 5,
+      "cropXYXY": [
+        35,
+        35,
+        620,
+        114
+      ],
+      "text": "The quick brown fox"
+    },
+    {
+      "name": "en-marker-line1",
+      "sourceId": 5,
+      "cropXYXY": [
+        30,
+        341,
+        601,
+        418
+      ],
+      "text": "The quick brown fox"
+    }
+  ],
+  "packSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
+  "browser": "158.0.8127.38",
+  "pass": true
+}

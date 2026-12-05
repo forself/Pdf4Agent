@@ -4,6 +4,14 @@
 
 本文件隨 Pdf4Agent 一同散布。Pdf4Agent 原創程式與本次隨附、專案擁有者有權授權的 Bricks4Agent 原創快照採根目錄 [MIT](LICENSE)，詳見 [授權範圍](licenses/PROJECT-LICENSE-SCOPE.md)。第三方程式、字型與資料維持以下各自的原授權；根目錄 MIT 不取代它們的條件，也不宣稱整個 Bricks4Agent 上游專案採 MIT。請連同 `vendor/licenses/`、字型與 PDF.js 內的原始授權檔一併保留。
 
+## 選用的手寫辨識模型包 / Optional handwriting recognition pack
+
+手寫包隨附 PaddlePaddle 的 PP-OCRv6 偵測與辨識模型、字典、Microsoft ONNX Runtime Web，以及 WebAssembly 標準函式庫的版權與授權。完整來源版本、SHA-256 與字典格式變更說明見[繁體中文通知](licenses/handwriting-pack/README.zh-TW.md)和[來源清單](licenses/handwriting-pack.json)。
+
+The optional pack includes the PP-OCRv6 models, dictionary and ONNX Runtime Web. Both the pack and the main offline ZIP include the third-party notices. [English notices](licenses/handwriting-pack/README.en.md)
+
+手寫模型包內的 `sources/Eigen-source.zip` 提供該版本 ONNX Runtime 所使用的 Eigen 原始碼與 MPL 2.0 原文。Microsoft 修改的兩個 MPL 檔在 `sources/onnxruntime/`，請隨引擎轉交。 The optional pack supplies the corresponding Eigen source and its MPL 2.0 license in `sources/Eigen-source.zip`, plus Microsoft's two Eigen-derived files in `sources/onnxruntime/`. [Upstream Eigen source](https://gitlab.com/libeigen/eigen/-/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33)
+
 ## 直接開檔版的建置
 
 `portable/` 的瀏覽器程式由 esbuild 0.28.2 於建置時產生。其 MIT 著作權與許可全文隨包保留。[esbuild 授權](vendor/licenses/esbuild-MIT.txt)

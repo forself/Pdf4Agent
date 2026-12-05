@@ -48,7 +48,7 @@ const messages = {
   previewTitle: ['所見即所得 · 結果預覽', 'What you see is what you export', '表示した結果をそのまま保存'],
   ocrPreviewTitle: ['OCR 辨識文字', 'OCR text', 'OCR 認識テキスト'],
   startOcrPreview: ['辨識並預覽文字', 'Recognize and preview text', '文字を認識してプレビュー'],
-  ocrStartHint: ['選好辨識語言後，按「辨識並預覽文字」。', 'Choose the document language and select “Recognize and preview text”.', '文書の言語を選び、「文字を認識してプレビュー」を押してください。'],
+  ocrStartHint: ['選好原稿類型後，按「辨識並預覽文字」。', 'Choose the document type and select “Recognize and preview text”.', '原稿の種類を選び、「文字を認識してプレビュー」を押してください。'],
   ocrProgress: ['{message}', '{message}', '{message}'],
   ocrPreviewEmptyPage: ['此頁未辨識出文字。', 'No text was recognized on this page.', 'このページでは文字が認識されませんでした。'],
   ocrPreviewHint: ['可選取並複製辨識文字。下載的 PDF 含有可搜尋的文字層。', 'Select and copy the recognized text. The downloaded PDF includes a searchable text layer.', '認識した文字を選択してコピーできます。ダウンロードする PDF には検索可能なテキスト層が含まれます。'],

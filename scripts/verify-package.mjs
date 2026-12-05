@@ -36,6 +36,17 @@ if(ocrPreview.version!==release.version || !ocrPreview.pass ||
      c.previewActionShowsTextInViewport && c.inPanelActionShowsTextInViewport && c.changedSettingsAndRanInViewport))) {
   throw Error('Missing OCR text preview verification for this release');
 }
+const handwriting=await json('tests/handwriting-verification-report.json');
+const packPin=(await bytes('js/handwriting-pack-info.js')).toString().match(/"sha256"\s*:\s*"([0-9a-f]{64})"/);
+if(handwriting.version!==release.version || handwriting.pass!==true || !packPin || handwriting.packSHA256!==packPin[1] ||
+   !['file:', 'http:'].every(protocol=>handwriting.cases.some(c=>c.protocol===protocol && c.pass &&
+     (protocol!=='file:' || c.offline) && c.missingPack && c.invalidPack && c.cancelledAndRetried && c.outsideRequests.length===0 && c.pageErrors.length===0 &&
+     ['synthetic','real-zh','real-en'].every(id=>c.scans.some(s=>s.scan===id && s.preview?.length && s.downloadSHA256))))) {
+  throw Error('Missing handwriting pack, offline UI or searchable-text verification for this release');
+}
+if(release.files.some(entry=>/\.onnx$|(?:^|\/)Pdf4Agent-handwriting\.zip$/i.test(entry.path))) {
+  throw Error('The optional handwriting weights must be distributed separately');
+}
 const reverseUI=await json('tests/reverse-office-verification-report.json');
 const ui=await json('tests/release-ui-report.json');
 if(ui.version!==release.version||!ui.pass||Object.values(ui.suites).some(s=>[...s.cases,...s.checks].some(c=>c.pass!==true)))throw Error('Failed release UI verification');

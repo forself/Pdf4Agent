@@ -46,8 +46,17 @@ export function renderToolOptions(container,tool,{values={},onChange,extraFields
   const record={schema:definition,host,instance:null,input:null,hidden:false,file:null,disabled:false};
   if(definition.component==='File'){
    const labelElement=document.createElement('label');labelElement.textContent=label;labelElement.htmlFor=definition.name;host.append(labelElement);
-   const input=document.createElement('input');input.type='file';input.accept=definition.accept;input.name=input.id=definition.name;input.setAttribute('aria-label',label);host.append(input);record.input=input;record.file=value instanceof File?value:values.imageFile||null;
-   if(record.file){const filename=document.createElement('span');filename.className='help';filename.dataset.userContent='';filename.textContent=record.file.name;host.append(filename);}
+   const input=document.createElement('input');input.type='file';input.accept=definition.accept;input.name=input.id=definition.name;input.setAttribute('aria-label',label);host.append(input);record.input=input;record.file=value instanceof File?value:null;
+   if(definition.download){const link=document.createElement('a');link.className='field-download';link.href=definition.download.href;link.textContent=t(definition.download.labelKey);link.target='_blank';link.rel='noopener';host.append(link);}
+   if(record.file){
+    // A locale change rebuilds this field. Restore the browser's displayed choice too.
+    try{const selected=new DataTransfer();selected.items.add(record.file);input.files=selected.files;}catch{}
+    if(!input.files.length){
+     const filename=document.createElement('span');filename.className='help';filename.dataset.userContent='';filename.textContent=record.file.name;host.append(filename);
+     input.addEventListener('change',()=>filename.remove(),{once:true});
+    }
+   }
+   input.addEventListener('change',()=>{record.file=input.files[0]||null;});
   }else if(definition.component==='Dropdown'){
    const labelElement=document.createElement('label');labelElement.id='label-'+definition.name;labelElement.textContent=label;host.append(labelElement);
    const component=new Dropdown({items:definition.items.map(item=>({value:item.value,label:item.label??t(item.labelKey)})),value:String(value),clearable:false,width:'100%',onChange:next=>{record.input.value=String(next??'');record.input.dispatchEvent(new Event('change',{bubbles:true}));}});

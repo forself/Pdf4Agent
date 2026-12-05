@@ -29,7 +29,7 @@ const metadata = {
   'extract-text': ['Extract PDF text', 'Export the selected text-layer content as UTF-8 text.'],
   'pdf-markdown': ['PDF to Markdown', 'Export inferred text structure as UTF-8 Markdown.'],
   forms: ['Fill PDF forms', 'Fill supported AcroForm fields by name and optionally flatten the widgets. Use inspectPdf to discover fields.'],
-  ocr: ['Searchable PDF OCR', 'Recognize a scan locally using the selected fast language model and retain its appearance with a searchable text layer.'],
+  ocr: ['Searchable PDF OCR', 'Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, select handwriting and supply the separate offline model ZIP.'],
   html: ['Local HTML to PDF', 'Render restricted local HTML. Scripts, external links, styles and remote resources are omitted.'],
   scan: ['Photos to PDF', 'Combine local PNG/JPEG photos into PDF pages. No camera permission is requested by the API.'],
   'docx-pdf': ['Word to PDF', 'Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.'],
@@ -52,7 +52,10 @@ function typed(value) { if (value === 'true') return true; if (value === 'false'
 function fieldSchema(field) {
   const result = { title: field.name, 'x-ui-label-key': field.labelKey };
   if (field.hintKey) result['x-ui-hint-key'] = field.hintKey;
-  if (field.component === 'File') return { ...result, ...copy(fileDefinition), description: 'A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB.' };
+  if (field.component === 'File') {
+    if (field.name === 'handwritingPack') return { ...result, type: 'object', additionalProperties: false, required: ['name', 'bytes'], properties: { name: copy(fileDefinition.properties.name), bytes: copy(binary), mime: copy(fileDefinition.properties.mime) }, description: 'The unmodified Pdf4Agent handwriting ZIP for this version, supplied as local bytes. Required for handwriting OCR. Maximum 64 MiB.' };
+    return { ...result, ...copy(fileDefinition), description: 'A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB.' };
+  }
   if (field.component === 'NumberInput') Object.assign(result, { type: 'integer', minimum: field.min, maximum: field.max });
   else if (field.component === 'Dropdown') { const values = field.items.map(item => typed(item.value)); Object.assign(result, { type: typeof values[0], enum: values }); }
   else Object.assign(result, { type: 'string', maxLength: field.maxLength || 4096 });

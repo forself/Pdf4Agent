@@ -21,4 +21,9 @@ const layoutCopy={
  en:{ocrLayout:'Page layout',layoutAuto:'Automatic page detection',layoutBlock:'Single text block',layoutLine:'Single text line',licenses:'Third-party licenses'},
  ja:{ocrLayout:'原稿のレイアウト',layoutAuto:'ページを自動検出',layoutBlock:'単一の文字ブロック',layoutLine:'1 行の文字',licenses:'第三者ライセンス'}
 };
-for(const lang of Object.keys(tools))registerMessages(lang,'advanced',{...copy[lang],...repairCopy[lang],...layoutCopy[lang],tools:Object.fromEntries(ids.map((id,i)=>[id,{title:tools[lang][i][0],description:tools[lang][i][1]}]))});
+const handwritingCopy={
+ 'zh-TW':{ocrMode:'原稿類型',ocrPrint:'印刷文字',ocrHand:'橫排手寫文字',handwritingPack:'手寫模型包（ZIP）',downloadHandwritingPack:'下載手寫離線包',handwritingHelp:'選取已下載的 ZIP，無須解壓。每行自動偵測，請校對連筆、標點與繁簡字形。'},
+ en:{ocrMode:'Document type',ocrPrint:'Printed text',ocrHand:'Horizontal handwriting',handwritingPack:'Handwriting model pack (ZIP)',downloadHandwritingPack:'Download the offline handwriting pack',handwritingHelp:'Select the downloaded ZIP as it is. Lines are detected automatically. Check cursive, punctuation and Chinese character variants.'},
+ ja:{ocrMode:'原稿の種類',ocrPrint:'印刷文字',ocrHand:'横書きの手書き文字',handwritingPack:'手書きモデルパック（ZIP）',downloadHandwritingPack:'手書きオフラインパックをダウンロード',handwritingHelp:'ダウンロードした ZIP をそのまま選択してください。行は自動検出されます。続け字、句読点、漢字の字体を確認してください。'}
+};
+for(const lang of Object.keys(tools))registerMessages(lang,'advanced',{...copy[lang],...repairCopy[lang],...layoutCopy[lang],...handwritingCopy[lang],tools:Object.fromEntries(ids.map((id,i)=>[id,{title:tools[lang][i][0],description:tools[lang][i][1]}]))});

@@ -27,6 +27,8 @@ footer a{color:var(--cl-primary);font-size:var(--cl-font-size-sm);min-height:44p
 .source-pages-heading{padding-top:20px;margin-top:24px;border-top:1px solid var(--cl-border-light)}
 .settings-area,.file-area,.settings-panel,#toolOptions{min-width:0}
 .tool-field{margin-bottom:18px;min-width:0}
+.tool-field>input[type=file]{display:block;max-width:100%}
+.tool-field>.field-download{display:block;width:fit-content;max-width:100%;margin-top:8px}
 .tool-field>label,.tool-field-label{display:block;font-size:var(--cl-font-size-sm);font-weight:600;color:var(--cl-text);margin-bottom:8px;line-height:1.6}
 .tool-field-help{font-size:var(--cl-font-size-xs);line-height:1.7;color:var(--cl-text-secondary);margin-top:7px}
 #languageControl{min-width:140px;max-width:190px;flex:0 1 190px}

@@ -15,6 +15,29 @@
   messages['zh-TW'].layout = '請選擇自動版面、單一區塊或單行文字。';
   messages.en.layout = 'Choose automatic page layout, one text block or a single line.';
   messages.ja.layout = '自動レイアウト、単一ブロック、1行のいずれかを選択してください。';
+  const handwritingMessages = {
+    'zh-TW': { packMissing:'請選取手寫模型包 ZIP。', packIncorrect:'手寫模型包不符，請重新選取本版本提供的 ZIP。', mode:'請選擇有效的原稿類型。', handFailure:'手寫辨識無法執行。請使用支援 WebAssembly SIMD 與 OffscreenCanvas 的新版瀏覽器。' },
+    en: { packMissing:'Select the handwriting model pack ZIP.', packIncorrect:'The handwriting model pack does not match. Select the ZIP supplied for this version.', mode:'Choose a valid document type.', handFailure:'Handwriting recognition could not run. Use a browser with WebAssembly SIMD and OffscreenCanvas.' },
+    ja: { packMissing:'手書きモデルパックの ZIP を選択してください。', packIncorrect:'手書きモデルパックが一致しません。このバージョン用の ZIP を選んでください。', mode:'原稿の種類を選択してください。', handFailure:'手書き文字を認識できません。WebAssembly SIMD と OffscreenCanvas に対応したブラウザーを使用してください。' }
+  };
+  for (const [locale, copy] of Object.entries(handwritingMessages)) Object.assign(messages[locale], copy);
+  const scripts = new Map();
+  function loadScript(path) {
+    if (!scripts.has(path)) scripts.set(path, new Promise((resolve, reject) => {
+      const element = global.document.createElement('script');
+      element.src = asset(path);
+      element.onload = resolve;
+      element.onerror = () => { scripts.delete(path); element.remove(); reject(new Error('Script unavailable')); };
+      global.document.head.append(element);
+    }));
+    return scripts.get(path);
+  }
+  async function pdfLibrary() {
+    if (global.Pdf4AgentFileEngines) return global.Pdf4AgentFileEngines.pdfjs();
+    const pdfjs = await import(asset('vendor/pdfjs/pdf.mjs'));
+    pdfjs.GlobalWorkerOptions.workerSrc = asset('vendor/pdfjs/pdf.worker.mjs');
+    return pdfjs;
+  }
   function translator(locale) {
     const code = String(locale || 'zh-TW');
     const dictionary = messages[code] || messages[code.startsWith('ja') ? 'ja' : code.startsWith('en') ? 'en' : 'zh-TW'];
@@ -38,11 +61,10 @@
   async function libraries() {
     if (global.Pdf4AgentFileEngines) {
       await global.Pdf4AgentAssets.prepare('ocr');
-      const [pdfjs, module] = await Promise.all([global.Pdf4AgentFileEngines.pdfjs(), import(global.Pdf4AgentAssets.url('vendor/tesseract/tesseract.esm.min.js'))]);
+      const [pdfjs, module] = await Promise.all([pdfLibrary(), import(global.Pdf4AgentAssets.url('vendor/tesseract/tesseract.esm.min.js'))]);
       return {pdfjs, Tesseract:module.default};
     }
-    if (!librariesPromise) librariesPromise = Promise.all([import(asset('vendor/pdfjs/pdf.mjs')), import(asset('vendor/tesseract/tesseract.esm.min.js'))]).then(([pdfjs, module]) => {
-      pdfjs.GlobalWorkerOptions.workerSrc = asset('vendor/pdfjs/pdf.worker.mjs');
+    if (!librariesPromise) librariesPromise = Promise.all([pdfLibrary(), import(asset('vendor/tesseract/tesseract.esm.min.js'))]).then(([pdfjs, module]) => {
       return { pdfjs, Tesseract: module.default };
     }).catch(error => { librariesPromise = null; throw error; });
     return librariesPromise;
@@ -53,22 +75,25 @@
   async function process({ tool = 'ocr', files = [], options = {}, signal, onProgress } = {}) {
     const t = translator(options.locale), language = options.language || 'eng', layout = options.layout || 'auto';
     if (tool !== 'ocr' || files.length !== 1) throw new Error(t('file'));
-    if (!languages.has(language)) throw new Error(t('language'));
-    if (!Object.prototype.hasOwnProperty.call(pageLayouts, layout)) throw new Error(t('layout'));
+    const mode = options.ocrMode || 'print', handwriting = mode === 'handwriting';
+    if (!['handwriting','print'].includes(mode)) throw new Error(t('mode'));
+    if (handwriting && !options.handwritingPack) throw new Error(t('packMissing'));
+    if (!handwriting && !languages.has(language)) throw new Error(t('language'));
+    if (!handwriting && !Object.prototype.hasOwnProperty.call(pageLayouts, layout)) throw new Error(t('layout'));
     const scale = options.scale == null || options.scale === '' ? 1.5 : Number(options.scale);
     if (!Number.isFinite(scale) || scale < 0.5 || scale > 3) throw new Error(t('scale'));
     const data = inputBytes(files[0].bytes);
     if (!data || !data.length) throw new Error(t('pdf'));
     check(signal, t);
     if (!global.PDFLib) throw new Error(t('library'));
-    const offlineReady = global.primeEarlyPdfAssets?.(language);
+    const offlineReady = handwriting ? undefined : global.primeEarlyPdfAssets?.(language);
     let worker, initializing, loading, document, canvas, renderTask, disposed = false, pageIndex = 0, pageCount = 1;
     const progress = (fraction, message) => { if (!disposed && onProgress) onProgress({ current: Math.min(1, Math.max(0, fraction)), total: 1, message }); };
     const stop = () => { if (renderTask) renderTask.cancel(); if (worker) worker.terminate().catch(() => {}); if (loading && !document) loading.destroy().catch(() => {}); };
     if (signal) signal.addEventListener('abort', stop, { once: true });
     try {
       progress(0, t('preparing'));
-      const { pdfjs, Tesseract } = await abortable(libraries(), signal, t);
+      const { pdfjs, Tesseract } = handwriting ? {pdfjs:await abortable(pdfLibrary(), signal, t)} : await abortable(libraries(), signal, t);
       check(signal, t);
       loading = pdfjs.getDocument({ data, isEvalSupported: false, cMapUrl: asset('vendor/pdfjs/cmaps/'), cMapPacked: true, standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'), wasmUrl: asset('vendor/pdfjs/wasm/'), ...global.Pdf4AgentFileEngines?.pdfOptions });
       try { document = await abortable(loading.promise, signal, t); } catch (error) { if (error.name === 'AbortError') throw error; throw new Error(t('pdf')); }
@@ -82,6 +107,16 @@
         const area = Math.ceil(view.width * scale) * Math.ceil(view.height * scale); pixels += area;
         if (!Number.isFinite(area) || area > MAX_PAGE_PIXELS || pixels > MAX_DOCUMENT_PIXELS) throw new Error(t('size'));
         dimensions.push({ width: view.width, height: view.height }); page.cleanup();
+      }
+      if (handwriting) {
+        const paths = ['js/handwriting-pack-info.js', 'js/pdf-handwriting.js'];
+        if (global.location.protocol === 'file:') paths.push('js/handwriting-worker.js');
+        await abortable(Promise.all(paths.map(loadScript)), signal, t);
+        const output = await global.Pdf4AgentHandwriting.process({
+          source:document, sourceBytes:files[0].bytes, dimensions, scale, pack:options.handwritingPack, asset, signal, t, progress
+        });
+        check(signal, t); progress(1, t('done'));
+        return [{ name:outputName(options, files[0]), mime:'application/pdf', ...output }];
       }
       let workerLanguage = language;
       if (global.Pdf4AgentFileEngines) {

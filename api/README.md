@@ -61,6 +61,26 @@ The direct runtime loads workers and scripts in the calling document. Its CSP mu
 
 `bytes` accepts `Uint8Array`, `ArrayBuffer`, another typed-array view, `Blob`/`File`, or a **standard base64 string**. JSON clients use base64; plain number arrays, paths, HTTP URLs and `data:` URLs are rejected. A file descriptor is `{name, bytes, mime?}`. MIME is inferred from signatures/extensions; misleading input still must pass the actual engine parser. The client copies transferable buffers so the caller's original array remains attached. Output bytes belong to the caller.
 
+For horizontal handwritten scans, select `ocrMode: 'handwriting'` and pass the matching release’s separate `Pdf4Agent-handwriting.zip` as a local file descriptor. The ZIP counts toward the 64 MiB per-file and 128 MiB combined input limits. Keep it as a ZIP. The engine verifies its contents and runs in the browser. The default printed OCR mode uses the bundled models.
+
+```js
+const result = await client.run({
+  tool: 'ocr',
+  files: [{ name: pdfFile.name, bytes: pdfFile }],
+  options: {
+    ocrMode: 'handwriting',
+    handwritingPack: { name: modelZip.name, bytes: modelZip }
+  }
+});
+const output = result.outputs[0];
+const text = await client.run({
+  tool: 'extract-text', files: [{ name: output.name, bytes: output.bytes }]
+});
+console.log(new TextDecoder().decode(text.outputs[0].bytes));
+```
+
+繁中手寫掃描使用 `ocrMode: 'handwriting'`，以 `handwritingPack` 傳入同版本的獨立模型 ZIP 檔。輸出的 PDF 保留可搜尋文字，可接續用 `extract-text` 取得 UTF-8 文字。繁體字可能被辨識為簡體，請校對辨識結果。
+
 Page ranges are **1-based**, such as `1-3,5`; an empty range means every page. Duplicate and out-of-bounds selections are rejected. `merge` accepts `files[].range` to choose different pages from each input. `reorder` requires `options.indices`, a **zero-based** array such as `[2,0,1]`. Its array order becomes the output order. `extract`, `delete`, `rotate`, `pdf-images`, `watermark` and `page-numbers` also accept explicit `indices`. Use either ranges or indices consistently; explicit indices take precedence in the core engine.
 
 For image watermarking, signature placement and image overlays, pass a local descriptor through the same field names as the UI:

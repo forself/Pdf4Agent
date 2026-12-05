@@ -8,7 +8,17 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 1. 下載完整 ZIP 並解壓，保留原有資料夾結構。
 2. 雙擊根目錄的 **`index.html`**，在桌面瀏覽器內選擇工具、匯入文件、檢查預覽並下載結果。可以在第一次開啟前就斷網，電腦無須安裝 Node.js、npm 或啟動本機伺服器。
-3. OCR 的英文、繁體中文、日文模型與 Office 輕量引擎都在 ZIP 內。DOCX／XLSX／PPTX 轉 PDF 在直接開檔模式使用輕量排版。完整 LibreOffice 引擎需在 HTTP(S) 網站模式首次連網取得。詳見[功能與格式限制](CAPABILITIES.md)。
+3. 印刷文字 OCR 的英文、繁體中文、日文模型與 Office 輕量引擎都在 ZIP 內。DOCX／XLSX／PPTX 轉 PDF 在直接開檔模式使用輕量排版。完整 LibreOffice 引擎需在 HTTP(S) 網站模式首次連網取得。詳見[功能與格式限制](CAPABILITIES.md)。
+
+### 橫排手寫辨識
+
+1. 另外下載[手寫離線包](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip)，保留 ZIP 原檔。使用印刷文字辨識時只需要主程式。
+2. 在工具箱開啟「OCR 文字辨識」，選取掃描 PDF，將「原稿類型」改成「橫排手寫文字」，再選取手寫模型包。
+3. 按「辨識並預覽文字」逐頁校對。下載的 PDF 保留頁面影像，並在各行原位加入可選取、可搜尋的文字層。
+
+兩個 ZIP 先下載好，即可在斷網的桌面瀏覽器直接開啟 `index.html`。模型包按需從本機選取，頁面會核對 SHA-256。支援度取決於瀏覽器的 WebAssembly SIMD 和 OffscreenCanvas。模型可能讀錯連筆、標點及繁簡字形，簽名、直排與複雜多欄目前未驗證。
+
+**Offline handwriting OCR.** Download the [optional model pack](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) alongside the main toolkit. Extract the toolkit, keep the model ZIP intact and open `index.html`. In OCR, select **Horizontal handwriting**, select the ZIP, then recognize and preview the text. The searchable PDF includes the recognized lines at their page positions. Proofread the transcription, particularly cursive and Chinese character variants.
 
 **需要啟動本機網站時**，在已安裝 Node.js 的 Windows 電腦雙擊 **`start.cmd`**。macOS、Linux 與 Windows 也可執行 `node scripts/serve.mjs --open`，它會選擇可用的本機埠。手動固定埠請執行 `node scripts/serve.mjs`，預設網址為 <http://127.0.0.1:8095/>。靜態服務只監聽 loopback。
 
@@ -29,6 +39,8 @@ Windows 桌面直接開檔已使用 Chrome 與 Edge 各測試 31 項工具。逐
 要發行修改過的版本，執行 `npm ci`、`npm test`、`npm run build`、`npm run verify:package`。將產生的清單與 `downloads/` 一起部署至 HTTPS 靜態空間。`dist/Pdf4Agent.zip` 與網站提供的檔案位元相同。
 
 ## 授權
+
+手寫模型、ONNX Runtime 與 Eigen 各自的授權及來源列在手寫包內。隨附的對應原始碼可在離線時解壓讀取。[手寫包授權說明（繁體中文）](licenses/handwriting-pack/README.zh-TW.md) · [Handwriting pack notices (English)](licenses/handwriting-pack/README.en.md)
 
 標準 PDF 字型資料與 core-js 的授權通知隨離線 ZIP 提供。兩份文件均附可在本機開啟的上游原文。[繁體中文](licenses/DEPENDENCY-NOTICES.zh-TW.md) · [English](licenses/DEPENDENCY-NOTICES.en.md)
 
@@ -60,7 +72,7 @@ Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其
 | PDF 轉文字 | 擷取既有文字層為 TXT，保留分頁 |
 | PDF 轉 Markdown | 簡易文字與分頁標題，不重建複雜表格與版面 |
 | 填寫 PDF 表單 | 讀取既有 AcroForm 的文字、勾選與單選選項；可平面化，唯讀與不支援欄位保留 |
-| OCR 文字辨識 | 離線辨識英文、繁中或日文。可逐頁預覽、選取及複製辨識出的文字，並下載含可搜尋文字層的 PDF |
+| OCR 文字辨識 | 主包支援英文、繁中或日文印刷文字，可另選手寫離線包辨識橫排手稿。可逐頁預覽、選取及複製辨識出的文字，並下載含可搜尋文字層的 PDF |
 | HTML 轉 PDF | 本機安全 HTML 內容，使用固定列印樣式，轉為影像 PDF；不執行腳本或讀取外部資源 |
 | 掃描轉 PDF | 手機相機／相簿取得 PNG／JPG，調整順序及紙張；不含自動偵測紙張邊緣 |
 | Word 轉 PDF | DOCX；選擇輕量重排或 LibreOffice 完整引擎 |

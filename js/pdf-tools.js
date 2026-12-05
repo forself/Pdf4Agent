@@ -348,5 +348,5 @@
     return results;
   }
 
-  global.PDFTools = Object.freeze({ parseRange, inspectPDF, thumbnail, process });
+  global.PDFTools = Object.freeze({ parseRange, inspectPDF, thumbnail, fontFor, process });
 })(typeof window !== 'undefined' ? window : globalThis);
