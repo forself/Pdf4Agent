@@ -5,14 +5,27 @@ export class Pdf4AgentError extends Error {
 }
 function aborted() { return new Pdf4AgentError('ABORTED', 'PDF operation cancelled.'); }
 function randomId() { return typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : Array.from(crypto.getRandomValues(new Uint8Array(16)), value => value.toString(16).padStart(2, '0')).join(''); }
-function copyTransfer(value, state, key = '') {
+function copyTransfer(value, state, key = '', modelPath = -1) {
+  // A model File can cross MessageChannel by reference and be verified in slices.
+  // Only the exact GLM option is exempt from the ordinary document byte budget.
+  if (modelPath === 3) {
+    if (!(value instanceof Blob)) throw new Pdf4AgentError('VALIDATION_ERROR','glmPack.bytes must be a local File or Blob.');
+    if (value.size > 1024 * 1048576) throw new Pdf4AgentError('RESOURCE_LIMIT','The GLM-OCR pack exceeds 1 GiB.');
+    return value;
+  }
   if (value instanceof Blob) { state.bytes += value.size; if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.'); return value; }
   if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) { const view = value instanceof ArrayBuffer ? new Uint8Array(value) : new Uint8Array(value.buffer, value.byteOffset, value.byteLength); state.bytes += view.length; if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.'); const copy = view.slice(); state.transfers.push(copy.buffer); return copy; }
   if (value === null || typeof value !== 'object') { if (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint') throw new Pdf4AgentError('VALIDATION_ERROR', 'Requests must contain only data, not functions or symbols.'); if (key === 'bytes' && typeof value === 'string') { state.bytes += Math.floor(value.length * 0.75); if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.'); } return value; }
   if (state.seen.has(value)) throw new Pdf4AgentError('VALIDATION_ERROR', 'Requests must not contain cyclic data.'); state.seen.add(value);
   let result;
   if (Array.isArray(value)) result = value.map(item => copyTransfer(item, state));
-  else { result = {}; for (const [name, item] of Object.entries(value)) Object.defineProperty(result, name, { value: copyTransfer(item, state, name), enumerable: true, writable: true, configurable: true }); }
+  else {
+    result = {};
+    for (const [name, item] of Object.entries(value)) {
+      const next = ['options','glmPack','bytes'][modelPath] === name ? modelPath + 1 : -1;
+      Object.defineProperty(result, name, {value:copyTransfer(item, state, name, next), enumerable:true, writable:true, configurable:true});
+    }
+  }
   state.seen.delete(value); return result;
 }
 /** Each client owns one private iframe and one authenticated MessagePort. */
@@ -69,7 +82,9 @@ export class Pdf4AgentClient {
   async call(method, params = {}, { signal, onProgress, timeoutMs = this.jobTimeoutMs } = {}) {
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2147483647) throw new Pdf4AgentError('VALIDATION_ERROR', 'timeoutMs must be a bounded integer.');
     if (signal?.aborted) throw aborted(); await this.ready(); if (signal?.aborted) throw aborted();
-    const state = { bytes: 0, maximum: this.maxTransferBytes, seen: new WeakSet(), transfers: [] }, cloned = copyTransfer(params, state), id = randomId();
+    const state = { bytes:0, maximum:this.maxTransferBytes, seen:new WeakSet(), transfers:[] };
+    const glm = method === 'run' && params.tool === 'ocr' && params.options?.ocrMode === 'glm';
+    const cloned = copyTransfer(params, state, '', glm ? 0 : -1), id = randomId();
     return new Promise((resolve, reject) => {
       let timer, grace;
       const cancel = reason => { const pending = this.pending.get(id); if (!pending || pending.abortReason) return; pending.abortReason = reason; this.port?.postMessage({ protocolVersion: PROTOCOL_VERSION, type: 'cancel', id }); grace = setTimeout(() => this.reset(reason), this.cancellationGraceMs); };

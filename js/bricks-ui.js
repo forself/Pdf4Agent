@@ -47,7 +47,11 @@ export function renderToolOptions(container,tool,{values={},onChange,extraFields
   if(definition.component==='File'){
    const labelElement=document.createElement('label');labelElement.textContent=label;labelElement.htmlFor=definition.name;host.append(labelElement);
    const input=document.createElement('input');input.type='file';input.accept=definition.accept;input.name=input.id=definition.name;input.setAttribute('aria-label',label);host.append(input);record.input=input;record.file=value instanceof File?value:null;
-   if(definition.download){const link=document.createElement('a');link.className='field-download';link.href=definition.download.href;link.textContent=t(definition.download.labelKey);link.target='_blank';link.rel='noopener';host.append(link);}
+   if(definition.warningKey){
+    const warning=document.createElement('p');warning.className='model-warning';warning.id=definition.name+'-warning';
+    warning.textContent=t(definition.warningKey);host.insertBefore(warning,input);input.setAttribute('aria-describedby',warning.id);
+   }
+   if(definition.download){const link=document.createElement('a');link.className='field-download';link.href=definition.download.href;link.textContent=t(definition.download.labelKey);link.target='_blank';link.rel='noopener';if(definition.warningKey)link.setAttribute('aria-describedby',definition.name+'-warning');host.append(link);}
    if(record.file){
     // A locale change rebuilds this field. Restore the browser's displayed choice too.
     try{const selected=new DataTransfer();selected.items.add(record.file);input.files=selected.files;}catch{}

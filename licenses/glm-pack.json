@@ -1,0 +1,368 @@
+{
+  "name": "Pdf4Agent-glm-ocr",
+  "version": "1.0.0",
+  "quantization": "q4",
+  "upstreamModel": "2e85a62840ccac27daa451df36c736c4636b8628",
+  "onnxConversion": "aea46198f09e3aa2b63422dd234f1cc66afffe52",
+  "onnxRuntime": "8d85527a010e294a26b274749f74294b2a32cec5",
+  "npmPackages": [
+    {
+      "name": "@huggingface/transformers",
+      "version": "4.3.2",
+      "url": "https://registry.npmjs.org/@huggingface/transformers/-/transformers-4.3.2.tgz",
+      "integrity": "sha512-V3+dqf3iWlRYJ9I9GreM3zGQd0lAXnnoPeddmkOQYWAEE4l/+Fi6p7tx/qVUJlKQgLXGim2W76rTOzz+eC0i7g=="
+    },
+    {
+      "name": "onnxruntime-web",
+      "version": "1.31.0-dev.20260914-8d85527a0",
+      "url": "https://registry.npmjs.org/onnxruntime-web/-/onnxruntime-web-1.31.0-dev.20260914-8d85527a0.tgz",
+      "integrity": "sha512-Iy7rtadoBgxS/LLvDr3QW38DB1PNXRnr0GJMcL0TAt7c9qjgVQl83UlGCVyeAnK2InpmW8Uc3PL8XIuqtDeF6g=="
+    }
+  ],
+  "assets": [
+    {
+      "path": "licenses/Dawn-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/google/dawn/v20260818.211311/LICENSE",
+      "bytes": 11829,
+      "sha256": "0493f897193af1796d5054659f45ec7d4c5af648fa67a99f01d30e55cc805abc",
+      "local": "licenses/glm-pack/Dawn-LICENSE.txt"
+    },
+    {
+      "path": "licenses/Emdawnwebgpu-Cpp-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/google/dawn/f5df92664181659d3e5c29e01e8f0342ae4565d4/src/emdawnwebgpu/pkg/webgpu_cpp/LICENSE",
+      "bytes": 1561,
+      "sha256": "7e1efc85a78732a13d7ddfc8b52912da7c8f8d3c6d334624b20e3f3a96297de0",
+      "local": "licenses/glm-pack/Emdawnwebgpu-Cpp-LICENSE.txt"
+    },
+    {
+      "path": "licenses/Emscripten-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.23/LICENSE",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "local": "licenses/glm-pack/Emscripten-LICENSE.txt"
+    },
+    {
+      "path": "licenses/GLM-OCR-ONNX-model-card.md",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/README.md",
+      "bytes": 24,
+      "sha256": "d8d7a46d41a1a37fe4f0a5f637bf55c649310185329127d8a2204632e480be17",
+      "local": "licenses/glm-pack/GLM-OCR-ONNX-model-card.md"
+    },
+    {
+      "path": "licenses/GLM-OCR-model-card.md",
+      "url": "https://huggingface.co/zai-org/GLM-OCR/resolve/2e85a62840ccac27daa451df36c736c4636b8628/README.md",
+      "bytes": 6795,
+      "sha256": "172334449c3df98650bc9a42781c254c64c9d466b440e2ca8ce31f99829212b2",
+      "local": "licenses/glm-pack/GLM-OCR-model-card.md"
+    },
+    {
+      "path": "licenses/ONNXRuntime-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/LICENSE",
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "local": "licenses/glm-pack/ONNXRuntime-LICENSE.txt"
+    },
+    {
+      "path": "licenses/ONNXRuntime-ThirdPartyNotices.txt",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/ThirdPartyNotices.txt",
+      "bytes": 338088,
+      "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3",
+      "local": "licenses/glm-pack/ONNXRuntime-ThirdPartyNotices.txt"
+    },
+    {
+      "path": "licenses/abseil-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/abseil/abseil-cpp/20250814.0/LICENSE",
+      "bytes": 11361,
+      "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747",
+      "local": "licenses/glm-pack/abseil-LICENSE.txt"
+    },
+    {
+      "path": "licenses/compiler-rt-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.23/system/lib/compiler-rt/LICENSE.TXT",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "local": "licenses/glm-pack/compiler-rt-LICENSE.txt"
+    },
+    {
+      "path": "licenses/esbuild-LICENSE.txt",
+      "url": "https://cdn.jsdelivr.net/npm/esbuild@0.27.2/LICENSE.md",
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "local": "licenses/glm-pack/esbuild-LICENSE.txt"
+    },
+    {
+      "path": "licenses/jinja-LICENSE.txt",
+      "url": "https://cdn.jsdelivr.net/npm/@huggingface/jinja@0.5.10/LICENSE",
+      "bytes": 1069,
+      "sha256": "d6e7b19451c1b3d1d66353bb4b1274138953b3bfd9ae60c56e77b1f548796982",
+      "local": "licenses/glm-pack/jinja-LICENSE.txt"
+    },
+    {
+      "path": "licenses/libcxx-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.23/system/lib/libcxx/LICENSE.TXT",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "local": "licenses/glm-pack/libcxx-LICENSE.txt"
+    },
+    {
+      "path": "licenses/libcxxabi-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.23/system/lib/libcxxabi/LICENSE.TXT",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "local": "licenses/glm-pack/libcxxabi-LICENSE.txt"
+    },
+    {
+      "path": "licenses/libunwind-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.23/system/lib/libunwind/LICENSE.TXT",
+      "bytes": 16706,
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+      "local": "licenses/glm-pack/libunwind-LICENSE.txt"
+    },
+    {
+      "path": "licenses/model-MIT-permission.txt",
+      "url": "https://spdx.org/licenses/MIT.txt",
+      "bytes": 1077,
+      "sha256": "c3b1b78bc8bd3ea13aa4bc9778442d16560270afa235006d816e5e88cef24db4",
+      "local": "licenses/glm-pack/model-MIT-permission.txt"
+    },
+    {
+      "path": "licenses/musl-COPYRIGHT.txt",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.23/system/lib/libc/musl/COPYRIGHT",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "local": "licenses/glm-pack/musl-COPYRIGHT.txt"
+    },
+    {
+      "path": "licenses/nlohmann-json-MIT.txt",
+      "url": "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/LICENSE.MIT",
+      "bytes": 1076,
+      "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
+      "local": "licenses/handwriting-pack/nlohmann-json-MIT.txt"
+    },
+    {
+      "path": "licenses/protobuf-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/protocolbuffers/protobuf/v33.6/LICENSE",
+      "bytes": 1732,
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d",
+      "local": "licenses/glm-pack/protobuf-LICENSE.txt"
+    },
+    {
+      "path": "licenses/tokenizers-LICENSE.txt",
+      "url": "https://cdn.jsdelivr.net/npm/@huggingface/tokenizers@0.2.0/LICENSE",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "local": "licenses/glm-pack/tokenizers-LICENSE.txt"
+    },
+    {
+      "path": "licenses/transformers-LICENSE.txt",
+      "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "local": "licenses/glm-pack/transformers-LICENSE.txt"
+    },
+    {
+      "path": "model/chat_template.jinja",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/chat_template.jinja",
+      "bytes": 4606,
+      "sha256": "062e7ee4cc8defa88a5938b5d456dc60366ffd80647f918946ee747bf09ddc7c"
+    },
+    {
+      "path": "model/config.json",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/config.json",
+      "bytes": 2022,
+      "sha256": "8bf81b89d42ae98917084dfeaca5a1dc20ac20d6145f088ec2aac8840c1e4b9f"
+    },
+    {
+      "path": "model/generation_config.json",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/generation_config.json",
+      "bytes": 166,
+      "sha256": "8da3eae088e11c06a32660d428ce0ac170fefb50e6439469515c82f031d6be45"
+    },
+    {
+      "path": "model/onnx/decoder_model_merged_q4.onnx",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/onnx/decoder_model_merged_q4.onnx",
+      "bytes": 313836,
+      "sha256": "65ba95641621739e5ba7da0aeab0acb2684d379ba502351c9d5ba3b92c44d2ff"
+    },
+    {
+      "path": "model/onnx/decoder_model_merged_q4.onnx_data",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/onnx/decoder_model_merged_q4.onnx_data",
+      "bytes": 373217280,
+      "sha256": "a0e1b1af9019761f493e93502010c5602a88a222ad5149c713e3d1f890a779c4"
+    },
+    {
+      "path": "model/onnx/embed_tokens_q4.onnx",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/onnx/embed_tokens_q4.onnx",
+      "bytes": 854,
+      "sha256": "e65cf5c2a4c4cc11452e4559818853e9c3aed760b4043204ac27a1fe780a82cc"
+    },
+    {
+      "path": "model/onnx/embed_tokens_q4.onnx_data",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/onnx/embed_tokens_q4.onnx_data",
+      "bytes": 58441728,
+      "sha256": "5b285463da8b2a61a4cf4638320b45350199f231cce71ae7762afa9dd2d8bf39"
+    },
+    {
+      "path": "model/onnx/vision_encoder_q4.onnx",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/onnx/vision_encoder_q4.onnx",
+      "bytes": 424697,
+      "sha256": "23da873106bb5c2ffe544a338df577f5d60b555d8135eeebde5baefae560dea3"
+    },
+    {
+      "path": "model/onnx/vision_encoder_q4.onnx_data",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/onnx/vision_encoder_q4.onnx_data",
+      "bytes": 304547840,
+      "sha256": "58be7ff915214b0816f4392edd992af45fa097676f85d458e9576caefac5adab"
+    },
+    {
+      "path": "model/preprocessor_config.json",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/preprocessor_config.json",
+      "bytes": 366,
+      "sha256": "0d4b3cf5190e6b5b53ac52b1880b111163888bfc975db396561ee78887942fe4"
+    },
+    {
+      "path": "model/processor_config.json",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/processor_config.json",
+      "bytes": 1495,
+      "sha256": "8dd8262e7ac5495801a1e6b8d6c6035331b2381b930b23eb262fc46604527074"
+    },
+    {
+      "path": "model/tokenizer.json",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/tokenizer.json",
+      "bytes": 5420559,
+      "sha256": "c3e229a66a06267194e62055f70cf5580af83b3582f46928fefee8cb9618f499"
+    },
+    {
+      "path": "model/tokenizer_config.json",
+      "url": "https://huggingface.co/onnx-community/GLM-OCR-ONNX/resolve/aea46198f09e3aa2b63422dd234f1cc66afffe52/tokenizer_config.json",
+      "bytes": 5855,
+      "sha256": "49feefa948a21a9386864992b4b5fb7cabc9866a71e57edecb13009afe118fa5"
+    },
+    {
+      "path": "runtime/ort-wasm-simd-threaded.asyncify.mjs",
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.mjs",
+      "bytes": 53057,
+      "sha256": "0966b6105cd936744498aa60df7a22cbd47af3374dbc64a9ab561c08a71e3611"
+    },
+    {
+      "path": "runtime/ort-wasm-simd-threaded.asyncify.wasm",
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.0-dev.20260914-8d85527a0/dist/ort-wasm-simd-threaded.asyncify.wasm",
+      "bytes": 26861777,
+      "sha256": "49871f5a4409519797e127440868a6d1923339d9185907f301a5b2a1d90af082"
+    },
+    {
+      "path": "runtime/transformers.min.js",
+      "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js",
+      "bytes": 587917,
+      "sha256": "8b5a3171f8876bab2b1820a7d65eb87628e3d30bb5ea85b9dd398e76eb34decb"
+    },
+    {
+      "path": "sources/Dawn-WebGPU-header.h",
+      "url": "https://raw.githubusercontent.com/google/dawn/v20260818.211311/include/webgpu/webgpu.h",
+      "bytes": 1686,
+      "sha256": "5316d9fd241e604b3260fa8d4398a458a3dc88ee69c540ac959260b444bdfae3"
+    },
+    {
+      "path": "sources/Eigen-source.zip",
+      "url": "https://gitlab.com/libeigen/eigen/-/archive/1d8b82b0740839c0de7f1242a3585e3390ff5f33/eigen-1d8b82b0740839c0de7f1242a3585e3390ff5f33.zip",
+      "bytes": 4080693,
+      "sha256": "0a11e4f71593a1335cae38c4847bb9f36e1b700148c0d257abfca9df802115c2"
+    },
+    {
+      "path": "sources/date/date.h",
+      "url": "https://raw.githubusercontent.com/HowardHinnant/date/v3.0.1/include/date/date.h",
+      "bytes": 236086,
+      "sha256": "ad4ffca8557853cc4960767a57d91a7f4dd8088f040ef6fd673f6f8660a85f33"
+    },
+    {
+      "path": "sources/nlohmann/json.hpp",
+      "url": "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp",
+      "bytes": 919975,
+      "sha256": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/deps.txt",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/deps.txt",
+      "bytes": 8188,
+      "sha256": "30ae431b18059ffeba197dff395d4e4d5eca65ed3fd296dabf77075bca1cc71f"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/external/eigen.cmake",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/external/eigen.cmake",
+      "bytes": 788,
+      "sha256": "9db439c44f215186d3e8bde7970affd03d8fa911d89cac19adc30ed681ff32a2"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/external/onnxruntime_external_deps.cmake",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/external/onnxruntime_external_deps.cmake",
+      "bytes": 53641,
+      "sha256": "b03f703034de970a20bc1502d39607cb68aaa64acc497a1e7f45eea8b6c53862"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/onnxruntime_providers_webgpu.cmake",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/onnxruntime_providers_webgpu.cmake",
+      "bytes": 17450,
+      "sha256": "f24cbd905394a7855d12e35b4e2afbad55444ffaf5c6281198bf17878f36198a"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/patches/dawn/dawn_binskim.patch",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/patches/dawn/dawn_binskim.patch",
+      "bytes": 706,
+      "sha256": "084b2567bc7d8674ea10d2499e86a329292f41b711fe07be7bbc2d7dc5d3e36e"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/patches/dawn/dawn_destroy_buffer_on_destructor.patch",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/patches/dawn/dawn_destroy_buffer_on_destructor.patch",
+      "bytes": 1064,
+      "sha256": "e2591b29398005e820be0b8139d39da0cf2b94ffcab5c0b00140fea6f6299e19"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/patches/dawn/dawn_device_lost_keepalive.patch",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/patches/dawn/dawn_device_lost_keepalive.patch",
+      "bytes": 1089,
+      "sha256": "52b35dca95c69892d1b213f5261e5d564832ef61dc430fac8df006ca2d7335f4"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/patches/dawn/dawn_dxc_output_dir.patch",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/patches/dawn/dawn_dxc_output_dir.patch",
+      "bytes": 974,
+      "sha256": "449b88f09b88b79c5c33744e160da321722490d85dbd6115cfd069b8de9205cb"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/patches/dawn/dawn_parallel_build_fix.patch",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/patches/dawn/dawn_parallel_build_fix.patch",
+      "bytes": 1000,
+      "sha256": "106431911fb1eacf436351240f5e7c077895c3647b0491336fcc4515741be712"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/patches/dawn/safari_polyfill.patch",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/patches/dawn/safari_polyfill.patch",
+      "bytes": 786,
+      "sha256": "617edc6d0e5252412b9e4ce529bdba6d316b4836071c54aaa0aaff8a45eda81a"
+    },
+    {
+      "path": "sources/onnxruntime/cmake/vcpkg-ports/eigen3/portfile.cmake",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/cmake/vcpkg-ports/eigen3/portfile.cmake",
+      "bytes": 1495,
+      "sha256": "fb2304afbb8f71650c255926732de8aa6f55f7dba9abcf3a318b741f794fd402"
+    },
+    {
+      "path": "sources/onnxruntime/include/onnxruntime/core/platform/Barrier.h",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/include/onnxruntime/core/platform/Barrier.h",
+      "bytes": 2273,
+      "sha256": "536e79c70c3f9420209793aeff41d923f174b9803fb5872b8bd356859a5abc18"
+    },
+    {
+      "path": "sources/onnxruntime/include/onnxruntime/core/platform/EigenNonBlockingThreadPool.h",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/include/onnxruntime/core/platform/EigenNonBlockingThreadPool.h",
+      "bytes": 77202,
+      "sha256": "030b6c3d8ff11add5ecb5d5d148facb60e6567fefea7e5b8ef54f55ee3f5e916"
+    },
+    {
+      "path": "sources/onnxruntime/tools/ci_build/build_args.py",
+      "url": "https://raw.githubusercontent.com/ROCm/onnxruntime/8d85527a010e294a26b274749f74294b2a32cec5/tools/ci_build/build_args.py",
+      "bytes": 48042,
+      "sha256": "d0c6060d4be6f507aa26a9e9eeaf9221caa3059129b22d429b38899301ecfdb6"
+    }
+  ]
+}

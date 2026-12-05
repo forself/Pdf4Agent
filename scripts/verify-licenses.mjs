@@ -34,9 +34,14 @@ const program=spawnSync(process.execPath,['scripts/check-bricks-licenses.mjs'],{
 const handwriting=spawnSync(process.execPath,['scripts/handwriting-pack.mjs','--verify-notices'],{cwd:root,encoding:'utf8'});
 if(handwriting.status!==0)throw Error(handwriting.stderr||handwriting.stdout);
 process.stdout.write(handwriting.stdout);
+const glm=spawnSync(process.execPath,['scripts/glm-pack.mjs','--verify-notices'],{cwd:root,encoding:'utf8'});
+if(glm.status!==0)throw Error(glm.stderr||glm.stdout);
+process.stdout.write(glm.stdout);
 for(const file of required){if((await read(file)).length<40)throw Error('Empty/missing license '+file);}
 const notice=await read('THIRD_PARTY_NOTICES.md');if(!notice.toString().includes('This software is based in part on the work of the Independent JPEG Group.'))throw Error('Missing required IJG product acknowledgement');
 for(const language of ['zh-TW','en']){
+ const glmDocument='licenses/glm-pack/README.'+language+'.md';
+ if(!notice.toString().includes(']('+glmDocument+')'))throw Error('Missing GLM pack notices link: '+glmDocument);
  const document='licenses/handwriting-pack/README.'+language+'.md';
  if(!notice.toString().includes(']('+document+')'))throw Error('Missing link to handwriting pack notices: '+document);
 }

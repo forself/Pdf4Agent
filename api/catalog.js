@@ -4,7 +4,7 @@ import { catalogs } from '../js/i18n/catalogs.js';
 
 export const PROTOCOL_VERSION = 1;
 export const API_VERSION = '1.0.0';
-export const LIMITS = Object.freeze({ maxFiles: 100, maxFileBytes: 64 * 1048576, maxTotalBytes: 128 * 1048576, maxAttachmentBytes: 20 * 1048576, maxOutputBytes: 256 * 1048576, maxConcurrentJobs: 1 });
+export const LIMITS = Object.freeze({ maxFiles: 100, maxGlmPackBytes: 1024 * 1048576, maxFileBytes: 64 * 1048576, maxTotalBytes: 128 * 1048576, maxAttachmentBytes: 20 * 1048576, maxOutputBytes: 256 * 1048576, maxConcurrentJobs: 1 });
 const copy = value => JSON.parse(JSON.stringify(value));
 const metadata = {
   merge: ['Merge PDF', 'Combine PDFs in input order; each input may specify its own 1-based page range.'],
@@ -29,7 +29,7 @@ const metadata = {
   'extract-text': ['Extract PDF text', 'Export the selected text-layer content as UTF-8 text.'],
   'pdf-markdown': ['PDF to Markdown', 'Export inferred text structure as UTF-8 Markdown.'],
   forms: ['Fill PDF forms', 'Fill supported AcroForm fields by name and optionally flatten the widgets. Use inspectPdf to discover fields.'],
-  ocr: ['Searchable PDF OCR', 'Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, select handwriting and supply the separate offline model ZIP.'],
+  ocr: ['Searchable PDF OCR', 'Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, select handwriting (PaddleOCR) or glm (GLM-OCR Q4, WebGPU) and supply the matching offline model ZIP. The GLM pack download and recognition can take substantially longer and require a high-performance computer.'],
   html: ['Local HTML to PDF', 'Render restricted local HTML. Scripts, external links, styles and remote resources are omitted.'],
   scan: ['Photos to PDF', 'Combine local PNG/JPEG photos into PDF pages. No camera permission is requested by the API.'],
   'docx-pdf': ['Word to PDF', 'Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.'],
@@ -53,6 +53,7 @@ function fieldSchema(field) {
   const result = { title: field.name, 'x-ui-label-key': field.labelKey };
   if (field.hintKey) result['x-ui-hint-key'] = field.hintKey;
   if (field.component === 'File') {
+    if (field.name === 'glmPack') return { ...result, type:'object', additionalProperties:false, required:['name','bytes'], properties:{name:copy(fileDefinition.properties.name), bytes:{type:'object',description:'A browser File or Blob from the separate model ZIP.'}}, description:'GLM-OCR model ZIP as a File/Blob, with a dedicated 1 GiB limit. Required in glm mode. The runtime verifies every chunk against the release manifest.' };
     if (field.name === 'handwritingPack') return { ...result, type: 'object', additionalProperties: false, required: ['name', 'bytes'], properties: { name: copy(fileDefinition.properties.name), bytes: copy(binary), mime: copy(fileDefinition.properties.mime) }, description: 'The unmodified Pdf4Agent handwriting ZIP for this version, supplied as local bytes. Required for handwriting OCR. Maximum 64 MiB.' };
     return { ...result, ...copy(fileDefinition), description: 'A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB.' };
   }
@@ -99,6 +100,10 @@ export function getCatalog() {
       const files = { type: 'array', minItems: minFiles, maxItems: maxFiles, items: { $ref: '#/$defs/file' } };
       return { id: tool.id, title, description, engine: tool.engine, inputTypes: mimeByInput[tool.input] || ['application/pdf'], outputTypes: outputTypes(tool.id), fileConstraints: { minFiles, maxFiles, maxFileBytes: tool.id === 'html' ? 5 * 1048576 : tool.input === 'images' ? LIMITS.maxAttachmentBytes : LIMITS.maxFileBytes, maxTotalBytes: LIMITS.maxTotalBytes }, optionsSchema,
         inputSchema: { type: 'object', additionalProperties: false, required: ['tool', 'files'], properties: { tool: { const: tool.id }, files, options: optionsSchema }, $defs: { file: copy(fileDefinition) } },
+        ...(tool.id === 'ocr' ? {modeRequirements:{
+          print:{network:false}, handwriting:{network:false,attachment:'handwritingPack'},
+          glm:{network:false,attachment:'glmPack',webGPU:true,maxModelBytes:LIMITS.maxGlmPackBytes}
+        }} : {}),
         ...(tool.engine === 'office' ? { modeRequirements: { light: { network: false }, full: { explicitNetworkOptIn: true, crossOriginIsolated: true, completeRuntimeCacheForOffline: true, initialRuntimeBytesApprox: 263000000 } } } : {}),
         ...(tool.id === 'compress' || tool.id === 'redact-raster' ? { rasterizesPages: true } : {}),
       };

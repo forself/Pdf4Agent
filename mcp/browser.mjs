@@ -1,5 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
+import {createWriteStream} from 'node:fs';
+import {pipeline} from 'node:stream/promises';
 import os from 'node:os';
 import {spawn,execFile} from 'node:child_process';
 import {setTimeout as delay} from 'node:timers/promises';
@@ -34,7 +36,7 @@ export class BrowserEngine {
     this.profile=await fs.mkdtemp(path.join(os.tmpdir(),'pdf4agent-browser-'));
     // An explicit local proxy prevents external connections even in worker targets;
     // Fetch interception additionally rejects other loopback ports and reports blocks.
-    const args=['--headless=new','--disable-gpu','--no-first-run','--no-default-browser-check','--disable-extensions','--disable-sync','--disable-background-networking','--disable-component-update','--disable-default-apps','--disable-client-side-phishing-detection','--disable-domain-reliability','--disable-quic','--metrics-recording-only','--password-store=basic','--use-mock-keychain','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',`--user-data-dir=${this.profile}`,`--proxy-server=${this.assets.origin}`,'--proxy-bypass-list=127.0.0.1','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','about:blank'];
+    const args=['--headless=new','--no-first-run','--no-default-browser-check','--disable-extensions','--disable-sync','--disable-background-networking','--disable-component-update','--disable-default-apps','--disable-client-side-phishing-detection','--disable-domain-reliability','--disable-quic','--metrics-recording-only','--password-store=basic','--use-mock-keychain','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',`--user-data-dir=${this.profile}`,`--proxy-server=${this.assets.origin}`,'--proxy-bypass-list=127.0.0.1','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','about:blank'];
     this.process=spawn(executable,args,{stdio:['ignore','ignore','pipe'],windowsHide:true});
     this.process.stderr.on('data',()=>{});this.process.on('error',()=>{});
     let portInfo;
@@ -94,18 +96,38 @@ export class BrowserEngine {
       await this.evaluate(`(()=>{const s=atob(${JSON.stringify(encoded)}),a=${target}.bytes;for(let i=0;i<s.length;i++)a[${offset}+i]=s.charCodeAt(i);})()`);
     }
   }
+  async attachModelPack(pack,filename,signal){
+    if(!pack.size)throw new PolicyError('VALIDATION_ERROR','The GLM-OCR pack is empty.');
+    // Stage exactly the bounded, already-opened descriptor into our private profile.
+    // CDP gives the frontend a sliceable File without exposing a workspace URL.
+    await pipeline(pack.fd.createReadStream({start:0,end:pack.size-1,autoClose:false}),
+      createWriteStream(filename,{flags:'wx',mode:0o600}),{signal});
+    const inputId='mcp-glm-model';
+    await this.evaluate(`(()=>{const e=document.createElement('input');e.type='file';e.hidden=true;e.id=${JSON.stringify(inputId)};document.body.append(e);})()`);
+    try{
+      const {root}=await this.cdp.send('DOM.getDocument',{},this.session);
+      const {nodeId}=await this.cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#'+inputId},this.session);
+      await this.cdp.send('DOM.setFileInputFiles',{nodeId,files:[filename]},this.session);
+      await this.evaluate(`window.__mcpJob.options.glmPack={name:${JSON.stringify(pack.name)},bytes:document.getElementById(${JSON.stringify(inputId)}).files[0]};void 0`);
+    }finally{await this.evaluate(`document.getElementById(${JSON.stringify(inputId)})?.remove()`).catch(()=>{});}
+  }
   async execute({tool,files,options={},inspect=false},signal,onProgress=()=>{}){
     await this.ready();signal?.throwIfAborted();
     if(options.officeMode==='full'||options.allowNetwork===true)throw new PolicyError('OFFLINE_ONLY','This MCP server permits offline local engines only. Choose officeMode="light".');
     const wireOptions={...options};
     for(const key of attachmentKeys)if(wireOptions[key]?.bytes)delete wireOptions[key];
+    const modelPack=wireOptions.glmPack;delete wireOptions.glmPack;
     await this.evaluate(`window.__mcpJob={files:[],options:${JSON.stringify(wireOptions)},controller:new AbortController(),done:false,events:[]}`);
-    let invoked=false;
+    let invoked=false,stagedModel;
     try{
+      if(modelPack){
+        stagedModel=path.join(this.profile,'pdf4agent-glm.zip');
+        await this.attachModelPack(modelPack,stagedModel,signal);
+      }
       for(let i=0;i<files.length;i++){signal?.throwIfAborted();await this.upload(files[i],`window.__mcpJob.files[${i}]`,signal);}
       for(const key of attachmentKeys)if(options[key]?.bytes)await this.upload(options[key],`window.__mcpJob.options[${JSON.stringify(key)}]`,signal);
       signal?.throwIfAborted();
-      const invocation=inspect?'window.pdf4agent.inspectPdf(j.files[0],{includeForms:true,signal:j.controller.signal})':`window.pdf4agent.run({tool:${JSON.stringify(tool)},files:j.files,options:j.options},{signal:j.controller.signal,onProgress:event=>{if(j.events.length<100)j.events.push(typeof event==='string'?{message:event}:event);}})`;
+      const invocation=inspect?'window.pdf4agent.inspectPdf(j.files[0],{includeForms:true,signal:j.controller.signal,timeoutMs:0})':`window.pdf4agent.run({tool:${JSON.stringify(tool)},files:j.files,options:j.options},{signal:j.controller.signal,timeoutMs:0,onProgress:event=>{if(j.events.length<100)j.events.push(typeof event==='string'?{message:event}:event);}})`;
       await this.evaluate(`void (async()=>{const j=window.__mcpJob;try{j.result=await ${invocation};j.done=true;}catch(e){j.error={name:e.name,message:e.message,code:e.code};j.done=true;}})()`);
       invoked=true;
       const started=Date.now();
@@ -138,7 +160,10 @@ export class BrowserEngine {
       const settled=await Promise.race([this.evaluate('window.__mcpJob.done||Promise.race([new Promise(r=>{const t=setInterval(()=>{if(window.__mcpJob.done){clearInterval(t);r(true);}},30);}),new Promise(r=>setTimeout(()=>r(false),1200))])').catch(()=>false),delay(1800).then(()=>false)]);
       if(!settled)await this.close();
       throw error;
-    }finally{await this.evaluate('window.__mcpJob=null').catch(()=>{});}
+    }finally{
+      await this.evaluate('window.__mcpJob=null').catch(()=>{});
+      if(stagedModel)await fs.rm(stagedModel,{force:true,maxRetries:3,retryDelay:80});
+    }
   }
   async close(){
     if(this.stopping)return;this.stopping=true;

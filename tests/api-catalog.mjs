@@ -12,6 +12,9 @@ for(const tool of catalog.tools){
 assert.equal(normalizeOptions('watermark').text,'FOR REFERENCE');
 assert.equal(normalizeOptions('pdf-images').scale,1.5);
 assert.equal(normalizeOptions('forms').flatten,false);
+assert.equal(catalog.tools.find(tool=>tool.id==='ocr').modeRequirements.glm.maxModelBytes,1024*1048576);
+assert.throws(()=>normalizeOptions('ocr',{ocrMode:'glm'}),{code:'VALIDATION_ERROR'});
+assert.equal(normalizeOptions('ocr',{ocrMode:'glm',glmPack:{name:'pack.zip',bytes:new Blob(['zip'])}}).ocrMode,'glm');
 assert.throws(()=>normalizeOptions('reorder'),{code:'VALIDATION_ERROR'});
 assert.throws(()=>normalizeOptions('edit',{kind:'image'}),{code:'VALIDATION_ERROR'});
 assert.throws(()=>normalizeOptions('sign'),{code:'VALIDATION_ERROR'});

@@ -52,8 +52,27 @@ if(handwriting.version!==release.version || handwriting.pass!==true || !packPin 
      ['synthetic','real-zh','real-en'].every(id=>c.scans.some(s=>s.scan===id && s.preview?.length && s.downloadSHA256))))) {
   throw Error('Missing handwriting pack, offline UI or searchable-text verification for this release');
 }
-if(release.files.some(entry=>/\.onnx$|(?:^|\/)Pdf4Agent-handwriting\.zip$/i.test(entry.path))) {
-  throw Error('The optional handwriting weights must be distributed separately');
+if(release.files.some(entry=>/\.(?:onnx(?:_data)?|safetensors)$|(?:^|\/)Pdf4Agent-(?:handwriting|glm-ocr)\.zip$/i.test(entry.path))) {
+  throw Error('The optional OCR weights must be distributed separately');
+}
+const glm=await json('tests/glm-ocr-report.json');
+const glmPin=(await bytes('js/glm-pack-info.js')).toString().match(/"sha256"\s*:\s*"([0-9a-f]{64})"/);
+if (!glm.pass || glm.version!==release.version || !glmPin || glm.packs.glm.sha256!==glmPin[1] ||
+    glm.packs.handwriting.sha256!==packPin[1] ||
+    !['file:','http:'].every(protocol=>glm.cases.some(c=>c.protocol===protocol && c.pass &&
+      (protocol!=='file:' || c.offline) && c.guards?.pass && c.guards.sameSizeCorruptPackRejected &&
+      c.guards.adapterNullRejectedBeforeRead && c.guards.cancelledAtPercent>0 &&
+      [390,1280].every(width=>c.guards.warnings.some(item=>item.width===width)) &&
+      ['handwriting','glm'].every(mode=>c.runs.filter(r=>r.mode===mode && r.pass && r.referenceCharacters>0 &&
+        r.edits<r.referenceCharacters && r.totalSeconds>0 && r.preview?.trim() &&
+        r.pdf?.pdfjsText && r.pdf.text && r.pdf.samePagePixels &&
+        !r.outsideRequests.length && !r.pageErrors.length).length >= (protocol==='file:' ? 2 : 1))))) {
+  throw Error('Missing offline GLM-OCR comparison or model integrity verification for this release');
+}
+const glmAgent=await json('tests/glm-api-mcp-report.json');
+if (!glmAgent.pass || glmAgent.pack?.sha256!==glmPin[1] || !glmAgent.apiAndMcpExtractionMatch ||
+    !glmAgent.api?.crossOrigin || glmAgent.api.externalRequests!==0 || !glmAgent.ordinaryLimitsChecked) {
+  throw Error('Missing GLM-OCR browser API or local MCP verification for this pack');
 }
 const reverseUI=await json('tests/reverse-office-verification-report.json');
 const ui=await json('tests/release-ui-report.json');

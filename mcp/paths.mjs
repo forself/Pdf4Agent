@@ -4,7 +4,7 @@ import path from 'node:path';
 import {createHash, randomUUID} from 'node:crypto';
 
 export class PolicyError extends Error { constructor(code, message) { super(message); this.name='PolicyError'; this.code=code; } }
-export const limits=Object.freeze({file:64*1024*1024,total:128*1024*1024,outputs:128,outputBytes:256*1024*1024});
+export const limits=Object.freeze({file:64*1024*1024,glmPack:1024*1024*1024,total:128*1024*1024,outputs:128,outputBytes:256*1024*1024});
 export function inside(root, target) { const rel=path.relative(root,target); return rel==='' || (!rel.startsWith(`..${path.sep}`)&&rel!=='..'&&!path.isAbsolute(rel)); }
 const noFollow=constants.O_NOFOLLOW||0;
 export class Workspace {
@@ -29,18 +29,25 @@ export class Workspace {
     }
     return current;
   }
-  async read(relative){
+  async openInput(relative,maximum,limitMessage){
     const filename=await this.resolve(relative);
     const fd=await fs.open(filename,constants.O_RDONLY|noFollow);
     try {
       const stat=await fd.stat();
       if(!stat.isFile()||stat.nlink>1) throw new PolicyError('LINK','Only regular files with a single filesystem link are accepted.');
-      if(stat.size>limits.file) throw new PolicyError('LIMIT','An input file exceeds 64 MiB.');
+      if(stat.size>maximum) throw new PolicyError('LIMIT',limitMessage);
+      await this.resolve(relative);
+      return {name:path.basename(filename),fd,size:stat.size};
+    } catch(error){await fd.close();throw error;}
+  }
+  async read(relative){
+    const {name,fd}=await this.openInput(relative,limits.file,'An input file exceeds 64 MiB.');
+    try {
       const bytes=await fd.readFile();
       if(bytes.length>limits.file) throw new PolicyError('LIMIT','An input file exceeds 64 MiB.');
       // Recheck immediately after opening; the private workspace is not an OS sandbox.
       await this.resolve(relative);
-      return {name:path.basename(filename),bytes};
+      return {name,bytes};
     } finally {await fd.close();}
   }
   async createOutput(){

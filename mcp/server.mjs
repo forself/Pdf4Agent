@@ -27,6 +27,7 @@ const fileSchema={type:'object',additionalProperties:false,required:['path'],pro
 function adaptTool(tool){
   const options=structuredClone(tool.optionsSchema);
   for(const key of ['watermarkImage','editImage','signatureImage'])if(options.properties?.[key])options.properties[key]={...fileSchema,description:'Local PNG/JPEG attachment inside the workspace (maximum 20 MiB).'};
+  if(options.properties.glmPack)options.properties.glmPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Local GLM-OCR model ZIP in the workspace. Dedicated 1 GiB limit. Requires WebGPU; allow extra time for recognition.'};
   if(options.properties.handwritingPack)options.properties.handwritingPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Matching offline Pdf4Agent handwriting model ZIP inside the workspace (maximum 64 MiB).'};
   if(options.properties?.officeMode){options.properties.officeMode={...options.properties.officeMode,enum:['light'],description:'Offline light OOXML mode only. Full mode requires provider downloads and is intentionally unavailable through this offline MCP server.'};}
   return {name:`pdf4agent.${tool.id}`,title:tool.title,description:`${tool.description}\nInputs and newly created outputs stay within the configured workspace. Processing runs in a headless local browser with external requests blocked.${tool.id.startsWith('pdf-')&&['pdf-docx','pdf-xlsx','pdf-pptx'].includes(tool.id)?' Editable layout is inferred; scan pages need ocrMode="auto".':''}`,inputSchema:{type:'object',additionalProperties:false,required:['inputs',...(options.required?.length?['options']:[])],properties:{inputs:{type:'array',minItems:tool.fileConstraints.minFiles,maxItems:tool.fileConstraints.maxFiles,items:fileSchema},options}},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false}};
@@ -37,7 +38,7 @@ async function executeCall(params,signal,progress){
   if(!definition)throw Object.assign(new Error('Unknown tool name.'),{rpcCode:-32602});
   try{validate(params.arguments||{},definition.inputSchema);}catch(error){throw Object.assign(error,{rpcCode:-32602});}
   const input=params.arguments||{};
-  let directory;
+  let directory,glm;
   try{
     signal.throwIfAborted();
     const inspection=params.name===inspectTool.name;
@@ -47,6 +48,11 @@ async function executeCall(params,signal,progress){
     for(const key of ['watermarkImage','editImage','signatureImage'])if(options[key]){options[key]=await workspace.read(options[key].path);if(options[key].bytes.length>20*1024*1024)throw new PolicyError('LIMIT','An image attachment exceeds 20 MiB.');total+=options[key].bytes.length;}
     if(options.handwritingPack){options.handwritingPack=await workspace.read(options.handwritingPack.path);total+=options.handwritingPack.bytes.length;}
     if(total>limits.total)throw new PolicyError('LIMIT','Total input exceeds 128 MiB.');
+    if(options.glmPack) {
+      if(params.name!=='pdf4agent.ocr'||options.ocrMode!=='glm')throw new PolicyError('VALIDATION_ERROR','glmPack requires GLM-OCR mode.');
+      glm=await workspace.openInput(options.glmPack.path,limits.glmPack,'The GLM-OCR pack exceeds 1 GiB.');
+      options.glmPack=glm;
+    }
     const result=await engine.execute({tool:params.name.slice('pdf4agent.'.length),files,options,inspect:inspection},signal,progress);
     signal.throwIfAborted();
     if(inspection)return toolResult({ok:true,...result});
@@ -63,7 +69,7 @@ async function executeCall(params,signal,progress){
     // except filesystem errors, which are replaced by a workspace-scoped description.
     const filesystem=['ENOENT','EACCES','EPERM','ENOTDIR','EISDIR','ELOOP'].includes(error.code);
     return toolResult({ok:false,error:{code:filesystem?'FILE':String(error.code||'ENGINE'),message:filesystem?'Cannot read that regular file inside the configured workspace.':String(error.message||'Document processing failed.').slice(0,1500)}},true);
-  }
+  }finally{await glm?.fd.close();}
 }
 function versionFor(request){
   const m=request.params?._meta;

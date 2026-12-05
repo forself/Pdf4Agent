@@ -53,7 +53,7 @@
     return {runtime:{ortJS, wasmLoader, wasmBinary}, models};
   }
 
-  function request(worker, message, transfers, signal, t, onStage) {
+  function request(worker, message, transfers, signal, t, onStage, errorKey = 'handFailure') {
     signal?.throwIfAborted();
     return new Promise((resolve, reject) => {
       const finish = (callback, value) => {
@@ -63,10 +63,14 @@
         signal?.removeEventListener('abort', abort);
         callback(value);
       };
-      const failure = () => finish(reject, Error(t('handFailure')));
+      const failure = () => finish(reject, Error(t(errorKey)));
       const reply = ({data}) => {
-        if (data.type === 'progress') onStage?.(data.stage);
-        else if (data.type === 'error') failure();
+        if (data.type === 'progress' || data.type === 'stage') onStage?.(data.stage, data);
+        else if (data.type === 'error') {
+          const key = data.code === 'PACK_INVALID' ? 'glmIncorrect'
+            : ['glmUnsupported','glmMemory','glmLimit'].includes(data.code) ? data.code : errorKey;
+          finish(reject, Error(t(key)));
+        }
         else finish(resolve, data);
       };
       const abort = () => finish(reject, new DOMException(t('cancelled'), 'AbortError'));
@@ -87,41 +91,89 @@
     return [-d/det, b/det, -c/det, a/det, (c*y + d*e)/det, (-b*e - a*y)/det];
   }
 
-  function addText(page, font, lines, scaleX, scaleY, pageHeight, matrix) {
+  // The CJK font lacks some recognized characters. Its .notdef glyph cannot
+  // distinguish them on copy/search. For those lines, map each Unicode scalar
+  // to a code in an invisible Type 3 font with its own exact ToUnicode CMap.
+  function unicodeRuns(page, text) {
+    const pdf = global.PDFLib, ctx = page.doc.context;
+    const chars = Array.from(text), runs = [];
+    for (let first = 0; first < chars.length;) {
+      const alphabet = new Map(), codes = [], widths = [], mappings = [];
+      const differences = [1], procs = {}, streams = new Map();
+      let advance = 0;
+      while (first < chars.length) {
+        const ch = chars[first];
+        if (!alphabet.has(ch) && alphabet.size === 255) break;
+        if (!alphabet.has(ch)) {
+          const code = alphabet.size + 1, name = 'g' + code;
+          const width = ch.codePointAt(0) < 256 ? 550 : 1000;
+          alphabet.set(ch, code); widths.push(width); differences.push(name);
+          if (!streams.has(width)) streams.set(width, ctx.register(ctx.flateStream(width + ' 0 0 0 ' + width + ' 1000 d1\n')));
+          procs[name] = streams.get(width);
+          const utf16 = pdf.PDFHexString.fromText(ch).asString().slice(4);
+          mappings.push('<' + code.toString(16).padStart(2,'0') + '> <' + utf16 + '>');
+        }
+        const code = alphabet.get(ch);
+        codes.push(code.toString(16).padStart(2,'0')); advance += widths[code - 1]/1000;
+        first++;
+      }
+      const cmap = ['/CIDInit /ProcSet findresource begin','12 dict begin','begincmap',
+        '/CIDSystemInfo << /Registry (Adobe) /Ordering (UCS) /Supplement 0 >> def',
+        '/CMapName /Pdf4AgentUnicode def','/CMapType 2 def','1 begincodespacerange','<01> <FF>','endcodespacerange'];
+      for (let i=0; i<mappings.length; i+=100) {
+        const chunk = mappings.slice(i,i+100);
+        cmap.push(chunk.length + ' beginbfchar', ...chunk, 'endbfchar');
+      }
+      cmap.push('endcmap','CMapName currentdict /CMap defineresource pop','end','end');
+      const ref = ctx.register(ctx.obj({Type:'Font',Subtype:'Type3',FontBBox:[0,0,1000,1000],
+        FontMatrix:[0.001,0,0,0.001,0,0],Resources:{},CharProcs:procs,FirstChar:1,LastChar:widths.length,
+        Widths:widths,Encoding:{Type:'Encoding',Differences:differences},ToUnicode:ctx.register(ctx.flateStream(cmap.join('\n')))}));
+      runs.push({key:page.node.newFontDictionary('OCRUnicode',ref), bytes:pdf.PDFHexString.of(codes.join('')), advance});
+    }
+    return runs;
+  }
+
+  function addText(page, font, charset, lines, scaleX, scaleY, pageHeight, matrix) {
     const pdf = global.PDFLib;
     const key = page.node.newFontDictionary('OCR', font.ref);
     page.pushOperators(pdf.pushGraphicsState(), pdf.concatTransformationMatrix(...matrix));
     for (const {text, box} of lines) {
       const [left, top, right, bottom] = box;
-      const units = font.widthOfTextAtSize(text, 1);
+      const runs = Array.from(text).every(ch=>charset.has(ch.codePointAt(0)))
+        ? [{key, bytes:font.encodeText(text), advance:font.widthOfTextAtSize(text, 1)}] : unicodeRuns(page,text);
+      const units = runs.reduce((sum,run)=>sum + run.advance,0);
       if (!units) continue;
       const height = (bottom - top) * scaleY;
-      page.pushOperators(pdf.pushGraphicsState(), pdf.beginText(), pdf.setFontAndSize(key, 1),
+      page.pushOperators(pdf.pushGraphicsState(), pdf.beginText(),
         pdf.setTextRenderingMode(pdf.TextRenderingMode.Invisible),
         pdf.setTextMatrix((right - left) * scaleX / units, 0, 0, height * 0.85,
           left * scaleX, pageHeight - bottom * scaleY + height * 0.15),
-        pdf.showText(font.encodeText(text)), pdf.endText(), pdf.popGraphicsState());
+        ...runs.flatMap(run=>[pdf.setFontAndSize(run.key,1),pdf.showText(run.bytes)]), pdf.endText(), pdf.popGraphicsState());
     }
     page.pushOperators(pdf.popGraphicsState());
   }
 
-  async function process({source, sourceBytes, dimensions, scale, pack, asset, signal, t, progress, resourceProgress}) {
-    let worker, workerURL, renderTask, font, original;
+  async function process({source, sourceBytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress}) {
+    const glm = mode === 'glm', errorKey = glm ? 'glmFailure' : 'handFailure';
+    let worker, workerURL, renderTask, font, charset, original;
     const stop = () => { worker?.terminate(); renderTask?.cancel(); };
     signal?.addEventListener('abort', stop, {once:true});
     try {
-      const parts = await unpack(pack, t, signal, resourceProgress);
+      const parts = glm ? {files:await global.Pdf4AgentGlmPack.read(pack, signal, t, resourceProgress)}
+        : await unpack(pack, t, signal, resourceProgress);
       signal?.throwIfAborted();
-      resourceProgress(0.09, 'runtime', 'handRuntime');
+      resourceProgress(0.09, glm ? 'glmRuntime' : 'runtime', glm ? 'glmRuntime' : 'handRuntime');
       if (global.location.protocol === 'file:') {
-        workerURL = URL.createObjectURL(new Blob([global.Pdf4AgentHandwritingWorkerSource], {type:'text/javascript'}));
+        workerURL = URL.createObjectURL(new Blob([glm ? global.Pdf4AgentGlmWorkerSource : global.Pdf4AgentHandwritingWorkerSource], {type:'text/javascript'}));
       }
-      worker = new Worker(workerURL || asset('js/handwriting-worker.js'));
-      const buffers = [...Object.values(parts.runtime), ...Object.values(parts.models)].map(data => data.buffer);
+      worker = new Worker(workerURL || asset(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js'));
+      const assets = glm ? Object.values(parts.files) : [...Object.values(parts.runtime), ...Object.values(parts.models)];
+      const buffers = [...new Set(assets.map(data => data.buffer))];
       await request(worker, {type:'init', ...parts, reportProgress:true}, buffers, signal, t, stage => {
+        if (glm && stage === 'model') resourceProgress(0.10, 'glmModel', 'glmModel');
         if (stage === 'detector') resourceProgress(0.10, stage, stage);
         if (stage === 'recognizer') resourceProgress(0.11, stage, stage);
-      });
+      }, errorKey);
       const output = await global.PDFLib.PDFDocument.create(), ocrTextPages = [];
       for (let i = 0; i < dimensions.length; i++) {
         signal?.throwIfAborted();
@@ -134,7 +186,12 @@
           renderTask = page.render({canvasContext:context, viewport, background:'rgb(255,255,255)'});
           await renderTask.promise; renderTask = null;
           const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data;
-          const {lines} = await request(worker, {type:'page', rgba, width:canvas.width, height:canvas.height}, [rgba.buffer], signal, t);
+          const pageProgress = (_stage, detail) => resourceProgress(0.12 + 0.85 * i / dimensions.length,
+            'glmRecognize', 'glmRecognize', {current:i + 1, total:dimensions.length},
+            detail?.total > 0 ? {loaded:detail.loaded, total:detail.total, unit:'items'} : undefined);
+          if (glm) pageProgress();
+          const {lines} = await request(worker, {type:'page', rgba, width:canvas.width, height:canvas.height},
+            [rgba.buffer], signal, t, glm ? pageProgress : undefined, errorKey);
           const {width, height} = dimensions[i];
           const [content, annotations] = await Promise.all([page.getTextContent(), page.getAnnotations()]);
           let result, matrix;
@@ -156,8 +213,9 @@
             if (!font) {
               resourceProgress(0.12 + 0.85 * i / dimensions.length, 'font', 'font');
               font = await global.PDFTools.fontFor(output, '繁體中文');
+              charset = new Set(font.getCharacterSet());
             }
-            addText(result, font, lines, width / canvas.width, height / canvas.height, height, matrix);
+            addText(result, font, charset, lines, width / canvas.width, height / canvas.height, height, matrix);
           }
           ocrTextPages.push(lines.map(line => line.text).join('\n'));
         } finally {
@@ -167,7 +225,7 @@
       }
       signal?.throwIfAborted();
       resourceProgress(0.98, 'export', 'export');
-      output.setCreator('Pdf4Agent / PaddleOCR');
+      output.setCreator(glm ? 'Pdf4Agent / GLM-OCR' : 'Pdf4Agent / PaddleOCR');
       return {bytes:await output.save(), ocrTextPages};
     } finally {
       signal?.removeEventListener('abort', stop);

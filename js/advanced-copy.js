@@ -21,9 +21,14 @@ const layoutCopy={
  en:{ocrLayout:'Page layout',layoutAuto:'Automatic page detection',layoutBlock:'Single text block',layoutLine:'Single text line',licenses:'Third-party licenses'},
  ja:{ocrLayout:'原稿のレイアウト',layoutAuto:'ページを自動検出',layoutBlock:'単一の文字ブロック',layoutLine:'1 行の文字',licenses:'第三者ライセンス'}
 };
+const glmCopy={
+ 'zh-TW':{ocrGlm:'GLM-OCR 手寫辨識',glmPack:'GLM-OCR 離線包（ZIP）',downloadGlmPack:'下載 GLM-OCR 獨立離線包',glmHelp:'選取下載的 ZIP 原檔，無須解壓。文件只在本機處理。請對照原稿校對文字。',glmWarning:'大型下載與高效能需求：獨立包約 740 MiB。下載時間及每頁 OCR 時間都可能大幅增加。需要支援 WebGPU 的瀏覽器與顯示卡。建議使用記憶體充足、具獨立顯示卡的高效能電腦；手機及低效能電腦可選「橫排手寫文字」。'},
+ en:{ocrGlm:'GLM-OCR handwriting',glmPack:'GLM-OCR offline pack (ZIP)',downloadGlmPack:'Download the separate GLM-OCR pack',glmHelp:'Select the downloaded ZIP without extracting it. Processing stays on your device. Check the text against the original.',glmWarning:'Large download and high hardware requirements. The separate pack is about 740 MiB. Downloading and recognizing each page can take substantially longer. A WebGPU browser and compatible GPU are required. A fast computer with ample memory and a dedicated GPU is recommended. On phones and lower-powered computers choose Horizontal handwriting.'},
+ ja:{ocrGlm:'GLM-OCR 手書き認識',glmPack:'GLM-OCR オフラインパック（ZIP）',downloadGlmPack:'GLM-OCR の独立パックをダウンロード',glmHelp:'ZIP を展開せずに選択してください。文書は端末内で処理されます。認識結果を原稿と照合してください。',glmWarning:'大容量・高負荷：独立パックは約 740 MiB です。ダウンロードと各ページの文字認識に大幅に時間がかかる場合があります。WebGPU 対応ブラウザーと GPU が必要です。十分なメモリと単体 GPU を搭載した高性能 PC を推奨します。スマートフォンや低性能 PC では「横書きの手書き文字」を選択してください。'}
+};
 const handwritingCopy={
  'zh-TW':{ocrMode:'原稿類型',ocrPrint:'印刷文字',ocrHand:'橫排手寫文字',handwritingPack:'手寫模型包（ZIP）',downloadHandwritingPack:'下載手寫離線包',handwritingHelp:'選取已下載的 ZIP，無須解壓。每行自動偵測，請校對連筆、標點與繁簡字形。'},
  en:{ocrMode:'Document type',ocrPrint:'Printed text',ocrHand:'Horizontal handwriting',handwritingPack:'Handwriting model pack (ZIP)',downloadHandwritingPack:'Download the offline handwriting pack',handwritingHelp:'Select the downloaded ZIP as it is. Lines are detected automatically. Check cursive, punctuation and Chinese character variants.'},
  ja:{ocrMode:'原稿の種類',ocrPrint:'印刷文字',ocrHand:'横書きの手書き文字',handwritingPack:'手書きモデルパック（ZIP）',downloadHandwritingPack:'手書きオフラインパックをダウンロード',handwritingHelp:'ダウンロードした ZIP をそのまま選択してください。行は自動検出されます。続け字、句読点、漢字の字体を確認してください。'}
 };
-for(const lang of Object.keys(tools))registerMessages(lang,'advanced',{...copy[lang],...repairCopy[lang],...layoutCopy[lang],...handwritingCopy[lang],tools:Object.fromEntries(ids.map((id,i)=>[id,{title:tools[lang][i][0],description:tools[lang][i][1]}]))});
+for(const lang of Object.keys(tools))registerMessages(lang,'advanced',{...copy[lang],...repairCopy[lang],...layoutCopy[lang],...handwritingCopy[lang],...glmCopy[lang],tools:Object.fromEntries(ids.map((id,i)=>[id,{title:tools[lang][i][0],description:tools[lang][i][1]}]))});

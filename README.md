@@ -10,6 +10,19 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 2. 雙擊根目錄的 **`index.html`**，在桌面瀏覽器內選擇工具、匯入文件、檢查預覽並下載結果。可以在第一次開啟前就斷網，電腦無須安裝 Node.js、npm 或啟動本機伺服器。
 3. 印刷文字 OCR 的英文、繁體中文、日文模型與 Office 輕量引擎都在 ZIP 內。DOCX／XLSX／PPTX 轉 PDF 在直接開檔模式使用輕量排版。完整 LibreOffice 引擎需在 HTTP(S) 網站模式首次連網取得。詳見[功能與格式限制](CAPABILITIES.md)。
 
+### 選擇手寫辨識模型
+
+| 原稿類型 | 適合情境 | 另行下載 |
+| --- | --- | --- |
+| 橫排手寫文字（PP-OCRv6） | 手機、一般電腦，或優先考慮速度 | [手寫模型包](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) |
+| GLM-OCR 手寫辨識（Q4） | 想以視覺語言模型複查橫排手稿、具備 WebGPU 的高效能電腦 | [GLM-OCR 獨立包](https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip) |
+
+**下載及 OCR 時間可能大幅增加。** GLM-OCR 獨立包約 740 MiB，需要支援 WebGPU 的瀏覽器與顯示卡，建議使用記憶體充足的電腦。同一頁 34 個繁中手寫字的斷網實測中，PP-OCRv6 為 4 個字元差異、平均 1.88 秒，GLM-OCR 為 7 個字元差異、平均 8.61 秒。可先用一頁評估自己的筆跡。[實測方法與結果](VALIDATION.md)
+
+先下載主程式及選用的單一模型包，僅解壓主程式。斷網後以瀏覽器開啟 `index.html`，進入「OCR 文字辨識」，選擇 PDF、原稿類型及對應的模型 ZIP，再執行辨識。畫面會顯示模型包讀取與校驗進度、引擎初始化及目前頁碼。完成後可逐頁校對預覽，下載的 PDF 可搜尋相同文字。兩個模型可分次辨識同一份文件。這一版的 GLM-OCR 會依橫排墨跡切行轉錄，適合行距清楚的手稿。直書、多欄或圖表頁請特別檢查分行和閱讀順序。
+
+**GLM-OCR in English.** Download the toolkit and the optional GLM-OCR ZIP above. Extract only the toolkit and open `index.html` offline. Under OCR choose **GLM-OCR handwriting**, select the intact model ZIP, and run recognition. Downloads and per-page OCR can take substantially longer. A WebGPU-capable browser and GPU are required. A fast computer with ample memory is recommended.
+
 ### 橫排手寫辨識
 
 1. 另外下載[手寫離線包](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip)，保留 ZIP 原檔。使用印刷文字辨識時只需要主程式。
@@ -41,6 +54,8 @@ Windows 桌面直接開檔已使用 Chrome 與 Edge 各測試 31 項工具。逐
 要發行修改過的版本，執行 `npm ci`、`npm test`、`npm run build`、`npm run verify:package`。將產生的清單與 `downloads/` 一起部署至 HTTPS 靜態空間。`dist/Pdf4Agent.zip` 與網站提供的檔案位元相同。
 
 ## 授權
+
+GLM-OCR 模型、量化權重、推論引擎與其相依套件的來源、授權及對應原始碼說明均隨模型包提供。[繁體中文通知](licenses/glm-pack/README.zh-TW.md) · [English notices](licenses/glm-pack/README.en.md)
 
 手寫模型、ONNX Runtime 與 Eigen 各自的授權及來源列在手寫包內。隨附的對應原始碼可在離線時解壓讀取。[手寫包授權說明（繁體中文）](licenses/handwriting-pack/README.zh-TW.md) · [Handwriting pack notices (English)](licenses/handwriting-pack/README.en.md)
 
@@ -74,7 +89,7 @@ Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其
 | PDF 轉文字 | 擷取既有文字層為 TXT，保留分頁 |
 | PDF 轉 Markdown | 簡易文字與分頁標題，不重建複雜表格與版面 |
 | 填寫 PDF 表單 | 讀取既有 AcroForm 的文字、勾選與單選選項；可平面化，唯讀與不支援欄位保留 |
-| OCR 文字辨識 | 主包支援英文、繁中或日文印刷文字，可另選手寫離線包辨識橫排手稿。可逐頁預覽、選取及複製辨識出的文字，並下載含可搜尋文字層的 PDF |
+| OCR 文字辨識 | 主包支援英文、繁中或日文印刷文字，可選 PP-OCRv6 或 GLM-OCR 獨立離線包辨識橫排手稿。可逐頁預覽、選取及複製辨識出的文字，並下載含可搜尋文字層的 PDF |
 | HTML 轉 PDF | 本機安全 HTML 內容，使用固定列印樣式，轉為影像 PDF；不執行腳本或讀取外部資源 |
 | 掃描轉 PDF | 手機相機／相簿取得 PNG／JPG，調整順序及紙張；不含自動偵測紙張邊緣 |
 | Word 轉 PDF | DOCX；選擇輕量重排或 LibreOffice 完整引擎 |

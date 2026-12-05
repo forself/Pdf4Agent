@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 11592,
-      "sha256": "26ba71ccc123e10955150b9b698f83c50e0f598b310d79a110162d43e59f2c3a"
+      "bytes": 12162,
+      "sha256": "55a2dd21b1bcbad9251e49a2b58e2e6b55bac603e903d0b2aa77a343ae738848"
     },
     {
       "path": "fonts/OFL.txt",
@@ -60,6 +60,116 @@
       "path": "licenses/fontkit-upstream-CFFSubset.txt",
       "bytes": 4522,
       "sha256": "d595a914cf96eca5b55be02003e040ae34e27442925e35f40e90342bab6976ab"
+    },
+    {
+      "path": "licenses/glm-pack.json",
+      "bytes": 18296,
+      "sha256": "f70bc33049f2ad29533a3bd81a29a2fd3f1a5ce7c537a0b6e17f6f44d01690c3"
+    },
+    {
+      "path": "licenses/glm-pack/Dawn-LICENSE.txt",
+      "bytes": 11829,
+      "sha256": "0493f897193af1796d5054659f45ec7d4c5af648fa67a99f01d30e55cc805abc"
+    },
+    {
+      "path": "licenses/glm-pack/Emdawnwebgpu-Cpp-LICENSE.txt",
+      "bytes": 1561,
+      "sha256": "7e1efc85a78732a13d7ddfc8b52912da7c8f8d3c6d334624b20e3f3a96297de0"
+    },
+    {
+      "path": "licenses/glm-pack/Emscripten-LICENSE.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "licenses/glm-pack/GLM-OCR-ONNX-model-card.md",
+      "bytes": 24,
+      "sha256": "d8d7a46d41a1a37fe4f0a5f637bf55c649310185329127d8a2204632e480be17"
+    },
+    {
+      "path": "licenses/glm-pack/GLM-OCR-model-card.md",
+      "bytes": 6795,
+      "sha256": "172334449c3df98650bc9a42781c254c64c9d466b440e2ca8ce31f99829212b2"
+    },
+    {
+      "path": "licenses/glm-pack/ONNXRuntime-LICENSE.txt",
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+      "path": "licenses/glm-pack/ONNXRuntime-ThirdPartyNotices.txt",
+      "bytes": 338088,
+      "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+    },
+    {
+      "path": "licenses/glm-pack/README.en.md",
+      "bytes": 3496,
+      "sha256": "913c78e65201d4d8730b5c3164e841960329ef00a0ada8929722e31bc0dabcdc"
+    },
+    {
+      "path": "licenses/glm-pack/README.zh-TW.md",
+      "bytes": 3184,
+      "sha256": "c35c789282a280d5eb13b9dd9a08a408b8500e1b93c9b10f76b34755731c633c"
+    },
+    {
+      "path": "licenses/glm-pack/abseil-LICENSE.txt",
+      "bytes": 11361,
+      "sha256": "c79a7fea0e3cac04cd43f20e7b648e5a0ff8fa5344e644b0ee09ca1162b62747"
+    },
+    {
+      "path": "licenses/glm-pack/compiler-rt-LICENSE.txt",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "path": "licenses/glm-pack/esbuild-LICENSE.txt",
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    {
+      "path": "licenses/glm-pack/jinja-LICENSE.txt",
+      "bytes": 1069,
+      "sha256": "d6e7b19451c1b3d1d66353bb4b1274138953b3bfd9ae60c56e77b1f548796982"
+    },
+    {
+      "path": "licenses/glm-pack/libcxx-LICENSE.txt",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+      "path": "licenses/glm-pack/libcxxabi-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "path": "licenses/glm-pack/libunwind-LICENSE.txt",
+      "bytes": 16706,
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d"
+    },
+    {
+      "path": "licenses/glm-pack/model-MIT-permission.txt",
+      "bytes": 1077,
+      "sha256": "c3b1b78bc8bd3ea13aa4bc9778442d16560270afa235006d816e5e88cef24db4"
+    },
+    {
+      "path": "licenses/glm-pack/musl-COPYRIGHT.txt",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "path": "licenses/glm-pack/protobuf-LICENSE.txt",
+      "bytes": 1732,
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    {
+      "path": "licenses/glm-pack/tokenizers-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "licenses/glm-pack/transformers-LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     {
       "path": "licenses/handwriting-pack.json",

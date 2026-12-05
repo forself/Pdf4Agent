@@ -130,6 +130,20 @@ When a resource is being loaded, an `onProgress` event includes a localized `mes
 
 API progress/errors default to English independently of the UI. `options.locale` accepts `en`, `zh-TW` or `ja`. Outputs may expose `warningKeys`, `warnings`, `skippedPages`, `ocrPages`, `sourcePages` and `editablePages`; preserve these when presenting a result. Binary identity and filenames are preserved except the engine's normal safe filename handling.
 
+### GLM-OCR model file
+
+Pass the release ZIP as a browser `File` or `Blob`. The host verifies it in slices. Only this model attachment has a separate 1 GiB allowance. Source PDFs and all other attachments keep their ordinary limits. A compatible WebGPU browser and a high-performance computer with sufficient memory are required. `capabilities().webGpuApi` reports whether the API exists. An adapter is requested when the job starts. The download and recognition can take substantially longer than the small handwriting model.
+
+```js
+await client.run({
+  tool: 'ocr',
+  files: [{name: scan.name, bytes: scan}],
+  options: {ocrMode: 'glm', glmPack: {name: modelZip.name, bytes: modelZip}}
+}, {onProgress: event => console.log(event.resource || event.message)});
+```
+
+`scan` and `modelZip` are user-selected files. For the smaller model use `ocrMode: 'handwriting'` with `handwritingPack`. Inspect the recognition against the original, especially cursive and Traditional/Simplified variants.
+
 ## Offline and full Office mode
 
 All 31 tools can use bundled local engines. Office → PDF requires an explicit `officeMode:'light'|'full'`. **Light** mode is bundled and uses supported OOXML features/cached formula results. API/runner pages do not register a service worker; an ordinary browser fetch still requires an HTTP server or previously provisioned deployment cache. The local MCP adapter serves all assets itself and blocks external network access. Static deployments can use the site's normal offline cache separately.

@@ -54,6 +54,20 @@
     }
   };
   for (const [locale, copy] of Object.entries(loadingMessages)) Object.assign(messages[locale], copy);
+  const glmMessages = {
+    'zh-TW': {glmMissing:'請選取 GLM-OCR 獨立離線包 ZIP。', glmIncorrect:'GLM-OCR 離線包版本不符或下載不完整，請重新選取本版本的 ZIP。', glmUnsupported:'GLM-OCR 需要支援 WebGPU 的瀏覽器與顯示卡。請啟用硬體加速或選擇橫排手寫模型。', glmMemory:'GLM-OCR 可用記憶體不足，請關閉其他程式或降低辨識解析度。', glmLimit:'此頁超出 GLM-OCR 的處理上限，請分割頁面後重試。', glmFailure:'GLM-OCR 無法完成辨識，請檢查顯示卡與可用記憶體。'},
+    en: {glmMissing:'Select the separate GLM-OCR offline ZIP.', glmIncorrect:'The GLM-OCR ZIP is incomplete or belongs to a different version. Select the matching download.', glmUnsupported:'GLM-OCR needs a WebGPU browser and compatible GPU. Enable hardware acceleration or choose Horizontal handwriting.', glmMemory:'GLM-OCR ran out of memory. Close other programs or lower the recognition resolution.', glmLimit:'This page exceeds the GLM-OCR processing limit. Split the page and try again.', glmFailure:'GLM-OCR could not finish. Check the GPU and available memory.'},
+    ja: {glmMissing:'GLM-OCR の独立オフライン ZIP を選択してください。', glmIncorrect:'GLM-OCR パックが不完全か、バージョンが異なります。対応する ZIP を選択してください。', glmUnsupported:'WebGPU 対応ブラウザーと GPU が必要です。ハードウェアアクセラレーションを有効にするか、横書きの手書き文字を選択してください。', glmMemory:'GLM-OCR のメモリが不足しています。他のアプリを閉じるか、認識解像度を下げてください。', glmLimit:'ページの処理上限を超えました。ページを分割して再試行してください。', glmFailure:'GLM-OCR を完了できません。GPU と空きメモリを確認してください。'}
+  };
+  const glmStages = {
+    'zh-TW': {glmRead:'正在讀取 GLM-OCR 離線包…', glmVerify:'正在讀取並核對 GLM-OCR 離線包的 SHA-256…', glmRuntime:'正在啟動 GLM-OCR 推論引擎…', glmModel:'正在初始化 GLM-OCR 模型…', glmRecognize:'GLM-OCR 正在辨識第 {current} / {total} 頁…'},
+    en: {glmRead:'Reading the GLM-OCR offline pack…', glmVerify:'Reading and checking the GLM-OCR pack SHA-256…', glmRuntime:'Starting the GLM-OCR runtime…', glmModel:'Initializing GLM-OCR models…', glmRecognize:'GLM-OCR is reading page {current} / {total}…'},
+    ja: {glmRead:'GLM-OCR パックを読み込み中…', glmVerify:'GLM-OCR パックを読み込み、SHA-256 を検証中…', glmRuntime:'GLM-OCR エンジンを起動中…', glmModel:'GLM-OCR モデルを初期化中…', glmRecognize:'GLM-OCR が {current} / {total} ページを認識中…'}
+  };
+  for (const locale of Object.keys(glmStages)) {
+    Object.assign(loadingMessages[locale], glmStages[locale]);
+    Object.assign(messages[locale], glmMessages[locale], glmStages[locale]);
+  }
   const scripts = new Map();
   function loadScript(path) {
     if (!scripts.has(path)) scripts.set(path, new Promise((resolve, reject) => {
@@ -112,9 +126,12 @@
   async function process({ tool = 'ocr', files = [], options = {}, signal, onProgress } = {}) {
     const t = translator(options.locale), language = options.language || 'eng', layout = options.layout || 'auto';
     if (tool !== 'ocr' || files.length !== 1) throw new Error(t('file'));
-    const mode = options.ocrMode || 'print', handwriting = mode === 'handwriting';
-    if (!['handwriting','print'].includes(mode)) throw new Error(t('mode'));
-    if (handwriting && !options.handwritingPack) throw new Error(t('packMissing'));
+    const mode = options.ocrMode || 'print', glm = mode === 'glm', handwriting = glm || mode === 'handwriting';
+    const pack = glm ? options.glmPack : options.handwritingPack;
+    if (!['handwriting','print','glm'].includes(mode)) throw new Error(t('mode'));
+    if (handwriting && !pack) throw new Error(t(glm ? 'glmMissing' : 'packMissing'));
+    if (glm && !await global.navigator.gpu?.requestAdapter({powerPreference:'high-performance'}).catch(() => null))
+      throw new Error(t('glmUnsupported'));
     if (!handwriting && !languages.has(language)) throw new Error(t('language'));
     if (!handwriting && !Object.prototype.hasOwnProperty.call(pageLayouts, layout)) throw new Error(t('layout'));
     const scale = options.scale == null || options.scale === '' ? 1.5 : Number(options.scale);
@@ -157,11 +174,11 @@
       }
       if (handwriting) {
         resourceProgress(0.02, 'handwritingScripts', 'handwritingScripts');
-        const paths = ['js/handwriting-pack-info.js', 'js/pdf-handwriting.js'];
-        if (global.location.protocol === 'file:') paths.push('js/handwriting-worker.js');
+        const paths = glm ? ['js/glm-pack-info.js', 'js/glm-pack.js', 'js/pdf-handwriting.js'] : ['js/handwriting-pack-info.js', 'js/pdf-handwriting.js'];
+        if (global.location.protocol === 'file:') paths.push(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js');
         await abortable(Promise.all(paths.map(loadScript)), signal, t);
         const output = await global.Pdf4AgentHandwriting.process({
-          source:document, sourceBytes:files[0].bytes, dimensions, scale, pack:options.handwritingPack, asset, signal, t, progress, resourceProgress
+          source:document, sourceBytes:files[0].bytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress
         });
         check(signal, t); progress(1, t('done'));
         return [{ name:outputName(options, files[0]), mime:'application/pdf', ...output }];
@@ -226,7 +243,8 @@
     } catch (error) {
       if (signal && signal.aborted || error.name === 'AbortError') throw abortError(t);
       if (Object.values(messages).some(dictionary => Object.values(dictionary).includes(error.message))) throw error;
-      throw new Error(t('failed'));
+      if (glm && error instanceof RangeError) throw new Error(t('glmMemory'));
+      throw new Error(t(glm ? 'glmFailure' : 'failed'));
     } finally {
       disposed = true; if (signal) signal.removeEventListener('abort', stop);
       if (canvas) canvas.width = canvas.height = 1;

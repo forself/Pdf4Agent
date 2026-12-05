@@ -1,0 +1,22 @@
+{
+  "suite": "glm-api-mcp",
+  "pass": true,
+  "browser": "158.0.8127.38",
+  "pack": {
+    "bytes": 775849539,
+    "sha256": "403b36f36d09d28d218ce54c01e5ae0da6dbaa516b5514c9ef02264b9da90a88"
+  },
+  "inputSHA256": "5b2cc80e24a940059a31b805a0c53077bd6175c3af614d9bfe3f386041138138",
+  "api": {
+    "crossOrigin": true,
+    "externalRequests": 0,
+    "checked": "File attachment, missing and wrong model, PDF.js and PyMuPDF readback"
+  },
+  "mcp": {
+    "checked": "Workspace path, missing and wrong model, traversal refusal, chained extraction and PyMuPDF readback"
+  },
+  "ordinaryLimitsChecked": true,
+  "modelRequiresFileOrBlob": true,
+  "extractedText": "旅游景\r\n遊學教育有限公司 董事總經理\r\n中国内地，光伏发電\r\n中國智惠能源有限公司",
+  "apiAndMcpExtractionMatch": true
+}

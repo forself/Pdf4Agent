@@ -1,12 +1,12 @@
 {
   "product": "Pdf4Agent",
-  "version": "1.7.1",
+  "version": "1.8.0",
   "pass": true,
   "suites": {
     "all-tools": {
       "suite": "all-12-tools-real-ui",
-      "started": "2026-12-05T08:35:38.560Z",
-      "finished": "2026-12-05T08:36:12.260Z",
+      "started": "2026-12-05T08:58:43.753Z",
+      "finished": "2026-12-05T08:59:17.437Z",
       "cases": [
         {
           "tool": "merge",
@@ -114,8 +114,8 @@
     },
     "advanced": {
       "suite": "additional-13-tools-real-ui",
-      "started": "2026-12-05T08:35:38.580Z",
-      "finished": "2026-12-05T08:37:07.321Z",
+      "started": "2026-12-05T08:57:40.154Z",
+      "finished": "2026-12-05T08:58:49.170Z",
       "cases": [
         {
           "tool": "crop",
@@ -185,10 +185,133 @@
         }
       ]
     },
+    "reverse-office": {
+      "suite": "pdf-to-editable-office-real-ui",
+      "started": "2026-12-05T08:57:53.492Z",
+      "finished": "2026-12-05T08:58:25.674Z",
+      "cases": [
+        {
+          "tool": "pdf-docx",
+          "scenario": "all",
+          "format": "docx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "scenario": "all",
+          "format": "xlsx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "scenario": "all",
+          "format": "pptx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-docx",
+          "scenario": "selected",
+          "format": "docx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "scenario": "selected",
+          "format": "xlsx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "scenario": "selected",
+          "format": "pptx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-docx",
+          "scenario": "scan-off",
+          "format": "docx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "scenario": "scan-off",
+          "format": "xlsx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "scenario": "scan-off",
+          "format": "pptx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-docx",
+          "scenario": "invalid-range",
+          "format": "docx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "scenario": "invalid-range",
+          "format": "xlsx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "scenario": "invalid-range",
+          "format": "pptx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-docx",
+          "scenario": "scan-auto",
+          "format": "docx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-xlsx",
+          "scenario": "scan-auto",
+          "format": "xlsx",
+          "pass": true
+        },
+        {
+          "tool": "pdf-pptx",
+          "scenario": "scan-auto",
+          "format": "pptx",
+          "pass": true
+        }
+      ],
+      "checks": [
+        {
+          "name": "language-en",
+          "pass": true
+        },
+        {
+          "name": "language-ja",
+          "pass": true
+        },
+        {
+          "name": "language-zh-TW",
+          "pass": true
+        },
+        {
+          "name": "offline-docx",
+          "pass": true
+        },
+        {
+          "name": "offline-xlsx",
+          "pass": true
+        },
+        {
+          "name": "offline-pptx",
+          "pass": true
+        }
+      ]
+    },
     "office": {
       "suite": "office-6-mode-format-real-ui",
-      "started": "2026-12-05T08:35:38.596Z",
-      "finished": "2026-12-05T08:36:22.799Z",
+      "started": "2026-12-05T08:58:26.596Z",
+      "finished": "2026-12-05T08:59:12.344Z",
       "cases": [
         {
           "tool": "docx-pdf",
@@ -244,129 +367,6 @@
         },
         {
           "name": "offline-after-prime-full",
-          "pass": true
-        }
-      ]
-    },
-    "reverse-office": {
-      "suite": "pdf-to-editable-office-real-ui",
-      "started": "2026-12-05T08:35:38.600Z",
-      "finished": "2026-12-05T08:36:05.043Z",
-      "cases": [
-        {
-          "tool": "pdf-docx",
-          "format": "docx",
-          "scenario": "all",
-          "pass": true
-        },
-        {
-          "tool": "pdf-xlsx",
-          "format": "xlsx",
-          "scenario": "all",
-          "pass": true
-        },
-        {
-          "tool": "pdf-pptx",
-          "format": "pptx",
-          "scenario": "all",
-          "pass": true
-        },
-        {
-          "tool": "pdf-docx",
-          "format": "docx",
-          "scenario": "selected",
-          "pass": true
-        },
-        {
-          "tool": "pdf-xlsx",
-          "format": "xlsx",
-          "scenario": "selected",
-          "pass": true
-        },
-        {
-          "tool": "pdf-pptx",
-          "format": "pptx",
-          "scenario": "selected",
-          "pass": true
-        },
-        {
-          "tool": "pdf-docx",
-          "format": "docx",
-          "scenario": "scan-off",
-          "pass": true
-        },
-        {
-          "tool": "pdf-xlsx",
-          "format": "xlsx",
-          "scenario": "scan-off",
-          "pass": true
-        },
-        {
-          "tool": "pdf-pptx",
-          "format": "pptx",
-          "scenario": "scan-off",
-          "pass": true
-        },
-        {
-          "tool": "pdf-docx",
-          "format": "docx",
-          "scenario": "invalid-range",
-          "pass": true
-        },
-        {
-          "tool": "pdf-xlsx",
-          "format": "xlsx",
-          "scenario": "invalid-range",
-          "pass": true
-        },
-        {
-          "tool": "pdf-pptx",
-          "format": "pptx",
-          "scenario": "invalid-range",
-          "pass": true
-        },
-        {
-          "tool": "pdf-docx",
-          "format": "docx",
-          "scenario": "scan-auto",
-          "pass": true
-        },
-        {
-          "tool": "pdf-xlsx",
-          "format": "xlsx",
-          "scenario": "scan-auto",
-          "pass": true
-        },
-        {
-          "tool": "pdf-pptx",
-          "format": "pptx",
-          "scenario": "scan-auto",
-          "pass": true
-        }
-      ],
-      "checks": [
-        {
-          "name": "language-en",
-          "pass": true
-        },
-        {
-          "name": "language-ja",
-          "pass": true
-        },
-        {
-          "name": "language-zh-TW",
-          "pass": true
-        },
-        {
-          "name": "offline-docx",
-          "pass": true
-        },
-        {
-          "name": "offline-xlsx",
-          "pass": true
-        },
-        {
-          "name": "offline-pptx",
           "pass": true
         }
       ]

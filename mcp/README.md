@@ -70,6 +70,10 @@ MCP 客戶端設定範例（請替換專案與工作目錄的絕對路徑）：
 }
 ```
 
+GLM-OCR 可改用 `"ocrMode": "glm"` 與 `"glmPack": {"path": "Pdf4Agent-glm-ocr.zip"}`。請先將該版獨立 ZIP 存入工作目錄。MCP 以串流將已開啟的檔案複製到專用的瀏覽器暫存目錄，透過本機瀏覽器的選檔介面讀取，完成或取消後清除。模型有獨立的 1 GiB 上限，工作磁碟須預留一份 ZIP 的暫存空間。GLM-OCR 要求支援 WebGPU 的高效能電腦，下載和每頁辨識時間可能大幅增加。請核對原稿的連筆字及繁簡字。
+
+For GLM-OCR, pass `ocrMode: "glm"` and `glmPack: {path: "Pdf4Agent-glm-ocr.zip"}`. Allow temporary disk space for one copy of the model pack. Its dedicated 1 GiB limit leaves the document limits unchanged. GLM needs WebGPU and a high-performance computer with sufficient memory. Allow substantially more time for the download and recognition. For long documents, configure the MCP server's `--timeout` in milliseconds.
+
 For horizontal handwriting, put the matching release’s model ZIP inside the workspace and pass its relative path as shown above. This mode runs offline. Review the text for cursive and similar characters. Printed OCR is the default and uses the bundled language models.
 
 輸出包含人類可讀說明及 `structuredContent`，列出工作目錄內的相對路徑、MIME、位元組數、SHA-256 與引擎警告。每次呼叫建立獨立的 `pdf4agent-output-<隨機識別碼>` 目錄，已存在檔案不會被覆寫。這些相對路徑可接續作為下一項工具的輸入。檔案不經 MCP inline base64 傳回，亦不會自動開啟或分享。
@@ -107,6 +111,7 @@ For horizontal handwriting, put the matching release’s model ZIP inside the wo
 ```powershell
 node tests/mcp-smoke.mjs
 node tests/handwriting-api-mcp.mjs --pack dist/Pdf4Agent-handwriting.zip
+node tests/handwriting-api-mcp.mjs --mode glm --pack dist/Pdf4Agent-glm-ocr.zip
 ```
 
 這項測試實際啟動 stdio 子程序及已安裝的瀏覽器，驗證協定、頁數與內容、影像、加解密、Office、掃描 OCR、取消、錯誤與工作目錄限制。結果寫入 `tests/mcp-verification-report.json`，實際產物保存在忽略封裝的 `output/mcp/latest/`，重跑會更換這個測試產物目錄。沒有引入 MCP SDK／Playwright／WebSocket npm runtime，也無新增第三方可重散布依賴。

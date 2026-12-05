@@ -97,3 +97,9 @@ fontkit 的 CFF 子集編碼有兩個經原生 PDF 引擎確認的缺陷：heade
 應用的設定、WASM 載入與 Worker 程式為整合碼。Bricks4Agent 公開元件 API 的修正列於 reviewed patch 清單與快照 provenance，沒有混入來源其他未提交變更。
 
 離線執行 `npm run verify:licenses` 可核對必需的授權／NOTICE、通知檔雜湊、已知供應商檔案及 112 項素材排除。授權全文是適用條件的原始依據，本清單用於查找與散布核對，不取代原文。
+
+## GLM-OCR 獨立離線包 / Optional GLM-OCR pack
+
+GLM-OCR 模型與 ONNX 轉換版採 MIT。選用包保留模型卡、執行環境通知、Eigen 的 MPL-2.0 對應原始碼及其取得方式。散布時請保留原文與適用通知。[繁體中文授權說明](licenses/glm-pack/README.zh-TW.md)
+
+The optional GLM-OCR pack includes the original model cards, runtime notices and corresponding MPL-2.0 source. The English guide identifies each component's terms and locates the source inside the offline ZIP. [English license notices](licenses/glm-pack/README.en.md)

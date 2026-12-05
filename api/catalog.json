@@ -6,6 +6,7 @@
   "binaryTransport": "transferable-arraybuffer",
   "limits": {
     "maxFiles": 100,
+    "maxGlmPackBytes": 1073741824,
     "maxFileBytes": 67108864,
     "maxTotalBytes": 134217728,
     "maxAttachmentBytes": 20971520,
@@ -4779,7 +4780,7 @@
     {
       "id": "ocr",
       "title": "Searchable PDF OCR",
-      "description": "Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, select handwriting and supply the separate offline model ZIP.",
+      "description": "Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, select handwriting (PaddleOCR) or glm (GLM-OCR Q4, WebGPU) and supply the matching offline model ZIP. The GLM pack download and recognition can take substantially longer and require a high-performance computer.",
       "engine": "ocr",
       "inputTypes": [
         "application/pdf"
@@ -4803,7 +4804,8 @@
             "type": "string",
             "enum": [
               "print",
-              "handwriting"
+              "handwriting",
+              "glm"
             ],
             "default": "print"
           },
@@ -4828,6 +4830,29 @@
               "line"
             ],
             "default": "auto"
+          },
+          "glmPack": {
+            "title": "glmPack",
+            "x-ui-label-key": "advanced.glmPack",
+            "x-ui-hint-key": "advanced.glmHelp",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "type": "object",
+                "description": "A browser File or Blob from the separate model ZIP."
+              }
+            },
+            "description": "GLM-OCR model ZIP as a File/Blob, with a dedicated 1 GiB limit. Required in glm mode. The runtime verifies every chunk against the release manifest."
           },
           "handwritingPack": {
             "title": "handwritingPack",
@@ -4898,6 +4923,23 @@
             "if": {
               "properties": {
                 "ocrMode": {
+                  "const": "glm"
+                }
+              },
+              "required": [
+                "ocrMode"
+              ]
+            },
+            "then": {
+              "required": [
+                "glmPack"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "ocrMode": {
                   "const": "handwriting"
                 }
               },
@@ -4942,7 +4984,8 @@
                 "type": "string",
                 "enum": [
                   "print",
-                  "handwriting"
+                  "handwriting",
+                  "glm"
                 ],
                 "default": "print"
               },
@@ -4967,6 +5010,29 @@
                   "line"
                 ],
                 "default": "auto"
+              },
+              "glmPack": {
+                "title": "glmPack",
+                "x-ui-label-key": "advanced.glmPack",
+                "x-ui-hint-key": "advanced.glmHelp",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "bytes"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "bytes": {
+                    "type": "object",
+                    "description": "A browser File or Blob from the separate model ZIP."
+                  }
+                },
+                "description": "GLM-OCR model ZIP as a File/Blob, with a dedicated 1 GiB limit. Required in glm mode. The runtime verifies every chunk against the release manifest."
               },
               "handwritingPack": {
                 "title": "handwritingPack",
@@ -5037,6 +5103,23 @@
                 "if": {
                   "properties": {
                     "ocrMode": {
+                      "const": "glm"
+                    }
+                  },
+                  "required": [
+                    "ocrMode"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "glmPack"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "ocrMode": {
                       "const": "handwriting"
                     }
                   },
@@ -5095,6 +5178,21 @@
               }
             }
           }
+        }
+      },
+      "modeRequirements": {
+        "print": {
+          "network": false
+        },
+        "handwriting": {
+          "network": false,
+          "attachment": "handwritingPack"
+        },
+        "glm": {
+          "network": false,
+          "attachment": "glmPack",
+          "webGPU": true,
+          "maxModelBytes": 1073741824
         }
       }
     },

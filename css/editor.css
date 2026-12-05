@@ -75,3 +75,4 @@ footer a{color:var(--cl-primary);font-size:var(--cl-font-size-sm);min-height:44p
 .office-worksheet table,.office-document table{border-collapse:collapse}
 .office-worksheet th{color:#36494f;background:#e9eff0;text-align:center;font-weight:600;font-size:.85em}
 .office-slide{display:block;width:100%;height:auto}
+.model-warning { margin: .45rem 0 .65rem; padding: .65rem .8rem; border-inline-start: .25rem solid #b86c12; background: #fff5df; color: #543607; line-height: 1.5; }

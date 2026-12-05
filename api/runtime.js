@@ -23,7 +23,7 @@ async function engineFor(tool, options) {
   if (tool.engine === 'security') { await base(); return loadScript('js/pdf-security.js', 'PDFSecurity'); }
   if (tool.engine === 'advanced') { await base({ font: true }); if (tool.id === 'repair') await loadScript('js/pdf-security.js', 'PDFSecurity'); return loadScript('js/pdf-advanced.js', 'PDFAdvanced'); }
   if (tool.engine === 'ocr') {
-    await base(options.ocrMode === 'handwriting' ? { zip: true, font: true, core: true } : {});
+    await base(['handwriting','glm'].includes(options.ocrMode) ? { zip: true, font: true, core: true } : {});
     return loadScript('js/pdf-ocr.js', 'PDFOCR');
   }
   if (tool.engine === 'html') { await base(); return loadScript('js/pdf-html.js', 'PDFHTML'); }
@@ -95,7 +95,7 @@ function publicResult(results, tool) {
 /** One active job per runtime. No uploads, analytics, or automatic downloads. */
 export function createRuntime({ allowNetwork = false } = {}) {
   let active = null, disposed = false;
-  const capabilities = () => ({ apiVersion: API_VERSION, protocolVersion: PROTOCOL_VERSION, worker: typeof Worker === 'function', webAssembly: typeof WebAssembly === 'object', crossOriginIsolated: globalThis.crossOriginIsolated === true, sharedArrayBuffer: typeof SharedArrayBuffer === 'function', maxConcurrentJobs: 1, allowNetwork: allowNetwork === true, fullOfficeEnabled: allowNetwork === true && globalThis.crossOriginIsolated === true, toolCount: getCatalog().tools.length });
+  const capabilities = () => ({ apiVersion: API_VERSION, protocolVersion: PROTOCOL_VERSION, worker: typeof Worker === 'function', webAssembly: typeof WebAssembly === 'object', webGpuApi: typeof globalThis.navigator?.gpu?.requestAdapter === 'function', crossOriginIsolated: globalThis.crossOriginIsolated === true, sharedArrayBuffer: typeof SharedArrayBuffer === 'function', maxConcurrentJobs: 1, allowNetwork: allowNetwork === true, fullOfficeEnabled: allowNetwork === true && globalThis.crossOriginIsolated === true, toolCount: getCatalog().tools.length });
   async function exclusive(operation, signal) {
     ensure(!disposed, 'DISPOSED', 'This PDF runtime has been disposed.'); ensure(!active, 'BUSY', 'This runtime already has an active job; await it before starting another.'); abort(signal);
     const controller = new AbortController(), cancel = () => controller.abort(); signal?.addEventListener('abort', cancel, { once: true }); active = controller;
@@ -111,6 +111,13 @@ export function createRuntime({ allowNetwork = false } = {}) {
       if (options.officeMode === 'full') { ensure(allowNetwork === true, 'NETWORK_DISABLED', 'Full Office mode requires an explicit allowNetwork:true runtime/client policy. Use light mode for an offline-only call.'); ensure(globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer === 'function', 'ISOLATION_REQUIRED', 'Full Office needs a cross-origin-isolated top-level page and iframe permissions.'); }
       for (const value of request.files) { abort(localSignal); const file = await inputFile(value, tool.fileConstraints.maxFileBytes, total); ensure(tool.inputTypes.includes(file.mime), 'VALIDATION_ERROR', 'Unsupported input type for ' + tool.id, { accepted: tool.inputTypes }); files.push(file); }
       for (const [field, prefix] of [['watermarkImage', 'image'], ['editImage', 'image'], ['signatureImage', 'signature']]) if (options[field] !== undefined) { const file = await inputFile(options[field], LIMITS.maxAttachmentBytes, total); ensure(['image/png', 'image/jpeg'].includes(file.mime), 'VALIDATION_ERROR', 'Attachment must be PNG or JPEG.'); options[prefix + 'Bytes'] = file.bytes; options[prefix + 'Type'] = file.mime; delete options[field]; }
+      if (options.glmPack !== undefined) {
+        ensure(tool.id === 'ocr' && options.ocrMode === 'glm', 'VALIDATION_ERROR', 'glmPack requires GLM-OCR mode.');
+        const pack = options.glmPack.bytes;
+        ensure(pack instanceof Blob && pack.size > 0, 'VALIDATION_ERROR', 'Use a local ZIP File or Blob for glmPack.bytes.');
+        ensure(pack.size <= LIMITS.maxGlmPackBytes, 'RESOURCE_LIMIT', 'The GLM-OCR model ZIP exceeds 1 GiB.');
+        options.glmPack = pack;
+      }
       if (options.handwritingPack !== undefined) {
         const pack = await inputFile(options.handwritingPack, LIMITS.maxFileBytes, total);
         options.handwritingPack = pack.bytes;
