@@ -1,0 +1,5557 @@
+{
+  "browser": "158.0.8127.38",
+  "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+  "corpusSHA256": {
+    "output/handwriting-corpus/corpus.json": "edbd05b174e53a3231fc06aacb06dcb4acf68c1b72468b5bce4c74db09cb268f",
+    "output/handwriting-corpus-external/corpus.json": "4662643ac79d3126442e2709f64d3d584f42fe28cfc47d1cfa155d3d5ed5fc9c"
+  },
+  "workerSHA256": "8b65697a36be5c522c5af4f97c007e830a4234a60499204ebafb1e7bcca30ffa",
+  "candidateSHA256": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76",
+  "modelSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
+  "method": "Offline file://. Cold per-crop PDF document open and warm single-threaded WASM worker. Timed samples exclude document open, pack verification, worker startup, overlay and export. Each measurement includes PDF.js viewport/raster, pixel transfer, JavaScript preprocessing, PP detection and recognition. Two passes per crop, opposing order. First-position offset rotates by crop; whole experiment is serial. Split timings add per-crop means of the two runs. CER counts NFC code points with whitespace removed; punctuation and traditional/simplified differences count. Ruling removal erases continuous thin horizontal/vertical strokes, preserving crossings with thicker ink. Deskew tests projection profiles from -6 to +6 degrees, then rotates confident estimates on a white expanded canvas. Combined treatment deskews before removing rules.",
+  "selection": "Freeze candidates, choose minimum total development edits. Ties prefer fewer operations, then lower resolution, then treatment name. Consider deployment only if the selected configuration also reduces edits on the same four previously reported holdout filers vs 1.5x none. External chalkboard is a separate check.",
+  "network": [],
+  "samples": [
+    {
+      "id": "chanyiuhung-occupation",
+      "writer": "chanyiuhung",
+      "split": "dev",
+      "reference": "總經理",
+      "chars": 3,
+      "sha256": "a23550ad432c7acd26d91251e83d3d82a2e70f96f2475fb2d81bf53b05030bbd"
+    },
+    {
+      "id": "chanyiuhung-sector",
+      "writer": "chanyiuhung",
+      "split": "dev",
+      "reference": "五金製造",
+      "chars": 4,
+      "sha256": "eda6791f70d088ac924d1aa0a88510f6c2e807689e9d356e825b5961abbbdd7d"
+    },
+    {
+      "id": "fupikchun-roles",
+      "writer": "fupikchun",
+      "split": "dev",
+      "reference": "部門經理\n旅遊業",
+      "chars": 7,
+      "sha256": "c0d9ccce4426bbed97541ac639a0cf50683100851a18bc40e1a727764ae76f6e"
+    },
+    {
+      "id": "fupikchun-sector",
+      "writer": "fupikchun",
+      "split": "dev",
+      "reference": "旅遊",
+      "chars": 2,
+      "sha256": "6a02de6e090b05c6ab6174aa92b5b9db97c24a180a264334f1cbcf782c243861"
+    },
+    {
+      "id": "cheungpuikong-roles",
+      "writer": "cheungpuikong",
+      "split": "dev",
+      "reference": "助理統籌主任\n高級公共關係主任",
+      "chars": 14,
+      "sha256": "c3bc6f8fc5573f155be44c8dd7ad5d5e504857349119ff9b760a0678749b0429"
+    },
+    {
+      "id": "cheungpuikong-sectors",
+      "writer": "cheungpuikong",
+      "split": "dev",
+      "reference": "政黨\n建築",
+      "chars": 4,
+      "sha256": "d79b54bf47a55417cbe4853034dbd5b1985562559633e0ed2f503a53c8c66c11"
+    },
+    {
+      "id": "nganmanyu-roles",
+      "writer": "nganmanyu",
+      "split": "dev",
+      "reference": "彩盈邨居民聯會主席\n青言社召集人\n九龍社團聯會副秘書長兼青年事務委員會主席\n民建聯副秘書長\n香港龍獅節籌備委員會秘書長",
+      "chars": 55,
+      "sha256": "d763731b3aa5967068b96a2f6e04052a351b27091755c0c0a00a9d42f7c55dc5"
+    },
+    {
+      "id": "hsuyauwai-occupation",
+      "writer": "hsuyauwai",
+      "split": "holdout",
+      "reference": "風險管理部門法務主任",
+      "chars": 10,
+      "sha256": "e1bce7459e05fad83aa3d5913226f9ffcb4ef78a029fbc9d8f6a30737b98517f"
+    },
+    {
+      "id": "hsuyauwai-sector",
+      "writer": "hsuyauwai",
+      "split": "holdout",
+      "reference": "貿易",
+      "chars": 2,
+      "sha256": "040c76afec743d37ab7ebe78d9302c788472b43246011f01f814c27dc3fd4302"
+    },
+    {
+      "id": "orchongshing-position",
+      "writer": "orchongshing",
+      "split": "holdout",
+      "reference": "香港特別行政區立法會\n議員",
+      "chars": 12,
+      "sha256": "e36ebf8027284511e97e6c834e7db1424f04204a7a821dbe3eae3050bbfc1315"
+    },
+    {
+      "id": "orchongshing-sector",
+      "writer": "orchongshing",
+      "split": "holdout",
+      "reference": "社會服務",
+      "chars": 4,
+      "sha256": "ac86c80b6b2d27e9adcb563698b9b2ab732857f582da12457cc77c951181b4da"
+    },
+    {
+      "id": "tamsiucheuk-occupation",
+      "writer": "tamsiucheuk",
+      "split": "holdout",
+      "reference": "項目主任",
+      "chars": 4,
+      "sha256": "7d8acc08361c00beb2576e5fd4b62d172276c44705115b7858e39e5a5490f0f9"
+    },
+    {
+      "id": "tamsiucheuk-sector",
+      "writer": "tamsiucheuk",
+      "split": "holdout",
+      "reference": "社區服務",
+      "chars": 4,
+      "sha256": "d449db3441f2478a770dbaaec02cabe61c59998c61a5510f4e6148520a60b352"
+    },
+    {
+      "id": "tamsiucheuk-associations",
+      "writer": "tamsiucheuk",
+      "split": "holdout",
+      "reference": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社團聯會",
+      "chars": 25,
+      "sha256": "0d8f9657e1ecd553dc4002c6f9557ded5d7147d3eb8c52c45b8a962273336e0e"
+    },
+    {
+      "id": "tamsiucheuk-titles",
+      "writer": "tamsiucheuk",
+      "split": "holdout",
+      "reference": "總幹事\n總幹事\n部長\n常務理事",
+      "chars": 12,
+      "sha256": "6f47698c4161e7754c367df4c60233db7250bab28b514f56d224cea7884c04b5"
+    },
+    {
+      "id": "pangchisang-company-suffix",
+      "writer": "pangchisang",
+      "split": "holdout",
+      "reference": "設計有限公司",
+      "chars": 6,
+      "sha256": "aeef752c1782e615bf807b8b6e22e63760c09278f5dd72daa8c14559e8f11dfb"
+    },
+    {
+      "id": "pangchisang-sector",
+      "writer": "pangchisang",
+      "split": "holdout",
+      "reference": "設計",
+      "chars": 2,
+      "sha256": "59ebccdab6d8fc4c256542b51c23268af8af65098c4885fd32ebcd9dd3b0cad0"
+    },
+    {
+      "id": "chalkboard-drinks",
+      "writer": "unknown",
+      "split": "external",
+      "reference": "奉送咖啡或茶\n凍飲加$2\n汽水加$3",
+      "chars": 16,
+      "sha256": "c6b806ab687237d229bf5ad04a281aa3b44d991f222a5e44c2e45728a584eee6"
+    }
+  ],
+  "runs": [
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1428,
+        0.1327
+      ],
+      "renderSeconds": [
+        0.0173,
+        0.0057
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1451,
+        0.1253
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.004
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1413,
+        0.1283
+      ],
+      "renderSeconds": [
+        0.0046,
+        0.0037
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 2,
+      "treatment": "none",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.146,
+        0.1361
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0038
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 444,
+      "seconds": [
+        0.1522,
+        0.1398
+      ],
+      "renderSeconds": [
+        0.0047,
+        0.0037
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1453,
+        0.1401
+      ],
+      "renderSeconds": [
+        0.0035,
+        0.0032
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 2,
+      "treatment": "both",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 444,
+      "seconds": [
+        0.1497,
+        0.14
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0036
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 3,
+      "treatment": "none",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1832,
+        0.1734
+      ],
+      "renderSeconds": [
+        0.0054,
+        0.0044
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 888,
+      "seconds": [
+        0.1895,
+        0.1727
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0031
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1829,
+        0.173
+      ],
+      "renderSeconds": [
+        0.0044,
+        0.0031
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 3,
+      "treatment": "both",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 888,
+      "seconds": [
+        0.2016,
+        0.1832
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0031
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 1,
+      "treatment": "none",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1125,
+        0.1121
+      ],
+      "renderSeconds": [
+        0.0048,
+        0.0037
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 197,
+      "seconds": [
+        0.1137,
+        0.1137
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.0039
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1128,
+        0.1124
+      ],
+      "renderSeconds": [
+        0.0035,
+        0.0037
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 1,
+      "treatment": "both",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 197,
+      "seconds": [
+        0.1151,
+        0.1146
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0037
+      ]
+    },
+    {
+      "sample": "chanyiuhung-occupation",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "總經理",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1217,
+        0.1221
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0032
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.172,
+        0.1309
+      ],
+      "renderSeconds": [
+        0.0225,
+        0.0034
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 2,
+      "treatment": "both",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 490,
+      "seconds": [
+        0.1568,
+        0.1347
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0039
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 3,
+      "treatment": "none",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.197,
+        0.1761
+      ],
+      "renderSeconds": [
+        0.006,
+        0.0028
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 976,
+      "seconds": [
+        0.1953,
+        0.1944
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0032
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1902,
+        0.1886
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0032
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 3,
+      "treatment": "both",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 976,
+      "seconds": [
+        0.1961,
+        0.2037
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.0055
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 1,
+      "treatment": "none",
+      "text": "五金数造",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1152,
+        0.1339
+      ],
+      "renderSeconds": [
+        0.0052,
+        0.0042
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "五金制造",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 228,
+      "seconds": [
+        0.1208,
+        0.1219
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0043
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "五金数造",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1184,
+        0.1137
+      ],
+      "renderSeconds": [
+        0.0041,
+        0.004
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 1,
+      "treatment": "both",
+      "text": "五金制造",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 228,
+      "seconds": [
+        0.1156,
+        0.1197
+      ],
+      "renderSeconds": [
+        0.0041,
+        0.0051
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1266,
+        0.1308
+      ],
+      "renderSeconds": [
+        0.0055,
+        0.0033
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 371,
+      "seconds": [
+        0.1302,
+        0.1237
+      ],
+      "renderSeconds": [
+        0.0035,
+        0.0033
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1241,
+        0.1243
+      ],
+      "renderSeconds": [
+        0.0048,
+        0.0032
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 371,
+      "seconds": [
+        0.136,
+        0.1302
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0033
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 2,
+      "treatment": "none",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1409,
+        0.143
+      ],
+      "renderSeconds": [
+        0.0047,
+        0.0041
+      ]
+    },
+    {
+      "sample": "chanyiuhung-sector",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "五金製造",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 490,
+      "seconds": [
+        0.1434,
+        0.1471
+      ],
+      "renderSeconds": [
+        0.0038,
+        0.0035
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 3,
+      "treatment": "both",
+      "text": "部門经理\n旅游業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 1647,
+      "seconds": [
+        0.342,
+        0.3475
+      ],
+      "renderSeconds": [
+        0.013,
+        0.0035
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 1,
+      "treatment": "none",
+      "text": "部門经理\n旅游業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2177,
+        0.2182
+      ],
+      "renderSeconds": [
+        0.0058,
+        0.0038
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "部門经理\n旅游業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 159,
+      "seconds": [
+        0.2142,
+        0.2371
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.005
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "部門经理\n旅游業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2041,
+        0.2212
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0042
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 1,
+      "treatment": "both",
+      "text": "部門经理\n旅游業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 159,
+      "seconds": [
+        0.2103,
+        0.2215
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0044
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "部門经理\n旅邀業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2668,
+        0.2351
+      ],
+      "renderSeconds": [
+        0.0047,
+        0.0035
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "部門经理\n旅游業.",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 681,
+      "seconds": [
+        0.2366,
+        0.2426
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0043
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "部門经理\n旅邀業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2366,
+        0.2443
+      ],
+      "renderSeconds": [
+        0.0035,
+        0.0036
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "部門经理\n旅游業.",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 681,
+      "seconds": [
+        0.2446,
+        0.2509
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0038
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 2,
+      "treatment": "none",
+      "text": "部門经理\n旅道業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2871,
+        0.2666
+      ],
+      "renderSeconds": [
+        0.0056,
+        0.0045
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "部門经理\n旅業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 671,
+      "seconds": [
+        0.2822,
+        0.2689
+      ],
+      "renderSeconds": [
+        0.005,
+        0.0036
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "部門经理\n旅道業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2653,
+        0.2767
+      ],
+      "renderSeconds": [
+        0.005,
+        0.0041
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 2,
+      "treatment": "both",
+      "text": "部門经理\n旅業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 671,
+      "seconds": [
+        0.2899,
+        0.2785
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.0042
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 3,
+      "treatment": "none",
+      "text": "部門经理\n旅邀業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3466,
+        0.3564
+      ],
+      "renderSeconds": [
+        0.0044,
+        0.0042
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "部門经理\n旅游業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 1647,
+      "seconds": [
+        0.3455,
+        0.3484
+      ],
+      "renderSeconds": [
+        0.0038,
+        0.0033
+      ]
+    },
+    {
+      "sample": "fupikchun-roles",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "部門经理\n旅邀業",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3473,
+        0.346
+      ],
+      "renderSeconds": [
+        0.0041,
+        0.0034
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "旅迹",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1348,
+        0.1183
+      ],
+      "renderSeconds": [
+        0.0171,
+        0.0031
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "旅迹",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 143,
+      "seconds": [
+        0.1268,
+        0.1282
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.0034
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "旅游",
+      "edits": 1,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1225,
+        0.1172
+      ],
+      "renderSeconds": [
+        0.003,
+        0.0033
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "旅遊",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 247,
+      "seconds": [
+        0.1257,
+        0.1137
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.0038
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 2,
+      "treatment": "none",
+      "text": "旅迹",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1355,
+        0.1235
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0027
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "旅迹",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 178,
+      "seconds": [
+        0.1349,
+        0.13
+      ],
+      "renderSeconds": [
+        0.0025,
+        0.0026
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "旅游",
+      "edits": 1,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1354,
+        0.1242
+      ],
+      "renderSeconds": [
+        0.0026,
+        0.0026
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 2,
+      "treatment": "both",
+      "text": "旅遊",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 280,
+      "seconds": [
+        0.1341,
+        0.1221
+      ],
+      "renderSeconds": [
+        0.0026,
+        0.0028
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 3,
+      "treatment": "none",
+      "text": "旅游",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1748,
+        0.1598
+      ],
+      "renderSeconds": [
+        0.0046,
+        0.003
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "旅遊",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 570,
+      "seconds": [
+        0.177,
+        0.176
+      ],
+      "renderSeconds": [
+        0.0035,
+        0.0027
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "旅游",
+      "edits": 1,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1767,
+        0.165
+      ],
+      "renderSeconds": [
+        0.003,
+        0.003
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 3,
+      "treatment": "both",
+      "text": "旅遊",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 684,
+      "seconds": [
+        0.1735,
+        0.161
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0028
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 1,
+      "treatment": "none",
+      "text": "旅迹",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1058,
+        0.1038
+      ],
+      "renderSeconds": [
+        0.005,
+        0.0032
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "旅迹",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 96,
+      "seconds": [
+        0.1043,
+        0.1035
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.003
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "旅迹",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1143,
+        0.111
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.0032
+      ]
+    },
+    {
+      "sample": "fupikchun-sector",
+      "scale": 1,
+      "treatment": "both",
+      "text": "旅迹",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 96,
+      "seconds": [
+        0.1013,
+        0.104
+      ],
+      "renderSeconds": [
+        0.0028,
+        0.0029
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "助理統第主任\n高級公共關係立任",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 3992,
+      "seconds": [
+        0.34,
+        0.3206
+      ],
+      "renderSeconds": [
+        0.022,
+        0.0036
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "助理統籌主任\n高級公共關係立任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3065,
+        0.3338
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.003
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 2,
+      "treatment": "both",
+      "text": "助理統第主任\n高級公共關係立任",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 3992,
+      "seconds": [
+        0.348,
+        0.3542
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0034
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 3,
+      "treatment": "none",
+      "text": "助理統籌主任\n高級公共關係立任\n2",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.5916,
+        0.6015
+      ],
+      "renderSeconds": [
+        0.0089,
+        0.0059
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "助理統籌主任\n高級公共關係立任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 7969,
+      "seconds": [
+        0.5256,
+        0.5119
+      ],
+      "renderSeconds": [
+        0.0048,
+        0.0042
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "助理統籌主任\n高級公共關係立任\n2",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.6017,
+        0.6094
+      ],
+      "renderSeconds": [
+        0.0044,
+        0.0044
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 3,
+      "treatment": "both",
+      "text": "助理統籌主任\n高級公共關係立任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 7969,
+      "seconds": [
+        0.515,
+        0.5262
+      ],
+      "renderSeconds": [
+        0.0041,
+        0.0048
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 1,
+      "treatment": "none",
+      "text": "助理統第主任\n高级公共關係立任",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2326,
+        0.238
+      ],
+      "renderSeconds": [
+        0.0056,
+        0.0037
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "助理統籌主任\n高级公共關係立任",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 1010,
+      "seconds": [
+        0.2298,
+        0.2333
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.004
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "助理統第主任\n高级公共關係立任",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2297,
+        0.2301
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0034
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 1,
+      "treatment": "both",
+      "text": "助理統籌主任\n高级公共關係立任",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 1010,
+      "seconds": [
+        0.2331,
+        0.2396
+      ],
+      "renderSeconds": [
+        0.004,
+        0.0044
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "助理統籌主任\n高級公共關係主任",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2717,
+        0.2683
+      ],
+      "renderSeconds": [
+        0.0054,
+        0.004
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "助理統籌主任\n高級公共關係主任",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 2833,
+      "seconds": [
+        0.2792,
+        0.2761
+      ],
+      "renderSeconds": [
+        0.0042,
+        0.0038
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "助理統籌主任\n高級公共關係主任",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2813,
+        0.2747
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.0039
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "助理統籌主任\n高級公共關係主任",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 2833,
+      "seconds": [
+        0.2777,
+        0.2934
+      ],
+      "renderSeconds": [
+        0.0042,
+        0.0223
+      ]
+    },
+    {
+      "sample": "cheungpuikong-roles",
+      "scale": 2,
+      "treatment": "none",
+      "text": "助理統籌主任\n高級公共關係立任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3342,
+        0.3575
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0036
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3066,
+        0.3123
+      ],
+      "renderSeconds": [
+        0.011,
+        0.0032
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 3,
+      "treatment": "both",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 2467,
+      "seconds": [
+        0.2932,
+        0.3227
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0034
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 1,
+      "treatment": "none",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1973,
+        0.2099
+      ],
+      "renderSeconds": [
+        0.0052,
+        0.0045
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 320,
+      "seconds": [
+        0.2029,
+        0.2196
+      ],
+      "renderSeconds": [
+        0.0041,
+        0.021
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1954,
+        0.1964
+      ],
+      "renderSeconds": [
+        0.004,
+        0.0047
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 1,
+      "treatment": "both",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 320,
+      "seconds": [
+        0.201,
+        0.211
+      ],
+      "renderSeconds": [
+        0.0044,
+        0.0054
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "政臺桑\n政",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2152,
+        0.2251
+      ],
+      "renderSeconds": [
+        0.0047,
+        0.0037
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "政建臺馨",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 917,
+      "seconds": [
+        0.1303,
+        0.1352
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0032
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "政臺桑\n政",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2287,
+        0.2284
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0034
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "政建臺馨",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 917,
+      "seconds": [
+        0.1404,
+        0.136
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0036
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 2,
+      "treatment": "none",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2428,
+        0.2489
+      ],
+      "renderSeconds": [
+        0.0052,
+        0.004
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "政藁",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 1260,
+      "seconds": [
+        0.1556,
+        0.1518
+      ],
+      "renderSeconds": [
+        0.0056,
+        0.0036
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2446,
+        0.2471
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0037
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 2,
+      "treatment": "both",
+      "text": "政藁",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 1260,
+      "seconds": [
+        0.153,
+        0.1534
+      ],
+      "renderSeconds": [
+        0.004,
+        0.0036
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 3,
+      "treatment": "none",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3201,
+        0.322
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0032
+      ]
+    },
+    {
+      "sample": "cheungpuikong-sectors",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "政黨\n建築",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 2467,
+      "seconds": [
+        0.3272,
+        0.3226
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.0031
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 1,
+      "treatment": "both",
+      "text": "移盈邦居民棉房主席\n青言某人\n九龍充国聯合司秘妻表兼青年节落委注合饰。\n民建瑞引秘等录\n香港能狮简等坐委会秘害录",
+      "edits": 32,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        0.6696,
+        0.6888
+      ],
+      "renderSeconds": [
+        0.0274,
+        0.0069
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "彩盈邨层民棉厉主席\n青言社召集人\n九龍元图聯合司秘害表兼青年事据委过含席。\n民建瘤到秘等灵\n香港施狮節等坐委会秘善表",
+      "edits": 26,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.7628,
+        0.7821
+      ],
+      "renderSeconds": [
+        0.0074,
+        0.0076
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "彩盈邨层民棉厉主席\n青言社召集人\n九龍元图聯合司秘害表兼青年事据委过含席。\n民建瘤到秘等灵\n香港施狮節等坐委会秘善表",
+      "edits": 26,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.7835,
+        0.7868
+      ],
+      "renderSeconds": [
+        0.006,
+        0.006
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "彩盈邨居民棉厉主席\n青言社召集人\n九龍元图聯合副秘善灵兼青年事 委近合饰。\n民建临到秘事长\n香港施狮昂等坐垂会秘善衣",
+      "edits": 26,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        0.8303,
+        0.8255
+      ],
+      "renderSeconds": [
+        0.0064,
+        0.0061
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "彩盈邨居民棉厉主席\n青言社召集人\n九龍元图聯合副秘善灵兼青年事 委近合饰。\n民建临到秘事长\n香港施狮昂等坐垂会秘善衣",
+      "edits": 26,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        0.8284,
+        0.8562
+      ],
+      "renderSeconds": [
+        0.0065,
+        0.0098
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 2,
+      "treatment": "none",
+      "text": "彩盈邨层民棉房主席\n青言社召集人\n九龍衣图聯合副秘类表兼青年事 委员合饰\n民建聯到秘書走\n香港施狮節等借委会秘害表",
+      "edits": 23,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.98,
+        0.9609
+      ],
+      "renderSeconds": [
+        0.007,
+        0.0051
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "彩盈邨层民棉房主席\n青言社召集人\n九龍衣图聯合副秘类表兼青年事 委员合饰\n民建聯到秘書走\n香港施狮節等借委会秘害表",
+      "edits": 23,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.964,
+        0.9674
+      ],
+      "renderSeconds": [
+        0.0086,
+        0.0047
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "彩盈护居民棉房主席\n青言社召集人\n九龍元圆聯合副秘害表兼青年事落委过会席。\n民建聯到秘事\n香港施獅節等坐委会种害表",
+      "edits": 24,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        1.0251,
+        1.0136
+      ],
+      "renderSeconds": [
+        0.0057,
+        0.0049
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 2,
+      "treatment": "both",
+      "text": "彩盈邨居民棉房主席\n青言社召集人\n九静社国聯合副秘青表兼青年丰 委近会饰。\n民建聯到秘事\n香港能狮節等借告会秘害表",
+      "edits": 25,
+      "angle": -1.5,
+      "removedPixels": 6602,
+      "seconds": [
+        1.0259,
+        1.0351
+      ],
+      "renderSeconds": [
+        0.0046,
+        0.0074
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 3,
+      "treatment": "none",
+      "text": "彩盈护居民棉房主席\n青言社召集人\n九龍元图聯合司秘害表兼青年事 委过会裤\n民建聯到秘書走\n香港施狮昂等借委会秘善表",
+      "edits": 25,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        1.0822,
+        1.1059
+      ],
+      "renderSeconds": [
+        0.0149,
+        0.01
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "彩盈护居民棉房主席\n青言社召集人\n九龍元图聯合司秘害表兼青年事 委过会裤\n民建聯到秘書走\n香港施狮昂等借委会秘善表",
+      "edits": 25,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        1.0811,
+        1.0914
+      ],
+      "renderSeconds": [
+        0.0109,
+        0.0081
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "彩盈邨居民棉房主席\n青言社召集人\n九龍元圆聯合副秘善表兼青年事落委近合饰\n民建聯到秘書\n香港萨狮昂等借委会秘害衣",
+      "edits": 23,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        1.0254,
+        1.0144
+      ],
+      "renderSeconds": [
+        0.0138,
+        0.009
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 3,
+      "treatment": "both",
+      "text": "彩盈邨居民棉房主席\n青言社召得集人\n九龍社国聯会副秘善表兼青年丰落委近含饰\n民建聯到秘書走\n香港施狮饰等坐委会秘書表",
+      "edits": 23,
+      "angle": -1.5,
+      "removedPixels": 6915,
+      "seconds": [
+        1.0587,
+        1.0928
+      ],
+      "renderSeconds": [
+        0.0078,
+        0.0104
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 1,
+      "treatment": "none",
+      "text": "彩盈邨层民棉房主席\n青言社召集人\n九龍元图聯合司秘害表兼青年苇 委往会饰\n民建瑞到秘等走\n香港施狮節等坐委会秘寻表",
+      "edits": 27,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.6381,
+        0.6392
+      ],
+      "renderSeconds": [
+        0.0085,
+        0.0053
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "彩盈邨层民棉房主席\n青言社召集人\n九龍元图聯合司秘害表兼青年苇 委往会饰\n民建瑞到秘等走\n香港施狮節等坐委会秘寻表",
+      "edits": 27,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.6388,
+        0.6621
+      ],
+      "renderSeconds": [
+        0.0058,
+        0.0048
+      ]
+    },
+    {
+      "sample": "nganmanyu-roles",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "移盈邦居民棉房主席\n青言某人\n九龍充国聯合司秘妻表兼青年节落委注合饰。\n民建瑞引秘等录\n香港能狮简等坐委会秘害录",
+      "edits": 32,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        0.6657,
+        0.6904
+      ],
+      "renderSeconds": [
+        0.0053,
+        0.0052
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 2,
+      "treatment": "none",
+      "text": "风險管理部門法务主化",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1869,
+        0.1607
+      ],
+      "renderSeconds": [
+        0.0138,
+        0.0026
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "风險管理部門法务主化",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1688,
+        0.1677
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0027
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "风險管理部門法务主化",
+      "edits": 3,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1675,
+        0.1662
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.0034
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 2,
+      "treatment": "both",
+      "text": "风險管理部門张务主化",
+      "edits": 4,
+      "angle": 1,
+      "removedPixels": 988,
+      "seconds": [
+        0.1713,
+        0.1694
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.003
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 3,
+      "treatment": "none",
+      "text": "风險管理部門张务主化",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2379,
+        0.2374
+      ],
+      "renderSeconds": [
+        0.0045,
+        0.0033
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "风險管理部門张务主化",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2377,
+        0.2382
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0035
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "风險管理部門张务主化",
+      "edits": 4,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.2565,
+        0.2499
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0034
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 3,
+      "treatment": "both",
+      "text": "风險管理部門张务主化",
+      "edits": 4,
+      "angle": 1,
+      "removedPixels": 1943,
+      "seconds": [
+        0.2534,
+        0.256
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0036
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 1,
+      "treatment": "none",
+      "text": "风险管现部門法务主化",
+      "edits": 5,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1206,
+        0.1187
+      ],
+      "renderSeconds": [
+        0.0056,
+        0.004
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "风险管现部門法务主化",
+      "edits": 5,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1215,
+        0.1286
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0045
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "风险管现部阴法务主化",
+      "edits": 6,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1194,
+        0.1186
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0039
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 1,
+      "treatment": "both",
+      "text": "风险管现部阴法务主化",
+      "edits": 6,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1193,
+        0.1197
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.0033
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "风险管现部門张务主化",
+      "edits": 6,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1457,
+        0.1454
+      ],
+      "renderSeconds": [
+        0.004,
+        0.003
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "风险管现部門张务主化",
+      "edits": 6,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1478,
+        0.1446
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.004
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "风险管理部門法务主化",
+      "edits": 4,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1455,
+        0.1444
+      ],
+      "renderSeconds": [
+        0.0048,
+        0.0038
+      ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "风險管理部門法务主化",
+      "edits": 3,
+      "angle": 1,
+      "removedPixels": 625,
+      "seconds": [
+        0.1432,
+        0.1465
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0033
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 279,
+      "seconds": [
+        0.1631,
+        0.1552
+      ],
+      "renderSeconds": [
+        0.0177,
+        0.0031
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1507,
+        0.151
+      ],
+      "renderSeconds": [
+        0.0026,
+        0.003
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 3,
+      "treatment": "both",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 1,
+      "removedPixels": 49,
+      "seconds": [
+        0.137,
+        0.1506
+      ],
+      "renderSeconds": [
+        0.0028,
+        0.0027
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 1,
+      "treatment": "none",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1027,
+        0.1102
+      ],
+      "renderSeconds": [
+        0.0048,
+        0.0043
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 62,
+      "seconds": [
+        0.1033,
+        0.1099
+      ],
+      "renderSeconds": [
+        0.0038,
+        0.0037
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1125,
+        0.1144
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0035
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 1,
+      "treatment": "both",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 62,
+      "seconds": [
+        0.1159,
+        0.1145
+      ],
+      "renderSeconds": [
+        0.0042,
+        0.0056
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1191,
+        0.1166
+      ],
+      "renderSeconds": [
+        0.0042,
+        0.0036
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 119,
+      "seconds": [
+        0.1308,
+        0.1151
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0031
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.125,
+        0.1231
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.0035
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 119,
+      "seconds": [
+        0.1187,
+        0.1186
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0034
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 2,
+      "treatment": "none",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1326,
+        0.1257
+      ],
+      "renderSeconds": [
+        0.0041,
+        0.0032
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 175,
+      "seconds": [
+        0.1266,
+        0.1267
+      ],
+      "renderSeconds": [
+        0.0035,
+        0.0032
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1284,
+        0.1308
+      ],
+      "renderSeconds": [
+        0.003,
+        0.0035
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 2,
+      "treatment": "both",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 175,
+      "seconds": [
+        0.1307,
+        0.144
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0036
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "scale": 3,
+      "treatment": "none",
+      "text": "贸易",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.155,
+        0.1688
+      ],
+      "renderSeconds": [
+        0.0028,
+        0.0038
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "香汽特别行政区立法會\n請员",
+      "edits": 5,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2617,
+        0.2377
+      ],
+      "renderSeconds": [
+        0.0209,
+        0.0042
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 1,
+      "treatment": "both",
+      "text": "查港特别行政区立法會\n誘贞",
+      "edits": 5,
+      "angle": 0,
+      "removedPixels": 1233,
+      "seconds": [
+        0.243,
+        0.2463
+      ],
+      "renderSeconds": [
+        0.0045,
+        0.0057
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "香览特则行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.313,
+        0.3067
+      ],
+      "renderSeconds": [
+        0.0057,
+        0.0042
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "香汽特别行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 2398,
+      "seconds": [
+        0.3963,
+        0.3911
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.0042
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "香览特则行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2901,
+        0.3137
+      ],
+      "renderSeconds": [
+        0.004,
+        0.0042
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "香汽特别行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 2398,
+      "seconds": [
+        0.3687,
+        0.4061
+      ],
+      "renderSeconds": [
+        0.0056,
+        0.0057
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 2,
+      "treatment": "none",
+      "text": "香览特别行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3521,
+        0.362
+      ],
+      "renderSeconds": [
+        0.0084,
+        0.0053
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "香说特别行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 3021,
+      "seconds": [
+        0.3402,
+        0.3561
+      ],
+      "renderSeconds": [
+        0.005,
+        0.0054
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "香览特别行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3313,
+        0.3575
+      ],
+      "renderSeconds": [
+        0.0073,
+        0.0047
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 2,
+      "treatment": "both",
+      "text": "香说特别行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 3021,
+      "seconds": [
+        0.3464,
+        0.3658
+      ],
+      "renderSeconds": [
+        0.0058,
+        0.0091
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 3,
+      "treatment": "none",
+      "text": "香说特别行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.5392,
+        0.5636
+      ],
+      "renderSeconds": [
+        0.0068,
+        0.0063
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "盾汽特别行政区立法會\n請員",
+      "edits": 5,
+      "angle": 0,
+      "removedPixels": 5986,
+      "seconds": [
+        0.4807,
+        0.4592
+      ],
+      "renderSeconds": [
+        0.0045,
+        0.0051
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "香说特别行政区立法會\n請員",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.5652,
+        0.5794
+      ],
+      "renderSeconds": [
+        0.0058,
+        0.005
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 3,
+      "treatment": "both",
+      "text": "盾汽特别行政区立法會\n請員",
+      "edits": 5,
+      "angle": 0,
+      "removedPixels": 5986,
+      "seconds": [
+        0.4618,
+        0.4642
+      ],
+      "renderSeconds": [
+        0.0051,
+        0.0043
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 1,
+      "treatment": "none",
+      "text": "香汽特别行政区立法會\n請员",
+      "edits": 5,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2449,
+        0.2442
+      ],
+      "renderSeconds": [
+        0.0066,
+        0.0046
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "查港特别行政区立法會\n誘贞",
+      "edits": 5,
+      "angle": 0,
+      "removedPixels": 1233,
+      "seconds": [
+        0.2424,
+        0.2409
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.0045
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 1356,
+      "seconds": [
+        0.1641,
+        0.1522
+      ],
+      "renderSeconds": [
+        0.024,
+        0.0037
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 2,
+      "treatment": "none",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1493,
+        0.1472
+      ],
+      "renderSeconds": [
+        0.0059,
+        0.0033
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 1679,
+      "seconds": [
+        0.1544,
+        0.1495
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0047
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1576,
+        0.1887
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0038
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 2,
+      "treatment": "both",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 1679,
+      "seconds": [
+        0.1548,
+        0.1699
+      ],
+      "renderSeconds": [
+        0.004,
+        0.0044
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 3,
+      "treatment": "none",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2241,
+        0.2234
+      ],
+      "renderSeconds": [
+        0.0044,
+        0.0033
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 3550,
+      "seconds": [
+        0.2249,
+        0.2243
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.0034
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2366,
+        0.2337
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0034
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 3,
+      "treatment": "both",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 3550,
+      "seconds": [
+        0.2378,
+        0.2495
+      ],
+      "renderSeconds": [
+        0.003,
+        0.0029
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 1,
+      "treatment": "none",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1137,
+        0.1103
+      ],
+      "renderSeconds": [
+        0.0065,
+        0.0039
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 701,
+      "seconds": [
+        0.1271,
+        0.1158
+      ],
+      "renderSeconds": [
+        0.0042,
+        0.0043
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1205,
+        0.1179
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.004
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 1,
+      "treatment": "both",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 701,
+      "seconds": [
+        0.1228,
+        0.1223
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0047
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1402,
+        0.1441
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0039
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 1356,
+      "seconds": [
+        0.1427,
+        0.1426
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0037
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "社會服伤",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1409,
+        0.1403
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0036
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 3,
+      "treatment": "none",
+      "text": "项目主任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2239,
+        0.2067
+      ],
+      "renderSeconds": [
+        0.0231,
+        0.0033
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "项目主任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 1335,
+      "seconds": [
+        0.2079,
+        0.2192
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.0028
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "項目主任",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.2055,
+        0.2064
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.0045
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 3,
+      "treatment": "both",
+      "text": "項目主任",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 2076,
+      "seconds": [
+        0.2011,
+        0.2075
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.0038
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 1,
+      "treatment": "none",
+      "text": "项目主任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1057,
+        0.1167
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.003
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "项目主任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1072,
+        0.1159
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.003
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "项目主任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.108,
+        0.1174
+      ],
+      "renderSeconds": [
+        0.003,
+        0.0031
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 1,
+      "treatment": "both",
+      "text": "项目主任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1105,
+        0.1179
+      ],
+      "renderSeconds": [
+        0.0038,
+        0.0032
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "项目主任",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1351,
+        0.1311
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0037
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "項目主任",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 315,
+      "seconds": [
+        0.126,
+        0.1373
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0034
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "项目主任",
+      "edits": 1,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1336,
+        0.133
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0037
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "項目主任",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 743,
+      "seconds": [
+        0.1249,
+        0.1333
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0035
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 2,
+      "treatment": "none",
+      "text": "項目主任",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1471,
+        0.1433
+      ],
+      "renderSeconds": [
+        0.0028,
+        0.0026
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "項目主任",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 451,
+      "seconds": [
+        0.1488,
+        0.1449
+      ],
+      "renderSeconds": [
+        0.0035,
+        0.0027
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "項目主任",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1579,
+        0.1505
+      ],
+      "renderSeconds": [
+        0.0028,
+        0.0026
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "scale": 2,
+      "treatment": "both",
+      "text": "項目主任",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 1186,
+      "seconds": [
+        0.1533,
+        0.1538
+      ],
+      "renderSeconds": [
+        0.0027,
+        0.0026
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 168,
+      "seconds": [
+        0.1325,
+        0.1171
+      ],
+      "renderSeconds": [
+        0.0182,
+        0.0032
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1151,
+        0.1256
+      ],
+      "renderSeconds": [
+        0.003,
+        0.0031
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 1,
+      "treatment": "both",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 168,
+      "seconds": [
+        0.119,
+        0.1157
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.0031
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1297,
+        0.128
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0031
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 323,
+      "seconds": [
+        0.1309,
+        0.1315
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0045
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1298,
+        0.1295
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.0034
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 323,
+      "seconds": [
+        0.1328,
+        0.1382
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0033
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 2,
+      "treatment": "none",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.144,
+        0.1459
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.0026
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1447,
+        0.1429
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.003
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.1512,
+        0.1447
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0031
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 2,
+      "treatment": "both",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 610,
+      "seconds": [
+        0.1528,
+        0.1478
+      ],
+      "renderSeconds": [
+        0.0042,
+        0.0027
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 3,
+      "treatment": "none",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1953,
+        0.1898
+      ],
+      "renderSeconds": [
+        0.0044,
+        0.0033
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2029,
+        0.1908
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0028
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 0,
+      "seconds": [
+        0.2085,
+        0.2001
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0029
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 3,
+      "treatment": "both",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 1,
+      "removedPixels": 1180,
+      "seconds": [
+        0.2029,
+        0.2038
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.0027
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "scale": 1,
+      "treatment": "none",
+      "text": "社區服務",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1175,
+        0.1154
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.004
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九能社团聯會",
+      "edits": 2,
+      "angle": -1,
+      "removedPixels": 0,
+      "seconds": [
+        0.5413,
+        0.5566
+      ],
+      "renderSeconds": [
+        0.0252,
+        0.0048
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀堆民聯會\n九能社团聯會",
+      "edits": 3,
+      "angle": -1,
+      "removedPixels": 902,
+      "seconds": [
+        0.5142,
+        0.5705
+      ],
+      "renderSeconds": [
+        0.005,
+        0.0076
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 2,
+      "treatment": "none",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九能社团聯會",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.6589,
+        0.6588
+      ],
+      "renderSeconds": [
+        0.0081,
+        0.0059
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九能社团聯會",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.6603,
+        0.6543
+      ],
+      "renderSeconds": [
+        0.0057,
+        0.0059
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社团聯會",
+      "edits": 1,
+      "angle": -1,
+      "removedPixels": 0,
+      "seconds": [
+        0.6798,
+        0.6716
+      ],
+      "renderSeconds": [
+        0.0063,
+        0.0054
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 2,
+      "treatment": "both",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九能社团聯會",
+      "edits": 2,
+      "angle": -1,
+      "removedPixels": 5590,
+      "seconds": [
+        0.7271,
+        0.6894
+      ],
+      "renderSeconds": [
+        0.0062,
+        0.0074
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 3,
+      "treatment": "none",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九能社团聯會",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.9639,
+        0.9542
+      ],
+      "renderSeconds": [
+        0.0095,
+        0.0073
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九能社团聯會",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.9463,
+        0.9406
+      ],
+      "renderSeconds": [
+        0.0096,
+        0.0048
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社团聯會",
+      "edits": 1,
+      "angle": -1,
+      "removedPixels": 0,
+      "seconds": [
+        0.9581,
+        0.9817
+      ],
+      "renderSeconds": [
+        0.0068,
+        0.0055
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 3,
+      "treatment": "both",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社团聯會",
+      "edits": 1,
+      "angle": -1,
+      "removedPixels": 10302,
+      "seconds": [
+        0.9237,
+        0.9708
+      ],
+      "renderSeconds": [
+        0.0068,
+        0.0083
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 1,
+      "treatment": "none",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀堆民聯會\n九能社团聯會",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.4353,
+        0.4687
+      ],
+      "renderSeconds": [
+        0.0064,
+        0.0055
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀堆民聯會\n九能社团聯會",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.4744,
+        0.4714
+      ],
+      "renderSeconds": [
+        0.0053,
+        0.0053
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九能社团邪會",
+      "edits": 3,
+      "angle": -1,
+      "removedPixels": 0,
+      "seconds": [
+        0.4815,
+        0.4802
+      ],
+      "renderSeconds": [
+        0.0062,
+        0.0051
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 1,
+      "treatment": "both",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九能社团邪會",
+      "edits": 3,
+      "angle": -1,
+      "removedPixels": 0,
+      "seconds": [
+        0.4854,
+        0.4863
+      ],
+      "renderSeconds": [
+        0.0055,
+        0.0061
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社团聯會",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.5532,
+        0.5449
+      ],
+      "renderSeconds": [
+        0.0068,
+        0.0046
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社团聯會",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.5615,
+        0.5455
+      ],
+      "renderSeconds": [
+        0.0068,
+        0.0048
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 2,
+      "treatment": "both",
+      "text": "您幹事\n忽幹事\n部長\n常积理事",
+      "edits": 3,
+      "angle": -1.5,
+      "removedPixels": 2504,
+      "seconds": [
+        0.5186,
+        0.5413
+      ],
+      "renderSeconds": [
+        0.0244,
+        0.0064
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 3,
+      "treatment": "none",
+      "text": "您幹事\n總幹事\n部長\n常积理事",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.8441,
+        0.8851
+      ],
+      "renderSeconds": [
+        0.0064,
+        0.0044
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "您幹事\n總幹事\n部長\n常积理事",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.8461,
+        0.8947
+      ],
+      "renderSeconds": [
+        0.0046,
+        0.0042
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "總幹事\n忽韩事\n部長\n常积理事",
+      "edits": 3,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        0.8059,
+        0.84
+      ],
+      "renderSeconds": [
+        0.0045,
+        0.0038
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 3,
+      "treatment": "both",
+      "text": "總幹事\n忽幹事\n部長\n常我理事",
+      "edits": 2,
+      "angle": -1.5,
+      "removedPixels": 4608,
+      "seconds": [
+        0.7423,
+        0.6948
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0058
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 1,
+      "treatment": "none",
+      "text": "欲轻事\n须韩事\n部表\n常我理事",
+      "edits": 6,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.4461,
+        0.4224
+      ],
+      "renderSeconds": [
+        0.0062,
+        0.0037
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "欲轻事\n须韩事\n部表\n常我理事",
+      "edits": 6,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.4309,
+        0.4211
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0047
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "忽轻予\n您韩事\n部表\n常教理事",
+      "edits": 7,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        0.4351,
+        0.4098
+      ],
+      "renderSeconds": [
+        0.0042,
+        0.0041
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 1,
+      "treatment": "both",
+      "text": "忽轻予\n您韩事\n部表\n常教理事",
+      "edits": 7,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        0.4439,
+        0.4233
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.0043
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "您幹事\n德幹事\n部長\n常积理事",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.4858,
+        0.4705
+      ],
+      "renderSeconds": [
+        0.0049,
+        0.0041
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "您幹事\n德幹事\n部長\n常积理事",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.4761,
+        0.4701
+      ],
+      "renderSeconds": [
+        0.0052,
+        0.0041
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "魏幹事\n忽幹事\n部長\n常教理事",
+      "edits": 3,
+      "angle": -1,
+      "removedPixels": 0,
+      "seconds": [
+        0.4765,
+        0.4762
+      ],
+      "renderSeconds": [
+        0.0049,
+        0.004
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "您幹事\n總幹事_\n部長\n常我理事",
+      "edits": 3,
+      "angle": -1,
+      "removedPixels": 1469,
+      "seconds": [
+        0.4612,
+        0.4803
+      ],
+      "renderSeconds": [
+        0.0041,
+        0.0042
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 2,
+      "treatment": "none",
+      "text": "忽幹事\n魏韩事\n部長\n常积理事",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.4872,
+        0.5052
+      ],
+      "renderSeconds": [
+        0.0045,
+        0.0036
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "忽幹事\n魏韩事\n部長\n常积理事",
+      "edits": 4,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.4866,
+        0.4937
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0038
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "您幹事\n忽韩事\n部長\n常积理事",
+      "edits": 4,
+      "angle": -1.5,
+      "removedPixels": 0,
+      "seconds": [
+        0.5109,
+        0.4901
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0034
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 1,
+      "treatment": "none",
+      "text": "设计有限公司",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1392,
+        0.1078
+      ],
+      "renderSeconds": [
+        0.0225,
+        0.0032
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 557,
+      "seconds": [
+        0.1243,
+        0.1116
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.0036
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "设计有限公司",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1246,
+        0.1087
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0034
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 1,
+      "treatment": "both",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 557,
+      "seconds": [
+        0.1294,
+        0.1205
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0033
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1449,
+        0.1273
+      ],
+      "renderSeconds": [
+        0.004,
+        0.0038
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 1015,
+      "seconds": [
+        0.1483,
+        0.1337
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0034
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1477,
+        0.1397
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.0041
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 1015,
+      "seconds": [
+        0.1482,
+        0.1446
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0036
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 2,
+      "treatment": "none",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1738,
+        0.1644
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0027
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 1412,
+      "seconds": [
+        0.1772,
+        0.1679
+      ],
+      "renderSeconds": [
+        0.0027,
+        0.003
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1674,
+        0.1704
+      ],
+      "renderSeconds": [
+        0.0037,
+        0.0033
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 2,
+      "treatment": "both",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 1412,
+      "seconds": [
+        0.1685,
+        0.1744
+      ],
+      "renderSeconds": [
+        0.0026,
+        0.0033
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 3,
+      "treatment": "none",
+      "text": "设计有限公司",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2301,
+        0.2322
+      ],
+      "renderSeconds": [
+        0.0043,
+        0.0033
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 2924,
+      "seconds": [
+        0.2407,
+        0.2339
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0037
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "设计有限公司",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.2405,
+        0.2379
+      ],
+      "renderSeconds": [
+        0.0034,
+        0.0036
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "scale": 3,
+      "treatment": "both",
+      "text": "設计有限公司",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 2924,
+      "seconds": [
+        0.2433,
+        0.2474
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0035
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 461,
+      "seconds": [
+        0.1182,
+        0.1195
+      ],
+      "renderSeconds": [
+        0.0112,
+        0.0032
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1095,
+        0.1159
+      ],
+      "renderSeconds": [
+        0.0028,
+        0.0037
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 461,
+      "seconds": [
+        0.1279,
+        0.1183
+      ],
+      "renderSeconds": [
+        0.0029,
+        0.0034
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 2,
+      "treatment": "none",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1385,
+        0.1329
+      ],
+      "renderSeconds": [
+        0.0038,
+        0.003
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 599,
+      "seconds": [
+        0.1329,
+        0.1286
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0033
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1291,
+        0.1317
+      ],
+      "renderSeconds": [
+        0.003,
+        0.0034
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 2,
+      "treatment": "both",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 599,
+      "seconds": [
+        0.1314,
+        0.133
+      ],
+      "renderSeconds": [
+        0.0033,
+        0.0031
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 3,
+      "treatment": "none",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.161,
+        0.1592
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.0031
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "設社",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 692,
+      "seconds": [
+        0.1675,
+        0.167
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0027
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1727,
+        0.1625
+      ],
+      "renderSeconds": [
+        0.003,
+        0.0028
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 3,
+      "treatment": "both",
+      "text": "設社",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 692,
+      "seconds": [
+        0.1657,
+        0.1695
+      ],
+      "renderSeconds": [
+        0.0031,
+        0.003
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 1,
+      "treatment": "none",
+      "text": "設計计",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1105,
+        0.1093
+      ],
+      "renderSeconds": [
+        0.0045,
+        0.0042
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 246,
+      "seconds": [
+        0.1082,
+        0.1094
+      ],
+      "renderSeconds": [
+        0.0039,
+        0.0038
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "設計计",
+      "edits": 1,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1143,
+        0.1101
+      ],
+      "renderSeconds": [
+        0.0036,
+        0.0041
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 1,
+      "treatment": "both",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 246,
+      "seconds": [
+        0.1176,
+        0.1135
+      ],
+      "renderSeconds": [
+        0.0081,
+        0.0039
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "設計",
+      "edits": 0,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.1195,
+        0.1261
+      ],
+      "renderSeconds": [
+        0.0032,
+        0.0032
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 2,
+      "treatment": "deskew",
+      "text": "奉送咖啡或茶\n凍飲加2\n汽水加83",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.7197,
+        0.6866
+      ],
+      "renderSeconds": [
+        0.0383,
+        0.0087
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 2,
+      "treatment": "both",
+      "text": "奉送咖啡或茶\n凍飲加2\n汽水加83",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.677,
+        0.6965
+      ],
+      "renderSeconds": [
+        0.0102,
+        0.0124
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 3,
+      "treatment": "none",
+      "text": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.8733,
+        0.7994
+      ],
+      "renderSeconds": [
+        0.0121,
+        0.0079
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 3,
+      "treatment": "grid",
+      "text": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.8488,
+        0.757
+      ],
+      "renderSeconds": [
+        0.0081,
+        0.0089
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 3,
+      "treatment": "deskew",
+      "text": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.7968,
+        0.8075
+      ],
+      "renderSeconds": [
+        0.0089,
+        0.008
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 3,
+      "treatment": "both",
+      "text": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.8017,
+        0.8072
+      ],
+      "renderSeconds": [
+        0.0089,
+        0.0125
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 1,
+      "treatment": "none",
+      "text": "奉送咖啡或茶\n凍飲加2\n汽水加83",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3908,
+        0.3904
+      ],
+      "renderSeconds": [
+        0.0108,
+        0.0063
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 1,
+      "treatment": "grid",
+      "text": "奉送咖啡或茶\n凍飲加2\n汽水加83",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3964,
+        0.3829
+      ],
+      "renderSeconds": [
+        0.0072,
+        0.0062
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 1,
+      "treatment": "deskew",
+      "text": "奉送咖啡或茶\n凍飲加2\n汽水加83",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3881,
+        0.3914
+      ],
+      "renderSeconds": [
+        0.0066,
+        0.0067
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 1,
+      "treatment": "both",
+      "text": "奉送咖啡或茶\n凍飲加2\n汽水加83",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.3921,
+        0.3936
+      ],
+      "renderSeconds": [
+        0.0078,
+        0.0091
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 1.5,
+      "treatment": "none",
+      "text": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.4989,
+        0.4998
+      ],
+      "renderSeconds": [
+        0.0087,
+        0.006
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 1.5,
+      "treatment": "grid",
+      "text": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.5072,
+        0.4991
+      ],
+      "renderSeconds": [
+        0.0065,
+        0.0079
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "text": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.5059,
+        0.4979
+      ],
+      "renderSeconds": [
+        0.0063,
+        0.0062
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 1.5,
+      "treatment": "both",
+      "text": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "edits": 3,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.513,
+        0.5038
+      ],
+      "renderSeconds": [
+        0.006,
+        0.0058
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 2,
+      "treatment": "none",
+      "text": "奉送咖啡或茶\n凍飲加2\n汽水加83",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.6853,
+        0.6735
+      ],
+      "renderSeconds": [
+        0.01,
+        0.0093
+      ]
+    },
+    {
+      "sample": "chalkboard-drinks",
+      "scale": 2,
+      "treatment": "grid",
+      "text": "奉送咖啡或茶\n凍飲加2\n汽水加83",
+      "edits": 2,
+      "angle": 0,
+      "removedPixels": 0,
+      "seconds": [
+        0.681,
+        0.6798
+      ],
+      "renderSeconds": [
+        0.0097,
+        0.009
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "split": "dev",
+      "scale": 1,
+      "treatment": "none",
+      "chars": 89,
+      "edits": 34,
+      "seconds": 1.637,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "dev",
+      "scale": 1,
+      "treatment": "grid",
+      "chars": 89,
+      "edits": 33,
+      "seconds": 1.658,
+      "deskewed": 0,
+      "deRuled": 6
+    },
+    {
+      "split": "dev",
+      "scale": 1,
+      "treatment": "deskew",
+      "chars": 89,
+      "edits": 39,
+      "seconds": 1.658,
+      "deskewed": 1,
+      "deRuled": 0
+    },
+    {
+      "split": "dev",
+      "scale": 1,
+      "treatment": "both",
+      "chars": 89,
+      "edits": 38,
+      "seconds": 1.673,
+      "deskewed": 1,
+      "deRuled": 6
+    },
+    {
+      "split": "dev",
+      "scale": 1.5,
+      "treatment": "none",
+      "chars": 89,
+      "edits": 32,
+      "seconds": 1.891,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "dev",
+      "scale": 1.5,
+      "treatment": "grid",
+      "chars": 89,
+      "edits": 33,
+      "seconds": 1.827,
+      "deskewed": 0,
+      "deRuled": 5
+    },
+    {
+      "split": "dev",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "chars": 89,
+      "edits": 32,
+      "seconds": 1.954,
+      "deskewed": 2,
+      "deRuled": 0
+    },
+    {
+      "split": "dev",
+      "scale": 1.5,
+      "treatment": "both",
+      "chars": 89,
+      "edits": 32,
+      "seconds": 1.901,
+      "deskewed": 2,
+      "deRuled": 5
+    },
+    {
+      "split": "dev",
+      "scale": 2,
+      "treatment": "none",
+      "chars": 89,
+      "edits": 27,
+      "seconds": 2.252,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "dev",
+      "scale": 2,
+      "treatment": "grid",
+      "chars": 89,
+      "edits": 31,
+      "seconds": 2.149,
+      "deskewed": 0,
+      "deRuled": 6
+    },
+    {
+      "split": "dev",
+      "scale": 2,
+      "treatment": "deskew",
+      "chars": 89,
+      "edits": 28,
+      "seconds": 2.28,
+      "deskewed": 2,
+      "deRuled": 0
+    },
+    {
+      "split": "dev",
+      "scale": 2,
+      "treatment": "both",
+      "chars": 89,
+      "edits": 32,
+      "seconds": 2.238,
+      "deskewed": 2,
+      "deRuled": 7
+    },
+    {
+      "split": "dev",
+      "scale": 3,
+      "treatment": "none",
+      "chars": 89,
+      "edits": 30,
+      "seconds": 2.895,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "dev",
+      "scale": 3,
+      "treatment": "grid",
+      "chars": 89,
+      "edits": 28,
+      "seconds": 2.829,
+      "deskewed": 0,
+      "deRuled": 6
+    },
+    {
+      "split": "dev",
+      "scale": 3,
+      "treatment": "deskew",
+      "chars": 89,
+      "edits": 28,
+      "seconds": 2.82,
+      "deskewed": 2,
+      "deRuled": 0
+    },
+    {
+      "split": "dev",
+      "scale": 3,
+      "treatment": "both",
+      "chars": 89,
+      "edits": 26,
+      "seconds": 2.809,
+      "deskewed": 2,
+      "deRuled": 7
+    },
+    {
+      "split": "holdout",
+      "scale": 1,
+      "treatment": "none",
+      "chars": 81,
+      "edits": 25,
+      "seconds": 1.93,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "holdout",
+      "scale": 1,
+      "treatment": "grid",
+      "chars": 81,
+      "edits": 23,
+      "seconds": 1.957,
+      "deskewed": 0,
+      "deRuled": 6
+    },
+    {
+      "split": "holdout",
+      "scale": 1,
+      "treatment": "deskew",
+      "chars": 81,
+      "edits": 27,
+      "seconds": 1.967,
+      "deskewed": 3,
+      "deRuled": 0
+    },
+    {
+      "split": "holdout",
+      "scale": 1,
+      "treatment": "both",
+      "chars": 81,
+      "edits": 25,
+      "seconds": 1.993,
+      "deskewed": 3,
+      "deRuled": 6
+    },
+    {
+      "split": "holdout",
+      "scale": 1.5,
+      "treatment": "none",
+      "chars": 81,
+      "edits": 18,
+      "seconds": 2.263,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "holdout",
+      "scale": 1.5,
+      "treatment": "grid",
+      "chars": 81,
+      "edits": 17,
+      "seconds": 2.355,
+      "deskewed": 0,
+      "deRuled": 7
+    },
+    {
+      "split": "holdout",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "chars": 81,
+      "edits": 17,
+      "seconds": 2.256,
+      "deskewed": 4,
+      "deRuled": 0
+    },
+    {
+      "split": "holdout",
+      "scale": 1.5,
+      "treatment": "both",
+      "chars": 81,
+      "edits": 16,
+      "seconds": 2.356,
+      "deskewed": 4,
+      "deRuled": 10
+    },
+    {
+      "split": "holdout",
+      "scale": 2,
+      "treatment": "none",
+      "chars": 81,
+      "edits": 16,
+      "seconds": 2.558,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "holdout",
+      "scale": 2,
+      "treatment": "grid",
+      "chars": 81,
+      "edits": 16,
+      "seconds": 2.536,
+      "deskewed": 0,
+      "deRuled": 6
+    },
+    {
+      "split": "holdout",
+      "scale": 2,
+      "treatment": "deskew",
+      "chars": 81,
+      "edits": 15,
+      "seconds": 2.592,
+      "deskewed": 5,
+      "deRuled": 0
+    },
+    {
+      "split": "holdout",
+      "scale": 2,
+      "treatment": "both",
+      "chars": 81,
+      "edits": 16,
+      "seconds": 2.672,
+      "deskewed": 5,
+      "deRuled": 10
+    },
+    {
+      "split": "holdout",
+      "scale": 3,
+      "treatment": "none",
+      "chars": 81,
+      "edits": 17,
+      "seconds": 3.797,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "holdout",
+      "scale": 3,
+      "treatment": "grid",
+      "chars": 81,
+      "edits": 18,
+      "seconds": 3.72,
+      "deskewed": 0,
+      "deRuled": 6
+    },
+    {
+      "split": "holdout",
+      "scale": 3,
+      "treatment": "deskew",
+      "chars": 81,
+      "edits": 16,
+      "seconds": 3.821,
+      "deskewed": 6,
+      "deRuled": 0
+    },
+    {
+      "split": "holdout",
+      "scale": 3,
+      "treatment": "both",
+      "chars": 81,
+      "edits": 16,
+      "seconds": 3.592,
+      "deskewed": 6,
+      "deRuled": 10
+    },
+    {
+      "split": "external",
+      "scale": 1,
+      "treatment": "none",
+      "chars": 16,
+      "edits": 2,
+      "seconds": 0.391,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 1,
+      "treatment": "grid",
+      "chars": 16,
+      "edits": 2,
+      "seconds": 0.39,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 1,
+      "treatment": "deskew",
+      "chars": 16,
+      "edits": 2,
+      "seconds": 0.39,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 1,
+      "treatment": "both",
+      "chars": 16,
+      "edits": 2,
+      "seconds": 0.393,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 1.5,
+      "treatment": "none",
+      "chars": 16,
+      "edits": 3,
+      "seconds": 0.499,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 1.5,
+      "treatment": "grid",
+      "chars": 16,
+      "edits": 3,
+      "seconds": 0.503,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 1.5,
+      "treatment": "deskew",
+      "chars": 16,
+      "edits": 3,
+      "seconds": 0.502,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 1.5,
+      "treatment": "both",
+      "chars": 16,
+      "edits": 3,
+      "seconds": 0.508,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 2,
+      "treatment": "none",
+      "chars": 16,
+      "edits": 2,
+      "seconds": 0.679,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 2,
+      "treatment": "grid",
+      "chars": 16,
+      "edits": 2,
+      "seconds": 0.68,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 2,
+      "treatment": "deskew",
+      "chars": 16,
+      "edits": 2,
+      "seconds": 0.703,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 2,
+      "treatment": "both",
+      "chars": 16,
+      "edits": 2,
+      "seconds": 0.687,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 3,
+      "treatment": "none",
+      "chars": 16,
+      "edits": 3,
+      "seconds": 0.836,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 3,
+      "treatment": "grid",
+      "chars": 16,
+      "edits": 3,
+      "seconds": 0.803,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 3,
+      "treatment": "deskew",
+      "chars": 16,
+      "edits": 3,
+      "seconds": 0.802,
+      "deskewed": 0,
+      "deRuled": 0
+    },
+    {
+      "split": "external",
+      "scale": 3,
+      "treatment": "both",
+      "chars": 16,
+      "edits": 3,
+      "seconds": 0.804,
+      "deskewed": 0,
+      "deRuled": 0
+    }
+  ],
+  "positiveControls": {
+    "inputSlopeDegrees": 4,
+    "estimatedSlopeDegrees": 4,
+    "testGridPixels": 639,
+    "removedGridPixels": 638
+  },
+  "frozenSelection": {
+    "split": "dev",
+    "scale": 3,
+    "treatment": "both",
+    "chars": 89,
+    "edits": 26,
+    "seconds": 2.809,
+    "deskewed": 2,
+    "deRuled": 7
+  },
+  "pass": true
+}

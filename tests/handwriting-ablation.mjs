@@ -3,7 +3,10 @@
  * --root points to an extracted toolkit; --glm-worker can specify another source to compare.
  * A test-only branch bypasses automatic detection when measuring annotated crops.
  * Recognition uses the original worker functions and never receives the transcription.
+ * The PP control here uses the unprocessed raster at every scale. Use
+ * pp-preprocessing.mjs to measure the 3x PP deskew/ruling-removal treatment.
  */
+import {normalized,editDistance,openBrowserBench} from './handwriting-bench-helpers.mjs';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFile, writeFile, mkdir, rename} from 'node:fs/promises';
@@ -31,18 +34,6 @@ const {samples}=JSON.parse(corpusBytes);
 const subset=samples.filter(s=>s.split===split && (!option('id')||s.id===option('id')));
 assert.ok(subset.length>0);
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
-function normalized(text) { return Array.from(text.normalize('NFC').replace(/\s/gu,'')); }
-function editDistance(ref,hyp) {
-  const a=normalized(ref), b=normalized(hyp); let row=b.map((_,i)=>i+1);
-  row.unshift(0);
-  for(const c of a) {
-    const next=[row[0]+1];
-    for(let i=0;i<b.length;i++) next.push(Math.min(row[i]+Number(c!==b[i]),row[i+1]+1,next[i]+1));
-    row=next;
-  }
-  return row.at(-1);
-}
-
 // Capture all detector boxes before recognition, including boxes that read as empty.
 // For oracle runs the ONLY model input difference is the source box.
 function experimentSource(mode,source) {
@@ -73,41 +64,6 @@ function experimentSource(mode,source) {
   return altered.replace(start,'if(data.type==="benchOracle" || data.type==="benchWhole")return;'+start);
 }
 
-async function openBrowserBench(page,{mode,source,pin}) {
-  await page.evaluate(async ({mode,source,pin})=>{
-    const report=()=>{}, t=s=>s;
-    const pack=document.querySelector('#ablation-file').files[0];
-    let parts, arrays;
-    if(mode==='glm') {
-      const files=await globalThis.Pdf4AgentGlmPack.read(pack,undefined,t,report);
-      parts={files};arrays=Object.values(files);
-    } else {
-      const data=await pack.arrayBuffer();
-      const hex=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',data)),x=>x.toString(16).padStart(2,'0')).join('');
-      if(hex!==pin.sha256)throw Error('Wrong PP model ZIP');
-      const archive=await JSZip.loadAsync(data), partsByName={};
-      for(const [name,file] of Object.entries(pin.files))partsByName[name]=await archive.file(file).async('uint8array');
-      const {ortJS,wasmLoader,wasmBinary,...models}=partsByName;
-      parts={runtime:{ortJS,wasmLoader,wasmBinary},models};arrays=Object.values(partsByName);
-    }
-    const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));
-    const worker=new Worker(url);
-    function send(message, transfers) {
-      return new Promise((resolve,reject)=>{
-        let detectedBoxes;
-        worker.onerror=e=>reject(Error(e.message));
-        worker.onmessage=({data})=>{
-          if(data.type==='benchDetected')detectedBoxes=data.boxes;
-          else if(data.type==='ready'||data.type==='result')resolve({...data,detectedBoxes});
-          else if(data.type==='error')reject(Error(data.message));
-        };
-        worker.postMessage(message,transfers);
-      });
-    }
-    await send({type:'init',...parts},Array.from(new Set(arrays.map(v=>v.buffer))));
-    globalThis.diagnostic={send,stop(){worker.terminate();URL.revokeObjectURL(url);}};
-  },{mode,source,pin});
-}
 async function render(page,scale) {
   return page.evaluate(async scale=>{
     const doc=globalThis.diagnostic.pdf, p=await doc.getPage(1), view=p.getViewport({scale});
@@ -166,7 +122,11 @@ try {
     const pin=await page.evaluate(mode=>(mode==='glm'?Pdf4AgentGlmPackInfo:Pdf4AgentHandwritingPackInfo),mode);
     report.modelPacks[mode]=pin.sha256;
     await input.setInputFiles(path.resolve(option(mode+'-pack',path.join(repo,'dist',mode==='glm'?'Pdf4Agent-glm-ocr.zip':'Pdf4Agent-handwriting.zip'))));
-    await openBrowserBench(page,{mode,source:experimentSource(mode,source),pin});
+    let prepared=experimentSource(mode,source);
+    if (mode==='pp' && source.includes("importScripts('handwriting-preprocess.js')")) {
+      prepared=(await readFile(path.join(root,'js/handwriting-preprocess.js'),'utf8'))+'\n'+prepared;
+    }
+    await openBrowserBench(page,{mode,source:prepared,pin});
     for(const [index,sample] of subset.entries()) {
       const pdf=path.resolve(path.dirname(corpusFile),sample.pdf);
       const reference=sample.rows.map(r=>r.text).join('\n'),refChars=normalized(reference).length;

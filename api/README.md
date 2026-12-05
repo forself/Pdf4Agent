@@ -61,7 +61,9 @@ The direct runtime loads workers and scripts in the calling document. Its CSP mu
 
 `bytes` accepts `Uint8Array`, `ArrayBuffer`, another typed-array view, `Blob`/`File`, or a **standard base64 string**. JSON clients use base64; plain number arrays, paths, HTTP URLs and `data:` URLs are rejected. A file descriptor is `{name, bytes, mime?}`. MIME is inferred from signatures/extensions; misleading input still must pass the actual engine parser. The client copies transferable buffers so the caller's original array remains attached. Output bytes belong to the caller.
 
-For horizontal handwritten scans, select `ocrMode: 'handwriting'` and pass the matching release’s separate `Pdf4Agent-handwriting.zip` as a local file descriptor. The ZIP counts toward the 64 MiB per-file and 128 MiB combined input limits. Keep it as a ZIP. The engine verifies its contents and runs in the browser. The default printed OCR mode uses the bundled models.
+For horizontal handwritten scans, `ocrMode: 'handwriting'` selects PP-OCRv6, the default handwriting model in the web interface. Pass the separate `Pdf4Agent-handwriting.zip` as a local file descriptor. The ZIP counts toward the 64 MiB per-file and 128 MiB combined input limits. Keep it as a ZIP. The engine verifies its contents and runs in the browser. Omitting `ocrMode` selects printed OCR with the bundled models.
+
+Omit `scale` to use the selected model’s default. PP uses `3` (216 dpi) with deskew and table-line removal. Printed OCR and GLM use `1.5` (108 dpi). You can specify `1`, `1.5`, `2` or `3`. Lower scales preserve the original PP scan lines. For a scan exceeding 16 million rendered pixels per page or 120 million per document, retry at a lower scale or split the PDF.
 
 ```js
 const result = await client.run({
@@ -79,7 +81,9 @@ const text = await client.run({
 console.log(new TextDecoder().decode(text.outputs[0].bytes));
 ```
 
-繁中手寫掃描使用 `ocrMode: 'handwriting'`，以 `handwritingPack` 傳入同版本的獨立模型 ZIP 檔。輸出的 PDF 保留可搜尋文字，可接續用 `extract-text` 取得 UTF-8 文字。繁體字可能被辨識為簡體，請校對辨識結果。
+繁中橫排手寫掃描使用 `ocrMode: 'handwriting'`，即網頁的預設手寫模型 PP-OCRv6，並以 `handwritingPack` 傳入獨立模型 ZIP。省略 `ocrMode` 時使用印刷文字辨識。輸出的 PDF 保留可搜尋文字，可接續用 `extract-text` 取得 UTF-8 文字。繁體字可能被辨識為簡體，請校對辨識結果。
+
+省略 `scale` 時，PP 使用 3 倍（216 dpi）並校正傾斜、去除表格線；GLM 與印刷文字使用 1.5 倍（108 dpi）。可指定 `1`、`1.5`、`2`、`3`。PP 在較低解析度保留原掃描線條。每頁上限為 1,600 萬像素、整份文件為 1.2 億像素。超出時可調低解析度或分割 PDF。
 
 Page ranges are **1-based**, such as `1-3,5`; an empty range means every page. Duplicate and out-of-bounds selections are rejected. `merge` accepts `files[].range` to choose different pages from each input. `reorder` requires `options.indices`, a **zero-based** array such as `[2,0,1]`. Its array order becomes the output order. `extract`, `delete`, `rotate`, `pdf-images`, `watermark` and `page-numbers` also accept explicit `indices`. Use either ranges or indices consistently; explicit indices take precedence in the core engine.
 

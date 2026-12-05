@@ -55,7 +55,13 @@ MCP 客戶端設定範例（請替換專案與工作目錄的絕對路徑）：
 
 `range` 使用從 1 起算的頁碼；`indices` 使用從 0 起算的索引。表單填寫前可呼叫 `pdf4agent.inspect`，再將實際欄位名稱放入 `options.formValues`。浮水印、圖片編輯與簽名附件分別使用 `options.watermarkImage`、`options.editImage`、`options.signatureImage`，值為 `{"path":"signature.png"}`。
 
-辨識橫排手寫文字時，將同版本的 `Pdf4Agent-handwriting.zip` 放進工作目錄，保留 ZIP 格式。模型包上限為 64 MiB，並計入每次呼叫的 128 MiB 總量。以下呼叫會寫出可搜尋的 PDF，可將回傳的輸出路徑傳給 `pdf4agent.extract-text` 再取得辨識文字。
+`ocrMode: "handwriting"` 使用網頁預設的手寫模型 PP-OCRv6。請將 `Pdf4Agent-handwriting.zip` 原檔放進工作目錄。模型包上限為 64 MiB，並計入每次呼叫的 128 MiB 總量。以下呼叫會寫出可搜尋的 PDF，可將回傳的輸出路徑傳給 `pdf4agent.extract-text` 再取得辨識文字。
+
+For horizontal handwriting, `ocrMode: "handwriting"` uses PP-OCRv6, the default handwriting model in the web interface. Place its ZIP in the configured workspace. Omitting `ocrMode` selects printed OCR.
+
+省略 `scale` 時，手寫 PP 採用 216 dpi（3 倍），印刷文字與 GLM 採用 108 dpi（1.5 倍）。可指定 `1`、`1.5`、`2` 或 `3`。PP 只在 3 倍時校正傾斜、去除表格線。
+
+Omitting `scale` selects 216 dpi (3×) for PP and 108 dpi (1.5×) for print or GLM. Explicit values are `1`, `1.5`, `2` and `3`. PP applies deskew and table-line removal at 3×.
 
 ```json
 {

@@ -132,6 +132,12 @@ function observe() {
   }).observe(document,{subtree:true,childList:true,characterData:true,attributes:true});
 }
 async function select(page,id,value) {
+  // Archived versions have one flat mode menu. Current versions show a separate handwriting model.
+  if(id==='ocrMode' && value==='glm' && await page.locator('#handwritingModel').count()){
+    await select(page,'ocrMode','handwriting');
+    await select(page,'handwritingModel','glm');
+    return;
+  }
   await page.locator('#select-'+id).click();
   await page.locator('.dropdown__menu:visible [data-value="'+value+'"]').click();
 }

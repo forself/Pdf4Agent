@@ -4780,7 +4780,7 @@
     {
       "id": "ocr",
       "title": "Searchable PDF OCR",
-      "description": "Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, select handwriting (PaddleOCR) or glm (GLM-OCR Q4, WebGPU) and supply the matching offline model ZIP. The GLM pack download and recognition can take substantially longer and require a high-performance computer.",
+      "description": "Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, use handwriting (PP-OCRv6, the default handwriting model) and its offline ZIP. To use GLM-OCR Q4 instead, select glm and supply its separate ZIP. GLM needs WebGPU and a high-performance computer. Allow substantially more time for downloading and recognition.",
       "engine": "ocr",
       "inputTypes": [
         "application/pdf"
@@ -4895,10 +4895,17 @@
             "x-ui-label-key": "advanced.scale",
             "type": "number",
             "enum": [
+              1,
               1.5,
-              2
+              2,
+              3
             ],
-            "default": 1.5
+            "x-default-by-ocrMode": {
+              "print": 1.5,
+              "handwriting": 3,
+              "glm": 1.5
+            },
+            "description": "Render scale (72 DPI per unit). When omitted, PP handwriting uses 216 DPI with deskew and rule removal; printed OCR and GLM use 108 DPI. Lower scales use the original PP scan."
           },
           "outputName": {
             "title": "outputName",
@@ -5075,10 +5082,17 @@
                 "x-ui-label-key": "advanced.scale",
                 "type": "number",
                 "enum": [
+                  1,
                   1.5,
-                  2
+                  2,
+                  3
                 ],
-                "default": 1.5
+                "x-default-by-ocrMode": {
+                  "print": 1.5,
+                  "handwriting": 3,
+                  "glm": 1.5
+                },
+                "description": "Render scale (72 DPI per unit). When omitted, PP handwriting uses 216 DPI with deskew and rule removal; printed OCR and GLM use 108 DPI. Lower scales use the original PP scan."
               },
               "outputName": {
                 "title": "outputName",

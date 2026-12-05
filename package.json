@@ -1,6 +1,6 @@
 {
   "name": "pdf4agent",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "private": true,
   "type": "module",
   "description": "Private, browser-based PDF tools with a static JavaScript API and local MCP server",

@@ -1,6 +1,6 @@
 {
   "suite": "handwriting-preview-and-searchable-output",
-  "version": "1.8.1",
+  "version": "1.8.2",
   "cases": [
     {
       "protocol": "http:",
@@ -24,7 +24,7 @@
             "",
             "中文文件\nOPEN DATA"
           ],
-          "downloadSHA256": "26b1daca3f50e0ec1b0d006ed1c487a2655eeb1f151c57470ccc30234948bbf6",
+          "downloadSHA256": "507bc6bf605784073702a40e24c6dcd7c9dd989c00194ec4422829938b640934",
           "pages": [
             {
               "text": "中文文件\nOPEN DATA\n",
@@ -113,7 +113,7 @@
           "preview": [
             "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司"
           ],
-          "downloadSHA256": "ba06d7028b34ab820205a2c5dd1b9e5da8e60f6be57242e9f5ef20fbbf152970",
+          "downloadSHA256": "3dfb4f2a4a91469273145dc50320efc6be2323e3658a3d32d3109b912e4cacd8",
           "pages": [
             {
               "text": "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司\n",
@@ -176,7 +176,7 @@
           "preview": [
             "The guich brown jox\nThe quick brown fox"
           ],
-          "downloadSHA256": "ebf79cceabd4369a403e01c5c2b9b47f7f89afa1da1feef6298c69de3be4a10e",
+          "downloadSHA256": "7d28fcbf46ec6abd7302435eee726182d7fd74ff3f5d77bafb071b1682e98d21",
           "pages": [
             {
               "text": "The guich brown jox\nThe quick brown fox\n",
@@ -291,7 +291,7 @@
             "",
             "中文文件\nOPEN DATA"
           ],
-          "downloadSHA256": "645fd3e91b9b2261a5a44d53605b61767ec7877e42bd675f7b2fba05c5b0ff96",
+          "downloadSHA256": "4589b49139c69c33eafe497dec429b68f8a61dae33f312bab5ea5129d943d531",
           "pages": [
             {
               "text": "中文文件\nOPEN DATA\n",
@@ -380,7 +380,7 @@
           "preview": [
             "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司"
           ],
-          "downloadSHA256": "fd7a921354d225131324ab52544340c1b9eceaf72c51e28056b98f38626b623b",
+          "downloadSHA256": "5c6ab3788bd41d956c303026ebade989c7e281af05543ad8b8557f94a2859387",
           "pages": [
             {
               "text": "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司\n",
@@ -443,7 +443,7 @@
           "preview": [
             "The guich brown jox\nThe quick brown fox"
           ],
-          "downloadSHA256": "deaf688d730ef979a3f38a59ad7a52f595555e8cccdcf6753ef82d5a31ea56ea",
+          "downloadSHA256": "54a206a0cb8b959a93c58a8fe7d61f80969e4a4d552802f08189b4c223f05d1c",
           "pages": [
             {
               "text": "The guich brown jox\nThe quick brown fox\n",

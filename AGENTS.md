@@ -24,7 +24,7 @@ Discover tools with `tools/list`. The following are example arguments to `tools/
 
 Use workspace-relative paths. The tool returns the paths of newly created files. For a scanned input, request OCR through the relevant options in the tool schema. For an Office input, select the `light` mode to convert locally. A regular MCP client does not need a public website or a separately started local web server.
 
-For horizontal handwriting, choose one OCR model per job. Pass `ocrMode: "handwriting"` with `handwritingPack` for PP-OCRv6, or `ocrMode: "glm"` with `glmPack` for GLM-OCR. The GLM download is about 740 MiB and needs a WebGPU-capable computer. Supply the ZIP as a local File/Blob in the browser API or a workspace-relative file in MCP. Allow extra time for verification, model loading and recognition. [Browser API example](api/README.md) · [MCP example](mcp/README.md)
+For horizontal handwriting, pass `ocrMode: "handwriting"` with `handwritingPack` to use PP-OCRv6, the default handwriting model. At its default `scale: 3`, PP deskews and removes thin table rules. Set `scale: 1.5` for the faster 108 dpi path. To select GLM-OCR, pass `ocrMode: "glm"` with `glmPack`. The GLM download is about 740 MiB and needs a WebGPU-capable computer. Supply the ZIP as a local File/Blob in the browser API or a workspace-relative file in MCP. Allow extra time for verification, model loading and recognition. [Browser API example](api/README.md) · [MCP example](mcp/README.md)
 
 ## Distribution
 

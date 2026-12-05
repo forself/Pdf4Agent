@@ -1,0 +1,20 @@
+{
+  "suite": "handwriting-api-mcp",
+  "pass": true,
+  "browser": "158.0.8127.38",
+  "pack": {
+    "bytes": 26958866,
+    "sha256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9"
+  },
+  "inputSHA256": "077789082e707df364b84e9c7e6bd8775a01824a7aa2bf26f86cb89cb7cf4b86",
+  "api": {
+    "crossOrigin": true,
+    "externalRequests": 0,
+    "checked": "File attachment, missing and wrong model, PDF.js and PyMuPDF readback"
+  },
+  "mcp": {
+    "checked": "Workspace path, missing and wrong model, traversal refusal, chained extraction and PyMuPDF readback"
+  },
+  "extractedText": "OFFLINE OCR TEST\r\nDOCUMENT 2026\r\nHELLO WORLD",
+  "apiAndMcpExtractionMatch": true
+}

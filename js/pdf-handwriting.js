@@ -164,7 +164,9 @@
       signal?.throwIfAborted();
       resourceProgress(0.09, glm ? 'glmRuntime' : 'runtime', glm ? 'glmRuntime' : 'handRuntime');
       if (global.location.protocol === 'file:') {
-        workerURL = URL.createObjectURL(new Blob([glm ? global.Pdf4AgentGlmWorkerSource : global.Pdf4AgentHandwritingWorkerSource], {type:'text/javascript'}));
+        const parts = glm ? [global.Pdf4AgentGlmWorkerSource]
+          : [global.ppPreprocess.toString(), '\n', global.Pdf4AgentHandwritingWorkerSource];
+        workerURL = URL.createObjectURL(new Blob(parts, {type:'text/javascript'}));
       }
       worker = new Worker(workerURL || asset(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js'));
       const assets = glm ? Object.values(parts.files) : [...Object.values(parts.runtime), ...Object.values(parts.models)];
@@ -190,7 +192,7 @@
             'glmRecognize', 'glmRecognize', {current:i + 1, total:dimensions.length},
             detail?.total > 0 ? {loaded:detail.loaded, total:detail.total, unit:'items'} : undefined);
           if (glm) pageProgress();
-          const {lines} = await request(worker, {type:'page', rgba, width:canvas.width, height:canvas.height},
+          const {lines} = await request(worker, {type:'page', rgba, width:canvas.width, height:canvas.height, scale},
             [rgba.buffer], signal, t, glm ? pageProgress : undefined, errorKey);
           const {width, height} = dimensions[i];
           const [content, annotations] = await Promise.all([page.getTextContent(), page.getAnnotations()]);

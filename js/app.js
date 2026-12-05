@@ -9,6 +9,7 @@ import { t, initializeUI, translateDOM, destroyWithin, featureCard, notify, setD
   renderToolOptions, readToolOptions, validateToolOptions, setFormDisabled, setControlValue,
   mountComponent, mountLanguageSelector, setButtonLabel, getComponentDiagnostics, getLanguage, mountProgress, setProgress } from './bricks-ui.js';
 import { toolDefinitions, actionSymbols } from './tool-config.js';
+import { defaultOcrScales } from './advanced-config.js';
 
 initializeUI();
 const $ = id => document.getElementById(id);
@@ -92,6 +93,8 @@ const bytesLabel = n => n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 10485
 const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; };
 const isSecurity = () => securityTools.has(state.tool);
 const currentTool = () => toolDefinitions.find(tool => tool.id === state.tool);
+const ocrModeFor = ({ocrMode,handwritingModel}) => ocrMode === 'handwriting' && handwritingModel === 'glm' ? 'glm' : ocrMode;
+let explicitOcrScale = false;
 const isExplicit=()=>Boolean(currentTool()?.explicit);
 const explicitHint=()=>state.tool==='ocr'?'ocrStartHint':'advanced.explicitHint';
 const isImages=()=>currentTool()?.input==='images';
@@ -185,7 +188,15 @@ function renderSettings(values = {}) {
   })):[];
   if(state.tool==='forms'&&state.formFields.length>editableFields().length)extraFields.push({component:'Text',text:t('advanced.formUnsupported',{names:state.formFields.filter(field=>!editableFields().includes(field)).map(field=>field.name).join(', ')})});
   renderToolOptions($('toolOptions'), state.tool, { values,extraFields, onChange: (_values,event) => {
-    const next=readToolOptions($('toolOptions'));if(sameOptions(next,state.options))return;
+    const next=readToolOptions($('toolOptions'));
+    if (state.tool === 'ocr') {
+      if (event?.target?.name === 'scale') explicitOcrScale = true;
+      if (!explicitOcrScale && ocrModeFor(next) !== ocrModeFor(state.options)) {
+        next.scale = String(defaultOcrScales[ocrModeFor(next)]);
+        setControlValue('scale', next.scale, $('toolOptions'));
+      }
+    }
+    if(sameOptions(next,state.options))return;
     state.options = next;
     if(event?.target?.name==='range'){state.selection=null;renderSourcePages();} scheduleCandidate();
   } });
@@ -194,6 +205,7 @@ function renderSettings(values = {}) {
 function openTool(id) {
   if (state.busy || state.loading) { notify(w('busy')); return; }
   resetFiles(); state.tool = id; state.options = {};
+  explicitOcrScale = false;
   $('homeView').classList.add('hidden'); $('workspace').classList.remove('hidden');
   renderSettings(); updateHeadings();
   $('fileInput').accept = officeFormat()?'.'+officeFormat():currentTool().input==='html'?'.html,.htm,text/html':isImages()?'.png,.jpg,.jpeg,image/png,image/jpeg':'.pdf,application/pdf';
@@ -315,6 +327,12 @@ async function collectOptions() {
   const values = readToolOptions($('toolOptions')); state.options = values;
   if (!validateToolOptions($('toolOptions'))) throw new Error(w('genericError'));
   const options = { ...values,locale:getLanguage() };
+  if (state.tool === 'ocr') {
+    options.ocrMode = ocrModeFor(values);
+    delete options.handwritingModel;
+    if (options.ocrMode !== 'glm') delete options.glmPack;
+    if (options.ocrMode !== 'handwriting') delete options.handwritingPack;
+  }
   if (['extract', 'delete'].includes(state.tool)) {
     const selected = selectedSourcePages(); if (!selected.length) throw new Error(w('rangeError')); options.indices = selected;
   }

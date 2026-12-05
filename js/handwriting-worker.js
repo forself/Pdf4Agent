@@ -154,18 +154,41 @@ function pdf4AgentHandwritingWorker() {
     } finally { output.dispose(); }
   }
 
-  async function readPage({rgba,width,height}) {
+  // Map all four corners of the detected box back to the pixel grid of the
+  // original PDF so text selections stay over the unchanged scan.
+  function originalBox(box, rotation) {
+    if (!rotation) return box;
+    const {cos,sin,w,h,rw,rh} = rotation;
+    const xs = [], ys = [];
+    for (const x of [box[0],box[2]]) for (const y of [box[1],box[3]]) {
+      xs.push(cos * (x - rw/2) + sin * (y - rh/2) + w/2);
+      ys.push(-sin * (x - rw/2) + cos * (y - rh/2) + h/2);
+    }
+    return [Math.max(0,Math.floor(Math.min(...xs))),Math.max(0,Math.floor(Math.min(...ys))),
+      Math.min(w,Math.ceil(Math.max(...xs))),Math.min(h,Math.ceil(Math.max(...ys)))];
+  }
+
+  async function readPage({rgba,width,height,scale}) {
     if (!recognizer) throw Error('Handwriting models are not loaded');
     if(!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width<1 || height<1 ||
         width*height>16000000 || rgba.byteLength!==width*height*4) throw Error('Invalid handwriting page dimensions');
-    const canvas=new OffscreenCanvas(width,height);
+    let canvas=new OffscreenCanvas(width,height);
     const data=rgba instanceof Uint8ClampedArray?rgba:new Uint8ClampedArray(rgba);
     canvas.getContext('2d').putImageData(new ImageData(data,width,height),0,0);
+    let rotation;
+    if (scale === 3) {
+      const prep = ppPreprocess(canvas,'both');
+      canvas = prep.canvas;
+      rotation = prep.rotation;
+    }
     const boxes=await detect(canvas);
     const lines=[];
     for(const box of boxes) {
       const line=await recognize(canvas,box);
-      if(line.text) lines.push(line);
+      if(line.text) {
+        line.box = originalBox(line.box,rotation);
+        if(line.box[2]>line.box[0] && line.box[3]>line.box[1]) lines.push(line);
+      }
     }
     return lines;
   }
@@ -179,5 +202,8 @@ function pdf4AgentHandwritingWorker() {
   };
 }
 
-if (typeof document === 'undefined') pdf4AgentHandwritingWorker();
+if (typeof document === 'undefined') {
+  if (typeof ppPreprocess === 'undefined') importScripts('handwriting-preprocess.js');
+  pdf4AgentHandwritingWorker();
+}
 else globalThis.Pdf4AgentHandwritingWorkerSource = '(' + pdf4AgentHandwritingWorker.toString() + ')()';

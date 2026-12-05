@@ -1,6 +1,6 @@
 {
-  "version": "d4ad637a69b76cbc4000",
-  "bytes": 32540784,
+  "version": "9670a0f6ebc57cb8a096",
+  "bytes": 32551523,
   "files": [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
@@ -35,8 +35,10 @@
     "js/glm-pack.js",
     "js/glm-worker.js",
     "js/handwriting-pack-info.js",
+    "js/handwriting-preprocess.js",
     "js/handwriting-worker.js",
     "js/i18n/catalogs.js",
+    "js/ocr-settings.js",
     "js/office-copy.js",
     "js/office-export-config.js",
     "js/office-export-copy.js",

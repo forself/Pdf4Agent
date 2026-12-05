@@ -1,5 +1,6 @@
 /** API schemas derive option names/defaults from the same data used by the UI. */
 import { toolDefinitions, toolSchemas, outputNameField } from '../js/tool-config.js';
+import { defaultOcrScales } from '../js/advanced-config.js';
 import { catalogs } from '../js/i18n/catalogs.js';
 
 export const PROTOCOL_VERSION = 1;
@@ -29,7 +30,7 @@ const metadata = {
   'extract-text': ['Extract PDF text', 'Export the selected text-layer content as UTF-8 text.'],
   'pdf-markdown': ['PDF to Markdown', 'Export inferred text structure as UTF-8 Markdown.'],
   forms: ['Fill PDF forms', 'Fill supported AcroForm fields by name and optionally flatten the widgets. Use inspectPdf to discover fields.'],
-  ocr: ['Searchable PDF OCR', 'Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, select handwriting (PaddleOCR) or glm (GLM-OCR Q4, WebGPU) and supply the matching offline model ZIP. The GLM pack download and recognition can take substantially longer and require a high-performance computer.'],
+  ocr: ['Searchable PDF OCR', 'Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, use handwriting (PP-OCRv6, the default handwriting model) and its offline ZIP. To use GLM-OCR Q4 instead, select glm and supply its separate ZIP. GLM needs WebGPU and a high-performance computer. Allow substantially more time for downloading and recognition.'],
   html: ['Local HTML to PDF', 'Render restricted local HTML. Scripts, external links, styles and remote resources are omitted.'],
   scan: ['Photos to PDF', 'Combine local PNG/JPEG photos into PDF pages. No camera permission is requested by the API.'],
   'docx-pdf': ['Word to PDF', 'Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.'],
@@ -69,7 +70,7 @@ function fieldSchema(field) {
   return result;
 }
 function optionsFor(tool) {
-  const fields = [...(toolSchemas[tool.id] || []), outputNameField].filter(field => field.name), properties = {}, required = [], allOf = [];
+  const fields = [...(toolSchemas[tool.id] || []), outputNameField].filter(field => field.name && !field.uiOnly), properties = {}, required = [], allOf = [];
   for (const field of fields) {
     properties[field.name] = fieldSchema(field);
     const visibleWhen = tool.id === 'edit' && field.name === 'editImage' ? { kind: 'image' } : field.visibleWhen;
@@ -84,6 +85,12 @@ function optionsFor(tool) {
   if (tool.id === 'forms') properties.formValues = { type: 'object', additionalProperties: fieldValue, maxProperties: 10000, default: {}, description: 'Actual AcroForm field names -> values. Discover supported names, choices and types with inspectPdf.' };
   if (tool.id === 'edit') { properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 }; properties.color = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$', default: '#1a1a2e' }; allOf.push({ if: { properties: { kind: { const: 'text' } }, required: ['kind'] }, then: { required: ['text'] } }); }
   if (tool.id === 'sign') properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 };
+  if (tool.id === 'ocr') {
+    // A single JSON Schema default would mislead callers that fill defaults before sending a job.
+    delete properties.scale.default;
+    properties.scale['x-default-by-ocrMode'] = {...defaultOcrScales};
+    properties.scale.description = 'Render scale (72 DPI per unit). When omitted, PP handwriting uses 216 DPI with deskew and rule removal; printed OCR and GLM use 108 DPI. Lower scales use the original PP scan.';
+  }
   if (tool.id === 'compare') { properties.scale = { type: 'number', minimum: 0.25, maximum: 3, default: 1 }; properties.threshold = { type: 'integer', minimum: 0, maximum: 255, default: 24 }; }
   if (tool.id === 'pdf-pptx') properties.preserveGraphics = { type: 'boolean', default: true, description: 'Keep a verified text-free image/vector background where safe. Unsafe/scan backgrounds fall back to editable text with warnings.' };
   const schema = { type: 'object', additionalProperties: false, properties, ...(required.length ? { required } : {}), ...(allOf.length ? { allOf } : {}) };
@@ -138,7 +145,9 @@ export function normalizeOptions(id, input = {}) {
   const tool = getTool(id); if (!tool) { const error = new Error('Unknown PDF tool: ' + id); error.code = 'UNKNOWN_TOOL'; throw error; }
   if (!plain(input)) throw validationError('options must be an object', 'options');
   const result = Object.fromEntries(Object.entries(tool.optionsSchema.properties).filter(([, value]) => 'default' in value).map(([key, value]) => [key, copy(value.default)]));
-  for (const [key, value] of Object.entries(input)) Object.defineProperty(result, key, { value, enumerable: true, configurable: true, writable: true }); validate(result, tool.optionsSchema, 'options');
+  for (const [key, value] of Object.entries(input)) Object.defineProperty(result, key, { value, enumerable: true, configurable: true, writable: true });
+  if (id === 'ocr' && !Object.hasOwn(input,'scale')) result.scale = defaultOcrScales[result.ocrMode];
+  validate(result, tool.optionsSchema, 'options');
   if (id === 'encrypt' && input.confirmPassword !== undefined && result.password !== input.confirmPassword) throw validationError('Password confirmation does not match', 'options.confirmPassword');
   return result;
 }

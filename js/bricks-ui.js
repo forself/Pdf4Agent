@@ -39,7 +39,8 @@ function emitChange(container,event){applyConditions(container);forms.get(contai
 export function renderToolOptions(container,tool,{values={},onChange,extraFields=[]}={}){
  const previous=forms.get(container);if(previous){container.removeEventListener('input',previous.handler);container.removeEventListener('change',previous.handler);}destroyWithin(container);container.replaceChildren();
  const form={fields:[],disabled:false,onChange,handler:event=>emitChange(container,event)};forms.set(container,form);
- for(const definition of [...(toolSchemas[tool]||[]),...extraFields,outputNameField]){
+ for(const field of [...(toolSchemas[tool]||[]),...extraFields,outputNameField]){
+  const definition=field.ui?{...field,...field.ui}:field;
   if(definition.component==='Text'){const help=document.createElement('p');help.className='help';help.textContent=definition.text??t(definition.textKey);container.append(help);continue;}
   const host=document.createElement('div');host.className='tool-field field';host.dataset.field=definition.name;container.append(host);
   const value=Object.prototype.hasOwnProperty.call(values,definition.name)?values[definition.name]:definition.defaultKey?t(definition.defaultKey):definition.value??'',label=definition.label??t(definition.labelKey),hint=definition.hintKey?t(definition.hintKey):'';

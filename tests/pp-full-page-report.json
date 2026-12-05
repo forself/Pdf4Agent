@@ -1,0 +1,46 @@
+{
+  "browser": "158.0.8127.38",
+  "source": "chanyiuhung",
+  "sourceSHA256": "db5f66c3d5b3a47d4915ee59153c20ab96fbd8ffb87f3b69a3a984671b70a11a",
+  "page": 7,
+  "runs": [
+    {
+      "scale": 1.5,
+      "addedTilt": 0,
+      "estimatedDegrees": 0,
+      "width": 894,
+      "height": 1263,
+      "recognizedBoxes": 24,
+      "checkedBoxes": 24,
+      "worstPixelRounding": 0,
+      "seconds": 6.753,
+      "renderSeconds": 0.137
+    },
+    {
+      "scale": 3,
+      "addedTilt": 0,
+      "estimatedDegrees": 0,
+      "width": 1787,
+      "height": 2526,
+      "recognizedBoxes": 23,
+      "checkedBoxes": 23,
+      "worstPixelRounding": 0,
+      "seconds": 7.685,
+      "renderSeconds": 0.085
+    },
+    {
+      "scale": 3,
+      "addedTilt": 4,
+      "estimatedDegrees": 4,
+      "width": 1787,
+      "height": 2526,
+      "recognizedBoxes": 24,
+      "checkedBoxes": 24,
+      "worstPixelRounding": 0.9993,
+      "seconds": 7.104,
+      "renderSeconds": 0.11
+    }
+  ],
+  "requests": [],
+  "pass": true
+}

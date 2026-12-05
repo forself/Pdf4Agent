@@ -1,4 +1,6 @@
 /** Browser-only additions. Capabilities and limitations are part of the interface. */
+import './ocr-settings.js';
+export const defaultOcrScales = globalThis.Pdf4AgentOcrScales;
 export const additionalTools = [
  ['compress','pages'],['crop','edit'],['edit','edit'],['sign','security'],['redact-raster','security'],
  ['repair','pages'],['compare','edit'],['extract-text','pages'],['pdf-markdown','pages'],['forms','edit'],
@@ -15,6 +17,7 @@ const h=key=>({component:'Text',textKey:'advanced.'+key});
 const range=()=>({name:'range',component:'TextInput',labelKey:'fields.range',value:'',placeholderKey:'fields.rangePlaceholder',hintKey:'fields.rangeHint'});
 const box=()=>[n('x','x',10,0,99),n('y','y',10,0,99),n('width','width',40,1,100),n('height','height',15,1,100),h('boxHelp')];
 const image=(name,label)=>f(name,'File',label,{accept:'.png,.jpg,.jpeg,image/png,image/jpeg'});
+const documentType=ch('ocrMode','ocrMode',[['print','ocrPrint'],['handwriting','ocrHand']],'print');
 const fileEdition = globalThis.location?.protocol === 'file:';
 const office = () => {
  const items = [{value:'light',labelKey:'office.officeLight'}];
@@ -35,12 +38,15 @@ export const additionalSchemas={
  'extract-text':[range(),h('textHelp')],
  'pdf-markdown':[range(),h('markdownHelp')],
  forms:[ch('flatten','flatten',[['false','keepFields'],['true','flattenYes']],'false'),h('formsHelp')],
- ocr:[ch('ocrMode','ocrMode',[['print','ocrPrint'],['handwriting','ocrHand'],['glm','ocrGlm']],'print'),
+ ocr:[
+  // The API uses one mode. The form first selects the document type, then the handwriting model.
+  {...documentType,items:[...documentType.items,{value:'glm',labelKey:'advanced.ocrGlm'}],ui:{items:documentType.items}},
+  {...ch('handwritingModel','handwritingModel',[['pp','ocrPp'],['glm','ocrGlm']],'pp'),uiOnly:true,visibleWhen:{ocrMode:'handwriting'}},
   {...ch('language','ocrLanguage',[['eng','english'],['chi_tra','traditional'],['jpn','japanese']],'chi_tra'),visibleWhen:{ocrMode:'print'}},
   {...ch('layout','ocrLayout',[['auto','layoutAuto'],['block','layoutBlock'],['line','layoutLine']],'auto'),visibleWhen:{ocrMode:'print'}},
-  f('glmPack','File','glmPack',{accept:'.zip,application/zip',visibleWhen:{ocrMode:'glm'},warningKey:'advanced.glmWarning',hintKey:'advanced.glmHelp',download:{href:'https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip',labelKey:'advanced.downloadGlmPack'}}),
-  f('handwritingPack','File','handwritingPack',{accept:'.zip,application/zip',hintKey:'advanced.handwritingHelp',visibleWhen:{ocrMode:'handwriting'},download:{href:'https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip',labelKey:'advanced.downloadHandwritingPack'}}),
-  ch('scale','scale',[['1.5','dpi108'],['2','dpi144']],'1.5'),h('ocrHelp')],
+  f('glmPack','File','glmPack',{accept:'.zip,application/zip',visibleWhen:{ocrMode:'glm'},ui:{visibleWhen:{ocrMode:'handwriting',handwritingModel:'glm'}},warningKey:'advanced.glmWarning',hintKey:'advanced.glmHelp',download:{href:'https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip',labelKey:'advanced.downloadGlmPack'}}),
+  f('handwritingPack','File','handwritingPack',{accept:'.zip,application/zip',hintKey:'advanced.handwritingHelp',visibleWhen:{ocrMode:'handwriting'},ui:{visibleWhen:{ocrMode:'handwriting',handwritingModel:'pp'}},download:{href:'https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip',labelKey:'advanced.downloadHandwritingPack'}}),
+  f('scale','Dropdown','scale',{value:String(defaultOcrScales.print),items:['1','1.5','2','3'].map(value=>({value,labelKey:'fields.dpi'+(Number(value)*72)}))}),h('ocrHelp')],
  html:[h('htmlHelp')],
  scan:[],
  'docx-pdf':office(),

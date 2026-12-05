@@ -5,7 +5,7 @@ const catalog=getCatalog();
 assert.equal(catalog.tools.length,31);
 assert.deepEqual(catalog.tools.map(t=>t.id),toolDefinitions.map(t=>t.id));
 for(const tool of catalog.tools){
-  for(const field of toolSchemas[tool.id]||[])if(field.name)assert.ok(tool.optionsSchema.properties[field.name],`${tool.id}.${field.name}`);
+  for(const field of toolSchemas[tool.id]||[])if(field.name && !field.uiOnly)assert.ok(tool.optionsSchema.properties[field.name],`${tool.id}.${field.name}`);
   assert.equal(tool.inputSchema.properties.tool.const,tool.id);
   assert.ok(tool.fileConstraints.maxFileBytes>0);
 }
@@ -13,8 +13,18 @@ assert.equal(normalizeOptions('watermark').text,'FOR REFERENCE');
 assert.equal(normalizeOptions('pdf-images').scale,1.5);
 assert.equal(normalizeOptions('forms').flatten,false);
 assert.equal(catalog.tools.find(tool=>tool.id==='ocr').modeRequirements.glm.maxModelBytes,1024*1048576);
+assert.equal(normalizeOptions('ocr').ocrMode,'print');
+assert.equal(normalizeOptions('ocr').scale,1.5);
+assert.deepEqual(catalog.tools.find(tool=>tool.id==='ocr').optionsSchema.properties.scale.enum,[1,1.5,2,3]);
+for(const scale of [1,1.5,2,3])assert.equal(normalizeOptions('ocr',{scale}).scale,scale);
+assert.throws(()=>normalizeOptions('ocr',{ocrMode:'handwriting'}),/handwritingPack/);
+assert.equal(normalizeOptions('ocr',{ocrMode:'handwriting',handwritingPack:{name:'pp.zip',bytes:new Uint8Array([1])}}).ocrMode,'handwriting');
+const pp={ocrMode:'handwriting',handwritingPack:{name:'pp.zip',bytes:new Uint8Array([1])}};
+assert.equal(normalizeOptions('ocr',pp).scale,3);
+for(const scale of [1,1.5,2,3])assert.equal(normalizeOptions('ocr',{...pp,scale}).scale,scale);
 assert.throws(()=>normalizeOptions('ocr',{ocrMode:'glm'}),{code:'VALIDATION_ERROR'});
 assert.equal(normalizeOptions('ocr',{ocrMode:'glm',glmPack:{name:'pack.zip',bytes:new Blob(['zip'])}}).ocrMode,'glm');
+assert.equal(normalizeOptions('ocr',{ocrMode:'glm',glmPack:{name:'pack.zip',bytes:new Blob(['zip'])}}).scale,1.5);
 assert.throws(()=>normalizeOptions('reorder'),{code:'VALIDATION_ERROR'});
 assert.throws(()=>normalizeOptions('edit',{kind:'image'}),{code:'VALIDATION_ERROR'});
 assert.throws(()=>normalizeOptions('sign'),{code:'VALIDATION_ERROR'});

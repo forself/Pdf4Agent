@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {mkdir, readdir, readFile, writeFile} from 'node:fs/promises';
 import path from 'node:path';
+import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
 
@@ -171,11 +172,18 @@ async function exercise(page,[tool,inputFiles,options={}],suffix=''){
     const [download]=await Promise.all([page.waitForEvent('download'),saves.nth(i).click()]);
     const name=download.suggestedFilename();
     const target=path.join(output,tool+suffix+'-'+i+path.extname(name));
-    const stream=await download.createReadStream();
-    assert.ok(stream,'Browser did not save a complete download');
-    const chunks=[];
-    for await (const chunk of stream)chunks.push(chunk);
-    const bytes=Buffer.concat(chunks);
+    // Chromium may briefly keep its completed download locked on Windows.
+    const downloadedPath=await download.path();
+    const deadline=Date.now()+10000;
+    let bytes;
+    for(;;){
+      try{bytes=await readFile(downloadedPath);break;}
+      catch(error){
+        if(!['EPERM','EBUSY','EACCES'].includes(error.code) || Date.now()>=deadline)throw error;
+        await delay(100);
+      }
+    }
+    assert.ok(bytes.length,'Browser saved an empty download');
     await writeFile(target,bytes);
     const sha256=createHash('sha256').update(bytes).digest('hex');
     assert.equal(sha256,preview.results[i].sha256,'Preview/download digest mismatch');

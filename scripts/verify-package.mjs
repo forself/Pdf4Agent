@@ -86,6 +86,46 @@ if(!baseline || !winner || baseline.characters!==winner.characters || winner.wri
    ablationUI.webRequests.length || !ablationUI.pages.every(p=>p.bothReadersMatch && p.unchangedPixels && p.previewMatchesWorker)){
   throw Error('The packaged handwriting recognizer needs matching held-out accuracy and offline PDF evidence');
 }
+const ppStudy=await json('tests/pp-preprocessing-report.json');
+const ppUI=await json('tests/handwriting-pp-ui-report.json');
+const ppAgent=await json('tests/handwriting-api-mcp-report.json');
+if (!ppAgent.pass || !ppAgent.apiAndMcpExtractionMatch || !ppAgent.api.crossOrigin ||
+    ppAgent.api.externalRequests!==0 || ppAgent.pack.sha256!==packPin[1]) {
+  throw Error('Missing browser API and MCP round-trip for the default handwriting model');
+}
+if (!ppStudy.pass || ppStudy.network.length || ppStudy.modelSHA256!==packPin[1] ||
+    ppStudy.candidateSHA256!==hash(await bytes('js/handwriting-preprocess.js')) ||
+    ppUI.modelPackSHA256!==packPin[1] ||
+    !ppUI.pass || ppUI.versions.after.version!==release.version) {
+  throw Error('Missing PP preprocessing or offline UI evidence for the packaged release');
+}
+for (const [name, testedDigest] of Object.entries(ppUI.versions.after.runtimeSHA256)) {
+  if (hash(await bytes(name))!==testedDigest) throw Error('PP offline UI test used a different asset: '+name);
+}
+for (const split of ['dev','holdout','external']) {
+  for (const scale of [1,1.5,2,3]) for (const treatment of ['none','grid','deskew','both']) {
+    const result=ppStudy.summary.find(row=>row.split===split && row.scale===scale && row.treatment===treatment);
+    if (!result || !Number.isInteger(result.edits) || result.chars<=0 || !(result.seconds>0)) {
+      throw Error('Incomplete PP grid removal, deskew or resolution measurements');
+    }
+  }
+}
+for (const arm of ['before','after']) {
+  const runs=ppUI.runs.filter(r=>r.arm===arm);
+  if (runs.length<3 || runs.some(r=>!(r.seconds>0) || r.webRequests.length || r.pageErrors.length) ||
+      !ppUI.pages[arm].length || ppUI.pages[arm].some(p=>!p.unchangedPixels || !p.bothReadersMatch)) {
+    throw Error('Incomplete paired timing or PDF readback for the PP handwriting model');
+  }
+}
+const selectedPP=ppStudy.frozenSelection;
+const measuredDefault=ppStudy.summary.find(row=>row.split==='holdout' &&
+  row.treatment===selectedPP.treatment && row.scale===selectedPP.scale);
+if (!measuredDefault || ppUI.treatment!==selectedPP.treatment ||
+    ppUI.runs.some(r=>r.arm==='after' && Number(r.scale)!==selectedPP.scale) ||
+    ppUI.summary.after.errors!==measuredDefault.edits || ppUI.summary.after.characters!==measuredDefault.chars ||
+    ppUI.summary.after.errors>=ppUI.summary.before.errors) {
+  throw Error('Packaged PP default differs from the selected and measured handwriting configuration');
+}
 const reverseUI=await json('tests/reverse-office-verification-report.json');
 const ui=await json('tests/release-ui-report.json');
 if(ui.version!==release.version||!ui.pass||Object.values(ui.suites).some(s=>[...s.cases,...s.checks].some(c=>c.pass!==true)))throw Error('Failed release UI verification');

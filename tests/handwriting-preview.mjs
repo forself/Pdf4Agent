@@ -245,6 +245,44 @@ try {
       await page.locator('.dropdown__menu:visible [data-value="handwriting"]').click();
       const run = page.locator('#ocrStartBtn');
       const packInput = page.locator('#handwritingPack');
+      const model = page.locator('#handwritingModel');
+      if (await model.count() || (!deployed && root === path.resolve(repo))) {
+        assert.equal(await model.inputValue(),'pp','Entering handwriting should preselect PP-OCRv6');
+        assert.equal(await page.locator('#scale').inputValue(),'3');
+        assert.equal(await packInput.isVisible(),true);
+        assert.equal(await page.locator('#glmPack').isVisible(),false);
+        await page.locator('#select-handwritingModel').click();
+        await page.locator('.dropdown__menu:visible [data-value="glm"]').click();
+        assert.equal(await page.locator('#glmPack').isVisible(),true);
+        assert.equal(await page.locator('#scale').inputValue(),'1.5');
+        assert.equal(await packInput.isVisible(),false);
+        await run.click();
+        await page.locator('#status.error').waitFor();
+        assert.match(await page.locator('#status').innerText(),/GLM-OCR/);
+        await page.locator('#select-handwritingModel').click();
+        await page.locator('.dropdown__menu:visible [data-value="pp"]').click();
+        assert.equal(await page.locator('#scale').inputValue(),'3');
+        await page.locator('#select-scale').click();
+        await page.locator('.dropdown__menu:visible [data-value="1.5"]').click();
+        for(const value of ['glm','pp']){
+          await page.locator('#select-handwritingModel').click();
+          await page.locator('.dropdown__menu:visible [data-value="'+value+'"]').click();
+          assert.equal(await page.locator('#scale').inputValue(),'1.5','Keep explicitly selected resolution');
+        }
+        // This page fits the pixel budget at 1.5× but exceeds it at the PP default of 3×.
+        const rawErrors = await page.evaluate(async()=>{
+          const doc = await PDFLib.PDFDocument.create(); doc.addPage([1400,1400]);
+          const bytes=await doc.save(), failures=[];
+          for(const scale of [undefined,1.5]){
+            try {
+              await PDFOCR.process({files:[{name:'large.pdf',bytes}],options:{ocrMode:'handwriting',locale:'en',scale,handwritingPack:new Blob(['invalid'])}});
+            } catch(error) { failures.push(error.message); }
+          }
+          return failures;
+        });
+        assert.match(rawErrors[0],/too large/i);
+        assert.match(rawErrors[1],/model pack does not match/i);
+      }
       await run.click();
       const errorStatus = page.locator('#status.error');
       await errorStatus.waitFor();

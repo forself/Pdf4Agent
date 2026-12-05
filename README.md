@@ -12,28 +12,28 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 ### 選擇手寫辨識模型
 
-| 原稿類型 | 適合情境 | 另行下載 |
+| 手寫辨識模型 | 適合情境 | 另行下載 |
 | --- | --- | --- |
-| 橫排手寫文字（PP-OCRv6） | 手機、一般電腦，或優先考慮速度 | [手寫模型包](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) |
+| PP-OCRv6（手寫預設） | 橫排繁中手寫表格、手機及一般電腦 | [PP 手寫模型包（25.7 MiB）](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) |
 | GLM-OCR 手寫辨識（Q4） | 想以視覺語言模型複查橫排手稿、具備 WebGPU 的高效能電腦 | [GLM-OCR 獨立包](https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip) |
 
-**下載及 OCR 時間可能大幅增加。** GLM-OCR 獨立包約 740 MiB，需要支援 WebGPU 的瀏覽器與顯示卡，建議使用記憶體充足的電腦。v1.8.1 調整送入 GLM-OCR 的文字行尺寸。另留出的四位填報人共有 81 個參考字元，在 1.5 倍解析度，舊版與新版 GLM-OCR 分別有 48、44 個字元差異，PP-OCRv6 有 18 個。這批繁中手寫表格以 PP-OCRv6 較準。可先用一頁評估自己的筆跡。[實測方法與結果](VALIDATION.md)
+**GLM-OCR 的下載及辨識時間可能大幅增加。** 獨立包約 740 MiB，需要支援 WebGPU 的瀏覽器與顯示卡，建議使用記憶體充足的電腦。在相同四份香港繁中手寫表格的 81 個參考字元中，GLM-OCR 在預設 108 dpi 有 44 個字元差異，PP-OCRv6 原設定有 18 個，v1.8.2 的 PP 預設設定有 16 個。個別筆跡會退步，可從一頁試辨並校對。[實測方法、錯字率與速度](VALIDATION.md)
 
-先下載主程式及選用的單一模型包，僅解壓主程式。斷網後以瀏覽器開啟 `index.html`，進入「OCR 文字辨識」，選擇 PDF、原稿類型及對應的模型 ZIP，再執行辨識。畫面會顯示模型包讀取與校驗進度、引擎初始化及目前頁碼。完成後可逐頁校對預覽，下載的 PDF 可搜尋相同文字。兩個模型可分次辨識同一份文件。這一版的 GLM-OCR 會依橫排墨跡切行轉錄，適合行距清楚的手稿。直書、多欄或圖表頁請特別檢查分行和閱讀順序。
+先下載主程式與想用的模型包，僅解壓主程式。斷網開啟 `index.html`，在「OCR 文字辨識」選擇 PDF。將「原稿類型」切換為「橫排手寫文字」，手寫模型會預選 **PP-OCRv6**。若要用 GLM-OCR，可在同一個模型選單切換，再選取對應的 ZIP。畫面會顯示模型包讀取與校驗進度、引擎初始化及目前頁碼。完成後可逐頁校對預覽，下載的 PDF 可搜尋相同文字。
 
-**GLM-OCR in English.** Download the toolkit and the optional GLM-OCR ZIP above. Extract only the toolkit and open `index.html` offline. Under OCR choose **GLM-OCR handwriting**, select the intact model ZIP, and run recognition. Downloads and per-page OCR can take substantially longer. A WebGPU-capable browser and GPU are required. A fast computer with ample memory is recommended.
+**GLM-OCR in English.** Download the toolkit and the optional GLM-OCR ZIP above. Extract only the toolkit and open `index.html` offline. Under OCR choose **Horizontal handwriting**, change the handwriting model from PP-OCRv6 to **GLM-OCR**, select its intact ZIP, and run recognition. Downloads and per-page OCR can take substantially longer. A WebGPU-capable browser and GPU are required. A fast computer with ample memory is recommended.
 
 ### 橫排手寫辨識
 
 1. 另外下載[手寫離線包](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip)，保留 ZIP 原檔。使用印刷文字辨識時只需要主程式。
-2. 在工具箱開啟「OCR 文字辨識」，選取掃描 PDF，將「原稿類型」改成「橫排手寫文字」，再選取手寫模型包。
+2. 在工具箱開啟「OCR 文字辨識」，選取掃描 PDF，將「原稿類型」改成「橫排手寫文字」，選取預設 PP 模型所需的手寫包。PP 預設以 216 dpi（3 倍）辨識，會先校正可偵測的傾斜，再去除細長表格線。想縮短辨識時間或保留原來的線條，可改選 108 dpi（1.5 倍）。印刷稿與 GLM-OCR 的預設為 108 dpi。
 3. 按「辨識並預覽文字」逐頁校對。下載的 PDF 保留頁面影像，並在各行原位加入可選取、可搜尋的文字層。
 
 載入時會顯示目前使用的資源。讀取手寫 ZIP 時顯示容量與百分比，解壓時顯示檔名與完成件數。核對 SHA-256、初始化模型時會顯示對應步驟，也可直接取消。網站首次準備離線快取時，頁首會顯示已儲存的資源件數。
 
 兩個 ZIP 先下載好，即可在斷網的桌面瀏覽器直接開啟 `index.html`。模型包按需從本機選取，頁面會核對 SHA-256。支援度取決於瀏覽器的 WebAssembly SIMD 和 OffscreenCanvas。模型可能讀錯連筆、標點及繁簡字形，簽名、直排與複雜多欄目前未驗證。
 
-**Offline handwriting OCR.** Download the [optional model pack](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) alongside the main toolkit. Extract the toolkit, keep the model ZIP intact and open `index.html`. In OCR, select **Horizontal handwriting**, select the ZIP, then recognize and preview the text. The searchable PDF includes the recognized lines at their page positions. Proofread the transcription, particularly cursive and Chinese character variants.
+**Offline handwriting OCR.** Download the [optional PP pack](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) alongside the toolkit. Extract the toolkit, keep the model ZIP intact and open `index.html`. In OCR, choose **Horizontal handwriting** and select the ZIP. PP-OCRv6 defaults to 216 dpi with deskewing and thin-line removal. Select 108 dpi for faster recognition using the original scan lines. The searchable PDF retains the scan and places text over the corresponding handwriting. Check cursive and character variants in the preview.
 
 **需要啟動本機網站時**，在已安裝 Node.js 的 Windows 電腦雙擊 **`start.cmd`**。macOS、Linux 與 Windows 也可執行 `node scripts/serve.mjs --open`，它會選擇可用的本機埠。手動固定埠請執行 `node scripts/serve.mjs`，預設網址為 <http://127.0.0.1:8095/>。靜態服務只監聽 loopback。
 

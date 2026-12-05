@@ -47625,8 +47625,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     progress: { segmentSummary: "{label}：{percent}%", segmentSeparator: "、", segmentFallbackLabel: "区間 {index}", noSegments: "データがありません", legendValue: "{value}（{percent}%）" }
   });
 
+  // js/ocr-settings.js
+  globalThis.Pdf4AgentOcrScales = Object.freeze({ print: 1.5, handwriting: 3, glm: 1.5 });
+
   // js/advanced-config.js
-  var additionalTools = [
+  var defaultOcrScales = globalThis.Pdf4AgentOcrScales, additionalTools = [
     ["compress", "pages"],
     ["crop", "edit"],
     ["edit", "edit"],
@@ -47652,7 +47655,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     multiple: ["scan", "compare"].includes(id),
     explicit: ["ocr", "repair", "docx-pdf", "xlsx-pdf", "pptx-pdf"].includes(id),
     engine: id.endsWith("x-pdf") ? "office" : id === "ocr" ? "ocr" : id === "html" ? "html" : id === "scan" ? "core" : "advanced"
-  })), f = (name, component, label2, extra = {}) => ({ name, component, labelKey: "advanced." + label2, ...extra }), n = (name, label2, value, min, max) => f(name, "NumberInput", label2, { value, min, max, step: 1 }), tx = (name, label2, extra = {}) => f(name, "TextInput", label2, { value: "", ...extra }), ch = (name, label2, items, value) => f(name, "Dropdown", label2, { value, items: items.map(([value2, label3]) => ({ value: value2, labelKey: "advanced." + label3 })) }), h = (key) => ({ component: "Text", textKey: "advanced." + key }), range = () => ({ name: "range", component: "TextInput", labelKey: "fields.range", value: "", placeholderKey: "fields.rangePlaceholder", hintKey: "fields.rangeHint" }), box = () => [n("x", "x", 10, 0, 99), n("y", "y", 10, 0, 99), n("width", "width", 40, 1, 100), n("height", "height", 15, 1, 100), h("boxHelp")], image = (name, label2) => f(name, "File", label2, { accept: ".png,.jpg,.jpeg,image/png,image/jpeg" }), fileEdition = globalThis.location?.protocol === "file:", office = () => {
+  })), f = (name, component, label2, extra = {}) => ({ name, component, labelKey: "advanced." + label2, ...extra }), n = (name, label2, value, min, max) => f(name, "NumberInput", label2, { value, min, max, step: 1 }), tx = (name, label2, extra = {}) => f(name, "TextInput", label2, { value: "", ...extra }), ch = (name, label2, items, value) => f(name, "Dropdown", label2, { value, items: items.map(([value2, label3]) => ({ value: value2, labelKey: "advanced." + label3 })) }), h = (key) => ({ component: "Text", textKey: "advanced." + key }), range = () => ({ name: "range", component: "TextInput", labelKey: "fields.range", value: "", placeholderKey: "fields.rangePlaceholder", hintKey: "fields.rangeHint" }), box = () => [n("x", "x", 10, 0, 99), n("y", "y", 10, 0, 99), n("width", "width", 40, 1, 100), n("height", "height", 15, 1, 100), h("boxHelp")], image = (name, label2) => f(name, "File", label2, { accept: ".png,.jpg,.jpeg,image/png,image/jpeg" }), documentType = ch("ocrMode", "ocrMode", [["print", "ocrPrint"], ["handwriting", "ocrHand"]], "print"), fileEdition = globalThis.location?.protocol === "file:", office = () => {
     let items = [{ value: "light", labelKey: "office.officeLight" }];
     return fileEdition || items.push({ value: "full", labelKey: "office.officeFull" }), [
       { name: "officeMode", component: "Dropdown", labelKey: "office.officeMode", value: fileEdition ? "light" : "", required: !0, items },
@@ -47670,12 +47673,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     "pdf-markdown": [range(), h("markdownHelp")],
     forms: [ch("flatten", "flatten", [["false", "keepFields"], ["true", "flattenYes"]], "false"), h("formsHelp")],
     ocr: [
-      ch("ocrMode", "ocrMode", [["print", "ocrPrint"], ["handwriting", "ocrHand"], ["glm", "ocrGlm"]], "print"),
+      // The API uses one mode. The form first selects the document type, then the handwriting model.
+      { ...documentType, items: [...documentType.items, { value: "glm", labelKey: "advanced.ocrGlm" }], ui: { items: documentType.items } },
+      { ...ch("handwritingModel", "handwritingModel", [["pp", "ocrPp"], ["glm", "ocrGlm"]], "pp"), uiOnly: !0, visibleWhen: { ocrMode: "handwriting" } },
       { ...ch("language", "ocrLanguage", [["eng", "english"], ["chi_tra", "traditional"], ["jpn", "japanese"]], "chi_tra"), visibleWhen: { ocrMode: "print" } },
       { ...ch("layout", "ocrLayout", [["auto", "layoutAuto"], ["block", "layoutBlock"], ["line", "layoutLine"]], "auto"), visibleWhen: { ocrMode: "print" } },
-      f("glmPack", "File", "glmPack", { accept: ".zip,application/zip", visibleWhen: { ocrMode: "glm" }, warningKey: "advanced.glmWarning", hintKey: "advanced.glmHelp", download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip", labelKey: "advanced.downloadGlmPack" } }),
-      f("handwritingPack", "File", "handwritingPack", { accept: ".zip,application/zip", hintKey: "advanced.handwritingHelp", visibleWhen: { ocrMode: "handwriting" }, download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip", labelKey: "advanced.downloadHandwritingPack" } }),
-      ch("scale", "scale", [["1.5", "dpi108"], ["2", "dpi144"]], "1.5"),
+      f("glmPack", "File", "glmPack", { accept: ".zip,application/zip", visibleWhen: { ocrMode: "glm" }, ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "glm" } }, warningKey: "advanced.glmWarning", hintKey: "advanced.glmHelp", download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip", labelKey: "advanced.downloadGlmPack" } }),
+      f("handwritingPack", "File", "handwritingPack", { accept: ".zip,application/zip", hintKey: "advanced.handwritingHelp", visibleWhen: { ocrMode: "handwriting" }, ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "pp" } }, download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip", labelKey: "advanced.downloadHandwritingPack" } }),
+      f("scale", "Dropdown", "scale", { value: String(defaultOcrScales.print), items: ["1", "1.5", "2", "3"].map((value) => ({ value, labelKey: "fields.dpi" + Number(value) * 72 })) }),
       h("ocrHelp")
     ],
     html: [h("htmlHelp")],
@@ -47909,7 +47914,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     previous && (container.removeEventListener("input", previous.handler), container.removeEventListener("change", previous.handler)), destroyWithin(container), container.replaceChildren();
     let form = { fields: [], disabled: !1, onChange, handler: (event) => emitChange(container, event) };
     forms.set(container, form);
-    for (let definition of [...toolSchemas[tool] || [], ...extraFields, outputNameField]) {
+    for (let field2 of [...toolSchemas[tool] || [], ...extraFields, outputNameField]) {
+      let definition = field2.ui ? { ...field2, ...field2.ui } : field2;
       if (definition.component === "Text") {
         let help2 = document.createElement("p");
         help2.className = "help", help2.textContent = definition.text ?? t(definition.textKey), container.append(help2);
@@ -48192,13 +48198,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     en: { ocrLayout: "Page layout", layoutAuto: "Automatic page detection", layoutBlock: "Single text block", layoutLine: "Single text line", licenses: "Third-party licenses" },
     ja: { ocrLayout: "原稿のレイアウト", layoutAuto: "ページを自動検出", layoutBlock: "単一の文字ブロック", layoutLine: "1 行の文字", licenses: "第三者ライセンス" }
   }, glmCopy = {
-    "zh-TW": { ocrGlm: "GLM-OCR 手寫辨識", glmPack: "GLM-OCR 離線包（ZIP）", downloadGlmPack: "下載 GLM-OCR 獨立離線包", glmHelp: "選取下載的 ZIP 原檔，無須解壓。文件只在本機處理。請對照原稿校對文字。", glmWarning: "大型下載與高效能需求：獨立包約 740 MiB。下載時間及每頁 OCR 時間都可能大幅增加。需要支援 WebGPU 的瀏覽器與顯示卡。建議使用記憶體充足、具獨立顯示卡的高效能電腦；手機及低效能電腦可選「橫排手寫文字」。" },
-    en: { ocrGlm: "GLM-OCR handwriting", glmPack: "GLM-OCR offline pack (ZIP)", downloadGlmPack: "Download the separate GLM-OCR pack", glmHelp: "Select the downloaded ZIP without extracting it. Processing stays on your device. Check the text against the original.", glmWarning: "Large download and high hardware requirements. The separate pack is about 740 MiB. Downloading and recognizing each page can take substantially longer. A WebGPU browser and compatible GPU are required. A fast computer with ample memory and a dedicated GPU is recommended. On phones and lower-powered computers choose Horizontal handwriting." },
-    ja: { ocrGlm: "GLM-OCR 手書き認識", glmPack: "GLM-OCR オフラインパック（ZIP）", downloadGlmPack: "GLM-OCR の独立パックをダウンロード", glmHelp: "ZIP を展開せずに選択してください。文書は端末内で処理されます。認識結果を原稿と照合してください。", glmWarning: "大容量・高負荷：独立パックは約 740 MiB です。ダウンロードと各ページの文字認識に大幅に時間がかかる場合があります。WebGPU 対応ブラウザーと GPU が必要です。十分なメモリと単体 GPU を搭載した高性能 PC を推奨します。スマートフォンや低性能 PC では「横書きの手書き文字」を選択してください。" }
+    "zh-TW": { ocrGlm: "GLM-OCR", glmPack: "GLM-OCR 離線包（ZIP）", downloadGlmPack: "下載 GLM-OCR 獨立離線包", glmHelp: "選取下載的 ZIP 原檔，無須解壓。文件只在本機處理。請對照原稿校對文字。", glmWarning: "大型下載與高效能需求：獨立包約 740 MiB。下載時間及每頁 OCR 時間都可能大幅增加。需要支援 WebGPU 的瀏覽器與顯示卡。建議使用記憶體充足、具獨立顯示卡的高效能電腦；手機及低效能電腦可選 PP-OCRv6。" },
+    en: { ocrGlm: "GLM-OCR", glmPack: "GLM-OCR offline pack (ZIP)", downloadGlmPack: "Download the separate GLM-OCR pack", glmHelp: "Select the downloaded ZIP without extracting it. Processing stays on your device. Check the text against the original.", glmWarning: "Large download and high hardware requirements. The separate pack is about 740 MiB. Downloading and recognizing each page can take substantially longer. A WebGPU browser and compatible GPU are required. A fast computer with ample memory and a dedicated GPU is recommended. On phones and lower-powered computers choose PP-OCRv6." },
+    ja: { ocrGlm: "GLM-OCR", glmPack: "GLM-OCR オフラインパック（ZIP）", downloadGlmPack: "GLM-OCR の独立パックをダウンロード", glmHelp: "ZIP を展開せずに選択してください。文書は端末内で処理されます。認識結果を原稿と照合してください。", glmWarning: "大容量・高負荷：独立パックは約 740 MiB です。ダウンロードと各ページの文字認識に大幅に時間がかかる場合があります。WebGPU 対応ブラウザーと GPU が必要です。十分なメモリと単体 GPU を搭載した高性能 PC を推奨します。スマートフォンや低性能 PC ではPP-OCRv6 を選択してください。" }
   }, handwritingCopy = {
-    "zh-TW": { ocrMode: "原稿類型", ocrPrint: "印刷文字", ocrHand: "橫排手寫文字", handwritingPack: "手寫模型包（ZIP）", downloadHandwritingPack: "下載手寫離線包", handwritingHelp: "選取已下載的 ZIP，無須解壓。每行自動偵測，請校對連筆、標點與繁簡字形。" },
-    en: { ocrMode: "Document type", ocrPrint: "Printed text", ocrHand: "Horizontal handwriting", handwritingPack: "Handwriting model pack (ZIP)", downloadHandwritingPack: "Download the offline handwriting pack", handwritingHelp: "Select the downloaded ZIP as it is. Lines are detected automatically. Check cursive, punctuation and Chinese character variants." },
-    ja: { ocrMode: "原稿の種類", ocrPrint: "印刷文字", ocrHand: "横書きの手書き文字", handwritingPack: "手書きモデルパック（ZIP）", downloadHandwritingPack: "手書きオフラインパックをダウンロード", handwritingHelp: "ダウンロードした ZIP をそのまま選択してください。行は自動検出されます。続け字、句読点、漢字の字体を確認してください。" }
+    "zh-TW": { ocrMode: "原稿類型", ocrPrint: "印刷文字", ocrHand: "橫排手寫文字", handwritingModel: "手寫辨識模型", ocrPp: "PP-OCRv6（預設）", handwritingPack: "PP-OCRv6 手寫模型包（ZIP）", downloadHandwritingPack: "下載 PP-OCRv6 手寫離線包", handwritingHelp: "選取 ZIP 原檔。預設 216 dpi（3 倍）會校正傾斜並去除表格線；較低解析度保留原掃描線條。若辨識過慢或超過每頁 1,600 萬、整份 1.2 億像素上限，可改用 108 dpi。請校對連筆、標點與繁簡字形。" },
+    en: { ocrMode: "Document type", ocrPrint: "Printed text", ocrHand: "Horizontal handwriting", handwritingModel: "Handwriting model", ocrPp: "PP-OCRv6 (default)", handwritingPack: "PP-OCRv6 handwriting pack (ZIP)", downloadHandwritingPack: "Download the PP-OCRv6 handwriting pack", handwritingHelp: "Select the downloaded ZIP. The default 216 dpi (3×) applies deskew and table-line removal. Lower resolutions use the original scan lines. Try 108 dpi for faster recognition or if the scan exceeds 16 million pixels per page or 120 million per document. Check cursive, punctuation and Chinese character variants." },
+    ja: { ocrMode: "原稿の種類", ocrPrint: "印刷文字", ocrHand: "横書きの手書き文字", handwritingModel: "手書き認識モデル", ocrPp: "PP-OCRv6（既定）", handwritingPack: "PP-OCRv6 手書きモデルパック（ZIP）", downloadHandwritingPack: "PP-OCRv6 手書きパックをダウンロード", handwritingHelp: "ZIP を展開せずに選択してください。既定の 216 dpi（3 倍）では傾きと罫線を補正し、低い解像度では元の罫線を保持します。時間がかかる場合や、1 ページ 1,600 万画素・文書全体 1 億 2,000 万画素の上限を超える場合は、108 dpi をお試しください。続け字、句読点、漢字の字体を確認してください。" }
   };
   for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
 
@@ -48466,7 +48472,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }, candidateTimer, draggedId, searchControl, bytesLabel = (n2) => n2 < 1048576 ? (n2 / 1024).toFixed(1) + " KB" : (n2 / 1048576).toFixed(1) + " MB", node = (tag2, className, text2) => {
     let el = document.createElement(tag2);
     return className && (el.className = className), text2 != null && (el.textContent = text2), el;
-  }, isSecurity = () => securityTools.has(state2.tool), currentTool = () => toolDefinitions.find((tool) => tool.id === state2.tool), isExplicit = () => !!currentTool()?.explicit, explicitHint = () => state2.tool === "ocr" ? "ocrStartHint" : "advanced.explicitHint", isImages = () => currentTool()?.input === "images", officeFormat = () => ["docx", "xlsx", "pptx"].includes(currentTool()?.input) ? currentTool().input : null, editableFields = () => state2.formFields.filter((field2) => !field2.readOnly && ["text", "checkbox", "dropdown", "option-list", "radio"].includes(field2.type) && (!Array.isArray(field2.value) || field2.value.length <= 1));
+  }, isSecurity = () => securityTools.has(state2.tool), currentTool = () => toolDefinitions.find((tool) => tool.id === state2.tool), ocrModeFor = ({ ocrMode, handwritingModel }) => ocrMode === "handwriting" && handwritingModel === "glm" ? "glm" : ocrMode, explicitOcrScale = !1, isExplicit = () => !!currentTool()?.explicit, explicitHint = () => state2.tool === "ocr" ? "ocrStartHint" : "advanced.explicitHint", isImages = () => currentTool()?.input === "images", officeFormat = () => ["docx", "xlsx", "pptx"].includes(currentTool()?.input) ? currentTool().input : null, editableFields = () => state2.formFields.filter((field2) => !field2.readOnly && ["text", "checkbox", "dropdown", "option-list", "radio"].includes(field2.type) && (!Array.isArray(field2.value) || field2.value.length <= 1));
   function sameOptions(left, right) {
     let keys = Object.keys(left);
     return keys.length === Object.keys(right).length && keys.every((key) => left[key] === right[key]);
@@ -48542,7 +48548,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     })) : [];
     state2.tool === "forms" && state2.formFields.length > editableFields().length && extraFields.push({ component: "Text", text: t("advanced.formUnsupported", { names: state2.formFields.filter((field2) => !editableFields().includes(field2)).map((field2) => field2.name).join(", ") }) }), renderToolOptions($("toolOptions"), state2.tool, { values, extraFields, onChange: (_values, event) => {
       let next = readToolOptions($("toolOptions"));
-      sameOptions(next, state2.options) || (state2.options = next, event?.target?.name === "range" && (state2.selection = null, renderSourcePages()), scheduleCandidate());
+      state2.tool === "ocr" && (event?.target?.name === "scale" && (explicitOcrScale = !0), !explicitOcrScale && ocrModeFor(next) !== ocrModeFor(state2.options) && (next.scale = String(defaultOcrScales[ocrModeFor(next)]), setControlValue("scale", next.scale, $("toolOptions")))), !sameOptions(next, state2.options) && (state2.options = next, event?.target?.name === "range" && (state2.selection = null, renderSourcePages()), scheduleCandidate());
     } }), state2.options = readToolOptions($("toolOptions"));
   }
   function openTool(id) {
@@ -48550,7 +48556,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       notify(w("busy"));
       return;
     }
-    resetFiles(), state2.tool = id, state2.options = {}, $("homeView").classList.add("hidden"), $("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", $("fileInput").multiple = !!currentTool().multiple, id === "scan" ? $("fileInput").setAttribute("capture", "environment") : $("fileInput").removeAttribute("capture"), $("reverseBtn").classList.toggle("hidden", id !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
+    resetFiles(), state2.tool = id, state2.options = {}, explicitOcrScale = !1, $("homeView").classList.add("hidden"), $("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", $("fileInput").multiple = !!currentTool().multiple, id === "scan" ? $("fileInput").setAttribute("capture", "environment") : $("fileInput").removeAttribute("capture"), $("reverseBtn").classList.toggle("hidden", id !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
   }
   async function addFiles(incoming) {
     if (state2.busy || state2.loading || !state2.tool) return;
@@ -48685,7 +48691,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let values = readToolOptions($("toolOptions"));
     if (state2.options = values, !validateToolOptions($("toolOptions"))) throw new Error(w("genericError"));
     let options = { ...values, locale: getLanguage() };
-    if (["extract", "delete"].includes(state2.tool)) {
+    if (state2.tool === "ocr" && (options.ocrMode = ocrModeFor(values), delete options.handwritingModel, options.ocrMode !== "glm" && delete options.glmPack, options.ocrMode !== "handwriting" && delete options.handwritingPack), ["extract", "delete"].includes(state2.tool)) {
       let selected = selectedSourcePages();
       if (!selected.length) throw new Error(w("rangeError"));
       options.indices = selected;

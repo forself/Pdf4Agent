@@ -47,7 +47,8 @@ try {
   assert.equal(await page.evaluate(()=>navigator.onLine),false);
   await page.locator('[data-tool="ocr"][data-bricks-mounted]').click();
   await page.locator('#fileInput').setInputFiles(scan);
-  for(const [name,value] of [['ocrMode','glm'],['scale','1.5']]){
+  const selection=await page.locator('#handwritingModel').count() ? [['ocrMode','handwriting'],['handwritingModel','glm']] : [['ocrMode','glm']];
+  for(const [name,value] of [...selection,['scale','1.5']]){
     await page.locator('#select-'+name).click();
     await page.locator('.dropdown__menu:visible [data-value="'+value+'"]').click();
   }
