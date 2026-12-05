@@ -1,0 +1,396 @@
+{
+  "suite": "resource-loading-progress",
+  "version": "1.7.1",
+  "cases": [
+    {
+      "protocol": "http:",
+      "offline": false,
+      "locale": "en",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "startupResourceCount": 10,
+      "packBytes": 26958866,
+      "print": [
+        {
+          "phase": "libraries",
+          "label": "Loading PDF.js and Tesseract.js…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "document",
+          "label": "Reading PDF pages…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "runtime",
+          "label": "Loading the Tesseract WebAssembly core…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "languageModel",
+          "label": "Loading language model eng.traineddata.gz…",
+          "kind": "measured"
+        },
+        {
+          "phase": "engineInit",
+          "label": "Initializing the Tesseract recognizer…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "export",
+          "label": "Writing the searchable PDF…",
+          "kind": "indeterminate"
+        }
+      ],
+      "handwriting": [
+        {
+          "phase": "libraries",
+          "label": "Loading PDF.js…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "document",
+          "label": "Reading PDF pages…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "handwritingScripts",
+          "label": "Loading handwriting components…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "packRead",
+          "label": "Reading the handwriting pack…",
+          "kind": "measured"
+        },
+        {
+          "phase": "packVerify",
+          "label": "Verifying the handwriting pack SHA-256…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "packUnpack",
+          "label": "Unpacking ort.wasm.min.js…",
+          "kind": "measured"
+        },
+        {
+          "phase": "runtime",
+          "label": "Starting ONNX Runtime and reading the dictionary…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "detector",
+          "label": "Initializing the PP-OCRv6 text-line detector…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "recognizer",
+          "label": "Initializing the PP-OCRv6 handwriting recognizer…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "font",
+          "label": "Loading the text-layer font…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "export",
+          "label": "Writing the searchable PDF…",
+          "kind": "indeterminate"
+        }
+      ],
+      "cancelledDuringRead": true,
+      "rejectedBeforeUnpack": true,
+      "downloadable": true,
+      "switchedLanguageWhileLoading": true,
+      "office": [
+        {
+          "phase": "office-engine",
+          "label": "Loading the lightweight Office converter",
+          "kind": "measured"
+        },
+        {
+          "phase": "office-document",
+          "label": "Reading the local Office document…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "office-font",
+          "label": "Loading the Noto Sans TC font…",
+          "kind": "measured"
+        }
+      ],
+      "externalRequests": [],
+      "pageErrors": [],
+      "pass": true
+    },
+    {
+      "protocol": "file:",
+      "offline": true,
+      "locale": "zh-TW",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "startupResourceCount": 12,
+      "packBytes": 26958866,
+      "print": [
+        {
+          "phase": "libraries",
+          "label": "正在載入 PDF.js 與 Tesseract.js…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "document",
+          "label": "正在讀取 PDF 頁面…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "languageModel",
+          "label": "正在載入語言模型 eng.traineddata.gz…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "runtime",
+          "label": "正在載入 Tesseract WebAssembly 核心…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "languageModel",
+          "label": "正在載入語言模型 eng.traineddata.gz…",
+          "kind": "measured"
+        },
+        {
+          "phase": "engineInit",
+          "label": "正在初始化 Tesseract 辨識器…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "export",
+          "label": "正在寫入可搜尋的 PDF…",
+          "kind": "indeterminate"
+        }
+      ],
+      "handwriting": [
+        {
+          "phase": "libraries",
+          "label": "正在載入 PDF.js…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "document",
+          "label": "正在讀取 PDF 頁面…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "handwritingScripts",
+          "label": "正在載入手寫辨識元件…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "packRead",
+          "label": "正在讀取手寫模型包…",
+          "kind": "measured"
+        },
+        {
+          "phase": "packVerify",
+          "label": "正在驗證手寫模型包的 SHA-256…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "packUnpack",
+          "label": "正在解壓 ort.wasm.min.js…",
+          "kind": "measured"
+        },
+        {
+          "phase": "runtime",
+          "label": "正在啟動 ONNX Runtime 與讀取字典…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "detector",
+          "label": "正在初始化 PP-OCRv6 文字行偵測模型…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "recognizer",
+          "label": "正在初始化 PP-OCRv6 手寫文字辨識模型…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "font",
+          "label": "正在載入文字層字型…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "export",
+          "label": "正在寫入可搜尋的 PDF…",
+          "kind": "indeterminate"
+        }
+      ],
+      "cancelledDuringRead": true,
+      "rejectedBeforeUnpack": true,
+      "downloadable": true,
+      "switchedLanguageWhileLoading": false,
+      "office": [
+        {
+          "phase": "office-engine",
+          "label": "載入輕量 Office 轉換元件",
+          "kind": "measured"
+        },
+        {
+          "phase": "office-document",
+          "label": "正在讀取本機 Office 文件…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "office-font",
+          "label": "正在載入中日文字型 Noto Sans TC…",
+          "kind": "measured"
+        }
+      ],
+      "externalRequests": [],
+      "pageErrors": [],
+      "pass": true
+    },
+    {
+      "protocol": "file:",
+      "offline": true,
+      "locale": "ja",
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "startupResourceCount": 12,
+      "packBytes": 26958866,
+      "print": [
+        {
+          "phase": "libraries",
+          "label": "PDF.js と Tesseract.js を読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "document",
+          "label": "PDF のページを読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "languageModel",
+          "label": "言語モデル eng.traineddata.gz を読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "runtime",
+          "label": "Tesseract の WebAssembly コアを読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "languageModel",
+          "label": "言語モデル eng.traineddata.gz を読み込み中…",
+          "kind": "measured"
+        },
+        {
+          "phase": "engineInit",
+          "label": "Tesseract 認識器を初期化中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "export",
+          "label": "検索可能な PDF を書き出し中…",
+          "kind": "indeterminate"
+        }
+      ],
+      "handwriting": [
+        {
+          "phase": "libraries",
+          "label": "PDF.js を読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "document",
+          "label": "PDF のページを読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "handwritingScripts",
+          "label": "手書き認識コンポーネントを読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "packRead",
+          "label": "手書きモデルパックを読み込み中…",
+          "kind": "measured"
+        },
+        {
+          "phase": "packVerify",
+          "label": "手書きモデルパックの SHA-256 を検証中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "packUnpack",
+          "label": "ort.wasm.min.js を展開中…",
+          "kind": "measured"
+        },
+        {
+          "phase": "runtime",
+          "label": "ONNX Runtime を起動し、辞書を読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "detector",
+          "label": "PP-OCRv6 の文字行検出モデルを初期化中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "recognizer",
+          "label": "PP-OCRv6 の手書き文字認識モデルを初期化中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "font",
+          "label": "テキストレイヤーのフォントを読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "export",
+          "label": "検索可能な PDF を書き出し中…",
+          "kind": "indeterminate"
+        }
+      ],
+      "cancelledDuringRead": true,
+      "rejectedBeforeUnpack": true,
+      "downloadable": true,
+      "switchedLanguageWhileLoading": false,
+      "office": [
+        {
+          "phase": "office-engine",
+          "label": "軽量 Office 変換エンジンを読み込み中",
+          "kind": "measured"
+        },
+        {
+          "phase": "office-document",
+          "label": "ローカルの Office 文書を読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "office-font",
+          "label": "Noto Sans TC フォントを読み込み中…",
+          "kind": "measured"
+        }
+      ],
+      "externalRequests": [],
+      "pageErrors": [],
+      "pass": true
+    }
+  ],
+  "browser": "158.0.8127.38",
+  "coldCache": {
+    "items": 1004,
+    "intermediate": true,
+    "offlineReload": true,
+    "pass": true
+  },
+  "pass": true
+}

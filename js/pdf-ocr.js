@@ -21,6 +21,39 @@
     ja: { packMissing:'手書きモデルパックの ZIP を選択してください。', packIncorrect:'手書きモデルパックが一致しません。このバージョン用の ZIP を選んでください。', mode:'原稿の種類を選択してください。', handFailure:'手書き文字を認識できません。WebAssembly SIMD と OffscreenCanvas に対応したブラウザーを使用してください。' }
   };
   for (const [locale, copy] of Object.entries(handwritingMessages)) Object.assign(messages[locale], copy);
+  const loadingMessages = {
+    'zh-TW': {
+      librariesPrint:'正在載入 PDF.js 與 Tesseract.js…', librariesHand:'正在載入 PDF.js…',
+      document:'正在讀取 PDF 頁面…', handwritingScripts:'正在載入手寫辨識元件…',
+      packRead:'正在讀取手寫模型包…', packVerify:'正在驗證手寫模型包的 SHA-256…',
+      packUnpack:'正在解壓 {name}…', handRuntime:'正在啟動 ONNX Runtime 與讀取字典…',
+      detector:'正在初始化 PP-OCRv6 文字行偵測模型…', recognizer:'正在初始化 PP-OCRv6 手寫文字辨識模型…',
+      core:'正在載入 Tesseract WebAssembly 核心…', printRuntime:'正在啟動 Tesseract…',
+      languageModel:'正在載入語言模型 {name}…', engineInit:'正在初始化 Tesseract 辨識器…',
+      font:'正在載入文字層字型…', export:'正在寫入可搜尋的 PDF…'
+    },
+    en: {
+      librariesPrint:'Loading PDF.js and Tesseract.js…', librariesHand:'Loading PDF.js…',
+      document:'Reading PDF pages…', handwritingScripts:'Loading handwriting components…',
+      packRead:'Reading the handwriting pack…', packVerify:'Verifying the handwriting pack SHA-256…',
+      packUnpack:'Unpacking {name}…', handRuntime:'Starting ONNX Runtime and reading the dictionary…',
+      detector:'Initializing the PP-OCRv6 text-line detector…', recognizer:'Initializing the PP-OCRv6 handwriting recognizer…',
+      core:'Loading the Tesseract WebAssembly core…', printRuntime:'Starting Tesseract…',
+      languageModel:'Loading language model {name}…', engineInit:'Initializing the Tesseract recognizer…',
+      font:'Loading the text-layer font…', export:'Writing the searchable PDF…'
+    },
+    ja: {
+      librariesPrint:'PDF.js と Tesseract.js を読み込み中…', librariesHand:'PDF.js を読み込み中…',
+      document:'PDF のページを読み込み中…', handwritingScripts:'手書き認識コンポーネントを読み込み中…',
+      packRead:'手書きモデルパックを読み込み中…', packVerify:'手書きモデルパックの SHA-256 を検証中…',
+      packUnpack:'{name} を展開中…', handRuntime:'ONNX Runtime を起動し、辞書を読み込み中…',
+      detector:'PP-OCRv6 の文字行検出モデルを初期化中…', recognizer:'PP-OCRv6 の手書き文字認識モデルを初期化中…',
+      core:'Tesseract の WebAssembly コアを読み込み中…', printRuntime:'Tesseract を起動中…',
+      languageModel:'言語モデル {name} を読み込み中…', engineInit:'Tesseract 認識器を初期化中…',
+      font:'テキストレイヤーのフォントを読み込み中…', export:'検索可能な PDF を書き出し中…'
+    }
+  };
+  for (const [locale, copy] of Object.entries(loadingMessages)) Object.assign(messages[locale], copy);
   const scripts = new Map();
   function loadScript(path) {
     if (!scripts.has(path)) scripts.set(path, new Promise((resolve, reject) => {
@@ -42,6 +75,10 @@
     const code = String(locale || 'zh-TW');
     const dictionary = messages[code] || messages[code.startsWith('ja') ? 'ja' : code.startsWith('en') ? 'en' : 'zh-TW'];
     return (key, values = {}) => dictionary[key].replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
+  }
+  function resourceMessage(locale, resource) {
+    if (!resource || !Object.hasOwn(loadingMessages.en, resource.messageKey)) return '';
+    return translator(locale)(resource.messageKey, resource.messageArgs);
   }
   function abortError(t) { return new DOMException(t('cancelled'), 'AbortError'); }
   function check(signal, t) { if (signal && signal.aborted) throw abortError(t); }
@@ -88,13 +125,23 @@
     if (!global.PDFLib) throw new Error(t('library'));
     const offlineReady = handwriting ? undefined : global.primeEarlyPdfAssets?.(language);
     let worker, initializing, loading, document, canvas, renderTask, disposed = false, pageIndex = 0, pageCount = 1;
-    const progress = (fraction, message) => { if (!disposed && onProgress) onProgress({ current: Math.min(1, Math.max(0, fraction)), total: 1, message }); };
+    const progress = (fraction, message, resource) => {
+      if (!disposed && !signal?.aborted && onProgress) {
+        onProgress({ current: Math.min(1, Math.max(0, fraction)), total: 1, message, ...(resource && {resource}) });
+      }
+    };
+    const resourceProgress = (fraction, phase, messageKey, messageArgs, measurement) => {
+      progress(fraction, t(messageKey, messageArgs), {
+        phase, messageKey, ...(messageArgs && {messageArgs}), ...measurement
+      });
+    };
     const stop = () => { if (renderTask) renderTask.cancel(); if (worker) worker.terminate().catch(() => {}); if (loading && !document) loading.destroy().catch(() => {}); };
     if (signal) signal.addEventListener('abort', stop, { once: true });
     try {
-      progress(0, t('preparing'));
+      resourceProgress(0, 'libraries', handwriting ? 'librariesHand' : 'librariesPrint');
       const { pdfjs, Tesseract } = handwriting ? {pdfjs:await abortable(pdfLibrary(), signal, t)} : await abortable(libraries(), signal, t);
       check(signal, t);
+      resourceProgress(0.01, 'document', 'document');
       loading = pdfjs.getDocument({ data, isEvalSupported: false, cMapUrl: asset('vendor/pdfjs/cmaps/'), cMapPacked: true, standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'), wasmUrl: asset('vendor/pdfjs/wasm/'), ...global.Pdf4AgentFileEngines?.pdfOptions });
       try { document = await abortable(loading.promise, signal, t); } catch (error) { if (error.name === 'AbortError') throw error; throw new Error(t('pdf')); }
       pageCount = document.numPages;
@@ -109,25 +156,45 @@
         dimensions.push({ width: view.width, height: view.height }); page.cleanup();
       }
       if (handwriting) {
+        resourceProgress(0.02, 'handwritingScripts', 'handwritingScripts');
         const paths = ['js/handwriting-pack-info.js', 'js/pdf-handwriting.js'];
         if (global.location.protocol === 'file:') paths.push('js/handwriting-worker.js');
         await abortable(Promise.all(paths.map(loadScript)), signal, t);
         const output = await global.Pdf4AgentHandwriting.process({
-          source:document, sourceBytes:files[0].bytes, dimensions, scale, pack:options.handwritingPack, asset, signal, t, progress
+          source:document, sourceBytes:files[0].bytes, dimensions, scale, pack:options.handwritingPack, asset, signal, t, progress, resourceProgress
         });
         check(signal, t); progress(1, t('done'));
         return [{ name:outputName(options, files[0]), mime:'application/pdf', ...output }];
       }
       let workerLanguage = language;
+      const modelName = {name:language + '.traineddata.gz'};
       if (global.Pdf4AgentFileEngines) {
-        await global.Pdf4AgentAssets.prepare(language);
+        resourceProgress(0.02, 'languageModel', 'languageModel', modelName);
+        await abortable(global.Pdf4AgentAssets.prepare(language), signal, t);
         workerLanguage = [{code:language, data:global.Pdf4AgentAssets.bytes('vendor/tesseract/lang/' + language + '.traineddata.gz')}];
       }
       check(signal, t);
+      resourceProgress(0.03, 'runtime', 'core');
+      const stages = {
+        'loading tesseract core': ['runtime', 'core', 0.03, 0.02],
+        'initializing tesseract': ['runtime', 'printRuntime', 0.05, 0.02],
+        'loading language traineddata': ['languageModel', 'languageModel', 0.07, 0.03],
+        'initializing api': ['engineInit', 'engineInit', 0.10, 0.02]
+      };
       initializing = Tesseract.createWorker(workerLanguage, Tesseract.OEM.LSTM_ONLY, {
         workerPath: global.Pdf4AgentFileEngines?.ocrWorker() || asset('vendor/tesseract/worker.min.js'), corePath: asset('vendor/tesseract/'), langPath: asset('vendor/tesseract/lang'),
         workerBlobURL: false, gzip: true, cacheMethod: 'none', legacyCore: false, legacyLang: false,
-        logger: item => { if (item.status === 'recognizing text') progress(0.12 + 0.85 * (pageIndex + (Number(item.progress) || 0)) / pageCount, t('page', { current: pageIndex + 1, total: pageCount })); },
+        logger: item => {
+          const value = Math.max(0, Math.min(1, Number(item.progress) || 0));
+          if (item.status === 'recognizing text') {
+            progress(0.12 + 0.85 * (pageIndex + value) / pageCount, t('page', {current:pageIndex + 1, total:pageCount}));
+          } else if (stages[item.status]) {
+            const [phase, key, start, span] = stages[item.status];
+            const model = phase === 'languageModel';
+            resourceProgress(start + span * value, phase, key, model ? modelName : undefined,
+              model ? {loaded:Math.round(value * 100), total:100, unit:'percent'} : undefined);
+          }
+        },
         errorHandler: () => {}
       });
       // createWorker only exposes its public terminate method after startup.
@@ -153,6 +220,7 @@
         canvas.width = canvas.height = 1; canvas = null; page.cleanup();
       }
       check(signal, t); merged.setCreator('Offline PDF Toolbox / Tesseract.js'); merged.setProducer('pdf-lib / Tesseract');
+      resourceProgress(0.98, 'export', 'export');
       const output = await merged.save(); await offlineReady; check(signal, t); progress(1, t('done'));
       return [{ name: outputName(options, files[0]), mime: 'application/pdf', bytes: output, ocrTextPages }];
     } catch (error) {
@@ -166,5 +234,5 @@
       if (document) await document.destroy().catch(() => {}); else if (loading) await loading.destroy().catch(() => {});
     }
   }
-  global.PDFOCR = Object.freeze({ process, languages: Object.freeze(Array.from(languages)) });
+  global.PDFOCR = Object.freeze({ process, resourceMessage, languages: Object.freeze(Array.from(languages)) });
 })(typeof window !== 'undefined' ? window : globalThis);

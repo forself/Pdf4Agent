@@ -66,6 +66,20 @@ function serializeEngineError(error) {
   if (error.name === 'AbortError') return new Pdf4AgentError('ABORTED', 'PDF operation cancelled.');
   return new Pdf4AgentError('ENGINE_ERROR', String(error.message || 'PDF engine failed.'), { ...(typeof error.code === 'string' ? { engineCode: error.code } : {}), ...(error.params ? { params: error.params } : {}) });
 }
+function publicProgress(tool, item) {
+  const current = Number(item?.current) || 0, total = Number(item?.total) || 0;
+  const value = {tool, current, total, ratio:total ? Math.max(0,Math.min(1,current/total)) : 0};
+  if (item?.message) value.message = String(item.message);
+  if (item?.phase) value.phase = String(item.phase);
+  if (item?.resource) {
+    const {phase,unit,loaded,total} = item.resource;
+    value.resource = {phase};
+    if (unit) value.resource.unit = unit;
+    if (Number.isFinite(loaded)) value.resource.loaded = loaded;
+    if (Number.isFinite(total)) value.resource.total = total;
+  }
+  return value;
+}
 function publicResult(results, tool) {
   ensure(Array.isArray(results) && results.length > 0, 'ENGINE_ERROR', 'The engine returned no output files.'); let total = 0;
   const outputs = results.map(result => {
@@ -102,7 +116,7 @@ export function createRuntime({ allowNetwork = false } = {}) {
         options.handwritingPack = pack.bytes;
       }
       abort(localSignal); const engine = await engineFor(tool, options); abort(localSignal);
-      const results = await engine.process({ tool: tool.id === 'scan' ? 'images' : tool.id, files, options, signal: localSignal, onProgress: item => { if (localSignal.aborted) return; const current = Number(item?.current) || 0, total = Number(item?.total) || 0; onProgress?.({ tool: tool.id, current, total, ratio: total ? Math.max(0, Math.min(1, current / total)) : 0, ...(item?.message ? { message: String(item.message) } : {}), ...(item?.phase ? { phase: String(item.phase) } : {}) }); } });
+      const results = await engine.process({ tool: tool.id === 'scan' ? 'images' : tool.id, files, options, signal: localSignal, onProgress: item => { if (!localSignal.aborted) onProgress?.(publicProgress(tool.id, item)); } });
       abort(localSignal); return publicResult(results, tool);
     }, signal);
   }

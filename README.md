@@ -16,6 +16,8 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 2. 在工具箱開啟「OCR 文字辨識」，選取掃描 PDF，將「原稿類型」改成「橫排手寫文字」，再選取手寫模型包。
 3. 按「辨識並預覽文字」逐頁校對。下載的 PDF 保留頁面影像，並在各行原位加入可選取、可搜尋的文字層。
 
+載入時會顯示目前使用的資源。讀取手寫 ZIP 時顯示容量與百分比，解壓時顯示檔名與完成件數。核對 SHA-256、初始化模型時會顯示對應步驟，也可直接取消。網站首次準備離線快取時，頁首會顯示已儲存的資源件數。
+
 兩個 ZIP 先下載好，即可在斷網的桌面瀏覽器直接開啟 `index.html`。模型包按需從本機選取，頁面會核對 SHA-256。支援度取決於瀏覽器的 WebAssembly SIMD 和 OffscreenCanvas。模型可能讀錯連筆、標點及繁簡字形，簽名、直排與複雜多欄目前未驗證。
 
 **Offline handwriting OCR.** Download the [optional model pack](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) alongside the main toolkit. Extract the toolkit, keep the model ZIP intact and open `index.html`. In OCR, select **Horizontal handwriting**, select the ZIP, then recognize and preview the text. The searchable PDF includes the recognized lines at their page positions. Proofread the transcription, particularly cursive and Chinese character variants.

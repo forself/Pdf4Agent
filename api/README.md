@@ -126,6 +126,8 @@ Global bounds are 100 inputs, 64 MiB per document, 128 MiB combined input and 25
 
 `compress` and `redact-raster` rebuild raster pages and lose the original text/forms/vectors. `crop` changes the view box and does not erase hidden content. `sign` places a visual image rather than a cryptographic signature. Local HTML omits scripts, remote resources and unsupported styling. Office reconstruction is approximate; warning keys describe reflow, inferred grids, skipped pages or other limitations. PDF → Office writes actual editable XML text/cells/shapes, not a full-page bitmap disguised as editable content. With `ocrMode:'off'`, pages without text are skipped; all-empty selections are rejected. `ocrMode:'auto'` recognizes those pages locally with `language:'eng'|'chi_tra'|'jpn'`. Recognition accuracy depends on the scan.
 
+When a resource is being loaded, an `onProgress` event includes a localized `message` and `resource.phase`. A measurable step also includes `resource.loaded`, `resource.total`, and a `unit` of `bytes`, `items`, or `percent`. These values describe the current resource stage. During startup or verification the total can be unknown. The outer `ratio` tracks the operation overall.
+
 API progress/errors default to English independently of the UI. `options.locale` accepts `en`, `zh-TW` or `ja`. Outputs may expose `warningKeys`, `warnings`, `skippedPages`, `ocrPages`, `sourcePages` and `editablePages`; preserve these when presenting a result. Binary identity and filenames are preserved except the engine's normal safe filename handling.
 
 ## Offline and full Office mode

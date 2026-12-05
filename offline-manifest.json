@@ -1,6 +1,6 @@
 {
-  "version": "e6a5b7095a8128024539",
-  "bytes": 31978532,
+  "version": "6ac3b7bd9f90bf90e218",
+  "bytes": 32001956,
   "files": [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
@@ -50,9 +50,11 @@
     "js/pdf-office.js",
     "js/pdf-security.js",
     "js/pdf-tools.js",
+    "js/progress-meter.js",
     "js/release-archive.js",
     "js/security-worker.js",
     "js/self-package.js",
+    "js/startup.js",
     "js/tool-config.js",
     "lib/SNAPSHOT.json",
     "lib/UPSTREAM.md",

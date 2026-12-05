@@ -10,6 +10,9 @@ const MAX_PAGE_PIXELS = 16000000,
 const formats = new Set(['docx', 'xlsx', 'pptx']);
 const textMessages = {
   'zh-TW': {
+    reader: '正在載入 PDF 閱讀引擎…',
+    writer: '正在載入 Office 文件寫入元件…',
+    ocrLoader: '正在載入選取頁面的 OCR 引擎…',
     reading: '正在擷取 PDF 第 {current} / {total} 頁文字…',
     ocr: '正在辨識沒有文字層的選取頁面…',
     graphics: '正在準備投影片圖形背景…',
@@ -17,6 +20,9 @@ const textMessages = {
     done: '可編輯 Office 文件已建立。',
   },
   en: {
+    reader: 'Loading the PDF reader…',
+    writer: 'Loading the Office document writer…',
+    ocrLoader: 'Loading the OCR engine for the selected pages…',
     reading: 'Extracting PDF text: {current} / {total}…',
     ocr: 'Recognizing selected pages without a text layer…',
     graphics: 'Preparing slide graphics…',
@@ -24,6 +30,9 @@ const textMessages = {
     done: 'Editable Office document created.',
   },
   ja: {
+    reader: 'PDF 読み取りエンジンを読み込み中…',
+    writer: 'Office 文書の書き出しモジュールを読み込み中…',
+    ocrLoader: '選択したページの OCR エンジンを読み込み中…',
     reading: 'PDF の文字を抽出中：{current} / {total}…',
     ocr: '文字レイヤーのない選択ページを認識中…',
     graphics: 'スライドの図形背景を準備中…',
@@ -74,13 +83,15 @@ function translation(locale) {
       textMessages[code] || textMessages[code.startsWith('en') ? 'en' : code.startsWith('ja') ? 'ja' : 'zh-TW'];
   return (key, values = {}) => dictionary[key].replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ''));
 }
-function notify(context, fraction, phase, values = {}) {
+function notify(context, fraction, phase, values = {}, resource) {
   check(context.signal);
   context.onProgress?.({
     current: Math.max(0, Math.min(1, fraction)),
     total: 1,
     phase,
     message: context.t(phase, values),
+    formatMessage: locale => translation(locale)(phase, values),
+    resource,
   });
 }
 async function yieldControl(signal) {
@@ -457,6 +468,7 @@ async function recognizeMissing(data, pages, missing, context) {
   let recognized;
   try {
     ensure(globalThis.PDFLib?.PDFDocument, 'PDF_OFFICE_OCR_UNAVAILABLE');
+    notify(context, 0.45, 'ocrLoader', {}, {phase:'office-ocr'});
     const engine = await abortable(ocrEngine(), context.signal),
       original = await globalThis.PDFLib.PDFDocument.load(data.slice()),
       subset = await globalThis.PDFLib.PDFDocument.create();
@@ -477,7 +489,11 @@ async function recognizeMissing(data, pages, missing, context) {
       signal: context.signal,
       onProgress: (value) => {
         const fraction = Number(value.current) / Number(value.total || 1);
-        notify(context, 0.45 + Math.max(0, Math.min(1, fraction)) * 0.25, 'ocr');
+        const overall = 0.45 + Math.max(0, Math.min(1, fraction)) * 0.25;
+        if (value.resource) {
+          check(context.signal);
+          context.onProgress?.({...value, current:overall, total:1, phase:'ocr'});
+        } else notify(context, overall, 'ocr');
       },
     });
     ensure(outputs.length === 1 && bytes(outputs[0].bytes), 'PDF_OFFICE_OCR_FAILED');
@@ -523,6 +539,7 @@ export async function extractDocument({ format = 'docx', file, files, options = 
   let opened;
   try {
     check(signal);
+    notify(context, 0, 'reader', {}, {phase:'office-reader'});
     opened = await openPDF(data, context);
     context.library = opened.library;
     ensure(opened.pdf.numPages > 0 && opened.pdf.numPages <= 5000, 'PDF_OFFICE_LIMIT');
@@ -591,11 +608,12 @@ export async function process({ tool, format, file, files, options = {}, onProgr
   check(signal);
   const model = await extractDocument({ format: selectedFormat, file, files, options, onProgress, signal }),
     context = { t: translation(options.locale), signal, onProgress };
-  notify(context, 0.83, 'writing');
+  notify(context, 0.83, 'writer', {}, {phase:'office-writer'});
   let writer, result;
   try {
     writer = await abortable(writers(), signal);
     ensure(typeof writer.write === 'function', 'PDF_OFFICE_WRITE_FAILED');
+    notify(context, 0.84, 'writing');
     result = await writer.write(selectedFormat, model, {
       options,
       signal,

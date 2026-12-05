@@ -98,6 +98,8 @@ For horizontal handwriting, put the matching release’s model ZIP inside the wo
 
 支援 `server/discover`、`ping`、`tools/list`、`tools/call`。新版回覆附 `resultType: "complete"`。亦支援 [2025-11-25 initialize 流程](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle)，供既有 MCP 客戶端使用。
 
+載入模型或執行引擎時，進度通知的 `params.message` 顯示階段名稱。`params._meta["io.github.forself/pdf4agent-resource"]` 提供 `phase`，可量測時另提供 `loaded`、`total`、`unit`。初始化期間可能沒有總量。
+
 如要求的 `_meta.progressToken` 為字串或整數，會回傳遞增的 `notifications/progress`；進度為事件序號，沒有假定跨不同引擎一致的百分比。依[取消規範](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation)，送出 `notifications/cancelled` 與 `requestId` 後，該要求不再收到回覆，並中止瀏覽器工作。不回應取消的引擎會連同該暫存瀏覽器重啟，後續要求可繼續。
 
 ## 驗證

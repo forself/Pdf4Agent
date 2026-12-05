@@ -11,6 +11,9 @@
     ja: { invalid: 'Office 文書を読み込めません。暗号化されていない DOCX、XLSX、PPTX を使用してください。', limit: '軽量モードの処理上限を超えています。文書を小さくするか完全版を使用してください。', cancelled: 'Office 変換をキャンセルしました。', font: 'オフライン CJK フォントを読み込めません。', preparing: 'ローカルの Office 文書を読み込み中…', converting: '{current} / {total} を変換中…', done: 'Office 変換が完了しました。', docx: '軽量モードは段落、表、PNG/JPG 画像を再配置します。元のフォント、ヘッダー、フッター、浮動オブジェクト、段組み、高度な書式は異なる場合があります。', xlsx: '軽量モードは各シートのセルと結合範囲を変換します。数式は保存済みの値を使用し、再計算しません。グラフ、描画、高度な印刷設定は省略します。', pptx: '軽量モードはスライドの文字、PNG/JPG、基本図形を変換します。マスターの装飾、アニメーション、グラフ、SmartArt、高度な効果は省略する場合があります。', external: '外部リンクまたは未対応の埋め込み内容を省略しました。', image: '未対応の画像を省略しました。軽量モードは PNG/JPG に対応します。', formula: '計算結果が保存されていない数式は、数式の文字を表示します。', complex: '一部の高度なレイアウトやオブジェクトを簡略化しました。', glyph: '付属フォントにない一部の文字を四角で置き換えました。', noContent: '軽量モードで変換できる内容がありません。', paper: '用紙、向き、余白の設定が無効です。' }
   };
   let fontBytesPromise;
+  dictionaries['zh-TW'].fontLoading='正在載入中日文字型 Noto Sans TC…';
+  dictionaries.en.fontLoading='Loading the Noto Sans TC font…';
+  dictionaries.ja.fontLoading='Noto Sans TC フォントを読み込み中…';
   const glyphSets = new WeakMap();
   const local = (node, name) => Array.from(node ? node.children : []).filter(child => child.localName === name);
   const first = (node, name) => local(node, name)[0] || null;
@@ -79,11 +82,14 @@
     const doc = context.pdf, standard = { normal: await doc.embedFont(global.PDFLib.StandardFonts.Helvetica), bold: await doc.embedFont(global.PDFLib.StandardFonts.HelveticaBold), italic: await doc.embedFont(global.PDFLib.StandardFonts.HelveticaOblique) };
     try { standard.normal.encodeText(content.replace(/[\r\n\t]/g, '')); return standard; } catch (_) { /* Use a real embedded CJK font. */ }
     ensure(global.fontkit, context, 'font');
+    const fontProgress=loaded=>{check(context);context.onProgress?.({current:0.05,total:1,message:context.t('fontLoading'),formatMessage:locale=>translator(locale)('fontLoading'),resource:{phase:'office-font',loaded,total:1,unit:'items'}});};
+    fontProgress(0);
     if (!fontBytesPromise && global.Pdf4AgentAssets) fontBytesPromise = global.Pdf4AgentAssets.prepare('font').then(() => global.Pdf4AgentAssets.bytes('fonts/NotoSansTC-Regular.otf')).catch(error => { fontBytesPromise = null; throw error; });
     if (!fontBytesPromise) fontBytesPromise = fetch(asset('fonts/NotoSansTC-Regular.otf')).then(response => { if (!response.ok) throw Error(context.t('font')); return response.arrayBuffer(); }).then(data => new Uint8Array(data)).catch(error => { fontBytesPromise = null; throw error; });
     // The static upstream CFF font supports real subsetting, including correct
     // Unicode mappings for mixed CJK and digits, without a document-size font.
     doc.registerFontkit(global.fontkit); const cjk = await doc.embedFont((await fontBytesPromise).slice(), { subset: true });
+    fontProgress(1);
     return { ...standard, cjk };
   }
   function fontFor(style, context) { const standard = style.bold ? context.fonts.bold : style.italic ? context.fonts.italic : context.fonts.normal; try { standard.encodeText(String(style.text || '').replace(/[\r\n\t]/g, '')); return standard; } catch (_) { return context.fonts.cjk || standard; } }
@@ -263,7 +269,7 @@
   function translateWarnings(keys, locale = 'zh-TW') { const t = translator(locale); return Array.from(new Set(keys || [])).filter(key => Object.prototype.hasOwnProperty.call(dictionaries.en, key)).map(key => t(key)); }
   async function process({ format, file, options = {}, onProgress, signal } = {}) {
     const context = { t: translator(options.locale), options, onProgress, signal, warningKeys: new Set(), textCount: 0, images: new Map() }; ensure(['docx', 'xlsx', 'pptx'].includes(format) && file && bytes(file.bytes), context); ensure(global.JSZip && global.PDFLib, context); check(context);
-    warn(context, format); onProgress?.({ current: 0, total: 1, message: context.t('preparing') });
+    warn(context, format); onProgress?.({ current: 0, total: 1, message: context.t('preparing'), formatMessage:locale=>translator(locale)('preparing'),resource:{phase:'office-document'} });
     try { context.pkg = await openPackage(bytes(file.bytes), context); context.pdf = await global.PDFLib.PDFDocument.create(); context.pdf.setCreator('Paperdesk Office Light / OOXML'); context.pdf.setProducer('pdf-lib'); await ({ docx, xlsx, pptx })[format](context); check(context); ensure(context.pdf.getPageCount(), context, 'noContent'); const data = await context.pdf.save(); check(context); onProgress?.({ current: 1, total: 1, message: context.t('done') }); const name = (String(options.outputName || file.name || 'document').replace(/\.(?:docx|xlsx|pptx|pdf)$/i, '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'document') + '.pdf'; const warningKeys = Array.from(context.warningKeys); return [{ name, bytes: data, mime: 'application/pdf', warningKeys, warnings: translateWarnings(warningKeys, options.locale) }]; }
     catch (error) { check(context); if (error.name === 'AbortError' || Object.values(dictionaries).some(dictionary => Object.values(dictionary).includes(error.message))) throw error; throw new Error(context.t('invalid')); }
   }

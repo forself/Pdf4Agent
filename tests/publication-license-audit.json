@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-12-05T08:28:15.991Z",
+  "auditedAt": "2026-12-05T08:38:11.333Z",
   "passed": true,
   "scope": "Current publication candidates from Git, or a safe local traversal of a standalone extraction with the shipped ignores, plus complete vendored runtime and notices. Ignored private development folders are not publication inputs. No source repository is modified, staged, committed or pushed by this script.",
   "candidateSource": "git",
   "counts": {
-    "files": 1368,
-    "textFiles": 1095,
-    "bytes": 109780673,
+    "files": 1372,
+    "textFiles": 1099,
+    "bytes": 109870238,
     "excludedUnverifiedAssets": 112,
     "excludedOfficeNativeAssets": 4
   },
@@ -35,7 +35,7 @@
     {
       "name": "public-file-and-privacy-scan",
       "passed": true,
-      "detail": "1368 publication candidates (git), 1095 text files; exact excluded hashes, native Office files, private development files, common credential formats and private account paths checked. Only path/line/category are emitted on failure. This is a defined-pattern audit, not proof that arbitrary credentials or copyright issues cannot exist."
+      "detail": "1372 publication candidates (git), 1099 text files; exact excluded hashes, native Office files, private development files, common credential formats and private account paths checked. Only path/line/category are emitted on failure. This is a defined-pattern audit, not proof that arbitrary credentials or copyright issues cannot exist."
     },
     {
       "name": "original-project-MIT-with-exceptions",

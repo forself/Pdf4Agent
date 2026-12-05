@@ -46426,12 +46426,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let code = String(locale || "zh-TW"), dictionary = textMessages[code] || textMessages[code.startsWith("en") ? "en" : code.startsWith("ja") ? "ja" : "zh-TW"];
     return (key, values = {}) => dictionary[key].replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
   }
-  function notify2(context, fraction, phase, values = {}) {
+  function notify2(context, fraction, phase, values = {}, resource) {
     check2(context.signal), context.onProgress?.({
       current: Math.max(0, Math.min(1, fraction)),
       total: 1,
       phase,
-      message: context.t(phase, values)
+      message: context.t(phase, values),
+      formatMessage: (locale) => translation(locale)(phase, values),
+      resource
     });
   }
   async function yieldControl(signal) {
@@ -46683,7 +46685,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   async function recognizeMissing(data, pages, missing, context) {
     let recognized;
     try {
-      ensure(globalThis.PDFLib?.PDFDocument, "PDF_OFFICE_OCR_UNAVAILABLE");
+      ensure(globalThis.PDFLib?.PDFDocument, "PDF_OFFICE_OCR_UNAVAILABLE"), notify2(context, 0.45, "ocrLoader", {}, { phase: "office-ocr" });
       let engine = await abortable(ocrEngine(), context.signal), original = await globalThis.PDFLib.PDFDocument.load(data.slice()), subset = await globalThis.PDFLib.PDFDocument.create();
       for (let page of await subset.copyPages(
         original,
@@ -46701,8 +46703,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         },
         signal: context.signal,
         onProgress: (value) => {
-          let fraction = Number(value.current) / Number(value.total || 1);
-          notify2(context, 0.45 + Math.max(0, Math.min(1, fraction)) * 0.25, "ocr");
+          let fraction = Number(value.current) / Number(value.total || 1), overall = 0.45 + Math.max(0, Math.min(1, fraction)) * 0.25;
+          value.resource ? (check2(context.signal), context.onProgress?.({ ...value, current: overall, total: 1, phase: "ocr" })) : notify2(context, overall, "ocr");
         }
       });
       ensure(outputs.length === 1 && bytes(outputs[0].bytes), "PDF_OFFICE_OCR_FAILED"), recognized = await openPDF(outputs[0].bytes, context), ensure(recognized.pdf.numPages === missing.length, "PDF_OFFICE_OCR_FAILED");
@@ -46734,7 +46736,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       imageBytes: 0
     }, opened;
     try {
-      check2(signal), opened = await openPDF(data, context), context.library = opened.library, ensure(opened.pdf.numPages > 0 && opened.pdf.numPages <= 5e3, "PDF_OFFICE_LIMIT"), ensure(globalThis.PDFTools?.parseRange, "PDF_OFFICE_INVALID_INPUT");
+      check2(signal), notify2(context, 0, "reader", {}, { phase: "office-reader" }), opened = await openPDF(data, context), context.library = opened.library, ensure(opened.pdf.numPages > 0 && opened.pdf.numPages <= 5e3, "PDF_OFFICE_LIMIT"), ensure(globalThis.PDFTools?.parseRange, "PDF_OFFICE_INVALID_INPUT");
       let indices;
       try {
         indices = globalThis.PDFTools.parseRange(options.range, opened.pdf.numPages);
@@ -46785,10 +46787,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let selectedFormat = format || { "pdf-docx": "docx", "pdf-xlsx": "xlsx", "pdf-pptx": "pptx" }[tool];
     ensure(formats2.has(selectedFormat), "PDF_OFFICE_INVALID_INPUT"), check2(signal);
     let model = await extractDocument({ format: selectedFormat, file, files, options, onProgress, signal }), context = { t: translation(options.locale), signal, onProgress };
-    notify2(context, 0.83, "writing");
+    notify2(context, 0.83, "writer", {}, { phase: "office-writer" });
     let writer, result;
     try {
-      writer = await abortable(writers(), signal), ensure(typeof writer.write == "function", "PDF_OFFICE_WRITE_FAILED"), result = await writer.write(selectedFormat, model, {
+      writer = await abortable(writers(), signal), ensure(typeof writer.write == "function", "PDF_OFFICE_WRITE_FAILED"), notify2(context, 0.84, "writing"), result = await writer.write(selectedFormat, model, {
         options,
         signal,
         onProgress: (value) => {
@@ -46821,6 +46823,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     "js/pdf-office-export.js"() {
       formats2 = /* @__PURE__ */ new Set(["docx", "xlsx", "pptx"]), textMessages = {
         "zh-TW": {
+          reader: "正在載入 PDF 閱讀引擎…",
+          writer: "正在載入 Office 文件寫入元件…",
+          ocrLoader: "正在載入選取頁面的 OCR 引擎…",
           reading: "正在擷取 PDF 第 {current} / {total} 頁文字…",
           ocr: "正在辨識沒有文字層的選取頁面…",
           graphics: "正在準備投影片圖形背景…",
@@ -46828,6 +46833,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           done: "可編輯 Office 文件已建立。"
         },
         en: {
+          reader: "Loading the PDF reader…",
+          writer: "Loading the Office document writer…",
+          ocrLoader: "Loading the OCR engine for the selected pages…",
           reading: "Extracting PDF text: {current} / {total}…",
           ocr: "Recognizing selected pages without a text layer…",
           graphics: "Preparing slide graphics…",
@@ -46835,6 +46843,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           done: "Editable Office document created."
         },
         ja: {
+          reader: "PDF 読み取りエンジンを読み込み中…",
+          writer: "Office 文書の書き出しモジュールを読み込み中…",
+          ocrLoader: "選択したページの OCR エンジンを読み込み中…",
           reading: "PDF の文字を抽出中：{current} / {total}…",
           ocr: "文字レイヤーのない選択ページを認識中…",
           graphics: "スライドの図形背景を準備中…",
@@ -47996,6 +48007,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
 
   // js/app-copy.js
   var messages = {
+    resourceCount: ["{loaded} / {total} 項", "{loaded} / {total} items", "{loaded} / {total} 件"],
+    offlineCount: ["正在儲存離線資源 · {loaded} / {total} 項", "Saving offline resources · {loaded} / {total}", "オフライン用リソースを保存中 · {loaded} / {total} 件"],
+    exportLoading: ["正在載入 Office 匯出元件…", "Loading the Office export components…", "Office 書き出し用のコンポーネントを読み込み中…"],
     convert: ["Office 轉換", "Office conversion", "Office 変換"],
     brand: ["Pdf4Agent", "Pdf4Agent", "Pdf4Agent"],
     desk: ["工作桌", "Workspace", "ワークスペース"],
@@ -48316,9 +48330,35 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     registerMessages(lang, "reverse", { ...messages2[lang], warnings: local(warnings), errors: local(errors) });
   }
 
+  // js/progress-meter.js
+  function createMeter(host, labelId, barId) {
+    let component, track2, determinate;
+    function clear() {
+      component && (destroyWithin(host), host.replaceChildren(), component = track2 = void 0);
+    }
+    function show(percent, valueText = "") {
+      let known = Number.isFinite(percent);
+      (!component || determinate !== known) && (clear(), component = mountComponent("Progress", host, { max: 100, value: 0, indeterminate: !known, showText: !1 }), track2 = component.element.querySelector('[role="progressbar"]'), track2.setAttribute("aria-labelledby", labelId), barId && (track2.id = barId), determinate = known), known && component.setValue(percent), valueText ? track2.setAttribute("aria-valuetext", valueText) : track2.removeAttribute("aria-valuetext");
+    }
+    return { show, clear };
+  }
+
   // js/offline.js
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
-    let base2 = new URL("../", new URL("js/offline.js", document.baseURI).href), manifestPromise = fetch(new URL("offline-manifest.json", base2), { cache: "no-store" }).then((response) => {
+    let render = function() {
+      environment.removeAttribute("data-i18n"), environment.textContent = t(counts ? "work.offlineCount" : phase, counts);
+      let preparing = phase === "advanced.offlinePreparing";
+      host.classList.toggle("hidden", !preparing), counts ? (host.dataset.loaded = counts.loaded, host.dataset.total = counts.total) : (delete host.dataset.loaded, delete host.dataset.total), preparing ? meter.show(counts ? Math.floor(100 * counts.loaded / counts.total) : void 0, environment.textContent) : meter.clear();
+    }, state3 = function(key) {
+      phase = key, counts = void 0, render();
+    }, watch = function(worker) {
+      if (!worker || worker === observed) return;
+      observed = worker;
+      function changed() {
+        worker === observed && (worker.state === "activated" ? state3("advanced.offlineReady") : worker.state === "redundant" && state3("advanced.offlineFailed"));
+      }
+      state3("advanced.offlinePreparing"), worker.addEventListener("statechange", changed), changed(), (worker.state === "installing" || worker.state === "installed") && worker.postMessage({ type: "pdf4agent-cache-progress-request" });
+    }, base2 = new URL("../", new URL("js/offline.js", document.baseURI).href), manifestPromise = fetch(new URL("offline-manifest.json", base2), { cache: "no-store" }).then((response) => {
       if (!response.ok) throw Error("Offline manifest unavailable");
       return response.json();
     }), pending = /* @__PURE__ */ new Map();
@@ -48333,24 +48373,42 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }).catch(() => {
           pending.delete(group2);
         })), pending.get(group2);
-    }, manifestPromise.then((manifest) => {
+    };
+    let environment = document.getElementById("environment"), host = document.getElementById("offlineCacheProgress"), meter = createMeter(host, "environment"), observed, phase = "advanced.offlinePreparing", counts;
+    navigator.serviceWorker.addEventListener("message", (event) => {
+      let data = event.data;
+      !observed || event.source !== observed || phase !== "advanced.offlinePreparing" || data?.type !== "pdf4agent-cache-progress" || !Number.isInteger(data.loaded) || !Number.isInteger(data.total) || data.total <= 0 || data.loaded < 0 || data.loaded > data.total || counts && data.loaded < counts.loaded || (counts = { loaded: data.loaded, total: data.total }, render());
+    }), window.addEventListener("app-language-changed", render), render(), manifestPromise.then((manifest) => {
       let workerURL = new URL("../sw.js", new URL("js/offline.js", document.baseURI).href);
       return workerURL.searchParams.set("v", manifest.version), navigator.serviceWorker.register(workerURL, { updateViaCache: "none" });
     }).then((registration) => {
-      let worker = registration.installing, environment = document.getElementById("environment");
-      worker ? (environment.textContent = t("advanced.offlinePreparing"), worker.addEventListener("statechange", () => {
-        worker.state === "activated" ? environment.textContent = t("advanced.offlineReady") : worker.state === "redundant" && (environment.textContent = t("advanced.offlineFailed"));
-      })) : registration.active && (environment.textContent = t("advanced.offlineReady"));
-    }).catch(() => {
-      document.getElementById("environment").textContent = t("advanced.offlineFailed");
-    });
+      registration.addEventListener("updatefound", () => watch(registration.installing)), watch(registration.installing || registration.waiting || registration.active);
+    }).catch(() => state3("advanced.offlineFailed"));
   }
 
   // js/app.js
   initializeUI();
   var $ = (id) => document.getElementById(id);
   mountProgress($("progressArea"));
-  var w = (key, params) => t(key.includes(".") ? key : "work." + key, params), packaging = !1, packageMessage;
+  var w = (key, params) => t(key.includes(".") ? key : "work." + key, params), resourceMeter = createMeter($("resourceProgressTrack"), "resourceProgressLabel", "resourceProgressBar"), runningResource;
+  function showResource(item) {
+    let panel = $("resourceProgress");
+    if (!item?.resource) {
+      if (!runningResource) return;
+      runningResource = null, panel.classList.add("hidden"), delete panel.dataset.phase, delete panel.dataset.unit, resourceMeter.clear(), $("resourceProgressValue").textContent = $("resourceProgressLabel").textContent = "";
+      return;
+    }
+    runningResource = item;
+    let { resource } = item, { phase, loaded, total, unit } = resource, locale = getLanguage(), message = item.formatMessage?.(locale) || globalThis.PDFOCR?.resourceMessage?.(locale, resource) || item.message, labelNode = $("resourceProgressLabel");
+    labelNode.textContent !== message && (labelNode.textContent = message);
+    let hasCount = Number.isFinite(loaded) && loaded >= 0, measured = hasCount && Number.isFinite(total) && total > 0, percent = measured ? Math.min(100, Math.floor(100 * loaded / total)) : void 0, detail = "";
+    if (unit === "bytes" && hasCount) {
+      let size = measured ? total : loaded, bytesPerUnit = size >= 1048576 ? 1048576 : size >= 1024 ? 1024 : 1, format = (value) => (value / bytesPerUnit).toLocaleString(locale, { maximumFractionDigits: 1 });
+      detail = (measured ? format(loaded) + " / " + format(total) : format(loaded)) + (bytesPerUnit === 1048576 ? " MiB" : bytesPerUnit === 1024 ? " KiB" : " B");
+    } else unit === "items" && measured && (detail = w("resourceCount", { loaded, total }));
+    measured && (detail += (detail ? " · " : "") + percent + "%"), $("resourceProgressValue").textContent !== detail && ($("resourceProgressValue").textContent = detail), panel.dataset.phase = phase, unit ? panel.dataset.unit = unit : delete panel.dataset.unit, panel.classList.remove("hidden"), resourceMeter.show(percent, detail);
+  }
+  var packaging = !1, packageMessage;
   function packageStatus(key, params) {
     packageMessage = [key, params], $("packageStatus").textContent = w(key, params);
   }
@@ -48428,7 +48486,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return control;
   }
   function refresh() {
-    setDisabled($("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($("clearBtn"), state2.busy || state2.loading || !state2.files.length), $("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $("progressArea").classList.toggle("hidden", !state2.busy && !state2.preparing), $("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($("toolOptions"), state2.busy), setDisabled($("reverseBtn"), state2.busy || state2.loading);
+    setDisabled($("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($("clearBtn"), state2.busy || state2.loading || !state2.files.length), $("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($("toolOptions"), state2.busy), setDisabled($("reverseBtn"), state2.busy || state2.loading);
     let ocr = state2.tool === "ocr";
     setDisabled($("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision);
   }
@@ -48436,7 +48494,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     state2.results = [], destroyWithin($("resultList")), $("resultList").replaceChildren(), $("resultPanel").classList.add("hidden");
   }
   function invalidatePreview() {
-    clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $("resultPreviewImg").removeAttribute("src"), $("resultPreviewImg").classList.add("hidden"), $("resultPreviewText").textContent = "", $("resultPreviewText").classList.add("hidden"), $("resultPreviewOffice").replaceChildren(), $("resultPreviewOffice").classList.add("hidden"), $("resultPreviewOffice").removeAttribute("tabindex"), $("resultWarnings").textContent = "";
+    showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $("resultPreviewImg").removeAttribute("src"), $("resultPreviewImg").classList.add("hidden"), $("resultPreviewText").textContent = "", $("resultPreviewText").classList.add("hidden"), $("resultPreviewOffice").replaceChildren(), $("resultPreviewOffice").classList.add("hidden"), $("resultPreviewOffice").removeAttribute("tabindex"), $("resultWarnings").textContent = "";
     let emptyKey = state2.tool === "ocr" ? "ocrStartHint" : isSecurity() ? "securityPreview" : "previewEmpty";
     $("previewEmpty").classList.remove("hidden"), $("previewEmpty").dataset.i18n = "work." + emptyKey, label($("previewEmpty"), emptyKey), $("previewPageLabel").textContent = "", destroyWithin($("previewOutputControl")), $("previewOutputControl").replaceChildren(), setDisabled($("previewPrevBtn"), !0), setDisabled($("previewNextBtn"), !0), clearResults(), refresh();
   }
@@ -48661,6 +48719,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (revision !== state2.revision || controller.signal.aborted) return !1;
       let engineName = currentTool().engine, engine;
       if (engineName === "officeExport") {
+        showResource({ resource: { phase: "office-export-library" }, formatMessage: () => w("exportLoading") });
         try {
           engine = await Promise.resolve().then(() => (init_pdf_office_export(), pdf_office_export_exports));
         } catch {
@@ -48675,7 +48734,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         options,
         signal: controller.signal,
         onProgress: (item) => {
-          revision === state2.revision && (setProgress(item.total ? 100 * item.current / item.total : 0), engineName === "ocr" && item.message ? previewStatus("ocrProgress", { message: item.message }) : ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message }));
+          revision !== state2.revision || controller.signal.aborted || (showResource(item.resource ? item : null), $("progressArea").classList.toggle("hidden", !!item.resource), setProgress(item.total ? 100 * item.current / item.total : 0), !item.resource && (engineName === "ocr" && item.message ? previewStatus("ocrProgress", { message: item.message }) : ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message })));
         }
       });
       if (controller.signal.aborted || revision !== state2.revision) return !1;
@@ -48697,7 +48756,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let errorParams = currentTool().engine === "officeExport" && error.code?.startsWith("PDF_OFFICE_") ? { messageKey: `reverse.errors.${error.code.slice(11)}`, messageParams: error.params } : { message: error.code === "OFFICE_ENGINE_UNAVAILABLE" ? w("office.officeUnavailable") : error.code === "OFFICE_ISOLATION_REQUIRED" ? w("office.officeIsolation") : state2.tool === "repair" ? w("advanced.repairError") : ["advanced", "ocr", "office", "officeExport"].includes(currentTool().engine) ? error.message : localizedError(error) };
       return previewStatus("previewError", errorParams), status("previewError", errorParams, !0), !1;
     } finally {
-      revision === state2.revision && (state2.preparing = !1, state2.candidateController = null, refresh());
+      revision === state2.revision && (showResource(null), state2.preparing = !1, state2.candidateController = null, refresh());
     }
   }
   function renderOutputSelector() {
@@ -48767,7 +48826,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (!(state2.busy || state2.loading || !state2.files.length)) {
       state2.busy = !0, refresh();
       try {
-        if (state2.tool === "ocr" && ($("previewTitle").focus({ preventScroll: !0 }), $("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
+        if ((state2.tool === "ocr" || ["office", "officeExport"].includes(currentTool().engine) && state2.previewRevision !== state2.revision) && ($("previewTitle").focus({ preventScroll: !0 }), $("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
         if (state2.results = state2.candidate.slice(), renderResults(), status("prepared", { count: state2.results.length }), isSecurity())
           for (let name of ["password", "ownerPassword", "confirmPassword"]) setControlValue(name, "", $("toolOptions"));
         state2.tool !== "ocr" && $("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -48795,7 +48854,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   async function saveZip() {
     if (!(state2.busy || state2.results.length < 2)) {
-      state2.busy = !0, state2.operationController = new AbortController(), refresh(), status("zipping");
+      state2.busy = !0, state2.operationController = new AbortController(), setProgress(0), refresh(), status("zipping");
       try {
         let zip = new JSZip(), names = /* @__PURE__ */ new Set();
         state2.results.forEach((result, index) => {
@@ -48827,7 +48886,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let values = readToolOptions($("toolOptions"));
       renderSettings(values), renderFiles(), renderSourcePages(), renderResults(), renderOutputSelector(), state2.candidate.length && renderCandidatePage();
     }
-    status(state2.status.key, state2.status.params, state2.status.error), previewStatus(state2.previewStatus.key, state2.previewStatus.params), applyTheme(document.documentElement.dataset.theme || "light"), refresh();
+    status(state2.status.key, state2.status.params, state2.status.error), previewStatus(state2.previewStatus.key, state2.previewStatus.params), runningResource && showResource(runningResource), applyTheme(document.documentElement.dataset.theme || "light"), refresh();
   }
   $("homeBtn").onclick = () => showHome();
   $("backBtn").onclick = () => showHome();
@@ -48877,7 +48936,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (state2.tool === "ocr") return run();
     $("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  $("cancelBtn").onclick = () => {
+  $("cancelBtn").onclick = $("resourceCancelBtn").onclick = () => {
     clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.operationController?.abort(), invalidatePreview(), status("cancelled"), previewStatus("cancelled");
   };
   $("previewPrevBtn").onclick = () => {

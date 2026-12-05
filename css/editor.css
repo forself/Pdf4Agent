@@ -1,6 +1,18 @@
 /* Application layout around genuine Bricks4Agent controls and PDF.js output. */
 footer a{color:var(--cl-primary);font-size:var(--cl-font-size-sm);min-height:44px;display:inline-flex;align-items:center;text-decoration:none}
 .output-warnings{white-space:pre-line;color:var(--cl-warning-dark);overflow-wrap:anywhere}
+.startup-status,.resource-progress{color:var(--cl-text);overflow-wrap:anywhere}
+.startup-status{margin:12px 0;padding:12px 16px;background:var(--cl-bg-subtle);border-radius:var(--cl-radius-md)}
+.startup-status progress{display:block;width:100%;height:6px;accent-color:var(--cl-primary);margin-top:8px}
+.startup-status[hidden],.startup-status progress[hidden]{display:none}
+.cache-progress{line-height:0;margin:0 0 8px}
+.resource-progress{padding:14px 16px;margin:10px 0;background:var(--cl-bg-subtle);border-radius:var(--cl-radius-md)}
+.resource-progress-heading{display:flex;align-items:baseline;justify-content:space-between;gap:4px 12px;flex-wrap:wrap}
+#resourceProgressLabel{font-weight:600}
+#resourceProgressValue{font-variant-numeric:tabular-nums;font-size:var(--cl-font-size-sm);color:var(--cl-text-secondary)}
+#resourceProgressTrack{line-height:0;margin:10px 0 4px}
+#resourceCancelBtn{margin-top:4px}
+@media(prefers-reduced-motion:reduce){.resource-progress .cl-progress-bar-fill,.cache-progress .cl-progress-bar-fill{transition:none!important}}
 #toolOptions>.help{white-space:pre-line}
 #resultPreviewText{width:100%;white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--cl-font-family);color:var(--cl-text);font-size:var(--cl-font-size-sm);line-height:1.7;margin:0}
 .html-print-sheet{position:absolute;left:-10000px;top:0;width:794px;box-sizing:border-box;padding:40px;background:#fff;color:#111;font:16px/1.6 sans-serif;overflow-wrap:anywhere}

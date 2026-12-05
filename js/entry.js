@@ -1,27 +1,19 @@
-// Classic scripts can be read from an unpacked directory in standard browsers.
-// Hosted copies continue to use native modules and the original service worker.
+// file: uses classic scripts from the extracted folder; HTTP(S) uses native modules.
 (async () => {
-  function load(path, type) {
-    return new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      if (type) script.type = type;
-      script.src = new URL(path, document.baseURI).href;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error('Unable to load ' + path));
-      document.head.append(script);
-    });
+  const startup = globalThis.Pdf4AgentStartup;
+  for (const path of startup.entry) {
+    startup.start(path);
+    try {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        if (location.protocol !== 'file:') script.type = 'module';
+        script.src = new URL(path, document.baseURI).href;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Unable to load ' + path));
+        document.head.append(script);
+      });
+      startup.complete(path);
+    } catch (error) { console.error(error); startup.fail(path); return; }
   }
-  try {
-    if (location.protocol === 'file:') {
-      await load('js/file-assets.js');
-      await load('js/file-engine-assets.js');
-      await load('portable/app.js');
-    } else {
-      await load('js/app.js', 'module');
-    }
-  } catch (error) {
-    console.error(error);
-    const status = document.getElementById('environment');
-    if (status) status.textContent = '無法載入工具箱。請確認 ZIP 已完整解壓縮。';
-  }
+  startup.done();
 })();

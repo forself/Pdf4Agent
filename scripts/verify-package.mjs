@@ -36,6 +36,14 @@ if(ocrPreview.version!==release.version || !ocrPreview.pass ||
      c.previewActionShowsTextInViewport && c.inPanelActionShowsTextInViewport && c.changedSettingsAndRanInViewport))) {
   throw Error('Missing OCR text preview verification for this release');
 }
+const resource=await json('tests/resource-progress-report.json');
+if(resource.version!==release.version || !resource.pass || !resource.coldCache?.pass ||
+   !['zh-TW','en','ja'].every(locale=>resource.cases.some(c=>c.locale===locale && c.pass &&
+     c.cancelledDuringRead && c.rejectedBeforeUnpack && c.startupResourceCount>0)) ||
+   !resource.cases.some(c=>c.protocol==='file:' && c.offline) ||
+   !resource.cases.some(c=>c.protocol==='http:' && c.switchedLanguageWhileLoading)) {
+  throw Error('Missing resource-loading UI verification for this release');
+}
 const handwriting=await json('tests/handwriting-verification-report.json');
 const packPin=(await bytes('js/handwriting-pack-info.js')).toString().match(/"sha256"\s*:\s*"([0-9a-f]{64})"/);
 if(handwriting.version!==release.version || handwriting.pass!==true || !packPin || handwriting.packSHA256!==packPin[1] ||

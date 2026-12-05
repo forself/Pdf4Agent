@@ -4,7 +4,7 @@ function pdf4AgentHandwritingWorker() {
   let detector, recognizer, characters;
   let pending = Promise.resolve();
 
-  async function initialize({runtime, models}) {
+  async function initialize({runtime, models, reportProgress}) {
     if (recognizer) throw Error('Handwriting models are already loaded');
     const urls = [];
     function blobUrl(bytes, type) {
@@ -28,7 +28,9 @@ function pdf4AgentHandwritingWorker() {
       }
       characters = ['', ...table, ' ']; // CTC blank and Paddle's additional space character.
       const options = {executionProviders:['wasm'], graphOptimizationLevel:'all'};
+      if (reportProgress) self.postMessage({type:'progress', stage:'detector'});
       detector = await self.ort.InferenceSession.create(models.detector, options);
+      if (reportProgress) self.postMessage({type:'progress', stage:'recognizer'});
       recognizer = await self.ort.InferenceSession.create(models.recognizer, options);
     } finally {
       urls.forEach(url => URL.revokeObjectURL(url));

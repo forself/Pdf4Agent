@@ -2,6 +2,9 @@ import { registerMessages, t } from './bricks-ui.js';
 
 // Application copy lives in catalogs, never in component implementations.
 const messages = {
+  resourceCount:['{loaded} / {total} 項','{loaded} / {total} items','{loaded} / {total} 件'],
+  offlineCount:['正在儲存離線資源 · {loaded} / {total} 項','Saving offline resources · {loaded} / {total}','オフライン用リソースを保存中 · {loaded} / {total} 件'],
+  exportLoading:['正在載入 Office 匯出元件…','Loading the Office export components…','Office 書き出し用のコンポーネントを読み込み中…'],
   convert: ['Office 轉換','Office conversion','Office 変換'],
   brand: ['Pdf4Agent', 'Pdf4Agent', 'Pdf4Agent'], desk: ['工作桌', 'Workspace', 'ワークスペース'],
   downloadApp: ['打包並下載離線版', 'Build and download offline ZIP', 'オフライン版を作成して保存'],

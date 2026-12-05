@@ -108,7 +108,7 @@ async function handle(request){
         if(typeof request.params?.name!=='string')throw Object.assign(new Error('tools/call requires a tool name.'),{rpcCode:-32602});
         if(pending.size>17)throw new PolicyError('BUSY','The processing queue is full. Retry after another request completes.');
         let step=0;const token=request.params?._meta?.progressToken;
-        const progress=event=>{if(record.cancelled||record.controller.signal.aborted||!(typeof token==='string'||Number.isSafeInteger(token)))return;output({jsonrpc:'2.0',method:'notifications/progress',params:{progressToken:token,progress:++step,...(typeof event?.message==='string'?{message:event.message.slice(0,300)}:{})}});};
+        const progress=event=>{if(record.cancelled||record.controller.signal.aborted||!(typeof token==='string'||Number.isSafeInteger(token)))return;output({jsonrpc:'2.0',method:'notifications/progress',params:{progressToken:token,progress:++step,...(event?.resource?{_meta:{'io.github.forself/pdf4agent-resource':event.resource}}:{}),...(typeof event?.message==='string'?{message:event.message.slice(0,300)}:{})}});};
         const task=queue.then(()=>{record.controller.signal.throwIfAborted();return executeCall(request.params,record.controller.signal,progress);});queue=task.catch(()=>{});result=await task;
       }else throw Object.assign(new Error('Method not found.'),{rpcCode:-32601});
     }

@@ -9,6 +9,11 @@
     ja:{unsupported:'完全エンジンには WebAssembly、Worker、SharedArrayBuffer が必要です。',isolation:'完全エンジンにはクロスオリジン分離が必要です。付属サーバーを使うか、COOP: same-origin と COEP: require-corp を設定して再読込してください。',invalid:'有効な DOCX、XLSX、PPTX を1件選択してください。',cancelled:'完全エンジンの変換をキャンセルしました。',loading:'完全 Office エンジンを読込中（初回は公式配信元から約 263 MB、以降はキャッシュ）…',converting:'LibreOffice で文書を変換中…',done:'完全エンジンの変換完了。',timeout:'完全エンジンがタイムアウトしました。メモリとローカル資源を確認するか、軽量モードを使用してください。',failed:'完全エンジンで変換できません。ファイル、パスワード、空きメモリを確認してください。',network:'公式エンジンを取得できません。初回はインターネットが必要です。完全なキャッシュ後にオフラインで使用できます。',integrity:'公式エンジンが固定バージョンと一致しないため停止しました。確認済みのバージョン情報を更新してください。'}
   };
   const cacheWarning={'zh-TW':'完整引擎尚未完整快取（可能是儲存空間不足），此次仍已完成轉換；下次使用可能需要網路。',en:'The full engine was not completely cached (storage may be full). This conversion succeeded; the next use may need internet.',ja:'完全エンジンのキャッシュが未完了です（保存容量不足の可能性）。今回の変換は完了しましたが、次回は通信が必要な場合があります。'};
+  const stages={
+    'zh-TW':{font:'正在讀取本機中日文字型…',manifest:'正在讀取 Office 引擎資源清單…',download:'正在從官方下載 {file}',cache:'正在從快取讀取 {file}',verify:'正在核對 {file} 的 SHA-256',store:'正在儲存 {file} 至快取',startup:'正在啟動 LibreOffice 引擎…'},
+    en:{font:'Loading the local CJK font…',manifest:'Reading the Office runtime manifest…',download:'Downloading {file} from the provider',cache:'Reading {file} from cache',verify:'Checking SHA-256 for {file}',store:'Saving {file} to cache',startup:'Starting LibreOffice…'},
+    ja:{font:'ローカルの CJK フォントを読み込み中…',manifest:'Office エンジンのリソース一覧を読み込み中…',download:'公式配信元から {file} をダウンロード中',cache:'キャッシュから {file} を読み込み中',verify:'{file} の SHA-256 を検証中',store:'{file} をキャッシュに保存中',startup:'LibreOffice エンジンを起動中…'}
+  };
   function localeFor(options){const locale=String(options.locale||'zh-TW');return copy[locale]?locale:locale.startsWith('en')?'en':locale.startsWith('ja')?'ja':'zh-TW';}
   function translator(options){return copy[localeFor(options)];}
   function translateWarnings(keys,locale='zh-TW'){return Array.from(keys||[],key=>key==='office-full-cache-incomplete'?cacheWarning[localeFor({locale})]:String(key));}
@@ -24,7 +29,8 @@
     const id=crypto.randomUUID(),iframe=document.createElement('iframe');
     iframe.hidden=true;iframe.title='Local Office conversion engine';iframe.src=frameURL.href;
     const timeout=Number.isFinite(Number(options.timeoutMs))?Math.min(600000,Math.max(10000,Number(options.timeoutMs))):240000;
-    onProgress?.({current:0,total:4,message:t.loading});
+    const textProgress=(current,key,resource)=>onProgress?.({current,total:4,message:t[key],formatMessage:locale=>translator({locale})[key],resource});
+    textProgress(0,'loading',{phase:'office-frame'});
     return new Promise((resolve,reject)=>{
       let settled=false,timer;
       const finish=(error,outputs)=>{
@@ -36,7 +42,21 @@
       const receive=event=>{
         if(event.origin!==location.origin||event.source!==iframe.contentWindow||event.data?.id!==id)return;
         const message=event.data;
-        if(message.type==='office-progress'){onProgress?.({current:message.phase==='converting'?3:1,total:4,message:message.phase==='converting'?t.converting:t.loading});return;}
+        if(message.type==='office-progress'){
+          const {phase,loaded,total}=message;
+          if(phase==='converting'){textProgress(3,'converting');return;}
+          const label=stages[localeFor(options)][phase];
+          if(typeof label!=='string')return;
+          const resource={phase:'office-'+phase};
+          if(Number.isFinite(loaded)&&total>0)Object.assign(resource,{loaded,total,unit:'bytes'});
+          const file=message.name?message.name+' ('+message.index+'/'+message.count+')':'';
+          let current=0.2;
+          if(phase==='font')current=total?0.2*loaded/total:0;
+          else if(phase==='startup')current=2.85;
+          else if(Number.isFinite(message.fraction))current+=2.6*message.fraction;
+          const formatMessage=locale=>stages[localeFor({locale})][phase].replace('{file}',file);
+          onProgress?.({current,total:4,message:label.replace('{file}',file),formatMessage,resource});return;
+        }
         if(message.type==='office-result'){
           const output=inputBytes(message.bytes);if(!output||output.length<100||new TextDecoder().decode(output.subarray(0,5))!=='%PDF-'){finish(fail('OFFICE_CONVERSION_FAILED',t.failed));return;}
           const warningKeys=message.runtimeCached?[]:['office-full-cache-incomplete'],warnings=translateWarnings(warningKeys,localeFor(options));

@@ -3,6 +3,7 @@ import './advanced-copy.js';
 import './office-copy.js';
 import './office-export-copy.js';
 import './offline.js';
+import {createMeter} from './progress-meter.js';
 import { localizedError } from './app-copy.js';
 import { t, initializeUI, translateDOM, destroyWithin, featureCard, notify, setDisabled,
   renderToolOptions, readToolOptions, validateToolOptions, setFormDisabled, setControlValue,
@@ -13,6 +14,41 @@ initializeUI();
 const $ = id => document.getElementById(id);
 mountProgress($('progressArea'));
 const w = (key, params) => t(key.includes('.')?key:'work.' + key, params);
+const resourceMeter = createMeter($('resourceProgressTrack'), 'resourceProgressLabel', 'resourceProgressBar');
+let runningResource;
+function showResource(item) {
+  const panel = $('resourceProgress');
+  if (!item?.resource) {
+    if (!runningResource) return;
+    runningResource = null;
+    panel.classList.add('hidden'); delete panel.dataset.phase; delete panel.dataset.unit;
+    resourceMeter.clear();
+    $('resourceProgressValue').textContent = $('resourceProgressLabel').textContent = '';
+    return;
+  }
+  runningResource = item;
+  const {resource} = item, {phase, loaded, total, unit} = resource;
+  const locale = getLanguage();
+  const message = item.formatMessage?.(locale) || globalThis.PDFOCR?.resourceMessage?.(locale,resource) || item.message;
+  const labelNode = $('resourceProgressLabel');
+  if (labelNode.textContent !== message) labelNode.textContent = message;
+  const hasCount = Number.isFinite(loaded) && loaded >= 0;
+  const measured = hasCount && Number.isFinite(total) && total > 0;
+  const percent = measured ? Math.min(100, Math.floor(100 * loaded / total)) : undefined;
+  let detail = '';
+  if (unit === 'bytes' && hasCount) {
+    const size = measured ? total : loaded;
+    const bytesPerUnit = size >= 1048576 ? 1048576 : size >= 1024 ? 1024 : 1;
+    const format = value => (value / bytesPerUnit).toLocaleString(locale, {maximumFractionDigits:1});
+    detail = (measured ? format(loaded) + ' / ' + format(total) : format(loaded)) + (bytesPerUnit === 1048576 ? ' MiB' : bytesPerUnit === 1024 ? ' KiB' : ' B');
+  } else if (unit === 'items' && measured) detail = w('resourceCount', {loaded,total});
+  if (measured) detail += (detail ? ' · ' : '') + percent + '%';
+  if ($('resourceProgressValue').textContent !== detail) $('resourceProgressValue').textContent = detail;
+  panel.dataset.phase = phase;
+  if (unit) panel.dataset.unit = unit; else delete panel.dataset.unit;
+  panel.classList.remove('hidden');
+  resourceMeter.show(percent, detail);
+}
 let packaging = false;
 let packageMessage;
 function packageStatus(key, params) {
@@ -80,7 +116,7 @@ function refresh() {
   setDisabled($('runBtn'), state.busy || state.loading || !state.files.length || (!isExplicit() && state.previewRevision !== state.revision));
   setDisabled($('clearBtn'), state.busy || state.loading || !state.files.length);
   $('cancelBtn').classList.toggle('hidden', !state.busy && !state.preparing);
-  $('progressArea').classList.toggle('hidden', !state.busy && !state.preparing);
+  $('progressArea').classList.toggle('hidden', !!runningResource || (!state.busy && !state.preparing));
   $('fileInput').disabled = state.busy || state.loading;
   setFormDisabled($('toolOptions'), state.busy);
   setDisabled($('reverseBtn'), state.busy || state.loading);
@@ -91,6 +127,7 @@ function refresh() {
 }
 function clearResults() { state.results = []; destroyWithin($('resultList')); $('resultList').replaceChildren(); $('resultPanel').classList.add('hidden'); }
 function invalidatePreview() {
+  showResource(null); setProgress(0);
   clearTimeout(candidateTimer); state.candidateController?.abort(); state.candidateController = null;
   state.revision++; state.previewRevision = -1; state.candidate = []; state.rendered = null; state.previewToken++;
   state.preparing = false; state.outputIndex = 0; state.pageIndex = 0;
@@ -323,6 +360,7 @@ async function buildCandidate(revision, explicit = false) {
     const engineName = currentTool().engine;
     let engine;
     if (engineName === 'officeExport') {
+      showResource({resource:{phase:'office-export-library'},formatMessage:()=>w('exportLoading')});
       try { engine = await import('./pdf-office-export.js'); }
       catch { throw new Error(w('reverse.unavailable')); }
       if (revision !== state.revision || controller.signal.aborted) return false;
@@ -331,8 +369,11 @@ async function buildCandidate(revision, explicit = false) {
     }
     const results = await engine.process({ tool: state.tool==='scan'?'images':state.tool, files: state.files, options, signal: controller.signal,
       onProgress: item => {
-        if (revision !== state.revision) return;
+        if (revision !== state.revision || controller.signal.aborted) return;
+        showResource(item.resource ? item : null);
+        $('progressArea').classList.toggle('hidden', !!item.resource);
         setProgress(item.total ? 100 * item.current / item.total : 0);
+        if (item.resource) return;
         if (engineName === 'ocr' && item.message) previewStatus('ocrProgress', {message: item.message});
         else if (['office','officeExport'].includes(engineName) && item.message) previewStatus('office.officeProgress', {message: item.message});
       } });
@@ -350,7 +391,7 @@ async function buildCandidate(revision, explicit = false) {
       ? {messageKey:`reverse.errors.${error.code.slice(11)}`,messageParams:error.params}
       : {message:error.code==='OFFICE_ENGINE_UNAVAILABLE'?w('office.officeUnavailable'):error.code==='OFFICE_ISOLATION_REQUIRED'?w('office.officeIsolation'):state.tool==='repair'?w('advanced.repairError'):['advanced','ocr','office','officeExport'].includes(currentTool().engine)?error.message:localizedError(error)};
     previewStatus('previewError', errorParams); status('previewError', errorParams, true); return false;
-  } finally { if (revision === state.revision) { state.preparing = false; state.candidateController = null; refresh(); } }
+  } finally { if (revision === state.revision) { showResource(null); state.preparing = false; state.candidateController = null; refresh(); } }
 }
 function renderOutputSelector() {
   destroyWithin($('previewOutputControl')); $('previewOutputControl').replaceChildren();
@@ -445,7 +486,7 @@ async function run() {
   if (state.busy || state.loading || !state.files.length) return;
   state.busy = true; refresh();
   try {
-    if (state.tool === 'ocr') {
+    if (state.tool === 'ocr' || (['office','officeExport'].includes(currentTool().engine) && state.previewRevision !== state.revision)) {
       $('previewTitle').focus({preventScroll:true});
       $('previewPanel').scrollIntoView({block:'start'});
     }
@@ -475,7 +516,7 @@ function saveResult(result) {
 }
 async function saveZip() {
   if (state.busy || state.results.length < 2) return;
-  state.busy = true; state.operationController = new AbortController(); refresh(); status('zipping');
+  state.busy = true; state.operationController = new AbortController(); setProgress(0); refresh(); status('zipping');
   try {
     const zip = new JSZip(), names = new Set();
     state.results.forEach((result, index) => { let name = safeFilename(result.name); if (names.has(name)) name = (index + 1) + '_' + name; names.add(name); zip.file(name, result.bytes); });
@@ -499,6 +540,7 @@ function languageChanged() {
   translateDOM(document.body); mountSearch(); updateHeadings(); renderTools();
   if (state.tool) { const values = readToolOptions($('toolOptions')); renderSettings(values); renderFiles(); renderSourcePages(); renderResults(); renderOutputSelector(); if (state.candidate.length) renderCandidatePage(); }
   status(state.status.key, state.status.params, state.status.error); previewStatus(state.previewStatus.key, state.previewStatus.params);
+  if (runningResource) showResource(runningResource);
   applyTheme(document.documentElement.dataset.theme || 'light'); refresh();
 }
 $('homeBtn').onclick = () => showHome(); $('backBtn').onclick = () => showHome(); document.querySelector('.brand').onclick = event => { event.preventDefault(); showHome(); };
@@ -517,7 +559,7 @@ $('showPreviewBtn').onclick = () => {
   if (state.tool === 'ocr') return run();
   $('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
 };
-$('cancelBtn').onclick = () => { clearTimeout(candidateTimer); state.candidateController?.abort(); state.operationController?.abort(); invalidatePreview(); status('cancelled'); previewStatus('cancelled'); };
+$('cancelBtn').onclick = $('resourceCancelBtn').onclick = () => { clearTimeout(candidateTimer); state.candidateController?.abort(); state.operationController?.abort(); invalidatePreview(); status('cancelled'); previewStatus('cancelled'); };
 $('previewPrevBtn').onclick = () => { if (state.pageIndex > 0) { state.pageIndex--; renderCandidatePage(); } };
 $('previewNextBtn').onclick = () => { state.pageIndex++; renderCandidatePage(); };
 $('helpBtn').onclick = () => $('helpDialog').showModal(); $('closeHelpBtn').onclick = () => $('helpDialog').close(); $('zipBtn').onclick = saveZip;
