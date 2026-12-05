@@ -1,10 +1,10 @@
-import { cp, mkdir, copyFile, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { patchFontkit } from './patch-fontkit.mjs';
+import { pdfLibNotice } from './pdf-lib-attribution.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const targets = [
-  ['pdf-lib/dist/pdf-lib.min.js', 'pdf-lib.min.js'],
   ['@pdf-lib/fontkit/dist/fontkit.umd.min.js', 'fontkit.umd.min.js'],
   ['jszip/dist/jszip.min.js', 'jszip.min.js'],
   ['pdfjs-dist/legacy/build/pdf.min.mjs', 'pdfjs/pdf.mjs'],
@@ -25,6 +25,8 @@ for (const [src, dest] of targets) {
   await mkdir(path.dirname(output), { recursive: true });
   await cp(path.join(root, 'node_modules', src), output, { recursive: true });
 }
+const pdfLib = await readFile(path.join(root, 'node_modules/pdf-lib/dist/pdf-lib.min.js'));
+await writeFile(path.join(root, 'vendor/pdf-lib.min.js'), Buffer.concat([Buffer.from(pdfLibNotice), pdfLib]));
 await patchFontkit();
 await mkdir(path.join(root, 'fonts'), { recursive: true });
 const fontkitLicense = await fetch('https://raw.githubusercontent.com/foliojs/fontkit/master/LICENSE');

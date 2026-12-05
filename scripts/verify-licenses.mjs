@@ -3,10 +3,12 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+import {verifyDependencyNotices} from './dependency-notices.mjs';
 const root=path.resolve(fileURLToPath(new URL('../',import.meta.url)));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const read=relative=>readFile(path.join(root,relative));
 const required=['LICENSE','THIRD_PARTY_NOTICES.md','licenses/PROJECT-LICENSE-SCOPE.md','fonts/OFL.txt','fonts/SOURCE.json','vendor/licenses/MIT-permission-reference.txt','vendor/licenses/fontkit-bundled-original-notices.txt','vendor/licenses/qpdf-notice.md',
+ ...await verifyDependencyNotices(read),
  'vendor/pdfjs/cmaps/LICENSE','vendor/pdfjs/iccs/LICENSE','vendor/pdfjs/standard_fonts/LICENSE_FOXIT','vendor/pdfjs/standard_fonts/LICENSE_LIBERATION',
  ...['JBIG2','OPENJPEG','QCMS','PDFJS_JBIG2','PDFJS_OPENJPEG','PDFJS_QCMS'].map(name=>'vendor/pdfjs/wasm/LICENSE_'+name)];
 for(const file of ['runtime-packages.json','fontkit-dependencies.json','wasm-dependencies.json','ocr.json']){

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-11-29T02:43:12.683Z",
-  "definitionSha256": "671aed685cfc1595c6a16f43571ebcc8bd70ae49afebb0a6a80bfecb08effe83",
+  "auditedAt": "2026-12-05T08:04:05.728Z",
+  "definitionSha256": "e759f8ca6efa7ac53c7d803b0b57aeac3b373f530ed484f449cc3de5b1d32d10",
   "passed": true,
   "scope": "Primary upstream notices and all distributed vendor runtime assets, with npm tarballs verified against publisher registry SHA-512. Binary assets compare byte-for-byte; gzip models compare the decompressed original. Reviewed fontkit changes compare both original and patched hashes. Text permits only CRLF/LF and surrounding whitespace normalization. Derived notices require exact source-contained text or exact comment blocks. This does not attest to native build reproducibility or ownership of original code.",
   "entries": [
@@ -216,6 +216,14 @@
       "localSha256": "8b00952cd8d0f5cbbefb13576778e1185dc963943151353d90c4e14a5a4caf40",
       "sourceSha256": "8b00952cd8d0f5cbbefb13576778e1185dc963943151353d90c4e14a5a4caf40",
       "url": "https://raw.githubusercontent.com/niklasvh/utrie/v1.0.2/LICENSE"
+    },
+    {
+      "path": "vendor/licenses/core-js-3.47.0-MIT.txt",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "1f9573d2dd24dbeed40bd90f76e08f7b2ce178259d33c3636d20d71f03eea067",
+      "sourceSha256": "1f9573d2dd24dbeed40bd90f76e08f7b2ce178259d33c3636d20d71f03eea067",
+      "url": "https://raw.githubusercontent.com/zloirock/core-js/v3.47.0/LICENSE"
     },
     {
       "path": "vendor/licenses/dependencies/core-util-is__LICENSE",
@@ -1128,6 +1136,70 @@
       "url": "https://raw.githubusercontent.com/qpdf/qpdf/v12.2.0/LICENSE.txt"
     },
     {
+      "path": "vendor/licenses/standard-fonts/afm-MIT.html.txt",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "e03c2f13f8a96d630177421ed460320415b7f854100ffe5238f964d860559ed0",
+      "sourceSha256": "e03c2f13f8a96d630177421ed460320415b7f854100ffe5238f964d860559ed0",
+      "url": "https://raw.githubusercontent.com/chbrown/licenses/03197b8f5a86a4e65347caa4025651249e99c81b/MIT/index.html"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/MustRead.html",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "b226bfc00e1b8b8a80c7b3cfbbc322d13b4b0401f94cdeafdd93b2210ad802eb",
+      "sourceSha256": "b226bfc00e1b8b8a80c7b3cfbbc322d13b4b0401f94cdeafdd93b2210ad802eb",
+      "url": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/font_metrics/MustRead.html"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/PDFKit-LICENSE.txt",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "5f0d5197d2b5d91f41de43143b0be42fb55515bc2b894f2a9b62de9f7056c0f8",
+      "sourceSha256": "5f0d5197d2b5d91f41de43143b0be42fb55515bc2b894f2a9b62de9f7056c0f8",
+      "url": "https://raw.githubusercontent.com/foliojs/pdfkit/83f5f7243172a017adcf6a7faa5547c55982c57b/LICENSE"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/standard-fonts-README.md",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "3d90382b943272684c0387f6a25fc22ba93b823bbb5836b899a624b4a848450b",
+      "sourceSha256": "3d90382b943272684c0387f6a25fc22ba93b823bbb5836b899a624b4a848450b",
+      "url": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/README.md"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/symbol.txt",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "f1df222756a135a0a21e6ce995b24c6ff9cdace3c6916ade59f6ad7dfb6afd51",
+      "sourceSha256": "f1df222756a135a0a21e6ce995b24c6ff9cdace3c6916ade59f6ad7dfb6afd51",
+      "url": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/encoding_metrics/symbol.txt"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/Unicode-LICENSE.txt",
+      "passed": true,
+      "comparison": "contained-text",
+      "localSha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+      "sourceSha256": "e09827667e0bb3c808b2a463548ba814a5e6249b67353234d70c8dfc2bcc417d",
+      "url": "https://raw.githubusercontent.com/unicode-org/icu/19225eb3c83c890b82a04586bc22b697e496fe0e/LICENSE"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/win1252.txt",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "46c675bc5b248140232f183d53b675df671c6b202bd12b81a56d5d155da8fe42",
+      "sourceSha256": "46c675bc5b248140232f183d53b675df671c6b202bd12b81a56d5d155da8fe42",
+      "url": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/encoding_metrics/win1252.txt"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/zapfdingbats.txt",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "39d84d440a79ad8d73527ef82fe3077064252929d7e520a01967d4747635cf46",
+      "sourceSha256": "39d84d440a79ad8d73527ef82fe3077064252929d7e520a01967d4747635cf46",
+      "url": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/encoding_metrics/zapfdingbats.txt"
+    },
+    {
       "path": "vendor/licenses/wasm/build.sh.txt",
       "passed": true,
       "comparison": "text",
@@ -1243,8 +1315,8 @@
     {
       "path": "vendor/pdf-lib.min.js",
       "passed": true,
-      "comparison": "bytes",
-      "localSha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
+      "comparison": "attributed-pdf-lib",
+      "localSha256": "e73a683f8f26bc60878b128dea31110ea3b127cdc26cabb544f082a9395ee1f2",
       "sourceSha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f",
       "url": "https://registry.npmjs.org/pdf-lib/-/pdf-lib-1.17.1.tgz#package/dist/pdf-lib.min.js",
       "packageIntegrity": "sha512-V/mpyJAoTsN4cnP31vc0wfNA1+p20evqqnap0KLoRUN0Yk/p3wN52DOEsL4oBFcLdb76hlpKPtzJIgo67j/XLw==",

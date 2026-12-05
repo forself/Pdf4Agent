@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "package": "@pdf-lib/standard-fonts",
+  "version": "1.0.0",
+  "commit": "41a6440267de5456042c7bcbac5ec65065e2ef69",
+  "packageLicense": "vendor/licenses/dependencies/pdf-lib__standard-fonts__LICENSE.md",
+  "originalRepositoryLicense": "https://chbrown.github.io/licenses/MIT/#2015-2018",
+  "fontParser": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/scripts/fonts/parse.ts",
+  "encodingParser": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/scripts/encodings/parse.ts",
+  "winAnsiGlyphNames": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/scripts/encodings/parseWin1252.ts",
+  "winAnsiGlyphNamesSource": "https://github.com/foliojs/pdfkit/blob/83f5f7243172a017adcf6a7faa5547c55982c57b/lib/font/afm.js",
+  "unicodeDataTerms": "https://www.unicode.org/copyright.html",
+  "transformation": {
+    "en": "Upstream parsed the 14 Adobe AFM files and the Windows-1252, Symbol and ZapfDingbats mapping tables into JSON, then compressed the JSON with DEFLATE and encoded it in Base64. Pdf4Agent ships these payloads inside pdf-lib 1.17.1. Each font’s Notice field retains the original copyright and any trademark notices.",
+    "zh-TW": "上游將 14 份 Adobe AFM 及 Windows-1252、Symbol、ZapfDingbats 三份編碼對照表轉為 JSON，再以 DEFLATE 壓縮及 Base64 編碼。Pdf4Agent 隨 pdf-lib 1.17.1 交付這些資料。每個字型的 Notice 欄位保留原始著作權聲明與原有商標聲明。"
+  },
+  "notices": [
+    {
+      "path": "vendor/licenses/standard-fonts/standard-fonts-README.md",
+      "source": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/README.md",
+      "mode": "bytes",
+      "sha256": "3d90382b943272684c0387f6a25fc22ba93b823bbb5836b899a624b4a848450b"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/afm-MIT.html.txt",
+      "source": "https://raw.githubusercontent.com/chbrown/licenses/03197b8f5a86a4e65347caa4025651249e99c81b/MIT/index.html",
+      "mode": "bytes",
+      "sha256": "e03c2f13f8a96d630177421ed460320415b7f854100ffe5238f964d860559ed0"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/MustRead.html",
+      "source": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/font_metrics/MustRead.html",
+      "mode": "bytes",
+      "sha256": "b226bfc00e1b8b8a80c7b3cfbbc322d13b4b0401f94cdeafdd93b2210ad802eb"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/symbol.txt",
+      "source": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/encoding_metrics/symbol.txt",
+      "mode": "bytes",
+      "sha256": "f1df222756a135a0a21e6ce995b24c6ff9cdace3c6916ade59f6ad7dfb6afd51"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/zapfdingbats.txt",
+      "source": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/encoding_metrics/zapfdingbats.txt",
+      "mode": "bytes",
+      "sha256": "39d84d440a79ad8d73527ef82fe3077064252929d7e520a01967d4747635cf46"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/win1252.txt",
+      "source": "https://raw.githubusercontent.com/Hopding/standard-fonts/41a6440267de5456042c7bcbac5ec65065e2ef69/encoding_metrics/win1252.txt",
+      "mode": "bytes",
+      "sha256": "46c675bc5b248140232f183d53b675df671c6b202bd12b81a56d5d155da8fe42"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/PDFKit-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/foliojs/pdfkit/83f5f7243172a017adcf6a7faa5547c55982c57b/LICENSE",
+      "mode": "bytes",
+      "sha256": "5f0d5197d2b5d91f41de43143b0be42fb55515bc2b894f2a9b62de9f7056c0f8"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/Unicode-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/unicode-org/icu/19225eb3c83c890b82a04586bc22b697e496fe0e/LICENSE",
+      "mode": "contained-text",
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96",
+      "originalURL": "https://www.unicode.org/license.txt"
+    }
+  ]
+}

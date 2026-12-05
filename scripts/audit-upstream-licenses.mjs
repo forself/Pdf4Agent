@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { readDependencySources } from './dependency-notices.mjs';
+import { pdfLibNotice } from './pdf-lib-attribution.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = relative => readFile(path.join(root, relative));
@@ -15,6 +17,7 @@ const npm = (local, name, version, member, mode = 'text') =>
   entries.set(local, { path: local, package: name, version, member, mode });
 
 npm('vendor/licenses/esbuild-MIT.txt', 'esbuild', '0.28.2', 'LICENSE.md');
+for (const notice of await readDependencySources(read)) raw(notice.path, notice.source, notice.mode);
 for (const item of (await json('licenses/runtime-packages.json')).packages) {
   if (item.name === '@pdf-lib/fontkit') continue;
   for (const local of item.notices) {
@@ -77,13 +80,13 @@ for (const item of office.noticefiles) {
 npm('vendor/office-full/ZETAJS-LICENSE.txt', 'zetajs', '1.2.0', 'LICENSE');
 
 // Check the actual distributed assets as well, not just their companion text.
-for (const [local, name, version, member] of [
-  ['vendor/pdf-lib.min.js', 'pdf-lib', '1.17.1', 'dist/pdf-lib.min.js'],
+for (const [local, name, version, member, comparison = 'bytes'] of [
+  ['vendor/pdf-lib.min.js', 'pdf-lib', '1.17.1', 'dist/pdf-lib.min.js', 'attributed-pdf-lib'],
   ['vendor/jszip.min.js', 'jszip', '3.10.1', 'dist/jszip.min.js'],
-  ['vendor/fontkit.umd.min.js', '@pdf-lib/fontkit', '1.1.1', 'dist/fontkit.umd.min.js'],
+  ['vendor/fontkit.umd.min.js', '@pdf-lib/fontkit', '1.1.1', 'dist/fontkit.umd.min.js', 'reviewed-fontkit-patch'],
   ['vendor/qpdf/qpdf.js', '@neslinesli93/qpdf-wasm', '0.3.1', 'dist/qpdf.js'],
   ['vendor/qpdf/qpdf.wasm', '@neslinesli93/qpdf-wasm', '0.3.1', 'dist/qpdf.wasm'],
-]) npm(local, name, version, member, local.includes('/fontkit.') ? 'reviewed-fontkit-patch' : 'bytes');
+]) npm(local, name, version, member, comparison);
 async function files(relative) {
   const result = [];
   for (const item of await readdir(path.join(root, relative), { withFileTypes: true })) {
@@ -126,10 +129,11 @@ const target = path.join(root, 'tests/upstream-license-audit.json');
 const definitionSha256 = sha(Buffer.from(JSON.stringify([...entries.values()])));
 if (!process.argv.includes('--online')) {
   const report = JSON.parse(await readFile(target));
-  if (!report.passed || report.entries.length !== entries.size || report.definitionSha256 !== definitionSha256)
+  if (!report.passed || report.entries.length !== entries.size ||
+      new Set(report.entries.map(item => item.path)).size !== entries.size || report.definitionSha256 !== definitionSha256)
     throw Error('Run the reviewed online upstream audit first');
   for (const entry of report.entries)
-    if (!entries.has(entry.path) || sha(await read(entry.path)) !== entry.localSha256)
+    if (!entry.passed || !entries.has(entry.path) || sha(await read(entry.path)) !== entry.localSha256)
       throw Error('Upstream-verified license changed: ' + entry.path);
   console.log('PASS ' + report.entries.length + ' upstream-verified notices/assets unchanged; no network used.');
   process.exit(0);
@@ -196,6 +200,7 @@ async function worker() {
       }
       let matches = false;
       if (entry.mode === 'bytes') matches = local.equals(source);
+      else if (entry.mode === 'attributed-pdf-lib') matches = local.equals(Buffer.concat([Buffer.from(pdfLibNotice), source]));
       else if (entry.mode === 'gzip-original') matches = gunzipSync(local).equals(source);
       else if (entry.mode === 'reviewed-fontkit-patch') matches = sha(source) === patch.upstream.sha256 && sha(local) === patch.result.sha256;
       else if (entry.mode === 'contained-text') matches = normalize(source).includes(normalize(local));

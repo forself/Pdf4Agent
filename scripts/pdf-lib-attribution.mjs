@@ -1,0 +1,2 @@
+// Prepend this notice to the unmodified npm bundle during vendoring.
+export const pdfLibNotice = '/*! Embedded font data: @pdf-lib/standard-fonts converted the 14 Adobe AFM metric files and encoding tables to JSON, compressed them with DEFLATE and encoded the result in Base64. Pdf4Agent bundles these upstream data. See licenses/DEPENDENCY-NOTICES.en.md, licenses/DEPENDENCY-NOTICES.zh-TW.md and vendor/licenses/standard-fonts/MustRead.html. */\n';

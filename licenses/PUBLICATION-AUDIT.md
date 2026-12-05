@@ -31,9 +31,13 @@ fontkit 的兩項 CFF 修正保留原 MIT 標頭、來源提交與精確差異�
 
 ## Primary upstream 比對
 
+v1.6.3 隨附標準字型資料的原作者、Adobe、Unicode、PDFKit 通知，以及 PDF.js 內含的 core-js 3.47.0 授權。稽核會確認 pdf-lib 的檔頭載有上游資料格式變更的說明，並將後續內容逐位元組與 npm 發布包比對。兩份語言文件均連到 ZIP 內的原文。[繁體中文](DEPENDENCY-NOTICES.zh-TW.md) · [English](DEPENDENCY-NOTICES.en.md)
+
+`npm run verify:package` 直接讀取 ZIP 內的授權文件，核對各檔案的長度、SHA-256 與離線資源清單，再測試缺檔、語言檔對調及通知被改寫時能否拒絕發行。
+
 [audit-upstream-licenses.mjs](../scripts/audit-upstream-licenses.mjs) 實際重新取得上游固定版本的授權及發行資產；npm tarball 先比對 registry 發布的 SHA-512，再比對授權或實際檔案。一般字型／圖片／JS／WASM 是逐 bytes，比對 CSS／授權僅容許 CRLF/LF 及首尾空白；抽出的通知必須原文存在於上游檔案。fontkit 同時核對原檔和已記錄的修正結果，gzip 模型核對解壓原檔。
 
-本次 337／337 項授權與實際供應商資產通過；報告逐項記錄來源 URL、套件 integrity、本地與上游 SHA-256、比對方式。所有隨附 vendor runtime、Noto 及 Bricks vendor 資產均有對應，新增未列來源的資產會使 gate 失敗。esbuild 0.28.2 的 MIT 全文也已比對，直接開檔版的可攜資源及產生器隨發行檔提供。可重跑：
+本次 346／346 項授權與實際供應商資產通過；報告逐項記錄來源 URL、套件 integrity、本地與上游 SHA-256、比對方式。所有隨附 vendor runtime、Noto 及 Bricks vendor 資產均有對應，新增未列來源的資產會使 gate 失敗。esbuild 0.28.2 的 MIT 全文也已比對，直接開檔版的可攜資源及產生器隨發行檔提供。可重跑：
 
 ```text
 node scripts/audit-upstream-licenses.mjs --online

@@ -30,6 +30,8 @@ Windows 桌面直接開檔已使用 Chrome 與 Edge 各測試 31 項工具。逐
 
 ## 授權
 
+標準 PDF 字型資料與 core-js 的授權通知隨離線 ZIP 提供。兩份文件均附可在本機開啟的上游原文。[繁體中文](licenses/DEPENDENCY-NOTICES.zh-TW.md) · [English](licenses/DEPENDENCY-NOTICES.en.md)
+
 Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其他隨附元件各自適用原授權與通知。再散布時請保留 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、`licenses/`、`vendor/licenses/`、字型及各元件隨附的授權。Bricks4Agent 的快照來源、修改與排除素材記錄於 [BRICKS4AGENT.md](BRICKS4AGENT.md)。
 
 ## 31 項工具

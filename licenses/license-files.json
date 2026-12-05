@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 10196,
-      "sha256": "64c9e1602265976344d608954e127478b72d5c1d02ecaa9046e778718def5de1"
+      "bytes": 10470,
+      "sha256": "9ad8f9db2c265be7ff9638a9c845f31227f109d0ba6718a56c064abfacf1d284"
     },
     {
       "path": "fonts/OFL.txt",
@@ -22,14 +22,24 @@
       "sha256": "2d19704652140f720d431df485d2a713e9a21ca54df49975af0971dea3e9ac55"
     },
     {
+      "path": "licenses/DEPENDENCY-NOTICES.en.md",
+      "bytes": 5069,
+      "sha256": "9dba45278f43837148008cdde08fbcc24ba88dfac0a8abdb7d04e3c3a9a3c272"
+    },
+    {
+      "path": "licenses/DEPENDENCY-NOTICES.zh-TW.md",
+      "bytes": 5068,
+      "sha256": "04f3b8feafe4182b3b8b4d4ce41e3041d8bed6e6f1522f60d0bcec7e683613b3"
+    },
+    {
       "path": "licenses/PROJECT-LICENSE-SCOPE.md",
       "bytes": 2200,
       "sha256": "b69c043b01942ca1e5d03752ea1904ceebdec3c662a1b54927b718c0ca5f7925"
     },
     {
       "path": "licenses/PUBLICATION-AUDIT.md",
-      "bytes": 8600,
-      "sha256": "acece8b3006af65c97610f4cac2c3ef95dfad8f25dac744f8dec01dd8222217f"
+      "bytes": 9189,
+      "sha256": "07fa419e5a96c60552d038feafee4cae9808101c63c43aa4bbf08994bb05b7bc"
     },
     {
       "path": "licenses/bricks-third-party.json",
@@ -65,6 +75,11 @@
       "path": "licenses/runtime-packages.json",
       "bytes": 9458,
       "sha256": "f66a8f813a8bc3c91bf232b458678c7a4e60e9a512a4888b02eb2bb75b061dac"
+    },
+    {
+      "path": "licenses/standard-fonts.json",
+      "bytes": 4230,
+      "sha256": "8f6a62117fd79ef856d28e8b810614f9ab9c09af03e0f38cc2925653df2db0af"
     },
     {
       "path": "licenses/wasm-dependencies.json",
@@ -120,6 +135,11 @@
       "path": "vendor/licenses/bricks-utrie-1.0.2-LICENSE.txt",
       "bytes": 1061,
       "sha256": "8b00952cd8d0f5cbbefb13576778e1185dc963943151353d90c4e14a5a4caf40"
+    },
+    {
+      "path": "vendor/licenses/core-js-3.47.0-MIT.txt",
+      "bytes": 1085,
+      "sha256": "1f9573d2dd24dbeed40bd90f76e08f7b2ce178259d33c3636d20d71f03eea067"
     },
     {
       "path": "vendor/licenses/dependencies/core-util-is__LICENSE",
@@ -590,6 +610,46 @@
       "path": "vendor/licenses/qpdf.txt",
       "bytes": 11358,
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/MustRead.html",
+      "bytes": 937,
+      "sha256": "b226bfc00e1b8b8a80c7b3cfbbc322d13b4b0401f94cdeafdd93b2210ad802eb"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/PDFKit-LICENSE.txt",
+      "bytes": 1067,
+      "sha256": "5f0d5197d2b5d91f41de43143b0be42fb55515bc2b894f2a9b62de9f7056c0f8"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/Unicode-LICENSE.txt",
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/afm-MIT.html.txt",
+      "bytes": 1535,
+      "sha256": "e03c2f13f8a96d630177421ed460320415b7f854100ffe5238f964d860559ed0"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/standard-fonts-README.md",
+      "bytes": 2852,
+      "sha256": "3d90382b943272684c0387f6a25fc22ba93b823bbb5836b899a624b4a848450b"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/symbol.txt",
+      "bytes": 10803,
+      "sha256": "f1df222756a135a0a21e6ce995b24c6ff9cdace3c6916ade59f6ad7dfb6afd51"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/win1252.txt",
+      "bytes": 9681,
+      "sha256": "46c675bc5b248140232f183d53b675df671c6b202bd12b81a56d5d155da8fe42"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/zapfdingbats.txt",
+      "bytes": 12354,
+      "sha256": "39d84d440a79ad8d73527ef82fe3077064252929d7e520a01967d4747635cf46"
     },
     {
       "path": "vendor/licenses/wasm/Dockerfile.txt",

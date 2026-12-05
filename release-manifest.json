@@ -1,7 +1,7 @@
 {
   "format": 1,
   "product": "Pdf4Agent",
-  "version": "1.6.2",
+  "version": "1.6.3",
   "files": [
     {
       "path": ".gitattributes",
@@ -40,13 +40,13 @@
     },
     {
       "path": "README.md",
-      "bytes": 20035,
-      "sha256": "8fbc1c9a91ff0f938699952e46dd4858afae0f76be5228b4b244034ae4e28c03"
+      "bytes": 20264,
+      "sha256": "ded6664d96dc626fc55b797ddab979af54c8f15d65bcdb57706b39db81189ae7"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 10196,
-      "sha256": "64c9e1602265976344d608954e127478b72d5c1d02ecaa9046e778718def5de1"
+      "bytes": 10470,
+      "sha256": "9ad8f9db2c265be7ff9638a9c845f31227f109d0ba6718a56c064abfacf1d284"
     },
     {
       "path": "VALIDATION.md",
@@ -4064,14 +4064,24 @@
       "sha256": "4cbdba5d3fc9e1fe70e6ca77cfefe3676a8006580d5025169e5b9547999a5ac7"
     },
     {
+      "path": "licenses/DEPENDENCY-NOTICES.en.md",
+      "bytes": 5069,
+      "sha256": "9dba45278f43837148008cdde08fbcc24ba88dfac0a8abdb7d04e3c3a9a3c272"
+    },
+    {
+      "path": "licenses/DEPENDENCY-NOTICES.zh-TW.md",
+      "bytes": 5068,
+      "sha256": "04f3b8feafe4182b3b8b4d4ce41e3041d8bed6e6f1522f60d0bcec7e683613b3"
+    },
+    {
       "path": "licenses/PROJECT-LICENSE-SCOPE.md",
       "bytes": 2200,
       "sha256": "b69c043b01942ca1e5d03752ea1904ceebdec3c662a1b54927b718c0ca5f7925"
     },
     {
       "path": "licenses/PUBLICATION-AUDIT.md",
-      "bytes": 8600,
-      "sha256": "acece8b3006af65c97610f4cac2c3ef95dfad8f25dac744f8dec01dd8222217f"
+      "bytes": 9189,
+      "sha256": "07fa419e5a96c60552d038feafee4cae9808101c63c43aa4bbf08994bb05b7bc"
     },
     {
       "path": "licenses/bricks-third-party.json",
@@ -4095,8 +4105,8 @@
     },
     {
       "path": "licenses/license-files.json",
-      "bytes": 25422,
-      "sha256": "990d536c9ee48f239c9522249cb384858be061c2ddec1470469ee19fc93bff4d"
+      "bytes": 27553,
+      "sha256": "ffb79cc57ac693b2b5e13d1b4ef0d13d6308c4e5bfa8e0aaf24505d56e91d6f3"
     },
     {
       "path": "licenses/ocr.json",
@@ -4112,6 +4122,11 @@
       "path": "licenses/runtime-packages.json",
       "bytes": 9458,
       "sha256": "f66a8f813a8bc3c91bf232b458678c7a4e60e9a512a4888b02eb2bb75b061dac"
+    },
+    {
+      "path": "licenses/standard-fonts.json",
+      "bytes": 4230,
+      "sha256": "8f6a62117fd79ef856d28e8b810614f9ab9c09af03e0f38cc2925653df2db0af"
     },
     {
       "path": "licenses/wasm-dependencies.json",
@@ -4155,18 +4170,18 @@
     },
     {
       "path": "offline-manifest.json",
-      "bytes": 51169,
-      "sha256": "8918171e852bb9389f18cc4f4b2189644aeec451c735094b64898a0a1331ebfa"
+      "bytes": 51775,
+      "sha256": "712cac9b3029e1d9fda282a4ac96326bea40bc561163e3f1db6209c2c1e99b3c"
     },
     {
       "path": "package-lock.json",
       "bytes": 36696,
-      "sha256": "3b3436872818476a7f73bc89ac360512857cae2752d688d02de18174562e0148"
+      "sha256": "4a8b1590a0c76f8f026b7d28a155bdb3a6015a7e95dd15768f41fcc3952d773d"
     },
     {
       "path": "package.json",
-      "bytes": 1484,
-      "sha256": "c3a272b3cd5c28d5dbe51c46c597df9f032c947f5c3634bd5d202b0e4ae17fb9"
+      "bytes": 1518,
+      "sha256": "e794f4968669443e49c92620a319fe166e8d68ec4ef0edd2108ad33853347f5d"
     },
     {
       "path": "portable/app.js",
@@ -4215,8 +4230,8 @@
     },
     {
       "path": "scripts/audit-upstream-licenses.mjs",
-      "bytes": 14045,
-      "sha256": "7adec12b9a70b882a77948d1f1e45ac024f1687351288c8c8c82bd1f92dbd4e1"
+      "bytes": 14510,
+      "sha256": "6e3cac8bb17207b99ffa6c402e9bd78a4c7f8ebd704e9a4dae9bab7dca9b3542"
     },
     {
       "path": "scripts/bricks/README.md",
@@ -4279,6 +4294,11 @@
       "sha256": "90c518ebd65b92b329fdc01d2c67fea96fb358dd7c8d34f00c939cbdd5e4984b"
     },
     {
+      "path": "scripts/dependency-notices.mjs",
+      "bytes": 4625,
+      "sha256": "a2addf7b1a2fd65d0550282fb70276fe058f11c82db3482416c5a5b370461dd3"
+    },
+    {
       "path": "scripts/office-distribution.mjs",
       "bytes": 474,
       "sha256": "41b8df8fe9443d55dbb8cb96f6b2a39a65d162ed28da726d9bf54e6863029464"
@@ -4292,6 +4312,11 @@
       "path": "scripts/patch-fontkit.mjs",
       "bytes": 8864,
       "sha256": "018dd58a837cf80a4950a99697961e919dc7e533d0a69f8b94e811f8c39d1b6b"
+    },
+    {
+      "path": "scripts/pdf-lib-attribution.mjs",
+      "bytes": 451,
+      "sha256": "98e8f838d4ab1d984ef9ff92bfe827eb44ffeb5243d4f801205c36e881bdd0db"
     },
     {
       "path": "scripts/serve.mjs",
@@ -4315,18 +4340,18 @@
     },
     {
       "path": "scripts/vendor.mjs",
-      "bytes": 2688,
-      "sha256": "a513a80aeb7aca8546471d9c19fe77db4b290bfd2a479e1938e8ef0ca0a00211"
+      "bytes": 2896,
+      "sha256": "d7dd6479368611b21c7b3fe3b8788794dbd4e97c53cf0302cbf314c7eafb1f31"
     },
     {
       "path": "scripts/verify-licenses.mjs",
-      "bytes": 4840,
-      "sha256": "d625cd5793b025bd53d2f687efbff499b050b85c14ec7f96b5b6ce6bde72ce71"
+      "bytes": 4947,
+      "sha256": "a079649e47ca518533c8c3d11dbc1a054aa08b4127ec4700decbf1d2b243b289"
     },
     {
       "path": "scripts/verify-package.mjs",
-      "bytes": 8065,
-      "sha256": "6e15833f374994cc93472aa7b766978e79a275bfc93ef6dece859795c85f5179"
+      "bytes": 8009,
+      "sha256": "e203407bfec6c84936860579aca4e50101f2914525c8036ec0c7b32f56d59da3"
     },
     {
       "path": "start.cmd",
@@ -4531,7 +4556,7 @@
     {
       "path": "tests/file-edge-ui-report.json",
       "bytes": 21687,
-      "sha256": "ce7db2089e615f95a94b390ce8f8f95f1dcf26a912c81c68ed4f10e266cc3e72"
+      "sha256": "d1d8920941ad2813fd5cddd8e3a8d756ed830fb936ad70d69a67a8c40767d33f"
     },
     {
       "path": "tests/file-inspect.py",
@@ -4541,7 +4566,7 @@
     {
       "path": "tests/file-ui-report.json",
       "bytes": 21687,
-      "sha256": "769b7bf9acfda4842f5fcef738f3fa634fc07763c3a9f50c891befad07414a35"
+      "sha256": "2f92454e6b826be61389d96a469179e801222e2b12041537197e4b597c7e5fec"
     },
     {
       "path": "tests/file-ui.mjs",
@@ -4724,6 +4749,11 @@
       "sha256": "61c434ee04e5fbba021b372dfa375a18d9f4ebaae6d07d41c76aa65b8e6602ac"
     },
     {
+      "path": "tests/license-notices.mjs",
+      "bytes": 2748,
+      "sha256": "edbcce22603931929b682eee12f6f36bc421f875e66e0a8c149af3b951421cf4"
+    },
+    {
       "path": "tests/locales.mjs",
       "bytes": 4271,
       "sha256": "42f515ce7302dfd6b624c45f06d4eace41b59ac23fb68c809c8ac769e85b8f6d"
@@ -4766,7 +4796,7 @@
     {
       "path": "tests/ocr-text-preview-report.json",
       "bytes": 1933,
-      "sha256": "beb13aa250e5989370505052ddb4dcabce38256fa5e61f528bc03a192ccbf1af"
+      "sha256": "3910b0b6447fadfd16a7ca4a08afec483c90d8deac33b06ceab78c7a3faed08c"
     },
     {
       "path": "tests/ocr-text-preview.mjs",
@@ -4876,12 +4906,12 @@
     {
       "path": "tests/publication-license-audit.json",
       "bytes": 3690,
-      "sha256": "bb200edff0cfcfecee8e47fe80f708e237cef16c088b450fea9d124bca03d890"
+      "sha256": "6c59decdc9d6f4f635d4ff02248e71b70ad7c4cc9952b09f67f39428e4e92c94"
     },
     {
       "path": "tests/release-ui-report.json",
       "bytes": 7790,
-      "sha256": "10b409b94e33a7c92d4394da3f1f71e5a033d64bb08cdc438b40228b7a6e6908"
+      "sha256": "6336c6fae684fa3fa18e21161b82a1b5264d90bf6796ffc40b6110b02b34ca61"
     },
     {
       "path": "tests/reverse-office-build-pdf.mjs",
@@ -4935,8 +4965,8 @@
     },
     {
       "path": "tests/upstream-license-audit.json",
-      "bytes": 204942,
-      "sha256": "79056993b56f47f83d104f5d9919db30b9523ac1b36d1fe60d7bb138c5dd386d"
+      "bytes": 208850,
+      "sha256": "70a34bd8ab0b5baf21a8dba65d36f1aa8da057a16528ee07d2d81bd19362ba29"
     },
     {
       "path": "tests/verification-report.json",
@@ -5002,6 +5032,11 @@
       "path": "vendor/licenses/bricks-utrie-1.0.2-LICENSE.txt",
       "bytes": 1061,
       "sha256": "8b00952cd8d0f5cbbefb13576778e1185dc963943151353d90c4e14a5a4caf40"
+    },
+    {
+      "path": "vendor/licenses/core-js-3.47.0-MIT.txt",
+      "bytes": 1085,
+      "sha256": "1f9573d2dd24dbeed40bd90f76e08f7b2ce178259d33c3636d20d71f03eea067"
     },
     {
       "path": "vendor/licenses/dependencies/core-util-is__LICENSE",
@@ -5474,6 +5509,46 @@
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
     },
     {
+      "path": "vendor/licenses/standard-fonts/MustRead.html",
+      "bytes": 937,
+      "sha256": "b226bfc00e1b8b8a80c7b3cfbbc322d13b4b0401f94cdeafdd93b2210ad802eb"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/PDFKit-LICENSE.txt",
+      "bytes": 1067,
+      "sha256": "5f0d5197d2b5d91f41de43143b0be42fb55515bc2b894f2a9b62de9f7056c0f8"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/Unicode-LICENSE.txt",
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/afm-MIT.html.txt",
+      "bytes": 1535,
+      "sha256": "e03c2f13f8a96d630177421ed460320415b7f854100ffe5238f964d860559ed0"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/standard-fonts-README.md",
+      "bytes": 2852,
+      "sha256": "3d90382b943272684c0387f6a25fc22ba93b823bbb5836b899a624b4a848450b"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/symbol.txt",
+      "bytes": 10803,
+      "sha256": "f1df222756a135a0a21e6ce995b24c6ff9cdace3c6916ade59f6ad7dfb6afd51"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/win1252.txt",
+      "bytes": 9681,
+      "sha256": "46c675bc5b248140232f183d53b675df671c6b202bd12b81a56d5d155da8fe42"
+    },
+    {
+      "path": "vendor/licenses/standard-fonts/zapfdingbats.txt",
+      "bytes": 12354,
+      "sha256": "39d84d440a79ad8d73527ef82fe3077064252929d7e520a01967d4747635cf46"
+    },
+    {
       "path": "vendor/licenses/wasm/Dockerfile.txt",
       "bytes": 996,
       "sha256": "f2cf00512bc685c0d5296911719e4c132036b0e74769653114221f03bd045df0"
@@ -5565,8 +5640,8 @@
     },
     {
       "path": "vendor/pdf-lib.min.js",
-      "bytes": 525099,
-      "sha256": "0f9a5cad07941f0826586c94e089d89b918c46e5c17cf2d5a3c6f666e3bc694f"
+      "bytes": 525447,
+      "sha256": "e73a683f8f26bc60878b128dea31110ea3b127cdc26cabb544f082a9395ee1f2"
     },
     {
       "path": "vendor/pdfjs/cmaps/78-EUC-H.bcmap",

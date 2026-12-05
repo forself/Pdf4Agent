@@ -1,5 +1,7 @@
 # 第三方軟體、字型與資料授權聲明
 
+標準 PDF 字型度量、字元編碼表與 PDF.js 內含 core-js 的著作權、格式變更及再散布條件，請見[繁體中文](licenses/DEPENDENCY-NOTICES.zh-TW.md)。 [English notices for the standard PDF font data and core-js](licenses/DEPENDENCY-NOTICES.en.md)
+
 本文件隨 Pdf4Agent 一同散布。Pdf4Agent 原創程式與本次隨附、專案擁有者有權授權的 Bricks4Agent 原創快照採根目錄 [MIT](LICENSE)，詳見 [授權範圍](licenses/PROJECT-LICENSE-SCOPE.md)。第三方程式、字型與資料維持以下各自的原授權；根目錄 MIT 不取代它們的條件，也不宣稱整個 Bricks4Agent 上游專案採 MIT。請連同 `vendor/licenses/`、字型與 PDF.js 內的原始授權檔一併保留。
 
 ## 直接開檔版的建置

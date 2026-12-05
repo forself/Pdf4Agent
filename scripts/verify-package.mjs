@@ -5,6 +5,7 @@ import path from 'node:path';
 import JSZip from 'jszip';
 import {descriptor, readDescriptor} from '../js/release-archive.js';
 import {excludedOfficeRuntime} from './office-distribution.mjs';
+import {verifyArchivedNotices} from './dependency-notices.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const packaged=await readFile(path.join(root,'dist/Pdf4Agent.zip'));
 const archive=await JSZip.loadAsync(packaged);
@@ -13,8 +14,8 @@ const json=async file=>JSON.parse((await bytes(file)).toString());
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const snapshot=await json('lib/SNAPSHOT.json');let componentFiles=0;
 for(const [library,manifest]of Object.entries(snapshot.content.libraries))for(const entry of manifest.entries){const name='lib/'+library+'/'+entry.path,content=await bytes(name);if(hash(content)!==entry.sha256)throw Error('ZIP component mismatch: '+name);componentFiles++;}
-const legal=await json('licenses/license-files.json');for(const entry of legal.entries)if(hash(await bytes(entry.path))!==entry.sha256)throw Error('ZIP license mismatch: '+entry.path);
 const offline=await json('offline-manifest.json'),digest=createHash('sha256');
+const legalFileCount=await verifyArchivedNotices(bytes,offline.files);
 const descriptorBytes=await bytes(descriptor), release=await readDescriptor(descriptorBytes);
 if(!descriptorBytes.equals(await readFile(path.join(root,descriptor))))throw Error('Release descriptor differs from workspace');
 if(Object.keys(archive.files).length!==release.files.length+1)throw Error('Unexpected ZIP members');
@@ -88,4 +89,4 @@ for(const format of ['docx','xlsx','pptx']){
 }
 for(const name of Object.keys(archive.files))if(/(^|\/)(node_modules|\.git|obsolete-android)(\/|$)/.test(name)||excludedOfficeRuntime(name))throw Error('Unexpected development/private content in ZIP: '+name);
 for(const file of ['index.html','sw.js','README.md','VALIDATION.md','CAPABILITIES.md','THIRD_PARTY_NOTICES.md','b4a.lock.json'])await bytes(file);
-console.log('PASS ZIP round-trip: '+release.files.length+' release files, '+componentFiles+' Bricks4Agent files, '+legal.entries.length+' legal files, '+offline.files.length+' offline resources, '+api.tools.length+' API outputs and '+mcp.passed+' MCP checks.');
+console.log('PASS ZIP round-trip: '+release.files.length+' release files, '+componentFiles+' Bricks4Agent files, '+legalFileCount+' legal files, '+offline.files.length+' offline resources, '+api.tools.length+' API outputs and '+mcp.passed+' MCP checks.');

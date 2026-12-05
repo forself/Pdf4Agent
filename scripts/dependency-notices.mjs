@@ -1,0 +1,92 @@
+import {createHash} from 'node:crypto';
+import path from 'node:path';
+import {pdfLibNotice} from './pdf-lib-attribution.mjs';
+
+const standardFontsManifest = 'licenses/standard-fonts.json';
+const coreJSNotice = {
+  path: 'vendor/licenses/core-js-3.47.0-MIT.txt',
+  source: 'https://raw.githubusercontent.com/zloirock/core-js/v3.47.0/LICENSE',
+  mode: 'bytes',
+  sha256: '1f9573d2dd24dbeed40bd90f76e08f7b2ce178259d33c3636d20d71f03eea067'
+};
+const guides = ['licenses/DEPENDENCY-NOTICES.zh-TW.md', 'licenses/DEPENDENCY-NOTICES.en.md'];
+const fontNoticeDirectory = 'vendor/licenses/standard-fonts/';
+const requiredFontNotices = [
+  'standard-fonts-README.md', 'afm-MIT.html.txt', 'MustRead.html',
+  'symbol.txt', 'zapfdingbats.txt', 'win1252.txt', 'PDFKit-LICENSE.txt', 'Unicode-LICENSE.txt'
+];
+
+// The manifest supplies primary URLs and exact release bytes. Keep the minimum
+// notice set independent so removing both a source and its entry cannot pass.
+export async function readDependencySources(read) {
+  const manifest = JSON.parse(await read(standardFontsManifest));
+  if (manifest.package !== '@pdf-lib/standard-fonts' || manifest.version !== '1.0.0' ||
+      manifest.commit !== '41a6440267de5456042c7bcbac5ec65065e2ef69') {
+    throw Error('Review standard-fonts notices for the pinned upstream release');
+  }
+  const paths = new Set();
+  for (const entry of manifest.notices) {
+    if (path.posix.dirname(entry.path) + '/' !== fontNoticeDirectory || paths.has(entry.path) ||
+        !/^[a-f0-9]{64}$/.test(entry.sha256) || !['bytes', 'contained-text'].includes(entry.mode) ||
+        !/^https:\/\/raw\.githubusercontent\.com\/[^/]+\/[^/]+\/[a-f0-9]{40}\//.test(entry.source)) {
+      throw Error('Invalid or unpinned standard-fonts notice: ' + entry.path);
+    }
+    paths.add(entry.path);
+  }
+  for (const name of requiredFontNotices) {
+    if (!paths.has(fontNoticeDirectory + name)) throw Error('Missing required standard-fonts notice: ' + name);
+  }
+  return [...manifest.notices, coreJSNotice];
+}
+
+// Both the source tree and the archive verifier use this reader. The latter
+// supplies decompressed ZIP bytes, never the file of the same name on disk.
+export async function verifyDependencyNotices(read) {
+  const sources = await readDependencySources(read);
+  for (const source of sources) {
+    const actual = createHash('sha256').update(await read(source.path)).digest('hex');
+    if (actual !== source.sha256) throw Error('Upstream notice bytes differ: ' + source.path);
+  }
+  const pdfLib = await read('vendor/pdf-lib.min.js');
+  const noticeHeader = Buffer.from(pdfLibNotice);
+  if (!pdfLib.subarray(0, noticeHeader.length).equals(noticeHeader)) {
+    throw Error('Missing font data conversion notice in vendor/pdf-lib.min.js');
+  }
+  for (const asset of ['vendor/pdfjs/pdf.mjs', 'vendor/pdfjs/pdf.worker.mjs']) {
+    const source = (await read(asset)).toString('utf8');
+    if (!source.includes('https://github.com/zloirock/core-js/blob/v3.47.0/LICENSE')) {
+      throw Error('Review embedded core-js version and notice: ' + asset);
+    }
+  }
+  for (const guide of guides) {
+    const contents = (await read(guide)).toString('utf8');
+    const title = contents.match(/^#\s+(.+)$/m)?.[1];
+    if (!title || /\p{Script=Han}/u.test(title) !== guide.endsWith('.zh-TW.md')) {
+      throw Error('Wrong or missing notice guide language: ' + guide);
+    }
+    for (const credit of ['Christopher Brown', 'Adobe', 'Unicode', 'core-js']) {
+      if (!contents.includes(credit)) throw Error(guide + ' omits ' + credit);
+    }
+    for (const source of sources) {
+      const relative = path.posix.relative(path.posix.dirname(guide), source.path);
+      if (!contents.includes('](' + relative + ')')) throw Error(guide + ' lacks an offline link to ' + source.path);
+    }
+  }
+  return [standardFontsManifest, ...guides, ...sources.map(entry => entry.path)];
+}
+
+export async function verifyArchivedNotices(read, offlineFiles) {
+  const required = await verifyDependencyNotices(read);
+  const {entries} = JSON.parse(await read('licenses/license-files.json'));
+  const inventoried = new Set(entries.map(entry => entry.path));
+  for (const file of required) {
+    if (!inventoried.has(file)) throw Error('ZIP license inventory omits ' + file);
+    if (!offlineFiles.includes(file)) throw Error('Offline manifest omits ' + file);
+  }
+  for (const entry of entries) {
+    const bytes = await read(entry.path);
+    const digest = createHash('sha256').update(bytes).digest('hex');
+    if (bytes.length !== entry.bytes || digest !== entry.sha256) throw Error('ZIP license mismatch: ' + entry.path);
+  }
+  return entries.length;
+}
