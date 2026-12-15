@@ -5,7 +5,7 @@
 ## 整合方式
 
 - `index.html` 載入 `lib/ui_components/theme.css`，以 ES module 載入 `js/app.js`。
-- `js/bricks-ui.js` 從官方 barrel 匯入 BasicButton、FeatureCard、Notification、TextInput、NumberInput、Dropdown、Checkbox、Progress、Locale。
+- `js/bricks-ui.js` 從各元件的公開入口匯入 BasicButton、FeatureCard、Notification、TextInput、NumberInput、Dropdown、Checkbox、Progress、Locale，避免開啟工具箱時載入未使用的編輯器、地圖和圖表。完整的 Bricks4Agent 快照仍保留在 ZIP 中。
 - 工具卡片、操作按鈕、通知、設定欄位、勾選與進度實際呼叫元件 API；重繪時銷毀舊實例。工具／欄位由 `js/tool-config.js` 宣告，不複製元件 HTML，不使用私有元件 CSS 選擇器或 `_private` API。
 - 原生 File input、Canvas 與 FormData 負責檔案流程，沒有外部 UI 框架。
 - 應用樣式引用 `--cl-*` token，明暗模式使用 `data-theme`，應用圖示不使用 SVG。

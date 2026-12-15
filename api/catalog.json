@@ -2557,8 +2557,8 @@
     },
     {
       "id": "compress",
-      "title": "Raster PDF compression",
-      "description": "Rebuild rendered pages as JPEG images; text layers, forms and vector objects are lost.",
+      "title": "Compress PDF",
+      "description": "Choose lossless compression to retain text, vectors and forms. Default raster mode converts pages to JPEG and removes these features. Rewriting can invalidate digital signatures.",
       "engine": "advanced",
       "inputTypes": [
         "application/pdf"
@@ -2576,6 +2576,17 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "compressionMode": {
+            "title": "compressionMode",
+            "x-ui-label-key": "advanced.compressionMode",
+            "type": "string",
+            "enum": [
+              "raster",
+              "lossless"
+            ],
+            "default": "raster",
+            "description": "lossless uses local QPDF and returns the original bytes if no smaller. Only raster uses scale and quality."
+          },
           "scale": {
             "title": "scale",
             "x-ui-label-key": "advanced.scale",
@@ -2640,6 +2651,17 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "compressionMode": {
+                "title": "compressionMode",
+                "x-ui-label-key": "advanced.compressionMode",
+                "type": "string",
+                "enum": [
+                  "raster",
+                  "lossless"
+                ],
+                "default": "raster",
+                "description": "lossless uses local QPDF and returns the original bytes if no smaller. Only raster uses scale and quality."
+              },
               "scale": {
                 "title": "scale",
                 "x-ui-label-key": "advanced.scale",
@@ -2726,7 +2748,17 @@
           }
         }
       },
-      "rasterizesPages": true
+      "rasterizesPages": true,
+      "modeRequirements": {
+        "raster": {
+          "network": false,
+          "rasterizesPages": true
+        },
+        "lossless": {
+          "network": false,
+          "rasterizesPages": false
+        }
+      }
     },
     {
       "id": "crop",

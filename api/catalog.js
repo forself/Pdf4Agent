@@ -20,7 +20,7 @@ const metadata = {
   'page-numbers': ['Add page numbers', 'Add page numbers; {page} and {total} are available in the format string.'],
   encrypt: ['Encrypt PDF', 'Protect a PDF with an AES-256 opening password; passwords remain in memory.'],
   decrypt: ['Decrypt PDF', 'Remove PDF encryption using the supplied original password.'],
-  compress: ['Raster PDF compression', 'Rebuild rendered pages as JPEG images; text layers, forms and vector objects are lost.'],
+  compress: ['Compress PDF', 'Choose lossless compression to retain text, vectors and forms. Default raster mode converts pages to JPEG and removes these features. Rewriting can invalidate digital signatures.'],
   crop: ['Crop PDF view', 'Change displayed crop margins in PDF points; this does not erase hidden page content.'],
   edit: ['Overlay PDF content', 'Place text, an image or a rectangle at a displayed-page percentage position.'],
   sign: ['Place signature image', 'Place a supplied signature image; this is a visual signature, not a certificate signature.'],
@@ -81,6 +81,9 @@ function optionsFor(tool) {
   properties.locale = { type: 'string', enum: ['en', 'zh-TW', 'ja'], default: 'en', description: 'Progress/error language. API defaults to English; UI language is independent.' };
   if (['extract', 'delete', 'reorder', 'rotate', 'pdf-images', 'watermark', 'page-numbers'].includes(tool.id)) properties.indices = copy(indices);
   if (tool.id === 'reorder') required.push('indices');
+  if (tool.id === 'compress') {
+    properties.compressionMode.description = 'lossless uses local QPDF and returns the original bytes if no smaller. Only raster uses scale and quality.';
+  }
   if (tool.id === 'encrypt') properties.confirmPassword.description = 'Optional API confirmation. If supplied, it must equal password.';
   if (tool.id === 'forms') properties.formValues = { type: 'object', additionalProperties: fieldValue, maxProperties: 10000, default: {}, description: 'Actual AcroForm field names -> values. Discover supported names, choices and types with inspectPdf.' };
   if (tool.id === 'edit') { properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 }; properties.color = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$', default: '#1a1a2e' }; allOf.push({ if: { properties: { kind: { const: 'text' } }, required: ['kind'] }, then: { required: ['text'] } }); }
@@ -112,7 +115,10 @@ export function getCatalog() {
           glm:{network:false,attachment:'glmPack',webGPU:true,maxModelBytes:LIMITS.maxGlmPackBytes}
         }} : {}),
         ...(tool.engine === 'office' ? { modeRequirements: { light: { network: false }, full: { explicitNetworkOptIn: true, crossOriginIsolated: true, completeRuntimeCacheForOffline: true, initialRuntimeBytesApprox: 263000000 } } } : {}),
-        ...(tool.id === 'compress' || tool.id === 'redact-raster' ? { rasterizesPages: true } : {}),
+        ...(tool.id === 'compress' ? {rasterizesPages:true, modeRequirements:{
+          raster:{network:false, rasterizesPages:true}, lossless:{network:false, rasterizesPages:false}
+        }} : {}),
+        ...(tool.id === 'redact-raster' ? { rasterizesPages: true } : {}),
       };
     })
   };

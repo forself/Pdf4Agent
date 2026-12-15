@@ -46,6 +46,17 @@ try{
     try{await fs.symlink(target,path.join(workspace,'escape'),process.platform==='win32'?'junction':'dir');assert.equal((await client.call('inspect',{input:'escape/outside.pdf'})).isError,true);}finally{await fs.unlink(path.join(workspace,'escape')).catch(()=>{});await fs.rm(target,{recursive:true,force:true});}
   });
   await test('real browser inspect including form schema',async()=>{const info=await inspect('advanced-form.pdf');assert.equal(pageCount(info),1);assert(JSON.stringify(info).includes('FullName'));return info;});
+  await test('lossless compression preserves an inspectable form',async()=>{
+    const result=await client.call('compress',{...args('advanced-form.pdf'),options:{compressionMode:'lossless'}});
+    const {meta}=await readOutput(result);
+    assert.equal(meta.compression.mode,'lossless');
+    assert.equal(meta.compression.outputBytes,meta.size);
+    assert.ok(meta.size<=meta.compression.inputBytes);
+    const info=await inspect(meta.path);
+    assert.equal(pageCount(info),1);
+    assert.ok(JSON.stringify(info).includes('FullName'));
+    return meta.compression;
+  });
   await test('merge actual PDFs and inspect five output pages',async()=>{const r=await client.call('merge',args('sample-three-pages.pdf','sample-two-pages.pdf'));const {bytes,meta}=await readOutput(r);assert.equal(bytes.subarray(0,5).toString(),'%PDF-');const info=await inspect(meta.path);assert.equal(pageCount(info),5);return {output:meta,pages:pageCount(info)};});
   await test('per-input range and reorder preserve selected actual pages',async()=>{const merged=await client.call('merge',{inputs:[{path:'sample-three-pages.pdf',range:'2-3'},{path:'sample-two-pages.pdf',range:'2'}]});const {meta}=await readOutput(merged);assert.equal(pageCount(await inspect(meta.path)),3);const reordered=await client.call('reorder',{...args(meta.path),options:{indices:[2,0,1]}});const {meta:ordered}=await readOutput(reordered);assert.equal(pageCount(await inspect(ordered.path)),3);const text=await readOutput(await client.call('extract-text',args(ordered.path)));const content=text.bytes.toString();assert.match(content,/B2/);assert.match(content,/A2/);assert.match(content,/A3/);assert(content.indexOf('B2')<content.indexOf('A2')&&content.indexOf('A2')<content.indexOf('A3'));return {output:ordered};});
   await test('image attachment, PNG to PDF and actual output rendering',async()=>{const marked=await readOutput(await client.call('watermark',{...args('sample-three-pages.pdf'),options:{watermarkType:'image',watermarkImage:{path:'advanced-signature.png'},opacity:1}}));const rendered=await readOutput(await client.call('pdf-images',{...args(marked.meta.path),options:{range:'1',format:'png',scale:1}}));assert.deepEqual(Array.from(rendered.bytes.subarray(0,8)),[137,80,78,71,13,10,26,10]);const pngPdf=await readOutput(await client.call('images',args('sample.png')));assert.equal(pageCount(await inspect(pngPdf.meta.path)),1);return {rendered:rendered.meta};});

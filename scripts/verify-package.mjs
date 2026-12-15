@@ -22,7 +22,12 @@ if(Object.keys(archive.files).length!==release.files.length+1)throw Error('Unexp
 for(const entry of release.files){const data=await bytes(entry.path);if(entry.bytes!==data.length||entry.sha256!==hash(data)||!data.equals(await readFile(path.join(root,entry.path))))throw Error('Release content mismatch: '+entry.path);}
 if(!packaged.equals(await readFile(path.join(root,'downloads/Pdf4Agent.zip'))))throw Error('Static download differs');
 if(!(await readFile(path.join(root,'downloads/Pdf4Agent.zip.sha256'),'utf8')).startsWith(hash(packaged)+'  Pdf4Agent.zip'))throw Error('Static download checksum differs');
-for(const file of offline.files){digest.update(file);digest.update(await bytes(file));}
+if(new Set(offline.files).size!==offline.files.length) throw Error('Duplicate offline resource');
+for(const file of offline.files){
+  const content=await bytes(file);
+  if(offline.integrity[file]!=='sha256-'+createHash('sha256').update(content).digest('base64'))throw Error('Offline integrity mismatch: '+file);
+  digest.update(file);digest.update(content);
+}
 if(digest.digest('hex').slice(0,20)!==offline.version)throw Error('Offline resource bytes do not match the ZIP manifest.');
 const reports=['verification','advanced-verification','ocr-verification','offline-verification','office-verification','office-independent','advanced-engine-verification','advanced-native-verification','forms-verification','forms-independent','reverse-office-verification','reverse-office-independent','reverse-office-desktop','pdf-office-export-engine','office-export-writers-verification'];
 for(const name of reports){
@@ -89,6 +94,18 @@ if(!baseline || !winner || baseline.characters!==winner.characters || winner.wri
 const ppStudy=await json('tests/pp-preprocessing-report.json');
 const ppUI=await json('tests/handwriting-pp-ui-report.json');
 const ppAgent=await json('tests/handwriting-api-mcp-report.json');
+if (ppUI.baseline) {
+  const controlFile='tests/evidence/pp-108dpi-control.json';
+  const control=await json(controlFile);
+  if (hash(await bytes(controlFile))!==ppUI.baseline.sha256 || !control.pass || control.networkRequests.length ||
+      control.workerHashes.pp!==ablation.workerSHA256['pp:release'] || control.modelPacks.pp!==packPin[1] ||
+      control.browser!==ppUI.browser || control.cpu!==ppUI.cpu || control.corpusSHA256!==ppUI.corpusSHA256 ||
+      control.runs.length!==ppUI.pages.before.length || control.runs.some(run=>{
+        const page=ppUI.pages.before.find(p=>p.sample===run.sample);
+        const prior=ablation.runs.find(r=>r.sample===run.sample && r.mode==='pp' && r.scale===1.5 && r.crop==='auto');
+        return !page || !prior || page.edits!==prior.edits || page.preview!==run.lines.map(l=>l.text).join('\n');
+      })) throw Error('PP control does not match independent worker observations');
+}
 if (!ppAgent.pass || !ppAgent.apiAndMcpExtractionMatch || !ppAgent.api.crossOrigin ||
     ppAgent.api.externalRequests!==0 || ppAgent.pack.sha256!==packPin[1]) {
   throw Error('Missing browser API and MCP round-trip for the default handwriting model');

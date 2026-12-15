@@ -10,6 +10,8 @@
   let pdfjsPromise, cjkFontPromise;
   const messages = {
     'zh-TW': {
+      optimizeError: '無法無損壓縮此 PDF。請確認檔案完整並可正常開啟。',
+      originalKept: '壓縮後沒有變小，已保留原始 PDF。',
       cancelled: '已取消處理。', invalidBytes: '檔案資料格式不正確。', noLibrary: '離線 PDF 元件尚未載入。',
       onePDF: '一次請選取一份 PDF。', twoPDFs: '請選取兩份 PDF 進行比較。', noPages: 'PDF 沒有可處理的頁面。',
       number: '{name}必須介於 {min} 至 {max}。', range: '頁碼格式不正確，請使用 1-3,5 等格式且勿超出頁數。',
@@ -27,6 +29,8 @@
       threshold: '像素通道門檻：{threshold}/255；以目前呈現結果比較，非語意比較。'
     },
     en: {
+      optimizeError: 'Lossless compression failed. Check that the PDF opens without errors.',
+      originalKept: 'Compression did not reduce the size. The original PDF was kept.',
       cancelled: 'Processing cancelled.', invalidBytes: 'Invalid file data.', noLibrary: 'The offline PDF library has not loaded.',
       onePDF: 'Select one PDF.', twoPDFs: 'Select exactly two PDFs to compare.', noPages: 'The PDF has no pages.',
       number: '{name} must be between {min} and {max}.', range: 'Use page ranges such as 1-3,5 within the document bounds.',
@@ -44,6 +48,8 @@
       threshold: 'Channel threshold: {threshold}/255; compares rendered appearance, not meaning.'
     },
     ja: {
+      optimizeError: '可逆圧縮できません。PDF が正常に開くことを確認してください。',
+      originalKept: '圧縮しても小さくならなかったため、元の PDF を保持しました。',
       cancelled: '処理をキャンセルしました。', invalidBytes: 'ファイルデータが無効です。', noLibrary: 'オフライン PDF ライブラリが読み込まれていません。',
       onePDF: 'PDF を1件選択してください。', twoPDFs: '比較する PDF を2件選択してください。', noPages: 'PDF にページがありません。',
       number: '{name}は {min} ～ {max} の範囲で指定してください。', range: '文書内のページを 1-3,5 のように指定してください。',
@@ -198,6 +204,7 @@
     if (!fonts) { fonts = {}; documentFonts.set(doc, fonts); }
     const standard = fonts.standard || (fonts.standard = await doc.embedFont(global.PDFLib.StandardFonts.Helvetica));
     try { standard.encodeText(text); return standard; } catch (_) { /* Use the bundled font for CJK and other supported glyphs. */ }
+    await global.Pdf4AgentLoadFontkit?.();
     ensure(global.fontkit, t('font'));
     if (!cjkFontPromise && global.Pdf4AgentAssets) cjkFontPromise = global.Pdf4AgentAssets.prepare('font').then(() => global.Pdf4AgentAssets.bytes('fonts/NotoSansTC-Regular.otf')).catch(error => { cjkFontPromise = null; throw error; });
     if (!cjkFontPromise) cjkFontPromise = fetch(assetURL('fonts/NotoSansTC-Regular.otf')).then(response => {
@@ -317,6 +324,38 @@
       const data = await target.save(); cancelled(signal, t);
       return [result(options, files[0].name, redact ? 'redacted' : 'compressed', data)];
     } finally { await source.destroy(); }
+  }
+  async function compress(context) {
+    const {files, options, signal, onProgress, t} = context;
+    const original = bytes(files[0].bytes, t);
+    const mode = options.compressionMode ?? 'raster';
+    let output, keptOriginal = false;
+    if (mode === 'raster') {
+      [output] = await rasterize(context);
+    } else {
+      ensure(mode === 'lossless' && global.PDFSecurity, t('optimizeError'));
+      // Apply the same protected-document policy as the editor. A warning
+      // from QPDF is a failure here. Only the repair tool accepts recovery.
+      const count = (await loadPDF(original, t)).getPageCount();
+      cancelled(signal, t);
+      try {
+        [output] = await global.PDFSecurity.process({tool:'optimize', files, options, signal,
+          onProgress: ({current, total}) => onProgress?.({current, total, message:t('preparing')})});
+      } catch (error) {
+        cancelled(signal, t);
+        throw new Error(t('optimizeError'), {cause:error});
+      }
+      cancelled(signal, t);
+      if (output.bytes.length >= original.length) {
+        keptOriginal = true;
+        output.bytes = original.slice();
+        output.warnings = [t('originalKept')];
+      } else {
+        ensure((await loadPDF(output.bytes, t)).getPageCount() === count, t('optimizeError'));
+      }
+    }
+    output.compression = {mode, inputBytes:original.length, outputBytes:output.bytes.length, keptOriginal};
+    return [output];
   }
   async function compare(context) {
     const { options, files, t, signal } = context;
@@ -514,7 +553,7 @@
     if (onProgress) onProgress({ current: 0, total: 1, message: t('preparing') });
     let outputs;
     if (tool === 'crop') outputs = await crop(context);
-    else if (tool === 'compress') outputs = await rasterize(context);
+    else if (tool === 'compress') outputs = await compress(context);
     else if (tool === 'edit') outputs = await edit(context);
     else if (tool === 'sign') outputs = await edit(context, true);
     else if (tool === 'redact-raster') outputs = await rasterize(context, true);

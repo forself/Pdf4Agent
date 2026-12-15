@@ -84,43 +84,69 @@
     const doc = await loadPDF(data);
     return { pageCount: doc.getPageCount(), pages: doc.getPages().map(page => ({ ...page.getSize(), rotation: page.getRotation().angle })) };
   }
-  async function renderDocument(data) {
+  async function renderDocument(data, signal) {
+    cancelled(signal);
     const library = await pdfjs();
+    cancelled(signal);
     const loadingTask = library.getDocument({ data: bytes(data).slice(), isEvalSupported: false, useSystemFonts: true,
       cMapUrl: assetURL('vendor/pdfjs/cmaps/'), cMapPacked: true,
       standardFontDataUrl: assetURL('vendor/pdfjs/standard_fonts/'), wasmUrl: assetURL('vendor/pdfjs/wasm/'), ...global.Pdf4AgentFileEngines?.pdfOptions });
     let passwordRequired = false;
-    loadingTask.onPassword = function () { passwordRequired = true; loadingTask.destroy(); };
-    try { return await loadingTask.promise; }
+    let destroying;
+    const stop = () => destroying ||= loadingTask.destroy().catch(() => {});
+    loadingTask.onPassword = () => { passwordRequired = true; stop(); };
+    signal?.addEventListener('abort', stop, {once:true});
+    try {
+      const doc = await loadingTask.promise;
+      cancelled(signal);
+      return doc;
+    }
     catch (error) {
-      await loadingTask.destroy().catch(() => {});
+      await stop();
+      cancelled(signal);
       if (passwordRequired || /password|encrypt/i.test(error.name + ' ' + error.message)) throw new Error('此 PDF 有密碼保護，目前無法預覽或轉換。');
       throw new Error('PDF 預覽失敗：' + error.message);
-    }
+    } finally { signal?.removeEventListener('abort', stop); }
   }
   async function canvasForPage(doc, index, scale, signal) {
     cancelled(signal);
     const page = await doc.getPage(index + 1);
-    const viewport = page.getViewport({ scale });
-    const width = Math.max(1, Math.ceil(viewport.width)), height = Math.max(1, Math.ceil(viewport.height));
-    assert(width <= 16384 && height <= 16384 && width * height <= 32000000, '此頁的輸出尺寸過大，請降低解析度。');
-    const canvas = document.createElement('canvas');
-    canvas.width = width; canvas.height = height;
-    const task = page.render({ canvasContext: canvas.getContext('2d'), viewport, background: 'rgb(255,255,255)' });
+    let canvas, task;
     const stop = () => task.cancel();
-    if (signal) signal.addEventListener('abort', stop, { once: true });
-    try { await task.promise; cancelled(signal); return canvas; }
-    catch (error) { canvas.width = canvas.height = 0; cancelled(signal); throw error; }
-    finally { if (signal) signal.removeEventListener('abort', stop); page.cleanup(); }
+    try {
+      cancelled(signal);
+      const viewport = page.getViewport({ scale });
+      const width = Math.max(1, Math.ceil(viewport.width)), height = Math.max(1, Math.ceil(viewport.height));
+      assert(width <= 16384 && height <= 16384 && width * height <= 32000000, '此頁的輸出尺寸過大，請降低解析度。');
+      canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      task = page.render({ canvasContext: canvas.getContext('2d'), viewport, background: 'rgb(255,255,255)' });
+      signal?.addEventListener('abort', stop, { once: true });
+      await task.promise;
+      cancelled(signal);
+      return canvas;
+    } catch (error) { if (canvas) canvas.width = canvas.height = 0; cancelled(signal); throw error; }
+    finally { signal?.removeEventListener('abort', stop); page.cleanup(); }
+  }
+  // A preview owns one PDF.js document. Page changes cancel only the render,
+  // while replacing the file disposes the worker transport and parsed document.
+  async function openPreview(data, signal) {
+    const doc = await renderDocument(data, signal);
+    let closing;
+    async function render(pageIndex = 0, scale = .3, pageSignal) {
+      cancelled(pageSignal);
+      if (closing) throw new DOMException('已取消處理。', 'AbortError');
+      assert(Number.isInteger(pageIndex) && pageIndex >= 0 && pageIndex < doc.numPages, '預覽頁碼超出範圍。');
+      const canvas = await canvasForPage(doc, pageIndex, finite(scale, .3, .05, 2, '預覽倍率'), pageSignal);
+      try { return { url: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height }; }
+      finally { canvas.width = canvas.height = 0; }
+    }
+    return {pageCount:doc.numPages, render, close:() => closing ||= doc.destroy()};
   }
   async function thumbnail(data, pageIndex = 0, scale = 0.3) {
-    const doc = await renderDocument(data);
-    let canvas;
-    try {
-      assert(Number.isInteger(pageIndex) && pageIndex >= 0 && pageIndex < doc.numPages, '預覽頁碼超出範圍。');
-      canvas = await canvasForPage(doc, pageIndex, finite(scale, .3, .05, 2, '預覽倍率'));
-      return { url: canvas.toDataURL('image/png'), width: canvas.width, height: canvas.height };
-    } finally { if (canvas) canvas.width = canvas.height = 0; await doc.destroy(); }
+    const preview = await openPreview(data);
+    try { return await preview.render(pageIndex, scale); }
+    finally { await preview.close(); }
   }
   function canvasBytes(canvas, mime, quality) {
     return new Promise((resolve, reject) => canvas.toBlob(async blob => {
@@ -153,13 +179,19 @@
       if (canvas) canvas.width = canvas.height = 0;
     }
   }
-  async function copyPages(doc, indices, signal) {
-    const out = await global.PDFLib.PDFDocument.create();
-    for (let offset = 0; offset < indices.length; offset += 25) {
+  async function copyPages(doc, indices, signal, destination) {
+    const { PDFDocument, PDFObjectCopier, PDFPage } = global.PDFLib;
+    const out = destination || await PDFDocument.create();
+    // Each pdf-lib copyPages call starts a new object map. Keep one per
+    // source/destination pair so shared images and fonts survive batch yields.
+    await doc.flush();
+    const pages = doc.getPages();
+    const copier = PDFObjectCopier.for(doc.context, out.context);
+    for (let offset = 0; offset < indices.length; offset++) {
       cancelled(signal);
-      const pages = await out.copyPages(doc, indices.slice(offset, offset + 25));
-      pages.forEach(page => out.addPage(page));
-      await new Promise(resolve => setTimeout(resolve, 0));
+      const node = copier.copy(pages[indices[offset]].node);
+      out.addPage(PDFPage.of(node, out.context.register(node), out));
+      if ((offset + 1) % 25 === 0) await new Promise(resolve => setTimeout(resolve, 0));
     }
     return out;
   }
@@ -169,6 +201,7 @@
       standard.encodeText(text);
       return standard;
     } catch (_) {
+      await global.Pdf4AgentLoadFontkit?.();
       assert(global.fontkit, '中文字型處理程式庫尚未載入。');
       if (!chineseFontBytes && global.Pdf4AgentAssets) {
         await global.Pdf4AgentAssets.prepare('font');
@@ -207,6 +240,15 @@
     const sourceName = stem(files[0].name);
     const save = async (doc, name) => { cancelled(signal); progress(1, 1, '正在產生 PDF…'); const result = fileResult(name, await doc.save()); cancelled(signal); return result; };
     let results;
+    // Enforce the caller's cumulative bound before retaining the next output.
+    let outputBytes = 0;
+    const appendOutput = result => {
+      outputBytes += result.bytes.byteLength;
+      if (outputBytes > request.maxOutputBytes) {
+        throw Object.assign(new Error('Combined output bytes exceed the result limit.'), {code:'RESOURCE_LIMIT'});
+      }
+      results.push(result);
+    };
 
     if (tool === 'merge') {
       const doc = await PDFDocument.create();
@@ -214,11 +256,8 @@
         progress(i, files.length, `正在合併第 ${i + 1}／${files.length} 份文件…`);
         const src = await loadPDF(files[i].bytes, files[i].name);
         const indices = parseRange(files[i].range, src.getPageCount());
-        for (let offset = 0; offset < indices.length; offset += 25) {
-          cancelled(signal);
-          const pages = await doc.copyPages(src, indices.slice(offset, offset + 25)); pages.forEach(page => doc.addPage(page));
-          await new Promise(resolve => setTimeout(resolve, 0));
-        }
+        await copyPages(src, indices, signal, doc);
+        if (i % 8 === 7) await new Promise(resolve => setTimeout(resolve, 0));
       }
       results = [await save(doc, '合併文件.pdf')];
     } else if (tool === 'images') {
@@ -248,7 +287,7 @@
       results = [await save(doc, '圖片文件.pdf')];
     } else if (tool === 'pdf-images') {
       assert(files.length === 1, 'PDF 轉圖片一次請選取一份 PDF。');
-      const doc = await renderDocument(files[0].bytes);
+      const doc = await renderDocument(files[0].bytes, signal);
       results = [];
       try {
         const indices = selectedPages(options, doc.numPages);
@@ -258,7 +297,7 @@
         for (let i = 0; i < indices.length; i++) {
           progress(i, indices.length, `正在輸出第 ${indices[i] + 1} 頁…`);
           const canvas = await canvasForPage(doc, indices[i], scale, signal);
-          try { results.push(fileResult(`${sourceName}_第${String(indices[i] + 1).padStart(3, '0')}頁.${ext}`, await canvasBytes(canvas, mime, quality), mime)); }
+          try { appendOutput(fileResult(`${sourceName}_第${String(indices[i] + 1).padStart(3, '0')}頁.${ext}`, await canvasBytes(canvas, mime, quality), mime)); }
           finally { canvas.width = canvas.height = 0; }
         }
       } finally { await doc.destroy(); }
@@ -267,20 +306,26 @@
       const doc = await loadPDF(files[0].bytes, files[0].name), count = doc.getPageCount();
       const indices = selectedPages(options, count);
       if (tool === 'split') {
-        let groups;
+        let groupCount, groupAt;
         if (options.splitMode === 'ranges') {
           assert(String(options.ranges || '').trim(), '請填寫分割範圍，例如 1-3;4-6。');
-          groups = String(options.ranges).split(/[;；\n]/).map(group => { assert(group.trim(), '分割範圍不可留白。'); return parseRange(group, count); });
+          const ranges = String(options.ranges).split(/[;；\n]/);
+          assert(ranges.every(group => group.trim()), '分割範圍不可留白。');
+          groupCount = ranges.length;
+          groupAt = index => parseRange(ranges[index], count);
         } else {
           const every = options.splitMode === 'every' ? finite(options.every, 1, 1, 100000, '每份頁數') : 1;
           assert(Number.isInteger(every), '每份頁數必須是整數。');
-          groups = []; for (let i = 0; i < indices.length; i += every) groups.push(indices.slice(i, i + every));
+          groupCount = Math.ceil(indices.length / every);
+          groupAt = index => indices.slice(index * every, (index + 1) * every);
         }
         results = [];
-        for (let i = 0; i < groups.length; i++) {
-          progress(i, groups.length, `正在分割第 ${i + 1}／${groups.length} 份…`);
-          const out = await copyPages(doc, groups[i], signal);
-          results.push(fileResult(`${sourceName}_分割${String(i + 1).padStart(3, '0')}.pdf`, await out.save()));
+        for (let i = 0; i < groupCount; i++) {
+          progress(i, groupCount, `正在分割第 ${i + 1}／${groupCount} 份…`);
+          const out = await copyPages(doc, groupAt(i), signal);
+          cancelled(signal);
+          appendOutput(fileResult(`${sourceName}_分割${String(i + 1).padStart(3, '0')}.pdf`, await out.save()));
+          if (i % 8 === 7) await new Promise(resolve => setTimeout(resolve, 0));
         }
       } else if (tool === 'extract' || tool === 'delete' || tool === 'reorder') {
         let keep = indices;
@@ -348,5 +393,5 @@
     return results;
   }
 
-  global.PDFTools = Object.freeze({ parseRange, inspectPDF, thumbnail, fontFor, process });
+  global.PDFTools = Object.freeze({ parseRange, inspectPDF, openPreview, thumbnail, fontFor, process });
 })(typeof window !== 'undefined' ? window : globalThis);

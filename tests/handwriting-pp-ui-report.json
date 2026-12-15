@@ -1,7 +1,7 @@
 {
   "method": "Independent fresh offline browser launches in alternating paired order. Times run from OCR button click until both the first nonempty visible text preview and the downloadable PDF are ready; includes model ZIP verification, runtime/model initialization, all-page processing and PDF generation. Excludes app/scan opening, manual file selection, saving to disk and independent reader checks. OS file cache is not cleared.",
   "channel": "msedge",
-  "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+  "cpu": "Intel(R) Core(TM) i9-14900HX",
   "modelPackSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
   "corpusSHA256": "edbd05b174e53a3231fc06aacb06dcb4acf68c1b72468b5bce4c74db09cb268f",
   "inputSHA256": "c02da9ad60b534778868217bab2c722e997ba92f5de804994c62a73e99ee7211",
@@ -21,10 +21,10 @@
     },
     "after": {
       "version": "1.8.2",
-      "allJsDirectorySHA256": "61ae9ec64fb04ac6903517925743405d98acb78ab210b897c2fbddcf031557ef",
+      "allJsDirectorySHA256": "09d4836a1edd1500e025f2295da7a3d149c2e1cc571a55ce3f14abb396a524a2",
       "runtimeSHA256": {
-        "index.html": "7167bbdecf7caf3e348eb65ad5cba5c48d23325abfb01a07fc68971a670f35a4",
-        "portable/app.js": "07b1323300660ca8c1d94f804280f0ff35cc28c89ef7926efdc7256a29cd1081",
+        "index.html": "acb0230dbd92e9c413dc46bb7a59d411479472b10633c66ae263ba05663eb759",
+        "portable/app.js": "df8fa6d23319b58cb096d4b871864501a530fb3ddfa9b16476c7cbfccce3bef0",
         "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
         "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
         "js/handwriting-worker.js": "b0d79356421fc02f84d669a455d95fcbc73394af55fa4728bc9e36742d844d08",
@@ -115,7 +115,7 @@
       },
       {
         "sample": "tamsiucheuk-titles",
-        "preview": "您幹事\n德幹事\n部長\n常积理事",
+        "preview": "您幹事\n魏幹事\n部長\n常积理事",
         "edits": 3,
         "referenceCharacters": 12,
         "referenceRows": 4,
@@ -264,61 +264,72 @@
     {
       "arm": "before",
       "scale": "1.5",
-      "seconds": 3.604,
+      "seconds": 2.066,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.114,
+      "seconds": 3.007,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.235,
+      "seconds": 2.941,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "1.5",
-      "seconds": 3.579,
+      "seconds": 2.088,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "1.5",
-      "seconds": 3.773,
+      "seconds": 2.073,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 4.987,
+      "seconds": 2.955,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.178,
+      "seconds": 2.967,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "1.5",
-      "seconds": 3.582,
+      "seconds": 2.067,
       "webRequests": [],
       "pageErrors": []
     }
   ],
-  "browser": "158.0.4370.33",
+  "baseline": {
+    "sha256": "1c1bee911f9895e182ac77216e6f90050a1e7dd195e6a15c477ad343b892ec8a",
+    "worker": "8b65697a36be5c522c5af4f97c007e830a4234a60499204ebafb1e7bcca30ffa",
+    "variations": [
+      {
+        "sample": "tamsiucheuk-titles",
+        "published": "您幹事\n德幹事\n部長\n常积理事",
+        "measured": "您幹事\n魏幹事\n部長\n常积理事"
+      }
+    ]
+  },
+  "browser": "157.0.4341.42",
   "treatment": "both",
   "summary": {
     "before": {
@@ -327,7 +338,7 @@
       "cer": 0.2222222222222222,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 3.593
+      "medianSeconds": 2.0700000000000003
     },
     "after": {
       "errors": 16,
@@ -335,7 +346,7 @@
       "cer": 0.19753086419753085,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 5.146
+      "medianSeconds": 2.9610000000000003
     }
   },
   "pass": true

@@ -1,5 +1,16 @@
 /** Public Bricks4Agent APIs and declarative application controls. */
-import { BasicButton, FeatureCard, Notification, TextInput, NumberInput, Dropdown, Checkbox, Progress, Locale, escapeHtml, raw } from '../lib/ui_components/index.js';
+// Use each component's public entry point. The root barrel also evaluates
+// editors, maps and charts that the toolbox never displays.
+import {BasicButton} from '../lib/ui_components/common/BasicButton/index.js';
+import {FeatureCard} from '../lib/ui_components/common/FeatureCard/index.js';
+import {Notification} from '../lib/ui_components/common/Notification/index.js';
+import {Progress} from '../lib/ui_components/common/Progress/index.js';
+import {TextInput} from '../lib/ui_components/form/TextInput/index.js';
+import {NumberInput} from '../lib/ui_components/form/NumberInput/index.js';
+import {Dropdown} from '../lib/ui_components/form/Dropdown/index.js';
+import {Checkbox} from '../lib/ui_components/form/Checkbox/index.js';
+import Locale from '../lib/ui_components/i18n/index.js';
+import {escapeHtml, raw} from '../lib/ui_components/utils/security.js';
 import { catalogs, supportedLanguages } from './i18n/catalogs.js';
 import { toolSchemas, outputNameField } from './tool-config.js';
 const records=new Map(),forms=new WeakMap(),sourceKeys=new Map(),buttonSources=new WeakMap();

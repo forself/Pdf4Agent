@@ -2,6 +2,14 @@ import { registerMessages, t } from './bricks-ui.js';
 
 // Application copy lives in catalogs, never in component implementations.
 const messages = {
+  allPages:['全選','All','すべて'],
+  oddPages:['奇數頁','Odd pages','奇数ページ'],
+  evenPages:['偶數頁','Even pages','偶数ページ'],
+  invertPages:['反向選取','Invert','選択を反転'],
+  noPages:['取消全選','Clear selection','選択を解除'],
+  selectedCount:['已選 {count}／{total} 頁','{count} of {total} selected','{total} ページ中 {count} ページ選択'],
+  originalKept:['壓縮後沒有變小，已保留原始 PDF。','Compression did not reduce the size. The original PDF was kept.','圧縮しても小さくならなかったため、元の PDF を保持しました。'],
+  sizeChange:['檔案大小 {before} → {after}（{change}）','File size {before} → {after} ({change})','ファイルサイズ {before} → {after}（{change}）'],
   resourceCount:['{loaded} / {total} 項','{loaded} / {total} items','{loaded} / {total} 件'],
   offlineCount:['正在儲存離線資源 · {loaded} / {total} 項','Saving offline resources · {loaded} / {total}','オフライン用リソースを保存中 · {loaded} / {total} 件'],
   exportLoading:['正在載入 Office 匯出元件…','Loading the Office export components…','Office 書き出し用のコンポーネントを読み込み中…'],

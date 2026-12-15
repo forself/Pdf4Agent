@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import {getCatalog,normalizeOptions} from '../api/catalog.js';
 import {toolDefinitions,toolSchemas} from '../js/tool-config.js';
+import {readBytes} from '../api/runtime.js';
+for (const n of [1, 2, 3, 256, 65537]) {
+  const original = Uint8Array.from({length:n}, (_, i) => i & 255);
+  const encoded = Buffer.from(original).toString('base64');
+  assert.deepEqual(await readBytes(encoded,n),original);
+  await assert.rejects(readBytes(encoded,n-1),{code:'RESOURCE_LIMIT'});
+}
+for (const input of ['A','A===','Zm 8','data:application/pdf;base64,AA==']) {
+  await assert.rejects(readBytes(input),{code:'VALIDATION_ERROR'});
+}
 const catalog=getCatalog();
 assert.equal(catalog.tools.length,31);
 assert.deepEqual(catalog.tools.map(t=>t.id),toolDefinitions.map(t=>t.id));
@@ -12,6 +22,9 @@ for(const tool of catalog.tools){
 assert.equal(normalizeOptions('watermark').text,'FOR REFERENCE');
 assert.equal(normalizeOptions('pdf-images').scale,1.5);
 assert.equal(normalizeOptions('forms').flatten,false);
+assert.equal(normalizeOptions('compress').compressionMode,'raster');
+assert.equal(normalizeOptions('compress',{compressionMode:'lossless'}).compressionMode,'lossless');
+assert.throws(()=>normalizeOptions('compress',{compressionMode:'invalid'}),{code:'VALIDATION_ERROR'});
 assert.equal(catalog.tools.find(tool=>tool.id==='ocr').modeRequirements.glm.maxModelBytes,1024*1048576);
 assert.equal(normalizeOptions('ocr').ocrMode,'print');
 assert.equal(normalizeOptions('ocr').scale,1.5);

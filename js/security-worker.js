@@ -21,14 +21,31 @@ self.onmessage = async function (event) {
       const random = crypto.getRandomValues(new Uint8Array(32));
       owner = Array.from(random, value => value.toString(16).padStart(2, '0')).join('');
     }
-    const args = tool === 'repair' ? ['/input.pdf','--object-streams=generate','/output.pdf'] : tool === 'encrypt'
-      ? ['/input.pdf', '--encrypt', '--user-password=' + password, '--owner-password=' + owner, '--bits=256', '--', '/output.pdf']
-      : ['--password=' + password, '--decrypt', '/input.pdf', '/output.pdf'];
-    progress(2, tool === 'encrypt' ? '正在使用 AES-256 加密…' : '正在以提供的密碼解密…');
+    let args;
+    switch (tool) {
+      case 'optimize':
+        // Recompress Flate streams without resampling images or converting to JPEG.
+        args = ['/input.pdf', '--object-streams=generate', '--compress-streams=y', '--recompress-flate', '--compression-level=9', '/output.pdf'];
+        progress(2, '正在壓縮 PDF 結構…');
+        break;
+      case 'repair':
+        args = ['/input.pdf','--object-streams=generate','/output.pdf'];
+        progress(2, '正在修復 PDF 結構…');
+        break;
+      case 'encrypt':
+        args = ['/input.pdf', '--encrypt', '--user-password=' + password, '--owner-password=' + owner, '--bits=256', '--', '/output.pdf'];
+        progress(2, '正在使用 AES-256 加密…');
+        break;
+      case 'decrypt':
+        args = ['--password=' + password, '--decrypt', '/input.pdf', '/output.pdf'];
+        progress(2, '正在以提供的密碼解密…');
+        break;
+      default: throw Error('Unknown QPDF operation');
+    }
     let code;
     try { code = qpdf.callMain(args); }
     catch (error) { code = Number.isInteger(error.status) ? error.status : 2; }
-    if (code !== 0 && code !== 3) {
+    if (code !== 0 && (code !== 3 || tool === 'optimize')) {
       const details = lines.join('\n');
       if (/invalid password|incorrect password|password is incorrect/i.test(details)) throw new Error(tool === 'decrypt' ? '密碼不正確，無法解密此 PDF。' : '此 PDF 已有密碼保護，請先使用解密工具處理。');
       throw new Error(tool==='repair'?'PDF 修復失敗：此檔案無法由本機引擎恢復。':'PDF 加解密失敗：檔案可能損壞、不相容，或記憶體不足。');

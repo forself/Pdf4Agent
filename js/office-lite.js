@@ -81,6 +81,7 @@
   async function fonts(context, content) {
     const doc = context.pdf, standard = { normal: await doc.embedFont(global.PDFLib.StandardFonts.Helvetica), bold: await doc.embedFont(global.PDFLib.StandardFonts.HelveticaBold), italic: await doc.embedFont(global.PDFLib.StandardFonts.HelveticaOblique) };
     try { standard.normal.encodeText(content.replace(/[\r\n\t]/g, '')); return standard; } catch (_) { /* Use a real embedded CJK font. */ }
+    await global.Pdf4AgentLoadFontkit?.();
     ensure(global.fontkit, context, 'font');
     const fontProgress=loaded=>{check(context);context.onProgress?.({current:0.05,total:1,message:context.t('fontLoading'),formatMessage:locale=>translator(locale)('fontLoading'),resource:{phase:'office-font',loaded,total:1,unit:'items'}});};
     fontProgress(0);

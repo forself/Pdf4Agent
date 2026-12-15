@@ -3,7 +3,9 @@ import './advanced-copy.js';
 import './office-copy.js';
 import './office-export-copy.js';
 import './offline.js';
+import './fontkit-loader.js';
 import {createMeter} from './progress-meter.js';
+import {createPreviewSlot, formatPages} from './preview-slot.js';
 import { localizedError } from './app-copy.js';
 import { t, initializeUI, translateDOM, destroyWithin, featureCard, notify, setDisabled,
   renderToolOptions, readToolOptions, validateToolOptions, setFormDisabled, setControlValue,
@@ -81,6 +83,7 @@ $('packageBtn').onclick = async () => {
   }
 };
 const securityTools = new Set(['encrypt', 'decrypt']);
+const sourcePreview = createPreviewSlot(), resultPreview = createPreviewSlot();
 const state = {
   tool: null, category: 'all', query: '', files: [], order: [], selection: null,
   results: [], candidate: [], options: {}, busy: false, loading: false, preparing: false,
@@ -130,6 +133,7 @@ function refresh() {
 }
 function clearResults() { state.results = []; destroyWithin($('resultList')); $('resultList').replaceChildren(); $('resultPanel').classList.add('hidden'); }
 function invalidatePreview() {
+  resultPreview.reset();
   showResource(null); setProgress(0);
   clearTimeout(candidateTimer); state.candidateController?.abort(); state.candidateController = null;
   state.revision++; state.previewRevision = -1; state.candidate = []; state.rendered = null; state.previewToken++;
@@ -144,10 +148,12 @@ function invalidatePreview() {
   setDisabled($('previewPrevBtn'), true); setDisabled($('previewNextBtn'), true); clearResults(); refresh();
 }
 function resetFiles() {
+  sourcePreview.reset();
   invalidatePreview(); state.sourceToken++; state.files.forEach(file => file.url && URL.revokeObjectURL(file.url));
   state.files = []; state.order = []; state.selection = null; state.previewLimit = 24; state.formFields=[];
   $('fileInput').value = ''; destroyWithin($('fileList')); $('fileList').replaceChildren();
   destroyWithin($('pageGrid')); $('pageGrid').replaceChildren();
+  destroyWithin($('selectionActions')); $('selectionActions').replaceChildren();
   $('sourcePanel').classList.add('hidden'); $('previewPanel').classList.add('hidden');
   label($('fileSummary'), 'noFiles'); refresh();
 }
@@ -218,7 +224,7 @@ async function addFiles(incoming) {
   if (state.busy || state.loading || !state.tool) return;
   const images = isImages(), html=currentTool().input==='html', format=officeFormat(), multiple = currentTool().multiple;
   const valid = Array.from(incoming).filter(file => format?file.name.toLowerCase().endsWith('.'+format):html?/\.html?$/i.test(file.name)||file.type==='text/html':images ? /\.(png|jpe?g)$/i.test(file.name) || /^image\/(png|jpeg)$/.test(file.type) : /\.pdf$/i.test(file.name) || file.type === 'application/pdf');
-  if (!valid.length) { notify(w(format?'office.selectOffice':images?'selectImages':'selectPdf',{format:format?.toUpperCase()})); return; }
+  if (!valid.length) { notify(w(format?'office.selectOffice':html?'advanced.selectHtml':images?'selectImages':'selectPdf',{format:format?.toUpperCase()})); return; }
   if (!multiple && valid.length > 1) { notify(w('onePdf')); return; }
   state.loading = true; refresh(); let changed = false;
   try {
@@ -236,10 +242,12 @@ async function addFiles(incoming) {
       staged.push({ id: crypto.randomUUID(), name: file.name, bytes, type, modified: file.lastModified, pageCount: info?.pageCount, range: '', url: null });
     }
     if (!staged.length) return;
+    // Keep the previous document and its preview intact if inspection fails.
+    const fields = state.tool === 'forms' ? await PDFAdvanced.inspectForms(staged[0].bytes) : [];
     if (!multiple) resetFiles();
     staged.forEach(file => { if (images) file.url = URL.createObjectURL(new Blob([file.bytes], { type: file.type })); state.files.push(file); });
     if(state.tool==='forms'){
-      state.formFields=await PDFAdvanced.inspectForms(state.files[0].bytes);renderSettings();
+      state.formFields=fields;renderSettings();
       if(!editableFields().length)notify(t('advanced.noForms'));
     }
     state.selection = null; state.order = state.files[0]?.pageCount ? Array.from({ length: state.files[0].pageCount }, (_, index) => index) : [];
@@ -281,26 +289,68 @@ function selectedSourcePages() {
   if (!value.trim() && state.tool === 'delete') return [];
   return PDFTools.parseRange(value, state.files[0].pageCount);
 }
+function updateSelection(indices) {
+  state.selection = indices;
+  setControlValue('range', formatPages(indices), $('toolOptions'));
+  state.options = readToolOptions($('toolOptions'));
+  label($('selectionCount'), 'selectedCount', {count: indices.length, total: state.files[0].pageCount});
+  scheduleCandidate();
+}
+function selectionActions(selected, count) {
+  const bar = $('selectionActions');
+  destroyWithin(bar); bar.replaceChildren();
+  const visible = ['extract', 'delete'].includes(state.tool);
+  bar.classList.toggle('hidden', !visible);
+  if (!visible) return;
+  for (const key of ['allPages','oddPages','evenPages','invertPages','noPages']) {
+    action(bar, key, () => {
+      if (state.busy || state.loading) return;
+      const indices = [];
+      for (let i = 0; i < count; i++) {
+        if (key === 'allPages' || (key === 'oddPages' && i % 2 === 0) ||
+            (key === 'evenPages' && i % 2 === 1) || (key === 'invertPages' && !selected.has(i))) indices.push(i);
+      }
+      updateSelection(indices);
+      renderSourcePages();
+    }, {attributes:{'data-select-pages':key}});
+  }
+  const summary = node('span', 'help');
+  summary.id = 'selectionCount'; summary.setAttribute('aria-live', 'polite');
+  label(summary, 'selectedCount', {count:selected.size, total:count});
+  bar.append(summary);
+}
 async function renderSourcePages() {
-  const token = ++state.sourceToken, root = $('pageGrid'); destroyWithin(root); root.replaceChildren();
+  const token = ++state.sourceToken, root = $('pageGrid');
   const file = state.files[0], visible = Boolean(file) && !officeFormat()&&!['merge', 'encrypt', 'decrypt','repair','html','compare'].includes(state.tool);
-  $('sourcePanel').classList.toggle('hidden', !visible); if (!visible) return;
-  const images = isImages(); let selected = [];
-  try { if (!images) selected = selectedSourcePages(); } catch { /* invalid input remains visible in preview */ }
+  const previous = new Map();
+  if (visible && !isImages() && root.dataset.file === file.id) {
+    for (const card of root.children) {
+      const img = card.querySelector('img[src]');
+      if (img) previous.set(Number(card.dataset.page), img);
+    }
+  }
+  destroyWithin(root); root.replaceChildren();
+  $('sourcePanel').classList.toggle('hidden', !visible);
+  if (!visible) { sourcePreview.reset(); return; }
+  root.dataset.file = file.id;
+  const images = isImages(), selected = new Set();
+  if (['extract', 'delete'].includes(state.tool)) {
+    try { for (const page of selectedSourcePages()) selected.add(page); }
+    catch { /* The next valid selection replaces the malformed draft. */ }
+  }
+  selectionActions(selected, file.pageCount);
   const list = images ? state.files.map((_, i) => i) : state.tool === 'reorder' ? state.order : Array.from({ length: file.pageCount }, (_, i) => i);
   $('morePagesBtn').classList.toggle('hidden', list.length <= state.previewLimit);
   for (const [position, page] of list.slice(0, state.previewLimit).entries()) {
     const card = node('div', 'page-card'); card.dataset.page = page;
-    const image = new Image(); image.alt = w('sourcePage', { page: page + 1 }); image.loading = 'lazy'; card.append(image);
+    const image = previous.get(page) || new Image(); image.alt = w('sourcePage', { page: page + 1 }); image.loading = 'lazy'; card.append(image);
     if (images) image.src = state.files[page].url;
     const pageLabel = node('div', 'page-label'); pageLabel.append(node('span', '', w('sourcePage', { page: page + 1 })));
     if (['extract', 'delete'].includes(state.tool)) {
       const host = node('span', 'page-select');
-      const checkbox = mountComponent('Checkbox', host, { checked: selected.includes(page), onChange: checked => {
-        const set = new Set(selectedSourcePages()); if (checked) set.add(page); else set.delete(page);
-        state.selection = Array.from(set).sort((a, b) => a - b);
-        setControlValue('range', state.selection.map(i => i + 1).join(','), $('toolOptions'));
-        state.options = readToolOptions($('toolOptions')); scheduleCandidate();
+      const checkbox = mountComponent('Checkbox', host, { checked: selected.has(page), onChange: checked => {
+        if (checked) selected.add(page); else selected.delete(page);
+        updateSelection(Array.from(selected).sort((a, b) => a - b));
       } });
       const input = checkbox.element.querySelector('input'); input.dataset.page = page; input.setAttribute('aria-label', w('selectPage', { page: page + 1 }));
       pageLabel.append(host);
@@ -317,9 +367,17 @@ async function renderSourcePages() {
     root.append(card);
   }
   if (images) return;
+  const {ready, signal} = sourcePreview.start(file.bytes);
+  let preview;
+  try { preview = await ready; }
+  catch {
+    if (token === state.sourceToken) for (const img of root.querySelectorAll('img:not([src])')) img.alt = w('previewUnsupported');
+    return;
+  }
   for (const card of root.children) {
-    if (token !== state.sourceToken) return;
-    try { const result = await PDFTools.thumbnail(file.bytes, Number(card.dataset.page), .24); if (token !== state.sourceToken) return; card.querySelector('img').src = result.url; }
+    if (signal.aborted || token !== state.sourceToken) return;
+    if (previous.has(Number(card.dataset.page))) continue;
+    try { const result = await preview.render(Number(card.dataset.page), .24, signal); if (token !== state.sourceToken) return; card.querySelector('img').src = result.url; }
     catch { if (token === state.sourceToken) card.querySelector('img').alt = w('previewUnsupported'); }
   }
 }
@@ -334,7 +392,9 @@ async function collectOptions() {
     if (options.ocrMode !== 'handwriting') delete options.handwritingPack;
   }
   if (['extract', 'delete'].includes(state.tool)) {
-    const selected = selectedSourcePages(); if (!selected.length) throw new Error(w('rangeError')); options.indices = selected;
+    const selected = selectedSourcePages();
+    if (!selected.length) throw Object.assign(new Error(w('selectPageError')), {messageKey:'work.selectPageError'});
+    options.indices = selected;
   }
   if (state.tool === 'reorder') options.indices = state.order.slice();
   if (state.tool === 'encrypt' && options.password !== options.confirmPassword) throw new Error(w('passwordMismatch'));
@@ -405,7 +465,7 @@ async function buildCandidate(revision, explicit = false) {
   } catch (error) {
     if (revision !== state.revision || controller.signal.aborted) return false;
     state.candidate = []; state.previewRevision = -1; state.rendered = null;
-    const errorParams = currentTool().engine==='officeExport' && error.code?.startsWith('PDF_OFFICE_')
+    const errorParams = error.messageKey ? {messageKey:error.messageKey} : currentTool().engine==='officeExport' && error.code?.startsWith('PDF_OFFICE_')
       ? {messageKey:`reverse.errors.${error.code.slice(11)}`,messageParams:error.params}
       : {message:error.code==='OFFICE_ENGINE_UNAVAILABLE'?w('office.officeUnavailable'):error.code==='OFFICE_ISOLATION_REQUIRED'?w('office.officeIsolation'):state.tool==='repair'?w('advanced.repairError'):['advanced','ocr','office','officeExport'].includes(currentTool().engine)?error.message:localizedError(error)};
     previewStatus('previewError', errorParams); status('previewError', errorParams, true); return false;
@@ -431,7 +491,12 @@ async function renderCandidatePage() {
   if (officeExport) state.rendered = null;
   const warnings = officeExport ? (result.warningKeys || []).filter(key => key!=='reverse.warnings.layout'||state.tool==='pdf-pptx').map(key => t(key, {pages: (result.skippedPages || []).join(', ')}))
     : result.warningKeys && warningEngine?.translateWarnings ? warningEngine.translateWarnings(result.warningKeys,getLanguage()) : result.warnings || [];
-  $('resultWarnings').textContent=warnings.join('\n');
+  if (result.compression) {
+    const {inputBytes, outputBytes, keptOriginal} = result.compression;
+    const change = (outputBytes / inputBytes - 1).toLocaleString(getLanguage(), {style:'percent', maximumFractionDigits:1, signDisplay:'exceptZero'});
+    $('resultWarnings').textContent = w('sizeChange', {before:bytesLabel(inputBytes), after:bytesLabel(outputBytes), change}) +
+      (keptOriginal ? '\n' + w('originalKept') : '');
+  } else $('resultWarnings').textContent=warnings.join('\n');
   const officeHost=$('resultPreviewOffice'); officeHost.classList.add('hidden');
   if (officeExport) { officeHost.replaceChildren(); delete officeHost.dataset.pageIndex; }
   const img = $('resultPreviewImg'); img.classList.add('hidden');$('resultPreviewText').classList.add('hidden'); $('previewEmpty').classList.remove('hidden'); previewStatus('previewBuilding');
@@ -478,11 +543,13 @@ async function renderCandidatePage() {
       const text=new TextDecoder().decode(result.bytes);$('resultPreviewText').textContent=text;$('resultPreviewText').classList.remove('hidden');$('previewEmpty').classList.add('hidden');
       state.rendered={resultIndex:state.outputIndex,pageIndex:0,text};$('previewPageLabel').textContent='';setDisabled($('previewPrevBtn'),true);setDisabled($('previewNextBtn'),true);previewStatus('previewReady');return;
     }
-    const info = pdf ? await PDFTools.inspectPDF(result.bytes) : { pageCount: 1 };
+    const view = pdf ? resultPreview.start(result.bytes) : null;
+    const info = pdf ? await view.ready : { pageCount: 1 };
+    if (token !== state.previewToken || revision !== state.revision) return;
     const pageIndex = Math.min(state.pageIndex, info.pageCount - 1);
     const scale = 1;
     let url;
-    if (pdf) url = (await PDFTools.thumbnail(result.bytes, pageIndex, scale)).url;
+    if (pdf) url = (await info.render(pageIndex, scale, view.signal)).url;
     else url = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(new Blob([result.bytes], { type: result.mime })); });
     if (token !== state.previewToken || revision !== state.revision) return;
     img.src = url; img.alt = w('previewPage', { page: pageIndex + 1, total: info.pageCount }); await img.decode();

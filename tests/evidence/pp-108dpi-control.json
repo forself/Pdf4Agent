@@ -1,0 +1,581 @@
+{
+  "method": "Native file:// PDF.js page rendering, unmodified installed model packs, one warm worker per model. Wall time from worker message to line results, excluding initialization, PDF rendering and export. Character edit distance on NFC text with whitespace removed; case, punctuation and character forms retained.",
+  "browser": "157.0.4341.42",
+  "cpu": "Intel(R) Core(TM) i9-14900HX",
+  "corpusSHA256": "edbd05b174e53a3231fc06aacb06dcb4acf68c1b72468b5bce4c74db09cb268f",
+  "split": "holdout",
+  "variant": "release",
+  "scales": [
+    1.5
+  ],
+  "crops": [
+    "auto"
+  ],
+  "modelPacks": {
+    "pp": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9"
+  },
+  "workerHashes": {
+    "pp": "8b65697a36be5c522c5af4f97c007e830a4234a60499204ebafb1e7bcca30ffa"
+  },
+  "runs": [
+    {
+      "sample": "hsuyauwai-occupation",
+      "writer": "hsuyauwai",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "5fac0b9b222f558b5f1f4d63708ddd96176cf2156a36295a07046926c360b718",
+      "reference": "風險管理部門法務主任",
+      "referenceBoxes": [
+        [
+          15,
+          15,
+          227,
+          57
+        ]
+      ],
+      "refChars": 10,
+      "edits": 6,
+      "seconds": 0.103,
+      "detectedBoxes": [
+        [
+          12,
+          17,
+          228,
+          53
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            12,
+            17,
+            228,
+            53
+          ],
+          "text": "风险管现部門张务主化"
+        }
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "writer": "hsuyauwai",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "4c636356e5937672bd79868946808af9244f34c51261259f5ed860bbab171e68",
+      "reference": "貿易",
+      "referenceBoxes": [
+        [
+          15,
+          15,
+          56,
+          56
+        ]
+      ],
+      "refChars": 2,
+      "edits": 1,
+      "seconds": 0.059,
+      "detectedBoxes": [
+        [
+          6,
+          9,
+          61,
+          58
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            6,
+            9,
+            61,
+            58
+          ],
+          "text": "贸易"
+        }
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "writer": "orchongshing",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "e873fe9d62b5e8dab133a552d1d7cad033035b633aa1a8fba3c4fcb7a81aae0c",
+      "reference": "香港特別行政區立法會\n議員",
+      "referenceBoxes": [
+        [
+          24,
+          15,
+          342,
+          72
+        ],
+        [
+          34,
+          66,
+          128,
+          108
+        ]
+      ],
+      "refChars": 12,
+      "edits": 4,
+      "seconds": 0.164,
+      "detectedBoxes": [
+        [
+          1,
+          15,
+          364,
+          62
+        ],
+        [
+          5,
+          63,
+          137,
+          106
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            1,
+            15,
+            364,
+            62
+          ],
+          "text": "香览特则行政区立法會"
+        },
+        {
+          "box": [
+            5,
+            63,
+            137,
+            106
+          ],
+          "text": "請員"
+        }
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "writer": "orchongshing",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "d122036481fcd1dc5887de0c3206553af1f5fbfae7600a066794373670bd1845",
+      "reference": "社會服務",
+      "referenceBoxes": [
+        [
+          24,
+          16,
+          206,
+          59
+        ]
+      ],
+      "refChars": 4,
+      "edits": 1,
+      "seconds": 0.074,
+      "detectedBoxes": [
+        [
+          1,
+          15,
+          222,
+          63
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            1,
+            15,
+            222,
+            63
+          ],
+          "text": "社會服伤"
+        }
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "writer": "tamsiucheuk",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "7f98e31a28794993a1c1d3b59bc01a03f79513429a05ae3d5fa7a8e5df4cc6d4",
+      "reference": "項目主任",
+      "referenceBoxes": [
+        [
+          19,
+          16,
+          146,
+          60
+        ]
+      ],
+      "refChars": 4,
+      "edits": 1,
+      "seconds": 0.078,
+      "detectedBoxes": [
+        [
+          1,
+          12,
+          168,
+          67
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            1,
+            12,
+            168,
+            67
+          ],
+          "text": "项目主任"
+        }
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "writer": "tamsiucheuk",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "bee4af2f7e81b55433791a15c9f41fddb2009e29719d036a0f24d073dbbd0611",
+      "reference": "社區服務",
+      "referenceBoxes": [
+        [
+          16,
+          16,
+          138,
+          59
+        ]
+      ],
+      "refChars": 4,
+      "edits": 0,
+      "seconds": 0.065,
+      "detectedBoxes": [
+        [
+          0,
+          15,
+          158,
+          65
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            0,
+            15,
+            158,
+            65
+          ],
+          "text": "社區服務"
+        }
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "writer": "tamsiucheuk",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "8522983b8756739d87bbaf7e452281f389d910a74eb061967d81d7f750d91634",
+      "reference": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社團聯會",
+      "referenceBoxes": [
+        [
+          18,
+          15,
+          306,
+          53
+        ],
+        [
+          24,
+          57,
+          305,
+          99
+        ],
+        [
+          28,
+          109,
+          207,
+          146
+        ],
+        [
+          37,
+          162,
+          231,
+          198
+        ]
+      ],
+      "refChars": 25,
+      "edits": 1,
+      "seconds": 0.288,
+      "detectedBoxes": [
+        [
+          0,
+          6,
+          326,
+          57
+        ],
+        [
+          0,
+          52,
+          326,
+          107
+        ],
+        [
+          12,
+          109,
+          229,
+          149
+        ],
+        [
+          2,
+          157,
+          232,
+          203
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            0,
+            6,
+            326,
+            57
+          ],
+          "text": "彩盈邨居民聯會"
+        },
+        {
+          "box": [
+            0,
+            52,
+            326,
+            107
+          ],
+          "text": "彩德邨居民聯會"
+        },
+        {
+          "box": [
+            12,
+            109,
+            229,
+            149
+          ],
+          "text": "觀塘民聯會"
+        },
+        {
+          "box": [
+            2,
+            157,
+            232,
+            203
+          ],
+          "text": "九龍社团聯會"
+        }
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "writer": "tamsiucheuk",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "b8f80bf43f3a6336f71ac84805642dcf18d4dd05329fdb3f67f9da02a1c58057",
+      "reference": "總幹事\n總幹事\n部長\n常務理事",
+      "referenceBoxes": [
+        [
+          19,
+          15,
+          104,
+          53
+        ],
+        [
+          24,
+          64,
+          104,
+          99
+        ],
+        [
+          27,
+          115,
+          90,
+          146
+        ],
+        [
+          30,
+          166,
+          146,
+          198
+        ]
+      ],
+      "refChars": 12,
+      "edits": 3,
+      "seconds": 0.253,
+      "detectedBoxes": [
+        [
+          0,
+          12,
+          106,
+          51
+        ],
+        [
+          1,
+          62,
+          112,
+          103
+        ],
+        [
+          8,
+          111,
+          89,
+          148
+        ],
+        [
+          19,
+          160,
+          166,
+          199
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            0,
+            12,
+            106,
+            51
+          ],
+          "text": "您幹事"
+        },
+        {
+          "box": [
+            1,
+            62,
+            112,
+            103
+          ],
+          "text": "魏幹事"
+        },
+        {
+          "box": [
+            8,
+            111,
+            89,
+            148
+          ],
+          "text": "部長"
+        },
+        {
+          "box": [
+            19,
+            160,
+            166,
+            199
+          ],
+          "text": "常积理事"
+        }
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "writer": "pangchisang",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "6a99a8253521144967849311d8a2c450c6560daa82e58a04c3d722d8a7027361",
+      "reference": "設計有限公司",
+      "referenceBoxes": [
+        [
+          15,
+          13,
+          180,
+          77
+        ]
+      ],
+      "refChars": 6,
+      "edits": 1,
+      "seconds": 0.078,
+      "detectedBoxes": [
+        [
+          1,
+          14,
+          195,
+          73
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            1,
+            14,
+            195,
+            73
+          ],
+          "text": "設计有限公司"
+        }
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "writer": "pangchisang",
+      "split": "holdout",
+      "mode": "pp",
+      "variant": "release",
+      "scale": 1.5,
+      "crop": "auto",
+      "sourceSHA256": "dd195d5bcb3ddfd697a548829c2e5603816614ad9aef77fa64cd296d845e2b43",
+      "reference": "設計",
+      "referenceBoxes": [
+        [
+          15,
+          19,
+          83,
+          68
+        ]
+      ],
+      "refChars": 2,
+      "edits": 0,
+      "seconds": 0.064,
+      "detectedBoxes": [
+        [
+          0,
+          13,
+          99,
+          72
+        ]
+      ],
+      "lines": [
+        {
+          "box": [
+            0,
+            13,
+            99,
+            72
+          ],
+          "text": "設計"
+        }
+      ]
+    }
+  ],
+  "networkRequests": [],
+  "pass": true
+}

@@ -128,7 +128,18 @@ The inspector returns page dimensions/rotations and, when requested, supported f
 
 Global bounds are 100 inputs, 64 MiB per document, 128 MiB combined input and 256 MiB combined output. Images/attachments are capped at 20 MiB; HTML at 5 MiB. Individual engines impose additional page/pixel/ZIP/shape limits. `compare` requires exactly two PDFs; most tools require exactly one input. One runtime/client executes one document job at a time; parallel jobs receive `BUSY`. Use a queue or separate clients with awareness of memory costs.
 
-`compress` and `redact-raster` rebuild raster pages and lose the original text/forms/vectors. `crop` changes the view box and does not erase hidden content. `sign` places a visual image rather than a cryptographic signature. Local HTML omits scripts, remote resources and unsupported styling. Office reconstruction is approximate; warning keys describe reflow, inferred grids, skipped pages or other limitations. PDF → Office writes actual editable XML text/cells/shapes, not a full-page bitmap disguised as editable content. With `ocrMode:'off'`, pages without text are skipped; all-empty selections are rejected. `ocrMode:'auto'` recognizes those pages locally with `language:'eng'|'chi_tra'|'jpn'`. Recognition accuracy depends on the scan.
+To retain text, vectors, links and form fields, set `compressionMode` to `lossless`. The local QPDF worker rewrites PDF objects and recompresses streams without resampling pages. Rewriting a signed file may invalidate its digital signature.
+
+```js
+const {outputs: [pdf]} = await client.run({
+  tool: 'compress', files: [file], options: {compressionMode: 'lossless'}
+});
+const {mode, inputBytes, outputBytes, keptOriginal} = pdf.compression;
+```
+
+When lossless compression cannot reduce the file size, `keptOriginal` is true, the output contains the original bytes and `warnings` explains the result. The default `raster` mode uses `scale` and `quality` to rebuild JPEG pages. Both raster compression and `redact-raster` discard text, form fields and vectors. Raster output may grow. Splits and image exports stop as soon as the running output size exceeds 256 MiB and return `RESOURCE_LIMIT` without partial results.
+
+`crop` changes the view box and does not erase hidden content. `sign` places a visual signature image. Local HTML omits scripts, remote resources and unsupported styling. Office reconstruction is approximate. Warning keys describe reflow, inferred grids, skipped pages or other limitations. PDF → Office writes editable XML text, cells and shapes. With `ocrMode:'off'`, pages without text are skipped and all-empty selections are rejected. `ocrMode:'auto'` recognizes those pages locally with `language:'eng'|'chi_tra'|'jpn'`. Recognition accuracy depends on the scan.
 
 When a resource is being loaded, an `onProgress` event includes a localized `message` and `resource.phase`. A measurable step also includes `resource.loaded`, `resource.total`, and a `unit` of `bytes`, `items`, or `percent`. These values describe the current resource stage. During startup or verification the total can be unknown. The outer `ratio` tracks the operation overall.
 

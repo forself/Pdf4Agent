@@ -17,7 +17,7 @@ if('serviceWorker'in navigator&&location.protocol!=='file:'){
      const cache = await caches.open('pdf4agent-static-'+encodeURIComponent(base.href)+'-'+info.version);
      await Promise.all(groupFiles.map(async file=>{
        const url = new URL(file,base);
-       if (!await cache.match(url)) await cache.add(url);
+       if (!await cache.match(url)) await cache.add(new Request(url,{integrity:info.integrity[file]}));
      }));
    }).catch(()=>{pending.delete(group);}));
    return pending.get(group);

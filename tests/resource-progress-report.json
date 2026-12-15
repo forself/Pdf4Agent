@@ -10,7 +10,7 @@
         "width": 1280,
         "height": 900
       },
-      "startupResourceCount": 10,
+      "startupResourceCount": 9,
       "packBytes": 26958866,
       "print": [
         {
@@ -134,7 +134,7 @@
         "width": 390,
         "height": 844
       },
-      "startupResourceCount": 12,
+      "startupResourceCount": 11,
       "packBytes": 26958866,
       "print": [
         {
@@ -263,7 +263,7 @@
         "width": 1280,
         "height": 900
       },
-      "startupResourceCount": 12,
+      "startupResourceCount": 11,
       "packBytes": 26958866,
       "print": [
         {
@@ -385,9 +385,9 @@
       "pass": true
     }
   ],
-  "browser": "158.0.8127.38",
+  "browser": "158.0.8127.109",
   "coldCache": {
-    "items": 1031,
+    "items": 482,
     "intermediate": true,
     "offlineReload": true,
     "pass": true

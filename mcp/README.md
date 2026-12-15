@@ -31,6 +31,14 @@ MCP 客戶端設定範例（請替換專案與工作目錄的絕對路徑）：
 
 ## 工具與檔案
 
+要保留可搜尋文字與表單，可呼叫本機無損壓縮。
+
+```json
+{"name":"pdf4agent.compress","arguments":{"inputs":[{"path":"invoice.pdf"}],"options":{"compressionMode":"lossless","outputName":"invoice-smaller"}}}
+```
+
+`structuredContent.outputs[0].compression` 包含 `mode`、`inputBytes`、`outputBytes`、`keptOriginal`。如無法縮小，輸出為原始檔案的副本。預設 `raster` 模式會轉成 JPEG 並捨棄文字、表單和向量。重寫 PDF 可能影響數位簽章。
+
 `tools/list` 直接依 `api/catalog.json` 產生每項文件工具的名稱、說明與選項 schema，另提供 `pdf4agent.inspect` 查詢頁數、大小、旋轉與表單欄位。沒有任意 JavaScript 或命令執行工具。
 
 ```json

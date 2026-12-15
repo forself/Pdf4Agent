@@ -56,6 +56,18 @@ try{
   const encrypted=await run('encrypt',[source],{password:'API-Secure-2026',outputName:'encrypted'});
   await run('decrypt',[{name:'encrypted.pdf',bytes:encrypted.outputs[0].bytes}],{password:'API-Secure-2026'},o=>assert.equal(o[0].pdf.pageCount,3));
   await run('compress',[advanced],{scale:1,quality:0.5},o=>assert.ok(o[0].pdf.pageCount));
+  await check('Lossless compression keeps form fields and reports actual size',async()=>{
+    const form=await file('advanced-form.pdf');
+    const result=await browser.execute({tool:'compress',files:[form],options:{compressionMode:'lossless'}});
+    const [output]=result.outputs;
+    assert.equal(output.compression.mode,'lossless');
+    assert.equal(output.compression.inputBytes,form.bytes.length);
+    assert.equal(output.compression.outputBytes,output.bytes.length);
+    assert.ok(output.bytes.length<=form.bytes.length);
+    const {PDFDocument}=await import('pdf-lib');
+    const pdf=await PDFDocument.load(output.bytes);
+    assert.ok(pdf.getForm().getField('FullName'));
+  });
   await run('crop',[advanced],{left:10,right:10,top:10,bottom:10},o=>assert.ok(o[0].pdf.sizes[0][0]<600));
   await run('edit',[advanced],{kind:'text',text:'API EDIT TEXT',x:10,y:30},o=>assert.ok(o[0].pdf.text.join(' ').includes('API EDIT TEXT')));
   await run('sign',[advanced],{signatureImage:signature});

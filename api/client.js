@@ -15,7 +15,15 @@ function copyTransfer(value, state, key = '', modelPath = -1) {
   }
   if (value instanceof Blob) { state.bytes += value.size; if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.'); return value; }
   if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) { const view = value instanceof ArrayBuffer ? new Uint8Array(value) : new Uint8Array(value.buffer, value.byteOffset, value.byteLength); state.bytes += view.length; if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.'); const copy = view.slice(); state.transfers.push(copy.buffer); return copy; }
-  if (value === null || typeof value !== 'object') { if (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint') throw new Pdf4AgentError('VALIDATION_ERROR', 'Requests must contain only data, not functions or symbols.'); if (key === 'bytes' && typeof value === 'string') { state.bytes += Math.floor(value.length * 0.75); if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.'); } return value; }
+  if (value === null || typeof value !== 'object') {
+    if (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint') throw new Pdf4AgentError('VALIDATION_ERROR', 'Requests must contain only data, not functions or symbols.');
+    if (key === 'bytes' && typeof value === 'string') {
+      const padding = value.endsWith('==') ? 2 : value.endsWith('=') ? 1 : 0;
+      state.bytes += Math.max(0, Math.floor(value.length * .75) - padding);
+      if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.');
+    }
+    return value;
+  }
   if (state.seen.has(value)) throw new Pdf4AgentError('VALIDATION_ERROR', 'Requests must not contain cyclic data.'); state.seen.add(value);
   let result;
   if (Array.isArray(value)) result = value.map(item => copyTransfer(item, state));

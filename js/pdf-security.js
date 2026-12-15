@@ -14,7 +14,7 @@
   }
   async function process({ tool, files = [], options = {}, onProgress, signal }) {
     if (signal && signal.aborted) throw abortError();
-    if (!['encrypt', 'decrypt', 'repair'].includes(tool)) throw new Error('未知的 PDF 密碼工具。');
+    if (!['encrypt', 'decrypt', 'repair', 'optimize'].includes(tool)) throw new Error('未知的 PDF 工具。');
     if (files.length !== 1) throw new Error('一次請選取一份 PDF。');
     if (!global.Worker || !global.WebAssembly) throw new Error('此瀏覽器不支援離線加解密，請使用支援 Web Worker 與 WebAssembly 的近期瀏覽器。');
     // An empty user password is valid for owner-only protected PDFs. This is one
@@ -24,8 +24,9 @@
     const value = files[0].bytes;
     const input = value instanceof Uint8Array ? value.slice() : value instanceof ArrayBuffer ? new Uint8Array(value.slice(0)) : null;
     if (!input || !input.length) throw new Error('檔案沒有可處理的資料。');
-    if (onProgress) onProgress({ current: 0, total: 4, message: '正在啟動本機加解密引擎…' });
-    const name = options.outputName ? outputName(options.outputName) : stem(files[0].name) + (tool==='repair'?'_repaired.pdf':tool === 'encrypt' ? '_已加密.pdf' : '_已解密.pdf');
+    if (onProgress) onProgress({ current: 0, total: 4, message: '正在啟動本機 QPDF 引擎…' });
+    const suffix = {repair:'_repaired.pdf', optimize:'_compressed.pdf', encrypt:'_已加密.pdf', decrypt:'_已解密.pdf'};
+    const name = options.outputName ? outputName(options.outputName) : stem(files[0].name) + suffix[tool];
     const assets = global.Pdf4AgentAssets;
     if (assets) await assets.prepare('qpdf');
     if (signal?.aborted) throw abortError();

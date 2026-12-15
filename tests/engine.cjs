@@ -5,11 +5,11 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const PDFLib = require('pdf-lib');
 global.window = globalThis;
-global.PDFLib = PDFLib;
-global.fontkit = require('@pdf-lib/fontkit');
-global.JSZip = require('jszip');
+// Exercise the same UMD bytes as the offline UI without installing packages.
+const library = path.join(__dirname, '../vendor/pdf-lib.min.js');
+vm.runInThisContext(fs.readFileSync(library, 'utf8'), {filename:library});
+const {PDFLib} = globalThis;
 const filename = path.join(__dirname, '../js/pdf-tools.js');
 vm.runInThisContext(fs.readFileSync(filename, 'utf8'), { filename });
 
@@ -144,6 +144,43 @@ async function run(tool, files, options = {}, extra = {}) {
     const controller = new AbortController();
     controller.abort();
     await assert.rejects(() => run('merge', [A()], {}, { signal: controller.signal }), e => e.name === 'AbortError');
+  });
+
+  test('跨批次複製：51 頁共用圖片只嵌入一次，倒序擷取仍保留頁序', async () => {
+    const source = await PDFLib.PDFDocument.create();
+    const image = await source.embedJpg(new Uint8Array(fs.readFileSync(path.join(__dirname, 'fixtures/sample.jpg'))));
+    for (let i = 0; i < 51; i++) {
+      source.addPage([200 + i, 300]).drawImage(image, {x:10, y:10, width:100, height:100});
+    }
+    const input = file('shared.pdf', await source.save());
+    const indices = Array.from({length:51}, (_, i) => 50 - i);
+    for (const tool of ['merge', 'extract', 'reorder', 'split']) {
+      const [output] = await run(tool, [input], tool === 'merge' ? {} :
+        tool === 'split' ? {splitMode:'every', every:51} : {indices});
+      const doc = await open(output);
+      const expected = indices.map(i => i + 200);
+      assert.deepEqual(widths(doc), tool === 'merge' || tool === 'split' ? expected.reverse() : expected);
+      const images = doc.context.enumerateIndirectObjects().filter(([, object]) =>
+        object instanceof PDFLib.PDFRawStream && object.dict.get(PDFLib.PDFName.of('Subtype')) === PDFLib.PDFName.of('Image'));
+      assert.equal(images.length, 1, tool);
+      for (const page of doc.getPages()) {
+        const resources = page.node.Resources().lookup(PDFLib.PDFName.of('XObject'));
+        assert.equal(resources.values()[0], images[0][0]);
+      }
+    }
+  });
+  test('分割：超過累計輸出上限即停止，不產生後續檔案', async () => {
+    const started = [];
+    await assert.rejects(run('split', [A()], {}, {
+      maxOutputBytes:1, onProgress:({current}) => started.push(current)
+    }), {code:'RESOURCE_LIMIT'});
+    assert.deepEqual(started, [0]);
+  });
+  test('來源頁面：簡寫連續頁碼後保留不連續的順序', async () => {
+    const {formatPages} = await import('../js/preview-slot.js');
+    assert.equal(formatPages([]), '');
+    assert.equal(formatPages([4, 5, 6, 0, 2, 3]), '5-7,1,3-4');
+    assert.equal(formatPages(Array.from({length:10000}, (_, i) => i)), '1-10000');
   });
 
   let failed = 0;

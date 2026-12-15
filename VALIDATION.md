@@ -1,5 +1,32 @@
 # 驗證紀錄
 
+## 長文件預覽、壓縮及離線更新（2026-12-15）
+
+以 `9b4a83a` 的 1.8.2 為基準，保留版本號，尚未建立新發行版。未新增執行或建置套件。以下數字是這次的實測結果。
+
+| 項目 | 驗證方法與結果 |
+| --- | --- |
+| 啟動資源 | 直接使用 Bricks4Agent 各元件的入口後，`portable/app.js` 從 2,735,689 降為 443,374 位元組。字型引擎在需要嵌入非標準字型時才執行。離線清單從 1,050 減至 501 項，首次安裝 482 項。 |
+| 長文件 | 33 頁擷取測例先產生 24 張縮圖，再展開 9 張並翻一頁結果。來源及結果共開啟 2 次、渲染 35 次。清除時兩份文件均釋放。51 頁圖片測例經合併、分割、擷取及重排，每份輸出只包含一個共用圖片物件。 |
+| 壓縮 | `advanced-form.pdf` 無損壓縮從 3,947 降至 3,267 位元組，保留 FullName 欄位。PDF.js 首頁渲染像素相同。另以單頁小檔測得無法縮小時逐位元組保留原檔。JPEG 模式另檢查掃描檔及文字層移除。 |
+| 斷網及更新 | `npm run test:offline` 檢查完整安裝、混合版本的更新失敗、離線重載、再更新、其他應用的同名快取隔離、OCR 與輕量 Office。新操作流程亦在 390 px 寬的斷網直接開檔環境通過。 |
+| 操作與下載 | [Chrome](tests/file-ui-report.json) 和 [Edge](tests/file-edge-ui-report.json) 分別直接開檔測試 31 項工具，全數通過，沒有網路請求或未捕捉的頁面錯誤。另完成[網頁 API](tests/api-verification-report.json)、[跨來源測試](tests/api-cross-origin-report.json)與 [19 項 MCP 檢查](tests/mcp-verification-report.json)。 |
+
+這次測試使用輕量 Office、印刷文字和 PP 手寫辨識。完整 LibreOffice 及 GLM-OCR 模型的結果仍為原發行版紀錄。瀏覽器測試可設定 `PDF4AGENT_OFFLINE_ONLY=1` 後執行 `npm run test:ui`。
+
+### 手寫對照重測
+
+在 Intel Core i9-14900HX、Edge 157 上，原始十頁合成測資與歷史 SHA-256 相同。舊版 108 dpi 的一個字與歷史輸出不同，獨立執行相同舊版 worker 和舊版介面，兩者均讀為「魏」而歷史紀錄為「德」。兩種輸出在該筆的編輯距離都是 3。這次以[獨立 worker 讀回值](tests/evidence/pp-108dpi-control.json)逐頁核對舊版，並要求每頁錯字數與歷史對照相同。新版 216 dpi 的十頁文字逐頁吻合原實驗。四輪交錯測試的中位數為舊版 2.070 秒、新版 2.961 秒，錯字數各為 18/81 和 16/81。兩個版本的原圖位元組、渲染像素及兩種讀取器產出的預覽文字均通過檢查。[本次紀錄](tests/handwriting-pp-ui-report.json)
+
+使用以下指令重測。需先依[手寫測資說明](tests/handwriting-corpus.md)準備測資與原版 PP 模型包。請將 `PATH-TO-v1.8.1` 換成解壓的原版資料夾，並將 `PDF4AGENT_BROWSER_CHANNEL` 設為 `msedge`，使兩次量測使用相同瀏覽器。
+
+```sh
+node tests/handwriting-ablation.mjs --root PATH-TO-v1.8.1 --split holdout --models pp --scales 1.5 --crops auto --out output/before-worker.json
+node tests/handwriting-pp-ui.mjs --before PATH-TO-v1.8.1 --after . --baseline output/before-worker.json --experiment tests/pp-preprocessing-report.json --treatment both --out output/pp-ui.json
+```
+
+## 歷史驗證環境
+
 日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
 
 ## 1.8.2 PP-OCRv6 手寫辨識（2026-12-05）
@@ -23,7 +50,7 @@
 
 在已載入 PP 的 Chrome，十個裁區的渲染、前處理與推論累計由 2.263 秒增至 3.592 秒。單看 1.5 倍，原樣、僅去線、僅校正、兩者合用依序是 2.263、2.355、2.256、2.356 秒。這組計時不含模型啟動與建立 PDF。[完整測量矩陣](tests/pp-preprocessing-report.json)
 
-同機另以斷網 Edge 開啟 `index.html`，將比較組十個裁區合成十頁 PDF。新舊版交錯各啟動四次，從按下辨識到首個預覽文字和可下載 PDF 都出現，舊版中位數為 **3.593 秒**，新版為 **5.146 秒**，增加 **1.553 秒（43.2%）**。計入本機模型包讀取、驗證、初始化及輸出 PDF，作業系統檔案快取未清除。實際操作結果與實驗矩陣逐頁相符。「項目主任」的「項」從簡體改為正確繁體；另有原本正確的「設計」被辨為「設社」。原圖位元組與渲染像素均相同，PDF.js 及 PyMuPDF 均讀回預覽文字，搜尋層涵蓋 17 個參考行。[前後版本、逐次計時與對照文字](tests/handwriting-pp-ui-report.json)
+同機另以斷網 Edge 開啟 `index.html`，將比較組十個裁區合成十頁 PDF。新舊版交錯各啟動四次，從按下辨識到首個預覽文字和可下載 PDF 都出現，舊版中位數為 **3.593 秒**，新版為 **5.146 秒**，增加 **1.553 秒（43.2%）**。計入本機模型包讀取、驗證、初始化及輸出 PDF，作業系統檔案快取未清除。實際操作結果與實驗矩陣逐頁相符。「項目主任」的「項」從簡體改為正確繁體；另有原本正確的「設計」被辨為「設社」。原圖位元組與渲染像素均相同，PDF.js 及 PyMuPDF 均讀回預覽文字，搜尋層涵蓋 17 個參考行。[前後版本、逐次計時與對照文字](tests/evidence/handwriting-pp-ui-original.json)
 
 另以完整表單驗證文字框位置。原尺寸表單的 1.5 倍及 3 倍各測一次，含頁面渲染的時間分別為 6.753 秒、7.685 秒。將整頁額外旋轉 4° 後，程式估出 4°；24 個偵測框回推至掃描頁，對照反向旋轉矩陣的座標取整誤差均在一個像素以內。[完整頁幾何驗證](tests/pp-full-page-report.json)
 

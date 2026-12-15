@@ -17,7 +17,7 @@ import {chromium} from 'playwright';
 
 const repo = fileURLToPath(new URL('../', import.meta.url));
 const {values} = parseArgs({options: {
-  before: {type:'string'}, after: {type:'string'}, out: {type:'string'},
+  before: {type:'string'}, after: {type:'string'}, out: {type:'string'}, baseline: {type:'string'},
   corpus: {type:'string', default:path.join(repo, 'output/handwriting-corpus/corpus.json')},
   experiment: {type:'string'}, treatment: {type:'string'},
   pack: {type:'string', default:path.join(repo, 'dist/Pdf4Agent-handwriting.zip')},
@@ -61,6 +61,11 @@ await writeFile(scan, await merged.save());
 const baseline = JSON.parse(await readFile(path.join(repo, 'tests/handwriting-ablation-report.json'), 'utf8'));
 const expected = new Map(baseline.runs.filter(r => r.mode === 'pp' && r.crop === 'auto' && r.scale === 1.5)
   .map(r => [r.sample, r.lines.map(l => l.text).join('\n')]));
+// Canvas resampling can vary across machines. Optionally compare the previous
+// UI to its independent worker run on this browser. The published edit counts
+// must still match for every sample. Never change the current 3x reference.
+const referenceBytes = values.baseline && await readFile(values.baseline);
+const reference = referenceBytes && JSON.parse(referenceBytes);
 assert.equal(Boolean(values.experiment), Boolean(values.treatment), 'Pass both --experiment and --treatment to verify the deployed preprocessing');
 const experiment = values.experiment ? JSON.parse(await readFile(values.experiment, 'utf8')) : null;
 
@@ -122,6 +127,7 @@ async function run(arm) {
   const browser = await chromium.launch({channel, ignoreDefaultArgs:['--allow-file-access-from-files']});
   report.browser = browser.version();
   try {
+    if (reference) assert.equal(reference.browser, report.browser);
     const context = await browser.newContext({offline:true,serviceWorkers:'block',locale:'zh-TW'});
     const requests = [], errors = [];
     await context.route(/^https?:/, route => {requests.push(route.request().url()); return route.abort();});
@@ -198,6 +204,30 @@ for (const arm of ['before','after']) {
     runtimeSHA256[resource] = hash(await readFile(path.join(root,resource)));
   }
   report.versions[arm] = {version,allJsDirectorySHA256:codeDigest.digest('hex'),runtimeSHA256};
+}
+if (reference) {
+  const worker = report.versions.before.runtimeSHA256['js/handwriting-worker.js'];
+  assert.equal(worker, baseline.workerSHA256['pp:release']);
+  assert.equal(reference.workerHashes.pp, worker);
+  assert.equal(reference.modelPacks.pp, baseline.modelPackSHA256.pp);
+  assert.equal(reference.modelPacks.pp, report.modelPackSHA256);
+  assert.equal(reference.corpusSHA256, report.corpusSHA256);
+  assert.equal(reference.cpu, report.cpu);
+  assert.equal(reference.pass, true);
+  assert.deepEqual(reference.networkRequests, []);
+  assert.equal(reference.runs.length, samples.length);
+  report.baseline = {sha256:hash(referenceBytes), worker, variations:[]};
+  for (const sample of samples) {
+    const run = reference.runs.find(r => r.sample === sample.id && r.mode === 'pp' &&
+      r.scale === 1.5 && r.crop === 'auto' && r.split === 'holdout');
+    assert.ok(run && expected.has(sample.id), 'Missing worker control for '+sample.id);
+    const text = run.lines.map(line => line.text).join('\n');
+    const published = expected.get(sample.id);
+    const truth = sample.rows.map(row => row.text).join('\n');
+    assert.equal(edits(truth,text), edits(truth,published), 'Control edits changed for '+sample.id);
+    if (text !== published) report.baseline.variations.push({sample:sample.id, published, measured:text});
+    expected.set(sample.id,text);
+  }
 }
 for (let i=0; i<pairs; i++) {
   for (const arm of i%2===0 ? ['before','after'] : ['after','before']) await run(arm);

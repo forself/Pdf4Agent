@@ -1,0 +1,342 @@
+{
+  "method": "Independent fresh offline browser launches in alternating paired order. Times run from OCR button click until both the first nonempty visible text preview and the downloadable PDF are ready; includes model ZIP verification, runtime/model initialization, all-page processing and PDF generation. Excludes app/scan opening, manual file selection, saving to disk and independent reader checks. OS file cache is not cleared.",
+  "channel": "msedge",
+  "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+  "modelPackSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
+  "corpusSHA256": "edbd05b174e53a3231fc06aacb06dcb4acf68c1b72468b5bce4c74db09cb268f",
+  "inputSHA256": "c02da9ad60b534778868217bab2c722e997ba92f5de804994c62a73e99ee7211",
+  "versions": {
+    "before": {
+      "version": "1.8.1",
+      "allJsDirectorySHA256": "0de4f91c03f8b56b4c9236bd11a5c0a3afc3ab9feca8971e26b7015fc1b5ea1c",
+      "runtimeSHA256": {
+        "index.html": "7167bbdecf7caf3e348eb65ad5cba5c48d23325abfb01a07fc68971a670f35a4",
+        "portable/app.js": "5754c702323100aa487f667a1c542b947f665402ea556c77fc7587c65eae2154",
+        "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
+        "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
+        "js/handwriting-worker.js": "8b65697a36be5c522c5af4f97c007e830a4234a60499204ebafb1e7bcca30ffa",
+        "js/pdf-handwriting.js": "f643982e3acd97ad7d116e78ca11d9e6cb6247a2413e6116512225ba221dbbf6",
+        "js/pdf-ocr.js": "968293403936d3fe3d52f9a49afc61c6894a68f7a33a627f1f4457e9d52899da"
+      }
+    },
+    "after": {
+      "version": "1.8.2",
+      "allJsDirectorySHA256": "61ae9ec64fb04ac6903517925743405d98acb78ab210b897c2fbddcf031557ef",
+      "runtimeSHA256": {
+        "index.html": "7167bbdecf7caf3e348eb65ad5cba5c48d23325abfb01a07fc68971a670f35a4",
+        "portable/app.js": "07b1323300660ca8c1d94f804280f0ff35cc28c89ef7926efdc7256a29cd1081",
+        "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
+        "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
+        "js/handwriting-worker.js": "b0d79356421fc02f84d669a455d95fcbc73394af55fa4728bc9e36742d844d08",
+        "js/pdf-handwriting.js": "f1bdc1a6bcb6554d070deab6954bba74f03787c8072c3f6964d02a80e24dcb19",
+        "js/pdf-ocr.js": "65d79329aa7e456ab26adf2605cfcc4a6b5ab4e9d789aa124f25b1c53a8b6c5e",
+        "js/handwriting-preprocess.js": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76"
+      }
+    }
+  },
+  "pages": {
+    "before": [
+      {
+        "sample": "hsuyauwai-occupation",
+        "preview": "风险管现部門张务主化",
+        "edits": 6,
+        "referenceCharacters": 10,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "hsuyauwai-sector",
+        "preview": "贸易",
+        "edits": 1,
+        "referenceCharacters": 2,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "orchongshing-position",
+        "preview": "香览特则行政区立法會\n請員",
+        "edits": 4,
+        "referenceCharacters": 12,
+        "referenceRows": 2,
+        "coveredRows": 2,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "orchongshing-sector",
+        "preview": "社會服伤",
+        "edits": 1,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-occupation",
+        "preview": "项目主任",
+        "edits": 1,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-sector",
+        "preview": "社區服務",
+        "edits": 0,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-associations",
+        "preview": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社团聯會",
+        "edits": 1,
+        "referenceCharacters": 25,
+        "referenceRows": 4,
+        "coveredRows": 4,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-titles",
+        "preview": "您幹事\n德幹事\n部長\n常积理事",
+        "edits": 3,
+        "referenceCharacters": 12,
+        "referenceRows": 4,
+        "coveredRows": 4,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "pangchisang-company-suffix",
+        "preview": "設计有限公司",
+        "edits": 1,
+        "referenceCharacters": 6,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "pangchisang-sector",
+        "preview": "設計",
+        "edits": 0,
+        "referenceCharacters": 2,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      }
+    ],
+    "after": [
+      {
+        "sample": "hsuyauwai-occupation",
+        "preview": "风險管理部門张务主化",
+        "edits": 4,
+        "referenceCharacters": 10,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "hsuyauwai-sector",
+        "preview": "贸易",
+        "edits": 1,
+        "referenceCharacters": 2,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "orchongshing-position",
+        "preview": "盾汽特别行政区立法會\n請員",
+        "edits": 5,
+        "referenceCharacters": 12,
+        "referenceRows": 2,
+        "coveredRows": 2,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "orchongshing-sector",
+        "preview": "社會服伤",
+        "edits": 1,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-occupation",
+        "preview": "項目主任",
+        "edits": 0,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-sector",
+        "preview": "社區服務",
+        "edits": 0,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-associations",
+        "preview": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社团聯會",
+        "edits": 1,
+        "referenceCharacters": 25,
+        "referenceRows": 4,
+        "coveredRows": 4,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-titles",
+        "preview": "總幹事\n忽幹事\n部長\n常我理事",
+        "edits": 2,
+        "referenceCharacters": 12,
+        "referenceRows": 4,
+        "coveredRows": 4,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "pangchisang-company-suffix",
+        "preview": "設计有限公司",
+        "edits": 1,
+        "referenceCharacters": 6,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "pangchisang-sector",
+        "preview": "設社",
+        "edits": 1,
+        "referenceCharacters": 2,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      }
+    ]
+  },
+  "runs": [
+    {
+      "arm": "before",
+      "scale": "1.5",
+      "seconds": 3.604,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "after",
+      "scale": "3",
+      "seconds": 5.114,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "after",
+      "scale": "3",
+      "seconds": 5.235,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "before",
+      "scale": "1.5",
+      "seconds": 3.579,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "before",
+      "scale": "1.5",
+      "seconds": 3.773,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "after",
+      "scale": "3",
+      "seconds": 4.987,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "after",
+      "scale": "3",
+      "seconds": 5.178,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "before",
+      "scale": "1.5",
+      "seconds": 3.582,
+      "webRequests": [],
+      "pageErrors": []
+    }
+  ],
+  "browser": "158.0.4370.33",
+  "treatment": "both",
+  "summary": {
+    "before": {
+      "errors": 18,
+      "characters": 81,
+      "cer": 0.2222222222222222,
+      "coveredRows": 17,
+      "referenceRows": 17,
+      "medianSeconds": 3.593
+    },
+    "after": {
+      "errors": 16,
+      "characters": 81,
+      "cer": 0.19753086419753085,
+      "coveredRows": 17,
+      "referenceRows": 17,
+      "medianSeconds": 5.146
+    }
+  },
+  "pass": true
+}
