@@ -39,9 +39,28 @@ const { outputs, warnings } = await client.run({
 const { pages } = JSON.parse(new TextDecoder().decode(outputs[0].bytes));
 ```
 
-預設 `ocr: true` 僅辨識沒有文字的頁面，`format: 'pdf'` 輸出重新排版的雙語文件。PDF 或 `txt` 可設 `bilingual: false` 只輸出譯文。中日互譯會先翻成英文，請核對人名與數字。`json` 固定保留每頁原文、譯文、OCR 狀態與中轉英文（若有）。
+預設 `ocr: true` 僅辨識沒有文字的頁面。`layout: 'reflow'` 是預設排版方式，`format: 'pdf'` 會建立雙語文件。重新排版的 PDF 或 `txt` 可設 `bilingual: false` 只輸出譯文。中日互譯會先翻成英文，請核對人名與數字。`json` 固定保留每頁原文、譯文、OCR 狀態與中轉英文（若有）。
 
-By default, OCR runs on pages without text and the result is a bilingual, reflowed PDF. Set `ocr: false` to skip OCR or `bilingual: false` to omit the source from PDF and TXT. JSON always includes `page`, `source`, `ocr`, `translation` and, for Chinese ↔ Japanese, `pivot`. Check `warnings` for skipped pages or a two-stage translation.
+By default, OCR runs on pages without text and `layout: 'reflow'` produces a bilingual PDF. Set `ocr: false` to skip OCR or `bilingual: false` to omit the source from reflowed PDF and TXT. JSON always includes `page`, `source`, `ocr`, `translation` and, for Chinese ↔ Japanese, `pivot`. Check `warnings` for skipped pages or a two-stage translation.
+
+### Preserve the PDF layout / 保留 PDF 原版面
+
+```js
+const translated = await client.run({
+  tool: 'translate',
+  files: [{ name: pdfFile.name, bytes: pdfFile }],
+  options: {
+    source: 'en', target: 'zh-Hant', format: 'pdf', layout: 'preserve',
+    translationPack: { name: modelZip.name, bytes: modelZip }
+  }
+});
+const pdf = new Blob([translated.outputs[0].bytes], { type: 'application/pdf' });
+console.log(translated.warnings);
+```
+
+選用 `preserve` 時，程式會在原頁面替換可辨識且放得下的文字，盡量保留圖片、表格與原有位置。辨識失敗或譯文放不下的區塊保留原文。此模式僅接受 PDF 輸出，忽略 `bilingual`，請檢查 `warnings` 並逐頁校閱。原文可能仍存在於掃描圖片或其他 PDF 物件中，請勿將此模式用於敏感資訊遮蔽。
+
+With `preserve`, the translator replaces text on the original pages where possible, retaining images and table structure. Blocks that cannot be read or fitted keep their original content. This mode requires PDF output and ignores `bilingual`. Check `warnings` and review the pages. Original content can remain in scanned images or other PDF objects. Do not rely on translation for redaction.
 
 ## Same-origin or cross-origin client
 

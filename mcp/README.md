@@ -28,9 +28,24 @@ Pass a version 1 plan object and workspace-relative PDF paths. Model ZIP descrip
 }
 ```
 
-`source` 與 `target` 從 `zh-Hant`、`en`、`ja` 選兩個不同語言。中日互譯透過英文中轉，建議讀取 JSON 的 `pages[].pivot` 核對人名與數字。預設會在無文字頁面做 OCR，輸出重新排版的雙語 PDF。可傳入 `ocr: false` 跳過辨識，或用 `bilingual: false` 讓 PDF 或 TXT 僅輸出譯文。JSON 固定含原文。
+`source` 與 `target` 從 `zh-Hant`、`en`、`ja` 選兩個不同語言。中日互譯透過英文中轉，建議讀取 JSON 的 `pages[].pivot` 核對人名與數字。預設會在無文字頁面做 OCR，輸出重新排版的雙語 PDF。可傳入 `ocr: false` 跳過辨識，或用 `bilingual: false` 讓重新排版的 PDF 或 TXT 僅輸出譯文。JSON 固定含原文。
 
-Call `pdf4agent.translate` with one PDF (64 MiB, 200 pages and 500,000 characters maximum) and the matching model ZIP (separate 256 MiB limit). Both paths must be relative to the workspace. Allow temporary space for one copy of the ZIP. Choose two different languages from `zh-Hant`, `en` and `ja`. Chinese ↔ Japanese uses English as an intermediate step. With `format: "json"`, each page includes the source, translation, OCR flag and any intermediate English text in `pivot`. The default is a reflowed bilingual PDF with OCR for pages without text. Set `ocr: false` to skip OCR and `bilingual: false` for translation-only `pdf` or `txt` output.
+Call `pdf4agent.translate` with one PDF (64 MiB, 200 pages and 500,000 characters maximum) and the matching model ZIP (separate 256 MiB limit). Both paths must be relative to the workspace. Allow temporary space for one copy of the ZIP. Choose two different languages from `zh-Hant`, `en` and `ja`. Chinese ↔ Japanese uses English as an intermediate step. With `format: "json"`, each page includes the source, translation, OCR flag and any intermediate English text in `pivot`. The default is a reflowed bilingual PDF with OCR for pages without text. Set `ocr: false` to skip OCR and `bilingual: false` for translation-only reflowed PDF or TXT output.
+
+若需保留 PDF 圖片與表格，請將預設的 `layout` 從 `reflow` 改為 `preserve`。此模式會在原頁面替換文字，辨識失敗或無法容納譯文的區塊保留原狀。限 PDF 輸出，忽略 `bilingual`。請檢查回傳的 `structuredContent.warnings`，校閱各頁並確認是否仍包含敏感原文。
+
+```json
+{
+  "inputs": [{"path": "document.pdf"}],
+  "options": {
+    "source": "en", "target": "zh-Hant",
+    "layout": "preserve", "format": "pdf",
+    "translationPack": {"path": "Pdf4Agent-translation.zip"}
+  }
+}
+```
+
+To retain the original page layout, images and tables where possible, change `layout` from its default `reflow` to `preserve`. This replaces text in place. Blocks that cannot be read or fitted keep their original content. This mode accepts PDF output only and ignores `bilingual`. Review `structuredContent.warnings` and inspect the pages before sharing. Original content may still be present.
 
 Run `node tests/translation-agents.mjs` with the matching model ZIP in `dist/` to verify the cross-origin browser API and stdio MCP.
 

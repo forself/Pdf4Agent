@@ -121,15 +121,21 @@ function translationOperation() {
         properties: { name: copy(fileDefinition.properties.name), bytes: { type: 'object', description: 'A local File or Blob containing Pdf4Agent-translation.zip (maximum 256 MiB).' } }
       },
       ocr: { type: 'boolean', default: true, description: 'Use local OCR for pages without usable text.' },
-      bilingual: { type: 'boolean', default: true, description: 'Include the source in PDF or TXT. JSON always retains the source and any English intermediate text.' },
+      layout: {
+        type: 'string', enum: ['reflow', 'preserve'], default: 'reflow',
+        description: 'Choose preserve for PDF only to replace text in place where possible. Keep original blocks when recognition or fitting fails. Check warnings and review the result.'
+      },
+      bilingual: { type: 'boolean', default: true, description: 'Include the source in reflowed PDF or TXT. Ignored for preserved layouts. JSON always retains the source and any English intermediate text.' },
       format: { type: 'string', enum: ['pdf', 'txt', 'json'], default: 'pdf' }
     },
+    if: { required: ['layout'], properties: { layout: { const: 'preserve' } } },
+    then: { properties: { format: { const: 'pdf' } } },
     oneOf: languages.map(source => ({ properties: { source: { const: source }, target: { enum: languages.filter(target => target !== source) } } }))
   };
   const files = { type: 'array', minItems: 1, maxItems: 1, items: { $ref: '#/$defs/file' } };
   return {
     id: 'translate', title: 'Translate a PDF offline', engine: 'translate',
-    description: 'Translate one PDF (up to 200 pages and 500,000 characters) between Traditional Chinese, English and Japanese. Chinese to Japanese and Japanese to Chinese use English as an intermediate language. PDF output reflows text.',
+    description: 'Translate one PDF (up to 200 pages and 500,000 characters) between Traditional Chinese, English and Japanese. Chinese to Japanese and Japanese to Chinese use English as an intermediate language. PDF output reflows text by default. Choose layout="preserve" to retain the original pages, images and tables where possible.',
     inputTypes: ['application/pdf'], outputTypes: ['application/pdf', 'text/plain', 'application/json'],
     fileConstraints: { minFiles: 1, maxFiles: 1, maxFileBytes: LIMITS.maxFileBytes, maxTotalBytes: LIMITS.maxTotalBytes },
     optionsSchema,
@@ -195,6 +201,7 @@ export function normalizeOptions(id, input = {}) {
   if (id === 'ocr' && !Object.hasOwn(input,'scale')) result.scale = defaultOcrScales[result.ocrMode];
   validate(result, tool.optionsSchema, 'options');
   if (id === 'translate' && result.source === result.target) throw validationError('Choose different source and target languages.', 'options.target');
+  if (id === 'translate' && result.layout === 'preserve' && result.format !== 'pdf') throw validationError('Preserved layout requires PDF output.', 'options.format');
   if (id === 'encrypt' && input.confirmPassword !== undefined && result.password !== input.confirmPassword) throw validationError('Password confirmation does not match', 'options.confirmPassword');
   return result;
 }

@@ -126,6 +126,72 @@
     }).catch(error => { librariesPromise = null; throw error; });
     return librariesPromise;
   }
+  async function printWorker(Tesseract, language, signal, t, resourceProgress, onPage) {
+    let workerLanguage = language;
+    const modelName = {name:language + '.traineddata.gz'};
+    if (global.Pdf4AgentFileEngines) {
+      resourceProgress(0.02, 'languageModel', 'languageModel', modelName);
+      await abortable(global.Pdf4AgentAssets.prepare(language), signal, t);
+      workerLanguage = [{code:language, data:global.Pdf4AgentAssets.bytes('vendor/tesseract/lang/' + language + '.traineddata.gz')}];
+    }
+    check(signal, t);
+    resourceProgress(0.03, 'runtime', 'core');
+    const stages = {
+      'loading tesseract core': ['runtime', 'core', 0.03, 0.02],
+      'initializing tesseract': ['runtime', 'printRuntime', 0.05, 0.02],
+      'loading language traineddata': ['languageModel', 'languageModel', 0.07, 0.03],
+      'initializing api': ['engineInit', 'engineInit', 0.10, 0.02]
+    };
+    const initializing = Tesseract.createWorker(workerLanguage, Tesseract.OEM.LSTM_ONLY, {
+      workerPath: global.Pdf4AgentFileEngines?.ocrWorker() || asset('vendor/tesseract/worker.min.js'), corePath: asset('vendor/tesseract/'), langPath: asset('vendor/tesseract/lang'),
+      workerBlobURL: false, gzip: true, cacheMethod: 'none', legacyCore: false, legacyLang: false,
+      logger: item => {
+        const value = Math.max(0, Math.min(1, Number(item.progress) || 0));
+        if (item.status === 'recognizing text') {
+          onPage(value);
+        } else if (stages[item.status]) {
+          const [phase, key, start, span] = stages[item.status];
+          const model = phase === 'languageModel';
+          resourceProgress(start + span * value, phase, key, model ? modelName : undefined,
+            model ? {loaded:Math.round(value * 100), total:100, unit:'percent'} : undefined);
+        }
+      },
+      errorHandler: () => {}
+    });
+    // createWorker only exposes its public terminate method after startup.
+    // An aborted initialization is terminated as soon as that handle exists.
+    initializing.then(value => { if (signal?.aborted) value.terminate().catch(() => {}); }, () => {});
+    return abortable(initializing, signal, t);
+  }
+
+  // Layout translation needs word boxes and confidence, without building an
+  // intermediate searchable PDF. Use the same pinned local engine as print OCR.
+  async function recognizeLines(image, {language, signal, onProgress = () => {}}) {
+    const t = translator(global.document.documentElement.lang);
+    if (!languages.has(language)) throw new Error(t('language'));
+    check(signal, t);
+    const {Tesseract} = await abortable(libraries(), signal, t);
+    let done = false, fraction = 0;
+    function report(value) {
+      if (!done && !signal?.aborted) onProgress(fraction = Math.max(fraction, value));
+    }
+    let worker;
+    try {
+      worker = await printWorker(Tesseract, language, signal, t, report, value => report(0.12 + 0.88 * value));
+      check(signal, t);
+      // Sparse English labels should stay in separate table cells. Automatic
+      // segmentation keeps CJK phrases and trailing punctuation together.
+      await abortable(worker.setParameters({user_defined_dpi:'216', tessedit_pageseg_mode:language==='eng'?'11':'3'}), signal, t);
+      check(signal, t);
+      const result = await abortable(worker.recognize(image, {}, {blocks:true}), signal, t);
+      check(signal, t);
+      return result.data.blocks || [];
+    } finally {
+      done = true;
+      if (worker) await worker.terminate().catch(() => {});
+    }
+  }
+
   function outputName(options, file) {
     return (String(options.outputName || String(file.name || 'document').replace(/\.pdf$/i, '') + '_OCR').replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'document_OCR') + '.pdf';
   }
@@ -149,7 +215,7 @@
     check(signal, t);
     if (!global.PDFLib) throw new Error(t('library'));
     const offlineReady = handwriting ? undefined : global.primeEarlyPdfAssets?.(language);
-    let worker, initializing, loading, document, canvas, renderTask, disposed = false, pageIndex = 0, pageCount = 1;
+    let worker, loading, document, canvas, renderTask, disposed = false, pageIndex = 0, pageCount = 1;
     const progress = (fraction, message, resource) => {
       if (!disposed && !signal?.aborted && onProgress) {
         onProgress({ current: Math.min(1, Math.max(0, fraction)), total: 1, message, ...(resource && {resource}) });
@@ -210,41 +276,9 @@
         check(signal, t); progress(1, t('done'));
         return [{ name:outputName(options, files[0]), mime:'application/pdf', ...output }];
       }
-      let workerLanguage = language;
-      const modelName = {name:language + '.traineddata.gz'};
-      if (global.Pdf4AgentFileEngines) {
-        resourceProgress(0.02, 'languageModel', 'languageModel', modelName);
-        await abortable(global.Pdf4AgentAssets.prepare(language), signal, t);
-        workerLanguage = [{code:language, data:global.Pdf4AgentAssets.bytes('vendor/tesseract/lang/' + language + '.traineddata.gz')}];
-      }
-      check(signal, t);
-      resourceProgress(0.03, 'runtime', 'core');
-      const stages = {
-        'loading tesseract core': ['runtime', 'core', 0.03, 0.02],
-        'initializing tesseract': ['runtime', 'printRuntime', 0.05, 0.02],
-        'loading language traineddata': ['languageModel', 'languageModel', 0.07, 0.03],
-        'initializing api': ['engineInit', 'engineInit', 0.10, 0.02]
-      };
-      initializing = Tesseract.createWorker(workerLanguage, Tesseract.OEM.LSTM_ONLY, {
-        workerPath: global.Pdf4AgentFileEngines?.ocrWorker() || asset('vendor/tesseract/worker.min.js'), corePath: asset('vendor/tesseract/'), langPath: asset('vendor/tesseract/lang'),
-        workerBlobURL: false, gzip: true, cacheMethod: 'none', legacyCore: false, legacyLang: false,
-        logger: item => {
-          const value = Math.max(0, Math.min(1, Number(item.progress) || 0));
-          if (item.status === 'recognizing text') {
-            progress(0.12 + 0.85 * (pageIndex + value) / pageCount, t('page', {current:pageIndex + 1, total:pageCount}));
-          } else if (stages[item.status]) {
-            const [phase, key, start, span] = stages[item.status];
-            const model = phase === 'languageModel';
-            resourceProgress(start + span * value, phase, key, model ? modelName : undefined,
-              model ? {loaded:Math.round(value * 100), total:100, unit:'percent'} : undefined);
-          }
-        },
-        errorHandler: () => {}
+      worker = await printWorker(Tesseract,language,signal,t,resourceProgress,value => {
+        progress(0.12 + 0.85 * (pageIndex + value) / pageCount, t('page', {current:pageIndex + 1, total:pageCount}));
       });
-      // createWorker only exposes its public terminate method after startup.
-      // An aborted initialization is terminated as soon as that handle exists.
-      initializing.then(value => { if (disposed || signal && signal.aborted) value.terminate().catch(() => {}); }, () => {});
-      worker = await abortable(initializing, signal, t);
       await abortable(worker.setParameters({ user_defined_dpi: '150', tessedit_pageseg_mode: pageLayouts[layout] }), signal, t);
       const merged = await global.PDFLib.PDFDocument.create();
       const ocrTextPages = [];
@@ -285,5 +319,5 @@
       if (document) await document.destroy().catch(() => {}); else if (loading) await loading.destroy().catch(() => {});
     }
   }
-  global.PDFOCR = Object.freeze({ process, resourceMessage, languages: Object.freeze(Array.from(languages)) });
+  global.PDFOCR = Object.freeze({ process, recognizeLines, resourceMessage, languages: Object.freeze(Array.from(languages)) });
 })(typeof window !== 'undefined' ? window : globalThis);

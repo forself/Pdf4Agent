@@ -378,5 +378,5 @@
     return results;
   }
 
-  global.PDFTools = Object.freeze({ parseRange, inspectPDF, thumbnail, fontFor, unwarpScan, process });
+  global.PDFTools = Object.freeze({ parseRange, inspectPDF, renderDocument, pdfjs, thumbnail, fontFor, unwarpScan, process });
 })(typeof window !== 'undefined' ? window : globalThis);

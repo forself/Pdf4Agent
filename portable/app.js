@@ -1714,8 +1714,8 @@ Please ensure the file is saved in UTF-8 format.`
         _limitInputValue(value) {
           let text3 = String(value ?? ""), configured = this.options.maxLength;
           if (configured == null || configured === "") return text3;
-          let limit = Number(configured);
-          return Number.isInteger(limit) && limit >= 0 && text3.length > limit ? text3.slice(0, limit) : text3;
+          let limit2 = Number(configured);
+          return Number.isInteger(limit2) && limit2 >= 0 && text3.length > limit2 ? text3.slice(0, limit2) : text3;
         }
         _create() {
           let { label: label4, placeholder, rows, maxLength, width: width2, monospace, resize, sizingToggle } = this.options, container = document.createElement("div");
@@ -2527,8 +2527,8 @@ Please ensure the file is saved in UTF-8 format.`
             default:
               break;
           }
-          let align2 = [_Text.ALIGNS.LEFT, _Text.ALIGNS.CENTER, _Text.ALIGNS.RIGHT].includes(content.align) ? content.align : _Text.ALIGNS.LEFT;
-          return decl.push(`text-align: ${align2}`), content.truncate && decl.push("overflow: hidden", "text-overflow: ellipsis", "white-space: nowrap"), visibility === "hidden" && decl.push("display: none"), decl.join("; ") + ";";
+          let align3 = [_Text.ALIGNS.LEFT, _Text.ALIGNS.CENTER, _Text.ALIGNS.RIGHT].includes(content.align) ? content.align : _Text.ALIGNS.LEFT;
+          return decl.push(`text-align: ${align3}`), content.truncate && decl.push("overflow: hidden", "text-overflow: ellipsis", "white-space: nowrap"), visibility === "hidden" && decl.push("display: none"), decl.join("; ") + ";";
         }
         _create() {
           let tag2 = ["span", "p", "div"].includes(this.options.tag) ? this.options.tag : "span";
@@ -3724,13 +3724,13 @@ Please ensure the file is saved in UTF-8 format.`
           return themes[this.options.theme] || themes.light;
         }
         _createElement() {
-          let { direction, gap, showSeparator, separatorColor, align: align2, wrap } = this.options, themeStyles = this._getThemeStyles(), group3 = document.createElement("div");
+          let { direction, gap, showSeparator, separatorColor, align: align3, wrap } = this.options, themeStyles = this._getThemeStyles(), group3 = document.createElement("div");
           group3.className = "button-group";
           let alignMap = { start: "flex-start", center: "center", end: "flex-end" };
           if (group3.style.cssText = `
             display: inline-flex;
             flex-direction: ${direction === "vertical" ? "column" : "row"};
-            align-items: ${alignMap[align2] || "flex-start"};
+            align-items: ${alignMap[align3] || "flex-start"};
             gap: ${gap};
             ${wrap ? "flex-wrap: wrap;" : ""}
             max-width: 100%;
@@ -5052,14 +5052,14 @@ Please ensure the file is saved in UTF-8 format.`
         }
         // CSP 合規:樣式全走元素層 CSSOM(style.cssText),不注入 <style>。
         _composeCssText(content, visibility) {
-          let LEVEL_SIZES = { 1: "2xl", 2: "xl", 3: "lg", 4: "md", 5: "sm", 6: "xs" }, align2 = [_Heading.ALIGNS.LEFT, _Heading.ALIGNS.CENTER, _Heading.ALIGNS.RIGHT].includes(content.align) ? content.align : _Heading.ALIGNS.LEFT, decl = [
+          let LEVEL_SIZES = { 1: "2xl", 2: "xl", 3: "lg", 4: "md", 5: "sm", 6: "xs" }, align3 = [_Heading.ALIGNS.LEFT, _Heading.ALIGNS.CENTER, _Heading.ALIGNS.RIGHT].includes(content.align) ? content.align : _Heading.ALIGNS.LEFT, decl = [
             "font-family: var(--cl-font-family)",
             "color: var(--cl-text-primary)",
             "margin: 0",
             "font-weight: 700",
             "line-height: 1.3",
             `font-size: var(--cl-font-size-${LEVEL_SIZES[content.level] || "xl"})`,
-            `text-align: ${align2}`
+            `text-align: ${align3}`
           ];
           return visibility === "hidden" && decl.push("display: none"), decl.join("; ") + ";";
         }
@@ -7662,25 +7662,25 @@ Please ensure the file is saved in UTF-8 format.`
         /** @private Calculate and apply position; flip if overflowing viewport */
         _position() {
           if (!this._target || !this._el) return;
-          let gap = _Tooltip.GAP, targetRect = this._target.getBoundingClientRect(), tipRect = this._el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, pos = this.options.position, top = 0, left = 0, calc = (p) => {
+          let gap = _Tooltip.GAP, targetRect = this._target.getBoundingClientRect(), tipRect = this._el.getBoundingClientRect(), vw = window.innerWidth, vh = window.innerHeight, pos = this.options.position, top2 = 0, left = 0, calc = (p) => {
             switch (p) {
               case "top":
-                top = targetRect.top - tipRect.height - gap, left = targetRect.left + (targetRect.width - tipRect.width) / 2;
+                top2 = targetRect.top - tipRect.height - gap, left = targetRect.left + (targetRect.width - tipRect.width) / 2;
                 break;
               case "bottom":
-                top = targetRect.bottom + gap, left = targetRect.left + (targetRect.width - tipRect.width) / 2;
+                top2 = targetRect.bottom + gap, left = targetRect.left + (targetRect.width - tipRect.width) / 2;
                 break;
               case "left":
-                top = targetRect.top + (targetRect.height - tipRect.height) / 2, left = targetRect.left - tipRect.width - gap;
+                top2 = targetRect.top + (targetRect.height - tipRect.height) / 2, left = targetRect.left - tipRect.width - gap;
                 break;
               case "right":
-                top = targetRect.top + (targetRect.height - tipRect.height) / 2, left = targetRect.right + gap;
+                top2 = targetRect.top + (targetRect.height - tipRect.height) / 2, left = targetRect.right + gap;
                 break;
             }
           };
           calc(pos);
           let opposite = { top: "bottom", bottom: "top", left: "right", right: "left" };
-          (pos === "top" && top < 0 || pos === "bottom" && top + tipRect.height > vh || pos === "left" && left < 0 || pos === "right" && left + tipRect.width > vw) && (pos = opposite[pos], calc(pos)), left < 4 && (left = 4), left + tipRect.width > vw - 4 && (left = vw - tipRect.width - 4), top < 4 && (top = 4), top + tipRect.height > vh - 4 && (top = vh - tipRect.height - 4), this._el.style.top = `${top}px`, this._el.style.left = `${left}px`, this._el.classList.remove(
+          (pos === "top" && top2 < 0 || pos === "bottom" && top2 + tipRect.height > vh || pos === "left" && left < 0 || pos === "right" && left + tipRect.width > vw) && (pos = opposite[pos], calc(pos)), left < 4 && (left = 4), left + tipRect.width > vw - 4 && (left = vw - tipRect.width - 4), top2 < 4 && (top2 = 4), top2 + tipRect.height > vh - 4 && (top2 = vh - tipRect.height - 4), this._el.style.top = `${top2}px`, this._el.style.left = `${left}px`, this._el.classList.remove(
             "cl-tooltip--top",
             "cl-tooltip--bottom",
             "cl-tooltip--left",
@@ -8514,17 +8514,17 @@ Please ensure the file is saved in UTF-8 format.`
         }
         _renderNodeIcon(container, value) {
           if (typeof value == "string") {
-            let candidate = value.trim();
-            if (Icon.has(candidate)) {
-              this._mountIcon(container, { name: candidate, size: 16, color: "currentColor" });
+            let candidate2 = value.trim();
+            if (Icon.has(candidate2)) {
+              this._mountIcon(container, { name: candidate2, size: 16, color: "currentColor" });
               return;
             }
-            let characters = Array.from(candidate);
+            let characters = Array.from(candidate2);
             if (characters.length > 0 && characters.length <= 2 && characters.some((character) => /\p{Extended_Pictographic}/u.test(character))) {
-              container.textContent = candidate;
+              container.textContent = candidate2;
               return;
             }
-            let rejectedKind = /<\s*\/?[a-z][^>]*>/i.test(candidate) ? "markup/SVG" : "unknown";
+            let rejectedKind = /<\s*\/?[a-z][^>]*>/i.test(candidate2) ? "markup/SVG" : "unknown";
             console.warn(`[TreeList] Rejected ${rejectedKind} node.icon; use an Icon registry name or an emoji of at most two characters.`);
           } else
             console.warn("[TreeList] Rejected non-string node.icon; use an Icon registry name or an emoji of at most two characters.");
@@ -10636,8 +10636,8 @@ Please ensure the file is saved in UTF-8 format.`
           }
           this.arrow && (this.arrow.style.transform = state3.open ? "rotate(180deg)" : "rotate(0deg)"), this.menu && (this._portalMenu(state3.open), this.menu.style.display = state3.open ? "block" : "none"), this._syncGlobalListeners(state3.open && state3.lifecycle !== "destroyed"), state3.open ? (this._renderItems(), this._positionMenu()) : this.menu && (this._itemIcons?.forEach((icon2) => icon2.destroy()), this._itemIcons = [], this.menu.replaceChildren());
         }
-        _valuesEqual(left, right) {
-          return left == null || right === null || right === void 0 ? left === right : String(left) === String(right);
+        _valuesEqual(left, right2) {
+          return left == null || right2 === null || right2 === void 0 ? left === right2 : String(left) === String(right2);
         }
         _findItem(value) {
           return this.options.items.find((item) => this._valuesEqual(item.value, value)) || null;
@@ -10863,8 +10863,8 @@ Please ensure the file is saved in UTF-8 format.`
           if (!menu || !anchor || !this.snapshot().open) return;
           let margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8), anchorRect = anchor.getBoundingClientRect();
           menu.style.position = "fixed", menu.style.right = "auto", menu.style.bottom = "auto", menu.style.marginTop = "0", menu.style.zIndex = "10050", menu.style.width = "max-content", menu.style.minWidth = `${Math.round(anchorRect.width)}px`, menu.style.maxWidth = `${Math.max(120, Math.min(560, viewportRight - 8))}px`;
-          let rect = menu.getBoundingClientRect(), height2 = rect.height || menu.scrollHeight || 0, width2 = rect.width || menu.scrollWidth || anchorRect.width, spaceBelow = viewportBottom - anchorRect.bottom - margin2, spaceAbove = anchorRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchorRect.top - margin2 - height2) : anchorRect.bottom + margin2, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
-          menu.style.top = `${Math.round(top - offset.top)}px`, menu.style.left = `${Math.round(left - offset.left)}px`, menu.dataset.placement = placeAbove ? "top" : "bottom";
+          let rect = menu.getBoundingClientRect(), height2 = rect.height || menu.scrollHeight || 0, width2 = rect.width || menu.scrollWidth || anchorRect.width, spaceBelow = viewportBottom - anchorRect.bottom - margin2, spaceAbove = anchorRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top2 = placeAbove ? Math.max(viewportTop, anchorRect.top - margin2 - height2) : anchorRect.bottom + margin2, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
+          menu.style.top = `${Math.round(top2 - offset.top)}px`, menu.style.left = `${Math.round(left - offset.left)}px`, menu.dataset.placement = placeAbove ? "top" : "bottom";
         }
       }, Dropdown_default = Dropdown;
     }
@@ -11801,15 +11801,15 @@ Please ensure the file is saved in UTF-8 format.`
           if (this._destroyed || !this._open || !this.anchor) return this;
           let panel = this.element, viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0, viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0, room = Math.max(0, viewportWidth - VIEWPORT_MARGIN * 2), { width: width2 } = this.options;
           width2 != null && width2 !== "" ? (panel.style.width = typeof width2 == "number" ? `${width2}px` : String(width2), panel.style.maxWidth = `${room}px`) : (panel.style.width = "max-content", panel.style.maxWidth = `${Math.min(DEFAULT_MAX_WIDTH, room)}px`);
-          let anchorRect = this.anchor.getBoundingClientRect(), panelRect = panel.getBoundingClientRect(), panelWidth = panelRect.width || 0, panelHeight = panelRect.height || 0, offset = Number(this.options.offset) || 0, [preferredSide, align2 = "center"] = this._placement().split("-"), space = {
+          let anchorRect = this.anchor.getBoundingClientRect(), panelRect = panel.getBoundingClientRect(), panelWidth = panelRect.width || 0, panelHeight = panelRect.height || 0, offset = Number(this.options.offset) || 0, [preferredSide, align3 = "center"] = this._placement().split("-"), space2 = {
             top: anchorRect.top - offset - VIEWPORT_MARGIN,
             bottom: viewportHeight - anchorRect.bottom - offset - VIEWPORT_MARGIN,
             left: anchorRect.left - offset - VIEWPORT_MARGIN,
             right: viewportWidth - anchorRect.right - offset - VIEWPORT_MARGIN
           }, side = preferredSide, needed = side === "top" || side === "bottom" ? panelHeight : panelWidth;
-          space[side] < needed && space[OPPOSITE[side]] > space[side] && (side = OPPOSITE[side]);
-          let left, top;
-          return side === "top" || side === "bottom" ? (top = side === "bottom" ? anchorRect.bottom + offset : anchorRect.top - offset - panelHeight, align2 === "start" ? left = anchorRect.left : align2 === "end" ? left = anchorRect.right - panelWidth : left = anchorRect.left + (anchorRect.width - panelWidth) / 2) : (left = side === "right" ? anchorRect.right + offset : anchorRect.left - offset - panelWidth, align2 === "start" ? top = anchorRect.top : align2 === "end" ? top = anchorRect.bottom - panelHeight : top = anchorRect.top + (anchorRect.height - panelHeight) / 2), left = clamp(left, VIEWPORT_MARGIN, viewportWidth - VIEWPORT_MARGIN - panelWidth), top = clamp(top, VIEWPORT_MARGIN, viewportHeight - VIEWPORT_MARGIN - panelHeight), panel.style.left = `${Math.round(left)}px`, panel.style.top = `${Math.round(top)}px`, panel.dataset.placement = align2 === "center" ? side : `${side}-${align2}`, this;
+          space2[side] < needed && space2[OPPOSITE[side]] > space2[side] && (side = OPPOSITE[side]);
+          let left, top2;
+          return side === "top" || side === "bottom" ? (top2 = side === "bottom" ? anchorRect.bottom + offset : anchorRect.top - offset - panelHeight, align3 === "start" ? left = anchorRect.left : align3 === "end" ? left = anchorRect.right - panelWidth : left = anchorRect.left + (anchorRect.width - panelWidth) / 2) : (left = side === "right" ? anchorRect.right + offset : anchorRect.left - offset - panelWidth, align3 === "start" ? top2 = anchorRect.top : align3 === "end" ? top2 = anchorRect.bottom - panelHeight : top2 = anchorRect.top + (anchorRect.height - panelHeight) / 2), left = clamp(left, VIEWPORT_MARGIN, viewportWidth - VIEWPORT_MARGIN - panelWidth), top2 = clamp(top2, VIEWPORT_MARGIN, viewportHeight - VIEWPORT_MARGIN - panelHeight), panel.style.left = `${Math.round(left)}px`, panel.style.top = `${Math.round(top2)}px`, panel.dataset.placement = align3 === "center" ? side : `${side}-${align3}`, this;
         }
         /** 移除面板、全域監聽與計時器，並還原錨點原本的 ARIA 屬性。不觸發 onClose。 */
         destroy() {
@@ -12437,8 +12437,8 @@ Please ensure the file is saved in UTF-8 format.`
     let list = Array.isArray(filter) ? filter : [filter], picked = SEVERITIES.filter((severity) => list.includes(severity));
     return picked.length > 0 && picked.length < SEVERITIES.length ? picked : null;
   }
-  function sameId(left, right) {
-    return left == null || right === null || right === void 0 ? !1 : String(left) === String(right);
+  function sameId(left, right2) {
+    return left == null || right2 === null || right2 === void 0 ? !1 : String(left) === String(right2);
   }
   function textOf(value) {
     return value == null ? "" : String(value);
@@ -13440,8 +13440,8 @@ Please ensure the file is saved in UTF-8 format.`
           panel.dataset.floating = "fixed", panel.style.position = "fixed", panel.style.right = "auto", panel.style.bottom = "auto", panel.style.marginTop = "0", panel.style.zIndex = "10050", panel.style.maxHeight = `${PANEL_MAX_HEIGHT}px`;
           let rect = panel.getBoundingClientRect(), naturalHeight = rect.height || panel.scrollHeight || 0, width2 = rect.width || panel.offsetWidth || 0, spaceBelow = viewportBottom - anchor.bottom - PANEL_GAP, spaceAbove = anchor.top - VIEWPORT_EDGE - PANEL_GAP, placeAbove = naturalHeight > spaceBelow && spaceAbove > spaceBelow, maxHeight = Math.min(PANEL_MAX_HEIGHT, Math.max(PANEL_MIN_HEIGHT, Math.floor(placeAbove ? spaceAbove : spaceBelow)));
           panel.style.maxHeight = `${maxHeight}px`;
-          let height2 = Math.min(naturalHeight, maxHeight), top = placeAbove ? Math.max(VIEWPORT_EDGE, anchor.top - PANEL_GAP - height2) : anchor.bottom + PANEL_GAP, left = Math.max(VIEWPORT_EDGE, Math.min(anchor.right - width2, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
-          panel.style.top = `${Math.round(top - offset.top)}px`, panel.style.left = `${Math.round(left - offset.left)}px`, panel.dataset.placement = placeAbove ? "top" : "bottom";
+          let height2 = Math.min(naturalHeight, maxHeight), top2 = placeAbove ? Math.max(VIEWPORT_EDGE, anchor.top - PANEL_GAP - height2) : anchor.bottom + PANEL_GAP, left = Math.max(VIEWPORT_EDGE, Math.min(anchor.right - width2, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
+          panel.style.top = `${Math.round(top2 - offset.top)}px`, panel.style.left = `${Math.round(left - offset.left)}px`, panel.dataset.placement = placeAbove ? "top" : "bottom";
         }
         _resetPanelPosition() {
           let panel = this._panel;
@@ -19717,10 +19717,10 @@ Please ensure the file is saved in UTF-8 format.`
           this.isFloatingToolbarVisible || (this.floatingToolbar.style.display = "flex", this.floatingToolbar.style.opacity = "0", this.floatingToolbar.style.transform = "translateY(10px)", requestAnimationFrame(() => {
             this.floatingToolbar.style.opacity = "1", this.floatingToolbar.style.transform = "translateY(0)";
           }), this.isFloatingToolbarVisible = !0);
-          let rect = targetNode.getBoundingClientRect(), toolbarRect = this.floatingToolbar.getBoundingClientRect(), top = rect.top - toolbarRect.height - 10 + window.scrollY, left = rect.left + rect.width / 2 - toolbarRect.width / 2 + window.scrollX;
-          top < window.scrollY + 10 && (top = rect.bottom + 10 + window.scrollY);
+          let rect = targetNode.getBoundingClientRect(), toolbarRect = this.floatingToolbar.getBoundingClientRect(), top2 = rect.top - toolbarRect.height - 10 + window.scrollY, left = rect.left + rect.width / 2 - toolbarRect.width / 2 + window.scrollX;
+          top2 < window.scrollY + 10 && (top2 = rect.bottom + 10 + window.scrollY);
           let maxLeft = window.scrollX + document.documentElement.clientWidth - toolbarRect.width - 10;
-          left > maxLeft && (left = maxLeft), left < window.scrollX + 10 && (left = window.scrollX + 10), this.floatingToolbar.style.top = `${top}px`, this.floatingToolbar.style.left = `${left}px`;
+          left > maxLeft && (left = maxLeft), left < window.scrollX + 10 && (left = window.scrollX + 10), this.floatingToolbar.style.top = `${top2}px`, this.floatingToolbar.style.left = `${left}px`;
         }
         _hideFloatingToolbar() {
           this.isFloatingToolbarVisible && (this.floatingToolbar.style.opacity = "0", this.floatingToolbar.style.transform = "translateY(10px)", setTimeout(() => {
@@ -21799,8 +21799,8 @@ ${childContent.trim()}
           if (!this.calendar || !this.inputWrapper || !this.snapshot().open) return;
           let calendar = this.calendar, margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8);
           calendar.style.position = "fixed", calendar.style.marginTop = "0", calendar.style.marginBottom = "0", calendar.style.bottom = "auto", calendar.style.zIndex = "10050";
-          let inputRect = this.inputWrapper.getBoundingClientRect(), calendarRect = calendar.getBoundingClientRect(), calendarHeight = calendarRect.height || calendar.scrollHeight || 0, calendarWidth = calendarRect.width || calendar.scrollWidth || 0, spaceBelow = viewportBottom - inputRect.bottom - margin2, spaceAbove = inputRect.top - viewportTop - margin2, placeAbove = calendarHeight > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, inputRect.top - margin2 - calendarHeight) : inputRect.bottom + margin2, left = Math.max(8, Math.min(inputRect.left, viewportRight - calendarWidth));
-          calendar.style.top = `${Math.round(top)}px`, calendar.style.left = `${Math.round(left)}px`, calendar.dataset.placement = placeAbove ? "top" : "bottom";
+          let inputRect = this.inputWrapper.getBoundingClientRect(), calendarRect = calendar.getBoundingClientRect(), calendarHeight = calendarRect.height || calendar.scrollHeight || 0, calendarWidth = calendarRect.width || calendar.scrollWidth || 0, spaceBelow = viewportBottom - inputRect.bottom - margin2, spaceAbove = inputRect.top - viewportTop - margin2, placeAbove = calendarHeight > spaceBelow && spaceAbove > spaceBelow, top2 = placeAbove ? Math.max(viewportTop, inputRect.top - margin2 - calendarHeight) : inputRect.bottom + margin2, left = Math.max(8, Math.min(inputRect.left, viewportRight - calendarWidth));
+          calendar.style.top = `${Math.round(top2)}px`, calendar.style.left = `${Math.round(left)}px`, calendar.dataset.placement = placeAbove ? "top" : "bottom";
         }
         _syncLegacyFields(state3) {
           this.selectedDate = fromDateValue(state3.selectedValue), this.currentMonth = state3.currentMonth, this.currentYear = state3.currentYear, this.isOpen = state3.open, this.options.disabled = state3.availability === "disabled";
@@ -22044,7 +22044,7 @@ ${childContent.trim()}
         for (let value of values || [])
           valid.has(value) && !next.includes(value) && next.push(value);
         return next;
-      }, sameValueSet = (left, right) => left.length === right.length && left.every((value) => new Set(right).has(value)), MultiSelectDropdown = class {
+      }, sameValueSet = (left, right2) => left.length === right2.length && left.every((value) => new Set(right2).has(value)), MultiSelectDropdown = class {
         constructor(options = {}) {
           this.options = {
             items: [],
@@ -22447,8 +22447,8 @@ ${childContent.trim()}
           if (!menu || !anchor || !this.snapshot().open) return;
           let margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8), anchorRect = anchor.getBoundingClientRect();
           menu.style.position = "fixed", menu.style.right = "auto", menu.style.bottom = "auto", menu.style.marginTop = "0", menu.style.zIndex = "10050", menu.style.width = "max-content", menu.style.minWidth = `${Math.round(anchorRect.width)}px`, menu.style.maxWidth = `${Math.max(120, Math.min(560, viewportRight - 8))}px`;
-          let rect = menu.getBoundingClientRect(), height2 = rect.height || menu.scrollHeight || 0, width2 = rect.width || menu.scrollWidth || anchorRect.width, spaceBelow = viewportBottom - anchorRect.bottom - margin2, spaceAbove = anchorRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchorRect.top - margin2 - height2) : anchorRect.bottom + margin2, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
-          menu.style.top = `${Math.round(top - offset.top)}px`, menu.style.left = `${Math.round(left - offset.left)}px`, menu.dataset.placement = placeAbove ? "top" : "bottom";
+          let rect = menu.getBoundingClientRect(), height2 = rect.height || menu.scrollHeight || 0, width2 = rect.width || menu.scrollWidth || anchorRect.width, spaceBelow = viewportBottom - anchorRect.bottom - margin2, spaceAbove = anchorRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top2 = placeAbove ? Math.max(viewportTop, anchorRect.top - margin2 - height2) : anchorRect.bottom + margin2, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
+          menu.style.top = `${Math.round(top2 - offset.top)}px`, menu.style.left = `${Math.round(left - offset.left)}px`, menu.dataset.placement = placeAbove ? "top" : "bottom";
         }
       }, MultiSelectDropdown_default = MultiSelectDropdown;
     }
@@ -22851,8 +22851,8 @@ ${childContent.trim()}
         _limitInputValue(value) {
           let text3 = String(value ?? ""), configured = this.options.maxLength;
           if (configured == null || configured === "") return text3;
-          let limit = Number(configured);
-          return Number.isInteger(limit) && limit >= 0 && text3.length > limit ? text3.slice(0, limit) : text3;
+          let limit2 = Number(configured);
+          return Number.isInteger(limit2) && limit2 >= 0 && text3.length > limit2 ? text3.slice(0, limit2) : text3;
         }
         _create() {
           let {
@@ -23809,8 +23809,8 @@ ${childContent.trim()}
           if (!this.panel || !this.inputWrapper || !this.snapshot().open) return;
           let panel = this.panel, margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8);
           panel.style.position = "fixed", panel.style.marginTop = "0", panel.style.bottom = "auto", panel.style.zIndex = "10050";
-          let inputRect = this.inputWrapper.getBoundingClientRect(), rect = panel.getBoundingClientRect(), height2 = rect.height || panel.scrollHeight || 0, width2 = rect.width || panel.scrollWidth || 0, spaceBelow = viewportBottom - inputRect.bottom - margin2, spaceAbove = inputRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, inputRect.top - margin2 - height2) : inputRect.bottom + margin2, left = Math.max(8, Math.min(inputRect.left, viewportRight - width2));
-          panel.style.top = `${Math.round(top)}px`, panel.style.left = `${Math.round(left)}px`, panel.dataset.placement = placeAbove ? "top" : "bottom";
+          let inputRect = this.inputWrapper.getBoundingClientRect(), rect = panel.getBoundingClientRect(), height2 = rect.height || panel.scrollHeight || 0, width2 = rect.width || panel.scrollWidth || 0, spaceBelow = viewportBottom - inputRect.bottom - margin2, spaceAbove = inputRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top2 = placeAbove ? Math.max(viewportTop, inputRect.top - margin2 - height2) : inputRect.bottom + margin2, left = Math.max(8, Math.min(inputRect.left, viewportRight - width2));
+          panel.style.top = `${Math.round(top2)}px`, panel.style.left = `${Math.round(left)}px`, panel.dataset.placement = placeAbove ? "top" : "bottom";
         }
       }, TimePicker_default = TimePicker;
     }
@@ -24957,8 +24957,8 @@ ${childContent.trim()}
           if (this._destroyed) return;
           let panel = this._panel, margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8), anchorRect = this._control.getBoundingClientRect(), width2 = Math.max(0, Math.min(Math.max(anchorRect.width, 200), viewportRight - 8));
           panel.style.position = "fixed", panel.style.right = "auto", panel.style.bottom = "auto", panel.style.marginTop = "0", panel.style.zIndex = "10050", panel.style.width = `${Math.round(width2)}px`, panel.style.maxWidth = `${Math.max(120, viewportRight - 8)}px`;
-          let height2 = panel.getBoundingClientRect().height || panel.scrollHeight || 0, spaceBelow = viewportBottom - anchorRect.bottom - margin2, spaceAbove = anchorRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchorRect.top - margin2 - height2) : anchorRect.bottom + margin2, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
-          panel.style.top = `${Math.round(top - offset.top)}px`, panel.style.left = `${Math.round(left - offset.left)}px`, panel.dataset.placement = placeAbove ? "top" : "bottom";
+          let height2 = panel.getBoundingClientRect().height || panel.scrollHeight || 0, spaceBelow = viewportBottom - anchorRect.bottom - margin2, spaceAbove = anchorRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top2 = placeAbove ? Math.max(viewportTop, anchorRect.top - margin2 - height2) : anchorRect.bottom + margin2, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
+          panel.style.top = `${Math.round(top2 - offset.top)}px`, panel.style.left = `${Math.round(left - offset.left)}px`, panel.dataset.placement = placeAbove ? "top" : "bottom";
         }
       }, RemoteSelect_default = RemoteSelect;
     }
@@ -25556,7 +25556,7 @@ ${childContent.trim()}
       target.addEventListener(type, handler, options), offs.push(() => target.removeEventListener(type, handler, options));
     }, state3 = { open: !!picker.isOpen, returnFocus: !1, disabled: !1, isAllowed, describe }, hint = document.createElement("div");
     hint.className = "b4a-range-hint", hint.setAttribute("role", "alert"), hint.style.cssText = "display:none;margin-top:8px;font-size:var(--cl-font-size-sm);line-height:1.4;color:var(--cl-danger);", panel.appendChild(hint);
-    let hourValues = columns.hour.items.map((item) => Number(item.dataset.value)), minuteValues = columns.minute.items.map((item) => Number(item.dataset.value)), allowedAt = (hour, minute) => !state3.isAllowed || !!state3.isAllowed(hour * 60 + minute), hourAllowed = (hour) => minuteValues.some((minute) => allowedAt(hour, minute)), minuteAllowed = (minute, hour) => hour === null ? hourValues.some((candidate) => allowedAt(candidate, minute)) : allowedAt(hour, minute), allowedValues = (type, draftHour) => type === "hour" ? hourValues.filter(hourAllowed) : minuteValues.filter((minute) => minuteAllowed(minute, draftHour)), decorateColumn = (type, allowed, selectedValue) => {
+    let hourValues = columns.hour.items.map((item) => Number(item.dataset.value)), minuteValues = columns.minute.items.map((item) => Number(item.dataset.value)), allowedAt = (hour, minute) => !state3.isAllowed || !!state3.isAllowed(hour * 60 + minute), hourAllowed = (hour) => minuteValues.some((minute) => allowedAt(hour, minute)), minuteAllowed = (minute, hour) => hour === null ? hourValues.some((candidate2) => allowedAt(candidate2, minute)) : allowedAt(hour, minute), allowedValues = (type, draftHour) => type === "hour" ? hourValues.filter(hourAllowed) : minuteValues.filter((minute) => minuteAllowed(minute, draftHour)), decorateColumn = (type, allowed, selectedValue) => {
       let activeId = null;
       columns[type].items.forEach((item) => {
         let value = Number(item.dataset.value), ok = allowed(value);
@@ -25569,8 +25569,8 @@ ${childContent.trim()}
     }, reveal = (type) => {
       let list = columns[type].scrollContainer, item = list.querySelector('[aria-selected="true"]');
       if (!item) return;
-      let top = item.offsetTop - list.offsetTop, bottom = top + item.offsetHeight;
-      top < list.scrollTop ? list.scrollTop = top : bottom > list.scrollTop + list.clientHeight && (list.scrollTop = bottom - list.clientHeight);
+      let top2 = item.offsetTop - list.offsetTop, bottom = top2 + item.offsetHeight;
+      top2 < list.scrollTop ? list.scrollTop = top2 : bottom > list.scrollTop + list.clientHeight && (list.scrollTop = bottom - list.clientHeight);
     }, showHint = (message) => {
       hint.textContent = message || "", hint.style.display = message ? "block" : "none";
     }, blockedReason = () => {
@@ -25787,7 +25787,7 @@ ${childContent.trim()}
         }
         _message(code) {
           if (!code) return "";
-          let limit = code === "minDuration" ? this._minDuration : code === "maxDuration" ? this._maxDuration : null, params = limit === null ? void 0 : { duration: formatDuration(limit, "timeRangePicker") };
+          let limit2 = code === "minDuration" ? this._minDuration : code === "maxDuration" ? this._maxDuration : null, params = limit2 === null ? void 0 : { duration: formatDuration(limit2, "timeRangePicker") };
           return i18n_default.t(`timeRangePicker.errors.${code}`, params);
         }
         // 依另一端限制本端面板可選的時間；check(minutes) 回傳錯誤代碼（空字串 = 可選）
@@ -26818,8 +26818,8 @@ ${description}` : label4)
     let [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])], date = new Date(year, month - 1, day);
     return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
   }
-  function sameValue(left, right) {
-    return left === right ? !0 : left == null || right === null || right === void 0 ? !1 : String(left) === String(right);
+  function sameValue(left, right2) {
+    return left === right2 ? !0 : left == null || right2 === null || right2 === void 0 ? !1 : String(left) === String(right2);
   }
   function isMissing(value) {
     return value == null || typeof value == "string" && value.trim() === "";
@@ -28729,8 +28729,8 @@ ${description}` : label4)
           if (!menu || !trigger || trigger.isConnected === !1) return;
           let margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, (window.innerHeight || 0) - 8), viewportRight = Math.max(0, (window.innerWidth || 0) - 8), anchor = trigger.getBoundingClientRect();
           menu.style.position = "fixed", menu.style.zIndex = "10050", menu.style.maxHeight = "";
-          let rect = menu.getBoundingClientRect(), width2 = rect.width || menu.scrollWidth || 0, height2 = rect.height || menu.scrollHeight || 0, spaceBelow = viewportBottom - anchor.bottom - margin2, spaceAbove = anchor.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchor.top - margin2 - height2) : anchor.bottom + margin2, left = Math.max(8, Math.min(anchor.right - width2, viewportRight - width2));
-          menu.style.top = `${Math.round(top)}px`, menu.style.left = `${Math.round(left)}px`, menu.style.maxHeight = `${Math.max(120, Math.round(placeAbove ? spaceAbove : spaceBelow))}px`, menu.dataset.placement = placeAbove ? "top" : "bottom";
+          let rect = menu.getBoundingClientRect(), width2 = rect.width || menu.scrollWidth || 0, height2 = rect.height || menu.scrollHeight || 0, spaceBelow = viewportBottom - anchor.bottom - margin2, spaceAbove = anchor.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top2 = placeAbove ? Math.max(viewportTop, anchor.top - margin2 - height2) : anchor.bottom + margin2, left = Math.max(8, Math.min(anchor.right - width2, viewportRight - width2));
+          menu.style.top = `${Math.round(top2)}px`, menu.style.left = `${Math.round(left)}px`, menu.style.maxHeight = `${Math.max(120, Math.round(placeAbove ? spaceAbove : spaceBelow))}px`, menu.dataset.placement = placeAbove ? "top" : "bottom";
         }
         // ══════════════════════════════════════════════════════════════
         // 列展開明細
@@ -28879,10 +28879,10 @@ ${description}` : label4)
             if (this._columnSticky(colIdx) !== "left") break;
             left.push(colIdx);
           }
-          let right = [];
+          let right2 = [];
           for (let i = visibleCols.length - 1; i >= left.length && this._columnSticky(visibleCols[i]) === "right"; i--)
-            right.unshift(visibleCols[i]);
-          if (left.length === 0 && right.length === 0) {
+            right2.unshift(visibleCols[i]);
+          if (left.length === 0 && right2.length === 0) {
             this._stickyLayout = null, this._disconnectStickyObserver();
             return;
           }
@@ -28891,7 +28891,7 @@ ${description}` : label4)
           let leftCells = left.length === 0 ? [] : [
             ...leading2.map((declared, pos) => ({ pos, declared })),
             ...left.map((colIdx, i) => ({ pos: leading2.length + i, declared: this._declaredColumnWidth(colIdx) }))
-          ], firstRight = leading2.length + visibleCols.length - right.length, rightCells = right.map((colIdx, i) => ({ pos: firstRight + i, declared: this._declaredColumnWidth(colIdx) }));
+          ], firstRight = leading2.length + visibleCols.length - right2.length, rightCells = right2.map((colIdx, i) => ({ pos: firstRight + i, declared: this._declaredColumnWidth(colIdx) }));
           this._stickyLayout = { left: leftCells, right: rightCells }, this._measureAndApplySticky(), this._observeStickyTable();
         }
         _measureAndApplySticky() {
@@ -31411,8 +31411,8 @@ ${description}` : label4)
     return clamp2(integer(value, 12), 1, 24);
   }
   function fieldIdCandidate(field3, index) {
-    let candidate = field3?.field_id ?? field3?.fieldId ?? field3?.column_name ?? field3?.columnName ?? field3?.fieldName ?? field3?.name;
-    return String(candidate ?? "").trim().replace(/[^A-Za-z0-9_-]/g, "-") || `field-${index + 1}`;
+    let candidate2 = field3?.field_id ?? field3?.fieldId ?? field3?.column_name ?? field3?.columnName ?? field3?.fieldName ?? field3?.name;
+    return String(candidate2 ?? "").trim().replace(/[^A-Za-z0-9_-]/g, "-") || `field-${index + 1}`;
   }
   function recommendedComponent(dbType) {
     let type = String(dbType || "").toLowerCase();
@@ -31456,9 +31456,9 @@ ${description}` : label4)
       row_span: rowSpan
     };
   }
-  function layoutsOverlap(left, right) {
-    let leftEndColumn = left.column + left.column_span, rightEndColumn = right.column + right.column_span, leftEndRow = left.row + left.row_span, rightEndRow = right.row + right.row_span;
-    return left.column < rightEndColumn && right.column < leftEndColumn && left.row < rightEndRow && right.row < leftEndRow;
+  function layoutsOverlap(left, right2) {
+    let leftEndColumn = left.column + left.column_span, rightEndColumn = right2.column + right2.column_span, leftEndRow = left.row + left.row_span, rightEndRow = right2.row + right2.row_span;
+    return left.column < rightEndColumn && right2.column < leftEndColumn && left.row < rightEndRow && right2.row < leftEndRow;
   }
   function cloneField(field3) {
     let cloned = cloneJson(field3, `field.${field3.field_id || "unknown"}`);
@@ -31479,8 +31479,8 @@ ${description}` : label4)
     if (fits(desired)) return desired;
     for (let row2 = 1; row2 <= 1e3; row2 += 1)
       for (let column = 1; column <= columns - desired.column_span + 1; column += 1) {
-        let candidate = { ...desired, row: row2, column };
-        if (fits(candidate)) return candidate;
+        let candidate2 = { ...desired, row: row2, column };
+        if (fits(candidate2)) return candidate2;
       }
     throw new RangeError("FormDesigner could not place the field within the layout limit.");
   }
@@ -31520,20 +31520,20 @@ ${description}` : label4)
     return packFormDesignerFields(normalized, safeColumns);
   }
   function packFormDesignerFields(fields2, columns = 12) {
-    let safeColumns = normalizeColumns(columns), ordered = fields2.map(cloneField).sort((left, right) => left.order - right.order || left.field_id.localeCompare(right.field_id)), packed = [];
+    let safeColumns = normalizeColumns(columns), ordered = fields2.map(cloneField).sort((left, right2) => left.order - right2.order || left.field_id.localeCompare(right2.field_id)), packed = [];
     for (let field3 of ordered) {
       let next = cloneField(field3);
       next.layout = firstAvailableLayout(packed, next.layout, safeColumns), packed.push(next);
     }
-    return packed.sort((left, right) => left.layout.row - right.layout.row || left.layout.column - right.layout.column || left.order - right.order || left.field_id.localeCompare(right.field_id)).map((field3, index) => ({ ...field3, order: index + 1 }));
+    return packed.sort((left, right2) => left.layout.row - right2.layout.row || left.layout.column - right2.layout.column || left.order - right2.order || left.field_id.localeCompare(right2.field_id)).map((field3, index) => ({ ...field3, order: index + 1 }));
   }
   function tryLayout(fields2, fieldId, proposedLayout, columns) {
     let safeColumns = normalizeColumns(columns), original = fields2.map(cloneField), index = original.findIndex((field3) => field3.field_id === fieldId);
     if (index < 0) return { fields: original, accepted: !1 };
-    let candidate = clampLayout(proposedLayout, safeColumns);
-    return original.some((field3, fieldIndex) => fieldIndex !== index && layoutsOverlap(candidate, field3.layout)) ? { fields: original, accepted: !1 } : (original[index].layout = candidate, {
+    let candidate2 = clampLayout(proposedLayout, safeColumns);
+    return original.some((field3, fieldIndex) => fieldIndex !== index && layoutsOverlap(candidate2, field3.layout)) ? { fields: original, accepted: !1 } : (original[index].layout = candidate2, {
       accepted: !0,
-      fields: original.sort((left, right) => left.layout.row - right.layout.row || left.layout.column - right.layout.column || left.order - right.order || left.field_id.localeCompare(right.field_id)).map((field3, order) => ({ ...field3, order: order + 1 }))
+      fields: original.sort((left, right2) => left.layout.row - right2.layout.row || left.layout.column - right2.layout.column || left.order - right2.order || left.field_id.localeCompare(right2.field_id)).map((field3, order) => ({ ...field3, order: order + 1 }))
     });
   }
   function tryMoveFormDesignerField(fields2, fieldId, target, columns = 12) {
@@ -31685,7 +31685,7 @@ ${description}` : label4)
           let schema = this._document.createElement("section");
           schema.className = "form-designer__schema", schema.setAttribute("aria-label", "資料表欄位"), schema.appendChild(this._createPanelHeader("資料表欄位", !0));
           let list = this._document.createElement("ol");
-          list.className = "form-designer__field-list", this._fields.slice().sort((left, right) => left.order - right.order).forEach((field3) => list.appendChild(this._createFieldRow(field3))), schema.appendChild(list);
+          list.className = "form-designer__field-list", this._fields.slice().sort((left, right2) => left.order - right2.order).forEach((field3) => list.appendChild(this._createFieldRow(field3))), schema.appendChild(list);
           let workspace = this._document.createElement("section");
           workspace.className = "form-designer__workspace", workspace.setAttribute("aria-label", "表單設計畫布"), workspace.appendChild(this._createPanelHeader("12 欄表單畫布", !1)), workspace.appendChild(this._createCanvas()), this.element.append(schema, workspace), this._applySelection();
         }
@@ -31899,10 +31899,10 @@ ${description}` : label4)
         _updateFieldText(fieldId, key, value) {
           let field3 = selectedField(this._fields, fieldId);
           if (!field3) return !1;
-          let candidate = String(value ?? "").trim(), validColumnName = /^[A-Za-z][A-Za-z0-9_]{0,62}$/.test(candidate) && !this._fields.some((entry) => entry.field_id !== fieldId && entry.column_name.toLocaleLowerCase() === candidate.toLocaleLowerCase()), validDisplayName = candidate.length > 0 && !/[<>]/.test(candidate);
+          let candidate2 = String(value ?? "").trim(), validColumnName = /^[A-Za-z][A-Za-z0-9_]{0,62}$/.test(candidate2) && !this._fields.some((entry) => entry.field_id !== fieldId && entry.column_name.toLocaleLowerCase() === candidate2.toLocaleLowerCase()), validDisplayName = candidate2.length > 0 && !/[<>]/.test(candidate2);
           if (key === "column_name" && !validColumnName || key === "display_name" && !validDisplayName)
             return this._render(), this.setSelectedId(fieldId), !1;
-          if (field3[key] = candidate, key === "display_name") {
+          if (field3[key] = candidate2, key === "display_name") {
             let title = this._tileById.get(fieldId)?.querySelector(".form-designer__tile-title");
             title && (title.textContent = field3.display_name || field3.column_name);
           }
@@ -32745,10 +32745,10 @@ ${description}` : label4)
             if (minutes === null) return null;
             let moved = minutes + delta;
             return moved >= 0 && moved <= 1440 ? _TimeGrid._formatTime(moved) : null;
-          }, candidate = { ...snapped };
-          if (startIsKey || (candidate.start = shift(rec.start)), hasEnd && !endIsKey && (candidate.end = shift(rec.end)), candidate.start === null || candidate.end === null) return snapped;
-          let check6 = this._resolve({ ...rec, ...candidate });
-          return !check6.error && check6.col === target.col && check6.s === ts && check6.e === te ? candidate : snapped;
+          }, candidate2 = { ...snapped };
+          if (startIsKey || (candidate2.start = shift(rec.start)), hasEnd && !endIsKey && (candidate2.end = shift(rec.end)), candidate2.start === null || candidate2.end === null) return snapped;
+          let check6 = this._resolve({ ...rec, ...candidate2 });
+          return !check6.error && check6.col === target.col && check6.s === ts && check6.e === te ? candidate2 : snapped;
         }
         _finishMove(key) {
           this._state.send("MOVE_END"), this._hideDrop(), key !== void 0 && this._restyleItem(key, null);
@@ -33011,11 +33011,11 @@ ${description}` : label4)
           !this._hasFixedHeight() && typeof cell.scrollIntoView == "function" && cell.scrollIntoView({ block: "nearest", inline: "nearest" });
           let headerHeight = this._headerRow ? this._headerRow.offsetHeight : 0;
           if (this._hasFixedHeight()) {
-            let top = row2 * this._slotHeight, viewHeight = scroller.clientHeight - headerHeight;
-            top < scroller.scrollTop ? scroller.scrollTop = top : viewHeight > 0 && top + this._slotHeight > scroller.scrollTop + viewHeight && (scroller.scrollTop = top + this._slotHeight - viewHeight);
+            let top2 = row2 * this._slotHeight, viewHeight = scroller.clientHeight - headerHeight;
+            top2 < scroller.scrollTop ? scroller.scrollTop = top2 : viewHeight > 0 && top2 + this._slotHeight > scroller.scrollTop + viewHeight && (scroller.scrollTop = top2 + this._slotHeight - viewHeight);
           }
-          let labelWidth = _TimeGrid._positive(this.options.slotLabelWidth, 72, 24), left = cell.offsetLeft, right = left + cell.offsetWidth;
-          left - labelWidth < scroller.scrollLeft ? scroller.scrollLeft = Math.max(0, left - labelWidth) : scroller.clientWidth > 0 && right > scroller.scrollLeft + scroller.clientWidth && (scroller.scrollLeft = right - scroller.clientWidth);
+          let labelWidth = _TimeGrid._positive(this.options.slotLabelWidth, 72, 24), left = cell.offsetLeft, right2 = left + cell.offsetWidth;
+          left - labelWidth < scroller.scrollLeft ? scroller.scrollLeft = Math.max(0, left - labelWidth) : scroller.clientWidth > 0 && right2 > scroller.scrollLeft + scroller.clientWidth && (scroller.scrollLeft = right2 - scroller.clientWidth);
         }
         _hasFixedHeight() {
           let height2 = this.options.height;
@@ -33188,8 +33188,8 @@ ${description}` : label4)
           this._raf = 0;
           let edge = this._edge, scroller = this._scroller;
           if (!this._press || !edge || !scroller || !edge.dx && !edge.dy) return;
-          let top = scroller.scrollTop, left = scroller.scrollLeft;
-          scroller.scrollTop = top + edge.dy, scroller.scrollLeft = left + edge.dx, (scroller.scrollTop !== top || scroller.scrollLeft !== left) && this._lastPointer && (this._press.kind === "item" ? this._press.started && this._dragTo(this._lastPointer.x, this._lastPointer.y, this._press.offset) : this._selectTo(this._lastPointer.x, this._lastPointer.y)), this._raf = requestAnimationFrame(this._onEdgeFrame);
+          let top2 = scroller.scrollTop, left = scroller.scrollLeft;
+          scroller.scrollTop = top2 + edge.dy, scroller.scrollLeft = left + edge.dx, (scroller.scrollTop !== top2 || scroller.scrollLeft !== left) && this._lastPointer && (this._press.kind === "item" ? this._press.started && this._dragTo(this._lastPointer.x, this._lastPointer.y, this._press.offset) : this._selectTo(this._lastPointer.x, this._lastPointer.y)), this._raf = requestAnimationFrame(this._onEdgeFrame);
         }
         _stopEdgeScroll() {
           this._edge = null, this._raf && typeof cancelAnimationFrame == "function" && cancelAnimationFrame(this._raf), this._raf = 0;
@@ -33350,17 +33350,17 @@ ${description}` : label4)
           }
         }
         static _heapPop(heap, compare) {
-          let top = heap[0], last = heap.pop();
+          let top2 = heap[0], last = heap.pop();
           if (heap.length) {
             heap[0] = last;
             let i = 0;
             for (; ; ) {
-              let left = 2 * i + 1, right = left + 1, smallest = i;
-              if (left < heap.length && compare(heap[left], heap[smallest]) < 0 && (smallest = left), right < heap.length && compare(heap[right], heap[smallest]) < 0 && (smallest = right), smallest === i) break;
+              let left = 2 * i + 1, right2 = left + 1, smallest = i;
+              if (left < heap.length && compare(heap[left], heap[smallest]) < 0 && (smallest = left), right2 < heap.length && compare(heap[right2], heap[smallest]) < 0 && (smallest = right2), smallest === i) break;
               [heap[i], heap[smallest]] = [heap[smallest], heap[i]], i = smallest;
             }
           }
-          return top;
+          return top2;
         }
       };
       TimeGrid.VARIANTS = Object.freeze(Object.keys(VARIANT_TOKENS));
@@ -33768,8 +33768,8 @@ ${description}` : label4)
               rows.push(row2);
               break;
             }
-            let delimiter = source[index];
-            if (index += 1, delimiter === `
+            let delimiter2 = source[index];
+            if (index += 1, delimiter2 === `
 ` && (rows.push(row2), row2 = [], index >= length))
               break;
           }
@@ -33999,8 +33999,8 @@ ${description}` : label4)
         }
         _equal(column, a, b) {
           if (column && column.type === "checkbox") {
-            let left = parseBoolean(a), right = parseBoolean(b);
-            if (left !== INVALID3 && right !== INVALID3) return left === right;
+            let left = parseBoolean(a), right2 = parseBoolean(b);
+            if (left !== INVALID3 && right2 !== INVALID3) return left === right2;
           }
           return sameValue2(a, b);
         }
@@ -34384,8 +34384,8 @@ ${description}` : label4)
         /** 捲動內部容器讓整列落在固定表頭下方的可視區。 */
         _revealRow(rowIndex) {
           if (!this._scrollsInternally) return;
-          let frame2 = this._frame, rowHeight = this._rowHeight, visible = Math.max(rowHeight, this._viewportHeight() - this._headerHeight()), top = rowIndex * rowHeight, scrollTop = frame2.scrollTop || 0;
-          top < scrollTop ? frame2.scrollTop = top : top + rowHeight > scrollTop + visible && (frame2.scrollTop = top + rowHeight - visible);
+          let frame2 = this._frame, rowHeight = this._rowHeight, visible = Math.max(rowHeight, this._viewportHeight() - this._headerHeight()), top2 = rowIndex * rowHeight, scrollTop = frame2.scrollTop || 0;
+          top2 < scrollTop ? frame2.scrollTop = top2 : top2 + rowHeight > scrollTop + visible && (frame2.scrollTop = top2 + rowHeight - visible);
         }
         _revealColumn(cell) {
           let frame2 = this._frame, width2 = cell.offsetWidth;
@@ -34792,8 +34792,8 @@ ${description}` : label4)
           }
           if (created.length && this._insertRecords(created, this._records.length), this._applyPatches(this._patchList(patches), { user: !0, forceChange: created.length > 0 }), this._destroyed) return;
           if (appliedRows && appliedCols) {
-            let bottom = rect.top + appliedRows - 1, right = rect.left + appliedCols - 1;
-            this._setSelection({ rowIndex: rect.top, colIndex: rect.left }, { rowIndex: bottom, colIndex: right });
+            let bottom = rect.top + appliedRows - 1, right2 = rect.left + appliedCols - 1;
+            this._setSelection({ rowIndex: rect.top, colIndex: rect.left }, { rowIndex: bottom, colIndex: right2 });
           }
           let startRecord = this._records[rect.top];
           this._emit("onPaste", {
@@ -34831,9 +34831,9 @@ ${description}` : label4)
     let value = text3 == null ? "" : String(text3);
     return value.charCodeAt(0) === 65279 ? value.slice(1) : value;
   }
-  function parseCsv(text3, { delimiter = ",", skipEmptyLines = !0, maxRecords = 1 / 0 } = {}) {
-    if (typeof delimiter != "string" || delimiter.length !== 1 || delimiter === QUOTE || delimiter === `
-` || delimiter === "\r")
+  function parseCsv(text3, { delimiter: delimiter2 = ",", skipEmptyLines = !0, maxRecords = 1 / 0 } = {}) {
+    if (typeof delimiter2 != "string" || delimiter2.length !== 1 || delimiter2 === QUOTE || delimiter2 === `
+` || delimiter2 === "\r")
       throw new TypeError("parseCsv: delimiter must be one character other than a double quote or a line break.");
     let input2 = stripBom(text3), length = input2.length, rows = [], lines = [], errors2 = [], isBreak = (char) => char === `
 ` || char === "\r", index = 0, line = 1, truncated = !1;
@@ -34864,18 +34864,18 @@ ${description}` : label4)
           }
           if (!closed)
             value += input2.slice(chunkStart, index), recordError = recordError || { code: "unterminatedQuote", line: quoteLine };
-          else if (index < length && input2[index] !== delimiter && !isBreak(input2[index])) {
+          else if (index < length && input2[index] !== delimiter2 && !isBreak(input2[index])) {
             recordError = recordError || { code: "malformedQuote", line };
             let restStart = index;
-            for (; index < length && input2[index] !== delimiter && !isBreak(input2[index]); ) index += 1;
+            for (; index < length && input2[index] !== delimiter2 && !isBreak(input2[index]); ) index += 1;
             value += input2.slice(restStart, index);
           }
         } else {
           let start = index;
-          for (; index < length && input2[index] !== delimiter && !isBreak(input2[index]); ) index += 1;
+          for (; index < length && input2[index] !== delimiter2 && !isBreak(input2[index]); ) index += 1;
           value = input2.slice(start, index);
         }
-        if (record.push(value), index < length && input2[index] === delimiter) {
+        if (record.push(value), index < length && input2[index] === delimiter2) {
           index += 1;
           continue;
         }
@@ -34890,10 +34890,10 @@ ${description}` : label4)
   }
   function detectDelimiter(text3, candidates = DELIMITER_CANDIDATES) {
     let input2 = stripBom(text3), sample = input2.length > 65536 ? input2.slice(0, 65536) : input2, partial = sample.length < input2.length, best = candidates[0] ?? ",", bestScore = 0;
-    for (let delimiter of candidates) {
+    for (let delimiter2 of candidates) {
       let parsed;
       try {
-        parsed = parseCsv(sample, { delimiter, skipEmptyLines: "greedy", maxRecords: 50 });
+        parsed = parseCsv(sample, { delimiter: delimiter2, skipEmptyLines: "greedy", maxRecords: 50 });
       } catch {
         continue;
       }
@@ -34906,7 +34906,7 @@ ${description}` : label4)
         (count > modeCount || count === modeCount && width2 > mode) && (mode = width2, modeCount = count);
       if (mode < 2) continue;
       let score = modeCount / rows.length * 1e3 + Math.min(mode, 999);
-      score > bestScore && (best = delimiter, bestScore = score);
+      score > bestScore && (best = delimiter2, bestScore = score);
     }
     return best;
   }
@@ -36065,8 +36065,8 @@ ${description}` : label4)
             return;
           }
           header.hidden = !1, header.style.display = "block";
-          let top = document.createElement("div");
-          top.className = "b4a-print-layout__header-top", top.style.cssText = HEADER_TOP_CSS;
+          let top2 = document.createElement("div");
+          top2.className = "b4a-print-layout__header-top", top2.style.cssText = HEADER_TOP_CSS;
           let titles = document.createElement("div");
           if (titles.className = "b4a-print-layout__titles", titles.style.cssText = "min-width:0;", titleText) {
             let heading = document.createElement("h2");
@@ -36076,13 +36076,13 @@ ${description}` : label4)
             let sub = document.createElement("p");
             sub.className = "b4a-print-layout__subtitle", sub.style.cssText = SUBTITLE_CSS, sub.textContent = subtitleText, titles.appendChild(sub);
           }
-          if (top.appendChild(titles), showPrintedAt) {
+          if (top2.appendChild(titles), showPrintedAt) {
             let printedAt = document.createElement("p");
             printedAt.className = "b4a-print-layout__printed-at", printedAt.style.cssText = PRINTED_AT_CSS, printedAt.textContent = i18n_default.t("printLayout.printedAt", {
               time: formatDateTime(this._printedAt, i18n_default.getLang())
-            }), top.appendChild(printedAt), this._printedAtElement = printedAt;
+            }), top2.appendChild(printedAt), this._printedAtElement = printedAt;
           }
-          if (header.appendChild(top), hasContent(extra)) {
+          if (header.appendChild(top2), hasContent(extra)) {
             let extraHost = document.createElement("div");
             extraHost.className = "b4a-print-layout__header-extra", extraHost.style.cssText = HEADER_EXTRA_CSS, appendContent(extraHost, extra), header.appendChild(extraHost);
           }
@@ -37697,11 +37697,11 @@ ${description}` : label4)
           };
         }
         // 候選的一端（分鐘數）相對另一端、min / max、maxSpanMinutes 的問題代碼；可接受時為空字串
-        _problemFor(which, candidate, parts) {
-          if (this._min !== null && candidate < this._min) return "beforeMin";
-          if (this._max !== null && candidate > this._max) return "afterMax";
+        _problemFor(which, candidate2, parts) {
+          if (this._min !== null && candidate2 < this._min) return "beforeMin";
+          if (this._max !== null && candidate2 > this._max) return "afterMax";
           let other = this._otherWindow(which, parts);
-          return other ? which === "end" && candidate <= other.earliest || which === "start" && candidate >= other.latest ? "order" : this._maxSpan === null ? "" : which === "end" && candidate > other.latest + this._maxSpan || which === "start" && candidate < other.earliest - this._maxSpan ? "maxSpan" : "" : "";
+          return other ? which === "end" && candidate2 <= other.earliest || which === "start" && candidate2 >= other.latest ? "order" : this._maxSpan === null ? "" : which === "end" && candidate2 > other.latest + this._maxSpan || which === "start" && candidate2 < other.earliest - this._maxSpan ? "maxSpan" : "" : "";
         }
         // 與 _problemFor 一致的可接受區間 [lo, hi]（分鐘，含端點；±Infinity 表示不限）
         _interval(which, parts) {
@@ -37764,8 +37764,8 @@ ${description}` : label4)
         // 這裡再檢查一次完整的一端，違反時拒絕並還原
         _handlePick(which, part) {
           if (this._destroyed) return;
-          let key = `${which}${part}`, picker = this._pickers[key], previousParts = this._parts(), previousValue = this.getValue(), raw2 = part === "Date" ? picker.snapshot().selectedValue : picker.getValue(), parts = { ...previousParts, [key]: raw2 || null }, candidate = minutesOf(parts[`${which}Date`], parts[`${which}Time`]);
-          if (candidate !== null && this._problemFor(which, candidate, parts)) {
+          let key = `${which}${part}`, picker = this._pickers[key], previousParts = this._parts(), previousValue = this.getValue(), raw2 = part === "Date" ? picker.snapshot().selectedValue : picker.getValue(), parts = { ...previousParts, [key]: raw2 || null }, candidate2 = minutesOf(parts[`${which}Date`], parts[`${which}Time`]);
+          if (candidate2 !== null && this._problemFor(which, candidate2, parts)) {
             part === "Date" ? setDatePickerValue(picker, previousParts[key]) : setTimePickerValue(picker, previousParts[key]), this._applyConstraints();
             return;
           }
@@ -38984,8 +38984,8 @@ ${description}` : label4)
           }
         }
         _positionTooltip(x, y) {
-          let tip = this._tooltip, pad3 = 12, bw = this._canvasWrap.clientWidth, bh = this._canvasWrap.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight, left = x + pad3, top = y + pad3;
-          left + tw > bw - 4 && (left = Math.max(4, x - tw - pad3)), top + th > bh - 4 && (top = Math.max(4, y - th - pad3)), tip.style.left = left + "px", tip.style.top = top + "px";
+          let tip = this._tooltip, pad3 = 12, bw = this._canvasWrap.clientWidth, bh = this._canvasWrap.clientHeight, tw = tip.offsetWidth, th = tip.offsetHeight, left = x + pad3, top2 = y + pad3;
+          left + tw > bw - 4 && (left = Math.max(4, x - tw - pad3)), top2 + th > bh - 4 && (top2 = Math.max(4, y - th - pad3)), tip.style.left = left + "px", tip.style.top = top2 + "px";
         }
         _drawDebugRegions(ctx) {
           ctx.save(), ctx.strokeStyle = this.tokens(["--cl-danger"])["--cl-danger"] || "red", ctx.lineWidth = 1;
@@ -39817,8 +39817,8 @@ ${description}` : label4)
           if (type === "bar") {
             let barW = Math.max(1, iw / data.length - 1);
             data.forEach((v, i) => {
-              let x = pad3 + iw / data.length * i + 0.5, top = yPx(Math.max(v, min)), bh = Math.max(1, pad3 + ih - top);
-              ctx.fillStyle = color2, ctx.beginPath(), ctx.roundRect ? ctx.roundRect(x, top, barW, bh, 1) : ctx.rect(x, top, barW, bh), ctx.fill();
+              let x = pad3 + iw / data.length * i + 0.5, top2 = yPx(Math.max(v, min)), bh = Math.max(1, pad3 + ih - top2);
+              ctx.fillStyle = color2, ctx.beginPath(), ctx.roundRect ? ctx.roundRect(x, top2, barW, bh, 1) : ctx.rect(x, top2, barW, bh), ctx.fill();
             });
             return;
           }
@@ -40363,9 +40363,9 @@ ${description}` : label4)
           for (let p of nodes)
             this._members.has(p.group) || this._members.set(p.group, []), this._members.get(p.group).push(p);
           this._tops = groups2.filter((g) => g.parent == null).map((g) => g.id), this._topIndex = new Map(this._tops.map((id, i) => [id, i])), this._topOf = /* @__PURE__ */ new Map(), this._levelOf = /* @__PURE__ */ new Map();
-          let walk = (id, top, lv) => {
-            this._topOf.set(id, top), this._levelOf.set(id, lv);
-            for (let c of this._children.get(id) || []) walk(c, top, lv + 1);
+          let walk = (id, top2, lv) => {
+            this._topOf.set(id, top2), this._levelOf.set(id, lv);
+            for (let c of this._children.get(id) || []) walk(c, top2, lv + 1);
           };
           for (let tid of this._tops) walk(tid, tid, 0);
           this._countOf = /* @__PURE__ */ new Map();
@@ -40446,8 +40446,8 @@ ${description}` : label4)
           return { vis, links: [...agg.values()] };
         }
         _colorOfGroup(gid) {
-          let top = this._topOf.get(gid);
-          return hierarchicalColor(this._topIndex.get(top) ?? 0, this._levelOf.get(gid) ?? 0);
+          let top2 = this._topOf.get(gid);
+          return hierarchicalColor(this._topIndex.get(top2) ?? 0, this._levelOf.get(gid) ?? 0);
         }
         _rebuildSim(prev = /* @__PURE__ */ new Map()) {
           let { vis, links } = this._visibleGraph();
@@ -45766,8 +45766,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         cell.firstInRow && cell.x < anchor.x && anchor.x - cell.x <= Math.max(8, Math.min(14, cell.fontSize)) && unite(anchor.id, cell.cluster);
     let numeric = all.filter((cell) => /^\s*[-+]?[$€£¥]?\s*\(?\d[\d,.]*\)?%?\s*$/.test(cell.text)).sort((a, b) => a.x + a.width - (b.x + b.width)), rightGroups = [];
     for (let cell of numeric) {
-      let right = cell.x + cell.width, group3 = rightGroups.at(-1);
-      (!group3 || right - group3.right > 6) && (group3 = { right, cells: [] }, rightGroups.push(group3)), group3.cells.push(cell);
+      let right2 = cell.x + cell.width, group3 = rightGroups.at(-1);
+      (!group3 || right2 - group3.right > 6) && (group3 = { right: right2, cells: [] }, rightGroups.push(group3)), group3.cells.push(cell);
     }
     let usable = [];
     for (let group3 of rightGroups) {
@@ -45785,14 +45785,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
     }
     for (let cell of all) {
-      let low = 0, high = usable.length, right = cell.x + cell.width;
+      let low = 0, high = usable.length, right2 = cell.x + cell.width;
       for (; low < high; ) {
         let middle = low + high >> 1;
-        usable[middle].right < right ? low = middle + 1 : high = middle;
+        usable[middle].right < right2 ? low = middle + 1 : high = middle;
       }
       for (let index = Math.max(0, low - 1); index <= Math.min(usable.length - 1, low + 1); index++) {
         let group3 = usable[index];
-        if (right <= group3.right + 6 && cell.x >= group3.left - Math.max(6, Math.min(80, Math.max(cell.fontSize * 3, group3.right - group3.left))) && cell.x <= group3.right && unite(group3.root, cell.cluster))
+        if (right2 <= group3.right + 6 && cell.x >= group3.left - Math.max(6, Math.min(80, Math.max(cell.fontSize * 3, group3.right - group3.left))) && cell.x <= group3.right && unite(group3.root, cell.cluster))
           break;
       }
     }
@@ -46113,27 +46113,27 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       { part: "/xl/styles.xml", type: "application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml" }
     );
   }
-  function transform(item, fit) {
+  function transform(item, fit2) {
     return {
-      x: integer2(fit.x + item.x * fit.scale * EMU),
-      y: integer2(fit.y + item.y * fit.scale * EMU),
-      cx: Math.max(1, integer2(item.width * fit.scale * EMU)),
-      cy: Math.max(1, integer2(item.height * fit.scale * EMU))
+      x: integer2(fit2.x + item.x * fit2.scale * EMU),
+      y: integer2(fit2.y + item.y * fit2.scale * EMU),
+      cx: Math.max(1, integer2(item.width * fit2.scale * EMU)),
+      cy: Math.max(1, integer2(item.height * fit2.scale * EMU))
     };
   }
-  function pptxPicture(image2, relation, id, fit) {
-    let box3 = transform(image2, fit);
+  function pptxPicture(image2, relation, id, fit2) {
+    let box3 = transform(image2, fit2);
     return '<p:pic><p:nvPicPr><p:cNvPr id="' + id + '" name="' + image2.name + '"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="' + relation + '"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="' + box3.x + '" y="' + box3.y + '"/><a:ext cx="' + box3.cx + '" cy="' + box3.cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
   }
-  function pptxText(item, id, fit) {
+  function pptxText(item, id, fit2) {
     let box3 = transform(
       {
         ...item,
         width: Math.max(item.width, item.fontSize * 0.5) + item.fontSize * 0.2,
         height: Math.max(item.height, item.fontSize * 1.3)
       },
-      fit
-    ), size3 = integer2(clamp5(item.fontSize * fit.scale, 1, 400) * 100), properties = ' lang="zh-TW" sz="' + size3 + '"' + (item.bold ? ' b="1"' : "") + (item.italic ? ' i="1"' : ""), style = '<a:solidFill><a:srgbClr val="' + item.color + '"/></a:solidFill><a:latin typeface="' + escape(item.fontFamily) + '"/><a:ea typeface="Noto Sans TC"/><a:cs typeface="' + escape(item.fontFamily) + '"/>', paragraphs = item.text.split(`
+      fit2
+    ), size3 = integer2(clamp5(item.fontSize * fit2.scale, 1, 400) * 100), properties = ' lang="zh-TW" sz="' + size3 + '"' + (item.bold ? ' b="1"' : "") + (item.italic ? ' i="1"' : ""), style = '<a:solidFill><a:srgbClr val="' + item.color + '"/></a:solidFill><a:latin typeface="' + escape(item.fontFamily) + '"/><a:ea typeface="Noto Sans TC"/><a:cs typeface="' + escape(item.fontFamily) + '"/>', paragraphs = item.text.split(`
 `).map(
       (line) => '<a:p><a:pPr marL="0" indent="0"/><a:r><a:rPr' + properties + ">" + style + '</a:rPr><a:t xml:space="preserve">' + escape(line) + "</a:t></a:r><a:endParaRPr" + properties + "/></a:p>"
     ).join("");
@@ -46150,15 +46150,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   async function pptx(zip, pages, state3, context2) {
     let width2 = clamp5(integer2(pages[0].width * EMU), 914400, 51206400), height2 = clamp5(integer2(pages[0].height * EMU), 914400, 51206400), slides = [], relations = [{ id: "rIdMaster", type: NS.r + "/slideMaster", target: "slideMasters/slideMaster1.xml" }];
     for (let index = 0; index < pages.length; index++) {
-      let page2 = pages[index], scale = Math.min(width2 / (page2.width * EMU), height2 / (page2.height * EMU)), fit = { scale, x: (width2 - page2.width * scale * EMU) / 2, y: (height2 - page2.height * scale * EMU) / 2 }, objects = [], rels = [{ id: "rIdLayout", type: NS.r + "/slideLayout", target: "../slideLayouts/slideLayout1.xml" }], objectId = 2;
+      let page2 = pages[index], scale = Math.min(width2 / (page2.width * EMU), height2 / (page2.height * EMU)), fit2 = { scale, x: (width2 - page2.width * scale * EMU) / 2, y: (height2 - page2.height * scale * EMU) / 2 }, objects = [], rels = [{ id: "rIdLayout", type: NS.r + "/slideLayout", target: "../slideLayouts/slideLayout1.xml" }], objectId = 2;
       (Math.abs(page2.width - pages[0].width) > 0.01 || Math.abs(page2.height - pages[0].height) > 0.01 || Math.abs(scale - 1) > 1e-3) && state3.warningKeys.add("reverse.warnings.pptxPageSizeScaled");
       for (let input2 of [...page2.images].sort(
         (a, b) => +!!b.isBackground - +!!a.isBackground
       )) {
         let image2 = picture2(state3, input2), relation = "rIdImage" + image2.id;
-        rels.push({ id: relation, type: NS.r + "/image", target: "../media/" + image2.name }), objects.push(pptxPicture(image2, relation, objectId++, fit));
+        rels.push({ id: relation, type: NS.r + "/image", target: "../media/" + image2.name }), objects.push(pptxPicture(image2, relation, objectId++, fit2));
       }
-      for (let item of page2.items) objects.push(pptxText(item, objectId++, fit));
+      for (let item of page2.items) objects.push(pptxText(item, objectId++, fit2));
       let id = index + 1;
       slides.push('<p:sldId id="' + (255 + id) + '" r:id="rIdSlide' + id + '"/>'), relations.push({ id: "rIdSlide" + id, type: NS.r + "/slide", target: "slides/slide" + id + ".xml" }), zip.file(
         "ppt/slides/slide" + id + ".xml",
@@ -46364,8 +46364,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (saved) return saved.blob();
     let seed;
     try {
-      let candidate = await JSZip.loadAsync(await getBytes(key)), embedded = candidate.file(descriptor);
-      embedded && await sha256(await embedded.async("uint8array")) === revision && (seed = candidate);
+      let candidate2 = await JSZip.loadAsync(await getBytes(key)), embedded = candidate2.file(descriptor);
+      embedded && await sha256(await embedded.async("uint8array")) === revision && (seed = candidate2);
     } catch {
     }
     let result = await makeArchive(JSZip, bytes2, async (path) => {
@@ -46502,14 +46502,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     opened && (context2.signal?.removeEventListener("abort", opened.stop), await opened.pdf.destroy().catch(() => {
     }));
   }
-  function matrix(left, right) {
+  function matrix(left, right2) {
     return [
-      left[0] * right[0] + left[2] * right[1],
-      left[1] * right[0] + left[3] * right[1],
-      left[0] * right[2] + left[2] * right[3],
-      left[1] * right[2] + left[3] * right[3],
-      left[0] * right[4] + left[2] * right[5] + left[4],
-      left[1] * right[4] + left[3] * right[5] + left[5]
+      left[0] * right2[0] + left[2] * right2[1],
+      left[1] * right2[0] + left[3] * right2[1],
+      left[0] * right2[2] + left[2] * right2[3],
+      left[1] * right2[2] + left[3] * right2[3],
+      left[0] * right2[4] + left[2] * right2[5] + left[4],
+      left[1] * right2[4] + left[3] * right2[5] + left[5]
     ];
   }
   function point(transform2, x, y) {
@@ -46528,11 +46528,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let value = clean2(item.str);
       if (!value.trim() || (context2.itemCount++, context2.textCount += value.length, ensure(context2.itemCount <= 2e5 && context2.textCount <= 2e6, "PDF_OFFICE_LIMIT"), !Array.isArray(item.transform) || item.transform.length !== 6 || !item.transform.every(Number.isFinite)))
         continue;
-      let transform2 = matrix(viewport.transform, item.transform), height2 = Math.max(1, Math.hypot(transform2[2], transform2[3]) || Math.abs(item.height) || 10), style = content.styles[item.fontName] || {}, ascent = Number.isFinite(style.ascent) ? Math.max(0.4, Math.min(1.4, style.ascent)) : 0.8, viewportScale = Math.hypot(viewport.transform[0], viewport.transform[1]), width2 = Math.max(0.1, Math.abs(Number(item.width) || 0) * viewportScale), rotation = Math.atan2(transform2[1], transform2[0]) * 180 / Math.PI, family = String(style.fontFamily || "Arial"), top = [transform2[4] + transform2[2] * ascent, transform2[5] + transform2[3] * ascent], advance = [Math.cos(rotation * Math.PI / 180) * width2, Math.sin(rotation * Math.PI / 180) * width2], down = [-transform2[2], -transform2[3]], corners = [
-        top,
-        [top[0] + advance[0], top[1] + advance[1]],
-        [top[0] + down[0], top[1] + down[1]],
-        [top[0] + advance[0] + down[0], top[1] + advance[1] + down[1]]
+      let transform2 = matrix(viewport.transform, item.transform), height2 = Math.max(1, Math.hypot(transform2[2], transform2[3]) || Math.abs(item.height) || 10), style = content.styles[item.fontName] || {}, ascent = Number.isFinite(style.ascent) ? Math.max(0.4, Math.min(1.4, style.ascent)) : 0.8, viewportScale = Math.hypot(viewport.transform[0], viewport.transform[1]), width2 = Math.max(0.1, Math.abs(Number(item.width) || 0) * viewportScale), rotation = Math.atan2(transform2[1], transform2[0]) * 180 / Math.PI, family = String(style.fontFamily || "Arial"), top2 = [transform2[4] + transform2[2] * ascent, transform2[5] + transform2[3] * ascent], advance = [Math.cos(rotation * Math.PI / 180) * width2, Math.sin(rotation * Math.PI / 180) * width2], down = [-transform2[2], -transform2[3]], corners = [
+        top2,
+        [top2[0] + advance[0], top2[1] + advance[1]],
+        [top2[0] + down[0], top2[1] + down[1]],
+        [top2[0] + advance[0] + down[0], top2[1] + advance[1] + down[1]]
       ], xs = corners.map((value2) => value2[0]), ys = corners.map((value2) => value2[1]), left = Math.min(...xs), y = Math.min(...ys), boxWidth = Math.max(0.1, Math.max(...xs) - left), boxHeight = Math.max(1, Math.max(...ys) - y);
       if (![left, y, boxWidth, boxHeight].every(Number.isFinite)) continue;
       Math.abs(rotation) > 1 && context2.warningKeys.add("reverse.warnings.rotatedText");
@@ -46893,8 +46893,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let block2 of first(doc, "body").children)
       block2.localName !== "sectPr" && (sections.at(-1).push(block2), first(block2, "sectPr") && sections.push([]));
     async function paragraph(block2) {
-      let p = tag("p"), align2 = wordAttribute(first(block2, "jc"), "val");
-      ["center", "right", "left", "both"].includes(align2) && (p.style.textAlign = align2 === "both" ? "justify" : align2);
+      let p = tag("p"), align3 = wordAttribute(first(block2, "jc"), "val");
+      ["center", "right", "left", "both"].includes(align3) && (p.style.textAlign = align3 === "both" ? "justify" : align3);
       for (let run2 of elements(block2, "r")) {
         let style = first(run2, "rPr"), parent = tag("span");
         p.append(parent);
@@ -48619,13 +48619,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function frameChange(a, b) {
     if (!a || !b) return "motion";
     if (a.w !== b.w || a.h !== b.h) return "page";
-    let l = a.signature, r = b.signature, hot = 0, rows = 0, diff = 0, peak = 0, muted = (a.coverage > 3e-3 || b.coverage > 3e-3) && Math.max(a.coverage, b.coverage) < 0.35, left = Math.min(a.bounds[0], b.bounds[0]), top = Math.min(a.bounds[1], b.bounds[1]), right = Math.max(a.bounds[2], b.bounds[2]), bottom = Math.max(a.bounds[3], b.bounds[3]), values = new Int16Array(256);
-    for (let y = top; y <= bottom; y += 16) {
+    let l = a.signature, r = b.signature, hot = 0, rows = 0, diff = 0, peak = 0, muted = (a.coverage > 3e-3 || b.coverage > 3e-3) && Math.max(a.coverage, b.coverage) < 0.35, left = Math.min(a.bounds[0], b.bounds[0]), top2 = Math.min(a.bounds[1], b.bounds[1]), right2 = Math.max(a.bounds[2], b.bounds[2]), bottom = Math.max(a.bounds[3], b.bounds[3]), values = new Int16Array(256);
+    for (let y = top2; y <= bottom; y += 16) {
       let changed = 0;
-      for (let x = left; x <= right; x += 16) {
+      for (let x = left; x <= right2; x += 16) {
         let mean = 0, n2 = 0, delta = 0;
         for (let yy = y; yy <= bottom && yy < y + 16; yy++) {
-          let end = yy * 256 + Math.min(x + 16, right + 1);
+          let end = yy * 256 + Math.min(x + 16, right2 + 1);
           for (let i = yy * 256 + x; i < end; i++)
             muted && (a.mask[i] || b.mask[i]) || (values[n2++] = l[i] - r[i], mean += l[i] - r[i]);
         }
@@ -48637,7 +48637,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       changed >= 2 && rows++;
     }
-    return hot >= 16 && rows >= 5 ? "page" : diff > (right - left + 1) * (bottom - top + 1) * 1.5 || hot >= 4 || peak > 256 * 12 ? "motion" : "still";
+    return hot >= 16 && rows >= 5 ? "page" : diff > (right2 - left + 1) * (bottom - top2 + 1) * 1.5 || hot >= 4 || peak > 256 * 12 ? "motion" : "still";
   }
   function rank(frame2) {
     return frame2.sharpness / (1 + frame2.coverage * 10);
@@ -49183,12 +49183,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       for (let k of ["single", "both"]) btn2(k).setAttribute("aria-pressed", String(p.split === (k === "both")));
       $5("Split").hidden = $5("Line").hidden = !p.split, $5("Spine").value = p.spine, $5("Pos").textContent = p.spine + "%", $5("Line").style.left = p.spine + "%", order.setChecked(p.rtl);
     }
-    function fit() {
+    function fit2() {
       if (!job || paper.hidden || !image2.naturalWidth) return;
       let k = Math.min($5("Stage").clientWidth / image2.naturalWidth, $5("Stage").clientHeight / image2.naturalHeight);
       paper.style.width = image2.naturalWidth * k + "px", paper.style.height = image2.naturalHeight * k + "px";
     }
-    image2.onload = fit, new ResizeObserver(fit).observe($5("Stage"));
+    image2.onload = fit2, new ResizeObserver(fit2).observe($5("Stage"));
     function choose(i) {
       let p = active2();
       p.pick = i;
@@ -49217,7 +49217,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let list = $5("Strip");
       list.childElementCount !== job.pages.length && strip(), Array.from(list.children).forEach((b, i) => b.setAttribute("aria-pressed", String(index === i)));
       let card = list.children[index];
-      list.scrollLeft = card.offsetLeft + (card.offsetWidth - list.clientWidth) / 2, choose(p.pick), summary(), fit();
+      list.scrollLeft = card.offsetLeft + (card.offsetWidth - list.clientWidth) / 2, choose(p.pick), summary(), fit2();
       let picked = host.children[p.pick + 1];
       picked.offsetLeft + picked.offsetWidth > host.clientWidth && (host.scrollLeft = picked.offsetLeft), notice2 && status2(notice2);
     }
@@ -49345,7 +49345,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             return;
           }
           review(Math.min(job.index, job.pages.length - 1));
-        } else k === "both" || k === "single" ? (p.split = k === "both", summary(), fit()) : k === "all" && (job.settings = { split: p.split, rtl: p.rtl, spine: p.spine }, job.pages.forEach((page2) => Object.assign(page2, job.settings)), summary(), status2("applied"));
+        } else k === "both" || k === "single" ? (p.split = k === "both", summary(), fit2()) : k === "all" && (job.settings = { split: p.split, rtl: p.rtl, spine: p.spine }, job.pages.forEach((page2) => Object.assign(page2, job.settings)), summary(), status2("applied"));
     }), dialog.addEventListener("cancel", close), dialog.addEventListener("close", () => {
       dialog.open || close();
     }), $5("File").onchange = (e) => {
@@ -49520,15 +49520,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let sheet2 = $5("scanSheet"), surface = $5("scanSurface"), stage2 = $5("scanStage"), strip = $5("scanStrip"), handles = () => Array.from(sheet2.querySelectorAll("[data-handle]")), busy = () => state3.busy || state3.loading || !!detectJob, boundary = initBoundary({ state: state3, active: active2, source: () => source, update, invalidate, refresh: refresh2, changed, setMode: (value) => {
       mode = value;
     } });
-    new ResizeObserver(fit).observe(stage2);
+    new ResizeObserver(fit2).observe(stage2);
     function sync() {
       if (root.hidden) return;
       let locked = busy(), current = active2(), index = state3.files.indexOf(current);
       setDisabled(toggle.input, locked || boundary.fixed), $5("scanAuto").parentElement.hidden = boundary.fixed, $5("scanCamera").disabled = locked;
       for (let b of root.querySelectorAll("button")) {
         if (b.closest("dialog") || b.dataset.scan === "stop" || b.dataset.boundary === "uvCancel") continue;
-        let limit = !!(current?.scanLocked && (b.hasAttribute("data-handle") || ["full", "detect"].includes(b.dataset.scan))) || b.dataset.scan === "earlier" && index <= 0 || b.dataset.scan === "later" && index === state3.files.length - 1;
-        b.disabled !== (locked || limit) && setDisabled(b, locked || limit);
+        let limit2 = !!(current?.scanLocked && (b.hasAttribute("data-handle") || ["full", "detect"].includes(b.dataset.scan))) || b.dataset.scan === "earlier" && index <= 0 || b.dataset.scan === "later" && index === state3.files.length - 1;
+        b.disabled !== (locked || limit2) && setDisabled(b, locked || limit2);
       }
       if (root.dataset.filled = String(!!current), $5("scanPage").hidden = !current, $5("scanBusy").hidden = !detectJob, $5("workspace").classList.toggle("scan-filled", !!current), detectJob && showProgress(), !current) return;
       $5("scanCount").textContent = s2("page", { n: index + 1, count: state3.files.length });
@@ -49576,7 +49576,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         detectJob = null, again && (mode = "raw", state3.loading = !1, refresh2(), update(), changed()), sync();
       }
     }
-    function fit() {
+    function fit2() {
       if (!surface.width || !stage2.clientWidth || !stage2.clientHeight) return;
       let k = Math.min((stage2.clientWidth - 48) / surface.width, (stage2.clientHeight - 48) / surface.height);
       sheet2.style.width = Math.max(1, Math.round(surface.width * k)) + "px", sheet2.style.height = Math.max(1, Math.round(surface.height * k)) + "px";
@@ -49617,7 +49617,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
         let img = mode === "raw" ? source : await PdfScanImage.render(source, { ...file.scan, maxEdge: 1200, signal });
         if (signal.aborted) return;
-        surface.width = img.width, surface.height = img.height, fit(), mode === "raw" ? renderCorners() : (surface.getContext("2d").drawImage(img, 0, 0), img.width = 0), sheet2.style.visibility = "visible";
+        surface.width = img.width, surface.height = img.height, fit2(), mode === "raw" ? renderCorners() : (surface.getContext("2d").drawImage(img, 0, 0), img.width = 0), sheet2.style.visibility = "visible";
       } catch {
         signal.aborted || ($5("scanNotes").textContent = s2("failed"));
       }
@@ -49932,6 +49932,22 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
 
   // js/translation-copy.js
   var copy3 = {
+    layout: ["保留 PDF 原版面", "Keep PDF layout", "PDF のレイアウトを保持"],
+    layoutHelp: ["直接替換可定位的文字，保留圖片與表格。無法辨識或放不下的區塊會保留原樣。兩種版面的修改分開保留。掃描頁會覆蓋文字，底圖仍在。", "Replace text in place and retain images and tables. Uncertain or oversized blocks stay unchanged. Scan overlays retain the underlying image.", "画像と表を残し、元の位置で文字を置換します。判読不能な部分や収まらない訳文は原文のままです。スキャンでは元画像の上に重ねます。"],
+    modes: ["兩種版面的修改會分開保留。", "Edits are separate for each layout. Switch back to recover your edits.", "編集は表示形式ごとに保存されます。元の形式に戻すと編集を復元できます。"],
+    analysing: ["分析文字區塊與版面", "Locating text blocks", "文字位置を解析中"],
+    block: ["區塊 {i} / {n}", "Block {i} of {n}", "ブロック {i} / {n}"],
+    prevBlock: ["上一區塊", "Previous block", "前のブロック"],
+    nextBlock: ["下一區塊", "Next block", "次のブロック"],
+    keep: ["保留這個區塊的原文", "Keep this original block", "ここは原文を残す"],
+    noBlocks: ["此頁沒有可安全替換的文字，將保留原頁。", "No safe replacement on this page. The original page will be retained.", "安全に置換できる文字がないため、このページをそのまま残します。"],
+    skipped: ["另有 {n} 處無法安全替換，將保留原樣。", "{n} other regions could not be safely replaced. They will remain unchanged.", "安全に置換できない箇所がほかに {n} 件あります。原文のまま残します。"],
+    summary: ["全檔已替換 {n} 個區塊，保留 {k} 處。", "Document total · {n} replaced, {k} retained.", "文書全体で {n} 件を置換、{k} 件を保持しました。"],
+    reviewPages: ["請檢查第 {pages} 頁。", "Check page(s) {pages}.", "要確認ページ {pages}。"],
+    retained: ["本頁保留原文的區塊為 {blocks}。", "Original blocks kept on this page · {blocks}.", "このページで保持したブロック {blocks}。"],
+    reviewBlock: ["查看保留區塊", "Review retained block", "保持箇所を確認"],
+    originalOnly: ["此文件沒有可安全替換的文字，預覽與下載會保留原檔。", "No safe replacements. Preview and download retain the original file.", "置換できる箇所がないため、元のファイルを表示・保存します。"],
+    layoutNotice: ["此模式僅輸出原版面 PDF。若要匯出雙語對照、TXT 或 JSON，請取消「保留 PDF 原版面」。", "This mode exports the original layout as PDF. Turn it off for parallel text, TXT or JSON.", "この形式では PDF のみ保存できます。対訳、TXT、JSON はレイアウト保持を解除して利用できます。"],
     open: ["PDF 與文字翻譯", "Translate PDF or text", "PDF・テキスト翻訳"],
     send: ["翻譯辨識結果", "Translate OCR text", "認識結果を翻訳"],
     title: ["文件翻譯", "Document translation", "文書翻訳"],
@@ -49973,8 +49989,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     back: ["上一頁", "Previous", "前のページ"],
     next: ["下一頁", "Next", "次のページ"],
     count: ["{n} 字元", "{n} characters", "{n} 文字"],
+    copyBlock: ["複製區塊譯文", "Copy translation", "この訳をコピー"],
     copy: ["複製本頁譯文", "Copy this page", "このページの訳をコピー"],
-    copied: ["已複製本頁譯文。", "Translation copied.", "コピーしました。"],
+    copied: ["已複製譯文。", "Translation copied.", "コピーしました。"],
     selected: ["已選取譯文，請使用裝置的複製功能。", "Text selected. Use your device’s Copy command.", "訳文を選択しました。端末のコピー操作を使ってください。"],
     parallel: ["PDF 和 TXT 附原文", "Include source in PDF and TXT", "PDF と TXT に原文を含める"],
     preview: ["預覽 PDF", "Preview PDF", "PDF をプレビュー"],
@@ -50107,13 +50124,749 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             try {
               self.postMessage({ type: "result", translations: translate2(data.sentences) });
             } catch {
-              fail5("translate");
+              if (!data.partial) return fail5("translate");
+              let translations = data.sentences.map((sentence) => {
+                try {
+                  return translate2([sentence])[0];
+                } catch {
+                  return null;
+                }
+              });
+              self.postMessage({ type: "result", translations });
             }
           else fail5("protocol");
       };
     }
     typeof document > "u" ? runTranslationWorker() : location.protocol === "file:" && (globalThis.Pdf4AgentTranslationWorker = runTranslationWorker);
   })();
+
+  // js/translation-native.js
+  var stale = /* @__PURE__ */ new WeakMap(), sha = async (bytes2) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2)), (v) => v.toString(16).padStart(2, "0")).join(""), requireSafe = (value) => {
+    if (!value) throw Error("unsupported content");
+  }, space = (c) => c === 0 || c === 9 || c === 10 || c === 12 || c === 13 || c === 32, delimiter = (c) => space(c) || c === 40 || c === 41 || c === 60 || c === 62 || c === 91 || c === 93 || c === 47 || c === 37;
+  async function contents(page2, signal) {
+    let { PDFName, PDFArray, PDFRawStream, decodePDFRawStream } = globalThis.PDFLib, original = page2.node.get(PDFName.of("Contents")), list = page2.node.context.lookup(original), sources = list instanceof PDFArray ? list.asArray() : [original];
+    requireSafe(sources.length > 0 && sources.length <= 2048);
+    let chunks = [], size3 = 0;
+    function add(bytes3) {
+      size3 += bytes3.length, requireSafe(size3 <= 8388608), bytes3.length && chunks.push(bytes3);
+    }
+    for (let source of sources) {
+      signal?.throwIfAborted();
+      let stream = page2.node.context.lookup(source);
+      requireSafe(stream instanceof PDFRawStream && stream.getContentsSize() <= 8388608);
+      let filter = stream.dict.lookup(PDFName.of("Filter")), names2 = filter instanceof PDFArray ? filter.asArray().map((x) => String(stream.dict.context.lookup(x))) : filter ? [String(filter)] : [], flate = names2.at(-1) === "/FlateDecode";
+      flate && names2.pop(), requireSafe(!stream.dict.has(PDFName.of("F")) && !stream.dict.lookup(PDFName.of("DecodeParms")));
+      let data = stream.getContents();
+      if (names2.length) {
+        requireSafe(names2.length === 1 && ["/ASCII85Decode", "/ASCIIHexDecode"].includes(names2[0]));
+        let wrapped = stream.dict.context.stream(data, { Filter: PDFName.of(names2[0].slice(1)) });
+        data = decodePDFRawStream(wrapped).decode();
+      }
+      if (flate) {
+        let reader = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate")).getReader();
+        try {
+          for (; ; ) {
+            signal?.throwIfAborted();
+            let { value, done } = await reader.read();
+            if (done) break;
+            add(value);
+          }
+        } finally {
+          await reader.cancel().catch(() => {
+          });
+        }
+      } else add(data);
+      add(Uint8Array.of(10));
+    }
+    let bytes2 = new Uint8Array(size3), offset = 0;
+    for (let chunk of chunks)
+      bytes2.set(chunk, offset), offset += chunk.length;
+    return { bytes: bytes2, sources, original };
+  }
+  function showOperands(bytes2) {
+    let i = 0, run2 = 0, inText = !1, shows = [], marks = [], actualText;
+    function skip() {
+      for (; i < bytes2.length; )
+        if (space(bytes2[i])) i++;
+        else if (bytes2[i] === 37) for (; i < bytes2.length && bytes2[i] !== 10 && bytes2[i] !== 13; ) i++;
+        else return;
+    }
+    function token(depth) {
+      requireSafe(depth < 32);
+      let start = i, c = bytes2[i++];
+      if (c === 40) {
+        let nested = 1;
+        for (; nested && i < bytes2.length; ) {
+          let b = bytes2[i++];
+          b === 92 ? i++ : b === 40 ? nested++ : b === 41 && nested--;
+        }
+        return requireSafe(!nested), "string";
+      }
+      if (c === 60 && bytes2[i] !== 60)
+        return i = bytes2.indexOf(62, i) + 1, requireSafe(i > 0), "string";
+      if (c === 91 || c === 60) {
+        let array = c === 91;
+        for (array || i++; ; ) {
+          if (skip(), requireSafe(i < bytes2.length), array && bytes2[i] === 93)
+            return i++, "array";
+          if (!array && bytes2[i] === 62 && bytes2[i + 1] === 62)
+            return i += 2, "dict";
+          token(depth + 1);
+        }
+      }
+      for (requireSafe(c === 47 || !delimiter(c)); i < bytes2.length && !delimiter(bytes2[i]); ) i++;
+      if (c === 47) {
+        if (i - start <= 64 && String.fromCharCode(...bytes2.subarray(start, i)).replace(/#([\da-f]{2})/gi, (_, h2) => String.fromCharCode(parseInt(h2, 16))) === "/ActualText") {
+          requireSafe(depth === 1 && !actualText), skip();
+          let at = i;
+          if (requireSafe(token(depth + 1) === "string"), actualText = { blocked: !0 }, bytes2[at] === 60 && i - at < 8192) {
+            let hex = String.fromCharCode(...bytes2.subarray(at + 1, i - 1)).replace(/\s/g, "");
+            if (/^feff(?:[\da-f]{4})+$/i.test(hex)) {
+              let value = String.fromCharCode(...hex.slice(4).match(/.{4}/g).map((h2) => parseInt(h2, 16)));
+              actualText = { range: [at, i], text: canonical(value) };
+            }
+          }
+        }
+        return "name";
+      }
+      return depth || i - start > 12 ? "operand" : String.fromCharCode(...bytes2.subarray(start, i));
+    }
+    let last;
+    for (; i < bytes2.length && (skip(), i !== bytes2.length); ) {
+      actualText = null;
+      let start = i, key = token(0);
+      if (key === "BDC" || key === "BMC")
+        requireSafe(marks.length < 32), marks.push(key === "BDC" ? last?.actualText || (last?.key === "name" ? { blocked: !0 } : null) : null);
+      else if (key === "EMC") requireSafe(marks.pop() !== void 0);
+      else if (key === "Do") for (let mark2 of marks) mark2 && (mark2.blocked = !0);
+      if (requireSafe(key !== "BI" && key !== "ID" && key !== "EI"), key === "BT" && (requireSafe(!inText), inText = !0, run2++), key === "ET" && (requireSafe(inText), inText = !1), inText && (key === "q" || key === "Q")) throw Error("nested graphics state");
+      if ((key === "Tm" || key === "Td" || key === "TD" || key === "T*" || key === "'" || key === '"') && run2++, key === "Tj" || key === "TJ" || key === "'" || key === '"') {
+        requireSafe(inText && last?.key === (key === "TJ" ? "array" : "string") && shows.length < 1e5);
+        let tagged = marks.filter(Boolean);
+        for (let mark2 of tagged)
+          (mark2.active || tagged.length > 1) && (mark2.blocked = !0), mark2.active = !0;
+        shows.push({ run: run2, start: last.start, end: last.end, actual: tagged[0] });
+      }
+      last = { key, start, end: i, actualText };
+    }
+    return requireSafe(!inText && !marks.length), shows;
+  }
+  var canonical = (s3) => s3.normalize("NFKD").replace(/\s/gu, "");
+  function decodeRuns(ops, shows, OPS) {
+    let runs = [], stack2 = [], cursor = 0, depth = 0, state3 = { fill: "#000000", mode: 0, opaque: !0 };
+    for (let j = 0; j < ops.fnArray.length; j++) {
+      let fn = ops.fnArray[j], args = ops.argsArray[j];
+      if (fn === OPS.paintFormXObjectBegin) {
+        depth++;
+        continue;
+      }
+      if (fn === OPS.paintFormXObjectEnd) {
+        requireSafe(--depth >= 0);
+        continue;
+      }
+      if (fn === OPS.showText) {
+        let raw2 = depth ? null : shows[cursor++];
+        requireSafe(depth || raw2);
+        let glyphs = args[0], value = "";
+        for (let g of glyphs)
+          typeof g != "number" && (requireSafe(typeof g?.unicode == "string"), value += g.unicode);
+        let color2 = raw2 && state3.mode === 0 && state3.opaque && /^#[\da-f]{6}$/i.test(state3.fill) ? state3.fill : null, run2 = runs.at(-1);
+        (!raw2 || !run2 || run2.id !== raw2.run) && (run2 = { id: raw2?.run, color: color2, text: "", ranges: [] }, runs.push(run2)), (color2 !== run2.color || /[\u0000\ufffd]/.test(value)) && (run2.color = null);
+        let text3 = canonical(value);
+        raw2?.actual && (raw2.actual.blocked || raw2.actual.text !== text3 ? run2.color = null : run2.ranges.push(raw2.actual.range)), run2.text += text3, raw2 && run2.ranges.push([raw2.start, raw2.end]);
+        continue;
+      }
+      if (!depth)
+        switch (fn) {
+          case OPS.save:
+            stack2.push({ ...state3 });
+            break;
+          case OPS.restore:
+            state3 = stack2.pop(), requireSafe(state3);
+            break;
+          case OPS.setTextRenderingMode:
+            state3.mode = args[0];
+            break;
+          case OPS.setFillRGBColor:
+            state3.fill = args[0];
+            break;
+          case OPS.setFillColorN:
+          case OPS.setFillTransparent:
+            state3.fill = null;
+            break;
+          case OPS.setGState:
+            for (let [key, v] of args[0])
+              (key === "ca" && v !== 1 || key === "BM" && v !== "source-over" || key === "SMask" && v) && (state3.opaque = !1);
+            break;
+          case OPS.showSpacedText:
+          case OPS.nextLineShowText:
+          case OPS.nextLineSetSpacingShowText:
+            throw Error("unexpected show operator");
+        }
+    }
+    return requireSafe(!depth && !stack2.length && cursor === shows.length), runs.filter((r) => r.text);
+  }
+  function align2(runs, items) {
+    let parts = [];
+    for (let [index, item] of items.entries()) {
+      let text3 = canonical(item.str || "");
+      text3 && parts.push({ index, text: text3 });
+    }
+    let groups2 = [], a = 0, b = 0;
+    for (; a < runs.length && b < parts.length; ) {
+      let indices = [], ranges = [], left = [], right2 = [], lenA = 0, lenB = 0, color2 = runs[a].color, valid = !!color2;
+      do
+        if (lenA <= lenB) {
+          let run2 = runs[a++];
+          requireSafe(run2), left.push(run2.text), lenA += run2.text.length, valid = valid && color2 === run2.color;
+          for (let interval of run2.ranges) ranges.push(interval);
+        } else {
+          let item = parts[b++];
+          requireSafe(item), right2.push(item.text), lenB += item.text.length, indices.push(item.index);
+        }
+      while (lenA !== lenB);
+      requireSafe(left.join("") === right2.join("")), valid && groups2.push({ indices, ranges, color: [1, 3, 5].map((i) => parseInt(color2.slice(i, i + 2), 16) / 255) });
+    }
+    return requireSafe(a === runs.length && b === parts.length), groups2;
+  }
+  async function planNative(pdfLibPage, pdfJsPage, items, signal) {
+    try {
+      if (signal?.throwIfAborted(), !items?.length) return { groups: [] };
+      let { bytes: bytes2 } = await contents(pdfLibPage, signal), shows = showOperands(bytes2);
+      if (!shows.length) return { groups: [] };
+      let ops = await pdfJsPage.getOperatorList({ annotationMode: 0 }), { OPS } = await globalThis.PDFTools.pdfjs();
+      signal?.throwIfAborted();
+      let groups2 = align2(decodeRuns(ops, shows, OPS), items), digest2 = await sha(bytes2);
+      return signal?.throwIfAborted(), { groups: groups2, digest: digest2 };
+    } catch {
+      return signal?.throwIfAborted(), { groups: [] };
+    }
+  }
+  async function applyNative(page2, plan, chosen, signal) {
+    if (!chosen.size) return !0;
+    try {
+      let { PDFName, PDFRef } = globalThis.PDFLib, { bytes: bytes2, sources, original } = await contents(page2, signal);
+      requireSafe(plan.digest === await sha(bytes2));
+      for (let index of chosen) {
+        let group3 = plan.groups[index];
+        requireSafe(group3?.ranges.length);
+        for (let [start, end] of group3.ranges) {
+          requireSafe(start >= 0 && end <= bytes2.length && end - start >= 2 && [40, 60, 91].includes(bytes2[start]));
+          let array = bytes2[start] === 91;
+          bytes2.fill(32, start, end), bytes2[start] = array ? 91 : 40, bytes2[start + 1] = array ? 93 : 41;
+        }
+      }
+      signal?.throwIfAborted();
+      let context2 = page2.node.context, ref = context2.register(context2.flateStream(bytes2)), previous = stale.get(context2) || /* @__PURE__ */ new Set();
+      for (let key of [original, ...sources]) key instanceof PDFRef && previous.add(key);
+      return stale.set(context2, previous), page2.node.set(PDFName.of("Contents"), context2.obj([ref])), !0;
+    } catch {
+      return signal?.throwIfAborted(), !1;
+    }
+  }
+  function pruneNative(doc) {
+    let { PDFArray, PDFDict, PDFRef, PDFStream } = globalThis.PDFLib, context2 = doc.context, previous = stale.get(context2);
+    if (!previous?.size) return;
+    let seen = /* @__PURE__ */ new Set(), pending2 = Object.values(context2.trailerInfo);
+    for (let [ref, obj] of context2.enumerateIndirectObjects()) previous.has(ref) || pending2.push(obj);
+    for (; pending2.length; ) {
+      let obj = pending2.pop();
+      if (!(!obj || seen.has(obj)))
+        if (seen.add(obj), obj instanceof PDFRef)
+          previous.delete(obj) && pending2.push(context2.lookup(obj));
+        else if (obj instanceof PDFDict)
+          for (let value of obj.values()) pending2.push(value);
+        else if (obj instanceof PDFArray)
+          for (let value of obj.asArray()) pending2.push(value);
+        else obj instanceof PDFStream && pending2.push(obj.dict);
+    }
+    for (let ref of previous) context2.delete(ref);
+    stale.delete(context2);
+  }
+
+  // js/translation-scan.js
+  var languages = { "zh-Hant": "chi_tra", en: "eng", ja: "jpn" };
+  function candidate(line, canvas) {
+    let text3 = line.text?.trim().replace(/(\p{sc=Han}|\p{sc=Katakana}|\p{sc=Hiragana})\s+(?=\p{sc=Han}|\p{sc=Katakana}|\p{sc=Hiragana})/gu, "$1"), { bbox, confidence, words: words3, baseline } = line;
+    if (!bbox || !text3 || !/\p{L}/u.test(text3) || /[\u0000-\u001f\ufffd]/u.test(text3) || !(confidence >= 83) || !words3?.length || words3.some((w3) => !(w3.confidence >= 60) || !w3.bbox)) return;
+    let { x0, y0, x1, y1 } = bbox, width2 = x1 - x0, height2 = y1 - y0;
+    if (![x0, x1, y0, y1].every(Number.isSafeInteger) || height2 < 10 || width2 < height2 * 0.65 || width2 * height2 > 2e6 || !baseline || Math.abs(baseline.y1 - baseline.y0) > 0.22 * height2) return;
+    for (let i = 1; i < words3.length; i++)
+      if (words3[i].bbox.x0 - words3[i - 1].bbox.x1 > height2 * 1.3) return;
+    let pad3 = Math.max(3, Math.min(10, Math.ceil(height2 * 0.15)));
+    if (!(x0 < pad3 || y0 < pad3 || x1 + pad3 > canvas.width || y1 + pad3 > canvas.height))
+      return { text: text3, confidence, x0: x0 - pad3, y0: y0 - pad3, x1: x1 + pad3, y1: y1 + pad3 };
+  }
+  function plainBackground(ctx, box3) {
+    let width2 = box3.x1 - box3.x0, height2 = box3.y1 - box3.y0, data = ctx.getImageData(box3.x0, box3.y0, width2, height2).data, color2 = [0, 0, 0];
+    for (let i = 0; i < width2; i++) for (let c = 0; c < 3; c++)
+      color2[c] += data[i * 4 + c] + data[((height2 - 1) * width2 + i) * 4 + c];
+    for (let i = 0; i < 3; i++) color2[i] = Math.round(color2[i] / (width2 * 2));
+    if (Math.min(...color2) < 200) return;
+    let ink = 0;
+    for (let y = 0; y < height2; y++) {
+      let run2 = 0;
+      for (let x = 0; x < width2; x++) {
+        let i = (y * width2 + x) * 4, r = color2[0] - data[i], g = color2[1] - data[i + 1], b = color2[2] - data[i + 2], delta = Math.max(Math.abs(r), Math.abs(g), Math.abs(b));
+        if (delta > 25 && (x < 2 || x >= width2 - 2 || y < 2 || y >= height2 - 2) || delta > 45 && Math.max(r, g, b) - Math.min(r, g, b) > 70) return;
+        if (Math.min(r, g, b) > 65) {
+          if (++run2 > height2 * 1.5) return;
+          ink++;
+        } else run2 = 0;
+      }
+    }
+    let density = ink / (width2 * height2);
+    if (density > 0.025 && density < 0.55) return color2;
+  }
+  function overlaps(a, b) {
+    return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+  }
+  async function scanBlocks(page2, { source, signal, onProgress = () => {
+  } }) {
+    if (!Object.hasOwn(languages, source)) throw Error("language");
+    let language2 = languages[source], report = (f2) => {
+      signal?.throwIfAborted(), onProgress(f2, "ocr"), signal?.throwIfAborted();
+    };
+    report(0);
+    let view = page2.getViewport({ scale: 1 }), scale = Math.min(3, Math.sqrt(12e6 / (view.width * view.height)), 12e3 / Math.max(view.width, view.height));
+    if (view.rotation || !Number.isFinite(scale) || scale < 0.75 || view.width < 1 || view.height < 1)
+      return report(1), { blocks: [], skipped: 1 };
+    let viewport = page2.getViewport({ scale }), canvas = document.createElement("canvas");
+    canvas.width = Math.ceil(viewport.width), canvas.height = Math.ceil(viewport.height);
+    let ctx = canvas.getContext("2d", { alpha: !1, willReadFrequently: !0 });
+    try {
+      let task = page2.render({ canvasContext: ctx, viewport, background: "#fff", annotationMode: 0 }), stop = () => task.cancel();
+      signal?.addEventListener("abort", stop, { once: !0 });
+      try {
+        await task.promise;
+      } finally {
+        signal?.removeEventListener("abort", stop), signal?.throwIfAborted();
+      }
+      report(0.08);
+      let png = await new Promise((resolve) => canvas.toBlob(resolve));
+      if (!png) throw Error("engine");
+      let bytes2 = await png.arrayBuffer();
+      report(0.1);
+      let result = await globalThis.PDFOCR.recognizeLines(bytes2, {
+        language: language2,
+        signal,
+        onProgress: (f2) => {
+          signal?.aborted || onProgress(0.1 + 0.8 * f2, "ocr");
+        }
+      });
+      report(0.9);
+      let lines = result.flatMap((b) => (b.paragraphs || []).flatMap((p) => p.lines || []));
+      if (lines.length > 2e3)
+        return report(1), { blocks: [], skipped: lines.length };
+      let candidates = lines.map((line) => candidate(line, canvas)), blocks = [];
+      for (let [i, box3] of candidates.entries()) {
+        if (!box3 || lines.some((line, j) => j !== i && line.bbox && overlaps(box3, candidates[j] || line.bbox))) continue;
+        let background = plainBackground(ctx, box3);
+        if (!background) continue;
+        let [x, y] = viewport.convertToPdfPoint(box3.x0, box3.y1), [right2, top2] = viewport.convertToPdfPoint(box3.x1, box3.y0);
+        blocks.push({ text: box3.text, confidence: box3.confidence, x, y, width: right2 - x, height: top2 - y, background });
+      }
+      return report(1), { blocks, skipped: Math.max(1, lines.length) - blocks.length };
+    } finally {
+      canvas.width = canvas.height = 1;
+    }
+  }
+  function clearScan(page2, { x, y, width: width2, height: height2, background }) {
+    page2.drawRectangle({
+      x,
+      y,
+      width: width2,
+      height: height2,
+      borderWidth: 0,
+      color: globalThis.PDFLib.rgb(...background.map((c) => c / 255))
+    });
+  }
+
+  // js/translation-document.js
+  var ocrCodes = Object.freeze({ "zh-Hant": "chi_tra", en: "eng", ja: "jpn" }), maxFile = 64 * 1024 * 1024, maxPages = 200, maxText = 5e5, tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  function checkLanguage(lang) {
+    if (!Object.hasOwn(ocrCodes, lang)) throw Error("language");
+  }
+  function progress(signal, notify3, value, phase) {
+    signal?.throwIfAborted(), notify3(value, phase), signal?.throwIfAborted();
+  }
+  var eastAsian = /[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}ー]/u;
+  function reflow(text3, ocr) {
+    let lines = text3.replace(/\r\n?/g, `
+`).replace(/[\x00-\x08\x0b-\x1f\x7f\u200b\ufeff]/g, "").split(`
+`), result = [], last = "";
+    for (let row2 of lines) {
+      let line = row2.trim();
+      if (ocr && (line = line.replace(/([\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}])\s+(?=[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}])/gu, "$1")), !line) {
+        last && result.push(`
+`), last = "";
+        continue;
+      }
+      if (last) {
+        let join2 = !/[。！？.!?:：]$/u.test(last) && !/^([-•·*●▪]|\d+[.)、]\s*|[（(]\d+[）)])/u.test(line) && (last.length >= (eastAsian.test(last) ? 18 : 38) || /[,，、]$/u.test(last));
+        /[a-z]-$/i.test(last) && /^[a-z]/.test(line) ? result[result.length - 1] = last.slice(0, -1) : join2 ? !eastAsian.test(last.at(-1)) && !eastAsian.test(line[0]) && !/[，、]$/.test(last) && result.push(" ") : result.push(`
+`);
+      } else result.length && result.push(`
+`);
+      result.push(line), last = line;
+    }
+    return result.join("").trim();
+  }
+  function batches(blank, dimensions2) {
+    let jobs = [], job;
+    for (let index of blank) {
+      let { width: width2, height: height2 } = dimensions2[index], scale = Math.min(2, Math.sqrt(15e6 / (width2 * height2)), 14e3 / Math.max(width2, height2));
+      if (!Number.isFinite(scale) || scale < 0.5) throw Error("limit");
+      let pixels2 = Math.ceil(width2 * scale) * Math.ceil(height2 * scale);
+      (!job || job.scale !== scale || job.pixels + pixels2 > 64e6) && (job = { scale, indices: [], pixels: 0 }, jobs.push(job)), job.indices.push(index), job.pixels += pixels2;
+    }
+    return jobs;
+  }
+  async function readPages(file, { source, signal, onProgress = () => {
+  }, ocr = !0 } = {}) {
+    if (checkLanguage(source), progress(signal, onProgress, 0, "reading"), (file?.size ?? file?.bytes?.byteLength) > maxFile) throw Error("limit");
+    let bytes2 = file?.bytes instanceof Uint8Array ? file.bytes : new Uint8Array(await file.arrayBuffer());
+    if (bytes2.length > maxFile) throw Error("limit");
+    signal?.throwIfAborted();
+    let { pageCount, pages: dimensions2 } = await globalThis.PDFTools.inspectPDF(bytes2);
+    if (pageCount > maxPages) throw Error("limit");
+    let input2 = { name: file.name || "document.pdf", bytes: bytes2 }, readShare = ocr ? 0.45 : 1, locale = globalThis.document?.documentElement.lang || "zh-TW", [result] = await globalThis.PDFAdvanced.process({
+      tool: "extract-text",
+      files: [input2],
+      options: { locale },
+      signal,
+      onProgress: ({ current, total }) => progress(signal, onProgress, readShare * current / total, "reading")
+    });
+    signal?.throwIfAborted();
+    let sections = new TextDecoder().decode(result.bytes).split(`
+\f
+`);
+    if (sections.length !== pageCount) throw Error("pages");
+    let count = 0, blank = [], pages = sections.map((raw2, i) => {
+      let text3 = reflow(raw2, !1);
+      if (count += text3.length, count > maxText) throw Error("limit");
+      return !text3 && ocr && blank.push(i), { page: i + 1, source: text3, ocr: !1 };
+    });
+    if (!blank.length)
+      return progress(signal, onProgress, 1, "reading"), pages;
+    let jobs = batches(blank, dimensions2), whole = blank.length === pageCount && jobs.length === 1, { PDFDocument } = globalThis.PDFLib, original = whole ? null : await PDFDocument.load(bytes2, { updateMetadata: !1 }), done = 0;
+    for (let { indices, scale } of jobs) {
+      signal?.throwIfAborted();
+      let part = input2;
+      if (!whole) {
+        let subset = await PDFDocument.create();
+        for (let page2 of await subset.copyPages(original, indices)) subset.addPage(page2);
+        part = { name: "scans.pdf", bytes: await subset.save() };
+      }
+      let [recognized] = await globalThis.PDFOCR.process({
+        files: [part],
+        options: { locale, ocrMode: "print", language: ocrCodes[source], scale, layout: "auto" },
+        signal,
+        onProgress: ({ current, total }) => progress(
+          signal,
+          onProgress,
+          readShare + (1 - readShare) * (done + indices.length * current / total) / blank.length,
+          "ocr"
+        )
+      });
+      if (signal?.throwIfAborted(), recognized.ocrTextPages?.length !== indices.length) throw Error("pages");
+      indices.forEach((index, j) => {
+        let text3 = reflow(recognized.ocrTextPages[j], !0);
+        if (count += text3.length, count > maxText) throw Error("limit");
+        pages[index] = { page: index + 1, source: text3, ocr: !0 };
+      }), done += indices.length;
+    }
+    return progress(signal, onProgress, 1, "ocr"), pages;
+  }
+  var labels = {
+    "zh-Hant": {
+      title: "翻譯文件",
+      original: "原文",
+      translation: "譯文",
+      empty: "此頁沒有文字",
+      page: (n2) => "原稿第 " + n2 + " 頁",
+      "zh-Hant": "繁體中文",
+      ja: "日文",
+      en: "英文"
+    },
+    en: {
+      title: "Translation",
+      original: "Original",
+      translation: "Translation",
+      empty: "No text on this page",
+      page: (n2) => "Source page " + n2,
+      "zh-Hant": "Traditional Chinese",
+      ja: "Japanese",
+      en: "English"
+    },
+    ja: {
+      title: "翻訳文書",
+      original: "原文",
+      translation: "訳文",
+      empty: "このページには文字がありません",
+      page: (n2) => "原稿 " + n2 + " ページ",
+      "zh-Hant": "繁体字中国語",
+      ja: "日本語",
+      en: "英語"
+    }
+  }, width = 595.28, height = 841.89, margin = 46, area = width - margin * 2, bodySize = 11.5, leading = 18;
+  function typesetter(fonts) {
+    let cache = /* @__PURE__ */ new Map();
+    function glyph(char) {
+      let result = cache.get(char);
+      if (result) return result;
+      let cp = char.codePointAt(0), match = fonts.find((f2) => f2.codes.has(cp)), font2 = (match || fonts[0]).font, text3 = match ? char : "[U+" + cp.toString(16).toUpperCase().padStart(4, "0") + "]";
+      return result = { char, font: font2, text: text3, width: font2.widthOfTextAtSize(text3, 1) }, cache.set(char, result), result;
+    }
+    function* wrap(text3, max = area / bodySize) {
+      for (let raw2 of text3.normalize("NFC").replace(/\r\n?/g, `
+`).split(`
+`)) {
+        let row2 = [], total = 0;
+        for (let char of raw2.replace(/\t/g, "    ").trimEnd()) {
+          let item = glyph(char);
+          if (row2.length && total + item.width > max) {
+            let end = row2.length;
+            for (; end > 0; ) {
+              let l = row2[end - 1].char, r = row2[end]?.char ?? char;
+              if (!(/[A-Za-z0-9]/.test(l) && /[A-Za-z0-9]/.test(r)) && !/[“‘《〈（「『【[(]/u.test(l) && !/[、。，；：！？）》〉」』】.!?,;:)\]]/u.test(r)) break;
+              end--;
+            }
+            for (end || (end = row2.length), yield row2.splice(0, end); row2[0]?.char === " "; ) row2.shift();
+            if (total = row2.reduce((n2, g) => n2 + g.width, 0), !row2.length && char === " ") continue;
+          }
+          row2.push(item), total += item.width;
+        }
+        yield row2;
+      }
+    }
+    return { glyph, wrap };
+  }
+  function put(page2, row2, x, y, size3, color2) {
+    let i = 0;
+    for (; i < row2.length; ) {
+      let font2 = row2[i].font, text3 = "";
+      for (; i < row2.length && row2[i].font === font2; ) text3 += row2[i++].text;
+      page2.drawText(text3, { x, y, font: font2, size: size3, color: color2 }), x += font2.widthOfTextAtSize(text3, size3);
+    }
+  }
+  async function translationFonts(pdf, pages, { source, target, signal, bilingual, japaneseFont, loadJapaneseFont }) {
+    let needJP = target === "ja" || bilingual && source === "ja", fonts = [], register = (font2) => {
+      font2.encodeText(" "), fonts.push({ font: font2, codes: new Set(font2.getCharacterSet()) });
+    };
+    register(await globalThis.PDFTools.fontFor(pdf, "漢"));
+    function missing(text3) {
+      for (let c of text3 || "") if (c > " " && !fonts[0].codes.has(c.codePointAt(0))) return !0;
+      return !1;
+    }
+    if (needJP || pages.some((p) => missing(p.translation) || bilingual && missing(p.source))) {
+      if (!japaneseFont && loadJapaneseFont && (japaneseFont = await loadJapaneseFont()), signal?.throwIfAborted(), !(japaneseFont instanceof Uint8Array) || !japaneseFont.length) throw Error("japaneseFont");
+      pdf.registerFontkit(globalThis.fontkit), register(await pdf.embedFont(japaneseFont, { subset: !0 }));
+    }
+    let normal = typesetter(fonts), jp = needJP ? typesetter([...fonts].reverse()) : normal;
+    return (lang) => lang === "ja" ? jp : normal;
+  }
+  async function makeTranslationPdf(pages, { source, target, signal, onProgress = () => {
+  }, bilingual = !0, japaneseFont, loadJapaneseFont } = {}) {
+    if (checkLanguage(source), checkLanguage(target), !Array.isArray(pages) || !pages.length) throw Error("pages");
+    if (pages.length > maxPages || pages.reduce((n2, p) => n2 + (bilingual && p.source?.length || 0) + (p.translation?.length || 0), 0) > maxText * 3)
+      throw Error("limit");
+    progress(signal, onProgress, 0, "export");
+    let { PDFDocument, rgb } = globalThis.PDFLib, pdf = await PDFDocument.create(), copy8 = labels[target];
+    pdf.setTitle(copy8.title), pdf.setCreator("Pdf4Agent"), pdf.setLanguage(target);
+    let ink = rgb(0.09, 0.17, 0.19), teal = rgb(0.02, 0.37, 0.33), muted = rgb(0.32, 0.39, 0.42), rule = rgb(0.8, 0.86, 0.85), style = await translationFonts(pdf, pages, { source, target, signal, bilingual, japaneseFont, loadJapaneseFont }), heading = style(target), sheet2, y, pageIndex;
+    function label4(text3, x, y2, size3, color2, right2 = !1) {
+      let row2 = Array.from(text3, heading.glyph);
+      right2 && (x -= size3 * row2.reduce((n2, g) => n2 + g.width, 0)), put(sheet2, row2, x, y2, size3, color2);
+    }
+    function line(yPos) {
+      sheet2.drawLine({ start: { x: margin, y: yPos }, end: { x: width - margin, y: yPos }, color: rule, thickness: 0.65 });
+    }
+    function next() {
+      if (signal?.throwIfAborted(), pdf.getPageCount() >= 1500) throw Error("limit");
+      sheet2 = pdf.addPage([width, height]), label4(copy8.title, margin, height - 50, 17, ink), label4(copy8.page(pageIndex), width - margin, height - 49, 10, muted, !0), line(height - 65), y = height - 92;
+    }
+    function section2(key, language2) {
+      label4(copy8[key] + "   /   " + copy8[language2], margin, y, 10, teal), y -= 24;
+    }
+    for (let i = 0; i < pages.length; i++) {
+      let p = pages[i];
+      pageIndex = Number.isSafeInteger(p.page) && p.page > 0 ? p.page : i + 1, next();
+      let entries = [["translation", target, p.translation]];
+      bilingual && entries.push(["original", source, p.source]);
+      for (let [key, language2, text3] of entries) {
+        if (y < 122 && next(), section2(key, language2), text3?.trim())
+          for (let row2 of style(language2).wrap(text3))
+            y < 62 && (next(), section2(key, language2)), put(sheet2, row2, margin, y, bodySize, ink), y -= leading;
+        else
+          label4(copy8.empty, margin, y, bodySize, muted), y -= leading;
+        y -= 20;
+      }
+      progress(signal, onProgress, 0.8 * (i + 1) / pages.length, "export"), await tick();
+    }
+    let total = pdf.getPageCount();
+    for (let [i, page2] of pdf.getPages().entries())
+      sheet2 = page2, line(46), label4("Pdf4Agent", margin, 28, 9, muted), label4(i + 1 + " / " + total, width - margin, 28, 9, muted, !0);
+    signal?.throwIfAborted();
+    let bytes2 = await pdf.save();
+    return progress(signal, onProgress, 1, "export"), bytes2;
+  }
+
+  // js/translation-layout.js
+  var maxFile2 = 64 * 1024 * 1024, limit = 5e5, pause = () => new Promise((resolve) => setTimeout(resolve, 0)), hasLetters = (text3) => /\p{L}/u.test(text3), uncertain = (text3) => /[\uFFFD\p{Co}\p{Cs}\p{Cc}]/u.test(text3) || /^(?:https?:\/\/|www\.)|^[^\s]+@[^\s]+\.[^\s]+$/iu.test(text3), right = (b) => b.x + b.width, top = (b) => b.y + b.height, rowOrder = (a, b) => Math.abs(a.y - b.y) < 0.3 * Math.min(a.height, b.height) ? a.x - b.x : b.y - a.y;
+  function join(a, b, gap) {
+    let cjk = /[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}]/u;
+    return a + ((gap > 0.11 || /\s$/.test(a)) && !cjk.test(a.at(-1)) && !cjk.test(b[0]) ? " " : "") + b;
+  }
+  function runBox(items, ids3, index, color2, view) {
+    let runs = ids3.map((id) => items[id]).filter((t2) => t2?.str?.trim());
+    if (!runs.length) return;
+    let { transform: [, , , size3, x, baseline] } = runs[0], y = baseline - 0.22 * size3;
+    if (!Number.isFinite(size3) || size3 < 4 || size3 > 240 || x < view[0] - 0.5 || y < view[1] - 1 || y + size3 > view[3] + 1) return;
+    let end = x, text3 = "";
+    for (let t2 of runs) {
+      let [a, b, c, d, left, base2] = t2.transform;
+      if (t2.dir !== "ltr" || a <= 0 || Math.abs(b) > 0.01 || Math.abs(c) > 0.01 || Math.abs(d - size3) > 0.1 * size3 || Math.abs(base2 - baseline) > 0.15 * size3 || left < end - 0.15 * size3 || left > end + 0.7 * size3 || t2.width <= 0) return;
+      text3 = join(text3, t2.str.trim().replace(/[\u2f00-\u2fd5]/gu, (c2) => c2.normalize("NFKC")), (left - end) / size3), end = left + t2.width;
+    }
+    if (!(!Number.isFinite(end) || end > view[2] + 0.5 || uncertain(text3)))
+      return { source: text3, x, y, width: end - x, height: size3, baseline, groups: [index], color: color2 || [0, 0, 0] };
+  }
+  async function allowRoom(page2, blocks, signal) {
+    if (!blocks.length) return;
+    let unscaled = page2.getViewport({ scale: 1, rotation: 0 }), scale = Math.min(2, Math.sqrt(6e6 / (unscaled.width * unscaled.height)), 6e3 / Math.max(unscaled.width, unscaled.height));
+    if (!Number.isFinite(scale) || scale < 0.85) return;
+    let view = page2.getViewport({ scale, rotation: 0 }), canvas = document.createElement("canvas"), sx = view.transform[0];
+    canvas.width = Math.ceil(view.width), canvas.height = Math.ceil(view.height);
+    let ctx = canvas.getContext("2d", { willReadFrequently: !0 }), task = page2.render({ canvasContext: ctx, viewport: view, background: "#fff" }), stop = () => task.cancel();
+    signal?.addEventListener("abort", stop, { once: !0 });
+    try {
+      await task.promise;
+      let { width: width2, height: height2 } = canvas, pixels2 = ctx.getImageData(0, 0, width2, height2).data, budget2 = 24e6;
+      for (let b of blocks) {
+        let [x0, y0] = view.convertToViewportPoint(b.x, top(b) + b.height * 0.13), [x1, y1] = view.convertToViewportPoint(right(b), b.y), start = Math.ceil(x1) + 1, end = Math.min(width2 - 2, start + Math.ceil(sx * Math.min(180, Math.max(32, b.width * 1.6)))), y = Math.max(0, Math.floor(y0)), bottom = Math.min(height2, Math.ceil(y1));
+        if (start >= end || bottom <= y || budget2 <= 0) continue;
+        let ref = (y * width2 + start) * 4, same = (i) => Math.abs(pixels2[i] - pixels2[ref]) + Math.abs(pixels2[i + 1] - pixels2[ref + 1]) + Math.abs(pixels2[i + 2] - pixels2[ref + 2]) < 15, edge = start;
+        across: for (; edge < end; edge++)
+          for (let t2 = y; t2 < bottom; t2++) if (--budget2 <= 0 || !same((t2 * width2 + edge) * 4)) break across;
+        let extra = (edge - x1) / sx - 3;
+        if (extra > 0 && (b.room = b.width + extra), extra < 2 || x0 < 0) continue;
+        let floor = bottom + Math.ceil(b.height * sx * 1.23) + 2;
+        if (floor > height2) continue;
+        let empty2 = !0;
+        below: for (let t2 = bottom; t2 < floor; t2++)
+          for (let x = Math.floor(x0); x < edge; x++) if (--budget2 <= 0 || !same((t2 * width2 + x) * 4)) {
+            empty2 = !1;
+            break below;
+          }
+        empty2 && (b.twoLines = !0);
+      }
+    } catch {
+      signal?.throwIfAborted();
+    } finally {
+      signal?.removeEventListener("abort", stop), canvas.width = canvas.height = 0;
+    }
+  }
+  async function nativePage(page2, lib, items, signal) {
+    let plan = await planNative(lib, page2, items, signal), matched = /* @__PURE__ */ new Set(), runs = [], skipped = 0;
+    for (let [i, g] of plan.groups.entries()) {
+      for (let id of g.indices) matched.add(id);
+      let box3 = runBox(items, g.indices, i, g.color, page2.view);
+      box3 ? runs.push(box3) : g.indices.some((id) => hasLetters(items[id]?.str || "")) && skipped++;
+    }
+    for (let [i, item] of items.entries()) !matched.has(i) && hasLetters(item.str || "") && skipped++;
+    let lines = [];
+    for (let b of runs.sort(rowOrder)) {
+      let prev = lines.at(-1), gap = prev ? (b.x - right(prev)) / b.height : 0;
+      prev && Math.abs(prev.baseline - b.baseline) < 0.1 * b.height && Math.abs(prev.height - b.height) < 0.1 * b.height && gap >= -0.04 && gap < 0.45 && prev.color.every((v, i) => Math.abs(v - b.color[i]) < 0.01) ? (prev.source = join(prev.source, b.source, gap), prev.width = right(b) - prev.x, prev.groups.push(...b.groups)) : lines.push(b);
+    }
+    let blocks = lines.filter((b) => hasLetters(b.source));
+    return await allowRoom(page2, blocks, signal), { blocks, plan, skipped };
+  }
+  async function readLayout(file, { source, signal, ocr = !0, onProgress = () => {
+  } }) {
+    if ((file.size ?? file.bytes?.byteLength) > maxFile2) throw Error("limit");
+    let bytes2 = file.bytes instanceof Uint8Array ? file.bytes : new Uint8Array(await file.arrayBuffer());
+    if (bytes2.length > maxFile2) throw Error("limit");
+    signal?.throwIfAborted(), onProgress(0, "analysing");
+    let pdf = await PDFLib.PDFDocument.load(bytes2, { updateMetadata: !1 }), total = pdf.getPageCount();
+    if (!total || total > 200) throw Error("limit");
+    let doc = await PDFTools.renderDocument(bytes2), pages = [], count = 0, chars = 0;
+    try {
+      if (doc.numPages !== total) throw Error("pages");
+      for (let i = 0; i < total; i++) {
+        signal?.throwIfAborted();
+        let view, scan2 = !1, layout = { blocks: [], skipped: 1 };
+        try {
+          view = await doc.getPage(i + 1);
+          let { items } = await view.getTextContent();
+          if (chars += items.reduce((n2, t2) => n2 + (t2.str?.length || 0), 0), chars > limit || items.length > 4e4) throw Error("limit");
+          if (items.some((t2) => t2.str?.trim()))
+            layout = await nativePage(view, pdf.getPage(i), items, signal);
+          else if (ocr && view.rotate === 0) {
+            scan2 = !0;
+            let result = await scanBlocks(view, { source, signal, onProgress: (f2) => onProgress((i + f2) / total, "ocr") }), blocks = [];
+            for (let b of result.blocks)
+              chars += b.text.length, hasLetters(b.text) && !uncertain(b.text) ? blocks.push({ ...b, source: b.text }) : uncertain(b.text) && result.skipped++;
+            layout = { blocks, skipped: result.skipped || +!blocks.length };
+          }
+        } catch (e) {
+          if (signal?.throwIfAborted(), e.message === "limit") throw e;
+        } finally {
+          view?.cleanup();
+        }
+        if (count += layout.blocks.length, chars > limit || count > 25e3) throw Error("limit");
+        pages.push({ page: i + 1, ocr: scan2, ...layout }), onProgress((i + 1) / total, "analysing"), await pause();
+      }
+    } finally {
+      await doc.destroy();
+    }
+    return signal?.throwIfAborted(), { bytes: bytes2, pages };
+  }
+  function fit(block2, style, scan2) {
+    let text3 = block2.translation?.trim().normalize("NFC");
+    if (block2.keep || !text3 || text3 === block2.source.trim() || /[\uFFFD\p{Co}\p{Cs}]/u.test(text3) || text3.length > 3e3) return;
+    let width2 = block2.room || block2.width, max = block2.height * (scan2 ? 0.88 : 1), min = Math.min(max, Math.max(6, max * 0.66));
+    for (let size3 = max; size3 >= min - 1e-3; size3 = Math.max(min, size3 - 0.5)) {
+      let rows = [...style.wrap(text3, width2 / size3)];
+      if (rows.length <= (block2.twoLines ? 2 : 1) && rows.every((row2) => row2.every((g) => g.char === g.text) && row2.reduce((n2, g) => n2 + g.width * size3, 0) <= width2 + 0.01)) {
+        let baseline = scan2 ? block2.y + (block2.height - size3) * 0.5 + size3 * 0.19 : block2.baseline;
+        return { block: block2, rows, size: size3, baseline };
+      }
+      if (size3 <= min) break;
+    }
+  }
+  async function preservePdf(pages, { original, target, signal, loadJapaneseFont, onProgress = () => {
+  } }) {
+    let blocks = pages.flatMap((p) => p.blocks);
+    if (blocks.reduce((n2, b) => n2 + (b.translation?.length || 0), 0) > limit * 3) throw Error("limit");
+    let pdf = await PDFLib.PDFDocument.load(original, { updateMetadata: !1 });
+    if (pdf.getPageCount() !== pages.length) throw Error("pages");
+    let style = blocks.length ? (await translationFonts(pdf, blocks, { target, signal, loadJapaneseFont, bilingual: !1 }))(target) : null, report = { changed: 0, kept: 0, pages: [] };
+    for (let [i, p] of pages.entries()) {
+      signal?.throwIfAborted();
+      let page2 = pdf.getPage(i), kept = [], changes = [];
+      for (let [index, b] of p.blocks.entries()) {
+        let plan = fit(b, style, p.ocr);
+        plan ? changes.push({ ...plan, index }) : kept.push(index + 1);
+      }
+      if (!p.ocr && changes.length) {
+        let groups2 = new Set(changes.flatMap((c) => c.block.groups));
+        await applyNative(page2, p.plan, groups2, signal) || (kept.push(...changes.map((c) => c.index + 1)), changes.length = 0);
+      }
+      for (let { block: block2, rows, size: size3, baseline } of changes) {
+        p.ocr && clearScan(page2, block2);
+        let color2 = PDFLib.rgb(...block2.color || [0.08, 0.08, 0.08]);
+        for (let [j, row2] of rows.entries()) put(page2, row2, block2.x, baseline - size3 * 1.18 * j, size3, color2);
+      }
+      let unchanged = kept.length + p.skipped;
+      report.pages.push({ page: p.page, changed: changes.length, kept: unchanged, indices: kept, skipped: p.skipped }), report.changed += changes.length, report.kept += unchanged, onProgress(0.9 * (i + 1) / pages.length, "export"), await pause();
+    }
+    signal?.throwIfAborted(), report.changed && pruneNative(pdf);
+    let bytes2 = report.changed ? await pdf.save({ updateFieldAppearances: !1 }) : original.slice();
+    return signal?.throwIfAborted(), onProgress(1, "export"), { bytes: bytes2, report };
+  }
 
   // js/translation-pins.js
   var translationPack = {
@@ -50327,235 +51080,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ]
   };
 
-  // js/translation-document.js
-  var ocrCodes = Object.freeze({ "zh-Hant": "chi_tra", en: "eng", ja: "jpn" }), maxFile = 64 * 1024 * 1024, maxPages = 200, maxText = 5e5, tick = () => new Promise((resolve) => setTimeout(resolve, 0));
-  function checkLanguage(lang) {
-    if (!Object.hasOwn(ocrCodes, lang)) throw Error("language");
-  }
-  function progress(signal, notify3, value, phase) {
-    signal?.throwIfAborted(), notify3(value, phase), signal?.throwIfAborted();
-  }
-  var eastAsian = /[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}ー]/u;
-  function reflow(text3, ocr) {
-    let lines = text3.replace(/\r\n?/g, `
-`).replace(/[\x00-\x08\x0b-\x1f\x7f\u200b\ufeff]/g, "").split(`
-`), result = [], last = "";
-    for (let row2 of lines) {
-      let line = row2.trim();
-      if (ocr && (line = line.replace(/([\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}])\s+(?=[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}])/gu, "$1")), !line) {
-        last && result.push(`
-`), last = "";
-        continue;
-      }
-      if (last) {
-        let join = !/[。！？.!?:：]$/u.test(last) && !/^([-•·*●▪]|\d+[.)、]\s*|[（(]\d+[）)])/u.test(line) && (last.length >= (eastAsian.test(last) ? 18 : 38) || /[,，、]$/u.test(last));
-        /[a-z]-$/i.test(last) && /^[a-z]/.test(line) ? result[result.length - 1] = last.slice(0, -1) : join ? !eastAsian.test(last.at(-1)) && !eastAsian.test(line[0]) && !/[，、]$/.test(last) && result.push(" ") : result.push(`
-`);
-      } else result.length && result.push(`
-`);
-      result.push(line), last = line;
-    }
-    return result.join("").trim();
-  }
-  function batches(blank, dimensions2) {
-    let jobs = [], job;
-    for (let index of blank) {
-      let { width: width2, height: height2 } = dimensions2[index], scale = Math.min(2, Math.sqrt(15e6 / (width2 * height2)), 14e3 / Math.max(width2, height2));
-      if (!Number.isFinite(scale) || scale < 0.5) throw Error("limit");
-      let pixels2 = Math.ceil(width2 * scale) * Math.ceil(height2 * scale);
-      (!job || job.scale !== scale || job.pixels + pixels2 > 64e6) && (job = { scale, indices: [], pixels: 0 }, jobs.push(job)), job.indices.push(index), job.pixels += pixels2;
-    }
-    return jobs;
-  }
-  async function readPages(file, { source, signal, onProgress = () => {
-  }, ocr = !0 } = {}) {
-    if (checkLanguage(source), progress(signal, onProgress, 0, "reading"), (file?.size ?? file?.bytes?.byteLength) > maxFile) throw Error("limit");
-    let bytes2 = file?.bytes instanceof Uint8Array ? file.bytes : new Uint8Array(await file.arrayBuffer());
-    if (bytes2.length > maxFile) throw Error("limit");
-    signal?.throwIfAborted();
-    let { pageCount, pages: dimensions2 } = await globalThis.PDFTools.inspectPDF(bytes2);
-    if (pageCount > maxPages) throw Error("limit");
-    let input2 = { name: file.name || "document.pdf", bytes: bytes2 }, readShare = ocr ? 0.45 : 1, locale = globalThis.document?.documentElement.lang || "zh-TW", [result] = await globalThis.PDFAdvanced.process({
-      tool: "extract-text",
-      files: [input2],
-      options: { locale },
-      signal,
-      onProgress: ({ current, total }) => progress(signal, onProgress, readShare * current / total, "reading")
-    });
-    signal?.throwIfAborted();
-    let sections = new TextDecoder().decode(result.bytes).split(`
-\f
-`);
-    if (sections.length !== pageCount) throw Error("pages");
-    let count = 0, blank = [], pages = sections.map((raw2, i) => {
-      let text3 = reflow(raw2, !1);
-      if (count += text3.length, count > maxText) throw Error("limit");
-      return !text3 && ocr && blank.push(i), { page: i + 1, source: text3, ocr: !1 };
-    });
-    if (!blank.length)
-      return progress(signal, onProgress, 1, "reading"), pages;
-    let jobs = batches(blank, dimensions2), whole = blank.length === pageCount && jobs.length === 1, { PDFDocument } = globalThis.PDFLib, original = whole ? null : await PDFDocument.load(bytes2, { updateMetadata: !1 }), done = 0;
-    for (let { indices, scale } of jobs) {
-      signal?.throwIfAborted();
-      let part = input2;
-      if (!whole) {
-        let subset = await PDFDocument.create();
-        for (let page2 of await subset.copyPages(original, indices)) subset.addPage(page2);
-        part = { name: "scans.pdf", bytes: await subset.save() };
-      }
-      let [recognized] = await globalThis.PDFOCR.process({
-        files: [part],
-        options: { locale, ocrMode: "print", language: ocrCodes[source], scale, layout: "auto" },
-        signal,
-        onProgress: ({ current, total }) => progress(
-          signal,
-          onProgress,
-          readShare + (1 - readShare) * (done + indices.length * current / total) / blank.length,
-          "ocr"
-        )
-      });
-      if (signal?.throwIfAborted(), recognized.ocrTextPages?.length !== indices.length) throw Error("pages");
-      indices.forEach((index, j) => {
-        let text3 = reflow(recognized.ocrTextPages[j], !0);
-        if (count += text3.length, count > maxText) throw Error("limit");
-        pages[index] = { page: index + 1, source: text3, ocr: !0 };
-      }), done += indices.length;
-    }
-    return progress(signal, onProgress, 1, "ocr"), pages;
-  }
-  var labels = {
-    "zh-Hant": {
-      title: "翻譯文件",
-      original: "原文",
-      translation: "譯文",
-      empty: "此頁沒有文字",
-      page: (n2) => "原稿第 " + n2 + " 頁",
-      "zh-Hant": "繁體中文",
-      ja: "日文",
-      en: "英文"
-    },
-    en: {
-      title: "Translation",
-      original: "Original",
-      translation: "Translation",
-      empty: "No text on this page",
-      page: (n2) => "Source page " + n2,
-      "zh-Hant": "Traditional Chinese",
-      ja: "Japanese",
-      en: "English"
-    },
-    ja: {
-      title: "翻訳文書",
-      original: "原文",
-      translation: "訳文",
-      empty: "このページには文字がありません",
-      page: (n2) => "原稿 " + n2 + " ページ",
-      "zh-Hant": "繁体字中国語",
-      ja: "日本語",
-      en: "英語"
-    }
-  }, width = 595.28, height = 841.89, margin = 46, area = width - margin * 2, bodySize = 11.5, leading = 18;
-  function typesetter(fonts) {
-    let cache = /* @__PURE__ */ new Map();
-    function glyph(char) {
-      let result = cache.get(char);
-      if (result) return result;
-      let cp = char.codePointAt(0), match = fonts.find((f2) => f2.codes.has(cp)), font2 = (match || fonts[0]).font, text3 = match ? char : "[U+" + cp.toString(16).toUpperCase().padStart(4, "0") + "]";
-      return result = { char, font: font2, text: text3, width: font2.widthOfTextAtSize(text3, 1) }, cache.set(char, result), result;
-    }
-    function* wrap(text3) {
-      let max = area / bodySize;
-      for (let raw2 of text3.normalize("NFC").replace(/\r\n?/g, `
-`).split(`
-`)) {
-        let row2 = [], total = 0;
-        for (let char of raw2.replace(/\t/g, "    ").trimEnd()) {
-          let item = glyph(char);
-          if (row2.length && total + item.width > max) {
-            let end = row2.length;
-            for (; end > 0; ) {
-              let l = row2[end - 1].char, r = row2[end]?.char ?? char;
-              if (!(/[A-Za-z0-9]/.test(l) && /[A-Za-z0-9]/.test(r)) && !/[“‘《〈（「『【[(]/u.test(l) && !/[、。，；：！？）》〉」』】.!?,;:)\]]/u.test(r)) break;
-              end--;
-            }
-            for (end || (end = row2.length), yield row2.splice(0, end); row2[0]?.char === " "; ) row2.shift();
-            if (total = row2.reduce((n2, g) => n2 + g.width, 0), !row2.length && char === " ") continue;
-          }
-          row2.push(item), total += item.width;
-        }
-        yield row2;
-      }
-    }
-    return { glyph, wrap };
-  }
-  function put(page2, row2, x, y, size3, color2) {
-    let i = 0;
-    for (; i < row2.length; ) {
-      let font2 = row2[i].font, text3 = "";
-      for (; i < row2.length && row2[i].font === font2; ) text3 += row2[i++].text;
-      page2.drawText(text3, { x, y, font: font2, size: size3, color: color2 }), x += font2.widthOfTextAtSize(text3, size3);
-    }
-  }
-  async function makeTranslationPdf(pages, { source, target, signal, onProgress = () => {
-  }, bilingual = !0, japaneseFont, loadJapaneseFont } = {}) {
-    if (checkLanguage(source), checkLanguage(target), !Array.isArray(pages) || !pages.length) throw Error("pages");
-    if (pages.length > maxPages || pages.reduce((n2, p) => n2 + (bilingual && p.source?.length || 0) + (p.translation?.length || 0), 0) > maxText * 3)
-      throw Error("limit");
-    progress(signal, onProgress, 0, "export");
-    let { PDFDocument, rgb } = globalThis.PDFLib, pdf = await PDFDocument.create(), copy8 = labels[target];
-    pdf.setTitle(copy8.title), pdf.setCreator("Pdf4Agent"), pdf.setLanguage(target);
-    let ink = rgb(0.09, 0.17, 0.19), teal = rgb(0.02, 0.37, 0.33), muted = rgb(0.32, 0.39, 0.42), rule = rgb(0.8, 0.86, 0.85), needJP = target === "ja" || bilingual && source === "ja", fonts = [], register = (font2) => {
-      font2.encodeText(" "), fonts.push({ font: font2, codes: new Set(font2.getCharacterSet()) });
-    };
-    register(await globalThis.PDFTools.fontFor(pdf, "漢"));
-    function missing(text3) {
-      for (let c of text3 || "") if (c > " " && !fonts[0].codes.has(c.codePointAt(0))) return !0;
-      return !1;
-    }
-    if (needJP || pages.some((p) => missing(p.translation) || bilingual && missing(p.source))) {
-      if (!japaneseFont && loadJapaneseFont && (japaneseFont = await loadJapaneseFont()), signal?.throwIfAborted(), !(japaneseFont instanceof Uint8Array) || !japaneseFont.length) throw Error("japaneseFont");
-      pdf.registerFontkit(globalThis.fontkit), register(await pdf.embedFont(japaneseFont, { subset: !0 }));
-    }
-    let normal = typesetter(fonts), jp = needJP ? typesetter([...fonts].reverse()) : normal, style = (lang) => lang === "ja" ? jp : normal, heading = style(target), sheet2, y, pageIndex;
-    function label4(text3, x, y2, size3, color2, right = !1) {
-      let row2 = Array.from(text3, heading.glyph);
-      right && (x -= size3 * row2.reduce((n2, g) => n2 + g.width, 0)), put(sheet2, row2, x, y2, size3, color2);
-    }
-    function line(yPos) {
-      sheet2.drawLine({ start: { x: margin, y: yPos }, end: { x: width - margin, y: yPos }, color: rule, thickness: 0.65 });
-    }
-    function next() {
-      if (signal?.throwIfAborted(), pdf.getPageCount() >= 1500) throw Error("limit");
-      sheet2 = pdf.addPage([width, height]), label4(copy8.title, margin, height - 50, 17, ink), label4(copy8.page(pageIndex), width - margin, height - 49, 10, muted, !0), line(height - 65), y = height - 92;
-    }
-    function section2(key, language2) {
-      label4(copy8[key] + "   /   " + copy8[language2], margin, y, 10, teal), y -= 24;
-    }
-    for (let i = 0; i < pages.length; i++) {
-      let p = pages[i];
-      pageIndex = Number.isSafeInteger(p.page) && p.page > 0 ? p.page : i + 1, next();
-      let entries = [["translation", target, p.translation]];
-      bilingual && entries.push(["original", source, p.source]);
-      for (let [key, language2, text3] of entries) {
-        if (y < 122 && next(), section2(key, language2), text3?.trim())
-          for (let row2 of style(language2).wrap(text3))
-            y < 62 && (next(), section2(key, language2)), put(sheet2, row2, margin, y, bodySize, ink), y -= leading;
-        else
-          label4(copy8.empty, margin, y, bodySize, muted), y -= leading;
-        y -= 20;
-      }
-      progress(signal, onProgress, 0.8 * (i + 1) / pages.length, "export"), await tick();
-    }
-    let total = pdf.getPageCount();
-    for (let [i, page2] of pdf.getPages().entries())
-      sheet2 = page2, line(46), label4("Pdf4Agent", margin, 28, 9, muted), label4(i + 1 + " / " + total, width - margin, 28, 9, muted, !0);
-    signal?.throwIfAborted();
-    let bytes2 = await pdf.save();
-    return progress(signal, onProgress, 1, "export"), bytes2;
-  }
-
   // js/translation.js
-  var languages = ["zh-Hant", "en", "ja"], pivoted = (a, b) => a !== "en" && b !== "en" && a !== b;
+  var languages2 = ["zh-Hant", "en", "ja"], pivoted = (a, b) => a !== "en" && b !== "en" && a !== b;
   async function digest(bytes2) {
     let result = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2));
     return Array.from(result, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -50601,7 +51127,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }, failed = () => finish(Error("engine")), abort = () => finish(signal.reason), timer = setTimeout(failed, 18e4);
       signal?.addEventListener("abort", abort, { once: !0 }), worker2.onerror = worker2.onmessageerror = failed, worker2.onmessage = ({ data }) => {
         if (message.type === "init" && data?.type === "ready") return finish();
-        if (message.type === "translate" && data?.type === "result" && Array.isArray(data.translations) && data.translations.length === message.sentences.length && data.translations.every((x) => typeof x == "string" && x.trim()))
+        if (message.type === "translate" && data?.type === "result" && Array.isArray(data.translations) && data.translations.length === message.sentences.length && data.translations.every((x) => message.partial && x === null || typeof x == "string" && x.trim()))
           return finish(null, data.translations);
         failed();
       };
@@ -50641,7 +51167,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return parts;
   }
-  async function stage(blob, input2, from, to, { signal, report }) {
+  async function stage(blob, input2, from, to, { signal, report, partial }) {
     let direction = from + "-" + to;
     report(0, "loading");
     let entries = translationPack.entries.filter((e) => e.group === direction || e.group === "runtime"), assets = {};
@@ -50650,29 +51176,40 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let worker2 = workerForTranslation();
     try {
       await request(worker2, { type: "init", direction, assets }, signal);
-      let pages = input2.map((text3) => units(text3, from)), work = pages.flat().filter((s3) => s3.text);
+      let pages = input2.map((text3) => units(text3 ?? "", from)), work = pages.flat().filter((s3) => s3.text);
       report(0.18, "translating");
       for (let i = 0; i < work.length; i += 6) {
-        let group3 = work.slice(i, i + 6), values = await request(worker2, { type: "translate", sentences: group3.map((u) => u.text) }, signal);
-        group3.forEach((s3, j) => s3.result = values[j].trim()), report(0.18 + 0.82 * (i + group3.length) / work.length, "translating");
+        let group3 = work.slice(i, i + 6), values = await request(worker2, { type: "translate", partial, sentences: group3.map((u) => u.text) }, signal);
+        group3.forEach((s3, j) => s3.result = values[j]?.trim() ?? null), report(0.18 + 0.82 * (i + group3.length) / work.length, "translating");
       }
-      return pages.map((parts) => parts.map((s3, i) => (to === "en" && s3.result && parts[i - 1]?.result ? " " : "") + (s3.result ?? s3.literal)).join(""));
+      return pages.map((parts, index) => input2[index] === null || parts.some((part) => part.result === null) ? null : parts.map((s3, i) => (to === "en" && s3.result && parts[i - 1]?.result ? " " : "") + (s3.result ?? s3.literal)).join(""));
     } finally {
       worker2.terminate();
     }
   }
-  async function translatePages(pages, { source, target, translationPack: translationPack2, signal, onProgress = () => {
-  } }) {
-    if (!languages.includes(source) || !languages.includes(target) || target === source) throw Error("language");
+  async function translatePages(pages, options) {
+    if (options.layout !== "preserve") return translateUnits(pages, options);
+    if (pages.length > 200) throw Error("limit");
+    let pending2 = pages.flatMap((p) => p.blocks).filter((b) => !b.keep && !b.edited && b.source.trim()), values = pending2.length ? await translateUnits(pending2, options, !0) : [], index = 0;
+    return pages.map((p) => ({ ...p, blocks: p.blocks.map((b) => {
+      if (b.keep || b.edited || !b.source.trim()) return b;
+      let { translation: translation2, pivot: pivot2 } = values[index++];
+      return { ...b, translation: translation2 ?? "", pivot: pivot2 ?? void 0 };
+    }) }));
+  }
+  async function translateUnits(pages, { source, target, translationPack: translationPack2, signal, onProgress = () => {
+  } }, partial = !1) {
+    if (!languages2.includes(source) || !languages2.includes(target) || target === source) throw Error("language");
     let input2 = pages.map((p) => p.source.replace(/\0/g, ""));
     if (!input2.some((t2) => t2.trim())) throw Error("empty");
-    if (pages.length > 200 || input2.reduce((n2, t2) => n2 + t2.length, 0) > 5e5) throw Error("limit");
+    if (pages.length > (partial ? 25e3 : 200) || input2.reduce((n2, t2) => n2 + t2.length, 0) > 5e5) throw Error("limit");
     await verifyPack(translationPack2, { signal, onProgress: (f2) => onProgress(0.08 * f2, "verify") });
     let route = pivoted(source, target) ? [source, "en", target] : [source, target], current = input2, pivot2;
     for (let i = 0; i < route.length - 1; i++) {
       let from = route[i], to = route[i + 1];
       current = await stage(translationPack2, current, from, to, {
         signal,
+        partial,
         report: (f2, phase) => onProgress(0.08 + 0.92 * (i + f2) / (route.length - 1), phase, { from, to, step: i + 1, steps: route.length - 1 })
       }), i === 0 && route.length === 3 && (pivot2 = current);
     }
@@ -50685,14 +51222,19 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
 \f
 `);
   }
-  async function exportTranslation(pages, { format, source, target, translationPack: translationPack2, signal, bilingual = !0, onProgress }) {
+  async function exportTranslation(pages, { format, source, target, translationPack: translationPack2, signal, bilingual = !0, onProgress, layout, original }) {
     signal?.throwIfAborted();
     let name = "translation-" + source + "-" + target + "." + format;
     if (format === "pdf") {
-      let bytes2 = await makeTranslationPdf(pages, { source, target, bilingual, signal, loadJapaneseFont: async () => (await verifyPack(translationPack2, { signal }), new Uint8Array(await member(translationPack2, translationPack.entries.find((e) => e.type === "font"), signal))), onProgress });
+      let loadJapaneseFont = async () => (await verifyPack(translationPack2, { signal }), new Uint8Array(await member(translationPack2, translationPack.entries.find((e) => e.type === "font"), signal)));
+      if (layout === "preserve") {
+        let { bytes: bytes3, report } = await preservePdf(pages, { original, target, signal, loadJapaneseFont, onProgress });
+        return { name, mime: "application/pdf", bytes: bytes3, report };
+      }
+      let bytes2 = await makeTranslationPdf(pages, { source, target, bilingual, signal, loadJapaneseFont, onProgress });
       return { name, mime: "application/pdf", bytes: bytes2 };
     }
-    if (!["json", "txt"].includes(format)) throw Error("format");
+    if (layout === "preserve" || !["json", "txt"].includes(format)) throw Error("format");
     let json = format === "json", value = json ? JSON.stringify({ source, target, pages }, null, 2) : asText(pages, bilingual);
     return { name, mime: json ? "application/json" : "text/plain", bytes: new TextEncoder().encode(value) };
   }
@@ -50718,8 +51260,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           <div id="mtOcr"></div>
           ${btn("reset")}
         </div>
+        <div id="mtLayoutTools"><div id="mtLayout"></div><small id="mtLayoutHelp" data-i18n="trans.layoutHelp" hidden></small></div>
         <div class="mt-row mt-pages" id="mtNav" hidden>${btn("back")}<span id="mtPage"></span>${btn("next")}</div>
-        <div class="mt-pair">
+        <section id="mtBlocks" hidden>
+          <div id="mtBlockNav" class="mt-row">${btn("prevBlock")}<strong id="mtPosition"></strong>${btn("nextBlock")}</div>
+          <div id="mtKeep"></div><small id="mtSkipped" role="status"></small>
+        </section>
+        <div class="mt-pair" id="mtPair">
           <section><div class="mt-row"><label for="mtSource" data-i18n="trans.source"></label><small id="mtCount"></small></div><div id="mtInput"></div></section>
           <section><div class="mt-row"><label for="mtTranslation" data-i18n="trans.target"></label>${btn("copy")}</div><div id="mtResult"></div></section>
         </div>
@@ -50731,6 +51278,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       </section>
       <section id="mtPdf" hidden>
         <div class="mt-row mt-pages">${btn("back")}<span id="mtSheet"></span>${btn("next")}</div>
+        <div id="mtReport" hidden><div id="mtSummary"></div><small id="mtDetails"></small>${btn("reviewBlock")}</div>
         <img id="mtPageImage" alt="">
       </section>
     </div>
@@ -50741,7 +51289,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function createTranslator() {
     let d = document.createElement("dialog");
     d.id = "translationDialog", d.setAttribute("aria-labelledby", "mtTitle"), document.body.append(d);
-    let selectors = (key) => Array.from(d.querySelectorAll('[data-mt="' + key + '"]')), command = (key) => selectors(key)[0], session;
+    let selectors = (key) => Array.from(d.querySelectorAll('[data-mt="' + key + '"]')), command = (key) => selectors(key)[0], session, current = (s3) => s3.preserve ? s3.pages[s3.index].blocks[s3.block] : s3.pages[s3.index], units2 = (s3) => s3.preserve ? s3.pages.flatMap((p) => p.blocks) : s3.pages;
     function dismiss() {
       let s3 = session;
       s3 && (session = null, s3.controller?.abort(), d.open && d.close(), destroyWithin(d), d.replaceChildren());
@@ -50754,44 +51302,55 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       $2("Status").textContent = info + w(phase === "ocr" ? "ocrRun" : phase) + " · " + percent + "%", $2("Progress").value = f2;
     }
     function update() {
-      let s3 = session, busy = !!s3.controller, pdf = !!s3.pdf, p = s3.pages[s3.index], n2 = pdf ? s3.pdf.total : s3.pages.length, i = pdf ? s3.pdf.index : s3.index;
-      $2("Edit").hidden = pdf, $2("Pdf").hidden = !pdf, $2("Nav").hidden = s3.pages.length === 1, $2("Via").hidden = !pivoted(s3.from, s3.to), $2("Page").textContent = w("page", { i: s3.index + 1, n: s3.pages.length }) + (p.ocr ? " · OCR" : ""), $2("Count").textContent = w("count", { n: p.source.length }), $2("PackLabel").textContent = w(s3.pack ? "verified" : "pack"), $2("PackIntro").hidden = !!s3.pack, $2("Download").hidden = !!s3.pack || globalThis.Pdf4AgentPrivacy?.sensitive === !0, $2("PackRow").classList.toggle("mt-ready", !!s3.pack), $2("Exports").hidden = !s3.translated, $2("Intermediate").hidden = p.pivot === void 0, $2("English").textContent = p.pivot || "", $2("Progress").hidden = !busy, command("cancel").hidden = !busy, command("run").hidden = pdf || busy, command("save").hidden = command("editing").hidden = !pdf || busy;
+      let s3 = session, busy = !!s3.controller, pdf = !!s3.pdf, sheet3 = s3.pages[s3.index], p = current(s3) || row(), n2 = pdf ? s3.pdf.total : s3.pages.length, i = pdf ? s3.pdf.index : s3.index, original = s3.preserve, count = sheet3.blocks?.length || 0;
+      $2("LayoutTools").hidden = !s3.file && !!sheet3.source, $2("LayoutHelp").hidden = !s3.layout.isChecked(), $2("Blocks").hidden = !original, $2("Pair").hidden = original && !count, $2("BlockNav").hidden = !count, $2("Keep").hidden = !count, s3.keep.setChecked(!!p.keep), $2("Position").textContent = w("block", { i: s3.block + 1, n: count }), $2("Skipped").textContent = count ? sheet3.skipped ? w("skipped", { n: sheet3.skipped }) : "" : w("noBlocks"), $2("Skipped").hidden = !$2("Skipped").textContent, $2("Bilingual").hidden = command("txt").hidden = command("json").hidden = original, $2("Note").textContent = w(original ? "layoutNotice" : "notice");
+      let copy8 = command("copy"), label4 = w(original ? "copyBlock" : "copy");
+      copy8.getAttribute("aria-label") !== label4 && setButtonLabel(copy8, original ? "trans.copyBlock" : "trans.copy");
+      let report = s3.pdf?.file.report, detail = report?.pages[i];
+      if ($2("Report").hidden = !report, report) {
+        let pages = report.pages.filter((p2) => p2.kept).map((p2) => p2.page);
+        $2("Summary").textContent = w("summary", { n: report.changed, k: report.kept }) + (pages.length ? " " + w("reviewPages", { pages: pages.join(", ") }) : ""), $2("Details").textContent = [
+          detail.indices.length ? w("retained", { blocks: detail.indices.join(", ") }) : "",
+          detail.skipped ? w("skipped", { n: detail.skipped }) : ""
+        ].filter(Boolean).join(" "), command("reviewBlock").hidden = !detail.indices.length;
+      }
+      $2("Edit").hidden = pdf, $2("Pdf").hidden = !pdf, $2("Nav").hidden = s3.pages.length === 1, $2("Via").hidden = !pivoted(s3.from, s3.to), $2("Page").textContent = w("page", { i: s3.index + 1, n: s3.pages.length }) + (sheet3.ocr ? " · OCR" : ""), $2("Count").textContent = w("count", { n: p.source.length }), $2("PackLabel").textContent = w(s3.pack ? "verified" : "pack"), $2("PackIntro").hidden = !!s3.pack, $2("Download").hidden = !!s3.pack || globalThis.Pdf4AgentPrivacy?.sensitive === !0, $2("PackRow").classList.toggle("mt-ready", !!s3.pack), $2("Exports").hidden = !s3.translated, $2("Intermediate").hidden = p.pivot === void 0, $2("English").textContent = p.pivot || "", $2("Progress").hidden = !busy, command("cancel").hidden = !busy, command("run").hidden = pdf || busy, command("save").hidden = command("editing").hidden = !pdf || busy;
       for (let b of d.querySelectorAll("button[data-mt]")) {
         let k = b.dataset.mt;
-        setDisabled(b, busy && !["close", "cancel"].includes(k) || k === "back" && i === 0 || k === "next" && i >= n2 - 1 || k === "copy" && !p.translation || k === "run" && !s3.pages.some((q) => q.source.trim()));
+        setDisabled(b, busy && !["close", "cancel"].includes(k) || k === "back" && i === 0 || k === "next" && i >= n2 - 1 || k === "prevBlock" && s3.block === 0 || k === "nextBlock" && s3.block >= count - 1 || k === "copy" && (!p.translation || p.keep) || k === "run" && !units2(s3).some((q) => q.source.trim()));
       }
-      for (let c of [s3.fromSelect, s3.toSelect, s3.ocr, s3.bilingual]) c.setDisabled(busy);
-      s3.input.setReadonly(busy), s3.result.setReadonly(busy || !s3.translated);
+      for (let c of [s3.fromSelect, s3.toSelect, s3.ocr, s3.bilingual, s3.layout, s3.keep]) c.setDisabled(busy);
+      s3.input.setReadonly(busy || !!p.keep), s3.result.setReadonly(busy || !s3.translated || !!p.keep);
     }
     function page2() {
-      let s3 = session, p = s3.pages[s3.index];
+      let s3 = session, p = current(s3) || row();
       s3.input.textarea.lang = s3.from, s3.result.textarea.lang = s3.to, s3.input.setValue(p.source), s3.result.setValue(p.translation || ""), s3.input.textarea.placeholder = w(s3.pages.length > 1 ? "blank" : "input");
       for (let field3 of [s3.input, s3.result]) field3.textarea.scrollTop = 0;
       update();
     }
     function clearTranslation(changedPage) {
       let s3 = session;
-      for (let p of changedPage ? [changedPage] : s3.pages)
+      for (let p of changedPage ? [changedPage] : units2(s3))
         delete p.translation, delete p.pivot, delete p.edited;
-      s3.translated && (s3.translated = !1, status2("changed")), s3.result.setValue(s3.pages[s3.index].translation || "");
+      s3.translated && (s3.translated = !1, status2("changed")), s3.result.setValue(current(s3)?.translation || "");
     }
     function route(from, to) {
       let s3 = session;
-      s3.controller || s3.from === from && s3.to === to || (s3.from = from, s3.to = to, clearTranslation(), s3.fromSelect.setValue(from), s3.toSelect.setValue(to), page2());
+      s3.controller || s3.from === from && s3.to === to || (s3.from = from, s3.to = to, s3.other = null, clearTranslation(), s3.preserve && !units2(s3).length && (s3.translated = !0), s3.fromSelect.setValue(from), s3.toSelect.setValue(to), page2());
     }
     function schema(id, key, value, onChange) {
       let field3 = mountComponent("Dropdown", $2(id), {
         width: "100%",
         clearable: !1,
         value,
-        items: languages.map((lang) => ({ value: lang, label: names[lang] })),
+        items: languages2.map((lang) => ({ value: lang, label: names[lang] })),
         onChange
       });
       return field3.selector.setAttribute("aria-label", w(key)), field3.selector.id = "mt" + id + "Language", field3;
     }
     function open2(textPages, source = "zh-Hant") {
       if (session || !secure()) return;
-      let pages = textPages?.length ? textPages.map((line, i) => ({ page: i + 1, source: line || "", ocr: !0 })) : [row()], s3 = session = { from: source, to: source === "en" ? "zh-Hant" : "en", pages, index: 0, translated: !1 };
+      let pages = textPages?.length ? textPages.map((line, i) => ({ page: i + 1, source: line || "", ocr: !0 })) : [row()], s3 = session = { from: source, to: source === "en" ? "zh-Hant" : "en", pages, index: 0, block: 0, preserve: !1, translated: !1 };
       setHTML(d, markup2()), s3.fromSelect = schema("From", "source", s3.from, (v) => {
         names[v] && route(v, s3.to === v ? s3.from : s3.to);
       }), s3.toSelect = schema("To", "target", s3.to, (v) => {
@@ -50799,6 +51358,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       });
       for (let [key, id] of [["ocr", "Ocr"], ["bilingual", "Bilingual"]])
         s3[key] = mountComponent("Checkbox", $2(id), { label: w(key === "ocr" ? "ocr" : "parallel"), checked: !0 }), s3[key].input.id = "mt" + id + "Input";
+      s3.layout = mountComponent("Checkbox", $2("Layout"), { label: w("layout"), checked: !1, onChange: (value) => {
+        s3.file ? loadFile(s3.file, value, !0) : update();
+      } }), s3.layout.input.id = "mtLayoutInput", s3.keep = mountComponent("Checkbox", $2("Keep"), { label: w("keep"), checked: !1, onChange: (value) => {
+        let b = current(s3);
+        !b || !s3.preserve || (b.keep = value, !value && b.translation === void 0 && (s3.translated = !1), update());
+      } }), s3.keep.input.id = "mtKeepInput";
       function field3(id, label4, input2) {
         let c = mountComponent("TextArea", $2(id), {
           rows: 9,
@@ -50807,8 +51372,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           placeholder: w(input2 ? "input" : "result"),
           onInput: (v) => {
             if (session !== s3 || s3.controller) return;
-            let p = s3.pages[s3.index];
-            input2 ? v !== p.source && (p.source = v, clearTranslation(p)) : s3.translated && (p.translation = v, p.edited = !0), update();
+            let p = current(s3);
+            p && (input2 ? v !== p.source && (p.source = v, clearTranslation(p), s3.file || s3.layout.setChecked(!1)) : s3.translated && (p.translation = v, p.edited = !0), update());
           }
         });
         return c.textarea.id = "mt" + label4, c.textarea.spellcheck = !1, c.textarea.setAttribute("autocomplete", "off"), c.textarea.setAttribute("translate", "no"), c.textarea.dataset.userContent = "", c;
@@ -50820,13 +51385,21 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         });
       }, $2("File").onchange = (e) => {
         let file = e.target.files[0];
-        e.target.value = "", file && work(async (signal, onProgress) => {
-          let list = await readPages(file, { source: s3.from, signal, onProgress, ocr: s3.ocr.isChecked() });
-          signal.throwIfAborted(), s3.pages = list, s3.index = 0, s3.translated = !1;
-          let missing = list.filter((p) => !p.source.trim()).length;
-          status2(missing ? missing === list.length ? "empty" : "missing" : "", { n: missing }, !!missing), page2();
-        });
+        e.target.value = "", file && loadFile(file, s3.layout.isChecked(), !1);
       }, page2(), status2("intro"), d.showModal(), d.scrollTop = 0;
+    }
+    async function loadFile(file, preserve, switching) {
+      let s3 = session;
+      await work(async (signal, onProgress) => {
+        let previous = { pages: s3.pages, index: s3.index, translated: s3.translated, block: s3.block, original: s3.original, preserve: s3.preserve }, next = switching && s3.other;
+        if (!next) {
+          let options = { source: s3.from, signal, onProgress: (f2, k) => onProgress(0.99 * f2, k), ocr: s3.ocr.isChecked() }, layout = preserve ? await readLayout(file, options) : null, pages = layout?.pages || await readPages(file, options), empty2 = preserve && !pages.some((p) => p.blocks.length);
+          next = { pages, original: layout?.bytes, preserve, translated: empty2, index: switching ? s3.index : 0, block: 0 };
+        }
+        signal.throwIfAborted(), Object.assign(s3, next, { file, other: switching ? previous : null });
+        let missing = preserve ? 0 : s3.pages.filter((p) => !p.source.trim()).length;
+        status2(missing ? missing === s3.pages.length ? "empty" : "missing" : preserve && !units2(s3).length ? "originalOnly" : switching ? "modes" : "", { n: missing }, missing === s3.pages.length), page2();
+      }), session === s3 && s3.file && (s3.layout.setChecked(s3.preserve), update(), switching && s3.preserve === preserve && s3.other?.translated && !s3.translated && s3.pack && units2(s3).some((b) => b.source.trim()) && await translate2());
     }
     async function work(fn) {
       let s3 = session;
@@ -50846,7 +51419,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         session === s3 && (s3.controller = null, update());
       }
     }
-    let settings = (s3) => ({ source: s3.from, target: s3.to, translationPack: s3.pack, bilingual: s3.bilingual.isChecked() });
+    let settings = (s3) => ({ source: s3.from, target: s3.to, translationPack: s3.pack, bilingual: s3.bilingual.isChecked(), layout: s3.preserve ? "preserve" : "reflow", original: s3.original });
     function translate2() {
       let s3 = session;
       if (!s3.pack) {
@@ -50857,7 +51430,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let pages = await translatePages(s3.pages, { ...settings(s3), signal, onProgress });
         signal.throwIfAborted();
         for (let [i, p] of s3.pages.entries()) p.edited && (pages[i] = { ...pages[i], translation: p.translation, edited: !0 });
-        s3.pages = pages, s3.translated = !0, status2("done"), page2(), innerWidth < 700 && s3.result.textarea.scrollIntoView({ block: "center" });
+        s3.pages = pages, s3.translated = !0, status2("done"), page2(), innerWidth < 700 && (current(s3) ? s3.result.textarea : $2("Blocks")).scrollIntoView({ block: "center" });
       });
     }
     function download3(file) {
@@ -50871,7 +51444,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           let clean3 = s3.pages.map(({ edited, ...page3 }) => page3), file = await exportTranslation(clean3, { ...settings(s3), format, signal, onProgress });
           if (signal.throwIfAborted(), format === "pdf") {
             let { pageCount } = await PDFTools.inspectPDF(file.bytes);
-            signal.throwIfAborted(), await sheet2({ file, total: pageCount }, 0, signal);
+            signal.throwIfAborted(), await sheet2({ file, total: pageCount }, s3.preserve ? s3.index : 0, signal);
           } else download3(file);
           status2("");
         });
@@ -50890,19 +51463,21 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           else if (key === "upload") $2("File").click();
           else if (key === "swap") route(s3.to, s3.from);
           else if (key === "reset")
-            s3.pages = [row()], s3.index = 0, s3.translated = !1, page2(), status2("intro"), s3.input.focus();
+            Object.assign(s3, { pages: [row()], index: 0, block: 0, translated: !1, original: null, file: null, preserve: !1, other: null }), s3.layout.setChecked(!1), page2(), status2("intro"), s3.input.focus();
           else if (key === "back" || key === "next") {
             let offset = key === "back" ? -1 : 1;
             if (s3.pdf) return work((signal) => sheet2(s3.pdf, s3.pdf.index + offset, signal));
-            s3.index += offset, page2();
-          } else if (key === "run") translate2();
+            s3.index += offset, s3.block = 0, page2();
+          } else if (key === "prevBlock" || key === "nextBlock")
+            s3.block += key === "prevBlock" ? -1 : 1, page2();
+          else if (key === "run") translate2();
           else if (key === "copy")
             try {
-              await navigator.clipboard.writeText(s3.pages[s3.index].translation), session === s3 && status2("copied");
+              await navigator.clipboard.writeText(current(s3).translation), session === s3 && status2("copied");
             } catch {
               session === s3 && (s3.result.textarea.select(), status2("selected"));
             }
-          else key === "preview" ? output("pdf") : key === "editing" ? (s3.pdf = null, $2("PageImage").removeAttribute("src"), d.scrollTop = 0, update()) : key === "save" ? download3(s3.pdf.file) : (key === "txt" || key === "json") && output(key);
+          else key === "preview" ? output("pdf") : key === "editing" || key === "reviewBlock" ? (s3.preserve && (s3.pdf.index !== s3.index && (s3.block = 0), s3.index = s3.pdf.index, key === "reviewBlock" && (s3.block = s3.pdf.file.report.pages[s3.index].indices[0] - 1)), s3.pdf = null, $2("PageImage").removeAttribute("src"), d.scrollTop = 0, status2(""), page2()) : key === "save" ? download3(s3.pdf.file) : (key === "txt" || key === "json") && output(key);
       }
     }), d.addEventListener("cancel", dismiss), d.addEventListener("close", () => {
       d.open || dismiss();
@@ -50990,7 +51565,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       spec.fields.forEach((field3, index) => {
         let raw2 = text3[index].trim();
         if (field3.after) {
-          let line = raw2.split(/\r?\n/).find((candidate) => candidate.includes(field3.after));
+          let line = raw2.split(/\r?\n/).find((candidate2) => candidate2.includes(field3.after));
           if (line === void 0) {
             onWarning?.(tr(language2, "keyword") + " · " + field3.name), row2[field3.name] = "";
             return;
@@ -51261,7 +51836,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return count || fail3(t2("invalid"), "INVALID_PDF"), capacity(count <= workflowLimits.pages, t2), doc;
   }
-  var pause = () => new Promise((resolve) => setTimeout(resolve, 0)), fold = (s3) => s3.normalize("NFKC").replace(/\s+/gu, "").toLowerCase();
+  var pause2 = () => new Promise((resolve) => setTimeout(resolve, 0)), fold = (s3) => s3.normalize("NFKC").replace(/\s+/gu, "").toLowerCase();
   async function readText(part, { signal, locale, t: t2 }, progress3) {
     if (!part.text) {
       let [result] = await globalThis.PDFAdvanced.process({
@@ -51311,7 +51886,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         text: part.text?.slice(start, start + count)
       });
       let fraction = (i + 1) / starts.length;
-      progress3(step.keyword ? 0.4 + fraction * 0.6 : fraction), await pause();
+      progress3(step.keyword ? 0.4 + fraction * 0.6 : fraction), await pause2();
     }
     return parts;
   }
@@ -51458,7 +52033,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let message = String(error?.message || t2("invalid"));
         errors2.push({ index, name, step, message }), progress3(index, name, step, steps[step].type)(1, message);
       }
-      await pause();
+      await pause2();
     }
     signal?.throwIfAborted();
     let pack = progress3(files.length - 1, "Pdf4Agent.zip", steps.length, "zip");
@@ -51706,8 +52281,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         return { x: clamp6((event.clientX - rect.left) / rect.width), y: clamp6((event.clientY - rect.top) / rect.height) };
       }
       function rectangle(end) {
-        let left = rounded(Math.min(start.x, end.x)), top = rounded(Math.min(start.y, end.y));
-        return { x: left, y: top, width: rounded(Math.max(start.x, end.x) - left), height: rounded(Math.max(start.y, end.y) - top) };
+        let left = rounded(Math.min(start.x, end.x)), top2 = rounded(Math.min(start.y, end.y));
+        return { x: left, y: top2, width: rounded(Math.max(start.x, end.x) - left), height: rounded(Math.max(start.y, end.y) - top2) };
       }
       target.onpointerdown = (event) => {
         event.button !== 0 || !event.isPrimary || start || (event.preventDefault(), target.setPointerCapture(event.pointerId), start = { ...point2(event), id: event.pointerId, box: node(target, "div", "field-box is-new") });
@@ -51746,11 +52321,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let canvas = document.createElement("canvas");
         if (await paintFieldCanvas(page2, canvas, { scale, signal: controller.signal }), controller !== render) return;
         board = node(preview, "div", "field-board");
-        let fit = "min(1024px, calc(max(280px, 90dvh - 214px) * " + canvas.width / canvas.height + "))";
-        board.style.maxWidth = fit;
+        let fit2 = "min(1024px, calc(max(280px, 90dvh - 214px) * " + canvas.width / canvas.height + "))";
+        board.style.maxWidth = fit2;
         let widthButton = button3(nav, "fitWidth", () => {
           let wide = widthButton.getAttribute("aria-pressed") !== "true";
-          widthButton.setAttribute("aria-pressed", String(wide)), board.style.maxWidth = wide ? "1024px" : fit;
+          widthButton.setAttribute("aria-pressed", String(wide)), board.style.maxWidth = wide ? "1024px" : fit2;
         }).element;
         widthButton.setAttribute("aria-pressed", "false"), canvas.setAttribute("aria-label", pageText), board.append(canvas), bindDrawing(board), showBoxes();
       } catch (e) {
@@ -51792,9 +52367,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function refresh2() {
       if (disposed) return;
       release2(), spec = validate(options.getTemplate?.()), spec.mode === "regions" && (draft = spec), selected2 >= spec.fields.length && (selected2 = 0);
-      let top = node(host, "div", "field-top");
-      select(top, "mode", spec.mode, ["acroform", "regions"], changeMode);
-      let toolbar = node(top, "div", "field-actions"), picker = node(toolbar, "input");
+      let top2 = node(host, "div", "field-top");
+      select(top2, "mode", spec.mode, ["acroform", "regions"], changeMode);
+      let toolbar = node(top2, "div", "field-actions"), picker = node(toolbar, "input");
       if (picker.hidden = !0, picker.type = "file", picker.accept = ".json,application/json", picker.setAttribute("aria-label", label("import")), picker.onchange = async () => {
         let file = picker.files[0];
         if (file) {
@@ -51891,11 +52466,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function validateTerm(entry) {
     if (!exactKeys(entry, ["from", "to", "left", "right", "count"]) || !entry.from || !validText(entry.from, 16) || !validText(entry.to, 16) || Array.from(entry.from).length !== Array.from(entry.to).length || !validText(entry.left, 1) || !validText(entry.right, 1) || !Number.isSafeInteger(entry.count) || entry.count < 1 || entry.count > 999999)
       throw new TypeError("Invalid handwriting rule");
-    let { from, to, left, right, count } = entry;
-    return { from, to, left, right, count };
+    let { from, to, left, right: right2, count } = entry;
+    return { from, to, left, right: right2, count };
   }
-  function termKey({ from, to, left, right }) {
-    return JSON.stringify([from, to, left, right]);
+  function termKey({ from, to, left, right: right2 }) {
+    return JSON.stringify([from, to, left, right2]);
   }
   function validateDictionary(data) {
     if (!exactKeys(data, ["kind", "version", "entries"]) || data.kind !== dictionaryKind || data.version !== 1 || !Array.isArray(data.entries) || data.entries.length > 2e3) throw new TypeError("Invalid dictionary");
@@ -52078,11 +52653,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       window.confirm(personalLabel("clearPrompt")) && commit(() => replacePersonalEntries([]));
     }), addForm = block(root, "personal-add");
     note(addForm, "rule");
-    let grid = block(addForm, "personal-grid"), from = field2(grid, "from", "personalFrom", 16), to = field2(grid, "to", "personalTo", 16), left = field2(grid, "left", "personalLeft", 1), right = field2(grid, "right", "personalRight", 1);
+    let grid = block(addForm, "personal-grid"), from = field2(grid, "from", "personalFrom", 16), to = field2(grid, "to", "personalTo", 16), left = field2(grid, "left", "personalLeft", 1), right2 = field2(grid, "right", "personalRight", 1);
     button4(addForm, personalLabel("remember"), "personalRemember", async () => {
-      let entry = { from: from.value.trim(), to: to.value.trim(), left: left.value.trim(), right: right.value.trim() };
+      let entry = { from: from.value.trim(), to: to.value.trim(), left: left.value.trim(), right: right2.value.trim() };
       if (await commit(() => confirmPersonalEntry(entry), "saved")) {
-        for (let box3 of [from, to, left, right])
+        for (let box3 of [from, to, left, right2])
           box3.value = "", box3.dispatchEvent(new Event("input", { bubbles: !0 }));
         from.focus();
       }
@@ -52150,9 +52725,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         function select3(column) {
           reset(detail);
           for (let glyph of letters.children) glyph.setAttribute("aria-pressed", String(+glyph.dataset.column === column));
-          let original = source[column], left = context2(column - 1), right = context2(column + 1), rowInfo = block(detail, "personal-row");
-          el2("strong", rowInfo, "", personalLabel("raw", { char: original })), el2("span", rowInfo, "", left + "[" + original + "]" + right);
-          let target = field2(detail, "to", "personalReplacement", 1, displayed[column]), limit = (left || right) && check4(detail, "restrict", "personalRestrict", !0), status2 = notice(detail);
+          let original = source[column], left = context2(column - 1), right2 = context2(column + 1), rowInfo = block(detail, "personal-row");
+          el2("strong", rowInfo, "", personalLabel("raw", { char: original })), el2("span", rowInfo, "", left + "[" + original + "]" + right2);
+          let target = field2(detail, "to", "personalReplacement", 1, displayed[column]), limit2 = (left || right2) && check4(detail, "restrict", "personalRestrict", !0), status2 = notice(detail);
           button4(detail, personalLabel("apply"), "personalApply", async () => {
             let replacement = target.value.trim();
             if (!isTermCharacter(replacement)) return status2("invalidLetter", !0);
@@ -52161,8 +52736,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               let state3 = await confirmPersonalEntry({
                 from: original,
                 to: replacement,
-                left: limit && limit.input.checked ? left : "",
-                right: limit && limit.input.checked ? right : ""
+                left: limit2 && limit2.input.checked ? left : "",
+                right: limit2 && limit2.input.checked ? right2 : ""
               });
               root.close(), notify(personalLabel(state3.persistent ? "saved" : "volatile")), onApply({ row: row2, column, replacement });
             } catch (error) {
@@ -52327,7 +52902,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function initStudio() {
     let sensitive2 = globalThis.Pdf4AgentPrivacy?.sensitive === !0, launch = document.getElementById("studioLaunch"), dialog = el3(document.body, "dialog", "flow-dialog");
     dialog.id = "flowDialog", dialog.setAttribute("aria-labelledby", "flowTitle");
-    let active2, editor, controller, dragged, area2, detail, nav, inputs, log, status2, actions2, progress3, stale, attemptId = 0, sessions = /* @__PURE__ */ new Map();
+    let active2, editor, controller, dragged, area2, detail, nav, inputs, log, status2, actions2, progress3, stale2, attemptId = 0, sessions = /* @__PURE__ */ new Map();
     function menu() {
       clear2(launch);
       let lead = el3(launch, "div", "flow-lead");
@@ -52348,7 +52923,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       (controller || [...sessions.values()].some((s3) => s3.attempts.some((a) => a.output && !a.saved))) && (event.preventDefault(), event.returnValue = "");
     });
     function changed() {
-      active2 && (active2.dirty = !0, stale && (stale.hidden = !active2.attempts.length));
+      active2 && (active2.dirty = !0, stale2 && (stale2.hidden = !active2.attempts.length));
     }
     function tell(message = "", error = !1) {
       status2.textContent = message, status2.classList.toggle("flow-error", error);
@@ -52380,10 +52955,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function renderFiles2() {
       clear2(inputs);
-      let top = el3(inputs, "div", "flow-files"), label4 = el3(top, "label", "flow-drop"), picker = el3(label4, "input");
+      let top2 = el3(inputs, "div", "flow-files"), label4 = el3(top2, "label", "flow-drop"), picker = el3(label4, "input");
       picker.type = "file", picker.multiple = !0, picker.accept = ".pdf,application/pdf", picker.id = "flowFiles", picker.setAttribute("aria-label", copy5("inputs")), el3(label4, "strong", "", "＋ " + copy5("pick"));
       let total = active2.files.reduce((sum, file) => sum + file.size, 0), size3 = total < MiB2 ? Math.ceil(total / 1024) + " KiB" : (total / MiB2).toFixed(2) + " MiB";
-      el3(top, "span", "flow-tip", active2.files.length ? active2.files.length + " PDF · " + size3 : copy5("limit"));
+      el3(top2, "span", "flow-tip", active2.files.length ? active2.files.length + " PDF · " + size3 : copy5("limit"));
       function assign(files) {
         active2.files = files, active2.failed = [], changed(), renderFiles2(), editor?.refresh(), renderActions();
       }
@@ -52400,7 +52975,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (picker.onchange = () => add([...picker.files]), label4.ondragover = (e) => e.preventDefault(), label4.ondrop = (e) => {
         e.preventDefault(), add([...e.dataTransfer.files]);
       }, !active2.files.length) return;
-      button5(top, "clear", copy5("clear"), () => assign([]));
+      button5(top2, "clear", copy5("clear"), () => assign([]));
       let list = el3(inputs, "div", "flow-file-list");
       active2.files.forEach((file, index) => {
         let chip = el3(list, "div", "flow-chip");
@@ -52545,7 +53120,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
     }
     function renderResults2() {
-      if (clear2(log), stale = el3(log, "p", "flow-caution", copy5("previous")), stale.hidden = !active2.dirty || !active2.attempts.length, !!active2.attempts.length)
+      if (clear2(log), stale2 = el3(log, "p", "flow-caution", copy5("previous")), stale2.hidden = !active2.dirty || !active2.attempts.length, !!active2.attempts.length)
         for (let a of active2.attempts.slice().reverse()) {
           let panel = el3(log, "article", "flow-panel"), head = el3(panel, "div", "flow-heading");
           el3(head, "h3", "", copy5("result") + " · " + copy5("done") + " " + (a.count - a.errors.length) + " / " + a.count), a.output && button5(head, "download", copy5("download"), () => {
@@ -53128,9 +53703,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let el4 = document.createElement(tag2);
     return className && (el4.className = className), text3 != null && (el4.textContent = text3), el4;
   }, isSecurity = () => securityTools.has(state2.tool), currentTool = () => toolDefinitions.find((tool) => tool.id === state2.tool), ocrModeFor = ({ ocrMode, handwritingModel }) => ocrMode === "handwriting" && handwritingModel === "glm" ? "glm" : ocrMode, explicitOcrScale = !1, isExplicit = () => !!currentTool()?.explicit, explicitHint = () => state2.tool === "ocr" ? "ocrStartHint" : "advanced.explicitHint", isImages = () => currentTool()?.input === "images", officeFormat = () => ["docx", "xlsx", "pptx"].includes(currentTool()?.input) ? currentTool().input : null, editableFields = () => state2.formFields.filter((field3) => !field3.readOnly && ["text", "checkbox", "dropdown", "option-list", "radio"].includes(field3.type) && (!Array.isArray(field3.value) || field3.value.length <= 1));
-  function sameOptions(left, right) {
+  function sameOptions(left, right2) {
     let keys2 = Object.keys(left);
-    return keys2.length === Object.keys(right).length && keys2.every((key) => left[key] === right[key]);
+    return keys2.length === Object.keys(right2).length && keys2.every((key) => left[key] === right2[key]);
   }
   function label3(el4, key, params) {
     let values = params?.messageKey ? { ...params, message: t(params.messageKey, params.messageParams) } : params;
@@ -53764,12 +54339,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     (state2.busy || state2.loading || state2.results.length) && (event.preventDefault(), event.returnValue = "");
   });
   window.pdfToolboxDiagnostics = async () => {
-    let revision = state2.revision, previewRevision = state2.previewRevision, candidate = state2.candidate, renderToken = state2.previewToken, rendered = state2.rendered ? { ...state2.rendered } : null, tool = state2.tool, previewResults = sensitive ? [] : await Promise.all(candidate.map(async (result) => ({ name: result.name, mime: result.mime, sha256: Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", result.bytes))).map((value) => value.toString(16).padStart(2, "0")).join("") }))), viewReady = currentTool()?.engine !== "officeExport" || !!(rendered && renderToken === state2.previewToken && rendered.pageIndex === state2.pageIndex);
+    let revision = state2.revision, previewRevision = state2.previewRevision, candidate2 = state2.candidate, renderToken = state2.previewToken, rendered = state2.rendered ? { ...state2.rendered } : null, tool = state2.tool, previewResults = sensitive ? [] : await Promise.all(candidate2.map(async (result) => ({ name: result.name, mime: result.mime, sha256: Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", result.bytes))).map((value) => value.toString(16).padStart(2, "0")).join("") }))), viewReady = currentTool()?.engine !== "officeExport" || !!(rendered && renderToken === state2.previewToken && rendered.pageIndex === state2.pageIndex);
     return {
       tool,
       revision,
       previewRevision,
-      previewReady: viewReady && revision === state2.revision && candidate === state2.candidate && previewRevision === revision && candidate.length > 0 && !state2.preparing,
+      previewReady: viewReady && revision === state2.revision && candidate2 === state2.candidate && previewRevision === revision && candidate2.length > 0 && !state2.preparing,
       previewResults,
       rendered: sensitive ? null : rendered,
       componentDiagnostics: getComponentDiagnostics().map(({ type, connected, instance }) => ({ type, connected, constructorName: instance.constructor.name })),

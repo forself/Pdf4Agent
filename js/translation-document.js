@@ -149,8 +149,7 @@ function typesetter(fonts) {
     cache.set(char,result);
     return result;
   }
-  function* wrap(text) {
-    const max=area/bodySize;
+  function* wrap(text,max=area/bodySize) {
     for (const raw of text.normalize('NFC').replace(/\r\n?/g,'\n').split('\n')) {
       let row=[],total=0;
       for (const char of raw.replace(/\t/g,'    ').trimEnd()) {
@@ -179,7 +178,7 @@ function typesetter(fonts) {
   return {glyph,wrap};
 }
 
-function put(page,row,x,y,size,color) {
+export function put(page,row,x,y,size,color) {
   let i=0;
   while(i<row.length) {
     const font=row[i].font;
@@ -190,16 +189,7 @@ function put(page,row,x,y,size,color) {
   }
 }
 
-export async function makeTranslationPdf(pages,{source,target,signal,onProgress=()=>{},bilingual=true,japaneseFont,loadJapaneseFont}={}) {
-  checkLanguage(source);checkLanguage(target);
-  if (!Array.isArray(pages)||!pages.length) throw Error('pages');
-  if (pages.length>maxPages || pages.reduce((n,p)=>n+(bilingual?p.source?.length||0:0)+(p.translation?.length||0),0)>maxText*3)
-    throw Error('limit');
-  progress(signal,onProgress,0,'export');
-  const {PDFDocument,rgb}=globalThis.PDFLib;
-  const pdf=await PDFDocument.create(),copy=labels[target];
-  pdf.setTitle(copy.title);pdf.setCreator('Pdf4Agent');pdf.setLanguage(target);
-  const ink=rgb(.09,.17,.19),teal=rgb(.02,.37,.33),muted=rgb(.32,.39,.42),rule=rgb(.8,.86,.85);
+export async function translationFonts(pdf,pages,{source,target,signal,bilingual,japaneseFont,loadJapaneseFont}) {
   const needJP=target==='ja'||(bilingual&&source==='ja');
   const fonts=[];
   const register=font=>{
@@ -224,6 +214,20 @@ export async function makeTranslationPdf(pages,{source,target,signal,onProgress=
   }
   const normal=typesetter(fonts),jp=needJP?typesetter([...fonts].reverse()):normal;
   const style=lang=>lang==='ja'?jp:normal;
+  return style;
+}
+
+export async function makeTranslationPdf(pages,{source,target,signal,onProgress=()=>{},bilingual=true,japaneseFont,loadJapaneseFont}={}) {
+  checkLanguage(source);checkLanguage(target);
+  if (!Array.isArray(pages)||!pages.length) throw Error('pages');
+  if (pages.length>maxPages || pages.reduce((n,p)=>n+(bilingual?p.source?.length||0:0)+(p.translation?.length||0),0)>maxText*3)
+    throw Error('limit');
+  progress(signal,onProgress,0,'export');
+  const {PDFDocument,rgb}=globalThis.PDFLib;
+  const pdf=await PDFDocument.create(),copy=labels[target];
+  pdf.setTitle(copy.title);pdf.setCreator('Pdf4Agent');pdf.setLanguage(target);
+  const ink=rgb(.09,.17,.19),teal=rgb(.02,.37,.33),muted=rgb(.32,.39,.42),rule=rgb(.8,.86,.85);
+  const style=await translationFonts(pdf,pages,{source,target,signal,bilingual,japaneseFont,loadJapaneseFont});
   const heading=style(target);
   let sheet,y,pageIndex;
   function label(text,x,y,size,color,right=false) {

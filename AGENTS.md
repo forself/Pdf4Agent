@@ -12,6 +12,8 @@ Pdf4Agent runs document conversions in a browser. A hosted copy serves static fi
 
 Read `translate` in `getCatalog().operations`. Pass one PDF and the matching original translation ZIP as `options.translationPack`. With MCP use `pdf4agent.translate` and workspace-relative paths. Set different `source` and `target` values from `zh-Hant`, `en` and `ja`. Request `format:"json"` when reviewing Chinese ↔ Japanese to see each page's English `pivot`. Check OCR and skipped-page warnings. Review names, amounts and dates against the original. The default output is a reflowed bilingual PDF. For a translation-only PDF or TXT set `bilingual:false`. JSON always contains the source.
 
+For in-place translation of a PDF, set `layout:"preserve"` and `format:"pdf"`. Review the warnings for retained or unreadable regions. This mode ignores `bilingual`. Scanned areas retain the original image under the translation. Do not represent this output as redacted or guaranteed to be free of source text.
+
 ## Local MCP client
 
 Configure the stdio command as `node` with the absolute path to `mcp/server.mjs`, followed by `--workspace` and the absolute path to an existing input/output directory. The bridge uses an installed Chrome, Edge or Chromium. The ZIP includes its JavaScript dependencies. See [MCP setup](mcp/README.md).

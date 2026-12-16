@@ -76,3 +76,17 @@ body:has(#translationDialog[open]) {overflow:hidden}
   #translationDialog :is(header,footer) {padding-block:6px}
   #translationDialog #mtBilingual {flex-basis:100%}
 }
+
+#mtLayoutTools,#mtBlocks,#mtReport {margin-top:8px;padding:9px 14px;background:var(--desk-ground);border-radius:10px}
+#mtLayoutTools:has(#mtLayoutHelp[hidden]) {background:none;padding:0;margin:0}
+#mtLayout label,#mtKeep label {display:inline-flex;align-items:center;gap:6px;min-height:42px}
+#mtLayoutHelp,#mtSkipped,#mtDetails {display:block;line-height:1.7}
+#mtPosition,#mtSummary {font-size:14px;color:var(--desk-accent)}
+#mtReport {margin:0 0 12px;overflow-wrap:anywhere}
+#mtReport [data-mt=reviewBlock] {margin-top:6px}
+#translationDialog #mtBlocks:not([hidden]) + #mtPair textarea {height:130px}
+@media(max-width:540px) {
+  #translationDialog #mtBlockNav {gap:6px}
+  #mtBlockNav #mtPosition {text-align:center;order:-1;flex-basis:100%}
+  #translationDialog #mtBlocks:not([hidden]) + #mtPair textarea {height:100px}
+}

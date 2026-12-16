@@ -119,7 +119,14 @@
         finally { initializing=false; }
       } else if(data?.type==='translate' && engine) {
         try { self.postMessage({type:'result',translations:translate(data.sentences)}); }
-        catch { fail('translate'); }
+        catch {
+          if(!data.partial)return fail('translate');
+          // A failed sentence should not suppress neighbouring cells.
+          const translations=data.sentences.map(sentence=>{
+            try{return translate([sentence])[0];}catch{return null;}
+          });
+          self.postMessage({type:'result',translations});
+        }
       } else fail('protocol');
     };
   }

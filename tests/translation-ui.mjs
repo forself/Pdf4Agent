@@ -95,7 +95,7 @@ async function exercise(browser,site,offline){
     if(offline)await at('html[data-privacy-gate="open"]').waitFor();
     await press('#translateOpen');
     await at('#translationDialog[open]').waitFor();
-    for(const type of ['Dropdown','Checkbox','TextArea'])assert.equal(await at('#translationDialog [data-bricks-mounted="'+type+'"]').count(),2);
+    for(const type of ['Dropdown','Checkbox','TextArea'])assert.equal(await at('#translationDialog [data-bricks-mounted="'+type+'"]').count(),type==='Checkbox'?4:2);
     assert.equal(await at('#mtDownload').isVisible(),!offline);
     assert.equal(await result.isEditable(),false);
     if(offline)assert.equal(await at('#mtDownload').getAttribute('href'),null);

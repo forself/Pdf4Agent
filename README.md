@@ -4,14 +4,27 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.16 保留 PDF 原版面 / Keep PDF layout
+
+開啟「PDF 與文字翻譯」，選擇原文、譯文與[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。已有 v1.15 的翻譯包可直接沿用。
+
+1. 勾選「保留 PDF 原版面」後讀入原始 PDF。也可以先翻譯，再切換版面。首次切換會重新分析原檔，必要時重新翻譯，兩種模式各自保留校對內容。
+2. 逐頁切換區塊。可在翻譯前改正 OCR，翻譯後修改譯文，或指定「保留這個區塊的原文」。
+3. 預覽 PDF 時查看保留的頁次與區塊。遇到過長的譯文，可選「查看保留區塊」，縮短後再預覽。下載的是預覽所用的 PDF。
+4. 若需要雙語對照、TXT 或 JSON，取消勾選即可回到重新排版模式。
+
+文字型 PDF 會在原位置替換能可靠定位的文字，保留圖片、框線、頁次和紙張大小。掃描頁只覆蓋背景單純且辨識信心足夠的文字，原圖仍在 PDF 內。圖片中的文字、無法定位的內容或放不下的譯文可能維持原樣。這項功能不能用來永久刪除機密資訊。詳見[適用範圍](CAPABILITIES.md)和[測試紀錄](VALIDATION.md)。
+
+Select **Keep PDF layout** before opening a PDF or switch after translation. Review and edit each block, keep selected originals and check the retained regions in the PDF preview. Layouts keep separate edits. This mode replaces supported native text and leaves the original page geometry and artwork in place. Scanned pages retain the underlying image. Do not use this feature for redaction. The [v1.15 model ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip) is unchanged. Use `layout: "preserve"` with PDF output in the [API](api/README.md) and [MCP](mcp/README.md).
+
 ## v1.15 離線翻譯 / Offline translation
 
-1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
+1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.16.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
 2. 用近期 Chrome 或 Edge 開啟 `index.html`，選「PDF 與文字翻譯」，設定原文與譯文語言，再選取翻譯包。可貼上文字或讀入一份 PDF。已有 OCR 預覽時，直接選「翻譯辨識結果」。先校閱原文，尤其是掃描頁。
 3. 按「開始翻譯」。繁中 ↔ 英文、日文 ↔ 英文直接翻譯。繁中 ↔ 日文先翻成英文，再翻到目標語言。兩段依序執行，時間較長，展開「英文中介文字」可逐頁核對。
-4. 校對譯文後可複製、下載 TXT 或 JSON，或預覽並下載 PDF。PDF 與 TXT 可選擇是否附原文。PDF 會重新排版，並依語言嵌入 Noto Sans TC、JP 的字形。JSON 固定收錄原文、譯文與適用的中介文字。關閉視窗會結束本次作業。
+4. 校對譯文後可複製、下載 TXT 或 JSON，或預覽並下載 PDF。PDF 與 TXT 可選擇是否附原文。預設的 PDF 會重新排版，並依語言嵌入 Noto Sans TC、JP 的字形。JSON 固定收錄原文、譯文與適用的中介文字。關閉視窗會結束本次作業。
 
-Extract the main ZIP. Keep the [translation pack](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip) intact. Open `index.html` offline, choose **Translate PDF or text**, set the languages and select the model ZIP. Paste text, open a PDF or use **Translate OCR text**. English pairs use direct models. Traditional Chinese ↔ Japanese runs through English. Review the intermediate English and edit the result before exporting. PDF output reflows text, so it does not preserve the original images or layout. See [API](api/README.md), [MCP](mcp/README.md), [translation notices](licenses/translation/README.en.md) and [font notices](licenses/translation-font/README.en.md).
+Extract the main ZIP. Keep the [translation pack](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip) intact. Open `index.html` offline, choose **Translate PDF or text**, set the languages and select the model ZIP. Paste text, open a PDF or use **Translate OCR text**. English pairs use direct models. Traditional Chinese ↔ Japanese runs through English. Review the intermediate English and edit the result before exporting. The default PDF output reflows text, so it does not preserve the original images or layout. See [API](api/README.md), [MCP](mcp/README.md), [translation notices](licenses/translation/README.en.md) and [font notices](licenses/translation-font/README.en.md).
 
 開發者可將原始翻譯包放入 `dist/` 執行 `npm run test:translation`。重建時 `node scripts/translation-pack.mjs --build` 依[來源與雜湊清單](licenses/translation/SOURCES.json)下載上游檔案。一般使用者無須安裝 Node.js。詳見[翻譯授權](licenses/translation/README.zh-TW.md)與[字型授權](licenses/translation-font/README.zh-TW.md)。
 

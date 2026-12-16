@@ -891,7 +891,7 @@
       "id": "translate",
       "title": "Translate a PDF offline",
       "engine": "translate",
-      "description": "Translate one PDF (up to 200 pages and 500,000 characters) between Traditional Chinese, English and Japanese. Chinese to Japanese and Japanese to Chinese use English as an intermediate language. PDF output reflows text.",
+      "description": "Translate one PDF (up to 200 pages and 500,000 characters) between Traditional Chinese, English and Japanese. Chinese to Japanese and Japanese to Chinese use English as an intermediate language. PDF output reflows text by default. Choose layout=\"preserve\" to retain the original pages, images and tables where possible.",
       "inputTypes": [
         "application/pdf"
       ],
@@ -955,10 +955,19 @@
             "default": true,
             "description": "Use local OCR for pages without usable text."
           },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "reflow",
+              "preserve"
+            ],
+            "default": "reflow",
+            "description": "Choose preserve for PDF only to replace text in place where possible. Keep original blocks when recognition or fitting fails. Check warnings and review the result."
+          },
           "bilingual": {
             "type": "boolean",
             "default": true,
-            "description": "Include the source in PDF or TXT. JSON always retains the source and any English intermediate text."
+            "description": "Include the source in reflowed PDF or TXT. Ignored for preserved layouts. JSON always retains the source and any English intermediate text."
           },
           "format": {
             "type": "string",
@@ -968,6 +977,23 @@
               "json"
             ],
             "default": "pdf"
+          }
+        },
+        "if": {
+          "required": [
+            "layout"
+          ],
+          "properties": {
+            "layout": {
+              "const": "preserve"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "format": {
+              "const": "pdf"
+            }
           }
         },
         "oneOf": [
@@ -1081,10 +1107,19 @@
                 "default": true,
                 "description": "Use local OCR for pages without usable text."
               },
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "reflow",
+                  "preserve"
+                ],
+                "default": "reflow",
+                "description": "Choose preserve for PDF only to replace text in place where possible. Keep original blocks when recognition or fitting fails. Check warnings and review the result."
+              },
               "bilingual": {
                 "type": "boolean",
                 "default": true,
-                "description": "Include the source in PDF or TXT. JSON always retains the source and any English intermediate text."
+                "description": "Include the source in reflowed PDF or TXT. Ignored for preserved layouts. JSON always retains the source and any English intermediate text."
               },
               "format": {
                 "type": "string",
@@ -1094,6 +1129,23 @@
                   "json"
                 ],
                 "default": "pdf"
+              }
+            },
+            "if": {
+              "required": [
+                "layout"
+              ],
+              "properties": {
+                "layout": {
+                  "const": "preserve"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "format": {
+                  "const": "pdf"
+                }
               }
             },
             "oneOf": [

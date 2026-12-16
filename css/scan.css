@@ -42,6 +42,9 @@
   box-shadow:0 1px 4px #0d231c18!important;border-color:var(--line)!important
 }
 #scanStage {
+  /* The old pixel-sized sheet can survive one frame before ResizeObserver
+     fits it to a narrower viewport. Keep handles inside the scan stage. */
+  min-width:0;grid-template-columns:minmax(0,1fr);overflow:clip;
   position:relative;display:grid;place-items:center;height:clamp(280px,51svh,565px);
   border-radius:12px;background:#1a2d30;
   background-image:radial-gradient(#ffffff1c .8px,transparent 1px);background-size:15px 15px

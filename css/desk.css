@@ -40,7 +40,7 @@ body [hidden] {display:none!important}
 #privacyBar[data-level=warn] #privacySummary .privacy-shield {background:#cf6114;box-shadow:0 0 0 4px #f397462b}
 #mast #privacyOpen {background:transparent!important;border:none!important;color:var(--desk-accent)!important;padding:6px 8px!important;white-space:nowrap;flex:none}
 #mast #privacyBar[data-level=warn] #privacyOpen {color:inherit!important;text-decoration:underline;text-underline-offset:4px}
-#mast #packageBtn {background:var(--desk-panel)!important;white-space:nowrap;border:1px solid var(--desk-line)!important}
+#mast #packageBtn {transition-property:background-color,border-color,color!important;background:var(--desk-panel)!important;white-space:nowrap;border:1px solid var(--desk-line)!important}
 #mast .desk-icon {color:var(--desk-ink)}
 #mast #privacyOpen .desk-icon,#deskNav button.active .desk-icon {color:var(--desk-accent)}
 #deskNav .desk-icon,#helpBtn .desk-icon,.agent-docs .desk-icon {color:var(--desk-muted)}
