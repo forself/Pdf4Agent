@@ -1,0 +1,239 @@
+{
+  "version": "1.9.0",
+  "modelPackSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
+  "method": "Same 216 dpi PP scan twice in a network-disabled file:// browser. Explicitly disabled first, default correction second. NFC, whitespace removed, all other code points scored by edit distance per crop. The comparison group was used in prior releases.",
+  "runtimeSHA256": {
+    "js/handwriting-preprocess.js": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76",
+    "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
+    "js/handwriting-correction.js": "f0a6da2cc0beb9dcdab77369e13f2a50fa6afe75d1984ace75b84b8342e96bd2",
+    "js/handwriting-correction-data.js": "8587d8d4da9438c64b7da503b47b4affdbb1006ae417f9a31b6ddcf31b8428ea"
+  },
+  "network": [],
+  "guards": {
+    "disabledSkipsDictionary": true,
+    "invalidDataRejected": true,
+    "cancelledAndRetried": true
+  },
+  "samples": [
+    {
+      "id": "chanyiuhung-occupation",
+      "split": "dev",
+      "reference": "總經理",
+      "raw": "總經理",
+      "corrected": "總經理",
+      "rawEdits": 0,
+      "variantsOnly": "總經理",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "chanyiuhung-sector",
+      "split": "dev",
+      "reference": "五金製造",
+      "raw": "五金製造",
+      "corrected": "五金製造",
+      "rawEdits": 0,
+      "variantsOnly": "五金製造",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "fupikchun-roles",
+      "split": "dev",
+      "reference": "部門經理\n旅遊業",
+      "raw": "部門经理\n旅游業",
+      "corrected": "部門經理\n旅遊業",
+      "rawEdits": 2,
+      "variantsOnly": "部門經理\n旅遊業",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "fupikchun-sector",
+      "split": "dev",
+      "reference": "旅遊",
+      "raw": "旅遊",
+      "corrected": "旅遊",
+      "rawEdits": 0,
+      "variantsOnly": "旅遊",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "cheungpuikong-roles",
+      "split": "dev",
+      "reference": "助理統籌主任\n高級公共關係主任",
+      "raw": "助理統籌主任\n高級公共關係立任",
+      "corrected": "助理統籌主任\n高級公共關係主任",
+      "rawEdits": 1,
+      "variantsOnly": "助理統籌主任\n高級公共關係立任",
+      "variantsOnlyEdits": 1,
+      "correctedEdits": 0
+    },
+    {
+      "id": "cheungpuikong-sectors",
+      "split": "dev",
+      "reference": "政黨\n建築",
+      "raw": "政黨\n建築",
+      "corrected": "政黨\n建築",
+      "rawEdits": 0,
+      "variantsOnly": "政黨\n建築",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "nganmanyu-roles",
+      "split": "dev",
+      "reference": "彩盈邨居民聯會主席\n青言社召集人\n九龍社團聯會副秘書長兼青年事務委員會主席\n民建聯副秘書長\n香港龍獅節籌備委員會秘書長",
+      "raw": "彩盈邨居民棉房主席\n青言社召得集人\n九龍社国聯会副秘善表兼青年丰落委近含饰\n民建聯到秘書走\n香港施狮饰等坐委会秘書表",
+      "corrected": "彩盈邨居民棉房主席\n青言社召集集人\n九龍社國聯合副祕書長兼青年事務委員會飾\n民建聯到祕書長\n香港施獅飾等體委會祕書長",
+      "rawEdits": 23,
+      "variantsOnly": "彩盈邨居民棉房主席\n青言社召得集人\n九龍社國聯會副祕善表兼青年豐落委近含飾\n民建聯到祕書走\n香港施獅飾等坐委會祕書表",
+      "variantsOnlyEdits": 23,
+      "correctedEdits": 16
+    },
+    {
+      "id": "hsuyauwai-occupation",
+      "split": "holdout",
+      "reference": "風險管理部門法務主任",
+      "raw": "风險管理部門张务主化",
+      "corrected": "風險管理部門張務主化",
+      "rawEdits": 4,
+      "variantsOnly": "風險管理部門張務主化",
+      "variantsOnlyEdits": 2,
+      "correctedEdits": 2
+    },
+    {
+      "id": "hsuyauwai-sector",
+      "split": "holdout",
+      "reference": "貿易",
+      "raw": "贸易",
+      "corrected": "貿易",
+      "rawEdits": 1,
+      "variantsOnly": "貿易",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "orchongshing-position",
+      "split": "holdout",
+      "reference": "香港特別行政區立法會\n議員",
+      "raw": "盾汽特别行政区立法會\n請員",
+      "corrected": "香港特別行政區立法會\n請員",
+      "rawEdits": 5,
+      "variantsOnly": "盾汽特別行政區立法會\n請員",
+      "variantsOnlyEdits": 3,
+      "correctedEdits": 1
+    },
+    {
+      "id": "orchongshing-sector",
+      "split": "holdout",
+      "reference": "社會服務",
+      "raw": "社會服伤",
+      "corrected": "社會服務",
+      "rawEdits": 1,
+      "variantsOnly": "社會服傷",
+      "variantsOnlyEdits": 1,
+      "correctedEdits": 0
+    },
+    {
+      "id": "tamsiucheuk-occupation",
+      "split": "holdout",
+      "reference": "項目主任",
+      "raw": "項目主任",
+      "corrected": "項目主任",
+      "rawEdits": 0,
+      "variantsOnly": "項目主任",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "tamsiucheuk-sector",
+      "split": "holdout",
+      "reference": "社區服務",
+      "raw": "社區服務",
+      "corrected": "社區服務",
+      "rawEdits": 0,
+      "variantsOnly": "社區服務",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "tamsiucheuk-associations",
+      "split": "holdout",
+      "reference": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社團聯會",
+      "raw": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社团聯會",
+      "corrected": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社團聯會",
+      "rawEdits": 1,
+      "variantsOnly": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社團聯會",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "tamsiucheuk-titles",
+      "split": "holdout",
+      "reference": "總幹事\n總幹事\n部長\n常務理事",
+      "raw": "總幹事\n忽幹事\n部長\n常我理事",
+      "corrected": "總幹事\n忽幹事\n部長\n常務理事",
+      "rawEdits": 2,
+      "variantsOnly": "總幹事\n忽幹事\n部長\n常我理事",
+      "variantsOnlyEdits": 2,
+      "correctedEdits": 1
+    },
+    {
+      "id": "pangchisang-company-suffix",
+      "split": "holdout",
+      "reference": "設計有限公司",
+      "raw": "設计有限公司",
+      "corrected": "設計有限公司",
+      "rawEdits": 1,
+      "variantsOnly": "設計有限公司",
+      "variantsOnlyEdits": 0,
+      "correctedEdits": 0
+    },
+    {
+      "id": "pangchisang-sector",
+      "split": "holdout",
+      "reference": "設計",
+      "raw": "設社",
+      "corrected": "設計",
+      "rawEdits": 1,
+      "variantsOnly": "設社",
+      "variantsOnlyEdits": 1,
+      "correctedEdits": 0
+    },
+    {
+      "id": "chalkboard-drinks",
+      "split": "external",
+      "reference": "奉送咖啡或茶\n凍飲加$2\n汽水加$3",
+      "raw": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "corrected": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "rawEdits": 3,
+      "variantsOnly": "奉送咖啡或茶\n凍飲加2\n光水加83",
+      "variantsOnlyEdits": 3,
+      "correctedEdits": 3
+    }
+  ],
+  "summary": {
+    "dev": {
+      "characters": 89,
+      "rawEdits": 26,
+      "variantsOnlyEdits": 24,
+      "correctedEdits": 16
+    },
+    "holdout": {
+      "characters": 81,
+      "rawEdits": 16,
+      "variantsOnlyEdits": 9,
+      "correctedEdits": 4
+    },
+    "external": {
+      "characters": 16,
+      "rawEdits": 3,
+      "variantsOnlyEdits": 3,
+      "correctedEdits": 3
+    }
+  },
+  "browser": "159.0.8154.58",
+  "pass": true
+}

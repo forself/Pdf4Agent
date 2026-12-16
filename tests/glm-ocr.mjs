@@ -181,6 +181,11 @@ async function benchmark(browser,entry,mode,run) {
   try {
     const info=await gpu(page);
     await select(page,'ocrMode',mode);
+    // Compare the raw recognizers at the historical scale, independently of language correction.
+    if (mode==='handwriting' && await page.locator('#smartCorrection:checked').count()) {
+      await page.locator('[data-field="smartCorrection"] .checkbox').click();
+      assert.equal(await page.locator('#smartCorrection').isChecked(),false);
+    }
     await select(page,'scale','1.5');
     await page.locator(mode==='glm'?'#glmPack':'#handwritingPack').setInputFiles(packs[mode]);
     await page.locator('#ocrStartBtn').click();

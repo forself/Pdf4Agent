@@ -1,10 +1,10 @@
 /* PP-OCRv6 inference for horizontal handwritten text. Runs in a dedicated worker. */
 function pdf4AgentHandwritingWorker() {
   'use strict';
-  let detector, recognizer, characters;
+  let detector, recognizer, characters, correction;
   let pending = Promise.resolve();
 
-  async function initialize({runtime, models, reportProgress}) {
+  async function initialize({runtime, models, reportProgress, smartCorrection, correctionData}) {
     if (recognizer) throw Error('Handwriting models are already loaded');
     const urls = [];
     function blobUrl(bytes, type) {
@@ -32,6 +32,17 @@ function pdf4AgentHandwritingWorker() {
       detector = await self.ort.InferenceSession.create(models.detector, options);
       if (reportProgress) self.postMessage({type:'progress', stage:'recognizer'});
       recognizer = await self.ort.InferenceSession.create(models.recognizer, options);
+      if (smartCorrection) {
+        if (reportProgress) self.postMessage({type:'progress', stage:'correction'});
+        try {
+          if (typeof createHandwritingCorrection === 'undefined') {
+            importScripts('handwriting-correction.js', 'handwriting-correction-data.js');
+          }
+          correction = await createHandwritingCorrection(correctionData ?? self.Pdf4AgentCorrectionData, characters);
+        } catch {
+          throw Object.assign(Error('Handwriting correction unavailable'), {code:'correctionUnavailable'});
+        }
+      }
     } finally {
       urls.forEach(url => URL.revokeObjectURL(url));
     }
@@ -143,14 +154,26 @@ function pdf4AgentHandwritingWorker() {
       if(batch!==1 || classes!==characters.length) throw Error('Handwriting dictionary and model do not match');
       const labels=output.data;
       let previous=-1, text='', count=0, score=0;
+      const layers = correction ? [] : null;
       for(let step=0;step<steps;step++) {
         const row=step*classes;
         let best=0;
         for(let j=1;j<classes;j++) if(labels[row+j]>labels[row+best]) best=j;
-        if(best!==previous && best!==0) { text+=characters[best]; count++; score+=labels[row+best]; }
+        if(best!==previous && best!==0) {
+          text+=characters[best]; count++; score+=labels[row+best];
+          if (correction) layers.push(correction.choices(labels, row, best));
+        }
         previous=best;
       }
-      return {text:text.trim(),box,confidence:count ? score/count : 0};
+      const line = {text:text.trim(), box, confidence:count ? score/count : 0};
+      if (correction && line.text) {
+        const corrected = correction.decode(layers);
+        if (corrected !== line.text) {
+          line.originalText = line.text;
+          line.text = corrected;
+        }
+      }
+      return line;
     } finally { output.dispose(); }
   }
 
@@ -198,7 +221,7 @@ function pdf4AgentHandwritingWorker() {
       if(data.type==='init') { await initialize(data); self.postMessage({type:'ready'}); }
       else if(data.type==='page') self.postMessage({type:'result',lines:await readPage(data)});
       else throw Error('Unknown handwriting worker request');
-    }).catch(error=>self.postMessage({type:'error',message:error.message || String(error)}));
+    }).catch(error=>self.postMessage({type:'error',code:error.code,message:error.message || String(error)}));
   };
 }
 

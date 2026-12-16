@@ -30,7 +30,13 @@ const fonts = JSON.parse(await read(manifestFile));
 const core = 'vendor/licenses/core-js-3.47.0-MIT.txt';
 const zh = 'licenses/DEPENDENCY-NOTICES.zh-TW.md';
 const en = 'licenses/DEPENDENCY-NOTICES.en.md';
-const required = [zh, en, core, ...fonts.notices.map(entry => entry.path)];
+const correctionDir = 'licenses/handwriting-correction/';
+const correctionFile = correctionDir + 'sources.json';
+const correction = JSON.parse(await read(correctionFile));
+const correctionEn = correctionDir + 'README.en.md';
+const correctionZh = correctionDir + 'README.zh-TW.md';
+const required = [zh, en, core, ...fonts.notices.map(entry => entry.path),
+  correctionFile, correctionEn, correctionZh, ...correction.notices.map(entry => entry.path)];
 for (const file of required) {
   await rejectChange(file, null, {message: 'ZIP missing ' + file});
 }
@@ -47,5 +53,11 @@ const inventory = JSON.parse(await read(inventoryFile));
 inventory.entries = inventory.entries.filter(entry => entry.path !== core);
 await rejectChange(inventoryFile, JSON.stringify(inventory), {message: 'ZIP license inventory omits ' + core});
 await assert.rejects(verifyArchivedNotices(read, offline.filter(file => file !== zh)), {message: 'Offline manifest omits ' + zh});
+await rejectChange(correctionFile, '{}', /Review changes to the handwriting correction manifest/);
+await rejectChange(correctionZh, await read(correctionEn), /Incomplete handwriting correction guide/);
+await rejectChange(correction.notices[0].path, 'removed attribution', /Handwriting correction asset or notice differs/);
+await rejectChange(correction.output.path, 'unverified language model', /Handwriting correction asset or notice differs/);
+await assert.rejects(verifyArchivedNotices(read, offline.filter(file => file !== correction.output.path)),
+  {message: 'Offline manifest omits ' + correction.output.path});
 console.log('PASS archived bilingual and upstream notices; rejected ' + required.length +
-  ' missing notices and 7 altered language, source, attribution or inventory cases.');
+  ' missing notices and 12 altered language, source, attribution, data or inventory cases.');

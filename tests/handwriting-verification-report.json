@@ -1,6 +1,6 @@
 {
   "suite": "handwriting-preview-and-searchable-output",
-  "version": "1.8.2",
+  "version": "1.9.0",
   "cases": [
     {
       "protocol": "http:",
@@ -24,7 +24,7 @@
             "",
             "中文文件\nOPEN DATA"
           ],
-          "downloadSHA256": "507bc6bf605784073702a40e24c6dcd7c9dd989c00194ec4422829938b640934",
+          "downloadSHA256": "4053a0357fe22458ad60f20f78511ed77313ea33f7f0609e0a595e82d4710368",
           "pages": [
             {
               "text": "中文文件\nOPEN DATA\n",
@@ -111,15 +111,15 @@
             "旅遊業\n遊學教育有限公司董事總經理\n中國內地光伏發電\n中國智慧能源有限公司"
           ],
           "preview": [
-            "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司"
+            "旅遊業\n遊學教育有限公司董事總經理\n中國內地，光伏發電\n中國智慧能源有限公司"
           ],
-          "downloadSHA256": "3dfb4f2a4a91469273145dc50320efc6be2323e3658a3d32d3109b912e4cacd8",
+          "downloadSHA256": "72d207c6ee4bc65e71a9475b56492f35f1dec43f6ffc444c65375ec3c6002666",
           "pages": [
             {
-              "text": "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司\n",
+              "text": "旅遊業\n遊學教育有限公司董事總經理\n中國內地，光伏發電\n中國智慧能源有限公司\n",
               "words": [
                 {
-                  "text": "旅游業",
+                  "text": "旅遊業",
                   "xyxy": [
                     34,
                     11.44,
@@ -128,7 +128,7 @@
                   ]
                 },
                 {
-                  "text": "游學教育有限公司董事總經理",
+                  "text": "遊學教育有限公司董事總經理",
                   "xyxy": [
                     26.67,
                     81.44,
@@ -137,7 +137,7 @@
                   ]
                 },
                 {
-                  "text": "中國內地，光伏发電",
+                  "text": "中國內地，光伏發電",
                   "xyxy": [
                     25.33,
                     153.93,
@@ -159,7 +159,7 @@
               "relativeInkDifference": 0
             }
           ],
-          "edits": 4,
+          "edits": 1,
           "referenceCharacters": 34,
           "printBaseline": {
             "language": "chi_tra",
@@ -176,7 +176,7 @@
           "preview": [
             "The guich brown jox\nThe quick brown fox"
           ],
-          "downloadSHA256": "7d28fcbf46ec6abd7302435eee726182d7fd74ff3f5d77bafb071b1682e98d21",
+          "downloadSHA256": "aec296101cc758070ba695cd57387c325b8cb04c5789738a5f2e6b40952adff4",
           "pages": [
             {
               "text": "The guich brown jox\nThe quick brown fox\n",
@@ -291,7 +291,7 @@
             "",
             "中文文件\nOPEN DATA"
           ],
-          "downloadSHA256": "4589b49139c69c33eafe497dec429b68f8a61dae33f312bab5ea5129d943d531",
+          "downloadSHA256": "ce53d5e1131d5d6d104bfb19179398579344ed82bb1f019242d30dd86e6c98e0",
           "pages": [
             {
               "text": "中文文件\nOPEN DATA\n",
@@ -378,15 +378,15 @@
             "旅遊業\n遊學教育有限公司董事總經理\n中國內地光伏發電\n中國智慧能源有限公司"
           ],
           "preview": [
-            "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司"
+            "旅遊業\n遊學教育有限公司董事總經理\n中國內地，光伏發電\n中國智慧能源有限公司"
           ],
-          "downloadSHA256": "5c6ab3788bd41d956c303026ebade989c7e281af05543ad8b8557f94a2859387",
+          "downloadSHA256": "ef771e0d711721b8ceb001f4699375819b995ebae13c4996abe489edf38abd22",
           "pages": [
             {
-              "text": "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司\n",
+              "text": "旅遊業\n遊學教育有限公司董事總經理\n中國內地，光伏發電\n中國智慧能源有限公司\n",
               "words": [
                 {
-                  "text": "旅游業",
+                  "text": "旅遊業",
                   "xyxy": [
                     34,
                     11.44,
@@ -395,7 +395,7 @@
                   ]
                 },
                 {
-                  "text": "游學教育有限公司董事總經理",
+                  "text": "遊學教育有限公司董事總經理",
                   "xyxy": [
                     26.67,
                     81.44,
@@ -404,7 +404,7 @@
                   ]
                 },
                 {
-                  "text": "中國內地，光伏发電",
+                  "text": "中國內地，光伏發電",
                   "xyxy": [
                     25.33,
                     153.93,
@@ -426,7 +426,7 @@
               "relativeInkDifference": 0
             }
           ],
-          "edits": 4,
+          "edits": 1,
           "referenceCharacters": 34,
           "printBaseline": {
             "language": "chi_tra",
@@ -443,7 +443,7 @@
           "preview": [
             "The guich brown jox\nThe quick brown fox"
           ],
-          "downloadSHA256": "54a206a0cb8b959a93c58a8fe7d61f80969e4a4d552802f08189b4c223f05d1c",
+          "downloadSHA256": "6d7160c0104a4bd8304095b9604a1567997185f2383f9c74461bdada19f847a0",
           "pages": [
             {
               "text": "The guich brown jox\nThe quick brown fox\n",
@@ -627,6 +627,6 @@
     }
   ],
   "packSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
-  "browser": "158.0.8127.38",
+  "browser": "159.0.8154.58",
   "pass": true
 }

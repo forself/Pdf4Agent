@@ -62,6 +62,14 @@ export function renderToolOptions(container,tool,{values={},onChange,extraFields
     }
    }
    input.addEventListener('change',()=>{record.file=input.files[0]||null;});
+  }else if(definition.component==='Checkbox'){
+   const component=new Checkbox({label,checked:value});
+   component.input.id=component.input.name=definition.name;
+   component.element.dataset.bricksMounted='Checkbox';
+   component.mount(host);
+   record.input=component.input;
+   record.instance=component;
+   track(component,'Checkbox',component.element,{input:component.input});
   }else if(definition.component==='Dropdown'){
    const labelElement=document.createElement('label');labelElement.id='label-'+definition.name;labelElement.textContent=label;host.append(labelElement);
    const component=new Dropdown({items:definition.items.map(item=>({value:item.value,label:item.label??t(item.labelKey)})),value:String(value),clearable:false,width:'100%',onChange:next=>{record.input.value=String(next??'');record.input.dispatchEvent(new Event('change',{bubbles:true}));}});

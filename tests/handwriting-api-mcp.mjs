@@ -29,14 +29,16 @@ const modelKey = mode === 'glm' ? 'glmPack' : 'handwritingPack';
 const pack = path.resolve(option('--pack',path.join(repo,'dist',mode === 'glm' ? 'Pdf4Agent-glm-ocr.zip' : 'Pdf4Agent-handwriting.zip')));
 const scan = path.resolve(option('--pdf', path.join(repo, 'tests/fixtures/advanced-scan.pdf')));
 const expected = option('--expect', 'HELLO WORLD');
+const rawExpected = option('--expect-raw');
+if (rawExpected) assert.equal(mode,'handwriting');
 const compact = text => text.normalize('NFC').replace(/\s+/gu, '').toLowerCase();
-function verifyPDF(file) {
+function verifyPDF(file, target=expected) {
   const script = 'import fitz,sys\nwith fitz.open(sys.argv[1]) as doc:\n print("\\n".join(page.get_text() for page in doc))';
   const processResult = spawnSync(process.env.PYTHON || 'python', ['-X', 'utf8', '-c', script, file], {encoding:'utf8', windowsHide:true});
   if (processResult.error) throw processResult.error;
   assert.equal(processResult.status, 0, processResult.stderr);
   assert.ok(!processResult.stdout.includes('\u0000'),'The searchable PDF contains an unmapped glyph.');
-  assert.ok(compact(processResult.stdout).includes(compact(expected)), 'Independent PDF text extraction: ' + processResult.stdout.trim());
+  assert.ok(compact(processResult.stdout).includes(compact(target)), 'Independent PDF text extraction: ' + processResult.stdout.trim());
   return processResult.stdout.trim();
 }
 const workspace = await fs.mkdtemp(path.join(os.tmpdir(), 'pdf4agent-handwriting-'));
@@ -109,6 +111,19 @@ try {
   const apiOutput = path.join(workspace, 'api.pdf');
   await fs.writeFile(apiOutput, Buffer.from(pdf.encoded, 'base64'));
   const apiText = verifyPDF(apiOutput);
+  let rawText;
+  if (rawExpected) {
+    rawText = await page.evaluate(async () => {
+      const [scan,pack]=document.querySelector('input').files;
+      const result=await window.pdf4agent.run({tool:'ocr',files:[{name:scan.name,bytes:scan}],
+        options:{ocrMode:'handwriting',smartCorrection:false,handwritingPack:{name:pack.name,bytes:pack}}});
+      const [pdf]=result.outputs;
+      const text=await window.pdf4agent.run({tool:'extract-text',files:[{name:pdf.name,bytes:pdf.bytes}]});
+      return new TextDecoder().decode(text.outputs[0].bytes);
+    });
+    assert.equal(compact(rawText),compact(rawExpected));
+    assert.notEqual(compact(rawText),compact(apiText));
+  }
   const browserVersion=browser.version();
   assert.deepEqual(external, []);
   await browser.close(); browser = null;
@@ -117,6 +132,8 @@ try {
   const args = options => ({inputs:[{path:pdfName}], options:{ocrMode:mode, ...options}});
   const list = await client.request('tools/list').promise;
   const schema = list.result.tools.find(tool => tool.name === 'pdf4agent.ocr').inputSchema.properties.options;
+  assert.equal(schema.properties.smartCorrection.type,'boolean');
+  assert.equal(schema.properties.smartCorrection.default,true);
   assert.deepEqual(schema.properties[modelKey].required, ['path']);
   const missing = await client.request('tools/call', {name:'pdf4agent.ocr', arguments:args({})}).promise;
   assert.equal(missing.error.code, -32602);
@@ -134,6 +151,12 @@ try {
   const output = result.structuredContent.outputs[0];
   const mcpText = verifyPDF(path.join(workspace, output.path));
   assert.equal(compact(mcpText), compact(apiText));
+  if (rawExpected) {
+    const raw = await client.call('ocr',args({handwritingPack:{path:packName},smartCorrection:false}));
+    assert.equal(raw.isError,false);
+    const file = path.join(workspace, raw.structuredContent.outputs[0].path);
+    assert.equal(compact(verifyPDF(file,rawExpected)),compact(rawText));
+  }
   const extracted = await client.call('extract-text', {inputs:[{path:output.path}]});
   assert.equal(extracted.isError, false, JSON.stringify(extracted.structuredContent));
   const text = await fs.readFile(path.join(workspace, extracted.structuredContent.outputs[0].path), 'utf8');
@@ -150,6 +173,7 @@ try {
       api:{crossOrigin:true,externalRequests:external.length,checked:'File attachment, missing and wrong model, PDF.js and PyMuPDF readback'},
       mcp:{checked:'Workspace path, missing and wrong model, traversal refusal, chained extraction and PyMuPDF readback'},
       ...(mode==='glm'?{ordinaryLimitsChecked:true,modelRequiresFileOrBlob:true}:{}),
+      ...(rawExpected ? {rawText,smartCorrectionRoundTrip:true} : {}),
       extractedText:apiText,apiAndMcpExtractionMatch:true
     };
     await fs.writeFile(path.join(repo,'tests',mode+'-api-mcp-report.json'),JSON.stringify(report,null,2)+'\n');

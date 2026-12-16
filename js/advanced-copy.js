@@ -31,4 +31,18 @@ const handwritingCopy={
  en:{ocrMode:'Document type',ocrPrint:'Printed text',ocrHand:'Horizontal handwriting',handwritingModel:'Handwriting model',ocrPp:'PP-OCRv6 (default)',handwritingPack:'PP-OCRv6 handwriting pack (ZIP)',downloadHandwritingPack:'Download the PP-OCRv6 handwriting pack',handwritingHelp:'Select the downloaded ZIP. The default 216 dpi (3×) applies deskew and table-line removal. Lower resolutions use the original scan lines. Try 108 dpi for faster recognition or if the scan exceeds 16 million pixels per page or 120 million per document. Check cursive, punctuation and Chinese character variants.'},
  ja:{ocrMode:'原稿の種類',ocrPrint:'印刷文字',ocrHand:'横書きの手書き文字',handwritingModel:'手書き認識モデル',ocrPp:'PP-OCRv6（既定）',handwritingPack:'PP-OCRv6 手書きモデルパック（ZIP）',downloadHandwritingPack:'PP-OCRv6 手書きパックをダウンロード',handwritingHelp:'ZIP を展開せずに選択してください。既定の 216 dpi（3 倍）では傾きと罫線を補正し、低い解像度では元の罫線を保持します。時間がかかる場合や、1 ページ 1,600 万画素・文書全体 1 億 2,000 万画素の上限を超える場合は、108 dpi をお試しください。続け字、句読点、漢字の字体を確認してください。'}
 };
-for(const lang of Object.keys(tools))registerMessages(lang,'advanced',{...copy[lang],...repairCopy[lang],...layoutCopy[lang],...handwritingCopy[lang],...glmCopy[lang],tools:Object.fromEntries(ids.map((id,i)=>[id,{title:tools[lang][i][0],description:tools[lang][i][1]}]))});
+const correctionCopy={
+ 'zh-TW':{
+  smartCorrection:'智慧文字校正（繁中）',
+  smartCorrectionHint:'優先參考後文選字並轉為繁體。姓名、地名與異體字請在預覽中核對，可逐字復原。'
+ },
+ en:{
+  smartCorrection:'Smart correction for Traditional Chinese',
+  smartCorrectionHint:'Uses the following characters first and converts to Traditional Chinese. Review names and variant forms in the preview. You can undo individual changes.'
+ },
+ ja:{
+  smartCorrection:'スマート文字補正（繁体字中国語）',
+  smartCorrectionHint:'後続の文字を優先して候補を選び、繁体字に変換します。人名・地名や異体字はプレビューで確認し、1 文字ずつ元に戻せます。'
+ }
+};
+for(const lang of Object.keys(tools))registerMessages(lang,'advanced',{...copy[lang],...repairCopy[lang],...layoutCopy[lang],...handwritingCopy[lang],...correctionCopy[lang],...glmCopy[lang],tools:Object.fromEntries(ids.map((id,i)=>[id,{title:tools[lang][i][0],description:tools[lang][i][1]}]))});

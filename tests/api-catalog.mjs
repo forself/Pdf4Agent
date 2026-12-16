@@ -21,6 +21,9 @@ assert.throws(()=>normalizeOptions('ocr',{ocrMode:'handwriting'}),/handwritingPa
 assert.equal(normalizeOptions('ocr',{ocrMode:'handwriting',handwritingPack:{name:'pp.zip',bytes:new Uint8Array([1])}}).ocrMode,'handwriting');
 const pp={ocrMode:'handwriting',handwritingPack:{name:'pp.zip',bytes:new Uint8Array([1])}};
 assert.equal(normalizeOptions('ocr',pp).scale,3);
+assert.equal(normalizeOptions('ocr',pp).smartCorrection,true);
+assert.equal(normalizeOptions('ocr',{...pp,smartCorrection:false}).smartCorrection,false);
+assert.throws(()=>normalizeOptions('ocr',{...pp,smartCorrection:'false'}),{code:'VALIDATION_ERROR'});
 for(const scale of [1,1.5,2,3])assert.equal(normalizeOptions('ocr',{...pp,scale}).scale,scale);
 assert.throws(()=>normalizeOptions('ocr',{ocrMode:'glm'}),{code:'VALIDATION_ERROR'});
 assert.equal(normalizeOptions('ocr',{ocrMode:'glm',glmPack:{name:'pack.zip',bytes:new Blob(['zip'])}}).ocrMode,'glm');

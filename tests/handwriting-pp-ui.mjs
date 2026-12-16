@@ -1,5 +1,6 @@
 /** Time the v1.8.1 and current extracted releases on the same held-out form crops.
  * node tests/handwriting-pp-ui.mjs --before <v1.8.1 folder> --after <new folder>
+ * --correction <report.json> compares raw and corrected recognition within the current release.
  * Build the local crops with tests/handwriting-corpus.py first. Requires installed
  * Edge, Python/PyMuPDF, Playwright and the original PP model ZIP in dist/.
  */
@@ -19,7 +20,7 @@ const repo = fileURLToPath(new URL('../', import.meta.url));
 const {values} = parseArgs({options: {
   before: {type:'string'}, after: {type:'string'}, out: {type:'string'},
   corpus: {type:'string', default:path.join(repo, 'output/handwriting-corpus/corpus.json')},
-  experiment: {type:'string'}, treatment: {type:'string'},
+  experiment: {type:'string'}, treatment: {type:'string'}, correction: {type:'string'},
   pack: {type:'string', default:path.join(repo, 'dist/Pdf4Agent-handwriting.zip')},
   pairs: {type:'string', default:'4'}
 }});
@@ -63,10 +64,67 @@ const expected = new Map(baseline.runs.filter(r => r.mode === 'pp' && r.crop ===
   .map(r => [r.sample, r.lines.map(l => l.text).join('\n')]));
 assert.equal(Boolean(values.experiment), Boolean(values.treatment), 'Pass both --experiment and --treatment to verify the deployed preprocessing');
 const experiment = values.experiment ? JSON.parse(await readFile(values.experiment, 'utf8')) : null;
+const correction = values.correction ? JSON.parse(await readFile(values.correction, 'utf8')) : null;
+if (correction) assert.ok(correction.pass && experiment, 'Supply the preprocessing and correction evidence');
 
 async function choose(page, name, value) {
   await page.locator('#select-'+name).click();
   await page.locator('.dropdown__menu:visible [data-value="'+value+'"]').click();
+}
+
+async function checkReview(page, corrected) {
+  const original = samples.map(s=>correction.samples.find(r=>r.id===s.id).raw);
+  const last = samples.length - 1;
+  const active = page.locator('#ocrReview');
+  const changes = active.locator('[data-ocr-change]');
+  const save = page.locator('[data-save="0"]');
+  async function verifyState(previews, label) {
+    await page.waitForFunction(text=>document.getElementById('resultPreviewText').textContent===text &&
+      document.getElementById('ocrReview').getAttribute('aria-busy')!=='true' &&
+      !document.querySelector('[data-save="0"]').disabled, previews[last]);
+    const selected = await page.locator('#resultPreviewText').evaluate(element => {
+      const selection = window.getSelection();
+      selection.selectAllChildren(element);
+      const text = selection.toString();
+      selection.removeAllRanges();
+      return text;
+    });
+    assert.equal(selected,previews[last],'Selectable result should contain only the reviewed text');
+    const [download] = await Promise.all([page.waitForEvent('download'),save.click()]);
+    const result = path.join(directory, label+'.pdf');
+    await download.saveAs(result);
+    await inspectPDF(result,previews);
+  }
+  // The last sample contains exactly one correction. A single revert must leave the other pages intact.
+  assert.equal(await changes.count(),1);
+  assert.equal(await changes.first().getAttribute('aria-pressed'),'true');
+  await active.evaluate(element=>element.scrollIntoView({block:'center',behavior:'instant'}));
+  await page.screenshot({path:path.join(directory,'review-desktop.png')});
+  await page.setViewportSize({width:390,height:844});
+  await changes.first().click();
+  const partial = corrected.slice();
+  partial[last]=original[last];
+  await verifyState(partial,'one-reverted');
+  for (const locale of ['en','ja','zh-TW']) {
+    await page.locator('#language-select').click();
+    await page.locator('.dropdown__menu:visible [data-value="'+locale+'"]').click();
+    assert.equal(await changes.first().getAttribute('aria-pressed'),'false');
+    assert.equal(await page.locator('#resultPreviewText').textContent(),partial[last]);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  }
+  await active.scrollIntoViewIfNeeded();
+  await page.screenshot({path:path.join(directory,'review-mobile.png')});
+  await changes.first().click();
+  await verifyState(corrected,'one-reapplied');
+  await page.locator('#ocrRevertAll').click();
+  await verifyState(original,'all-reverted');
+  await page.locator('#previewPrevBtn').click();
+  assert.equal(await page.locator('#resultPreviewText').textContent(),original[last-1]);
+  await page.locator('#previewNextBtn').click();
+  await page.locator('#ocrApplyAll').click();
+  await verifyState(corrected,'all-reapplied');
+  return {individualRevert:true,individualReapply:true,revertAll:true,applyAll:true,localeRoundTrip:true,
+    selectableText:true,mobileWidth:390,unchangedPixels:true,bothReadersMatch:true};
 }
 async function inspectPDF(result, preview) {
   const python = spawnSync(process.env.PYTHON || 'python', ['-X','utf8','-c',`
@@ -131,7 +189,15 @@ async function run(arm) {
     assert.equal(await page.evaluate(() => navigator.onLine), false);
     await page.locator('[data-tool="ocr"][data-bricks-mounted]').click();
     await page.locator('#fileInput').setInputFiles(scan);
+    if (correction) assert.equal(await page.locator('[data-field="smartCorrection"]').isVisible(),false);
     await choose(page,'ocrMode','handwriting');
+    if (correction) {
+      const toggle=page.locator('#smartCorrection');
+      const control=page.locator('[data-field="smartCorrection"] [data-bricks-mounted="Checkbox"]');
+      assert.ok(await control.isVisible() && await toggle.isChecked());
+      if (arm==='before') await control.click();
+      assert.equal(await toggle.isChecked(),arm==='after');
+    }
     if (arm==='after') assert.equal(await page.locator('#handwritingModel').inputValue(),'pp');
     assert.ok(await page.locator('#handwritingPack').isVisible());
     await page.locator('#handwritingPack').setInputFiles(values.pack);
@@ -158,8 +224,11 @@ async function run(arm) {
     for (const [i, s] of samples.entries()) {
       if (i) await page.locator('#previewNextBtn').click();
       const text = await page.locator('#resultPreviewText').textContent();
-      if (arm==='before') assert.equal(text, expected.get(s.id), 'Prior output changed for '+s.id);
-      if (arm==='after' && experiment) {
+      if (correction) {
+        const row = correction.samples.find(r=>r.id===s.id);
+        assert.equal(text,arm==='before'?row.raw:row.corrected,'UI differs from worker for '+s.id);
+      } else if (arm==='before') assert.equal(text, expected.get(s.id), 'Prior output changed for '+s.id);
+      if (experiment && arm===(correction?'before':'after')) {
         const row = experiment.runs.find(r=>r.sample===s.id && r.scale===Number(scale) && r.treatment===values.treatment);
         assert.ok(row, 'No matching experiment for '+s.id+' (scale '+scale+', '+values.treatment+')');
         assert.equal(compact(text), compact(row.text), 'UI differs from experiment for '+s.id);
@@ -171,9 +240,15 @@ async function run(arm) {
       const [download] = await Promise.all([page.waitForEvent('download'),page.locator('[data-save="0"]').click()]);
       await download.saveAs(result);
       report.pages[arm] = await inspectPDF(result, previews);
+      if (correction && arm==='before') assert.equal(await page.locator('#ocrReview').isVisible(),false);
       if (arm==='after') {
+        if (correction) report.review=await checkReview(page,previews);
         await choose(page, 'handwritingModel', 'glm');
         assert.ok(await page.locator('#glmPack').isVisible());
+        if (correction) {
+          assert.equal(await page.locator('[data-field="smartCorrection"]').isVisible(),false);
+          assert.equal(await page.locator('#ocrReview').isVisible(),false);
+        }
         assert.equal(await page.locator('#handwritingPack:visible').count(), 0);
         await choose(page, 'handwritingModel', 'pp');
         assert.ok(await page.locator('#handwritingPack').isVisible());
@@ -194,6 +269,7 @@ for (const arm of ['before','after']) {
   const runtimeSHA256 = {};
   const resources = ['index.html','portable/app.js','portable/pdfjs.js','portable/font.js','js/handwriting-worker.js','js/pdf-handwriting.js','js/pdf-ocr.js'];
   if (scripts.includes('handwriting-preprocess.js')) resources.push('js/handwriting-preprocess.js');
+  if (correction) resources.push('js/handwriting-correction.js','js/handwriting-correction-data.js');
   for (const resource of resources) {
     runtimeSHA256[resource] = hash(await readFile(path.join(root,resource)));
   }

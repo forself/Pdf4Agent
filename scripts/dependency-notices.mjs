@@ -3,6 +3,7 @@ import path from 'node:path';
 import {pdfLibNotice} from './pdf-lib-attribution.mjs';
 
 const standardFontsManifest = 'licenses/standard-fonts.json';
+const correctionManifest = 'licenses/handwriting-correction/sources.json';
 const coreJSNotice = {
   path: 'vendor/licenses/core-js-3.47.0-MIT.txt',
   source: 'https://raw.githubusercontent.com/zloirock/core-js/v3.47.0/LICENSE',
@@ -15,6 +16,37 @@ const requiredFontNotices = [
   'standard-fonts-README.md', 'afm-MIT.html.txt', 'MustRead.html',
   'symbol.txt', 'zapfdingbats.txt', 'win1252.txt', 'PDFKit-LICENSE.txt', 'Unicode-LICENSE.txt'
 ];
+
+export async function readCorrectionManifest(read) {
+  const bytes = await read(correctionManifest);
+  // Independently pin the source revisions, expected files and derived asset.
+  if (createHash('sha256').update(bytes).digest('hex') !== '4ac6fdcda84dbf192b51448c4257763258637ec5e2da6393c47a69f99e8b2f4e') {
+    throw Error('Review changes to the handwriting correction manifest');
+  }
+  return JSON.parse(bytes);
+}
+
+async function verifyCorrectionNotices(read) {
+  const {notices, output} = await readCorrectionManifest(read);
+  for (const entry of [...notices, output]) {
+    if (createHash('sha256').update(await read(entry.path)).digest('hex') !== entry.sha256) {
+      throw Error('Handwriting correction asset or notice differs: ' + entry.path);
+    }
+  }
+  const files = [correctionManifest, ...notices.map(entry => entry.path)];
+  const index = (await read('THIRD_PARTY_NOTICES.md')).toString('utf8');
+  for (const language of ['zh-TW', 'en']) {
+    const guide = 'licenses/handwriting-correction/README.' + language + '.md';
+    const text = (await read(guide)).toString('utf8');
+    const title = text.match(/^# (.+)$/m)?.[1];
+    if (!title || /\p{Script=Han}/u.test(title) !== (language === 'zh-TW') ||
+        !index.includes('](' + guide + ')') || !text.includes('Sun Junyi') || !text.includes('Apache-2.0') ||
+        !files.every(file => text.includes('](' + path.posix.basename(file) + ')'))) {
+      throw Error('Incomplete handwriting correction guide: ' + guide);
+    }
+  }
+  return [...files, 'licenses/handwriting-correction/README.zh-TW.md', 'licenses/handwriting-correction/README.en.md'];
+}
 
 // The manifest supplies primary URLs and exact release bytes. Keep the minimum
 // notice set independent so removing both a source and its entry cannot pass.
@@ -72,11 +104,13 @@ export async function verifyDependencyNotices(read) {
       if (!contents.includes('](' + relative + ')')) throw Error(guide + ' lacks an offline link to ' + source.path);
     }
   }
-  return [standardFontsManifest, ...guides, ...sources.map(entry => entry.path)];
+  return [standardFontsManifest, ...guides, ...sources.map(entry => entry.path), ...await verifyCorrectionNotices(read)];
 }
 
 export async function verifyArchivedNotices(read, offlineFiles) {
   const required = await verifyDependencyNotices(read);
+  const {output} = await readCorrectionManifest(read);
+  if (!offlineFiles.includes(output.path)) throw Error('Offline manifest omits ' + output.path);
   const {entries} = JSON.parse(await read('licenses/license-files.json'));
   const inventoried = new Set(entries.map(entry => entry.path));
   for (const file of required) {

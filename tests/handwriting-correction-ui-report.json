@@ -1,0 +1,358 @@
+{
+  "method": "Independent fresh offline browser launches in alternating paired order. Times run from OCR button click until both the first nonempty visible text preview and the downloadable PDF are ready; includes model ZIP verification, runtime/model initialization, all-page processing and PDF generation. Excludes app/scan opening, manual file selection, saving to disk and independent reader checks. OS file cache is not cleared.",
+  "channel": "msedge",
+  "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+  "modelPackSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
+  "corpusSHA256": "edbd05b174e53a3231fc06aacb06dcb4acf68c1b72468b5bce4c74db09cb268f",
+  "inputSHA256": "c02da9ad60b534778868217bab2c722e997ba92f5de804994c62a73e99ee7211",
+  "versions": {
+    "before": {
+      "version": "1.9.0",
+      "allJsDirectorySHA256": "91779a667f243ff04fa6b058c4b825f5e16bd7d7ad4638ecd2f57822ea481ca9",
+      "runtimeSHA256": {
+        "index.html": "7f6ae38a7749b2eeed00a42ee9cf5bc11b1fb83fd7807dbc5e603886b398c3bf",
+        "portable/app.js": "45efb7a4f2937ae20c6a097c6b2aec11ffe0072aead78fbfac37de042f6c89b5",
+        "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
+        "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
+        "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
+        "js/pdf-handwriting.js": "bac6d92886556a47121d445ef35426f981c15a521d666ae22810687bcc7a6595",
+        "js/pdf-ocr.js": "f4241b591650a5752ea1d15d48f13063b84be6bc5606a1ded0025f35596d007a",
+        "js/handwriting-preprocess.js": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76",
+        "js/handwriting-correction.js": "f0a6da2cc0beb9dcdab77369e13f2a50fa6afe75d1984ace75b84b8342e96bd2",
+        "js/handwriting-correction-data.js": "8587d8d4da9438c64b7da503b47b4affdbb1006ae417f9a31b6ddcf31b8428ea"
+      }
+    },
+    "after": {
+      "version": "1.9.0",
+      "allJsDirectorySHA256": "91779a667f243ff04fa6b058c4b825f5e16bd7d7ad4638ecd2f57822ea481ca9",
+      "runtimeSHA256": {
+        "index.html": "7f6ae38a7749b2eeed00a42ee9cf5bc11b1fb83fd7807dbc5e603886b398c3bf",
+        "portable/app.js": "45efb7a4f2937ae20c6a097c6b2aec11ffe0072aead78fbfac37de042f6c89b5",
+        "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
+        "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
+        "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
+        "js/pdf-handwriting.js": "bac6d92886556a47121d445ef35426f981c15a521d666ae22810687bcc7a6595",
+        "js/pdf-ocr.js": "f4241b591650a5752ea1d15d48f13063b84be6bc5606a1ded0025f35596d007a",
+        "js/handwriting-preprocess.js": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76",
+        "js/handwriting-correction.js": "f0a6da2cc0beb9dcdab77369e13f2a50fa6afe75d1984ace75b84b8342e96bd2",
+        "js/handwriting-correction-data.js": "8587d8d4da9438c64b7da503b47b4affdbb1006ae417f9a31b6ddcf31b8428ea"
+      }
+    }
+  },
+  "pages": {
+    "before": [
+      {
+        "sample": "hsuyauwai-occupation",
+        "preview": "风險管理部門张务主化",
+        "edits": 4,
+        "referenceCharacters": 10,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "hsuyauwai-sector",
+        "preview": "贸易",
+        "edits": 1,
+        "referenceCharacters": 2,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "orchongshing-position",
+        "preview": "盾汽特别行政区立法會\n請員",
+        "edits": 5,
+        "referenceCharacters": 12,
+        "referenceRows": 2,
+        "coveredRows": 2,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "orchongshing-sector",
+        "preview": "社會服伤",
+        "edits": 1,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-occupation",
+        "preview": "項目主任",
+        "edits": 0,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-sector",
+        "preview": "社區服務",
+        "edits": 0,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-associations",
+        "preview": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社团聯會",
+        "edits": 1,
+        "referenceCharacters": 25,
+        "referenceRows": 4,
+        "coveredRows": 4,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-titles",
+        "preview": "總幹事\n忽幹事\n部長\n常我理事",
+        "edits": 2,
+        "referenceCharacters": 12,
+        "referenceRows": 4,
+        "coveredRows": 4,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "pangchisang-company-suffix",
+        "preview": "設计有限公司",
+        "edits": 1,
+        "referenceCharacters": 6,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "pangchisang-sector",
+        "preview": "設社",
+        "edits": 1,
+        "referenceCharacters": 2,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      }
+    ],
+    "after": [
+      {
+        "sample": "hsuyauwai-occupation",
+        "preview": "風險管理部門張務主化",
+        "edits": 2,
+        "referenceCharacters": 10,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "hsuyauwai-sector",
+        "preview": "貿易",
+        "edits": 0,
+        "referenceCharacters": 2,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "orchongshing-position",
+        "preview": "香港特別行政區立法會\n請員",
+        "edits": 1,
+        "referenceCharacters": 12,
+        "referenceRows": 2,
+        "coveredRows": 2,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "orchongshing-sector",
+        "preview": "社會服務",
+        "edits": 0,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-occupation",
+        "preview": "項目主任",
+        "edits": 0,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-sector",
+        "preview": "社區服務",
+        "edits": 0,
+        "referenceCharacters": 4,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-associations",
+        "preview": "彩盈邨居民聯會\n彩德邨居民聯會\n觀塘民聯會\n九龍社團聯會",
+        "edits": 0,
+        "referenceCharacters": 25,
+        "referenceRows": 4,
+        "coveredRows": 4,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "tamsiucheuk-titles",
+        "preview": "總幹事\n忽幹事\n部長\n常務理事",
+        "edits": 1,
+        "referenceCharacters": 12,
+        "referenceRows": 4,
+        "coveredRows": 4,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "pangchisang-company-suffix",
+        "preview": "設計有限公司",
+        "edits": 0,
+        "referenceCharacters": 6,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      },
+      {
+        "sample": "pangchisang-sector",
+        "preview": "設計",
+        "edits": 0,
+        "referenceCharacters": 2,
+        "referenceRows": 1,
+        "coveredRows": 1,
+        "unchangedImageStream": true,
+        "unchangedPixels": true,
+        "bothReadersMatch": true
+      }
+    ]
+  },
+  "runs": [
+    {
+      "arm": "before",
+      "scale": "3",
+      "seconds": 4.728,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "after",
+      "scale": "3",
+      "seconds": 5.104,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "after",
+      "scale": "3",
+      "seconds": 5.037,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "before",
+      "scale": "3",
+      "seconds": 4.715,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "before",
+      "scale": "3",
+      "seconds": 4.727,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "after",
+      "scale": "3",
+      "seconds": 5.022,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "after",
+      "scale": "3",
+      "seconds": 5.231,
+      "webRequests": [],
+      "pageErrors": []
+    },
+    {
+      "arm": "before",
+      "scale": "3",
+      "seconds": 4.762,
+      "webRequests": [],
+      "pageErrors": []
+    }
+  ],
+  "browser": "159.0.4402.55",
+  "treatment": "both",
+  "review": {
+    "individualRevert": true,
+    "individualReapply": true,
+    "revertAll": true,
+    "applyAll": true,
+    "localeRoundTrip": true,
+    "selectableText": true,
+    "mobileWidth": 390,
+    "unchangedPixels": true,
+    "bothReadersMatch": true
+  },
+  "summary": {
+    "before": {
+      "errors": 16,
+      "characters": 81,
+      "cer": 0.19753086419753085,
+      "coveredRows": 17,
+      "referenceRows": 17,
+      "medianSeconds": 4.7275
+    },
+    "after": {
+      "errors": 4,
+      "characters": 81,
+      "cer": 0.04938271604938271,
+      "coveredRows": 17,
+      "referenceRows": 17,
+      "medianSeconds": 5.0705
+    }
+  },
+  "pass": true
+}

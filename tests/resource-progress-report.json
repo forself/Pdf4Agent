@@ -1,6 +1,6 @@
 {
   "suite": "resource-loading-progress",
-  "version": "1.8.2",
+  "version": "1.9.0",
   "cases": [
     {
       "protocol": "http:",
@@ -88,6 +88,11 @@
         {
           "phase": "recognizer",
           "label": "Initializing the PP-OCRv6 handwriting recognizer…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "correction",
+          "label": "Verifying and preparing Traditional Chinese correction…",
           "kind": "indeterminate"
         },
         {
@@ -190,6 +195,11 @@
           "kind": "indeterminate"
         },
         {
+          "phase": "correctionLoad",
+          "label": "正在載入繁中校正字典…",
+          "kind": "indeterminate"
+        },
+        {
           "phase": "packRead",
           "label": "正在讀取手寫模型包…",
           "kind": "measured"
@@ -217,6 +227,11 @@
         {
           "phase": "recognizer",
           "label": "正在初始化 PP-OCRv6 手寫文字辨識模型…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "correction",
+          "label": "正在驗證並建立繁中校正模型…",
           "kind": "indeterminate"
         },
         {
@@ -319,6 +334,11 @@
           "kind": "indeterminate"
         },
         {
+          "phase": "correctionLoad",
+          "label": "繁体字中国語の補正辞書を読み込み中…",
+          "kind": "indeterminate"
+        },
+        {
           "phase": "packRead",
           "label": "手書きモデルパックを読み込み中…",
           "kind": "measured"
@@ -346,6 +366,11 @@
         {
           "phase": "recognizer",
           "label": "PP-OCRv6 の手書き文字認識モデルを初期化中…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "correction",
+          "label": "繁体字中国語の補正モデルを検証、準備中…",
           "kind": "indeterminate"
         },
         {
@@ -385,9 +410,9 @@
       "pass": true
     }
   ],
-  "browser": "158.0.8127.38",
+  "browser": "159.0.8154.58",
   "coldCache": {
-    "items": 1031,
+    "items": 1039,
     "intermediate": true,
     "offlineReload": true,
     "pass": true

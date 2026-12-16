@@ -10,6 +10,7 @@
 - `lib/ui_components/vendor/` 中的 Leaflet、html2canvas 與其嵌入的相依程式／資料。
 - `fonts/` 的 Noto 字型，PDF.js 的標準字型、Adobe CMap、ICC 及 WASM 解碼器。
 - `vendor/licenses/`、其他授權檔、引用的上游程式及修改補丁中的上游部分。
+- `js/handwriting-correction-data.js` 中源自 jieba（MIT）與 OpenCC（Apache-2.0）的字對統計及字形資料。[修改與散布說明](handwriting-correction/README.zh-TW.md)
 
 各項版本、來源、著作權、條件及授權全文位置見 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) 與本目錄各 JSON 清單。公開發行時須一併保留這些檔案與原始標頭。MIT、BSD、Apache、OFL 等條件各自適用；沒有以 MIT 覆蓋第三方授權，也沒有選擇 JSZip 的 GPL 選項。
 

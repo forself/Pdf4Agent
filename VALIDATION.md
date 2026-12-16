@@ -2,6 +2,35 @@
 
 日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
 
+## 1.9.0 繁中手寫智慧校正（2026-12-16）
+
+PP-OCRv6 手寫模式預設啟用智慧文字校正。以下各組沿用先前已測過的[手寫裁區與轉錄](tests/handwriting-corpus.md)。用斷網 Chrome 直接開啟 `index.html`，在相同的 216 dpi、傾斜校正及去格線設定下分別執行關閉和開啟校正的辨識。關閉時，18 個裁區逐字符合 v1.8.2 的紀錄。另把原始文字只做相同的繁體字形轉換，以分辨字形和候選字重評的影響。這個對照只用於測試。
+
+| 樣本 | 參考字數 | 原始辨識 | 僅轉字形 | 轉字形及後文優先選字 |
+| --- | ---: | ---: | ---: | ---: |
+| 開發組，4 份表格 | 89 | 26（29.21%） | 24（26.97%） | 16（17.98%） |
+| 比較組，另 4 份表格 | 81 | 16（19.75%） | 9（11.11%） | 4（4.94%） |
+| 深色黑板，3 行粉筆字 | 16 | 3（18.75%） | 3（18.75%） | 3（18.75%） |
+
+每格為編輯距離總和及字元錯誤率（CER）。逐區做 NFC 正規化、忽略空白，繁簡差異與標點都計分。比較組中「設社」改成「設計」，「議員」仍被辨識為「請員」。開發組也有參考文字的「秘」被改成「祕」的情形。這些是已知、小量的測資，無法推估其他筆跡或整頁文件的準確度。[逐區原文、對照與結果](tests/handwriting-correction-report.json)
+
+校正採字元二元馬可夫模型。先合併部分繁簡字形，對低信心位置最多檢查 16 個非空白候選，依影像信心和相鄰字詞頻率用 Viterbi 選出整行文字。語境分數中，後一字推測前一字占 75%，前一字推測後一字占 25%。只在同一行替換漢字，無法修正漏字和分行。資料來源、轉換方式及重建指令見[繁中說明](licenses/handwriting-correction/README.zh-TW.md)與[英文說明](licenses/handwriting-correction/README.en.md)。
+
+將比較組 10 個裁區合成十頁 PDF，斷網以 Edge 每次開新瀏覽器，交錯各跑四次。從按下辨識到同時出現預覽文字與可儲存結果，中位數由 **4.728 秒增至 5.071 秒**，增加 **0.343 秒（7.3%）**。計入讀取、驗證模型、初始化及產生 PDF，排除選檔、儲存至磁碟與回讀，未清除作業系統檔案快取。測試機使用 AMD Ryzen Threadripper PRO 3995WX，這些秒數只適用於這台機器和這份測試檔。
+
+- 在桌面及 390 像素寬的手機模擬介面逐字及整份復原、重新採用，切換繁中、英文及日文，核對可選取的預覽。PDF.js 與 PyMuPDF 逐頁讀回搜尋文字，原影像串與渲染像素均保持一致。[八次計時及回讀紀錄](tests/handwriting-correction-ui-report.json)
+- 同一張掃描經跨來源瀏覽器 API 及本機 MCP 執行，預設得到「設計」，以 `smartCorrection: false` 執行得到「設社」。[API 與 MCP 紀錄](tests/handwriting-api-mcp-report.json)
+- 網站完成首次快取後，模擬手機在斷網狀態重載，使用觸控操作辨識、復原與重新採用。操作前後的快取項目相同。[網站快取測試](tests/handwriting-correction-cache.mjs)
+- 校正資料不完整時拒絕使用，取消後可重試。關閉校正時辨識引擎不載入字典。印刷和 GLM-OCR 不走 PP 的校正流程。[GLM 相容性測試](tests/glm-ocr-report.json)的兩種模型都沿用 108 dpi，PP 關閉智慧校正以保留歷史對照條件。
+
+重跑前依[測資說明](tests/handwriting-corpus.md)建立兩組本機資料並將手寫模型包放進 `dist/`。以下指令使用已建置的網頁版，結果保留於 `output/`。
+
+```sh
+node tests/handwriting-correction.mjs
+node tests/handwriting-correction-cache.mjs
+node tests/handwriting-pp-ui.mjs --before . --after . --experiment tests/pp-preprocessing-report.json --treatment both --correction output/playwright/handwriting-correction/handwriting-correction-report.json --out output/correction-ui.json
+```
+
 ## 1.8.2 PP-OCRv6 手寫辨識（2026-12-05）
 
 沿用 1.8.1 的香港表格原圖、裁區、轉錄與分組。開發組為 4 份表格、89 字，比較組為另 4 份表格、81 字。比較組在上一版已有公開結果，本次沒有新增獨立測資。另測深色底粉筆字 16 字，單獨計分。字元錯誤率（CER）為替換、插入與遺漏字元的總數除以參考字數；採 NFC 正規化並略過空白，繁簡差異與標點均計分。[測資與來源](tests/handwriting-corpus.md)

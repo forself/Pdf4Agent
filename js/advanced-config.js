@@ -42,6 +42,10 @@ export const additionalSchemas={
   // The API uses one mode. The form first selects the document type, then the handwriting model.
   {...documentType,items:[...documentType.items,{value:'glm',labelKey:'advanced.ocrGlm'}],ui:{items:documentType.items}},
   {...ch('handwritingModel','handwritingModel',[['pp','ocrPp'],['glm','ocrGlm']],'pp'),uiOnly:true,visibleWhen:{ocrMode:'handwriting'}},
+  f('smartCorrection','Checkbox','smartCorrection',{
+    value:true,hintKey:'advanced.smartCorrectionHint',visibleWhen:{ocrMode:'handwriting'},
+    ui:{visibleWhen:{ocrMode:'handwriting',handwritingModel:'pp'}}
+  }),
   {...ch('language','ocrLanguage',[['eng','english'],['chi_tra','traditional'],['jpn','japanese']],'chi_tra'),visibleWhen:{ocrMode:'print'}},
   {...ch('layout','ocrLayout',[['auto','layoutAuto'],['block','layoutBlock'],['line','layoutLine']],'auto'),visibleWhen:{ocrMode:'print'}},
   f('glmPack','File','glmPack',{accept:'.zip,application/zip',visibleWhen:{ocrMode:'glm'},ui:{visibleWhen:{ocrMode:'handwriting',handwritingModel:'glm'}},warningKey:'advanced.glmWarning',hintKey:'advanced.glmHelp',download:{href:'https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip',labelKey:'advanced.downloadGlmPack'}}),

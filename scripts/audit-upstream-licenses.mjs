@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { readDependencySources } from './dependency-notices.mjs';
+import { readDependencySources, readCorrectionManifest } from './dependency-notices.mjs';
 import { pdfLibNotice } from './pdf-lib-attribution.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -18,6 +18,7 @@ const npm = (local, name, version, member, mode = 'text') =>
 
 npm('vendor/licenses/esbuild-MIT.txt', 'esbuild', '0.28.2', 'LICENSE.md');
 for (const notice of await readDependencySources(read)) raw(notice.path, notice.source, notice.mode);
+for (const notice of (await readCorrectionManifest(read)).notices) raw(notice.path, notice.source, 'bytes');
 for (const item of (await json('licenses/runtime-packages.json')).packages) {
   if (item.name === '@pdf-lib/fontkit') continue;
   for (const local of item.notices) {

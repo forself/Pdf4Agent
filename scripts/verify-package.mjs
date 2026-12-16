@@ -87,9 +87,10 @@ if(!baseline || !winner || baseline.characters!==winner.characters || winner.wri
   throw Error('The packaged handwriting recognizer needs matching held-out accuracy and offline PDF evidence');
 }
 const ppStudy=await json('tests/pp-preprocessing-report.json');
-const ppUI=await json('tests/handwriting-pp-ui-report.json');
+const ppUI=await json('tests/handwriting-correction-ui-report.json');
+const correction=await json('tests/handwriting-correction-report.json');
 const ppAgent=await json('tests/handwriting-api-mcp-report.json');
-if (!ppAgent.pass || !ppAgent.apiAndMcpExtractionMatch || !ppAgent.api.crossOrigin ||
+if (!ppAgent.pass || !ppAgent.smartCorrectionRoundTrip || !ppAgent.apiAndMcpExtractionMatch || !ppAgent.api.crossOrigin ||
     ppAgent.api.externalRequests!==0 || ppAgent.pack.sha256!==packPin[1]) {
   throw Error('Missing browser API and MCP round-trip for the default handwriting model');
 }
@@ -99,10 +100,30 @@ if (!ppStudy.pass || ppStudy.network.length || ppStudy.modelSHA256!==packPin[1] 
     !ppUI.pass || ppUI.versions.after.version!==release.version) {
   throw Error('Missing PP preprocessing or offline UI evidence for the packaged release');
 }
-for (const [name, testedDigest] of Object.entries(ppUI.versions.after.runtimeSHA256)) {
-  if (hash(await bytes(name))!==testedDigest) throw Error('PP offline UI test used a different asset: '+name);
+if (!correction.pass || correction.version!==release.version || correction.modelPackSHA256!==packPin[1] ||
+    correction.network.length || !correction.guards.disabledSkipsDictionary || !correction.guards.invalidDataRejected ||
+    !correction.guards.cancelledAndRetried || ppUI.versions.before.version!==release.version ||
+    !['individualRevert','individualReapply','revertAll','applyAll','localeRoundTrip','selectableText',
+      'unchangedPixels','bothReadersMatch'].every(key=>ppUI.review?.[key]===true) || ppUI.review.mobileWidth>400) {
+  throw Error('Missing offline verification of PP correction, cancellation, text review or PDF round-trip');
+}
+for (const runtime of [correction.runtimeSHA256,ppUI.versions.before.runtimeSHA256,ppUI.versions.after.runtimeSHA256]) {
+  for (const asset of ['handwriting-preprocess','handwriting-worker','handwriting-correction','handwriting-correction-data']) {
+    if (!runtime['js/'+asset+'.js']) throw Error('Untested PP resource: '+asset);
+  }
+  for (const [name, testedDigest] of Object.entries(runtime)) {
+    if (hash(await bytes(name))!==testedDigest) throw Error('PP offline test used a different asset: '+name);
+  }
 }
 for (const split of ['dev','holdout','external']) {
+  const group=correction.samples.filter(s=>s.split===split);
+  const stats=correction.summary[split];
+  if (!group.length || stats.rawEdits!==group.reduce((sum,s)=>sum+s.rawEdits,0) ||
+      stats.variantsOnlyEdits!==group.reduce((sum,s)=>sum+s.variantsOnlyEdits,0) ||
+      stats.correctedEdits!==group.reduce((sum,s)=>sum+s.correctedEdits,0) ||
+      stats.characters!==group.reduce((sum,s)=>sum+Array.from(s.reference.normalize('NFC').replace(/\s/gu,'')).length,0)) {
+    throw Error('Incomplete PP character error evidence for '+split);
+  }
   for (const scale of [1,1.5,2,3]) for (const treatment of ['none','grid','deskew','both']) {
     const result=ppStudy.summary.find(row=>row.split===split && row.scale===scale && row.treatment===treatment);
     if (!result || !Number.isInteger(result.edits) || result.chars<=0 || !(result.seconds>0)) {
@@ -121,8 +142,10 @@ const selectedPP=ppStudy.frozenSelection;
 const measuredDefault=ppStudy.summary.find(row=>row.split==='holdout' &&
   row.treatment===selectedPP.treatment && row.scale===selectedPP.scale);
 if (!measuredDefault || ppUI.treatment!==selectedPP.treatment ||
-    ppUI.runs.some(r=>r.arm==='after' && Number(r.scale)!==selectedPP.scale) ||
-    ppUI.summary.after.errors!==measuredDefault.edits || ppUI.summary.after.characters!==measuredDefault.chars ||
+    ppUI.runs.some(r=>Number(r.scale)!==selectedPP.scale) ||
+    ppUI.summary.before.errors!==measuredDefault.edits || ppUI.summary.before.characters!==measuredDefault.chars ||
+    correction.summary.holdout.rawEdits!==measuredDefault.edits || correction.summary.holdout.characters!==measuredDefault.chars ||
+    ppUI.summary.after.errors!==correction.summary.holdout.correctedEdits || ppUI.summary.after.characters!==measuredDefault.chars ||
     ppUI.summary.after.errors>=ppUI.summary.before.errors) {
   throw Error('Packaged PP default differs from the selected and measured handwriting configuration');
 }

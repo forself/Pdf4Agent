@@ -4809,6 +4809,14 @@
             ],
             "default": "print"
           },
+          "smartCorrection": {
+            "title": "smartCorrection",
+            "x-ui-label-key": "advanced.smartCorrection",
+            "x-ui-hint-key": "advanced.smartCorrectionHint",
+            "type": "boolean",
+            "default": true,
+            "description": "PP handwriting only. Prefer following characters when reranking Chinese candidates and convert to Traditional Chinese. Set false to retain raw OCR, including original character forms."
+          },
           "language": {
             "title": "language",
             "x-ui-label-key": "advanced.ocrLanguage",
@@ -4995,6 +5003,14 @@
                   "glm"
                 ],
                 "default": "print"
+              },
+              "smartCorrection": {
+                "title": "smartCorrection",
+                "x-ui-label-key": "advanced.smartCorrection",
+                "x-ui-hint-key": "advanced.smartCorrectionHint",
+                "type": "boolean",
+                "default": true,
+                "description": "PP handwriting only. Prefer following characters when reranking Chinese candidates and convert to Traditional Chinese. Set false to retain raw OCR, including original character forms."
               },
               "language": {
                 "title": "language",

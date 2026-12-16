@@ -580,6 +580,8 @@ footer a{
   color:var(--cl-text-secondary);
   line-height:1.8;
   margin:8px 0 16px}
+.tool-field .checkbox{display:inline-flex;align-items:center;min-height:36px}
+.tool-field .checkbox:focus-within .checkbox__box{outline:2px solid var(--cl-primary);outline-offset:3px}
 .field .help{
   display:block;
   font-weight:400;

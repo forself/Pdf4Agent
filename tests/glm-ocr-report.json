@@ -1,7 +1,7 @@
 {
   "suite": "glm-ocr-offline-handwriting-comparison",
-  "version": "1.8.2",
-  "browser": "158.0.8127.38",
+  "version": "1.9.0",
+  "browser": "159.0.8154.58",
   "host": {
     "system": "Windows_NT",
     "osRelease": "10.0.26300",
@@ -44,9 +44,9 @@
           "mode": "handwriting",
           "run": 1,
           "renderScale": 1.5,
-          "totalSeconds": 1.9,
-          "beforePageSeconds": 0.809,
-          "pageThroughPreviewSeconds": 1.091,
+          "totalSeconds": 1.981,
+          "beforePageSeconds": 0.87,
+          "pageThroughPreviewSeconds": 1.111,
           "preview": "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司",
           "edits": 4,
           "referenceCharacters": 34,
@@ -55,57 +55,57 @@
             {
               "phase": "libraries",
               "detail": "正在載入 PDF.js…",
-              "elapsedMs": 5
+              "elapsedMs": 6
             },
             {
               "phase": "document",
               "detail": "正在讀取 PDF 頁面…",
-              "elapsedMs": 7
+              "elapsedMs": 8
             },
             {
               "phase": "handwritingScripts",
               "detail": "正在載入手寫辨識元件…",
-              "elapsedMs": 15
+              "elapsedMs": 16
             },
             {
               "phase": "packRead",
               "detail": "正在讀取手寫模型包…",
-              "elapsedMs": 37
+              "elapsedMs": 42
             },
             {
               "phase": "packVerify",
               "detail": "正在驗證手寫模型包的 SHA-256…",
-              "elapsedMs": 98
+              "elapsedMs": 108
             },
             {
               "phase": "packUnpack",
               "detail": "正在解壓 ort.wasm.min.js…",
-              "elapsedMs": 123
+              "elapsedMs": 132
             },
             {
               "phase": "runtime",
               "detail": "正在啟動 ONNX Runtime 與讀取字典…",
-              "elapsedMs": 498
+              "elapsedMs": 542
             },
             {
               "phase": "detector",
               "detail": "正在初始化 PP-OCRv6 文字行偵測模型…",
-              "elapsedMs": 518
+              "elapsedMs": 565
             },
             {
               "phase": "recognizer",
               "detail": "正在初始化 PP-OCRv6 手寫文字辨識模型…",
-              "elapsedMs": 727
+              "elapsedMs": 786
             },
             {
               "phase": "font",
               "detail": "正在載入文字層字型…",
-              "elapsedMs": 1763
+              "elapsedMs": 1835
             },
             {
               "phase": "export",
               "detail": "正在寫入可搜尋的 PDF…",
-              "elapsedMs": 1835
+              "elapsedMs": 1913
             }
           ],
           "pdf": {
@@ -126,15 +126,15 @@
           "outsideRequests": [],
           "pageErrors": [],
           "pass": true,
-          "pageBeforeExportSeconds": 1.026
+          "pageBeforeExportSeconds": 1.043
         },
         {
           "mode": "glm",
           "run": 1,
           "renderScale": 1.5,
-          "totalSeconds": 13.101,
-          "beforePageSeconds": 4.626,
-          "pageThroughPreviewSeconds": 8.475,
+          "totalSeconds": 15.626,
+          "beforePageSeconds": 4.362,
+          "pageThroughPreviewSeconds": 11.264,
           "preview": "旅游景\n遊學教育有限公司 董事總經理\n中国内地，光伏发電\n中国智慧能源有限公司",
           "edits": 7,
           "referenceCharacters": 34,
@@ -143,147 +143,7 @@
             {
               "phase": "libraries",
               "detail": "正在載入 PDF.js…",
-              "elapsedMs": 6
-            },
-            {
-              "phase": "document",
-              "detail": "正在讀取 PDF 頁面…",
-              "elapsedMs": 9
-            },
-            {
-              "phase": "handwritingScripts",
-              "detail": "正在載入手寫辨識元件…",
-              "elapsedMs": 15
-            },
-            {
-              "phase": "glmRead",
-              "detail": "正在讀取 GLM-OCR 離線包…",
-              "elapsedMs": 35
-            },
-            {
-              "phase": "glmVerify",
-              "detail": "正在讀取並核對 GLM-OCR 離線包的 SHA-256…",
-              "elapsedMs": 79
-            },
-            {
-              "phase": "glmRuntime",
-              "detail": "正在啟動 GLM-OCR 推論引擎…",
-              "elapsedMs": 2174
-            },
-            {
-              "phase": "glmModel",
-              "detail": "正在初始化 GLM-OCR 模型…",
-              "elapsedMs": 2241
-            },
-            {
-              "phase": "glmRecognize",
-              "detail": "GLM-OCR 正在辨識第 1 / 1 頁…",
-              "elapsedMs": 4659
-            },
-            {
-              "phase": "font",
-              "detail": "正在載入文字層字型…",
-              "elapsedMs": 12888
-            },
-            {
-              "phase": "export",
-              "detail": "正在寫入可搜尋的 PDF…",
-              "elapsedMs": 13006
-            }
-          ],
-          "pdf": {
-            "text": "旅游景\n遊學教育有限公司 董事總經理\n中国内地，光伏发電\n中国智慧能源有限公司\n",
-            "pdfjsText": "旅游景\n遊學教育有限公司 董事總經理\n中国内地，光伏发電\n中国智慧能源有限公司",
-            "wordBoxes": 5,
-            "locatedRows": 4,
-            "samePagePixels": true
-          },
-          "adapter": {
-            "available": true,
-            "vendor": "amd",
-            "architecture": "gcn-4",
-            "description": "",
-            "shaderF16": false,
-            "maxStorageBufferBindingSize": 2147483644
-          },
-          "outsideRequests": [],
-          "pageErrors": [],
-          "pass": true,
-          "packReadProgressPercent": [
-            2,
-            4,
-            6,
-            8,
-            10,
-            12,
-            15,
-            17,
-            19,
-            21,
-            23,
-            25,
-            28,
-            30,
-            32,
-            34,
-            36,
-            38,
-            41,
-            43,
-            45,
-            47,
-            49,
-            51,
-            54,
-            56,
-            58,
-            60,
-            62,
-            64,
-            67,
-            69,
-            71,
-            73,
-            75,
-            77,
-            80,
-            82,
-            84,
-            86,
-            88,
-            90,
-            92,
-            95,
-            97,
-            99,
-            100
-          ],
-          "lineProgress": [
-            "0 / 4 項 · 0%",
-            "1 / 4 項 · 25%",
-            "2 / 4 項 · 50%",
-            "3 / 4 項 · 75%",
-            "4 / 4 項 · 100%"
-          ],
-          "lineInferenceAndPDFPageCopySeconds": 8.229,
-          "pageBeforeExportSeconds": 8.38
-        },
-        {
-          "mode": "glm",
-          "run": 2,
-          "renderScale": 1.5,
-          "totalSeconds": 14.768,
-          "beforePageSeconds": 4.68,
-          "pageThroughPreviewSeconds": 10.087,
-          "preview": "旅游景\n遊學教育有限公司 董事總經理\n中国内地，光伏发電\n中国智慧能源有限公司",
-          "edits": 7,
-          "referenceCharacters": 34,
-          "characterErrorRate": 0.20588235294117646,
-          "phases": [
-            {
-              "phase": "libraries",
-              "detail": "正在載入 PDF.js…",
-              "elapsedMs": 6
+              "elapsedMs": 7
             },
             {
               "phase": "document",
@@ -298,37 +158,37 @@
             {
               "phase": "glmRead",
               "detail": "正在讀取 GLM-OCR 離線包…",
-              "elapsedMs": 41
+              "elapsedMs": 40
             },
             {
               "phase": "glmVerify",
               "detail": "正在讀取並核對 GLM-OCR 離線包的 SHA-256…",
-              "elapsedMs": 87
+              "elapsedMs": 80
             },
             {
               "phase": "glmRuntime",
               "detail": "正在啟動 GLM-OCR 推論引擎…",
-              "elapsedMs": 2044
+              "elapsedMs": 2055
             },
             {
               "phase": "glmModel",
               "detail": "正在初始化 GLM-OCR 模型…",
-              "elapsedMs": 2154
+              "elapsedMs": 2117
             },
             {
               "phase": "glmRecognize",
               "detail": "GLM-OCR 正在辨識第 1 / 1 頁…",
-              "elapsedMs": 4711
+              "elapsedMs": 4390
             },
             {
               "phase": "font",
               "detail": "正在載入文字層字型…",
-              "elapsedMs": 14582
+              "elapsedMs": 15415
             },
             {
               "phase": "export",
               "detail": "正在寫入可搜尋的 PDF…",
-              "elapsedMs": 14680
+              "elapsedMs": 15537
             }
           ],
           "pdf": {
@@ -405,16 +265,156 @@
             "3 / 4 項 · 75%",
             "4 / 4 項 · 100%"
           ],
-          "lineInferenceAndPDFPageCopySeconds": 9.871,
-          "pageBeforeExportSeconds": 9.999
+          "lineInferenceAndPDFPageCopySeconds": 11.025,
+          "pageBeforeExportSeconds": 11.175
+        },
+        {
+          "mode": "glm",
+          "run": 2,
+          "renderScale": 1.5,
+          "totalSeconds": 12.289,
+          "beforePageSeconds": 3.97,
+          "pageThroughPreviewSeconds": 8.319,
+          "preview": "旅游景\n遊學教育有限公司 董事總經理\n中国内地，光伏发電\n中国智慧能源有限公司",
+          "edits": 7,
+          "referenceCharacters": 34,
+          "characterErrorRate": 0.20588235294117646,
+          "phases": [
+            {
+              "phase": "libraries",
+              "detail": "正在載入 PDF.js…",
+              "elapsedMs": 7
+            },
+            {
+              "phase": "document",
+              "detail": "正在讀取 PDF 頁面…",
+              "elapsedMs": 10
+            },
+            {
+              "phase": "handwritingScripts",
+              "detail": "正在載入手寫辨識元件…",
+              "elapsedMs": 15
+            },
+            {
+              "phase": "glmRead",
+              "detail": "正在讀取 GLM-OCR 離線包…",
+              "elapsedMs": 41
+            },
+            {
+              "phase": "glmVerify",
+              "detail": "正在讀取並核對 GLM-OCR 離線包的 SHA-256…",
+              "elapsedMs": 83
+            },
+            {
+              "phase": "glmRuntime",
+              "detail": "正在啟動 GLM-OCR 推論引擎…",
+              "elapsedMs": 1905
+            },
+            {
+              "phase": "glmModel",
+              "detail": "正在初始化 GLM-OCR 模型…",
+              "elapsedMs": 1978
+            },
+            {
+              "phase": "glmRecognize",
+              "detail": "GLM-OCR 正在辨識第 1 / 1 頁…",
+              "elapsedMs": 3991
+            },
+            {
+              "phase": "font",
+              "detail": "正在載入文字層字型…",
+              "elapsedMs": 12117
+            },
+            {
+              "phase": "export",
+              "detail": "正在寫入可搜尋的 PDF…",
+              "elapsedMs": 12203
+            }
+          ],
+          "pdf": {
+            "text": "旅游景\n遊學教育有限公司 董事總經理\n中国内地，光伏发電\n中国智慧能源有限公司\n",
+            "pdfjsText": "旅游景\n遊學教育有限公司 董事總經理\n中国内地，光伏发電\n中国智慧能源有限公司",
+            "wordBoxes": 5,
+            "locatedRows": 4,
+            "samePagePixels": true
+          },
+          "adapter": {
+            "available": true,
+            "vendor": "amd",
+            "architecture": "gcn-4",
+            "description": "",
+            "shaderF16": false,
+            "maxStorageBufferBindingSize": 2147483644
+          },
+          "outsideRequests": [],
+          "pageErrors": [],
+          "pass": true,
+          "packReadProgressPercent": [
+            2,
+            4,
+            6,
+            8,
+            10,
+            12,
+            15,
+            17,
+            19,
+            21,
+            23,
+            25,
+            28,
+            30,
+            32,
+            34,
+            36,
+            38,
+            41,
+            43,
+            45,
+            47,
+            49,
+            51,
+            54,
+            56,
+            58,
+            60,
+            62,
+            64,
+            67,
+            69,
+            71,
+            73,
+            75,
+            77,
+            80,
+            82,
+            84,
+            86,
+            88,
+            90,
+            92,
+            95,
+            97,
+            99,
+            100
+          ],
+          "lineProgress": [
+            "0 / 4 項 · 0%",
+            "1 / 4 項 · 25%",
+            "2 / 4 項 · 50%",
+            "3 / 4 項 · 75%",
+            "4 / 4 項 · 100%"
+          ],
+          "lineInferenceAndPDFPageCopySeconds": 8.126,
+          "pageBeforeExportSeconds": 8.233
         },
         {
           "mode": "handwriting",
           "run": 2,
           "renderScale": 1.5,
-          "totalSeconds": 1.837,
-          "beforePageSeconds": 0.778,
-          "pageThroughPreviewSeconds": 1.059,
+          "totalSeconds": 1.975,
+          "beforePageSeconds": 0.84,
+          "pageThroughPreviewSeconds": 1.135,
           "preview": "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司",
           "edits": 4,
           "referenceCharacters": 34,
@@ -423,57 +423,57 @@
             {
               "phase": "libraries",
               "detail": "正在載入 PDF.js…",
-              "elapsedMs": 5
+              "elapsedMs": 6
             },
             {
               "phase": "document",
               "detail": "正在讀取 PDF 頁面…",
-              "elapsedMs": 7
+              "elapsedMs": 9
             },
             {
               "phase": "handwritingScripts",
               "detail": "正在載入手寫辨識元件…",
-              "elapsedMs": 15
+              "elapsedMs": 17
             },
             {
               "phase": "packRead",
               "detail": "正在讀取手寫模型包…",
-              "elapsedMs": 34
+              "elapsedMs": 43
             },
             {
               "phase": "packVerify",
               "detail": "正在驗證手寫模型包的 SHA-256…",
-              "elapsedMs": 97
+              "elapsedMs": 98
             },
             {
               "phase": "packUnpack",
               "detail": "正在解壓 ort.wasm.min.js…",
-              "elapsedMs": 120
+              "elapsedMs": 122
             },
             {
               "phase": "runtime",
               "detail": "正在啟動 ONNX Runtime 與讀取字典…",
-              "elapsedMs": 483
+              "elapsedMs": 522
             },
             {
               "phase": "detector",
               "detail": "正在初始化 PP-OCRv6 文字行偵測模型…",
-              "elapsedMs": 501
+              "elapsedMs": 543
             },
             {
               "phase": "recognizer",
               "detail": "正在初始化 PP-OCRv6 手寫文字辨識模型…",
-              "elapsedMs": 701
+              "elapsedMs": 756
             },
             {
               "phase": "font",
               "detail": "正在載入文字層字型…",
-              "elapsedMs": 1702
+              "elapsedMs": 1831
             },
             {
               "phase": "export",
               "detail": "正在寫入可搜尋的 PDF…",
-              "elapsedMs": 1777
+              "elapsedMs": 1910
             }
           ],
           "pdf": {
@@ -494,7 +494,7 @@
           "outsideRequests": [],
           "pageErrors": [],
           "pass": true,
-          "pageBeforeExportSeconds": 0.999
+          "pageBeforeExportSeconds": 1.07
         }
       ],
       "guards": {
@@ -526,9 +526,9 @@
         "referenceCharacters": 34,
         "characterErrorRate": 0.11764705882352941,
         "oneMinusCharacterErrorRate": 0.8823529411764706,
-        "meanTotalSeconds": 1.869,
-        "meanBeforePageSeconds": 0.794,
-        "meanPageThroughPreviewSeconds": 1.075
+        "meanTotalSeconds": 1.978,
+        "meanBeforePageSeconds": 0.855,
+        "meanPageThroughPreviewSeconds": 1.123
       },
       "glm": {
         "runs": 2,
@@ -539,9 +539,9 @@
         "referenceCharacters": 34,
         "characterErrorRate": 0.20588235294117646,
         "oneMinusCharacterErrorRate": 0.7941176470588236,
-        "meanTotalSeconds": 13.935,
-        "meanBeforePageSeconds": 4.653,
-        "meanPageThroughPreviewSeconds": 9.281
+        "meanTotalSeconds": 13.958,
+        "meanBeforePageSeconds": 4.166,
+        "meanPageThroughPreviewSeconds": 9.792
       },
       "pass": true
     },
@@ -553,9 +553,9 @@
           "mode": "handwriting",
           "run": 1,
           "renderScale": 1.5,
-          "totalSeconds": 2.333,
-          "beforePageSeconds": 0.886,
-          "pageThroughPreviewSeconds": 1.448,
+          "totalSeconds": 1.971,
+          "beforePageSeconds": 0.859,
+          "pageThroughPreviewSeconds": 1.112,
           "preview": "旅游業\n游學教育有限公司董事總經理\n中國內地，光伏发電\n中國智慧能源有限公司",
           "edits": 4,
           "referenceCharacters": 34,
@@ -564,7 +564,7 @@
             {
               "phase": "libraries",
               "detail": "正在載入 PDF.js…",
-              "elapsedMs": 5
+              "elapsedMs": 6
             },
             {
               "phase": "document",
@@ -574,47 +574,47 @@
             {
               "phase": "handwritingScripts",
               "detail": "正在載入手寫辨識元件…",
-              "elapsedMs": 86
+              "elapsedMs": 83
             },
             {
               "phase": "packRead",
               "detail": "正在讀取手寫模型包…",
-              "elapsedMs": 106
+              "elapsedMs": 101
             },
             {
               "phase": "packVerify",
               "detail": "正在驗證手寫模型包的 SHA-256…",
-              "elapsedMs": 164
+              "elapsedMs": 149
             },
             {
               "phase": "packUnpack",
               "detail": "正在解壓 ort.wasm.min.js…",
-              "elapsedMs": 188
+              "elapsedMs": 172
             },
             {
               "phase": "runtime",
               "detail": "正在啟動 ONNX Runtime 與讀取字典…",
-              "elapsedMs": 571
+              "elapsedMs": 537
             },
             {
               "phase": "detector",
               "detail": "正在初始化 PP-OCRv6 文字行偵測模型…",
-              "elapsedMs": 601
+              "elapsedMs": 565
             },
             {
               "phase": "recognizer",
               "detail": "正在初始化 PP-OCRv6 手寫文字辨識模型…",
-              "elapsedMs": 808
+              "elapsedMs": 774
             },
             {
               "phase": "font",
               "detail": "正在載入文字層字型…",
-              "elapsedMs": 2154
+              "elapsedMs": 1838
             },
             {
               "phase": "export",
               "detail": "正在寫入可搜尋的 PDF…",
-              "elapsedMs": 2248
+              "elapsedMs": 1908
             }
           ],
           "pdf": {
@@ -635,15 +635,15 @@
           "outsideRequests": [],
           "pageErrors": [],
           "pass": true,
-          "pageBeforeExportSeconds": 1.362
+          "pageBeforeExportSeconds": 1.048
         },
         {
           "mode": "glm",
           "run": 1,
           "renderScale": 1.5,
-          "totalSeconds": 12.517,
-          "beforePageSeconds": 4.555,
-          "pageThroughPreviewSeconds": 7.962,
+          "totalSeconds": 21.615,
+          "beforePageSeconds": 4.64,
+          "pageThroughPreviewSeconds": 16.974,
           "preview": "旅游景\n遊學教育有限公司 董事總經理\n中国内地，光伏发電\n中国智慧能源有限公司",
           "edits": 7,
           "referenceCharacters": 34,
@@ -652,7 +652,7 @@
             {
               "phase": "libraries",
               "detail": "正在載入 PDF.js…",
-              "elapsedMs": 6
+              "elapsedMs": 7
             },
             {
               "phase": "document",
@@ -662,42 +662,42 @@
             {
               "phase": "handwritingScripts",
               "detail": "正在載入手寫辨識元件…",
-              "elapsedMs": 87
+              "elapsedMs": 88
             },
             {
               "phase": "glmRead",
               "detail": "正在讀取 GLM-OCR 離線包…",
-              "elapsedMs": 108
+              "elapsedMs": 109
             },
             {
               "phase": "glmVerify",
               "detail": "正在讀取並核對 GLM-OCR 離線包的 SHA-256…",
-              "elapsedMs": 149
+              "elapsedMs": 150
             },
             {
               "phase": "glmRuntime",
               "detail": "正在啟動 GLM-OCR 推論引擎…",
-              "elapsedMs": 2173
+              "elapsedMs": 1964
             },
             {
               "phase": "glmModel",
               "detail": "正在初始化 GLM-OCR 模型…",
-              "elapsedMs": 2242
+              "elapsedMs": 2044
             },
             {
               "phase": "glmRecognize",
               "detail": "GLM-OCR 正在辨識第 1 / 1 頁…",
-              "elapsedMs": 4626
+              "elapsedMs": 4708
             },
             {
               "phase": "font",
               "detail": "正在載入文字層字型…",
-              "elapsedMs": 12347
+              "elapsedMs": 21434
             },
             {
               "phase": "export",
               "detail": "正在寫入可搜尋的 PDF…",
-              "elapsedMs": 12432
+              "elapsedMs": 21531
             }
           ],
           "pdf": {
@@ -774,8 +774,8 @@
             "3 / 4 項 · 75%",
             "4 / 4 項 · 100%"
           ],
-          "lineInferenceAndPDFPageCopySeconds": 7.721,
-          "pageBeforeExportSeconds": 7.876
+          "lineInferenceAndPDFPageCopySeconds": 16.726,
+          "pageBeforeExportSeconds": 16.891
         }
       ],
       "guards": {
@@ -806,9 +806,9 @@
         "referenceCharacters": 34,
         "characterErrorRate": 0.11764705882352941,
         "oneMinusCharacterErrorRate": 0.8823529411764706,
-        "meanTotalSeconds": 2.333,
-        "meanBeforePageSeconds": 0.886,
-        "meanPageThroughPreviewSeconds": 1.448
+        "meanTotalSeconds": 1.971,
+        "meanBeforePageSeconds": 0.859,
+        "meanPageThroughPreviewSeconds": 1.112
       },
       "glm": {
         "runs": 1,
@@ -818,9 +818,9 @@
         "referenceCharacters": 34,
         "characterErrorRate": 0.20588235294117646,
         "oneMinusCharacterErrorRate": 0.7941176470588236,
-        "meanTotalSeconds": 12.517,
-        "meanBeforePageSeconds": 4.555,
-        "meanPageThroughPreviewSeconds": 7.962
+        "meanTotalSeconds": 21.615,
+        "meanBeforePageSeconds": 4.64,
+        "meanPageThroughPreviewSeconds": 16.974
       },
       "pass": true
     }

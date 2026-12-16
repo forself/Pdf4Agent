@@ -59,6 +59,7 @@ function fieldSchema(field) {
     return { ...result, ...copy(fileDefinition), description: 'A local PNG/JPEG attachment, supplied as bytes. Maximum 20 MiB.' };
   }
   if (field.component === 'NumberInput') Object.assign(result, { type: 'integer', minimum: field.min, maximum: field.max });
+  else if (field.component === 'Checkbox') result.type = 'boolean';
   else if (field.component === 'Dropdown') { const values = field.items.map(item => typed(item.value)); Object.assign(result, { type: typeof values[0], enum: values }); }
   else Object.assign(result, { type: 'string', maxLength: field.maxLength || 4096 });
   if (field.type === 'password') { result.writeOnly = true; result.description = 'Never logged or persisted. The QPDF engine also checks the 127-byte UTF-8 limit.'; }
@@ -86,6 +87,7 @@ function optionsFor(tool) {
   if (tool.id === 'edit') { properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 }; properties.color = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$', default: '#1a1a2e' }; allOf.push({ if: { properties: { kind: { const: 'text' } }, required: ['kind'] }, then: { required: ['text'] } }); }
   if (tool.id === 'sign') properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 };
   if (tool.id === 'ocr') {
+    properties.smartCorrection.description = 'PP handwriting only. Prefer following characters when reranking Chinese candidates and convert to Traditional Chinese. Set false to retain raw OCR, including original character forms.';
     // A single JSON Schema default would mislead callers that fill defaults before sending a job.
     delete properties.scale.default;
     properties.scale['x-default-by-ocrMode'] = {...defaultOcrScales};

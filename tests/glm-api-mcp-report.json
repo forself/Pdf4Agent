@@ -1,7 +1,7 @@
 {
   "suite": "glm-api-mcp",
   "pass": true,
-  "browser": "158.0.8127.38",
+  "browser": "159.0.8154.58",
   "pack": {
     "bytes": 775849539,
     "sha256": "403b36f36d09d28d218ce54c01e5ae0da6dbaa516b5514c9ef02264b9da90a88"

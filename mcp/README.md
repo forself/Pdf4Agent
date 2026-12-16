@@ -59,7 +59,11 @@ MCP 客戶端設定範例（請替換專案與工作目錄的絕對路徑）：
 
 For horizontal handwriting, `ocrMode: "handwriting"` uses PP-OCRv6, the default handwriting model in the web interface. Place its ZIP in the configured workspace. Omitting `ocrMode` selects printed OCR.
 
+PP 預設啟用繁中智慧校正，優先參考後一字並轉換部分簡體字。若要取得原始辨識文字，請將 `options.smartCorrection` 設為布林值 `false`。印刷稿與 GLM 忽略此選項。
+
 省略 `scale` 時，手寫 PP 採用 216 dpi（3 倍），印刷文字與 GLM 採用 108 dpi（1.5 倍）。可指定 `1`、`1.5`、`2` 或 `3`。PP 只在 3 倍時校正傾斜、去除表格線。
+
+PP defaults to `smartCorrection: true`. It favors the following character and converts Simplified Chinese variants to Traditional Chinese. Set `options.smartCorrection` to `false` for raw recognition. Print and GLM ignore this option. MCP returns the final searchable PDF. Use the web interface to review individual suggestions.
 
 Omitting `scale` selects 216 dpi (3×) for PP and 108 dpi (1.5×) for print or GLM. Explicit values are `1`, `1.5`, `2` and `3`. PP applies deskew and table-line removal at 3×.
 

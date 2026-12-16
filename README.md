@@ -27,11 +27,16 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 1. 另外下載[手寫離線包](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip)，保留 ZIP 原檔。使用印刷文字辨識時只需要主程式。
 2. 在工具箱開啟「OCR 文字辨識」，選取掃描 PDF，將「原稿類型」改成「橫排手寫文字」，選取預設 PP 模型所需的手寫包。PP 預設以 216 dpi（3 倍）辨識，會先校正可偵測的傾斜，再去除細長表格線。想縮短辨識時間或保留原來的線條，可改選 108 dpi（1.5 倍）。印刷稿與 GLM-OCR 的預設為 108 dpi。
-3. 按「辨識並預覽文字」逐頁校對。下載的 PDF 保留頁面影像，並在各行原位加入可選取、可搜尋的文字層。
+3. PP 預設開啟「智慧文字校正（繁中）」。它會優先參考後一字來選字，並把部分簡體字轉成繁體。若要保留原始辨識結果，請在辨識前取消勾選。校正資料隨主程式提供，舊的 PP 模型包可繼續使用。
+4. 按「辨識並預覽文字」逐頁校對。點選「原字 → 建議字」可切換單字，例如將「設計」還原成原始辨識的「設社」。勾選表示已採用。「全部復原」與「全部採用」會套用到整份 PDF。修改後直接儲存即可，無須重新辨識。預覽可複製的文字與 PDF 搜尋文字層會同步更新，掃描影像保持原樣。
+
+請特別核對姓名、地名及異體字。校正只在同一行內選字，無法補回漏字或重建錯誤的分行。若有校正建議，頁面會暫存一份加上文字層前的 PDF，大檔會多用一些記憶體。[校正實測](VALIDATION.md) · [校正資料授權說明](licenses/handwriting-correction/README.zh-TW.md)
 
 載入時會顯示目前使用的資源。讀取手寫 ZIP 時顯示容量與百分比，解壓時顯示檔名與完成件數。核對 SHA-256、初始化模型時會顯示對應步驟，也可直接取消。網站首次準備離線快取時，頁首會顯示已儲存的資源件數。
 
 兩個 ZIP 先下載好，即可在斷網的桌面瀏覽器直接開啟 `index.html`。模型包按需從本機選取，頁面會核對 SHA-256。支援度取決於瀏覽器的 WebAssembly SIMD 和 OffscreenCanvas。模型可能讀錯連筆、標點及繁簡字形，簽名、直排與複雜多欄目前未驗證。
+
+**Smart correction for Traditional Chinese** is on by default for PP. It favors the following character and converts some Simplified characters to Traditional Chinese. Click a highlighted character’s original → suggestion pair to undo or reapply it. **Undo all** and **Apply all** affect every page. Check names and variants before saving. Edits update the selectable preview and searchable PDF without running OCR again. The toolkit includes the [correction data and notices](licenses/handwriting-correction/README.en.md). Your existing PP model ZIP still works.
 
 **Offline handwriting OCR.** Download the [optional PP pack](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) alongside the toolkit. Extract the toolkit, keep the model ZIP intact and open `index.html`. In OCR, choose **Horizontal handwriting** and select the ZIP. PP-OCRv6 defaults to 216 dpi with deskewing and thin-line removal. Select 108 dpi for faster recognition using the original scan lines. The searchable PDF retains the scan and places text over the corresponding handwriting. Check cursive and character variants in the preview.
 

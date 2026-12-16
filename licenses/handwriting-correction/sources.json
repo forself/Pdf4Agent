@@ -1,0 +1,43 @@
+{
+  "inputs": [
+    {
+      "name": "jieba-big.txt",
+      "source": "https://raw.githubusercontent.com/fxsjy/jieba/67fa2e36e72f69d9134b8a1037b83fbb070b9775/extra_dict/dict.txt.big",
+      "license": "MIT",
+      "sha256": "b16011275c42955ccd81fc1adecc93a59dbb7926af69d93fc95d4943d40f6aad"
+    },
+    {
+      "name": "STCharacters.txt",
+      "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/d2d21fda6606efb7b39bcc0225a8d2e567836651/data/dictionary/STCharacters.txt",
+      "license": "Apache-2.0",
+      "sha256": "12db6e837e7c68a3055360aa7cb49e80e23e0ea4704fdce78a7ccda3730b4016"
+    }
+  ],
+  "notices": [
+    {
+      "path": "licenses/handwriting-correction/jieba-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/fxsjy/jieba/67fa2e36e72f69d9134b8a1037b83fbb070b9775/LICENSE",
+      "sha256": "18ba0984839f85853b29fadaf992f7dba8fd0ca0fbeae34de2b8735222dc7a37"
+    },
+    {
+      "path": "licenses/handwriting-correction/OpenCC-LICENSE.txt",
+      "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/d2d21fda6606efb7b39bcc0225a8d2e567836651/LICENSE",
+      "sha256": "b534e465949558eec2597b04f5092b5e161236a68dfbfd04d547592ac3964308"
+    },
+    {
+      "path": "licenses/handwriting-correction/OpenCC-AUTHORS.txt",
+      "source": "https://raw.githubusercontent.com/BYVoid/OpenCC/d2d21fda6606efb7b39bcc0225a8d2e567836651/AUTHORS",
+      "sha256": "c9c94437ca9b62a1eb2a5c15b08f833964dc7489855fbc87d37168150dd7912a"
+    }
+  ],
+  "output": {
+    "path": "js/handwriting-correction-data.js",
+    "sha256": "8587d8d4da9438c64b7da503b47b4affdbb1006ae417f9a31b6ddcf31b8428ea",
+    "gzipSHA256": "54a2907f00b223a3b173628c80695d24c6dac0b801cf2e4fa771ccd4cd90e2f6",
+    "jsonSHA256": "400abf9eddb3d11eed6f4078d457e0a15d494a9995a0eee1f4af671afa1280db",
+    "jsonBytes": 3798127,
+    "words": 343727,
+    "pairs": 275892,
+    "variants": 3881
+  }
+}

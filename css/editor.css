@@ -76,3 +76,17 @@ footer a{color:var(--cl-primary);font-size:var(--cl-font-size-sm);min-height:44p
 .office-worksheet th{color:#36494f;background:#e9eff0;text-align:center;font-weight:600;font-size:.85em}
 .office-slide{display:block;width:100%;height:auto}
 .model-warning { margin: .45rem 0 .65rem; padding: .65rem .8rem; border-inline-start: .25rem solid #b86c12; background: #fff5df; color: #543607; line-height: 1.5; }
+#ocrReview { margin-top: 1rem; padding-top: .8rem; border-top: 1px solid var(--cl-border-light); font-size: var(--cl-font-size-sm); }
+.ocr-review-header, .ocr-review-line { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; }
+#ocrReviewTitle { flex: 1 1 12rem; line-height: 1.6; }
+.ocr-review-line { margin-top: .5rem; }
+.ocr-review-line > span { color: var(--cl-text-secondary); min-width: 4.5em; }
+#ocrReview .basic-btn { min-height: 44px; }
+#ocrReview [data-ocr-change] { min-width: 6.7em; }
+#ocrReview [aria-pressed="true"], #resultPreviewText .ocr-applied { background: var(--cl-success-light) !important; color: var(--cl-success-dark) !important; }
+#resultPreviewText mark { border-radius: .15em; text-decoration: underline; text-underline-offset: .15em; }
+#resultPreviewText .ocr-reverted { background: var(--cl-bg-secondary); color: inherit; text-decoration-style: dotted; }
+@media (max-width: 520px) {
+  #ocrReviewTitle { flex-basis: 100%; }
+  .ocr-review-header .basic-btn { flex: 1 1 auto; }
+}

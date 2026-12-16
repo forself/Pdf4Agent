@@ -4,6 +4,12 @@
 
 本文件隨 Pdf4Agent 一同散布。Pdf4Agent 原創程式與本次隨附、專案擁有者有權授權的 Bricks4Agent 原創快照採根目錄 [MIT](LICENSE)，詳見 [授權範圍](licenses/PROJECT-LICENSE-SCOPE.md)。第三方程式、字型與資料維持以下各自的原授權；根目錄 MIT 不取代它們的條件，也不宣稱整個 Bricks4Agent 上游專案採 MIT。請連同 `vendor/licenses/`、字型與 PDF.js 內的原始授權檔一併保留。
 
+## PP 手寫智慧校正 / PP handwriting correction
+
+主程式包含由 jieba 詞頻資料（MIT）與 OpenCC 字形對照（Apache-2.0）製作的字對統計及首選字形。修改方式、散布條件及原文見[繁體中文通知](licenses/handwriting-correction/README.zh-TW.md)及[固定來源清單](licenses/handwriting-correction/sources.json)。
+
+The toolkit includes modified jieba word frequencies (MIT) and OpenCC character mappings (Apache-2.0). The notices describe the transformations and redistribution terms and link to the original licenses. [English notices](licenses/handwriting-correction/README.en.md)
+
 ## 選用的手寫辨識模型包 / Optional handwriting recognition pack
 
 手寫包隨附 PaddlePaddle 的 PP-OCRv6 偵測與辨識模型、字典、Microsoft ONNX Runtime Web，以及 WebAssembly 標準函式庫的版權與授權。完整來源版本、SHA-256 與字典格式變更說明見[繁體中文通知](licenses/handwriting-pack/README.zh-TW.md)和[來源清單](licenses/handwriting-pack.json)。

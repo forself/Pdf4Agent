@@ -47676,6 +47676,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       // The API uses one mode. The form first selects the document type, then the handwriting model.
       { ...documentType, items: [...documentType.items, { value: "glm", labelKey: "advanced.ocrGlm" }], ui: { items: documentType.items } },
       { ...ch("handwritingModel", "handwritingModel", [["pp", "ocrPp"], ["glm", "ocrGlm"]], "pp"), uiOnly: !0, visibleWhen: { ocrMode: "handwriting" } },
+      f("smartCorrection", "Checkbox", "smartCorrection", {
+        value: !0,
+        hintKey: "advanced.smartCorrectionHint",
+        visibleWhen: { ocrMode: "handwriting" },
+        ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "pp" } }
+      }),
       { ...ch("language", "ocrLanguage", [["eng", "english"], ["chi_tra", "traditional"], ["jpn", "japanese"]], "chi_tra"), visibleWhen: { ocrMode: "print" } },
       { ...ch("layout", "ocrLayout", [["auto", "layoutAuto"], ["block", "layoutBlock"], ["line", "layoutLine"]], "auto"), visibleWhen: { ocrMode: "print" } },
       f("glmPack", "File", "glmPack", { accept: ".zip,application/zip", visibleWhen: { ocrMode: "glm" }, ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "glm" } }, warningKey: "advanced.glmWarning", hintKey: "advanced.glmHelp", download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip", labelKey: "advanced.downloadGlmPack" } }),
@@ -47950,6 +47956,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         input.addEventListener("change", () => {
           record.file = input.files[0] || null;
         });
+      } else if (definition.component === "Checkbox") {
+        let component = new Checkbox({ label: label2, checked: value });
+        component.input.id = component.input.name = definition.name, component.element.dataset.bricksMounted = "Checkbox", component.mount(host), record.input = component.input, record.instance = component, track(component, "Checkbox", component.element, { input: component.input });
       } else if (definition.component === "Dropdown") {
         let labelElement = document.createElement("label");
         labelElement.id = "label-" + definition.name, labelElement.textContent = label2, host.append(labelElement);
@@ -48084,6 +48093,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ocrProgress: ["{message}", "{message}", "{message}"],
     ocrPreviewEmptyPage: ["此頁未辨識出文字。", "No text was recognized on this page.", "このページでは文字が認識されませんでした。"],
     ocrPreviewHint: ["可選取並複製辨識文字。下載的 PDF 含有可搜尋的文字層。", "Select and copy the recognized text. The downloaded PDF includes a searchable text layer.", "認識した文字を選択してコピーできます。ダウンロードする PDF には検索可能なテキスト層が含まれます。"],
+    ocrReviewTitle: ["智慧校正 · 全文已採用 {count} / {total} 字", "Smart correction · {count} of {total} applied across all pages", "スマート補正 · 全ページで {total} 字中 {count} 字を適用"],
+    ocrReviewHint: ["按一下「原字 → 建議字」可復原或重新採用。勾選表示已採用。僅更新文字層，原圖不變。", "Select an original → suggestion pair to undo or reapply it. A check means applied. Only the text layer changes. The scan stays intact.", "「元の字 → 候補」を押すと元に戻すか再適用できます。チェックは適用済みを示します。テキスト層だけが変わり、元の画像は保持されます。"],
+    ocrReviewEmpty: ["本頁沒有校正建議。", "No corrections on this page.", "このページには補正候補がありません。"],
+    ocrReviewLine: ["第 {line} 行", "Line {line}", "{line} 行目"],
+    ocrRevert: ["第 {line} 行第 {position} 字，將「{corrected}」復原為「{original}」", "Line {line}, character {position}. Restore {original} in place of {corrected}", "{line} 行目の {position} 文字目を「{corrected}」から「{original}」に戻す"],
+    ocrApply: ["第 {line} 行第 {position} 字，將「{original}」校正為「{corrected}」", "Line {line}, character {position}. Replace {original} with {corrected}", "{line} 行目の {position} 文字目を「{original}」から「{corrected}」に補正する"],
+    ocrRevertAll: ["全部復原", "Undo all", "すべて元に戻す"],
+    ocrApplyAll: ["全部採用", "Apply all", "すべて適用"],
+    ocrReviewUpdating: ["正在更新 PDF 文字層…", "Updating the PDF text layer…", "PDF のテキスト層を更新中…"],
+    ocrReviewFailed: ["文字層更新失敗，已保留上次的結果。", "Could not update the text layer. Your previous result is still available.", "テキスト層を更新できませんでした。前回の結果を保持しています。"],
     previewEmpty: ["加入檔案並調整設定，這裡會顯示實際輸出結果。", "Add files and adjust settings to see the actual output here.", "ファイルと設定を変更すると実際の出力結果がここに表示されます。"],
     previewBuilding: ["正在更新實際輸出預覽…", "Updating the actual output preview…", "実際の出力プレビューを更新中…"],
     previewReady: ["這份預覽與匯出的檔案內容相同。", "The preview and exported file contain the same result.", "このプレビューと保存するファイルの内容は同じです。"],
@@ -48205,8 +48224,21 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     "zh-TW": { ocrMode: "原稿類型", ocrPrint: "印刷文字", ocrHand: "橫排手寫文字", handwritingModel: "手寫辨識模型", ocrPp: "PP-OCRv6（預設）", handwritingPack: "PP-OCRv6 手寫模型包（ZIP）", downloadHandwritingPack: "下載 PP-OCRv6 手寫離線包", handwritingHelp: "選取 ZIP 原檔。預設 216 dpi（3 倍）會校正傾斜並去除表格線；較低解析度保留原掃描線條。若辨識過慢或超過每頁 1,600 萬、整份 1.2 億像素上限，可改用 108 dpi。請校對連筆、標點與繁簡字形。" },
     en: { ocrMode: "Document type", ocrPrint: "Printed text", ocrHand: "Horizontal handwriting", handwritingModel: "Handwriting model", ocrPp: "PP-OCRv6 (default)", handwritingPack: "PP-OCRv6 handwriting pack (ZIP)", downloadHandwritingPack: "Download the PP-OCRv6 handwriting pack", handwritingHelp: "Select the downloaded ZIP. The default 216 dpi (3×) applies deskew and table-line removal. Lower resolutions use the original scan lines. Try 108 dpi for faster recognition or if the scan exceeds 16 million pixels per page or 120 million per document. Check cursive, punctuation and Chinese character variants." },
     ja: { ocrMode: "原稿の種類", ocrPrint: "印刷文字", ocrHand: "横書きの手書き文字", handwritingModel: "手書き認識モデル", ocrPp: "PP-OCRv6（既定）", handwritingPack: "PP-OCRv6 手書きモデルパック（ZIP）", downloadHandwritingPack: "PP-OCRv6 手書きパックをダウンロード", handwritingHelp: "ZIP を展開せずに選択してください。既定の 216 dpi（3 倍）では傾きと罫線を補正し、低い解像度では元の罫線を保持します。時間がかかる場合や、1 ページ 1,600 万画素・文書全体 1 億 2,000 万画素の上限を超える場合は、108 dpi をお試しください。続け字、句読点、漢字の字体を確認してください。" }
+  }, correctionCopy = {
+    "zh-TW": {
+      smartCorrection: "智慧文字校正（繁中）",
+      smartCorrectionHint: "優先參考後文選字並轉為繁體。姓名、地名與異體字請在預覽中核對，可逐字復原。"
+    },
+    en: {
+      smartCorrection: "Smart correction for Traditional Chinese",
+      smartCorrectionHint: "Uses the following characters first and converts to Traditional Chinese. Review names and variant forms in the preview. You can undo individual changes."
+    },
+    ja: {
+      smartCorrection: "スマート文字補正（繁体字中国語）",
+      smartCorrectionHint: "後続の文字を優先して候補を選び、繁体字に変換します。人名・地名や異体字はプレビューで確認し、1 文字ずつ元に戻せます。"
+    }
   };
-  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
+  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...correctionCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
 
   // js/office-copy.js
   var copy2 = {
@@ -48503,13 +48535,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function refresh() {
     setDisabled($("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($("clearBtn"), state2.busy || state2.loading || !state2.files.length), $("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($("toolOptions"), state2.busy), setDisabled($("reverseBtn"), state2.busy || state2.loading);
     let ocr = state2.tool === "ocr";
-    setDisabled($("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision);
+    setDisabled($("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController));
+    for (let button of document.querySelectorAll("#ocrReview button, [data-save]"))
+      setDisabled(button, state2.busy || state2.loading || button.hasAttribute("data-no-change"));
   }
   function clearResults() {
     state2.results = [], destroyWithin($("resultList")), $("resultList").replaceChildren(), $("resultPanel").classList.add("hidden");
   }
   function invalidatePreview() {
-    showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $("resultPreviewImg").removeAttribute("src"), $("resultPreviewImg").classList.add("hidden"), $("resultPreviewText").textContent = "", $("resultPreviewText").classList.add("hidden"), $("resultPreviewOffice").replaceChildren(), $("resultPreviewOffice").classList.add("hidden"), $("resultPreviewOffice").removeAttribute("tabindex"), $("resultWarnings").textContent = "";
+    showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $("resultPreviewImg").removeAttribute("src"), $("resultPreviewImg").classList.add("hidden"), $("resultPreviewText").textContent = "", $("resultPreviewText").classList.add("hidden"), clearOcrReview(), $("resultPreviewOffice").replaceChildren(), $("resultPreviewOffice").classList.add("hidden"), $("resultPreviewOffice").removeAttribute("tabindex"), $("resultWarnings").textContent = "";
     let emptyKey = state2.tool === "ocr" ? "ocrStartHint" : isSecurity() ? "securityPreview" : "previewEmpty";
     $("previewEmpty").classList.remove("hidden"), $("previewEmpty").dataset.i18n = "work." + emptyKey, label($("previewEmpty"), emptyKey), $("previewPageLabel").textContent = "", destroyWithin($("previewOutputControl")), $("previewOutputControl").replaceChildren(), setDisabled($("previewPrevBtn"), !0), setDisabled($("previewNextBtn"), !0), clearResults(), refresh();
   }
@@ -48691,7 +48725,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let values = readToolOptions($("toolOptions"));
     if (state2.options = values, !validateToolOptions($("toolOptions"))) throw new Error(w("genericError"));
     let options = { ...values, locale: getLanguage() };
-    if (state2.tool === "ocr" && (options.ocrMode = ocrModeFor(values), delete options.handwritingModel, options.ocrMode !== "glm" && delete options.glmPack, options.ocrMode !== "handwriting" && delete options.handwritingPack), ["extract", "delete"].includes(state2.tool)) {
+    if (state2.tool === "ocr" && (options.ocrMode = ocrModeFor(values), delete options.handwritingModel, options.ocrMode !== "glm" && delete options.glmPack, options.ocrMode !== "handwriting" ? (delete options.handwritingPack, delete options.smartCorrection) : options.smartCorrection !== !1 && (options.reviewCorrections = !0)), ["extract", "delete"].includes(state2.tool)) {
       let selected = selectedSourcePages();
       if (!selected.length) throw new Error(w("rangeError"));
       options.indices = selected;
@@ -48788,6 +48822,60 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function showPageNumber(pageIndex, pageCount) {
     label($("previewPageLabel"), "previewPage", { page: pageIndex + 1, total: pageCount }), setDisabled($("previewPrevBtn"), pageIndex === 0), setDisabled($("previewNextBtn"), pageIndex === pageCount - 1);
   }
+  function clearOcrReview() {
+    let root = $("ocrReview");
+    destroyWithin(root), root.replaceChildren(), root.classList.add("hidden");
+  }
+  function renderOcrReview(review, pageIndex, textView) {
+    if (clearOcrReview(), !review) return;
+    let root = $("ocrReview"), changes = review.changes[pageIndex], count = review.total - review.skipped.size, header = node("div", "ocr-review-header"), title = node("strong", "", w("ocrReviewTitle", { count, total: review.total }));
+    title.id = "ocrReviewTitle", header.append(title);
+    for (let [key, disabled] of [["ocrRevertAll", !count], ["ocrApplyAll", !review.skipped.size]]) {
+      let button = action(header, key, () => updateOcrReview(key), { attributes: { id: key }, disabled });
+      disabled && (button.element.dataset.noChange = "");
+    }
+    if (root.append(header, node("p", "help", w(changes.length ? "ocrReviewHint" : "ocrReviewEmpty"))), root.classList.remove("hidden"), !changes.length) return;
+    let text2 = textView.textContent.split(`
+`), fragment = document.createDocumentFragment(), next = 0;
+    text2.forEach((line, row) => {
+      if (row && fragment.append(`
+`), changes[next]?.row !== row) {
+        fragment.append(line);
+        return;
+      }
+      let group2 = node("div", "ocr-review-line");
+      group2.append(node("span", "", w("ocrReviewLine", { line: row + 1 }))), root.append(group2);
+      let chars = Array.from(line), start = 0;
+      for (; changes[next]?.row === row; ) {
+        let { id, column, original, corrected } = changes[next++], applied = !review.skipped.has(id), key = applied ? "ocrRevert" : "ocrApply", params = { line: row + 1, position: column + 1, original, corrected }, mark2 = node("mark", applied ? "ocr-applied" : "ocr-reverted", chars[column]);
+        mark2.title = original + " → " + corrected, fragment.append(chars.slice(start, column).join(""), mark2), start = column + 1, action(group2, key, () => updateOcrReview(id), {
+          params,
+          symbol: (applied ? "✓ " : "") + mark2.title,
+          attributes: { "data-ocr-change": id, "aria-pressed": String(applied), title: w(key, params) }
+        });
+      }
+      fragment.append(chars.slice(start).join(""));
+    }), textView.replaceChildren(fragment);
+  }
+  async function updateOcrReview(id) {
+    let { revision, outputIndex } = state2, result = state2.candidate[outputIndex], review = result?.ocrReview;
+    if (!review || state2.busy || state2.loading || revision !== state2.previewRevision) return;
+    let skipped = new Set(review.skipped);
+    id === "ocrRevertAll" ? review.changes.forEach((list) => list.forEach((change) => skipped.add(change.id))) : id === "ocrApplyAll" ? skipped.clear() : skipped.delete(id) || skipped.add(id);
+    let controller = new AbortController();
+    state2.operationController = controller, state2.busy = state2.preparing = !0, setProgress(0), refresh(), status("ocrReviewUpdating"), previewStatus("ocrReviewUpdating");
+    try {
+      let revised = await window.Pdf4AgentHandwriting.revise(review, skipped, controller.signal);
+      if (controller.signal.throwIfAborted(), revision !== state2.revision || result !== state2.candidate[outputIndex]) return;
+      state2.candidate[outputIndex] = { ...result, ...revised }, state2.results = state2.candidate.slice(), state2.previewRevision = ++state2.revision, renderResults(), await renderCandidatePage(), status("prepared", { count: state2.results.length });
+    } catch (error) {
+      if (revision !== state2.revision) return;
+      let cancelled = error.name === "AbortError", key = cancelled ? "cancelled" : "ocrReviewFailed";
+      status(key, {}, !cancelled), previewStatus(key);
+    } finally {
+      state2.operationController = null, state2.busy = state2.preparing = !1, refresh(), $("ocrReview").querySelector('[data-ocr-change="' + id + '"]')?.focus({ preventScroll: !0 });
+    }
+  }
   async function renderCandidatePage() {
     let token = ++state2.previewToken, revision = state2.previewRevision, result = state2.candidate[state2.outputIndex];
     if (!result || revision !== state2.revision) return;
@@ -48808,7 +48896,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let pdf = result.mime === "application/pdf";
       if (state2.tool === "ocr") {
         let pageCount = result.ocrTextPages.length, pageIndex2 = Math.min(state2.pageIndex, pageCount - 1), text2 = result.ocrTextPages[pageIndex2], hasText = text2.trim().length > 0, textView = $("resultPreviewText");
-        return textView.textContent = text2, textView.classList.toggle("hidden", !hasText), $("previewEmpty").classList.toggle("hidden", hasText), hasText || label($("previewEmpty"), "ocrPreviewEmptyPage"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount, text: text2 }, showPageNumber(pageIndex2, pageCount), previewStatus("ocrPreviewHint"), !0;
+        return textView.textContent = text2, renderOcrReview(result.ocrReview, pageIndex2, textView), textView.classList.toggle("hidden", !hasText), $("previewEmpty").classList.toggle("hidden", hasText), hasText || label($("previewEmpty"), "ocrPreviewEmptyPage"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount, text: text2 }, showPageNumber(pageIndex2, pageCount), previewStatus(state2.operationController?.signal.aborted ? "cancelled" : "ocrPreviewHint"), !0;
       }
       if (officeExport) {
         let { readOfficePreview: readOfficePreview2 } = await Promise.resolve().then(() => (init_office_export_preview(), office_export_preview_exports)), format = state2.tool.slice(4), preview = await readOfficePreview2(result, format), pageIndex2 = Math.min(state2.pageIndex, preview.count - 1), { element, name } = await preview.render(pageIndex2);
@@ -48952,6 +49040,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     $("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   };
   $("cancelBtn").onclick = $("resourceCancelBtn").onclick = () => {
+    if (state2.tool === "ocr" && state2.operationController) {
+      state2.operationController.abort();
+      return;
+    }
     clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.operationController?.abort(), invalidatePreview(), status("cancelled"), previewStatus("cancelled");
   };
   $("previewPrevBtn").onclick = () => {

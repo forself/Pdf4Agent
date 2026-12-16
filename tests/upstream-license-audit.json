@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-12-05T08:04:05.728Z",
-  "definitionSha256": "e759f8ca6efa7ac53c7d803b0b57aeac3b373f530ed484f449cc3de5b1d32d10",
+  "auditedAt": "2026-12-16T01:07:39.436Z",
+  "definitionSha256": "634b161d2308b9b444b588803f3d3a55f59a7503b4b35e5cd297542e75501224",
   "passed": true,
   "scope": "Primary upstream notices and all distributed vendor runtime assets, with npm tarballs verified against publisher registry SHA-512. Binary assets compare byte-for-byte; gzip models compare the decompressed original. Reviewed fontkit changes compare both original and patched hashes. Text permits only CRLF/LF and surrounding whitespace normalization. Derived notices require exact source-contained text or exact comment blocks. This does not attest to native build reproducibility or ownership of original code.",
   "entries": [
@@ -116,6 +116,30 @@
       "localSha256": "d595a914cf96eca5b55be02003e040ae34e27442925e35f40e90342bab6976ab",
       "sourceSha256": "d595a914cf96eca5b55be02003e040ae34e27442925e35f40e90342bab6976ab",
       "url": "https://raw.githubusercontent.com/foliojs/fontkit/5d723995b4ff35ce78c9a486d89ede93672f047a/src/subset/CFFSubset.js"
+    },
+    {
+      "path": "licenses/handwriting-correction/jieba-LICENSE.txt",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "18ba0984839f85853b29fadaf992f7dba8fd0ca0fbeae34de2b8735222dc7a37",
+      "sourceSha256": "18ba0984839f85853b29fadaf992f7dba8fd0ca0fbeae34de2b8735222dc7a37",
+      "url": "https://raw.githubusercontent.com/fxsjy/jieba/67fa2e36e72f69d9134b8a1037b83fbb070b9775/LICENSE"
+    },
+    {
+      "path": "licenses/handwriting-correction/OpenCC-AUTHORS.txt",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "c9c94437ca9b62a1eb2a5c15b08f833964dc7489855fbc87d37168150dd7912a",
+      "sourceSha256": "c9c94437ca9b62a1eb2a5c15b08f833964dc7489855fbc87d37168150dd7912a",
+      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/d2d21fda6606efb7b39bcc0225a8d2e567836651/AUTHORS"
+    },
+    {
+      "path": "licenses/handwriting-correction/OpenCC-LICENSE.txt",
+      "passed": true,
+      "comparison": "bytes",
+      "localSha256": "b534e465949558eec2597b04f5092b5e161236a68dfbfd04d547592ac3964308",
+      "sourceSha256": "b534e465949558eec2597b04f5092b5e161236a68dfbfd04d547592ac3964308",
+      "url": "https://raw.githubusercontent.com/BYVoid/OpenCC/d2d21fda6606efb7b39bcc0225a8d2e567836651/LICENSE"
     },
     {
       "path": "vendor/fontkit.umd.min.js",

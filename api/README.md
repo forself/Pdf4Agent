@@ -63,6 +63,8 @@ The direct runtime loads workers and scripts in the calling document. Its CSP mu
 
 For horizontal handwritten scans, `ocrMode: 'handwriting'` selects PP-OCRv6, the default handwriting model in the web interface. Pass the separate `Pdf4Agent-handwriting.zip` as a local file descriptor. The ZIP counts toward the 64 MiB per-file and 128 MiB combined input limits. Keep it as a ZIP. The engine verifies its contents and runs in the browser. Omitting `ocrMode` selects printed OCR with the bundled models.
 
+PP defaults to `smartCorrection: true`. It favors the following character and converts Simplified Chinese variants to Traditional Chinese. Set `options.smartCorrection` to `false` for raw recognition. Print and GLM ignore this option. The API returns the final searchable PDF. Use the web interface to review individual suggestions.
+
 Omit `scale` to use the selected model’s default. PP uses `3` (216 dpi) with deskew and table-line removal. Printed OCR and GLM use `1.5` (108 dpi). You can specify `1`, `1.5`, `2` or `3`. Lower scales preserve the original PP scan lines. For a scan exceeding 16 million rendered pixels per page or 120 million per document, retry at a lower scale or split the PDF.
 
 ```js
@@ -82,6 +84,8 @@ console.log(new TextDecoder().decode(text.outputs[0].bytes));
 ```
 
 繁中橫排手寫掃描使用 `ocrMode: 'handwriting'`，即網頁的預設手寫模型 PP-OCRv6，並以 `handwritingPack` 傳入獨立模型 ZIP。省略 `ocrMode` 時使用印刷文字辨識。輸出的 PDF 保留可搜尋文字，可接續用 `extract-text` 取得 UTF-8 文字。繁體字可能被辨識為簡體，請校對辨識結果。
+
+PP 預設啟用繁中智慧校正，優先參考後一字並轉換部分簡體字。若要取得原始辨識文字，請將 `options.smartCorrection` 設為布林值 `false`。印刷稿與 GLM 忽略此選項。
 
 省略 `scale` 時，PP 使用 3 倍（216 dpi）並校正傾斜、去除表格線；GLM 與印刷文字使用 1.5 倍（108 dpi）。可指定 `1`、`1.5`、`2`、`3`。PP 在較低解析度保留原掃描線條。每頁上限為 1,600 萬像素、整份文件為 1.2 億像素。超出時可調低解析度或分割 PDF。
 

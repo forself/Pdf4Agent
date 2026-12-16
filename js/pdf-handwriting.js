@@ -68,7 +68,7 @@
         if (data.type === 'progress' || data.type === 'stage') onStage?.(data.stage, data);
         else if (data.type === 'error') {
           const key = data.code === 'PACK_INVALID' ? 'glmIncorrect'
-            : ['glmUnsupported','glmMemory','glmLimit'].includes(data.code) ? data.code : errorKey;
+            : ['glmUnsupported','glmMemory','glmLimit','correctionUnavailable'].includes(data.code) ? data.code : errorKey;
           finish(reject, Error(t(key)));
         }
         else finish(resolve, data);
@@ -153,9 +153,63 @@
     page.pushOperators(pdf.popGraphicsState());
   }
 
-  async function process({source, sourceBytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress}) {
+  function pageChanges({lines}, pageIndex) {
+    const changes = [];
+    lines.forEach(({text, originalText}, row) => {
+      if (!originalText) return;
+      const corrected = Array.from(text);
+      Array.from(originalText).forEach((original, column) => {
+        if (corrected[column] !== original) changes.push({
+          id:[pageIndex, row, column].join(':'), row, column, original, corrected:corrected[column]
+        });
+      });
+    });
+    return changes;
+  }
+
+  function reviewedLines(lines, changes, skipped) {
+    if (!skipped?.size || !changes.length) return lines;
+    const edits = new Map();
+    for (const {id, row, column, original} of changes) {
+      if (!skipped.has(id)) continue;
+      if (!edits.has(row)) edits.set(row, Array.from(lines[row].text));
+      edits.get(row)[column] = original;
+    }
+    return lines.map((line, row) => edits.has(row) ? {...line, text:edits.get(row).join('')} : line);
+  }
+
+  async function saveWithText(output, pages, review, signal, progress) {
+    const ocrTextPages = [];
+    let font, charset;
+    for (const [i, page] of pages.entries()) {
+      signal?.throwIfAborted();
+      const lines = reviewedLines(page.lines, review?.changes[i], review?.skipped);
+      if (lines.length) {
+        if (!font) {
+          progress?.(0.97, 'font', 'font');
+          font = await global.PDFTools.fontFor(output, '繁體中文');
+          charset = new Set(font.getCharacterSet());
+        }
+        addText(output.getPage(i), font, charset, lines, page.scaleX, page.scaleY, page.height, page.matrix);
+      }
+      ocrTextPages.push(lines.map(line => line.text).join('\n'));
+    }
+    signal?.throwIfAborted();
+    progress?.(0.98, 'export', 'export');
+    const bytes = await output.save();
+    signal?.throwIfAborted();
+    return review ? {bytes, ocrTextPages, ocrReview:review} : {bytes, ocrTextPages};
+  }
+
+  async function revise(review, skipped, signal) {
+    signal?.throwIfAborted();
+    const output = await global.PDFLib.PDFDocument.load(review.baseBytes);
+    return saveWithText(output, review.pages, {...review, skipped}, signal);
+  }
+
+  async function process({source, sourceBytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress, smartCorrection, interactive}) {
     const glm = mode === 'glm', errorKey = glm ? 'glmFailure' : 'handFailure';
-    let worker, workerURL, renderTask, font, charset, original;
+    let worker, workerURL, renderTask, original;
     const stop = () => { worker?.terminate(); renderTask?.cancel(); };
     signal?.addEventListener('abort', stop, {once:true});
     try {
@@ -164,19 +218,24 @@
       signal?.throwIfAborted();
       resourceProgress(0.09, glm ? 'glmRuntime' : 'runtime', glm ? 'glmRuntime' : 'handRuntime');
       if (global.location.protocol === 'file:') {
-        const parts = glm ? [global.Pdf4AgentGlmWorkerSource]
+        const sources = glm ? [global.Pdf4AgentGlmWorkerSource]
           : [global.ppPreprocess.toString(), '\n', global.Pdf4AgentHandwritingWorkerSource];
-        workerURL = URL.createObjectURL(new Blob(parts, {type:'text/javascript'}));
+        if (smartCorrection) {
+          sources.unshift(global.createHandwritingCorrection.toString(), '\n');
+          parts.correctionData = global.Pdf4AgentCorrectionData;
+        }
+        workerURL = URL.createObjectURL(new Blob(sources, {type:'text/javascript'}));
       }
       worker = new Worker(workerURL || asset(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js'));
       const assets = glm ? Object.values(parts.files) : [...Object.values(parts.runtime), ...Object.values(parts.models)];
       const buffers = [...new Set(assets.map(data => data.buffer))];
-      await request(worker, {type:'init', ...parts, reportProgress:true}, buffers, signal, t, stage => {
+      await request(worker, {type:'init', ...parts, smartCorrection, reportProgress:true}, buffers, signal, t, stage => {
         if (glm && stage === 'model') resourceProgress(0.10, 'glmModel', 'glmModel');
         if (stage === 'detector') resourceProgress(0.10, stage, stage);
         if (stage === 'recognizer') resourceProgress(0.11, stage, stage);
+        if (stage === 'correction') resourceProgress(0.115, stage, stage);
       }, errorKey);
-      const output = await global.PDFLib.PDFDocument.create(), ocrTextPages = [];
+      const output = await global.PDFLib.PDFDocument.create(), pages = [];
       for (let i = 0; i < dimensions.length; i++) {
         signal?.throwIfAborted();
         progress(0.12 + 0.85 * i / dimensions.length, t('page', {current:i + 1, total:dimensions.length}));
@@ -196,44 +255,43 @@
             [rgba.buffer], signal, t, glm ? pageProgress : undefined, errorKey);
           const {width, height} = dimensions[i];
           const [content, annotations] = await Promise.all([page.getTextContent(), page.getAnnotations()]);
-          let result, matrix;
+          let matrix;
           if (!content.items.some(item => item.str?.trim()) && !annotations.length) {
             // Preserve the original scan, including its native resolution and compression.
             original ||= await global.PDFLib.PDFDocument.load(sourceBytes);
             const [copy] = await output.copyPages(original, [i]);
-            result = output.addPage(copy);
+            output.addPage(copy);
             matrix = overlayMatrix(page.getViewport({scale:1}));
           } else {
             // Flatten prior text layers and annotations so text extraction matches the preview.
             const png = await new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(Error(t('failed'))), 'image/png'));
             const image = await output.embedPng(await png.arrayBuffer());
-            result = output.addPage([width, height]);
+            const result = output.addPage([width, height]);
             result.drawImage(image, {x:0, y:0, width, height});
             matrix = [1,0,0,1,0,0];
           }
-          if (lines.length) {
-            if (!font) {
-              resourceProgress(0.12 + 0.85 * i / dimensions.length, 'font', 'font');
-              font = await global.PDFTools.fontFor(output, '繁體中文');
-              charset = new Set(font.getCharacterSet());
-            }
-            addText(result, font, charset, lines, width / canvas.width, height / canvas.height, height, matrix);
-          }
-          ocrTextPages.push(lines.map(line => line.text).join('\n'));
+          pages.push({lines, scaleX:width / canvas.width, scaleY:height / canvas.height, height, matrix});
         } finally {
           canvas.width = canvas.height = 1;
           page.cleanup();
         }
       }
       signal?.throwIfAborted();
-      resourceProgress(0.98, 'export', 'export');
       output.setCreator(glm ? 'Pdf4Agent / GLM-OCR' : 'Pdf4Agent / PaddleOCR');
-      return {bytes:await output.save(), ocrTextPages};
+      let review;
+      if (interactive && smartCorrection && !glm) {
+        const changes = pages.map(pageChanges);
+        const total = changes.reduce((sum, list) => sum + list.length, 0);
+        // Retain a clean scan only when there are decisions to review. Each edit
+        // replaces the invisible text layer instead of stacking OCR passes.
+        if (total) review = {baseBytes:await output.save(), pages, changes, total, skipped:new Set()};
+      }
+      return saveWithText(output, pages, review, signal, resourceProgress);
     } finally {
       signal?.removeEventListener('abort', stop);
       worker?.terminate();
       if (workerURL) URL.revokeObjectURL(workerURL);
     }
   }
-  global.Pdf4AgentHandwriting = Object.freeze({process});
+  global.Pdf4AgentHandwriting = Object.freeze({process, revise});
 })(globalThis);

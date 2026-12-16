@@ -127,6 +127,10 @@ function refresh() {
   setDisabled($('showPreviewBtn'), !state.files.length || (ocr && (state.busy || state.loading)));
   $('ocrStartBtn').classList.toggle('hidden', !ocr || !state.files.length || state.busy || state.previewRevision === state.revision);
   $('resultPreview').classList.toggle('hidden', ocr && state.busy && state.previewRevision !== state.revision);
+  $('ocrReview').setAttribute('aria-busy', String(ocr && !!state.operationController));
+  for (const button of document.querySelectorAll('#ocrReview button, [data-save]')) {
+    setDisabled(button, state.busy || state.loading || button.hasAttribute('data-no-change'));
+  }
 }
 function clearResults() { state.results = []; destroyWithin($('resultList')); $('resultList').replaceChildren(); $('resultPanel').classList.add('hidden'); }
 function invalidatePreview() {
@@ -136,6 +140,7 @@ function invalidatePreview() {
   state.preparing = false; state.outputIndex = 0; state.pageIndex = 0;
   $('resultPreviewImg').removeAttribute('src'); $('resultPreviewImg').classList.add('hidden');
   $('resultPreviewText').textContent='';$('resultPreviewText').classList.add('hidden');
+  clearOcrReview();
   $('resultPreviewOffice').replaceChildren(); $('resultPreviewOffice').classList.add('hidden'); $('resultPreviewOffice').removeAttribute('tabindex');
   $('resultWarnings').textContent='';
   const emptyKey = state.tool === 'ocr' ? 'ocrStartHint' : isSecurity() ? 'securityPreview' : 'previewEmpty';
@@ -331,7 +336,10 @@ async function collectOptions() {
     options.ocrMode = ocrModeFor(values);
     delete options.handwritingModel;
     if (options.ocrMode !== 'glm') delete options.glmPack;
-    if (options.ocrMode !== 'handwriting') delete options.handwritingPack;
+    if (options.ocrMode !== 'handwriting') {
+      delete options.handwritingPack;
+      delete options.smartCorrection;
+    } else if (options.smartCorrection !== false) options.reviewCorrections = true;
   }
   if (['extract', 'delete'].includes(state.tool)) {
     const selected = selectedSourcePages(); if (!selected.length) throw new Error(w('rangeError')); options.indices = selected;
@@ -423,6 +431,89 @@ function showPageNumber(pageIndex, pageCount) {
   setDisabled($('previewPrevBtn'), pageIndex === 0);
   setDisabled($('previewNextBtn'), pageIndex === pageCount - 1);
 }
+function clearOcrReview() {
+  const root = $('ocrReview');
+  destroyWithin(root); root.replaceChildren(); root.classList.add('hidden');
+}
+function renderOcrReview(review, pageIndex, textView) {
+  clearOcrReview();
+  if (!review) return;
+  const root = $('ocrReview'), changes = review.changes[pageIndex];
+  const count = review.total - review.skipped.size;
+  const header = node('div', 'ocr-review-header');
+  const title = node('strong', '', w('ocrReviewTitle', {count, total:review.total}));
+  title.id = 'ocrReviewTitle'; header.append(title);
+  for (const [key, disabled] of [['ocrRevertAll', !count], ['ocrApplyAll', !review.skipped.size]]) {
+    const button = action(header, key, () => updateOcrReview(key), {attributes:{id:key}, disabled});
+    if (disabled) button.element.dataset.noChange = '';
+  }
+  root.append(header, node('p', 'help', w(changes.length ? 'ocrReviewHint' : 'ocrReviewEmpty')));
+  root.classList.remove('hidden');
+  if (!changes.length) return;
+
+  // Keep controls outside the selectable text. The marked preview must copy
+  // verbatim, with the same line breaks and Unicode characters as the PDF.
+  const text = textView.textContent.split('\n');
+  const fragment = document.createDocumentFragment();
+  let next = 0;
+  text.forEach((line, row) => {
+    if (row) fragment.append('\n');
+    if (changes[next]?.row !== row) { fragment.append(line); return; }
+    const group = node('div', 'ocr-review-line');
+    group.append(node('span', '', w('ocrReviewLine', {line:row + 1})));
+    root.append(group);
+    const chars = Array.from(line);
+    let start = 0;
+    while (changes[next]?.row === row) {
+      const {id, column, original, corrected} = changes[next++];
+      const applied = !review.skipped.has(id);
+      const key = applied ? 'ocrRevert' : 'ocrApply';
+      const params = {line:row + 1, position:column + 1, original, corrected};
+      const mark = node('mark', applied ? 'ocr-applied' : 'ocr-reverted', chars[column]);
+      mark.title = original + ' → ' + corrected;
+      fragment.append(chars.slice(start, column).join(''), mark);
+      start = column + 1;
+      action(group, key, () => updateOcrReview(id), {
+        params, symbol:(applied ? '✓ ' : '') + mark.title,
+        attributes:{'data-ocr-change':id, 'aria-pressed':String(applied), title:w(key, params)}
+      });
+    }
+    fragment.append(chars.slice(start).join(''));
+  });
+  textView.replaceChildren(fragment);
+}
+async function updateOcrReview(id) {
+  const {revision, outputIndex} = state;
+  const result = state.candidate[outputIndex], review = result?.ocrReview;
+  if (!review || state.busy || state.loading || revision !== state.previewRevision) return;
+  const skipped = new Set(review.skipped);
+  if (id === 'ocrRevertAll') review.changes.forEach(list => list.forEach(change => skipped.add(change.id)));
+  else if (id === 'ocrApplyAll') skipped.clear();
+  else if (!skipped.delete(id)) skipped.add(id);
+
+  // Publish the new preview and download together only after a successful save.
+  const controller = new AbortController();
+  state.operationController = controller; state.busy = state.preparing = true;
+  setProgress(0); refresh(); status('ocrReviewUpdating'); previewStatus('ocrReviewUpdating');
+  try {
+    const revised = await window.Pdf4AgentHandwriting.revise(review, skipped, controller.signal);
+    controller.signal.throwIfAborted();
+    if (revision !== state.revision || result !== state.candidate[outputIndex]) return;
+    state.candidate[outputIndex] = {...result, ...revised};
+    state.results = state.candidate.slice(); state.previewRevision = ++state.revision;
+    renderResults(); await renderCandidatePage();
+    status('prepared', {count:state.results.length});
+  } catch (error) {
+    if (revision !== state.revision) return;
+    const cancelled = error.name === 'AbortError';
+    const key = cancelled ? 'cancelled' : 'ocrReviewFailed';
+    status(key, {}, !cancelled); previewStatus(key);
+  } finally {
+    state.operationController = null; state.busy = state.preparing = false;
+    refresh();
+    $('ocrReview').querySelector('[data-ocr-change="' + id + '"]')?.focus({preventScroll:true});
+  }
+}
 async function renderCandidatePage() {
   const token = ++state.previewToken, revision = state.previewRevision, result = state.candidate[state.outputIndex];
   if (!result || revision !== state.revision) return;
@@ -448,13 +539,14 @@ async function renderCandidatePage() {
       const hasText = text.trim().length > 0;
       const textView = $('resultPreviewText');
       textView.textContent = text;
+      renderOcrReview(result.ocrReview, pageIndex, textView);
       textView.classList.toggle('hidden', !hasText);
       $('previewEmpty').classList.toggle('hidden', hasText);
       if (!hasText) label($('previewEmpty'), 'ocrPreviewEmptyPage');
       state.pageIndex = pageIndex;
       state.rendered = { resultIndex: state.outputIndex, pageIndex, pageCount, text };
       showPageNumber(pageIndex, pageCount);
-      previewStatus('ocrPreviewHint');
+      previewStatus(state.operationController?.signal.aborted ? 'cancelled' : 'ocrPreviewHint');
       return true;
     }
     if (officeExport) {
@@ -577,7 +669,10 @@ $('showPreviewBtn').onclick = () => {
   if (state.tool === 'ocr') return run();
   $('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
 };
-$('cancelBtn').onclick = $('resourceCancelBtn').onclick = () => { clearTimeout(candidateTimer); state.candidateController?.abort(); state.operationController?.abort(); invalidatePreview(); status('cancelled'); previewStatus('cancelled'); };
+$('cancelBtn').onclick = $('resourceCancelBtn').onclick = () => {
+  if (state.tool === 'ocr' && state.operationController) { state.operationController.abort(); return; }
+  clearTimeout(candidateTimer); state.candidateController?.abort(); state.operationController?.abort(); invalidatePreview(); status('cancelled'); previewStatus('cancelled');
+};
 $('previewPrevBtn').onclick = () => { if (state.pageIndex > 0) { state.pageIndex--; renderCandidatePage(); } };
 $('previewNextBtn').onclick = () => { state.pageIndex++; renderCandidatePage(); };
 $('helpBtn').onclick = () => $('helpDialog').showModal(); $('closeHelpBtn').onclick = () => $('helpDialog').close(); $('zipBtn').onclick = saveZip;

@@ -28,6 +28,7 @@
       packRead:'正在讀取手寫模型包…', packVerify:'正在驗證手寫模型包的 SHA-256…',
       packUnpack:'正在解壓 {name}…', handRuntime:'正在啟動 ONNX Runtime 與讀取字典…',
       detector:'正在初始化 PP-OCRv6 文字行偵測模型…', recognizer:'正在初始化 PP-OCRv6 手寫文字辨識模型…',
+      correctionLoad:'正在載入繁中校正字典…', correction:'正在驗證並建立繁中校正模型…',
       core:'正在載入 Tesseract WebAssembly 核心…', printRuntime:'正在啟動 Tesseract…',
       languageModel:'正在載入語言模型 {name}…', engineInit:'正在初始化 Tesseract 辨識器…',
       font:'正在載入文字層字型…', export:'正在寫入可搜尋的 PDF…'
@@ -38,6 +39,7 @@
       packRead:'Reading the handwriting pack…', packVerify:'Verifying the handwriting pack SHA-256…',
       packUnpack:'Unpacking {name}…', handRuntime:'Starting ONNX Runtime and reading the dictionary…',
       detector:'Initializing the PP-OCRv6 text-line detector…', recognizer:'Initializing the PP-OCRv6 handwriting recognizer…',
+      correctionLoad:'Loading the Traditional Chinese correction dictionary…', correction:'Verifying and preparing Traditional Chinese correction…',
       core:'Loading the Tesseract WebAssembly core…', printRuntime:'Starting Tesseract…',
       languageModel:'Loading language model {name}…', engineInit:'Initializing the Tesseract recognizer…',
       font:'Loading the text-layer font…', export:'Writing the searchable PDF…'
@@ -48,12 +50,16 @@
       packRead:'手書きモデルパックを読み込み中…', packVerify:'手書きモデルパックの SHA-256 を検証中…',
       packUnpack:'{name} を展開中…', handRuntime:'ONNX Runtime を起動し、辞書を読み込み中…',
       detector:'PP-OCRv6 の文字行検出モデルを初期化中…', recognizer:'PP-OCRv6 の手書き文字認識モデルを初期化中…',
+      correctionLoad:'繁体字中国語の補正辞書を読み込み中…', correction:'繁体字中国語の補正モデルを検証、準備中…',
       core:'Tesseract の WebAssembly コアを読み込み中…', printRuntime:'Tesseract を起動中…',
       languageModel:'言語モデル {name} を読み込み中…', engineInit:'Tesseract 認識器を初期化中…',
       font:'テキストレイヤーのフォントを読み込み中…', export:'検索可能な PDF を書き出し中…'
     }
   };
   for (const [locale, copy] of Object.entries(loadingMessages)) Object.assign(messages[locale], copy);
+  messages['zh-TW'].correctionUnavailable = '無法載入或驗證繁中校正資料。請重新載入完整的工具箱，或關閉智慧文字校正後重試。';
+  messages.en.correctionUnavailable = 'Unable to load or verify the Traditional Chinese correction data. Reload the full toolkit or turn off smart correction and retry.';
+  messages.ja.correctionUnavailable = '繁体字中国語の補正データを読み込めないか、検証できません。ツール一式を再読み込みするか、文字補正をオフにして再試行してください。';
   const glmMessages = {
     'zh-TW': {glmMissing:'請選取 GLM-OCR 獨立離線包 ZIP。', glmIncorrect:'GLM-OCR 離線包版本不符或下載不完整，請重新選取本版本的 ZIP。', glmUnsupported:'GLM-OCR 需要支援 WebGPU 的瀏覽器與顯示卡。請啟用硬體加速或選擇 PP-OCRv6。', glmMemory:'GLM-OCR 可用記憶體不足，請關閉其他程式或降低辨識解析度。', glmLimit:'此頁超出 GLM-OCR 的處理上限，請分割頁面後重試。', glmFailure:'GLM-OCR 無法完成辨識，請檢查顯示卡與可用記憶體。'},
     en: {glmMissing:'Select the separate GLM-OCR offline ZIP.', glmIncorrect:'The GLM-OCR ZIP is incomplete or belongs to a different version. Select the matching download.', glmUnsupported:'GLM-OCR needs a WebGPU browser and compatible GPU. Enable hardware acceleration or choose PP-OCRv6.', glmMemory:'GLM-OCR ran out of memory. Close other programs or lower the recognition resolution.', glmLimit:'This page exceeds the GLM-OCR processing limit. Split the page and try again.', glmFailure:'GLM-OCR could not finish. Check the GPU and available memory.'},
@@ -182,8 +188,23 @@
           if (!glm) paths.push('js/handwriting-preprocess.js');
         }
         await abortable(Promise.all(paths.map(loadScript)), signal, t);
+        const smartCorrection = !glm && options.smartCorrection !== false && options.smartCorrection !== 'false';
+        if (smartCorrection && global.location.protocol === 'file:') {
+          resourceProgress(0.022, 'correctionLoad', 'correctionLoad');
+          const files = ['js/handwriting-correction.js', 'js/handwriting-correction-data.js'];
+          try {
+            await abortable(Promise.all(files.map(loadScript)), signal, t);
+            if (typeof global.createHandwritingCorrection !== 'function' || !global.Pdf4AgentCorrectionData) {
+              throw new Error('Missing correction data');
+            }
+          } catch (error) {
+            check(signal, t);
+            throw new Error(t('correctionUnavailable'));
+          }
+        }
         const output = await global.Pdf4AgentHandwriting.process({
-          source:document, sourceBytes:files[0].bytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress
+          source:document, sourceBytes:files[0].bytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress,
+          smartCorrection, interactive:smartCorrection && options.reviewCorrections === true
         });
         check(signal, t); progress(1, t('done'));
         return [{ name:outputName(options, files[0]), mime:'application/pdf', ...output }];

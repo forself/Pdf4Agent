@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 12162,
-      "sha256": "55a2dd21b1bcbad9251e49a2b58e2e6b55bac603e903d0b2aa77a343ae738848"
+      "bytes": 12791,
+      "sha256": "bce87a1ff161cc920069f2c060d38c745c0be9f1a5fbd6064037c338772d6664"
     },
     {
       "path": "fonts/OFL.txt",
@@ -33,8 +33,8 @@
     },
     {
       "path": "licenses/PROJECT-LICENSE-SCOPE.md",
-      "bytes": 2200,
-      "sha256": "b69c043b01942ca1e5d03752ea1904ceebdec3c662a1b54927b718c0ca5f7925"
+      "bytes": 2385,
+      "sha256": "9f0adcdbc92ca81839e9c11dc6a94baf36c9f924703c8b1db037e6d8bcefc47a"
     },
     {
       "path": "licenses/PUBLICATION-AUDIT.md",
@@ -170,6 +170,36 @@
       "path": "licenses/glm-pack/transformers-LICENSE.txt",
       "bytes": 11358,
       "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "licenses/handwriting-correction/OpenCC-AUTHORS.txt",
+      "bytes": 310,
+      "sha256": "c9c94437ca9b62a1eb2a5c15b08f833964dc7489855fbc87d37168150dd7912a"
+    },
+    {
+      "path": "licenses/handwriting-correction/OpenCC-LICENSE.txt",
+      "bytes": 9165,
+      "sha256": "b534e465949558eec2597b04f5092b5e161236a68dfbfd04d547592ac3964308"
+    },
+    {
+      "path": "licenses/handwriting-correction/README.en.md",
+      "bytes": 3009,
+      "sha256": "eb226c6cb5d32b8b30eb6a87eb8056f5bd2aa9dafd72a3720135c0f7533c525c"
+    },
+    {
+      "path": "licenses/handwriting-correction/README.zh-TW.md",
+      "bytes": 2486,
+      "sha256": "631ca9a9694704a2619d985a7a8f24f5dfb68291c6cf99165dc7ac1ba2fa7152"
+    },
+    {
+      "path": "licenses/handwriting-correction/jieba-LICENSE.txt",
+      "bytes": 1075,
+      "sha256": "18ba0984839f85853b29fadaf992f7dba8fd0ca0fbeae34de2b8735222dc7a37"
+    },
+    {
+      "path": "licenses/handwriting-correction/sources.json",
+      "bytes": 1871,
+      "sha256": "4ac6fdcda84dbf192b51448c4257763258637ec5e2da6393c47a69f99e8b2f4e"
     },
     {
       "path": "licenses/handwriting-pack.json",
