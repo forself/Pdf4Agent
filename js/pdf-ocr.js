@@ -254,7 +254,13 @@
         canvas = global.document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
         renderTask = page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport, background: 'rgb(255,255,255)' });
         await abortable(renderTask.promise, signal, t); renderTask = null;
-        const recognized = await abortable(worker.recognize(canvas, { pdfTitle: outputName(options, files[0]), pdfTextOnly: false }, { pdf: true, text: true }), signal, t);
+        // Tesseract serializes canvas inputs asynchronously. Encode first so a
+        // cancellation during PNG encoding cannot post to a terminated worker.
+        const png = await abortable(new Promise(resolve => canvas.toBlob(resolve)), signal, t);
+        if (!png) throw new Error(t('failed'));
+        const image = await abortable(png.arrayBuffer(), signal, t);
+        check(signal, t);
+        const recognized = await abortable(worker.recognize(image, { pdfTitle: outputName(options, files[0]), pdfTextOnly: false }, { pdf: true, text: true }), signal, t);
         check(signal, t);
         if (!recognized.data.pdf || !recognized.data.pdf.length) throw new Error(t('failed'));
         ocrTextPages.push(recognized.data.text ?? '');

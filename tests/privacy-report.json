@@ -1,0 +1,55 @@
+{
+  "version": "1.11.0",
+  "baselineSHA256": "d4b5c08007bbe46ecf56e695f2e75148bd803e7e2fd6cf8c0f0b9de7f815efdf",
+  "cases": [
+    {
+      "channel": "chrome",
+      "checks": [
+        "website",
+        "cancel",
+        "websiteIntegrity",
+        "cachedOfflineIntegrity",
+        "modifiedWebAsset",
+        "webScriptAndRequest",
+        "localOnlineGate",
+        "phoneLocales",
+        "modifiedLocalAsset",
+        "folderIntegrity",
+        "enterAndBlockLinks",
+        "reconnectLock",
+        "requestLockAndExit",
+        "scriptLock"
+      ],
+      "external": [],
+      "errors": [],
+      "hostedFiles": 465,
+      "localFiles": 486,
+      "pass": true
+    },
+    {
+      "channel": "msedge",
+      "checks": [
+        "website",
+        "cancel",
+        "websiteIntegrity",
+        "cachedOfflineIntegrity",
+        "modifiedWebAsset",
+        "webScriptAndRequest",
+        "localOnlineGate",
+        "phoneLocales",
+        "modifiedLocalAsset",
+        "folderIntegrity",
+        "enterAndBlockLinks",
+        "reconnectLock",
+        "requestLockAndExit",
+        "scriptLock"
+      ],
+      "external": [],
+      "errors": [],
+      "hostedFiles": 465,
+      "localFiles": 486,
+      "pass": true
+    }
+  ],
+  "pass": true
+}

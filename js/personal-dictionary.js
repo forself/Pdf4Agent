@@ -59,6 +59,7 @@ function download(data) {
 }
 
 export async function importPersonalDictionary(data) {
+  if (globalThis.Pdf4AgentPrivacy?.sensitive) return false;
   const {entries} = validateDictionary(data);
   if (!window.confirm(l('replacePrompt',{count:entries.length}))) return false;
   const result=await replacePersonalEntries(entries);
@@ -67,7 +68,7 @@ export async function importPersonalDictionary(data) {
 }
 
 export async function openPersonalDictionary() {
-  if (document.getElementById('personalDictionary')) return;
+  if (globalThis.Pdf4AgentPrivacy?.sensitive || document.getElementById('personalDictionary')) return;
   const {root,closed} = modal('personalDictionary','title');
   const memory = note(root,'volatile'); memory.hidden=true; memory.classList.add('personal-warning');
   const enabled = check(root,'enable','personalEnabled',false,value=>commit(()=>setPersonalEnabled(value)));
@@ -157,7 +158,7 @@ export async function openPersonalDictionary() {
 
 export function showLesson(host,review,pageIndex,visibleText,onApply) {
   const lines=review.pages[pageIndex].lines;
-  if (!review.allowLearning || !lines.length) return;
+  if (globalThis.Pdf4AgentPrivacy?.sensitive || !review.allowLearning || !lines.length) return;
   const learn=block(host,'personal-row personal-learn');
   el('span',learn,'',l('local'));
   button(learn,l('learn'),'personalTeach',()=>{

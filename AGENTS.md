@@ -32,6 +32,10 @@ For horizontal handwriting, pass `ocrMode: "handwriting"` with `handwritingPack`
 
 Discover `workflow` in `getCatalog().operations` alongside the original 31 individual tools. Use `run({tool:"workflow",files,options:{plan}})` or MCP `pdf4agent.workflow` with `inputs` and `options.plan`. Read [the plan example](api/examples/workflow.json) and [workflow guide](WORKFLOWS.md). Return the ZIP, report failed files and check warnings. Never assume that every source succeeded just because the ZIP exists. Never assume access to browser dictionary settings. Attach a dictionary file to a PP workflow only when the user chooses to provide one.
 
+## Frontend review
+
+For changes to the toolbox interface use [Taste Skill](https://github.com/Leonxlnx/taste-skill/tree/952435f63acece7d2fcb4b4d3c1786c1c43603e0/skills/taste-skill) (`design-taste-frontend`) when available. Apply its hierarchy, language, focus, touch and alignment checks to the live Bricks4Agent interface. Keep the working tools accessible in normal and sensitive mode. Inspect the actual localized controls at desktop, tablet and phone widths. Run `npm run test:privacy` on a current build. Keep the skill in the development environment, separate from published scripts and offline assets.
+
 ## Distribution
 
 The website, local UI, client, MCP server, source, license texts and test fixtures ship in [Pdf4Agent.zip](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip). The homepage can rebuild this ZIP from its own release manifest. Open the bundled `README.md` for local startup and rebuilding instructions.

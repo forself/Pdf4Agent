@@ -20,10 +20,30 @@ try {
     const context=await browser.newContext();
     try {
       const page=await context.newPage();
+      // The independent reader checks files written by the test harness. Keep
+      // this traffic out of the application, which must never fetch user PDFs.
+      await page.exposeFunction('__readFixture',async relative=>{
+        if (!/^\/(?:output\/playwright\/[\w.-]+\/run-[\w.-]+|tests\/fixtures)\/[^/?#\\]+(?:\?(?:artifact|read)=\d+)?$/.test(relative))
+          throw Error('Unexpected fixture path');
+        const target=new URL(relative,url);
+        if (target.origin!==url || !/^\/(?:tests\/fixtures|output\/playwright)\//.test(target.pathname)) throw Error('Invalid test location');
+        const response=await context.request.get(target.href,{maxRedirects:0});
+        try {return response.ok()?(await response.body()).toString('base64'):null;}
+        finally {await response.dispose();}
+      });
+      await page.addInitScript(()=>{
+        window.__testAsset=async path=>{
+          const bytes=await window.__readFixture(path);
+          return new Response(bytes===null?null:Uint8Array.from(atob(bytes),c=>c.charCodeAt(0)),{status:bytes===null?404:200});
+        };
+      });
       await page.goto(url,{waitUntil:'domcontentloaded'});
       await page.locator('[data-bricks-mounted="FeatureCard"]').first().waitFor();
       const run=vm.runInThisContext(await readFile('tests/'+suite+'.js','utf8'),{filename:suite});
       const result=await run(page);
+      const privacy=await page.evaluate(()=>Pdf4AgentMonitor.snapshot());
+      console.log(JSON.stringify({suite,privacy}));
+      if (!privacy.supported || privacy.scripts || privacy.connections) process.exitCode=1;
       console.log(JSON.stringify(result));
       if (!result.pass)process.exitCode=1;
     } finally {await context.close();}

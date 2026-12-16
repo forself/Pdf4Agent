@@ -1,5 +1,8 @@
 import './app-copy.js';
+import {initDesk,drawTool,visibleTools,refreshDesk} from './desk.js';
+import {initWorkroom} from './workroom.js';
 import { initStudio } from './studio.js';
+import { initPrivacy } from './privacy-ui.js';
 import './advanced-copy.js';
 import './office-copy.js';
 import './office-export-copy.js';
@@ -14,6 +17,7 @@ import { defaultOcrScales } from './advanced-config.js';
 import { openPersonalDictionary, showLesson } from './personal-dictionary.js';
 import { readPersonalState } from './personal-state.js';
 
+const sensitive = globalThis.Pdf4AgentPrivacy?.sensitive === true;
 initializeUI();
 const $ = id => document.getElementById(id);
 mountProgress($('progressArea'));
@@ -167,9 +171,10 @@ function resetFiles() {
 function renderTools() {
   destroyWithin($('toolGrid')); $('toolGrid').replaceChildren();
   const query = state.query.trim().toLocaleLowerCase();
-  const filtered = toolDefinitions.filter(tool => (state.category === 'all' || tool.category === state.category) &&
+  const filtered = visibleTools.filter(tool => (state.category === 'all' || tool.category === state.category) &&
     [t(tool.titleKey), t(tool.descriptionKey), tool.id, tool.id === 'images' ? 'PNG JPG JPEG' : ''].join(' ').toLocaleLowerCase().includes(query));
-  filtered.forEach(tool => featureCard($('toolGrid'), tool, openTool));
+  filtered.forEach(tool => drawTool(featureCard($('toolGrid'), tool, openTool),tool));
+  refreshDesk(state.category,query,filtered.length);
   $('emptySearch').classList.toggle('hidden', filtered.length > 0);
 }
 function updateHeadings() {
@@ -177,7 +182,7 @@ function updateHeadings() {
     const tool = currentTool(); $('workTitle').textContent = t(tool.titleKey); $('workDescription').textContent = t(tool.descriptionKey);
     $('breadcrumb').textContent = w('desk') + ' / ' + t(tool.titleKey);
   } else {
-    label($('toolsTitle'), state.category === 'all' ? 'findTool' : state.category);
+    label($('toolsTitle'), state.category);
     $('breadcrumb').textContent = w('desk') + ' / ' + w(state.category);
   }
   label($('uploadTitle'),officeFormat()?'office.selectOffice':currentTool()?.input==='html'?'advanced.selectHtml':isImages()?'selectImages':'selectPdf',{format:officeFormat()?.toUpperCase()});
@@ -190,8 +195,7 @@ function showHome(category = 'all') {
   if (state.busy || state.loading) { notify(w('busy')); return; }
   resetFiles(); state.tool = null; state.category = category;
   $('homeView').classList.remove('hidden'); $('workspace').classList.add('hidden');
-  $('homeBtn').classList.toggle('active', category === 'all');
-  document.querySelectorAll('[data-category]').forEach(button => button.classList.toggle('active', button.dataset.category === category));
+  if(category==='all' && !state.query) $('deskNav').scrollLeft=0;
   updateHeadings(); renderTools(); window.scrollTo(0, 0);
 }
 function renderSettings(values = {}) {
@@ -216,6 +220,10 @@ function renderSettings(values = {}) {
   state.options = readToolOptions($('toolOptions'));
   if (state.tool === 'ocr') {
     const host = $('toolOptions').querySelector('[data-field="smartCorrection"]');
+    if (sensitive) {
+      host.append(node('p','help',t('personal.sensitive')));
+      return;
+    }
     action(host,'personal.title',openPersonalDictionary,{attributes:{id:'personalOpen',type:'button'}});
     action(host,'personal.rerun',()=>{
       if (state.busy || state.loading) return;
@@ -357,13 +365,15 @@ async function collectOptions() {
       delete options.smartCorrection;
     } else if (options.smartCorrection !== false) {
       options.reviewCorrections = true;
-      try {
-        const {enabled,entries} = await readPersonalState();
-        if (enabled) {
-          options.personalTerms = entries;
-          options.allowLearning = true;
-        }
-      } catch { notify(t('personal.error')); }
+      if (!sensitive) {
+        try {
+          const {enabled,entries} = await readPersonalState();
+          if (enabled) {
+            options.personalTerms = entries;
+            options.allowLearning = true;
+          }
+        } catch { notify(t('personal.error')); }
+      }
     }
   }
   if (['extract', 'delete'].includes(state.tool)) {
@@ -687,7 +697,10 @@ function languageChanged() {
   if (runningResource) showResource(runningResource);
   applyTheme(document.documentElement.dataset.theme || 'light'); refresh();
 }
-$('homeBtn').onclick = () => showHome(); $('backBtn').onclick = () => showHome(); document.querySelector('.brand').onclick = event => { event.preventDefault(); showHome(); };
+$('resetFilter').onclick=()=>{
+  state.query=''; mountSearch(); showHome(); $('toolSearch').focus({preventScroll:true});
+};
+$('homeBtn').onclick = () => {if (!state.busy&&!state.loading) {state.query='';mountSearch();}showHome();}; $('backBtn').onclick = () => showHome(); document.querySelector('.brand').onclick = event => { event.preventDefault(); showHome(); };
 $('categoryNav').onclick = event => { const button = event.target.closest('[data-category]'); if (button) showHome(button.dataset.category); };
 $('fileInput').onchange = event => addFiles(event.target.files); $('clearBtn').onclick = () => { if (state.busy || state.loading) return; resetFiles(); status('noFiles'); };
 $('dropzone').onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); $('fileInput').click(); } };
@@ -715,12 +728,15 @@ applyTheme(theme); $('themeBtn').onclick = () => { const value = document.docume
 mountLanguageSelector($('languageControl')); window.addEventListener('app-language-changed', languageChanged);
 mountSearch(); updateHeadings(); renderTools(); refresh();
 initStudio();
+initPrivacy();
+initWorkroom();
+initDesk();
 window.addEventListener('beforeunload', event => { if (state.busy || state.loading || state.results.length) { event.preventDefault(); event.returnValue = ''; } });
 window.pdfToolboxDiagnostics = async () => {
   const revision=state.revision,previewRevision=state.previewRevision,candidate=state.candidate;
   const renderToken=state.previewToken,rendered=state.rendered?{...state.rendered}:null,tool=state.tool;
-  const previewResults=await Promise.all(candidate.map(async result=>({name:result.name,mime:result.mime,sha256:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',result.bytes))).map(value=>value.toString(16).padStart(2,'0')).join('')})));
+  const previewResults=sensitive?[]:await Promise.all(candidate.map(async result=>({name:result.name,mime:result.mime,sha256:Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',result.bytes))).map(value=>value.toString(16).padStart(2,'0')).join('')})));
   const viewReady=currentTool()?.engine!=='officeExport'||Boolean(rendered&&renderToken===state.previewToken&&rendered.pageIndex===state.pageIndex);
   return {tool,revision,previewRevision,previewReady:viewReady&&revision===state.revision&&candidate===state.candidate&&previewRevision===revision&&candidate.length>0&&!state.preparing,
-    previewResults,rendered,componentDiagnostics:getComponentDiagnostics().map(({type,connected,instance})=>({type,connected,constructorName:instance.constructor.name})),language:getLanguage()};
+    previewResults,rendered:sensitive?null:rendered,componentDiagnostics:getComponentDiagnostics().map(({type,connected,instance})=>({type,connected,constructorName:instance.constructor.name})),language:getLanguage()};
 };

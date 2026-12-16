@@ -11,7 +11,7 @@ async(page)=>{
   page.context().on('request',request=>{if(!/^(data:|blob:)/.test(request.url()))report.requests.push({url:request.url(),method:request.method(),postBytes:(request.postData()||'').length});});
   await page.context().route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
   await page.setViewportSize({width:1440,height:1000});
-  async function installReader(){await page.evaluate(()=>{window.__reverseRead=async path=>{for(let i=0;i<30;i++){const response=await fetch('/'+path+'?artifact='+i);if(response.ok)return new Uint8Array(await response.arrayBuffer());await new Promise(resolve=>setTimeout(resolve,100));}throw Error('Saved artifact not available: '+path);};});}
+  async function installReader(){await page.evaluate(()=>{window.__reverseRead=async path=>{for(let i=0;i<30;i++){const response=await (window.__testAsset || fetch)('/'+path+'?artifact='+i);if(response.ok)return new Uint8Array(await response.arrayBuffer());await new Promise(resolve=>setTimeout(resolve,100));}throw Error('Saved artifact not available: '+path);};});}
   await installReader();
   async function open(format){if(await page.locator('#workspace').isVisible())await page.locator('#backBtn').click();await page.locator(`[data-tool="pdf-${format}"]`).click();}
   async function field(name,value){const selector=page.locator('#select-'+name);if(await selector.count()){await selector.click();await page.locator(`.dropdown__menu:visible .dropdown__option[data-value="${value}"]`).click();}else{const input=page.locator(`[name="${name}"]`).first();await input.fill(value);await input.dispatchEvent('change');}}

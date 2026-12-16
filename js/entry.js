@@ -1,6 +1,11 @@
 // file: uses classic scripts from the extracted folder; HTTP(S) uses native modules.
 (async () => {
   const startup = globalThis.Pdf4AgentStartup;
+  if (location.protocol==='file:' && new URLSearchParams(location.search).get('sensitive')==='1' &&
+      !globalThis.Pdf4AgentPrivacy?.sensitive) {
+    startup.fail('js/entry-policy.js');
+    return;
+  }
   for (const path of startup.entry) {
     startup.start(path);
     try {

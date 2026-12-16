@@ -34,7 +34,7 @@ async (page) => {
   async function download(index,name){const event=page.waitForEvent('download');await page.locator(`[data-save="${index}"]`).click();const file=await event;const target=`${directory}/${name}`;await file.saveAs(target);return {path:target,name:file.suggestedFilename()};}
   async function read(path){return page.evaluate(async path=>{
     for(let attempt=0;attempt<25;attempt++){
-      const response=await fetch('/'+path+'?read='+attempt);
+      const response=await (window.__testAsset || fetch)('/'+path+'?read='+attempt);
       if(response.ok){const bytes=new Uint8Array(await response.arrayBuffer());if(bytes.length>40)return Array.from(bytes);}
       await new Promise(resolve=>setTimeout(resolve,100));
     }

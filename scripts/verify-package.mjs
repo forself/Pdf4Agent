@@ -24,6 +24,17 @@ if(!packaged.equals(await readFile(path.join(root,'downloads/Pdf4Agent.zip'))))t
 if(!(await readFile(path.join(root,'downloads/Pdf4Agent.zip.sha256'),'utf8')).startsWith(hash(packaged)+'  Pdf4Agent.zip'))throw Error('Static download checksum differs');
 for(const file of offline.files){digest.update(file);digest.update(await bytes(file));}
 if(digest.digest('hex').slice(0,20)!==offline.version)throw Error('Offline resource bytes do not match the ZIP manifest.');
+const privacy=await json('tests/privacy-report.json');
+const privacyChecks=['website','cancel','websiteIntegrity','cachedOfflineIntegrity','modifiedWebAsset',
+  'webScriptAndRequest','localOnlineGate','phoneLocales','modifiedLocalAsset','folderIntegrity','enterAndBlockLinks',
+  'reconnectLock','requestLockAndExit','scriptLock'];
+if (privacy.version!==release.version || !privacy.pass ||
+    hash(await bytes('js/privacy-hashes.js'))!==privacy.baselineSHA256 ||
+    !['chrome','msedge'].every(channel=>privacy.cases.some(row=>row.channel===channel && row.pass &&
+      row.localFiles>=row.hostedFiles && row.hostedFiles>100 && !row.errors.length && !row.external.length &&
+      privacyChecks.every(name=>row.checks.includes(name))))) throw Error('Missing privacy checks for this build');
+for(const file of ['PRIVACY.md','js/privacy-ui.js','js/privacy-copy.js','js/privacy-integrity.js',
+  'js/privacy-monitor.js','css/privacy.css','tests/desk.mjs','css/desk.css','css/dialogs.css','css/workroom.css','js/desk.js','js/tool-icons.js','js/workroom.js','tests/privacy-processing.mjs','tests/integrity.mjs','tests/privacy-monitor.mjs']) await bytes(file);
 const reports=['verification','advanced-verification','ocr-verification','offline-verification','office-verification','office-independent','advanced-engine-verification','advanced-native-verification','forms-verification','forms-independent','reverse-office-verification','reverse-office-independent','reverse-office-desktop','pdf-office-export-engine','office-export-writers-verification'];
 for(const name of reports){
  const file='tests/'+name+'-report.json';

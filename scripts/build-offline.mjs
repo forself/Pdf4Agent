@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {excludedOfficeRuntime} from './office-distribution.mjs';
-const root=fileURLToPath(new URL('../',import.meta.url)),files=['index.html','LICENSE','THIRD_PARTY_NOTICES.md'];
+const root=fileURLToPath(new URL('../',import.meta.url)),files=['index.html','sw.js','LICENSE','THIRD_PARTY_NOTICES.md'];
 async function walk(relative){for(const entry of await readdir(path.join(root,relative),{withFileTypes:true})){const child=relative+'/'+entry.name;if(excludedOfficeRuntime(child))continue;if(entry.isDirectory())await walk(child);else if(/\.(?:js|mjs|css|wasm|ttf|otf|png|jpg|gif|webp|bcmap|pfb|bin|icc|gz|txt|md|json)$/i.test(child)||child.startsWith('api/')||child==='vendor/office-full/frame.html'||child.startsWith('vendor/licenses/'))files.push(child);}}
 for(const directory of ['js','css','fonts','vendor','lib','licenses','api'])await walk(directory);
 files.sort();const hash=createHash('sha256');let bytes=0;

@@ -1,5 +1,5 @@
 {
-  "version": "1.10.0",
+  "version": "1.11.0",
   "protocol": "file:",
   "offline": true,
   "cases": [
@@ -9,7 +9,7 @@
       "checks": [
         "Bricks4Agent controls, step ordering, three languages and portable plan",
         "rejected unsafe plan, PDF preview, partial result and failed-only retry",
-        "OCR cancellation",
+        "OCR cancellation during startup and canvas encoding",
         "shipped two-page example, label-based naming and routing",
         "AcroForm JSON, CSV and XLSX downloads",
         "draw and use a page-region template",
@@ -26,7 +26,7 @@
       "checks": [
         "Bricks4Agent controls, step ordering, three languages and portable plan",
         "rejected unsafe plan, PDF preview, partial result and failed-only retry",
-        "OCR cancellation",
+        "OCR cancellation during startup and canvas encoding",
         "shipped two-page example, label-based naming and routing",
         "AcroForm JSON, CSV and XLSX downloads",
         "draw and use a page-region template",

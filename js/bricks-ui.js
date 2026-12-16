@@ -12,7 +12,63 @@ Locale.setLang(language);
 export function t(key,params){const source=String(key??'');return Locale.t(sourceKeys.get(source)||source,params);}
 export function getLanguage(){return language;}
 export function setLanguage(value){if(!supportedLanguages.some(item=>item.value===value)||language===value)return;language=value;Locale.setLang(value);document.documentElement.lang=value==='zh-TW'?'zh-Hant':value;try{localStorage.setItem('pdfToolbox.language',value);}catch{}translateDOM(document.body);refreshLanguageControl();window.dispatchEvent(new CustomEvent('app-language-changed',{detail:{language:value}}));}
-function track(instance,type,element=instance.element,extra={}){records.set(element,{element,instance,type,...extra});return instance;}
+let listboxId=0;
+// Searchable dropdowns already handle their keys. Add keyboard operation to the
+// select-only variant via the public component state and its live options.
+function connectListbox(component) {
+  const {selector,menu,input}=component;
+  if (!selector || !menu || input || selector.hasAttribute('tabindex')) return;
+  const id='desk-listbox-'+(++listboxId);
+  menu.id=id; menu.setAttribute('role','listbox');
+  selector.setAttribute('role','combobox');
+  selector.setAttribute('aria-controls',id);
+  const item=index=>menu.querySelector('[data-index="'+index+'"]');
+  const sync=()=>{
+    const state=component.snapshot();
+    selector.tabIndex=state.availability==='disabled'?-1:0;
+    selector.setAttribute('aria-expanded',String(state.open));
+    selector.setAttribute('aria-disabled',String(selector.tabIndex<0));
+    selector.removeAttribute('aria-activedescendant');
+    if (!state.open) return;
+    for (const opt of menu.querySelectorAll('[data-index]')) {
+      opt.id=id+'-'+opt.dataset.index;
+      opt.setAttribute('role','option');
+      opt.setAttribute('aria-selected',String(opt.dataset.value===String(component.getValue())));
+      if (Number(opt.dataset.index)===state.highlightIndex && state.highlightIndex>=0) selector.setAttribute('aria-activedescendant',opt.id);
+    }
+  };
+  const observer=new MutationObserver(sync);
+  observer.observe(menu,{childList:true,attributes:true,attributeFilter:['style']});
+  sync();
+  selector.addEventListener('keydown',event=>{
+    const state=component.snapshot(),key=event.key;
+    if (state.availability==='disabled') return;
+    if (key==='Tab') {component.close();return;}
+    if (key==='Escape' && state.open) {event.preventDefault();component.close();return;}
+    if (!['Enter',' ','ArrowDown','ArrowUp','Home','End'].includes(key))return;
+    event.preventDefault();
+    const choose=key==='Enter'||key===' ';
+    if(choose && state.open && state.highlightIndex>=0) {
+      item(state.highlightIndex)?.click();return;
+    }
+    if (!state.open) component.open();
+    const items=component.snapshot().filteredItems;
+    const indices=items.map((_,i)=>i).filter(i=>!items[i].disabled);
+    if (!indices.length) return;
+    let index=indices.indexOf(state.highlightIndex);
+    if (choose) index=indices.findIndex(i=>items[i].value===component.getValue());
+    else if (key==='Home') index=0;
+    else if (key==='End') index=indices.length-1;
+    else index+=key==='ArrowUp'?-1:1;
+    const next=indices[Math.max(0,Math.min(index,indices.length-1))];
+    component.send('SET_HIGHLIGHT',{index:next});
+    item(next)?.scrollIntoView({block:'nearest'});
+  });
+}
+function track(instance,type,element=instance.element,extra={}){
+  if(type==='Dropdown')connectListbox(instance);
+  records.set(element,{element,instance,type,...extra});return instance;
+}
 const constructors={BasicButton,FeatureCard,Notification,TextInput,NumberInput,Dropdown,Checkbox,Progress};
 export function mountComponent(name,host,options={}){const Constructor=constructors[name];if(!Constructor||typeof Constructor.prototype.mount!=='function')throw new Error('Unsupported mountable Bricks4Agent component: '+name);const instance=new Constructor(options);instance.mount(host);instance.element.dataset.bricksMounted=name;track(instance,name,instance.element,{input:instance.input||null});return instance;}
 export function getComponentDiagnostics(){return Array.from(records.values()).filter(record=>record.element.isConnected).map(record=>({element:record.element,instance:record.instance,type:record.type,connected:record.element.isConnected}));}
@@ -24,7 +80,7 @@ export function mountButtons(root){const buttons=Array.from(root.querySelectorAl
 export function setButtonLabel(element,key,params){return replaceButton(element,{key,params});}
 export function setHTML(root,markup){destroyWithin(root);root.innerHTML=raw(markup).__html;translateDOM(root);mountButtons(root);mountCheckboxes(root);}
 export function mountCheckboxes(root){for(const original of Array.from(root.querySelectorAll('input[type="checkbox"]:not([data-bricks-mounted])'))){const labelKey=original.dataset.i18nAriaLabel||original.getAttribute('aria-label')||'';const component=new Checkbox({label:'',checked:original.checked,disabled:original.disabled}),input=component.input;for(const attribute of original.attributes)if(!['class','style','type','checked','disabled'].includes(attribute.name))input.setAttribute(attribute.name,attribute.value);input.dataset.bricksMounted='Checkbox';input.setAttribute('aria-label',t(labelKey));component.mount(original.parentNode);original.replaceWith(component.element);track(component,'Checkbox',component.element,{input});}}
-export function featureCard(root,tool,onClick){const component=new FeatureCard({title:t(tool.titleKey||tool.title),description:t(tool.descriptionKey||tool.desc),badge:tool.popular?t('common.popular'):'',badgeColor:'var(--cl-primary)',elevated:false,onClick:()=>onClick(tool.id),customData:{tool:tool.id}});component.element.classList.add('tool-card');component.element.dataset.tool=tool.id;component.element.dataset.bricksMounted='FeatureCard';component.element.setAttribute('aria-label',t(tool.titleKey||tool.title));component.setLightMode(true);component.mount(root);track(component,'FeatureCard');return component;}
+export function featureCard(root,tool,onClick){const component=new FeatureCard({title:t(tool.titleKey||tool.title),description:t(tool.descriptionKey||tool.desc),elevated:false,onClick:()=>onClick(tool.id),customData:{tool:tool.id}});component.element.classList.add('tool-card');component.element.dataset.tool=tool.id;component.element.dataset.bricksMounted='FeatureCard';component.element.setAttribute('aria-label',t(tool.titleKey||tool.title));component.setLightMode(true);component.mount(root);track(component,'FeatureCard');return component;}
 export function notify(message){if(notification)notification.close();let element;notification=new Notification({message:t(message),position:'bottom-center',duration:4500,onClose:()=>{if(element)records.delete(element);}});notification.show();element=notification.element;element.setAttribute('role','status');element.setAttribute('aria-live','polite');track(notification,'Notification',element);}
 export function translateDOM(root=document.body){const nodes=[];if(root.matches?.('[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]'))nodes.push(root);nodes.push(...root.querySelectorAll('[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]'));for(const element of nodes){if(element.dataset.i18n){if(records.get(element)?.type==='BasicButton'){setButtonLabel(element,element.dataset.i18n);continue;}if(!element.dataset.bricksMounted)element.textContent=t(element.dataset.i18n);}for(const[attribute,key]of[['placeholder','i18nPlaceholder'],['aria-label','i18nAriaLabel'],['title','i18nTitle']])if(element.dataset[key])element.setAttribute(attribute,t(element.dataset[key]));}}
 export const localizeDOM=translateDOM;
@@ -52,7 +108,7 @@ export function renderToolOptions(container,tool,{values={},onChange,extraFields
     const warning=document.createElement('p');warning.className='model-warning';warning.id=definition.name+'-warning';
     warning.textContent=t(definition.warningKey);host.insertBefore(warning,input);input.setAttribute('aria-describedby',warning.id);
    }
-   if(definition.download){const link=document.createElement('a');link.className='field-download';link.href=definition.download.href;link.textContent=t(definition.download.labelKey);link.target='_blank';link.rel='noopener';if(definition.warningKey)link.setAttribute('aria-describedby',definition.name+'-warning');host.append(link);}
+   if(definition.download&&!globalThis.Pdf4AgentPrivacy?.sensitive){const link=document.createElement('a');link.className='field-download';link.href=definition.download.href;link.textContent=t(definition.download.labelKey);link.target='_blank';link.rel='noopener';if(definition.warningKey)link.setAttribute('aria-describedby',definition.name+'-warning');host.append(link);}
    if(record.file){
     // A locale change rebuilds this field. Restore the browser's displayed choice too.
     try{const selected=new DataTransfer();selected.items.add(record.file);input.files=selected.files;}catch{}

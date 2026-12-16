@@ -210,7 +210,10 @@ try{
   for(const scenario of selected){
     const id=scenario[0];
     try {
-      report.cases.push(await exercise(page,scenario));
+      const completed=await exercise(page,scenario);
+      const status=await page.evaluate(()=>Pdf4AgentMonitor.snapshot());
+      assert.deepEqual(status,{supported:true,events:[],scripts:0,connections:0},'Unexpected privacy signal during '+id+' '+JSON.stringify(status));
+      report.cases.push(completed);
       console.log('PASS',id);
     }catch(err){
       const state=await page.locator('#status').innerText().catch(()=>'');

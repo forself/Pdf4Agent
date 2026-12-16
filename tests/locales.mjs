@@ -13,7 +13,7 @@ function flatten(object,prefix='',result={}){
   return result;
 }
 const flat=Object.fromEntries(supportedLanguages.map(({value})=>[value,flatten(catalogs[value])]));
-for (const filename of ['advanced-copy.js', 'office-copy.js', 'office-export-copy.js']) {
+for (const filename of ['privacy-copy.js', 'advanced-copy.js', 'office-copy.js', 'office-export-copy.js']) {
   const source=await readFile(new URL('../js/'+filename,import.meta.url),'utf8');
   vm.runInNewContext(source.replace(/^import[^\n]+\n/gm,''),{registerMessages:(language,namespace,messages)=>Object.assign(flat[language],flatten(messages,namespace))});
 }

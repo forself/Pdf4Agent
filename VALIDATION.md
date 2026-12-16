@@ -2,6 +2,25 @@
 
 日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
 
+## 1.11.0 隱私保護與執行環境（2026-12-16）
+
+- [新版操作介面](tests/desk.mjs) 檢查 1440、1024、820、768、390、320 像素視窗，繁中、英文與日文，淺色及深色。測試含工具搜尋、鍵盤操作、清除篩選、分類、觸控大小及頁面寬度。手動檢視首頁、編輯與批次流程畫面，調整深色圖示對比及手機按鈕。Taste Skill 作為既有工具介面的設計參考，未使用其行銷網站產生器。靜態文案檢查不涵蓋動態翻譯。設計工具回報 `GATE: OFF (no build active)`，此專案使用本身的實機瀏覽器測試。
+- [隱私面板測試](tests/privacy-report.json) 在 Chrome 和 Edge 各通過 14 項檢查。涵蓋網站、快取斷網重開、本機檔案、選擇資料夾、取消、同長度竄改、額外指令碼、不明請求、鎖定、重新連線、返回及三語觸控版面。網站比對 465 個核心檔案，解壓版比對 486 個。驗證結果綁定這次建置的雜湊表。
+- [監測器](tests/privacy-monitor.mjs) 檢查啟動前移除的標籤、動態嵌入與修改、重複載入、Blob 標籤、版本參數、請求方式、內容安全原則及紀錄遮蔽。[完整性測試](tests/integrity.mjs) 另包含雜湊錯誤、過大回應、缺檔、重複路徑、混合目錄、缺少 SHA-256 及中止。
+- [敏感模式實際處理](tests/privacy-processing.mjs) 先建立並啟用個人詞條，再斷網驗證該模式不讀寫詞庫。測試匯入資料包被拒、保留一般流程、拆分歸檔、印刷及 PP 手寫 OCR、下載 ZIP 與 PDF 文字回讀。返回一般模式後原詞庫仍在。兩款瀏覽器均無網頁錯誤或對外請求。
+- [Chrome](tests/file-ui-report.json) 與 [Edge](tests/file-edge-ui-report.json) 直接開啟 `file:`，逐項處理 31 個工具並比對預覽與下載檔。[HTTP 介面](tests/release-ui-report.json) 共 46 個案例與 28 項檢查。測試工具在頁面以外讀回輸出，避免將測試本身的額外請求混入正常操作。批次 OCR 在圖片編碼期間取消的測試已加入 [Studio](tests/studio.mjs)。
+- 測試使用桌面瀏覽器與觸控視窗模擬。斷網透過瀏覽器離線設定及請求記錄驗證。這些結果不代表手機實機測試、完整端點監控或第三方安全稽核。限制請見 [隱私說明](PRIVACY.md)。
+
+**Release checks.** On Chrome and Edge the privacy panel passed 14 checks each, including a cached offline reload, modified assets, redacted alerts, reconnection locking and touch layouts. Both browsers processed real local fixtures without personal dictionary access in sensitive mode. The 31 file-based tools and 46 web cases were exercised separately in standard mode. Mobile layouts used desktop browser emulation.
+
+```sh
+node tests/desk.mjs
+npm run test:privacy
+node tests/privacy.mjs --root "<extracted directory>"
+node tests/privacy-processing.mjs --handwriting
+node tests/privacy-processing.mjs --handwriting --channel msedge
+```
+
 ## 1.10.0 批次處理、欄位擷取與個人詞庫（2026-12-16）
 
 以 Chrome 桌面寬度 1360 及 Edge 行動版寬度 390，在瀏覽器斷網且封鎖 Service Worker 的新環境中直接開啟 `index.html`。兩邊分別執行八組整合檢查，包含流程排序與三語切換、錯誤匯入保留原設定、預覽與部分失敗重試、OCR 取消、電子表單三種匯出、框選範本、資料包確認及個人詞庫影響檔名。行動測試是瀏覽器模擬，未涵蓋實體裝置。[離線介面紀錄](tests/studio-report.json)

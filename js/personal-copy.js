@@ -1,6 +1,7 @@
 import {registerMessages,t} from './bricks-ui.js';
 
 const labels = {
+  sensitive:['敏感文件模式只使用內建校正規則，不讀取或記錄個人詞庫。','Sensitive mode uses built-in corrections only. Your dictionary stays unread and unchanged.','機密文書モードでは内蔵の補正規則のみを使用し、個人辞書の読み書きは行いません。'],
   title:['個人校正詞庫','Personal dictionary','個人補正辞書'],
   enable:['啟用個人詞庫','Enable personal dictionary','個人辞書を有効化'],
   intro:['適用於 PP 手寫辨識的智慧校正。只記住你明確確認的字詞與指定的相鄰字，不儲存原稿。','Used by PP handwriting with smart correction. Only words and adjacent characters you explicitly confirm are saved. Scans are never stored.','PP 手書きのスマート補正で使用。明示的に確認した語句と指定した隣接文字のみ保存し、原稿は保存しません。'],

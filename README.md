@@ -4,6 +4,20 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.11 工具首頁、隱私檢查與敏感文件模式
+
+首頁左側可依類別篩選工具，手機則在工具列左右滑動。按 `/` 聚焦搜尋，按 `Esc` 清除搜尋。結果只有一項時按 `Enter` 可直接進入。手機在加入文件後可跳至設定。批次表單擷取會先依畫面高度縮放預覽，可用「符合寬度」查看細節。
+
+**Find a tool.** Use the sidebar or swipe through categories on mobile. Press `/` to search, `Esc` to clear and `Enter` to open a single result. On small screens jump from selected files to settings. In the field editor, use **Fit width** for a closer view.
+
+首頁上方「隱私檢查」會顯示瀏覽器連線狀態、非預期指令碼與資源請求，並可依需求核對核心檔案的 SHA-256。紀錄只在本頁記憶體保留，不保存網址、檔名或請求內容。
+
+處理敏感文件前，先下載並解壓 ZIP、中斷網路，直接開啟 `index.html`。按「隱私檢查」→「選擇資料夾並驗證」，確認檔案相符後選「啟用並重新載入」，再開啟文件。敏感模式僅限本機離線網頁。個人詞庫與外部連結會停用，重新連線時會鎖定畫面。瀏覽器無法保證系統層完全離線。
+
+**Privacy check.** Inspect browser network status, unexpected scripts and requests, and verify core files. For sensitive documents, extract the ZIP, disconnect, open `index.html`, select **Privacy check** and verify the folder. Choose **Enable and reload** before selecting documents. This local mode disables dictionary access and external links, and locks the workspace on reconnection. Browser checks cannot guarantee system-wide isolation.
+
+[操作指南與限制 / Privacy guide and limitations](PRIVACY.md)
+
 ## v1.10 批次處理、表單擷取與個人詞庫
 
 首頁選「建立流程」，可用拖曳或箭頭排列文字辨識、分割、欄位擷取、命名及分類。一次處理多份來源，成功的結果打包成 ZIP，失敗的項目可另外重試。「表單擷取」可讀取電子欄位、框選固定區域或尋找標籤右側的文字，匯出 JSON、CSV 與 Excel。

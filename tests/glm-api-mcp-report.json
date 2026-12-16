@@ -6,7 +6,7 @@
     "bytes": 775849539,
     "sha256": "403b36f36d09d28d218ce54c01e5ae0da6dbaa516b5514c9ef02264b9da90a88"
   },
-  "inputSHA256": "5b2cc80e24a940059a31b805a0c53077bd6175c3af614d9bfe3f386041138138",
+  "inputSHA256": "077789082e707df364b84e9c7e6bd8775a01824a7aa2bf26f86cb89cb7cf4b86",
   "api": {
     "crossOrigin": true,
     "externalRequests": 0,
@@ -17,6 +17,6 @@
   },
   "ordinaryLimitsChecked": true,
   "modelRequiresFileOrBlob": true,
-  "extractedText": "旅游景\r\n遊學教育有限公司 董事總經理\r\n中国内地，光伏发電\r\n中国智慧能源有限公司",
+  "extractedText": "OFFLINE OCR TEST\r\nDOCUMENT 2026\r\nHELLO WORLD",
   "apiAndMcpExtractionMatch": true
 }

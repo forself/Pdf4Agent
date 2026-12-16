@@ -1,0 +1,47 @@
+import {registerMessages} from './bricks-ui.js';
+
+const messages = {
+  open:['隱私檢查','Privacy check','プライバシー'],
+  title:['隱私與執行環境','Privacy and environment','プライバシーと実行環境'],
+  context:['使用方式','Application source','起動方法'],
+  network:['瀏覽器連線狀態','Browser network status','ブラウザーの接続状態'],
+  web:['網站版','Website','ウェブ版'],
+  file:['本機檔案','Local files','ローカルファイル'],
+  online:['連線中','Online','オンライン'],
+  offline:['已離線','Offline','オフライン'],
+  unknown:['無法判定','Unknown','不明'],
+  scripts:['非預期指令碼','Unexpected scripts','想定外のスクリプト'],
+  connections:['非預期連線或資源','Unexpected requests','想定外の通信・リソース'],
+  none:['未觀察到','None observed','検出なし'],
+  count:['{n} 筆紀錄','{n} events','{n} 件'],
+  history:['查看最近紀錄（僅限本頁）','Recent events in this tab','このタブの最近の記録'],
+  warning:['環境異常，請先檢查','Review privacy alerts','環境を確認してください'],
+  incident:['發現非預期指令碼或請求，可能來自瀏覽器擴充功能或防護軟體。紀錄包含已攔截的嘗試，無法據此判定資料是否外傳。請暫停開啟敏感文件。','Unexpected scripts or requests may come from browser extensions or security software. Events include blocked attempts and do not prove a transfer. Avoid opening sensitive files.','想定外のスクリプトや通信を検出しました。拡張機能や保護ソフトが原因の場合があります。遮断した試行も含み、送信の証拠とは限りません。機密文書を開かないでください。'],
+  unsupported:['無法完整啟用檢查，請使用新版瀏覽器並確認程式檔案齊全。','Checks unavailable. Use a current browser and a complete copy of the app.','チェックを実行できません。最新ブラウザーとアプリの全ファイルをご確認ください。'],
+  integrity:['核心程式完整性 · SHA-256','Core integrity · SHA-256','主要コードの整合性 · SHA-256'],
+  hintFile:['請選擇含 index.html 的解壓資料夾。只在本機讀取清單內的程式檔。結果只代表所選副本。','Select the extracted folder containing index.html. Only listed code files are read locally. Results cover the selected copy.','index.html がある展開先を選択してください。対象コードだけを端末で検査します。結果は選んだコピーに限ります。'],
+  hintWeb:['比對快取或本站提供的核心檔案，可能會下載靜態資源。按需載入的選用引擎不在此範圍。','Compare cached or same-site core files. This may download static resources. Optional on-demand engines are excluded.','キャッシュまたは当サイトの主要ファイルを照合します。静的ファイルを取得する場合があります。追加エンジンは対象外です。'],
+  pick:['選擇資料夾並驗證','Verify folder','フォルダーを選んで検証'],
+  verify:['驗證核心檔案','Verify core files','主要ファイルを検証'],
+  pending:['尚未驗證','Not checked','未検証'],
+  checking:['已檢查 {done} / {total}','Checked {done} / {total}','確認中 {done} / {total}'],
+  verified:['{n} 個檔案一致','{n} files match','{n} ファイルが一致'],
+  failed:['{bad} 個不符，{missing} 個無法讀取','{bad} mismatches, {missing} unreadable','不一致 {bad} 件、読取不可 {missing} 件'],
+  mismatch:['核心檔案不符或無法讀取。請確認版本與資料夾，必要時重新下載並驗證。','Core files differ or could not be read. Check the version and folder, or download a fresh copy and verify it.','主要ファイルが不一致または読取不可です。バージョンとフォルダーを確認し、必要に応じて再取得して検証してください。'],
+  error:['無法驗證，請檢查資料夾或瀏覽器支援。','Check the folder and browser support. Verification could not finish.','検証できません。フォルダーとブラウザーの対応状況を確認してください。'],
+  cancel:['取消驗證','Cancel check','検証を中止'],
+  mode:['敏感文件模式','Sensitive document mode','機密文書モード'],
+  get:['下載離線 ZIP','Download offline ZIP','オフライン ZIP を取得'],
+  enter:['啟用並重新載入','Enable and reload','有効にして再読込'],
+  exit:['結束並重新載入','Exit and reload','終了して再読込'],
+  needFile:['請先下載並解壓 ZIP，斷網後開啟 index.html，再從隱私檢查啟用。此模式會停用個人詞庫與外部連結。','Extract the ZIP, disconnect, open index.html and enable this mode in Privacy check. It disables the personal dictionary and external links.','ZIP を展開し、回線を切って index.html を開き、ここで有効にしてください。個人辞書と外部リンクが無効になります。'],
+  needOffline:['請先中斷網路，待瀏覽器顯示已離線後再啟用。','Disconnect first and wait for the browser to report offline.','回線を切り、オフラインと表示されるまでお待ちください。'],
+  ready:['建議先驗證資料夾。啟用後停用個人詞庫及外部連結，恢復連線時鎖定畫面。切換模式會清除本頁工作，請先儲存。','Verify your folder first if possible. The personal dictionary and external links will be disabled. Reconnecting locks the screen. Save your work before switching modes.','事前にフォルダーの検証を推奨します。個人辞書と外部リンクは無効になり、再接続時に画面をロックします。切替前に作業を保存してください。'],
+  active:['個人詞庫與外部連結已停用。恢復連線時會鎖定畫面。結束模式會清除本頁工作，請先儲存。','The personal dictionary and external links are disabled. Reconnecting locks the screen. Save results before exiting.','個人辞書と外部リンクは無効です。再接続すると画面をロックします。終了前に作業を保存してください。'],
+  locked:['畫面已鎖定。請再次中斷網路以繼續，或結束模式並捨棄本頁工作。','Screen locked. Disconnect to resume, or exit and discard this session.','画面をロックしました。再び回線を切ると再開できます。終了すると作業内容は失われます。'],
+  stopped:['已鎖定文件操作。請結束模式，檢查環境後再重新開啟。未儲存的結果會遺失。','Document access locked. Exit and check the environment before reopening. Unsaved results will be lost.','文書の操作をロックしました。終了して環境を確認してください。未保存の結果は失われます。'],
+  note:['連線狀態由瀏覽器提供。檢查僅涵蓋本頁可見的活動，無法保證實際斷網、檢查系統軟體或證明程式來源可信。','Network status is a browser hint. Checks cover only activity visible to this page. They cannot prove disconnection, inspect system software or authenticate the app.','接続状態はブラウザーの推定です。検査はページから見える動作に限られ、実際の切断、端末ソフトの動作、配布元の真正性は保証できません。']
+};
+for (const [i,locale] of ['zh-TW','en','ja'].entries()) {
+  registerMessages(locale,'privacy',Object.fromEntries(Object.entries(messages).map(([key,row])=>[key,row[i]])));
+}

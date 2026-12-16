@@ -62,6 +62,7 @@ const newSession=mode=>({mode,files:[],packs:{},selected:0,dirty:false,attempts:
   steps:(mode==='forms'?['extract']:['split','rename','folder']).map(type=>defaults[type]())});
 
 export function initStudio() {
+  const sensitive=globalThis.Pdf4AgentPrivacy?.sensitive===true;
   const launch=document.getElementById('studioLaunch');
   const dialog=el(document.body,'dialog','flow-dialog');
   dialog.id='flowDialog';dialog.setAttribute('aria-labelledby','flowTitle');
@@ -75,7 +76,7 @@ export function initStudio() {
     const links=el(launch,'div','flow-actions');
     button(links,'new',w('create'),()=>open('batch'),{primary:true});
     button(links,'forms',w('forms'),()=>open('forms'));
-    button(links,'terms',w('terms'),()=>openPersonalDictionary());
+    if(!sensitive)button(links,'terms',w('terms'),()=>openPersonalDictionary());
   }
   function open(mode){
     if(!sessions.has(mode))sessions.set(mode,newSession(mode));
@@ -113,9 +114,9 @@ export function initStudio() {
     const tools=el(area,'div','flow-actions flow-plans');
     const load=el(tools,'input');load.type='file';load.accept='.json,application/json';load.hidden=true;
     load.id='planInput'; load.onchange=()=>{const file=load.files[0];load.value='';if(file) void readPlan(file);};
-    button(tools,'load',w('open'),()=>load.click());
+    button(tools,'load',w(sensitive?'openPlan':'open'),()=>load.click());
     button(tools,'save',w('save'),()=>savePlan(false));
-    button(tools,'profile',w('profile'),()=>savePlan(true));
+    if(!sensitive)button(tools,'profile',w('profile'),()=>savePlan(true));
     button(tools,'reset',w('reset'),()=>{
       if(active.attempts.some(a=>a.output&&!a.saved)&&!confirm(w('discard')))return;
       active=newSession(active.mode);sessions.set(active.mode,active);render();
@@ -242,8 +243,10 @@ export function initStudio() {
         const file=el(picker,'input');file.type='file';file.accept='.zip,application/zip';file.id='flowPack';
         const packLabel=el(detail,'p','flow-tip',active.packs[key]?.name||'');
         file.onchange=()=>{if(file.files.length){active.packs[key]=file.files[0];packLabel.textContent=file.files[0].name;changed();}};
-        const link=el(detail,'a','flow-link',t(config.download.labelKey));
-        link.href=config.download.href;link.target='_blank';link.rel='noopener noreferrer';
+        if(!sensitive){
+          const link=el(detail,'a','flow-link',t(config.download.labelKey));
+          link.href=config.download.href;link.target='_blank';link.rel='noopener noreferrer';
+        }
         if(!glm)mountComponent('Checkbox',el(detail,'div','flow-field'),{
           label:w('smart'),checked:step.smartCorrection,onChange:update('smartCorrection')});
       }
@@ -290,6 +293,7 @@ export function initStudio() {
       const data=JSON.parse(await file.text());
       if(session!==active||controller)return;
       const profile=data?.kind==='pdf4agent-profile';
+      if(profile&&sensitive)throw Error(w('planOnly'));
       if(profile&&(data.version!==1||!data.dictionary||Object.keys(data).some(k=>!['version','kind','plan','dictionary'].includes(k))))throw Error(w('invalid'));
       const plan=validatePlan(profile?data.plan:data,getLanguage());
       if(profile&&!await importPersonalDictionary(data.dictionary))return;
@@ -376,7 +380,7 @@ export function initStudio() {
       const result=await runWorkflow({plan,signal,locale:getLanguage(),sourceIndices:indices,
         files:indices.map(i=>({name:session.files[i].name,bytes:session.files[i]})),
         ...(packKey?{[packKey]:session.packs[packKey]}:{}),
-        ...(ocr?.ocrMode==='handwriting'&&ocr.smartCorrection?{personalTerms:await getPersonalTerms()}:{}),
+        ...(!sensitive&&ocr?.ocrMode==='handwriting'&&ocr.smartCorrection?{personalTerms:await getPersonalTerms()}:{}),
         onProgress:item=>{
           progress.value=item.progress;
           tell([Math.floor(100*item.progress)+'%',item.name,w(item.type),item.message].filter(Boolean).join(' · '));

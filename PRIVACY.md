@@ -1,0 +1,52 @@
+# 隱私與執行環境 / Privacy and environment
+
+## 繁體中文
+
+在網站或解壓後的 `index.html` 開啟「隱私檢查」。面板分開列出使用方式、瀏覽器的連線提示、非預期指令碼與請求。頁面不會為了測試連線而向外部網站發送探測請求。離線快取就緒只表示有一份靜態資源副本。
+
+### 檢查程式
+
+- 網站版按「驗證核心檔案」，以 SHA-256 比對同站或瀏覽器快取中的核心程式、樣式、主頁和快取服務程式。可能下載靜態檔案。為保留按需載入，這項檢查略過選用 OCR、Office 引擎與本機專用檔案。
+- 本機版按「選擇資料夾並驗證」，選擇解壓後直接含有 `index.html` 的資料夾。瀏覽器可能用「上傳」說明資料夾授權，應用程式只在本機讀取清單中的檔案。請將私人文件另存。這項檢查包括本機程式包，核對的是所選副本。瀏覽器無法確認所選副本與使用中的資料夾是同一個。
+- 缺檔、不符或無法讀取時，暫緩處理敏感資料。先檢查資料夾版本、快取及防護軟體。必要時從可信來源重新下載。在 Windows 可使用 `Get-FileHash .\Pdf4Agent.zip -Algorithm SHA256` 與獨立取得的發行校驗碼比對。
+- 本頁使用隨版提供的雜湊表。這項檢查無法驗證雜湊表自身、執行中記憶體、未列入的額外檔案、第三方安裝程式或整個發行來源。外掛手寫模型由原本的載入程序另行驗證。
+
+### 處理敏感文件
+
+1. 下載離線 ZIP 並解壓。預先準備選用的手寫模型 ZIP。先儲存現有工作。中斷電腦的網路連線，直接開啟解壓資料夾內的 `index.html`。選「隱私檢查」，建議先核對資料夾。
+2. 按「啟用並重新載入」。確認畫面顯示「敏感文件模式」及「已離線」，再選取私人文件。瀏覽器回報連線中、監測無法使用或偵測到異常時，無法由面板啟用。模式只適用於本機檔案入口，網站快取、API 和 MCP 各有自己的執行環境。切換會建立全新頁面，驗證結果也會重設。
+3. 原有本機傳輸限制會保留，另限制頁框和背景工作程式，停用外部導覽、個人詞庫的讀寫與學習、含詞庫的資料包、模型下載連結與首頁自我打包。支援本機模型、內建校正、批次流程與主動下載結果。頁面要求瀏覽器停用拼字檢查和自動填寫，瀏覽器仍可能自行決定。語言與主題偏好仍可保留。
+4. 恢復連線會遮蔽工作區並鎖定操作。重新斷網即可繼續。本機已開始的運算可能在背景完成。偵測到非預期活動或完整性不符時，鎖定會持續至結束模式。關閉模式會重新載入頁面並捨棄未儲存工作。這不會安全抹除記憶體、瀏覽紀錄、暫存、下載或雲端同步副本。敏感結果請存放在受控資料夾。
+
+### 警示的意義
+
+觀察範圍包括頁面中的指令碼標籤與異動、資源時間紀錄、瀏覽器內容安全原則事件及常見請求介面。依據發行檔案路徑與已知的版本參數判定。相同來源的不明路徑也會提示。記錄包括攔截的嘗試，同一請求可能產生多個訊號。監測器只在目前頁面記憶體保留最近 48 筆的時間、事件類別與技術代號。重新載入即清除。
+
+例如 `source` 代表非預期指令碼來源、`inline` 代表內嵌指令碼、`policy` 表示觸發瀏覽器限制、`fetch` 表示觀察到非預期的請求呼叫。警示可能來自保護軟體或瀏覽器擴充功能，不能據以認定有文件外傳。
+
+頁面無法觀察全部擴充功能、系統層流量、較早執行的程式、其他分頁、隔離框架和背景程序內部活動。本機為 PDF.js 與 OCR 保留 Blob 工作程式和模組匯入。連線狀態依照瀏覽器提示，無法證明實體網路確實關閉。涉及高敏感度資料時，請在可信裝置上實際斷網，避免雲端同步路徑。
+
+## English
+
+Open **Privacy check** in the website or extracted `index.html`. The panel distinguishes the app source, browser network hint, unexpected scripts and unexpected requests. It sends no connectivity probes. An installed offline cache indicates available assets only.
+
+### Verify the app
+
+On the website, **Verify core files** compares the same-site or cached core scripts, styles, entry HTML and service worker with bundled SHA-256 hashes. It may retrieve static assets. Optional OCR and Office engines and portable-only bundles are excluded on the web to preserve lazy loading.
+
+For local files, **Verify folder** asks for the extracted directory containing `index.html`. A browser may call this an upload. The checker reads only listed assets locally, including the portable bundles. Keep personal files separate. Results cover the selected copy. The browser cannot establish that it matches the running directory. Resolve missing or mismatched files before using sensitive documents. Check your version, cache and security software or download a fresh copy. For an independent check compare `Get-FileHash .\Pdf4Agent.zip -Algorithm SHA256` with a trusted release checksum.
+
+The bundled baseline cannot authenticate itself, running memory, unlisted files or the distributor. Optional handwriting ZIPs are checked separately by their loaders.
+
+### Sensitive document mode
+
+1. Download and extract the offline ZIP. Prepare optional model ZIPs first. Save current work, disconnect from the network and open the extracted `index.html`. Verify the folder if possible.
+2. In **Privacy check**, choose **Enable and reload**. Confirm **Sensitive document mode** and **Offline** before selecting files. The panel requires an offline browser hint, available monitoring and no active alerts. This mode is specific to the file entry. A cached website, the API and MCP run separately. Switching creates a fresh page and resets verification results.
+3. Local connection restrictions remain in effect with tighter frame and worker policies. External links, personal dictionary reads, writes and teaching, dictionary profile imports, model download links and repackaging are disabled. Local models, built-in correction, workflows and explicit downloads remain available. The app asks the browser to disable spell checking and autofill. The browser controls these features. Theme and language preferences remain enabled.
+4. Reconnecting masks the workspace and locks interaction until the browser reports offline again. Existing local computations may finish. Unexpected activity or a failed integrity check keeps the workspace locked until exit. Exiting reloads the page and discards unsaved work. This cannot securely erase memory, history, temporary files, downloads or synced copies. Use a controlled, unsynced directory for sensitive output.
+
+### Interpreting alerts
+
+The page observes script elements and changes, resource timing, content security policy events and common browser request APIs. The rules check shipped paths and known version parameters, including same-origin requests. Blocked attempts can appear and one attempt can generate multiple signals. Only the last 48 event times, types and technical codes are held in tab memory. Reloading clears them. Examples include `source` for unexpected script locations, `inline` for embedded scripts, `policy` for a policy violation and `fetch` for a request API call. Alerts can result from security software or extensions. They do not establish that data was sent.
+
+Coverage excludes activity outside this page's visibility, including some extensions, OS traffic, earlier code, other tabs, isolated frames and worker internals. Local PDF.js and OCR need blob workers and module imports. Browser connectivity hints cannot establish actual disconnection. Physically disconnect a trusted device for sensitive work and avoid synced folders.

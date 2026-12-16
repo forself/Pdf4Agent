@@ -92,6 +92,11 @@ async function transaction(update) {
 let pending = Promise.resolve();
 function access(update) {
   const run = async () => {
+    // Guard both IndexedDB and the in-memory fallback, including direct callers.
+    if (globalThis.Pdf4AgentPrivacy?.sensitive) {
+      if (update) throw unavailable();
+      return {...empty(),persistent:false};
+    }
     if (!storageFailed) {
       try {
         fallback = await transaction(update);
@@ -116,6 +121,7 @@ export async function getPersonalTerms() {
   return enabled ? entries : [];
 }
 export async function exportPersonalDictionary() {
+  if (globalThis.Pdf4AgentPrivacy?.sensitive) throw unavailable();
   const {entries} = await readPersonalState();
   return {kind:dictionaryKind,version:1,entries};
 }

@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'sha256-UP0QZg7irvSMvOBz9mH2PIIE28+57UiavRfeVea0l3g='; img-src 'self' blob: data:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <script src="js/entry-policy.js"></script>
+  <script src="js/privacy-hashes.js"></script>
+  <script src="js/privacy-monitor.js"></script>
+  <script src="js/privacy-integrity.js"></script>
+  <meta name="description" content="在瀏覽器內合併、分割與轉換 PDF，支援本機 OCR、表單擷取與批次處理。">
   <title>Pdf4Agent · PDF 工具箱</title>
   <link rel="icon" href="data:,">
   <link rel="describedby" type="application/json" href="api/catalog.json" title="Pdf4Agent tool catalog">
@@ -14,6 +18,10 @@
   <link rel="stylesheet" href="css/studio.css">
   <link rel="stylesheet" href="css/field-editor.css">
   <link rel="stylesheet" href="css/personal.css">
+  <link rel="stylesheet" href="css/privacy.css">
+  <link rel="stylesheet" href="css/desk.css">
+  <link rel="stylesheet" href="css/dialogs.css">
+  <link rel="stylesheet" href="css/workroom.css">
   <script src="js/startup.js"></script>
   <script defer data-boot-resource src="vendor/pdf-lib.min.js"></script>
   <script defer data-boot-resource src="vendor/fontkit.umd.min.js"></script>
@@ -27,31 +35,56 @@
   <script defer src="js/entry.js"></script>
 </head>
 <body>
+  <a class="desk-skip" href="#main" data-i18n="work.skip"></a>
+  <header id="mast">
+    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><i></i></span><span data-i18n="work.brand"></span></a>
+    <section id="privacyBar" aria-labelledby="privacyOpen">
+      <div id="privacySummary"><span class="privacy-shield" aria-hidden="true"></span><span id="privacyState" role="status"></span></div>
+      <button id="privacyOpen" class="text-button" data-i18n="privacy.open" aria-haspopup="dialog"></button>
+    </section>
+    <div class="mast-actions">
+      <div class="distribution"><button id="packageBtn" class="secondary" data-i18n="work.downloadApp"></button></div>
+      <div id="languageControl"></div>
+      <button id="themeBtn" class="text-button" data-i18n="work.dark"></button>
+    </div>
+  </header>
   <aside class="sidebar">
-    <a class="brand" href="#"><span class="brand-icon" aria-hidden="true">紙</span><span><span data-i18n="work.brand"></span><small>PDF TOOLBOX</small></span></a>
-    <div class="nav-label" data-i18n="work.desk"></div>
+    <div id="deskNav">
+      <div class="nav-label" data-i18n="work.categories"></div>
     <button class="nav-home active" id="homeBtn" data-i18n="work.all"></button>
-    <div class="nav-label" data-i18n="work.categories"></div>
+
     <nav id="categoryNav" data-i18n-aria-label="work.categories">
       <button data-category="pages" data-i18n="work.pages"></button><button data-category="images" data-i18n="work.images"></button><button data-category="edit" data-i18n="work.edit"></button><button data-category="security" data-i18n="work.security"></button><button data-category="convert" data-i18n="work.convert"></button>
     </nav>
-    <div class="sidebar-note"><span class="shield" aria-hidden="true">◇</span><strong data-i18n="work.privacyTitle"></strong><p data-i18n="work.privacyBody"></p><span class="tiny-badge" data-i18n="work.offline"></span></div>
-    <div class="sidebar-bottom">Bricks4Agent<span>Pdf4Agent · v1.10</span></div>
+    </div>
+    <div class="side-foot">
+      <a class="agent-docs" href="api/README.md" data-i18n="work.agentAPI"></a>
+      <button id="helpBtn" class="footer-link" data-i18n="work.help"></button>
+      <div class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></div>
+      <div class="sidebar-bottom">Pdf4Agent · v1.11</div>
+    </div>
   </aside>
-  <main>
+  <main id="main" tabindex="-1">
     <div id="startupStatus" class="startup-status" role="status">
       <span id="startupLabel">正在載入工具箱…</span>
       <progress id="startupProgress" aria-labelledby="startupLabel"></progress>
     </div>
-    <header class="topbar"><div class="breadcrumb" id="breadcrumb" data-i18n="work.desk"></div><div class="topbar-actions"><div id="languageControl"></div><button id="themeBtn" class="text-button" data-i18n="work.dark"></button><span class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></span></div></header>
+    <span id="packageStatus" role="status" aria-live="polite"></span>
     <div id="offlineCacheProgress" class="cache-progress hidden"></div>
-    <section id="homeView">
-      <div class="hero"><div><span class="eyebrow" data-i18n="work.eyebrow"></span><h1><span data-i18n="work.hero"></span><br><em data-i18n="work.heroAccent"></em></h1><p data-i18n="work.heroBody"></p><div class="hero-tags"><span data-i18n="work.noUpload"></span><span data-i18n="work.offline"></span><span data-i18n="work.previewFirst"></span></div></div><div class="paper-art" aria-hidden="true"><div class="art-shadow"></div><div class="art-paper back"></div><div class="art-paper front"><span class="art-label">PDF</span><div class="art-line wide"></div><div class="art-line"></div><div class="art-line short"></div><div class="art-chart"><i></i><i></i><i></i><i></i></div></div><div class="art-spark">✦</div><div class="art-check">✓</div></div></div>
-      <div class="distribution"><button id="packageBtn" class="secondary" data-i18n="work.downloadApp"></button><a href="api/README.md" data-i18n="work.agentAPI"></a><span id="packageStatus" role="status" aria-live="polite"></span></div>
+    <div class="breadcrumb" id="breadcrumb" data-i18n="work.desk"></div>
+    <section id="homeView" aria-labelledby="deskTitle">
+      <div class="desk-head">
+        <div><h1 id="deskTitle" data-i18n="work.deskTitle"></h1><p data-i18n="work.deskLead"></p></div>
+        <div class="desk-find"><div id="searchControl"></div><kbd aria-hidden="true">/</kbd></div>
+      </div>
       <div id="studioLaunch"></div>
-      <div class="tools-heading"><div><h2 id="toolsTitle" data-i18n="work.findTool"></h2><p data-i18n="work.previewFirst"></p></div><div id="searchControl" class="search-control"></div></div>
-      <div id="toolGrid" class="tool-grid"></div><p id="emptySearch" class="empty hidden" data-i18n="work.noTools"></p>
-      <div class="workflow-note"><span class="note-icon" aria-hidden="true">↗</span><div><strong data-i18n="work.workflowTitle"></strong><p data-i18n="work.workflowBody"></p></div></div>
+      <div class="tools-heading">
+        <h2 id="toolsTitle" data-i18n="work.all"></h2>
+        <span id="toolCount" role="status"></span>
+        <button class="text-button" id="resetFilter" data-i18n="work.resetFilter" hidden></button>
+      </div>
+      <div id="toolGrid" class="tool-grid"></div>
+      <p id="emptySearch" class="empty hidden" data-i18n="work.noTools"></p>
     </section>
     <section id="workspace" class="hidden" aria-labelledby="workTitle">
       <button class="back-link" id="backBtn" data-i18n="work.back"></button>
@@ -75,9 +108,32 @@
       </div><aside class="settings-area"><div class="panel settings-panel"><div class="section-title"><h2 data-i18n="work.options"></h2></div><form id="settingsForm"><div id="toolOptions"></div></form><div class="action-zone"><button id="showPreviewBtn" class="secondary" data-i18n="work.showPreview"></button><button id="runBtn" class="primary" disabled data-i18n="work.generate"></button><button id="cancelBtn" class="secondary hidden" data-i18n="work.cancel"></button><div class="progress hidden" id="progressArea"></div><p id="status" role="status" aria-live="polite" data-i18n="work.startHint"></p></div><p class="privacy-line" data-i18n="work.privacyBody"></p></div></aside></div>
       <section id="resultPanel" class="panel result-panel hidden" aria-labelledby="resultTitle"><div class="section-title"><h2 id="resultTitle" data-i18n="work.resultTitle"></h2><button id="zipBtn" class="secondary hidden" data-i18n="work.zip"></button></div><div id="resultList"></div><p class="help" data-i18n="work.resultHint"></p></section>
     </section>
-    <footer><span data-i18n="work.footer"></span><button id="helpBtn" class="footer-link" data-i18n="work.help"></button><a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" data-i18n="advanced.licenses"></a><span data-i18n="work.footerPrivacy"></span></footer>
+    <footer><span data-i18n="work.footer"></span><a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" data-i18n="advanced.licenses"></a><span data-i18n="work.footerPrivacy"></span></footer>
   </main>
   <dialog id="helpDialog"><div class="section-title"><h2 data-i18n="work.helpTitle"></h2><button id="closeHelpBtn" class="icon-button" data-i18n="work.close"></button></div><p data-i18n="work.helpFlow"></p><p data-i18n="work.helpPages"></p><p data-i18n="work.helpSecurity"></p><p data-i18n="work.helpPrivacy"></p><p data-i18n="work.helpLimit"></p></dialog>
+  <dialog id="privacyDialog" aria-labelledby="privacyTitle">
+    <div class="privacy-head"><h2 id="privacyTitle" data-i18n="privacy.title"></h2><button class="text-button" id="privacyClose" data-i18n="work.close"></button></div>
+    <p id="privacyAlert" role="alert" hidden></p>
+    <dl class="privacy-grid">
+      <div><dt data-i18n="privacy.context"></dt><dd id="privacyContext"></dd></div>
+      <div><dt data-i18n="privacy.network"></dt><dd id="privacyNetwork"></dd></div>
+      <div><dt data-i18n="privacy.scripts"></dt><dd id="privacyScripts"></dd></div>
+      <div><dt data-i18n="privacy.connections"></dt><dd id="privacyConnections"></dd></div>
+    </dl>
+    <details id="privacyHistory" hidden><summary data-i18n="privacy.history"></summary><ol></ol></details>
+    <section class="privacy-block">
+      <h3 data-i18n="privacy.integrity"></h3>
+      <p id="privacyHint"></p>
+      <div class="privacy-row"><button class="secondary" id="privacyCheck"></button><span id="privacyResult" role="status"></span></div>
+      <input id="privacyFolder" type="file" webkitdirectory multiple hidden>
+      <div id="privacyMeter"></div><p id="privacyIssues" hidden></p>
+    </section>
+    <section class="privacy-block">
+      <h3 data-i18n="privacy.mode"></h3><p id="privacyModeText"></p>
+      <button class="secondary" id="privacyMode"></button>
+    </section>
+    <p class="privacy-note" data-i18n="privacy.note"></p>
+  </dialog>
 </body>
 </html>
 

@@ -6,6 +6,8 @@ const words = {
   forms:['表單擷取','Extract fields','項目を抽出'],
   terms:['個人詞庫','My dictionary','個人辞書'],
   close:['關閉','Close','閉じる'],
+  openPlan:['匯入流程','Import plan','プラン読込'],
+  planOnly:['敏感文件模式不使用個人詞庫。請選擇單獨匯出的流程 JSON。','Sensitive mode skips the personal dictionary. Select a plan-only JSON file.','機密文書モードでは個人辞書を使用しません。プラン単体の JSON を選択してください。'],
   open:['匯入流程或資料包','Import plan or profile','プラン・プロファイル読込'],
   save:['匯出流程','Export plan','プラン保存'],
   profile:['備份流程與詞庫','Back up plan and dictionary','プランと辞書を保存'],

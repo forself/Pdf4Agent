@@ -2,6 +2,7 @@ import {validateTemplate,fieldTypes,fieldOcr,openFieldPdf,paintFieldCanvas,extra
 import {getLanguage,registerMessages,t,mountComponent,destroyWithin} from './bricks-ui.js';
 
 const copy={
+  fitWidth:['符合寬度','Fit width','幅に合わせる'],
   mode:['擷取方式','Field source','抽出方法'],
   acroform:['電子表單（AcroForm）','Interactive form (AcroForm)','電子フォーム（AcroForm）'],
   acroHint:['依欄位名稱擷取文字、勾選及選項。掃描表格請改選框選範本。','Read named fields, checkboxes and selections. For scans use regions.','項目名ごとに文字、チェックと選択内容を取得します。スキャンには範囲指定をご利用ください。'],
@@ -311,7 +312,16 @@ export function createFieldEditor(host,options) {
       await paintFieldCanvas(page,canvas,{scale,signal:controller.signal});
       if (controller!==render) return;
       board=node(preview,'div','field-board');
-      board.style.maxWidth=Math.min(1024,Math.round(960*canvas.width/canvas.height))+'px';
+      // Fit the page between the dialog header and actions by default. A
+      // wider view helps with small print without changing normalized boxes.
+      const fit='min(1024px, calc(max(280px, 90dvh - 214px) * '+(canvas.width/canvas.height)+'))';
+      board.style.maxWidth=fit;
+      const widthButton=button(nav,'fitWidth',()=>{
+        const wide=widthButton.getAttribute('aria-pressed')!=='true';
+        widthButton.setAttribute('aria-pressed',String(wide));
+        board.style.maxWidth=wide?'1024px':fit;
+      }).element;
+      widthButton.setAttribute('aria-pressed','false');
       canvas.setAttribute('aria-label',pageText);
       board.append(canvas);
       bindDrawing(board);

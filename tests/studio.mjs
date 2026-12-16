@@ -96,7 +96,25 @@ for(const [channel,width] of [['chrome',1360],['msedge',390]]) {
     await f('run').waitFor();
     assert.equal(await f('download').count(),0);
     assert.match(await p.locator('#flowStatus').innerText(),/已取消/);
-    checks.push('OCR cancellation');
+    // Reproduce the worker shutdown race without depending on how quickly
+    // Playwright clicks Cancel relative to the browser's PNG encoder.
+    await p.evaluate(()=>{
+      const encode=HTMLCanvasElement.prototype.toBlob;
+      HTMLCanvasElement.prototype.toBlob=function(...args){
+        const result=encode.apply(this,args);
+        const cancel=document.querySelector('#flowDialog [data-flow="cancel"]');
+        if(cancel){
+          HTMLCanvasElement.prototype.toBlob=encode;
+          queueMicrotask(()=>cancel.click());
+        }
+        return result;
+      };
+    });
+    await f('run').click();
+    await f('run').waitFor({timeout:90000});
+    assert.equal(await f('download').count(),0);
+    assert.match(await p.locator('#flowStatus').innerText(),/已取消/);
+    checks.push('OCR cancellation during startup and canvas encoding');
     await f('reset').click();
     await upload(JSON.parse(await readFile(path.join(root,'api/examples/workflow.json'),'utf8')));
     await row('extract').waitFor();

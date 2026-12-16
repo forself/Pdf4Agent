@@ -14,7 +14,7 @@ async (page) => {
   await page.context().route('**/*',route=>new URL(route.request().url()).hostname==='127.0.0.1'?route.continue():route.abort());
   await page.setViewportSize({width:1440,height:1000});
   report.availableToolCount=await page.locator('[data-tool]').count();
-  await page.evaluate(()=>{window.__advancedReadArtifact=async path=>{for(let attempt=0;attempt<30;attempt++){const response=await fetch('/'+path+'?artifact='+attempt);if(response.ok){const result=new Uint8Array(await response.arrayBuffer());if(result.length)return result;}await new Promise(resolve=>setTimeout(resolve,100));}throw Error('Saved artifact unavailable: '+path);};});
+  await page.evaluate(()=>{window.__advancedReadArtifact=async path=>{for(let attempt=0;attempt<30;attempt++){const response=await (window.__testAsset || fetch)('/'+path+'?artifact='+attempt);if(response.ok){const result=new Uint8Array(await response.arrayBuffer());if(result.length)return result;}await new Promise(resolve=>setTimeout(resolve,100));}throw Error('Saved artifact unavailable: '+path);};});
   async function open(tool){if(await page.locator('#workspace').isVisible())await page.locator('#backBtn').click();await page.locator(`[data-tool="${tool}"]`).click();}
   async function upload(files=source){await page.locator('#fileInput').setInputFiles(files);await page.waitForFunction(()=>document.querySelector('#fileList .file-row')&&!document.getElementById('fileInput').disabled);}
   async function field(name,value){
@@ -25,7 +25,7 @@ async (page) => {
   async function previewReady(){return page.evaluate(async()=>{const deadline=Date.now()+90000;while(Date.now()<deadline){const value=await window.pdfToolboxDiagnostics();if(value.previewReady&&value.previewRevision===value.revision&&value.previewResults.length)return value;await new Promise(resolve=>setTimeout(resolve,80));}throw Error('Current result preview did not become ready: '+document.getElementById('status').textContent);});}
   async function run(timeout=90000){await page.locator('#runBtn').click();await page.locator('#resultPanel').waitFor({state:'visible',timeout});await page.waitForFunction(()=>!document.getElementById('runBtn').disabled,null,{timeout});}
   async function download(index,name){const event=page.waitForEvent('download');await page.locator(`[data-save="${index}"]`).click();const item=await event,path=`${directory}/${name}`;await item.saveAs(path);return {path,name:item.suggestedFilename()};}
-  async function bytes(path){return page.evaluate(async path=>{for(let i=0;i<30;i++){const response=await fetch('/'+path+'?artifact='+i);if(response.ok){const result=new Uint8Array(await response.arrayBuffer());if(result.length)return Array.from(result);}await new Promise(resolve=>setTimeout(resolve,100));}throw Error('Saved artifact unavailable: '+path);},path);}
+  async function bytes(path){return page.evaluate(async path=>{for(let i=0;i<30;i++){const response=await (window.__testAsset || fetch)('/'+path+'?artifact='+i);if(response.ok){const result=new Uint8Array(await response.arrayBuffer());if(result.length)return Array.from(result);}await new Promise(resolve=>setTimeout(resolve,100));}throw Error('Saved artifact unavailable: '+path);},path);}
   async function inspect(path){return page.evaluate(async path=>{
     const bytes=await window.__advancedReadArtifact(path),doc=await PDFLib.PDFDocument.load(bytes);
     const pdfjs=await import('/vendor/pdfjs/pdf.mjs');pdfjs.GlobalWorkerOptions.workerSrc='/vendor/pdfjs/pdf.worker.mjs';
