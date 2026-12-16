@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="css/desk.css">
   <link rel="stylesheet" href="css/dialogs.css">
   <link rel="stylesheet" href="css/workroom.css">
+  <link rel="stylesheet" href="css/image-cuts.css">
   <link rel="stylesheet" href="css/scan.css">
   <link rel="stylesheet" href="css/translation.css">
   <link rel="stylesheet" href="css/translation-lens.css">
@@ -70,7 +71,7 @@
       <a class="agent-docs" href="api/README.md" data-i18n="work.agentAPI"></a>
       <button id="helpBtn" class="footer-link" data-i18n="work.help"></button>
       <div class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></div>
-      <div class="sidebar-bottom">Pdf4Agent · v1.20</div>
+      <div class="sidebar-bottom">Pdf4Agent · v1.21</div>
     </div>
   </aside>
   <main id="main" tabindex="-1">
@@ -104,6 +105,7 @@
           <label id="dropzone" class="dropzone" tabindex="0" role="button"><span class="upload-icon" aria-hidden="true">↥</span><strong id="uploadTitle" data-i18n="work.selectPdf"></strong><span data-i18n="work.drop"></span><span id="fileHint" class="file-hint" data-i18n="work.pdfHint"></span><input id="fileInput" type="file" accept=".pdf,application/pdf" multiple></label>
           <section id="scanEditor" hidden aria-labelledby="workTitle"></section>
           <div id="fileList" class="file-list"></div><div class="file-summary" id="fileSummary" data-i18n="work.noFiles"></div>
+          <section id="imageCuts" hidden aria-labelledby="imageCutsToggle"></section>
         </div>
         <div id="previewPanel" class="panel hidden" aria-labelledby="previewTitle">
           <div class="section-title"><h2 id="previewTitle" tabindex="-1" data-i18n="work.previewTitle"></h2><button id="ocrStartBtn" class="secondary hidden" data-i18n="work.startOcrPreview"></button><button id="translateOcr" type="button" data-i18n="trans.send" class="secondary hidden" aria-haspopup="dialog"></button></div><div id="resourceProgress" class="resource-progress hidden">

@@ -175,6 +175,16 @@ node tests/handwriting-api-mcp.mjs --mode glm --pack dist/Pdf4Agent-glm-ocr.zip
 
 第二個指令用瀏覽器 API 和 MCP 讀取同一個模型包，並以 PyMuPDF 獨立讀回輸出 PDF 的文字。此開發測試需要 Playwright 和 Python 的 PyMuPDF。可加上 `--pdf scan.pdf --expect "預期詞句"` 測試自己的掃描檔。
 
+## 圖片分頁 / Split images into pages
+
+```json
+{"name":"pdf4agent.images","arguments":{"inputs":[{"path":"spread.jpg"},{"path":"cover.png"}],"options":{"paper":"original","margin":0,"imageCuts":[{"x":[0.5],"order":"rtl"},null]}}}
+```
+
+這個例子先輸出跨頁照片的右半和左半，再輸出完整封面。`imageCuts` 與輸入逐一對應，`null` 保留整圖。直線用 `x` 從左量，橫線用 `y` 從上量。各軸用遞增的 0 到 1 之間的比例，單張最多 100 頁。分割與閱讀順序詳見[網頁 API](../api/README.md)。
+
+Supply one entry per image. This call yields three pages, the right half of the spread, the left half, then the whole cover. Use `y` to split horizontally or combine both axes for a grid. Omit `imageCuts` for one page per image.
+
 ## 掃描轉 PDF / Photo scanning
 
 ```json

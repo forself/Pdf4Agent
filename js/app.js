@@ -1,4 +1,5 @@
 import './app-copy.js';
+import {initImageCuts} from './image-cuts.js';
 import {initScanner} from './scan-editor.js';
 import {initDesk,drawTool,visibleTools,refreshDesk} from './desk.js';
 import {initWorkroom} from './workroom.js';
@@ -100,6 +101,13 @@ const state = {
 const scanner = initScanner({state,add:addFiles,move:moveFile,remove:removeFile,changed:scheduleCandidate,invalidate:invalidatePreview,refresh,
   showPage:index=>{ if(state.previewRevision===state.revision && state.candidate.length){ state.pageIndex=index; renderCandidatePage(); } }
 });
+const imageCuts=initImageCuts({state,changed:scheduleCandidate,showPage:(index,jump)=>{
+  if(state.previewRevision===state.revision&&state.candidate.length){state.pageIndex=index;renderCandidatePage();}
+  if(jump){
+    $('previewPanel').scrollIntoView({block:'start',behavior:'instant'});
+    $('previewTitle').focus({preventScroll:true});
+  }
+}});
 let candidateTimer, draggedId, searchControl;
 const bytesLabel = n => n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; };
@@ -128,7 +136,7 @@ function action(host, key, onClick, options = {}) {
   return control;
 }
 function refresh() {
-  scanner.sync();
+  scanner.sync();imageCuts.refresh();
   setDisabled($('runBtn'), state.busy || state.loading || !state.files.length || (!isExplicit() && state.previewRevision !== state.revision));
   setDisabled($('clearBtn'), state.busy || state.loading || !state.files.length);
   $('cancelBtn').classList.toggle('hidden', !state.busy && !state.preparing);
@@ -168,7 +176,7 @@ function invalidatePreview() {
   setDisabled($('previewPrevBtn'), true); setDisabled($('previewNextBtn'), true); clearResults(); refresh();
 }
 function resetFiles() {
-  invalidatePreview(); state.sourceToken++; state.files.forEach(file => file.url && URL.revokeObjectURL(file.url));
+  imageCuts.reset();invalidatePreview(); state.sourceToken++; state.files.forEach(file => file.url && URL.revokeObjectURL(file.url));
   state.files = []; state.order = []; state.selection = null;
   if (state.tool==='scan') scanner.reset(); state.previewLimit = 24; state.formFields=[];
   $('fileInput').value = ''; destroyWithin($('fileList')); $('fileList').replaceChildren();
@@ -250,7 +258,7 @@ function openTool(id) {
   $('fileInput').accept = officeFormat()?'.'+officeFormat():currentTool().input==='html'?'.html,.htm,text/html':isImages()?'.png,.jpg,.jpeg,image/png,image/jpeg':'.pdf,application/pdf';
   if (id==='scan') $('fileInput').accept+=',video/*,.mp4,.webm,.mov';
   $('fileInput').multiple = Boolean(currentTool().multiple);
-  scanner.open(id==='scan');
+  scanner.open(id==='scan');imageCuts.render();
   setButtonLabel($('runBtn'),id==='scan'?'scan.output':'work.generate');
   $('reverseBtn').classList.toggle('hidden', id !== 'reorder');
   status(isExplicit() ? explicitHint() : 'startHint'); window.scrollTo(0, 0);
@@ -312,6 +320,7 @@ function removeFile(index) {
 }
 function renderFiles() {
   if(state.tool==='scan') scanner.rebuild();
+  imageCuts.render();
   const root = $('fileList'); destroyWithin(root); root.replaceChildren();
   state.files.forEach((file, index) => {
     const row = node('div', 'file-row'); row.dataset.id = file.id; row.draggable = state.files.length > 1;
@@ -333,7 +342,7 @@ function renderFiles() {
       { disabled: state.busy, className: 'icon-button remove', params: { name: file.name }, attributes: { 'data-remove': index, 'aria-label': w('remove', { name: file.name }) } });
     row.append(buttons); root.append(row);
   });
-  label($('fileSummary'), state.files.length ? 'fileSummary' : 'noFiles', { count: state.files.length, size: bytesLabel(state.files.reduce((sum, file) => sum + file.bytes.length, 0)) }); refresh();
+  label($('fileSummary'), state.files.length===1?'singleFile':state.files.length ? 'fileSummary' : 'noFiles', { count: state.files.length, size: bytesLabel(state.files.reduce((sum, file) => sum + file.bytes.length, 0)) }); refresh();
 }
 function moveFile(from, offset) {
   if (state.busy || state.loading) return; const to = from + offset; if (to < 0 || to >= state.files.length) return;
@@ -391,6 +400,8 @@ async function collectOptions() {
   const values = readToolOptions($('toolOptions')); state.options = values;
   if (!validateToolOptions($('toolOptions'))) throw new Error(w('genericError'));
   const options = { ...values,locale:getLanguage() };
+  const cuts=imageCuts.options();
+  if(cuts)options.imageCuts=cuts;
   if (state.tool === 'ocr') {
     options.ocrMode = ocrModeFor(values);
     delete options.handwritingModel;
@@ -475,7 +486,7 @@ async function buildCandidate(revision, explicit = false) {
       } });
     if (controller.signal.aborted || revision !== state.revision) return false;
     if(!options.outputName){const stem=state.files[0].name.replace(/\.[^.]+$/,'');results.forEach((result,index)=>{const extension=result.name.split('.').pop();result.name=stem+'_'+state.tool+(results.length>1?'_'+String(index+1).padStart(3,'0'):'')+'.'+extension;});}
-    state.candidate = results; state.previewRevision = revision; state.outputIndex = 0; state.pageIndex = state.tool==='scan'?scanner.pageIndex():0;
+    state.candidate = results; state.previewRevision = revision; state.outputIndex = 0; state.pageIndex = state.tool==='scan'?scanner.pageIndex():imageCuts.page();
     renderOutputSelector(); const rendered = await renderCandidatePage();
     if (revision !== state.revision) return false;
     if (rendered === false && ['ocr', 'officeExport'].includes(engineName)) throw new Error(engineName === 'ocr' ? w('previewUnsupported') : w('reverse.previewFailed'));
@@ -734,6 +745,7 @@ function applyTheme(theme) {
 function languageChanged() {
   translateDOM(document.body); mountSearch(); updateHeadings(); renderTools();
   if (state.tool==='scan') setButtonLabel($('runBtn'),'scan.output');
+  imageCuts.render(true);
   if (state.tool) { const values = readToolOptions($('toolOptions')); renderSettings(values); renderFiles(); renderSourcePages(); renderResults(); renderOutputSelector(); if (state.candidate.length) renderCandidatePage(); }
   status(state.status.key, state.status.params, state.status.error); previewStatus(state.previewStatus.key, state.previewStatus.params);
   if (runningResource) showResource(runningResource);
@@ -744,7 +756,7 @@ $('resetFilter').onclick=()=>{
 };
 $('homeBtn').onclick = () => {if (!state.busy&&!state.loading) {state.query='';mountSearch();}showHome();}; $('backBtn').onclick = () => showHome(); document.querySelector('.brand').onclick = event => { event.preventDefault(); showHome(); };
 $('categoryNav').onclick = event => { const button = event.target.closest('[data-category]'); if (button) showHome(button.dataset.category); };
-$('fileInput').onchange = event => addFiles(event.target.files); $('clearBtn').onclick = () => { if (state.busy || state.loading) return; resetFiles(); status('noFiles'); };
+$('fileInput').onchange = event => addFiles(event.target.files); $('clearBtn').onclick = () => { if (state.busy || state.loading) return; resetFiles(); imageCuts.render(); status('noFiles'); };
 $('dropzone').onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); $('fileInput').click(); } };
 for (const type of ['dragenter', 'dragover']) $('dropzone').addEventListener(type, event => { event.preventDefault(); $('dropzone').classList.add('dragover'); });
 for (const type of ['dragleave', 'drop']) $('dropzone').addEventListener(type, event => { event.preventDefault(); $('dropzone').classList.remove('dragover'); if (type === 'drop') addFiles(event.dataTransfer.files); });

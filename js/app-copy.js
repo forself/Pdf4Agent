@@ -2,6 +2,8 @@ import { registerMessages, t } from './bricks-ui.js';
 
 // Application copy lives in catalogs, never in component implementations.
 const messages = {
+  cutInvalid:['圖片分割線設定無效。請依序放置分割線，避免重疊或超出邊界。','Invalid cuts. Use distinct positions inside the image in ascending order.','画像の内側で重ならない位置に順番に線を設定してください。'],
+  cutLimit:['每張圖片最多可分割成 100 頁。','Each image can produce up to 100 pages.','画像 1 枚につき 100 ページまで分割できます。'],
   skip:['跳到主要內容','Skip to content','本文へ移動'],
   deskTitle:['PDF 工具箱','PDF tools','PDF ツール'],
   deskLead:['文件在你的裝置上處理，預覽後再儲存。','Process files on this device. Preview before saving.','この端末で処理して、結果を確認してから保存。'],
@@ -43,6 +45,7 @@ const messages = {
   pdfHint: ['PDF · 單檔最多 100 MB', 'PDF · Up to 100 MB per file', 'PDF · 1 ファイル最大 100 MB'],
   imageHint: ['PNG、JPG、JPEG · 可多選', 'PNG, JPG, JPEG · Multiple files', 'PNG・JPG・JPEG · 複数選択可'],
   noFiles: ['尚未加入檔案', 'No files added yet', 'ファイルが追加されていません'],
+  singleFile: ['1 個檔案 · {size}', '1 file · {size}', '1 ファイル · {size}'],
   fileSummary: ['{count} 個檔案 · {size}', '{count} files · {size}', '{count} ファイル · {size}'],
   pagesCount: ['{count} 頁', '{count} pages', '{count} ページ'],
   up: ['上移 {name}', 'Move {name} up', '{name} を上へ'], down: ['下移 {name}', 'Move {name} down', '{name} を下へ'],

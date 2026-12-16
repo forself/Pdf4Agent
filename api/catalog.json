@@ -1589,7 +1589,7 @@
     {
       "id": "images",
       "title": "Images to PDF",
-      "description": "Combine PNG/JPEG files into a PDF using the selected paper and fitting settings.",
+      "description": "Combine PNG/JPEG files into a PDF. Optionally use imageCuts to split each image into pages before applying the paper and fitting settings.",
       "engine": "core",
       "inputTypes": [
         "image/png",
@@ -1665,6 +1665,58 @@
             ],
             "default": "en",
             "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "imageCuts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "One entry in input order per image. Use null to keep an image whole. Each grid yields at most 100 pages. Positions must increase and round to distinct interior pixels in the oriented image.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "x": {
+                      "type": "array",
+                      "maxItems": 99,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "exclusiveMaximum": 1
+                      },
+                      "description": "Vertical lines as fractions of the width from the left. Use [] for none."
+                    },
+                    "y": {
+                      "type": "array",
+                      "maxItems": 99,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "number",
+                        "exclusiveMinimum": 0,
+                        "exclusiveMaximum": 1
+                      },
+                      "description": "Horizontal lines as fractions of the height from the top. Use [] for none."
+                    },
+                    "order": {
+                      "type": "string",
+                      "enum": [
+                        "ltr",
+                        "rtl",
+                        "column",
+                        "column-rtl"
+                      ],
+                      "default": "ltr",
+                      "description": "Rows from top to bottom, reading left to right (ltr) or right to left (rtl). For columns, read down each column starting on the left (column) or right (column-rtl)."
+                    }
+                  }
+                }
+              ]
+            }
           }
         }
       },
@@ -1748,6 +1800,58 @@
                 ],
                 "default": "en",
                 "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "imageCuts": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "One entry in input order per image. Use null to keep an image whole. Each grid yields at most 100 pages. Positions must increase and round to distinct interior pixels in the oriented image.",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "x": {
+                          "type": "array",
+                          "maxItems": 99,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "description": "Vertical lines as fractions of the width from the left. Use [] for none."
+                        },
+                        "y": {
+                          "type": "array",
+                          "maxItems": 99,
+                          "uniqueItems": true,
+                          "items": {
+                            "type": "number",
+                            "exclusiveMinimum": 0,
+                            "exclusiveMaximum": 1
+                          },
+                          "description": "Horizontal lines as fractions of the height from the top. Use [] for none."
+                        },
+                        "order": {
+                          "type": "string",
+                          "enum": [
+                            "ltr",
+                            "rtl",
+                            "column",
+                            "column-rtl"
+                          ],
+                          "default": "ltr",
+                          "description": "Rows from top to bottom, reading left to right (ltr) or right to left (rtl). For columns, read down each column starting on the left (column) or right (column-rtl)."
+                        }
+                      }
+                    }
+                  ]
+                }
               }
             }
           }

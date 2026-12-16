@@ -4,9 +4,20 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.21 一張圖片分成多頁 / Split one image into multiple PDF pages
+
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.21.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。可直接斷網操作。
+
+1. 選「圖片轉 PDF」，加入 PNG 或 JPG，勾選「一張圖片分成多頁」。未勾選時保留每張圖片一頁。
+2. **長截圖**選「水平線」，在每個換頁處點一下。**書本跨頁**選「垂直線」，點在書脊或按「對半分」。一條水平線加一條垂直線會分成四頁。
+3. 拖曳分割線、用方向鍵或輸入像素微調。可放大、刪除、復原、清除分割線。多張圖片可分別設定，調換檔案次序時會保留設定。
+4. 選「出頁順序」，點圖片上的頁碼檢查該頁預覽，再匯出 PDF。想保留區塊完整內容，請選「完整置入」。每條線貫穿整張圖片，每張最多分成 100 頁。
+
+Open **Images to PDF**, add a PNG or JPEG and enable **Split images into pages**. Tap a horizontal or vertical cut into place, then drag it or enter the exact pixel position. Use **Bisect** to split a spread in half. Choose rows or columns and a reading direction, then tap a page number to check the result. Each image can have its own grid of up to 100 pages. The default remains one page per image. See the [static API](api/README.md) and [MCP](mcp/README.md) for `imageCuts` examples.
+
 ## v1.20 專案密碼、自動儲存與復原 / Project passwords, autosave and recovery
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。開啟或復原專案不需要 Node.js，也不用重新下載模型。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.21.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。開啟或復原專案不需要 Node.js，也不用重新下載模型。
 
 1. **加密與開啟**　按「設定密碼」，輸入兩次至少 8 個字元的密碼。按「套用密碼」後，再按「儲存 .p4a」下載加密檔。開啟時輸入密碼，後續儲存會沿用加密。舊版未加密的 .p4a 仍可使用。
 2. **自動儲存**　一般模式下，勾選「自動儲存」才會在此瀏覽器保留副本。需要保密時請先設定密碼。等到顯示「已存於本機」再離開。取消勾選會刪除目前副本。
@@ -21,7 +32,7 @@ Enable **Autosave** for a local recovery copy, encrypted if the project is prote
 
 ## v1.19 可攜式翻譯專案、術語庫與翻譯記憶 / Portable projects, glossary and translation memory
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.21.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
 
 1. **帶走進度**　按「儲存 .p4a」下載專案。純文字草稿尚未翻譯也能存。PDF 預覽中請先套用或取消目前修改。到另一台裝置按「開啟專案」即可回到儲存的頁面。若已有工作，會先讓你選擇是否取代。
 2. **記住已確認的句子**　在文件編輯頁按「記住這組譯文」，或在 PDF 預覽勾選「套用時記住這組譯文」。遇到同方向、完整原文相同的區塊，可從建議採用。也可在「術語與記憶」按「比對全文件記憶」，一次預覽多組已確認譯文。
@@ -36,7 +47,7 @@ Protect your project as needed. It may include the original PDF, previous wordin
 
 ## v1.18 翻譯透視鏡與品質檢查 / Translation lens and quality review
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.21.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
 
 - **隨手核對**　滑鼠停留、鍵盤移到區塊或手指長按，可查看原稿局部、辨識文字與譯文。點一下即可編輯。
 - **翻譯透視鏡**　切換「原稿」、「譯文」、「辨識文字」或「滑動對照」。拖動分隔線，或選取滑桿後用方向鍵調整原稿比例。左側顯示原稿，右側顯示譯文。
@@ -49,7 +60,7 @@ In **Document translation**, enable **Keep PDF layout** and preview your transla
 
 ## v1.17 直接在預覽中校對 / Edit translations in the PDF preview
 
-下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
+下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.21.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
 
 1. **修改譯文**　點選頁面上的文字方框，直接改譯文。若原文有錯，可按「重新 OCR」或手動校對，再按「翻譯此區」。
 2. **補上漏讀文字**　按「框選 OCR」，在沒有既有方框的地方拖曳圈住文字。即使先前關閉整頁 OCR，也會讀取原始 PDF 的這一區。檢查辨識文字後翻譯或直接輸入譯文。與既有區塊重疊時，請點選既有區塊重試。
@@ -75,7 +86,7 @@ Select **Keep PDF layout** before opening a PDF or switch after translation. Rev
 
 ## v1.15 離線翻譯 / Offline translation
 
-1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
+1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.21.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
 2. 用近期 Chrome 或 Edge 開啟 `index.html`，選「PDF 與文字翻譯」，設定原文與譯文語言，再選取翻譯包。可貼上文字或讀入一份 PDF。已有 OCR 預覽時，直接選「翻譯辨識結果」。先校閱原文，尤其是掃描頁。
 3. 按「開始翻譯」。繁中 ↔ 英文、日文 ↔ 英文直接翻譯。繁中 ↔ 日文先翻成英文，再翻到目標語言。兩段依序執行，時間較長，展開「英文中介文字」可逐頁核對。
 4. 校對譯文後可複製、下載 TXT 或 JSON，或預覽並下載 PDF。PDF 與 TXT 可選擇是否附原文。預設的 PDF 會重新排版，並依語言嵌入 Noto Sans TC、JP 的字形。JSON 固定收錄原文、譯文與適用的中介文字。關閉視窗會結束本次作業。
@@ -227,7 +238,7 @@ Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其
 | --- | --- |
 | 合併 PDF | 多檔、檔案排序、各檔指定頁碼 |
 | 分割 PDF | 每頁、每 N 頁、自訂多組範圍 |
-| 圖片轉 PDF | PNG／JPG／JPEG 混合排序；A4／A5／Letter／原圖尺寸；方向、邊界、完整置入／填滿裁切 |
+| 圖片轉 PDF | PNG／JPG／JPEG 混合排序、逐圖手動分頁與頁序預覽；A4／A5／Letter／原圖尺寸；方向、邊界、完整置入／填滿裁切 |
 | PDF 轉圖片 | PNG／JPG；指定頁碼；解析度與 JPEG 品質 |
 | 擷取頁面 | 頁碼範圍或縮圖勾選；另存新 PDF |
 | 頁面排序 | 縮圖前移／後移、一鍵倒序 |

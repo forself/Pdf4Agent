@@ -235,6 +235,20 @@ The last two commands launch an installed Edge/Chrome/Chromium with a fresh prof
 
 After changing shared UI schemas, run `node api/build-catalog.mjs` to regenerate the machine-readable catalog. The catalog check prevents stale declarations from being distributed.
 
+## Split images into pages / 一張圖片拆成多頁
+
+```js
+const result = await client.run({
+  tool: 'images',
+  files: [spread, cover].map(file => ({name:file.name, bytes:file})),
+  options: {paper:'original', margin:0, imageCuts:[{x:[0.5], y:[0.4], order:'rtl'}, null]}
+});
+```
+
+The first image yields four pages, starting at the top right, then top left, bottom right and bottom left. The second stays whole. Include one entry per file. Omit `imageCuts` to keep all images whole. The page limit is 100 per image. Vertical lines use `x` fractions measured from the left and horizontal lines use `y` fractions measured from the top, after orientation. Omit unused axes. Positions must increase strictly between 0 and 1 and fall on distinct interior pixels. For rows use `ltr` (default) or `rtl`. To read down columns use `column` from the left or `column-rtl` from the right.
+
+第一張圖先在寬度 50% 和高度 40% 處分割，依序輸出右上、左上、右下、左下四頁。第二張圖用 `null` 保留整張，合計五頁。請依檔案順序逐張設定，單張最多 100 頁。`x` 從左量、`y` 從上量，比例須介於 0 和 1 之間且由小到大。未使用的方向可省略。
+
 ## Scan flat documents / 平面文件掃描
 
 ```js

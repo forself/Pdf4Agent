@@ -11,7 +11,7 @@ const copy = value => JSON.parse(JSON.stringify(value));
 const metadata = {
   merge: ['Merge PDF', 'Combine PDFs in input order; each input may specify its own 1-based page range.'],
   split: ['Split PDF', 'Produce one PDF per page, per fixed-size group, or per specified range.'],
-  images: ['Images to PDF', 'Combine PNG/JPEG files into a PDF using the selected paper and fitting settings.'],
+  images: ['Images to PDF', 'Combine PNG/JPEG files into a PDF. Optionally use imageCuts to split each image into pages before applying the paper and fitting settings.'],
   'pdf-images': ['PDF to images', 'Render selected PDF pages into separate PNG/JPEG files.'],
   extract: ['Extract PDF pages', 'Copy selected pages into a new PDF.'],
   reorder: ['Reorder PDF pages', 'Copy PDF pages in the order of the required zero-based indices array.'],
@@ -95,6 +95,24 @@ function optionsFor(tool) {
     properties.scale.description = 'Render scale (72 DPI per unit). When omitted, PP handwriting uses 216 DPI with deskew and rule removal; printed OCR and GLM use 108 DPI. Lower scales use the original PP scan.';
   }
   if (tool.id === 'compare') { properties.scale = { type: 'number', minimum: 0.25, maximum: 3, default: 1 }; properties.threshold = { type: 'integer', minimum: 0, maximum: 255, default: 24 }; }
+  if (tool.id === 'images') {
+    const axis = description => ({
+      type: 'array', maxItems: 99, uniqueItems: true, items: {type:'number',exclusiveMinimum:0,exclusiveMaximum:1}, description
+    });
+    properties.imageCuts = {
+      type: 'array', minItems: 1, maxItems: LIMITS.maxFiles,
+      description: 'One entry in input order per image. Use null to keep an image whole. Each grid yields at most 100 pages. Positions must increase and round to distinct interior pixels in the oriented image.',
+      items: { anyOf: [{type:'null'}, {
+        type: 'object', additionalProperties: false,
+        properties: {
+          x: axis('Vertical lines as fractions of the width from the left. Use [] for none.'),
+          y: axis('Horizontal lines as fractions of the height from the top. Use [] for none.'),
+          order: {type:'string', enum:['ltr','rtl','column','column-rtl'], default:'ltr',
+            description:'Rows from top to bottom, reading left to right (ltr) or right to left (rtl). For columns, read down each column starting on the left (column) or right (column-rtl).'}
+        }
+      }] }
+    };
+  }
   if (tool.id === 'scan') {
     properties.autoCrop = {type:'boolean',default:false,description:'Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning.'};
     properties.corners = {type:'array',minItems:8,maxItems:8,items:{type:'number',minimum:0,maximum:1},description:'Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop.'};
@@ -173,10 +191,10 @@ function validate(value, schema, path) {
   if (schema.const !== undefined && value !== schema.const) throw validationError('Unexpected value at ' + path, path);
   if (schema.enum && !schema.enum.includes(value)) throw validationError('Unsupported value at ' + path, path);
   if (schema.type === 'string') { if (typeof value !== 'string' || schema.maxLength && value.length > schema.maxLength || schema.minLength && value.length < schema.minLength || schema.pattern && !new RegExp(schema.pattern).test(value)) throw validationError('Expected bounded text at ' + path, path); }
-  else if (schema.type === 'number' || schema.type === 'integer') { if (typeof value !== 'number' || !Number.isFinite(value) || schema.type === 'integer' && !Number.isInteger(value) || schema.minimum !== undefined && value < schema.minimum || schema.maximum !== undefined && value > schema.maximum) throw validationError('Expected a number within declared bounds at ' + path, path); }
+  else if (schema.type === 'number' || schema.type === 'integer') { if (typeof value !== 'number' || !Number.isFinite(value) || schema.type === 'integer' && !Number.isInteger(value) || schema.minimum !== undefined && value < schema.minimum || schema.maximum !== undefined && value > schema.maximum || schema.exclusiveMinimum !== undefined && value <= schema.exclusiveMinimum || schema.exclusiveMaximum !== undefined && value >= schema.exclusiveMaximum) throw validationError('Expected a number within declared bounds at ' + path, path); }
   else if (schema.type === 'boolean') { if (typeof value !== 'boolean') throw validationError('Expected boolean at ' + path, path); }
   else if (schema.type === 'null') { if (value !== null) throw validationError('Expected null at ' + path, path); }
-  else if (schema.type === 'array') { if (!Array.isArray(value) || schema.minItems && value.length < schema.minItems || schema.maxItems && value.length > schema.maxItems || schema.uniqueItems && new Set(value).size !== value.length) throw validationError('Invalid array at ' + path, path); value.forEach((item, index) => validate(item, schema.items, path + '[' + index + ']')); }
+  else if (schema.type === 'array') { if (!Array.isArray(value) || schema.minItems && value.length < schema.minItems || schema.maxItems && value.length > schema.maxItems || schema.uniqueItems && new Set(value).size !== value.length) throw validationError('Invalid array at ' + path, path); for (let index = 0; index < value.length; index++) validate(value[index], schema.items, path + '[' + index + ']'); }
   else if (schema.type === 'object') {
     if (value === null || typeof value !== 'object' || Array.isArray(value)) throw validationError('Expected an object at ' + path, path);
     if (!plain(value) && schema.properties) throw validationError('Expected an object at ' + path, path);
@@ -200,6 +218,14 @@ export function normalizeOptions(id, input = {}) {
   }
   if (id === 'ocr' && !Object.hasOwn(input,'scale')) result.scale = defaultOcrScales[result.ocrMode];
   validate(result, tool.optionsSchema, 'options');
+  if (id === 'images' && result.imageCuts) result.imageCuts.forEach((cuts, i) => {
+    if (!cuts) return;
+    const path = 'options.imageCuts[' + i + ']';
+    if (((cuts.x?.length ?? 0) + 1) * ((cuts.y?.length ?? 0) + 1) > 100) throw validationError('An image can produce at most 100 pages.', path);
+    for (const axis of ['x','y']) {
+      if (cuts[axis]?.some((v,j) => j && v <= cuts[axis][j-1])) throw validationError('Cut positions must be strictly increasing.', path + '.' + axis);
+    }
+  });
   if (id === 'translate' && result.source === result.target) throw validationError('Choose different source and target languages.', 'options.target');
   if (id === 'translate' && result.layout === 'preserve' && result.format !== 'pdf') throw validationError('Preserved layout requires PDF output.', 'options.format');
   if (id === 'encrypt' && input.confirmPassword !== undefined && result.password !== input.confirmPassword) throw validationError('Password confirmation does not match', 'options.confirmPassword');

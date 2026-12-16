@@ -136,7 +136,47 @@
       return await global.PdfScanUnwarp.infer(tile,{model,signal,onProgress});
     } finally { tile.width=tile.height=0; }
   }
-  async function normalizeImage(data, type, scan, signal, onMiss) {
+  function checkCuts(ok, message = '圖片分割線設定無效。請依序放置分割線，避免重疊或超出邊界。') {
+    if (!ok) throw Object.assign(new Error(message), {code:'VALIDATION_ERROR'});
+  }
+
+  // Compute each boundary once on the EXIF-oriented pixel grid. Neighbouring
+  // regions share the same edge even for odd sizes or fractional offsets.
+  function imageRegions(width, height, cuts) {
+    checkCuts(Number.isSafeInteger(width) && width > 0 && Number.isSafeInteger(height) && height > 0);
+    if (cuts == null) return [{x:0, y:0, width, height}];
+    checkCuts(typeof cuts === 'object' && !Array.isArray(cuts) &&
+      Object.keys(cuts).every(key => ['x', 'y', 'order'].includes(key)));
+    const {x = [], y = [], order = 'ltr'} = cuts;
+    checkCuts(Array.isArray(x) && Array.isArray(y) && ['ltr', 'rtl', 'column', 'column-rtl'].includes(order));
+    checkCuts((x.length + 1) * (y.length + 1) <= 100, '每張圖片最多可分割成 100 頁。');
+    function edges(lines, size) {
+      const points = [0];
+      for (const offset of lines) {
+        checkCuts(Number.isFinite(offset) && offset > 0 && offset < 1);
+        const pixel = Math.round(offset * size);
+        checkCuts(pixel > points[points.length - 1] && pixel < size);
+        points.push(pixel);
+      }
+      points.push(size);
+      return points;
+    }
+    const xs = edges(x, width), ys = edges(y, height);
+    const columns = x.length + 1, rows = y.length + 1;
+    const vertical = order.startsWith('column'), reverse = order.endsWith('rtl');
+    return Array.from({length:columns * rows}, (_, index) => {
+      const rank = vertical ? Math.floor(index / rows) : index % columns;
+      const col = reverse ? columns - 1 - rank : rank;
+      const row = vertical ? index % rows : Math.floor(index / columns);
+      return {x:xs[col], y:ys[row], width:xs[col+1]-xs[col], height:ys[row+1]-ys[row]};
+    });
+  }
+
+  // Keep one decoded bitmap and one tile canvas. Each PDF image contains
+  // only its own source pixels, even when extracted outside the PDF viewer.
+  async function processImage(data, type, {scan, signal, onMiss, cuts}, consume) {
+    cancelled(signal);
+    checkCuts(!scan || cuts == null);
     const blob = new Blob([bytes(data)], { type: type || 'image/png' });
     let drawable, objectURL, canvas;
     try {
@@ -149,32 +189,42 @@
       }
       const width = drawable.width || drawable.naturalWidth, height = drawable.height || drawable.naturalHeight;
       assert(width > 0 && height > 0 && width * height <= 48000000, '圖片過大或無法讀取。請先縮小圖片。');
+      cancelled(signal);
+      const regions = imageRegions(width, height, cuts);
       const scale = scan ? Math.min(1, 3200 / Math.max(width,height)) : 1;
-      canvas = document.createElement('canvas');
-      canvas.width = Math.max(1, Math.round(width*scale));
-      canvas.height = Math.max(1, Math.round(height*scale));
       const jpeg = /jpe?g/i.test(type || '');
-      const context = canvas.getContext('2d');
-      if (jpeg || scan) { context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height); }
-      context.drawImage(drawable, 0, 0, canvas.width, canvas.height);
-      if (scan) {
-        drawable.close?.(); drawable = null;
+      canvas = document.createElement('canvas');
+      for (const [part, region] of regions.entries()) {
         cancelled(signal);
-        let points = scan.points;
-        if (scan.autoCrop) {
-          points = await global.PdfScanDetector.detect(canvas,{signal});
-          if (!points || !global.PdfScanImage.valid(points)) { points = undefined; onMiss(); }
+        canvas.width = Math.max(1, Math.round(region.width*scale));
+        canvas.height = Math.max(1, Math.round(region.height*scale));
+        const context = canvas.getContext('2d');
+        assert(context, '圖片輸出失敗，請降低解析度後重試。');
+        if (jpeg || scan) { context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height); }
+        context.drawImage(drawable, region.x, region.y, region.width, region.height, 0, 0, canvas.width, canvas.height);
+        if (part + 1 === regions.length) {
+          drawable.close?.(); drawable = null;
         }
-        const {edges,rotation,filter,strength}=scan;
-        let grid=scan.grid;
-        if (scan.model && strength>0) {
-          grid=await unwarpScan(canvas,{points,edges,model:scan.model,signal});
+        if (scan) {
+          cancelled(signal);
+          let points = scan.points;
+          if (scan.autoCrop) {
+            points = await global.PdfScanDetector.detect(canvas,{signal});
+            if (!points || !global.PdfScanImage.valid(points)) { points = undefined; onMiss(); }
+          }
+          const {edges,rotation,filter,strength}=scan;
+          let grid=scan.grid;
+          if (scan.model && strength>0) {
+            grid=await unwarpScan(canvas,{points,edges,model:scan.model,signal});
+          }
+          const corrected = await global.PdfScanImage.render(canvas, {points, edges, grid, strength, rotation, filter, signal, maxEdge:3200});
+          canvas.width = canvas.height = 0; canvas = corrected;
+          cancelled(signal);
         }
-        const corrected = await global.PdfScanImage.render(canvas, {points, edges, grid, strength, rotation, filter, signal, maxEdge:3200});
-        canvas.width = canvas.height = 0; canvas = corrected;
+        const encoded = await canvasBytes(canvas, jpeg ? 'image/jpeg' : 'image/png', .94);
         cancelled(signal);
+        await consume({width:canvas.width, height:canvas.height, jpeg, data:encoded}, part, regions.length);
       }
-      return { width:canvas.width, height:canvas.height, jpeg, data: await canvasBytes(canvas, jpeg ? 'image/jpeg' : 'image/png', .94) };
     } finally {
       if (drawable && drawable.close) drawable.close();
       if (objectURL) URL.revokeObjectURL(objectURL);
@@ -252,12 +302,10 @@
     } else if (tool === 'images') {
       const doc = await PDFDocument.create(), warnings = [];
       const margin = finite(options.margin, 20, 0, 200, '邊界');
-      for (let i = 0; i < files.length; i++) {
-        progress(i, files.length, `正在轉換第 ${i + 1}／${files.length} 張圖片…`);
-        const image = await normalizeImage(files[i].bytes, files[i].type || (/\.jpe?g$/i.test(files[i].name) ? 'image/jpeg' : 'image/png'),
-          files[i].scan || options.scan, signal, () => warnings.push('Page ' + (i+1) + ': no paper detected. Full frame kept.'));
-        cancelled(signal);
+      checkCuts(options.imageCuts === undefined || (Array.isArray(options.imageCuts) && options.imageCuts.length === files.length));
+      async function drawPage(image) {
         const embedded = image.jpeg ? await doc.embedJpg(image.data) : await doc.embedPng(image.data);
+        cancelled(signal);
         let dimensions = options.paper === 'original' ? [image.width * .75 + margin * 2, image.height * .75 + margin * 2] : [...(PAPERS[options.paper] || PAPERS.A4)];
         if (options.paper !== 'original' && options.orientation === 'landscape') dimensions = [dimensions[1], dimensions[0]];
         assert(dimensions.every(size => size <= 14400), '原始圖片對應的 PDF 頁面過大，請改選 A4 紙張。');
@@ -273,6 +321,19 @@
           page.pushOperators(popGraphicsState());
         } else page.drawImage(embedded, { x: (width - drawWidth) / 2, y: (height - drawHeight) / 2, width: drawWidth, height: drawHeight });
         await new Promise(resolve => setTimeout(resolve, 0));
+      }
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const type = file.type || (/\.jpe?g$/i.test(file.name) ? 'image/jpeg' : 'image/png');
+        const message = `正在轉換第 ${i + 1}／${files.length} 張圖片…`;
+        progress(i, files.length, message);
+        const cuts = options.imageCuts ? options.imageCuts[i] : file.imageCuts;
+        const onMiss = () => warnings.push('Page ' + (i+1) + ': no paper detected. Full frame kept.');
+        await processImage(file.bytes, type, {scan:file.scan || options.scan, signal, cuts, onMiss}, async (image, part, total) => {
+          if (part) progress(i + part / total, files.length, message);
+          cancelled(signal);
+          await drawPage(image);
+        });
       }
       results = [await save(doc, '圖片文件.pdf')];
       if (warnings.length) results[0].warnings = warnings;
@@ -332,8 +393,9 @@
         const format = String(options.format || '{page} / {total}');
         const text = String(options.text || '').trim();
         if (tool === 'watermark' && options.imageBytes) {
-          const img = await normalizeImage(options.imageBytes, options.imageType || 'image/png');
-          image = img.jpeg ? await doc.embedJpg(img.data) : await doc.embedPng(img.data);
+          await processImage(options.imageBytes, options.imageType || 'image/png', {signal}, async img => {
+            image = img.jpeg ? await doc.embedJpg(img.data) : await doc.embedPng(img.data);
+          });
         } else {
           assert(tool === 'page-numbers' || text, '請輸入浮水印文字，或選取浮水印圖片。');
           font = await fontFor(doc, tool === 'page-numbers' ? format.replace(/\{page\}/g, '0123456789').replace(/\{total\}/g, String(count)) : text);
@@ -378,5 +440,5 @@
     return results;
   }
 
-  global.PDFTools = Object.freeze({ parseRange, inspectPDF, renderDocument, pdfjs, thumbnail, fontFor, unwarpScan, process });
+  global.PDFTools = Object.freeze({ parseRange, inspectPDF, renderDocument, pdfjs, thumbnail, fontFor, unwarpScan, imageRegions, process });
 })(typeof window !== 'undefined' ? window : globalThis);
