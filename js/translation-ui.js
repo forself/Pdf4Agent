@@ -1,4 +1,5 @@
 import './translation-copy.js';
+import {projectMarkup,projectDesk} from './translation-desk.js';
 import {editorMarkup,previewEditor} from './translation-editor.js';
 import {t,setHTML,setDisabled,setButtonLabel,mountComponent,destroyWithin} from './bricks-ui.js';
 import {readPages,readLayout,pack,verifyPack,translatePages,languages,pivoted,exportTranslation} from './translation.js';
@@ -16,6 +17,7 @@ const secure=()=>!globalThis.Pdf4AgentPrivacy?.sensitive ||
 function markup(){
   return `<header><h2 id="mtTitle" data-i18n="trans.title"></h2>${btn('close')}</header>
     <div class="mt-body">
+      ${projectMarkup(btn)}
       <section id="mtEdit">
         <div class="mt-route">
           <div id="mtFrom"></div><button type="button" data-mt="swap" data-i18n-aria-label="trans.swap">⇄</button>
@@ -42,6 +44,7 @@ function markup(){
           <section><div class="mt-row"><label for="mtSource" data-i18n="trans.source"></label><small id="mtCount"></small></div><div id="mtInput"></div></section>
           <section><div class="mt-row"><label for="mtTranslation" data-i18n="trans.target"></label>${btn('copy')}</div><div id="mtResult"></div></section>
         </div>
+        <div class="mt-actions" id="mtMemoryBar">${btn('remember')}<div id="mtSuggestions" hidden></div></div>
         <details id="mtIntermediate" hidden open><summary data-i18n="trans.english"></summary><pre id="mtEnglish" lang="en" data-user-content></pre></details>
         <div class="mt-row" id="mtExports" hidden>
           <div id="mtBilingual"></div>${plain('txt','TXT')}${plain('json','JSON')}${btn('preview')}
@@ -139,7 +142,7 @@ export function createTranslator(){
     s.result.setReadonly(busy||!s.translated||!!p.keep);
     $('Guide').hidden=command('editOriginal').hidden=!pdf||original||!s.file;
     command('applyRegion').hidden=command('discardRegion').hidden=true;
-    s.editor.refresh();
+    s.editor.refresh();s.desk.refresh();
   }
   function page(){
     const s=session,p=current(s)||row();
@@ -151,6 +154,7 @@ export function createTranslator(){
   }
   function clearTranslation(changedPage){
     const s=session;
+    s.desk.invalidate();
     // Keep the user's corrections on unrelated pages when fixing OCR text.
     for(const p of changedPage?[changedPage]:units(s)){delete p.translation;delete p.pivot;delete p.edited;}
     if(s.translated){s.translated=false;status('changed');}
@@ -174,9 +178,10 @@ export function createTranslator(){
   function open(textPages,source='zh-Hant'){
     if(session||!secure())return;
     const pages=textPages?.length?textPages.map((line,i)=>({page:i+1,source:line||'',ocr:true})):[row()];
-    const s=session={from:source,to:source==='en'?'zh-Hant':'en',pages,index:0,block:0,preserve:false,translated:false};
+    const s=session={library:[],history:[],from:source,to:source==='en'?'zh-Hant':'en',pages,index:0,block:0,preserve:false,translated:false};
     setHTML(d,markup());
     s.editor=previewEditor(s,{dialog:d,work,status,settings,sheet,refresh:update,command});
+    s.desk=projectDesk(s,{command,work,page,current,dialog:d,refresh:update,status,download,names});
     s.fromSelect=schema('From','source',s.from,v=>{if(names[v])route(v,s.to===v?s.from:s.to);});
     s.toSelect=schema('To','target',s.to,v=>{if(names[v])route(s.from===v?s.to:s.from,v);});
     for(const [key,id] of [['ocr','Ocr'],['bilingual','Bilingual']]){
@@ -190,7 +195,7 @@ export function createTranslator(){
     s.layout.input.id='mtLayoutInput';
     s.keep=mountComponent('Checkbox',$('Keep'),{label:w('keep'),checked:false,onChange:value=>{
       const b=current(s);if(!b||!s.preserve)return;
-      b.keep=value;
+      s.desk.invalidate();b.keep=value;
       if(!value&&b.translation===undefined)s.translated=false;
       update();
     }});
@@ -201,7 +206,7 @@ export function createTranslator(){
           if(session!==s||s.controller)return;
           const p=current(s);if(!p)return;
           if(input){if(v!==p.source){if(s.preserve){p.originalText??=p.source;p.ocrReviewed=false;}p.source=v;clearTranslation(p);if(!s.file)s.layout.setChecked(false);}}
-          else if(s.translated){p.translation=v;p.edited=true;}
+          else if(s.translated){s.desk.invalidate();p.translation=v;p.edited=true;}
           update();
         }});
       c.textarea.id='mt'+label;
@@ -231,7 +236,7 @@ export function createTranslator(){
   async function loadFile(file,preserve,switching){
     const s=session;
     await work(async(signal,onProgress)=>{
-      const previous={pages:s.pages,index:s.index,translated:s.translated,block:s.block,original:s.original,preserve:s.preserve};
+      const previous={pages:s.pages,history:s.history,index:s.index,translated:s.translated,block:s.block,original:s.original,preserve:s.preserve};
       let next=switching&&s.other;
       if(!next){
         const options={source:s.from,signal,onProgress:(f,k)=>onProgress(.99*f,k),ocr:s.ocr.isChecked()};
@@ -241,7 +246,8 @@ export function createTranslator(){
         next={pages,original:layout?.bytes,preserve,translated:empty,index:switching?s.index:0,block:0};
       }
       signal.throwIfAborted();
-      Object.assign(s,next,{file,other:switching?previous:null});
+      s.desk.invalidate();
+      Object.assign(s,next,{file,history:next.history||[],other:switching?previous:null});
       const missing=preserve?0:s.pages.filter(p=>!p.source.trim()).length;
       status(missing?(missing===s.pages.length?'empty':'missing'):
         preserve&&!units(s).length?'originalOnly':switching?'modes':'',{n:missing},missing===s.pages.length);
@@ -262,7 +268,8 @@ export function createTranslator(){
       await fn(signal,(...args)=>{if(session===s&&!signal.aborted)meter(...args);});
     }catch(e){
       if(session!==s)return;
-      const err=e.message==='pack'?'invalid':['engine','limit','empty'].includes(e.message)?e.message:'failed';
+      const err=e.message==='pack'?(!s.pack&&s.translated?'need':'invalid'):e.message==='project'?'projectInvalid':e.message==='library'?'badLibrary':
+        ['engine','limit','empty'].includes(e.message)?e.message:'failed';
       status(signal.aborted?'cancelled':err,{},!signal.aborted);
     }finally{
       if(session===s){s.controller=null;update();}
@@ -276,7 +283,7 @@ export function createTranslator(){
       const pages=await translatePages(s.pages,{...settings(s),signal,onProgress});
       signal.throwIfAborted();
       for(const [i,p] of s.pages.entries())if(p.edited)pages[i]={...pages[i],translation:p.translation,edited:true};
-      s.pages=pages;s.translated=true;
+      s.desk.invalidate();s.pages=pages;s.translated=true;
       status('done');page();
       if(innerWidth<700)(current(s)?s.result.textarea:$('Blocks')).scrollIntoView({block:'center'});
     });
@@ -316,11 +323,12 @@ export function createTranslator(){
     if(key==='cancel')return s.controller?.abort();
     if(key==='close')return dismiss();
     if(s.controller||!secure())return;
-    if(s.editor.action(key))return;
+    if(s.editor.action(key)||s.desk.action(key))return;
     if(key==='select')$('Pack').click();
     else if(key==='upload')$('File').click();
     else if(key==='swap')route(s.to,s.from);
     else if(key==='reset'){
+      s.desk.invalidate();
       Object.assign(s,{pages:[row()],index:0,block:0,translated:false,original:null,file:null,preserve:false,other:null});
       s.layout.setChecked(false);page();status('intro');s.input.focus();
     }else if(key==='back'||key==='next'){
@@ -351,7 +359,7 @@ export function createTranslator(){
     }else if(key==='save')download(s.pdf.file);
     else if(key==='txt'||key==='json')output(key);
   });
-  d.addEventListener('cancel',e=>{if(session?.editor.escape())e.preventDefault();else dismiss();});d.addEventListener('close',()=>{if(!d.open)dismiss();});
+  d.addEventListener('cancel',e=>{if(session?.desk.escape()||session?.editor.escape())e.preventDefault();else dismiss();});d.addEventListener('close',()=>{if(!d.open)dismiss();});
   window.addEventListener('pagehide',dismiss);
   if(globalThis.Pdf4AgentPrivacy?.sensitive){
     const check=()=>{if(!secure())dismiss();};

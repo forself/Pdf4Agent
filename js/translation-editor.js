@@ -67,7 +67,7 @@ export function editorMarkup(btn){
         <div class="mt-actions"><label for="mtRegionText" data-i18n="trans.regionText"></label>${btn('regionTranslate')}${btn('pickModel')}</div>
         <div id="mtRegionTo"></div>
         <details id="mtPivotBox" hidden><summary data-i18n="trans.english"></summary><span id="mtPivotText" lang="en" translate="no" data-user-content></span></details>
-        <div id="mtRegionKeep"></div>
+        <div id="mtRegionKeep"></div><div id="mtRemember"></div>
         <div id="mtPositionFields">${['Size','X','Y'].map(field=>`<div><label for="mtRegion${field}" data-i18n="trans.region${field}"></label><div id="mtInput${field}"></div></div>`).join('')}</div>
         ${btn('resetPlacement')}
         <small id="mtOverlayNote"></small>${btn('removeRegion')}
@@ -77,7 +77,7 @@ export function editorMarkup(btn){
 
 export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,command}){
   const canvas=$('Canvas'),zones=$('Zones'),outline=$('Outline'),viewport=$('Viewport');
-  const history=[];
+
   const lens=previewLens(s,{canvas,zones,command,status,select});
   const review=qualityReview(s,{command,zones,jump});
   async function jump(page,index,issue){
@@ -112,7 +112,7 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     lens.reset();review.reset();
     setLabel('save','save');
     drawing=false;draft=null;drag=null;shown=null;geometry=null;
-    destroyWithin(zones);zones.replaceChildren();history.length=0;
+    destroyWithin(zones);zones.replaceChildren();
     if(fields){
       fields.source.setValue('');fields.text.setValue('');$('PivotText').textContent='';
     }
@@ -187,7 +187,7 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     for(const k of ['applyRegion','discardRegion'])command(k).hidden=busy||!editing;
     command('region').hidden=editing;
     command('undoRegion').hidden=command('hideRegions').hidden=locked;
-    setDisabled(command('undoRegion'),busy||!history.length);
+    setDisabled(command('undoRegion'),busy||!s.history.length);
     setLabel('region',drawing?'stopRegion':'region');
     setLabel('hideRegions',visible?'hideRegions':'showRegions');
     if(locked)for(const el of $('Pdf').querySelectorAll('[data-mt=back],[data-mt=next]'))setDisabled(el,true);
@@ -202,6 +202,8 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     fields.source.setReadonly(busy);
     fields.text.setReadonly(busy||draft.keep);
     fields.keep.setDisabled(busy);
+    fields.remember.setDisabled(busy||draft.keep);
+    $('Remember').hidden=draft.keep;
     fields.reviewed.setDisabled(busy);
     $('Reviewed').hidden=!(draft.block.confidence<85)||draft.keep;
     $('RegionKeep').hidden=manual;
@@ -236,6 +238,7 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     }
     fields.source=area('RegionFrom','Source','source');
     fields.text=area('RegionTo','Text','text');
+    fields.remember=mountComponent('Checkbox',$('Remember'),{label:w('rememberApply')});
     fields.reviewed=mountComponent('Checkbox',$('Reviewed'),{label:w('qaReviewed'),onChange:value=>{
       if(draft)draft.block.ocrReviewed=value;
     }});
@@ -268,6 +271,7 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     fields.source.textarea.lang=s.from;fields.text.textarea.lang=s.to;
     fields.source.setValue(draft.source);fields.text.setValue(draft.text);fields.keep.setChecked(draft.keep);
     fields.X.setValue(initial.x);fields.Y.setValue(initial.y);fields.Size.setValue(initial.size);
+    fields.remember.setChecked(false);
     fields.reviewed.setChecked(!!block.ocrReviewed);
     $('Confidence').textContent=Number.isFinite(block.confidence)?w('confidence',{n:Math.round(block.confidence)}):'';
     $('Inspector').scrollTop=0;
@@ -315,6 +319,8 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
 
   function modify(mode){
     const undo=mode==='undoRegion',remove=mode==='removeRegion';
+    const history=s.history;
+    let memory;
     if(undo&&!history.length||!undo&&!draft)return;
     const previous=history.at(-1),index=undo?previous.page:s.pdf.index;
     const page=s.pages[index],blocks=undo?previous.blocks:page.blocks.slice();
@@ -327,6 +333,10 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
         status('regionInvalid',{},true);return;
       }
       if(text.length>3000||source.length>20000){status('limit',{},true);return;}
+      if(!keep&&fields.remember.isChecked()){
+        try{memory=s.desk.memory(source,text);}
+        catch{status('invalidEntry',{},true);return;}
+      }
       const placement=geometry.move(x,y);
       if(custom)placement.size=size/geometry.unit;
       const originalText=block.originalText??block.source;
@@ -341,13 +351,15 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
         status('regionFit',{},true);return;
       }
       await sheet({file,total:pages.length},index,signal);
+      if(memory)s.library=memory;
+      s.desk.invalidate(false);
       if(undo)history.pop();
       else{
         history.push({page:index,blocks:page.blocks});
         if(history.length>20)history.shift();
       }
       s.pages=pages;s.index=index;s.block=clamp(draft?.index||0,0,Math.max(0,blocks.length-1));
-      draft=null;drag=null;status(undo?'restored':'applied');
+      draft=null;drag=null;status(undo?'restored':memory?'appliedRemember':'applied');
     });
   }
   function point(e){
@@ -435,5 +447,5 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     if(s.controller)s.controller.abort();else dismissDraft();
     return true;
   }
-  return {action,refresh:refreshControls,reset,escape};
+  return {action,refresh:refreshControls,reset,escape,locked:()=>!!(draft||drawing)};
 }

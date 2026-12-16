@@ -1489,10 +1489,10 @@ Please ensure the file is saved in UTF-8 format.`
          * @param {string|object} nsOrStrings - 命名空間字串，或整個語系物件
          * @param {object} [strings] - 該命名空間下的字串物件（當第二參數為命名空間時）
          */
-        register(lang, nsOrStrings, strings) {
-          this._strings[lang] || (this._strings[lang] = {}), typeof nsOrStrings == "string" && strings ? this._strings[lang][nsOrStrings] = this._deepMerge(
+        register(lang, nsOrStrings, strings2) {
+          this._strings[lang] || (this._strings[lang] = {}), typeof nsOrStrings == "string" && strings2 ? this._strings[lang][nsOrStrings] = this._deepMerge(
             this._strings[lang][nsOrStrings] || {},
-            strings
+            strings2
           ) : typeof nsOrStrings == "object" && (this._strings[lang] = this._deepMerge(this._strings[lang], nsOrStrings));
         },
         /**
@@ -1503,8 +1503,8 @@ Please ensure the file is saved in UTF-8 format.`
          * @returns {string}
          */
         t(path, params, lang) {
-          let targetLang = lang || this._lang, keys2 = path.split("."), value2 = this._strings[targetLang];
-          for (let key2 of keys2) {
+          let targetLang = lang || this._lang, keys3 = path.split("."), value2 = this._strings[targetLang];
+          for (let key2 of keys3) {
             if (value2 == null || typeof value2 != "object") {
               value2 = null;
               break;
@@ -1513,7 +1513,7 @@ Please ensure the file is saved in UTF-8 format.`
           }
           if (value2 == null && targetLang !== "zh-TW") {
             value2 = this._strings["zh-TW"];
-            for (let key2 of keys2) {
+            for (let key2 of keys3) {
               if (value2 == null || typeof value2 != "object") {
                 value2 = null;
                 break;
@@ -1555,12 +1555,12 @@ Please ensure the file is saved in UTF-8 format.`
   function state(owner) {
     return owner.__fieldError || (owner.__fieldError = { targets: [], visuals: [], messageEl: null, saved: /* @__PURE__ */ new Map() }), owner.__fieldError;
   }
-  function addDescribedBy(target, id) {
+  function addDescribedBy(target, id2) {
     let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
-    ids3.includes(id) || ids3.push(id), target.setAttribute("aria-describedby", ids3.join(" "));
+    ids3.includes(id2) || ids3.push(id2), target.setAttribute("aria-describedby", ids3.join(" "));
   }
-  function removeDescribedBy(target, id) {
-    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter((item) => item && item !== id);
+  function removeDescribedBy(target, id2) {
+    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter((item) => item && item !== id2);
     ids3.length ? target.setAttribute("aria-describedby", ids3.join(" ")) : target.removeAttribute("aria-describedby");
   }
   function remember(entry, element2) {
@@ -1609,8 +1609,8 @@ Please ensure the file is saved in UTF-8 format.`
     display = !0
   } = {}) {
     if (!owner) return owner;
-    let text3 = message == null ? "" : String(message);
-    if (!text3) return clearFieldError(owner);
+    let text5 = message == null ? "" : String(message);
+    if (!text5) return clearFieldError(owner);
     let targets = toList(target);
     if (!targets.length) return owner;
     let visuals = visual === void 0 ? targets : toList(visual), entry = state(owner);
@@ -1621,7 +1621,7 @@ Please ensure the file is saved in UTF-8 format.`
       after,
       fullRow
     });
-    return entry.messageEl.textContent = text3, targets.forEach((t2) => placed ? addDescribedBy(t2, entry.messageEl.id) : removeDescribedBy(t2, entry.messageEl.id)), owner;
+    return entry.messageEl.textContent = text5, targets.forEach((t2) => placed ? addDescribedBy(t2, entry.messageEl.id) : removeDescribedBy(t2, entry.messageEl.id)), owner;
   }
   function clearFieldError(owner) {
     let entry = owner?.__fieldError;
@@ -1712,10 +1712,10 @@ Please ensure the file is saved in UTF-8 format.`
         }
         // 依 maxLength 設定截斷輸入值(未設定或非法時原樣返回)
         _limitInputValue(value2) {
-          let text3 = String(value2 ?? ""), configured = this.options.maxLength;
-          if (configured == null || configured === "") return text3;
+          let text5 = String(value2 ?? ""), configured = this.options.maxLength;
+          if (configured == null || configured === "") return text5;
           let limit2 = Number(configured);
-          return Number.isInteger(limit2) && limit2 >= 0 && text3.length > limit2 ? text3.slice(0, limit2) : text3;
+          return Number.isInteger(limit2) && limit2 >= 0 && text5.length > limit2 ? text5.slice(0, limit2) : text5;
         }
         _create() {
           let { label: label4, placeholder, rows, maxLength, width: width2, monospace, resize, sizingToggle } = this.options, container = document.createElement("div");
@@ -2553,8 +2553,8 @@ Please ensure the file is saved in UTF-8 format.`
         getText() {
           return this.snapshot().content.text;
         }
-        setText(text3) {
-          return this.send("SET_TEXT", { text: text3 }), this;
+        setText(text5) {
+          return this.send("SET_TEXT", { text: text5 }), this;
         }
         show() {
           return this.send("SHOW"), this;
@@ -2628,8 +2628,8 @@ Please ensure the file is saved in UTF-8 format.`
         `;
           let icon2 = new Icon({ name: VARIANT_ICON[variant], size: "small" }), body = document.createElement("div");
           body.className = "cl-alert-body", body.style.cssText = "flex: 1; min-width: 0;";
-          let text3 = new Text({ text: this.options.message, variant: "body" });
-          if (icon2.mount(this.element), text3.mount(body), text3.element.style.color = "var(--cl-text-primary)", this.element.appendChild(body), this._children.push(icon2, text3), this.options.closable) {
+          let text5 = new Text({ text: this.options.message, variant: "body" });
+          if (icon2.mount(this.element), text5.mount(body), text5.element.style.color = "var(--cl-text-primary)", this.element.appendChild(body), this._children.push(icon2, text5), this.options.closable) {
             this._closeBtn = document.createElement("button"), this._closeBtn.type = "button", this._closeBtn.className = "cl-alert-close", this._closeBtn.setAttribute("aria-label", "close"), this._closeBtn.style.cssText = `
                 background: none;
                 border: none;
@@ -2977,16 +2977,16 @@ Please ensure the file is saved in UTF-8 format.`
         _formatText(content = this.options) {
           let {
             rawText = this.options.text,
-            text: text3 = rawText,
+            text: text5 = rawText,
             type = this.options.type,
             maxCount = this.options.maxCount
           } = content;
           if (type === _Badge.TYPES.COUNT) {
-            let num = parseInt(rawText ?? text3, 10);
+            let num = parseInt(rawText ?? text5, 10);
             if (!isNaN(num) && num > maxCount)
               return `${maxCount}+`;
           }
-          return String(rawText ?? text3);
+          return String(rawText ?? text5);
         }
         _applyState() {
           if (!this.element) return;
@@ -3013,8 +3013,8 @@ Please ensure the file is saved in UTF-8 format.`
           }
           return target.appendChild(this.element), this.send("MOUNT"), this;
         }
-        setText(text3) {
-          return this.send("SET_TEXT", { text: text3 }), this;
+        setText(text5) {
+          return this.send("SET_TEXT", { text: text5 }), this;
         }
         setVariant(variant) {
           return this.send("SET_VARIANT", { variant }), this;
@@ -3618,12 +3618,12 @@ Please ensure the file is saved in UTF-8 format.`
           }), allItems.push(...items), allItems.forEach((item, index) => {
             let isLast = index === allItems.length - 1, itemEl = document.createElement("span");
             if (itemEl.className = "breadcrumb-item", itemEl.style.cssText = "display: flex; align-items: center; gap: 4px;", isLast && !item.href) {
-              let text3 = document.createElement("span");
-              if (text3.className = "breadcrumb-text", text3.style.cssText = "color: var(--cl-text); font-weight: 500;", item.icon) {
+              let text5 = document.createElement("span");
+              if (text5.className = "breadcrumb-text", text5.style.cssText = "color: var(--cl-text); font-weight: 500;", item.icon) {
                 let icon2 = document.createElement("span");
-                icon2.className = "breadcrumb-icon", icon2.style.cssText = "font-size: var(--cl-font-size-lg);", icon2.textContent = item.icon, text3.appendChild(icon2), text3.appendChild(document.createTextNode(" "));
+                icon2.className = "breadcrumb-icon", icon2.style.cssText = "font-size: var(--cl-font-size-lg);", icon2.textContent = item.icon, text5.appendChild(icon2), text5.appendChild(document.createTextNode(" "));
               }
-              text3.appendChild(document.createTextNode(item.text)), itemEl.appendChild(text3);
+              text5.appendChild(document.createTextNode(item.text)), itemEl.appendChild(text5);
             } else {
               let link = document.createElement("a");
               if (link.className = "breadcrumb-link", link.style.cssText = "color: var(--cl-text-secondary); text-decoration: none; transition: color 0.2s; cursor: pointer; display: flex; align-items: center; gap: 4px;", link.href = sanitizeUrl(item.href) || "#", link.addEventListener("mouseenter", () => {
@@ -4345,7 +4345,7 @@ Please ensure the file is saved in UTF-8 format.`
         /* ------------------------------------------------------------------ */
         /** @private Build the element tree. */
         _create() {
-          let { orientation, text: text3, textPosition, lineStyle, thickness, margin: margin2 } = this.options, isVertical = orientation === "vertical", px9 = THICKNESS_MAP[thickness] || THICKNESS_MAP.thin, wrapper = document.createElement("div");
+          let { orientation, text: text5, textPosition, lineStyle, thickness, margin: margin2 } = this.options, isVertical = orientation === "vertical", px9 = THICKNESS_MAP[thickness] || THICKNESS_MAP.thin, wrapper = document.createElement("div");
           wrapper.className = "cl-divider", wrapper.setAttribute("role", "separator"), wrapper.setAttribute("aria-orientation", isVertical ? "vertical" : "horizontal"), isVertical ? (wrapper.classList.add("cl-divider--vertical"), wrapper.style.cssText = [
             "display: flex;",
             "align-items: center;",
@@ -4361,12 +4361,12 @@ Please ensure the file is saved in UTF-8 format.`
             `margin: ${margin2};`
           ].join(" ");
           let lineCss = this._lineCss(isVertical, lineStyle, px9);
-          if (text3) {
+          if (text5) {
             !isVertical && textPosition !== "center" && wrapper.classList.add(`cl-divider--text-${textPosition}`);
             let lineBefore = document.createElement("div");
             lineBefore.className = "cl-divider__line", lineBefore.style.cssText = lineCss;
             let textEl = document.createElement("span");
-            textEl.className = "cl-divider__text", textEl.textContent = text3, textEl.style.cssText = this._textCss(isVertical);
+            textEl.className = "cl-divider__text", textEl.textContent = text5, textEl.style.cssText = this._textCss(isVertical);
             let lineAfter = document.createElement("div");
             lineAfter.className = "cl-divider__line", lineAfter.style.cssText = lineCss, !isVertical && textPosition === "left" ? lineBefore.style.flex = "0 0 24px" : !isVertical && textPosition === "right" && (lineAfter.style.flex = "0 0 24px"), wrapper.appendChild(lineBefore), wrapper.appendChild(textEl), wrapper.appendChild(lineAfter);
           } else {
@@ -4392,12 +4392,12 @@ Please ensure the file is saved in UTF-8 format.`
          * @param {string} text
          * @returns {Divider} this
          */
-        setText(text3) {
+        setText(text5) {
           let textEl = this.element?.querySelector(".cl-divider__text");
           if (textEl)
-            textEl.textContent = text3;
-          else if (text3 && this.element) {
-            this.options.text = text3;
+            textEl.textContent = text5;
+          else if (text5 && this.element) {
+            this.options.text = text5;
             let parent = this.element.parentNode;
             this.element.remove(), this._create(), parent && parent.appendChild(this.element);
           }
@@ -5085,8 +5085,8 @@ Please ensure the file is saved in UTF-8 format.`
         getText() {
           return this.snapshot().content.text;
         }
-        setText(text3) {
-          return this.send("SET_TEXT", { text: text3 }), this;
+        setText(text5) {
+          return this.send("SET_TEXT", { text: text5 }), this;
         }
         show() {
           return this.send("SHOW"), this;
@@ -5320,9 +5320,9 @@ Please ensure the file is saved in UTF-8 format.`
          * HTML 轉義，防止 XSS
          * @private
          */
-        _escapeHtml(text3) {
+        _escapeHtml(text5) {
           let div = document.createElement("div");
-          return div.textContent = text3, div.innerHTML;
+          return div.textContent = text5, div.innerHTML;
         }
         /**
          * 更新卡片標題
@@ -5648,7 +5648,7 @@ Please ensure the file is saved in UTF-8 format.`
           return sizes[this.options.size] || sizes.medium;
         }
         _create() {
-          let { variant, text: text3, overlay, visible, zIndex } = this.options, color2 = isSafeColor(this.options.color) ? this.options.color : "var(--cl-primary)", safeZIndex = Number.isFinite(Number(zIndex)) ? Number(zIndex) : 9999, size3 = this._getSizeValue(), container = document.createElement("div");
+          let { variant, text: text5, overlay, visible, zIndex } = this.options, color2 = isSafeColor(this.options.color) ? this.options.color : "var(--cl-primary)", safeZIndex = Number.isFinite(Number(zIndex)) ? Number(zIndex) : 9999, size3 = this._getSizeValue(), container = document.createElement("div");
           container.className = overlay ? "ls-overlay" : "ls-inline", this._displayMode = overlay ? "flex" : "inline-flex", overlay ? container.style.cssText = [
             "position: fixed;",
             "top: 0;",
@@ -5683,9 +5683,9 @@ Please ensure the file is saved in UTF-8 format.`
             default:
               spinnerEl = this._createSpinner(size3.spinner, color2);
           }
-          if (container.appendChild(spinnerEl), text3) {
+          if (container.appendChild(spinnerEl), text5) {
             let textEl = document.createElement("span");
-            textEl.className = "ls-text", textEl.textContent = text3, textEl.style.cssText = `
+            textEl.className = "ls-text", textEl.textContent = text5, textEl.style.cssText = `
                 font-size: var(--cl-font-size-lg);
                 color: var(--cl-text-secondary);
                 margin-top: 8px;
@@ -5786,9 +5786,9 @@ Please ensure the file is saved in UTF-8 format.`
         isVisible() {
           return !this.element?.classList.contains("ls-hidden");
         }
-        setText(text3) {
+        setText(text5) {
           let textEl = this.element?.querySelector(".ls-text");
-          return textEl && (textEl.textContent = text3), this;
+          return textEl && (textEl.textContent = text5), this;
         }
         mount(container) {
           let target = typeof container == "string" ? document.querySelector(container) : container;
@@ -5800,10 +5800,10 @@ Please ensure the file is saved in UTF-8 format.`
         /**
          * 靜態方法：顯示全螢幕載入
          */
-        static showOverlay(text3 = i18n_default.t("loadingSpinner.text"), options = {}) {
+        static showOverlay(text5 = i18n_default.t("loadingSpinner.text"), options = {}) {
           let spinner = new _LoadingSpinner({
             overlay: !0,
-            text: text3,
+            text: text5,
             ...options
           });
           return spinner.mount(document.body), spinner;
@@ -6386,9 +6386,9 @@ Please ensure the file is saved in UTF-8 format.`
             }), this.element.appendChild(jumperEl);
           }
         }
-        _createButton(text3, enabled, onClick) {
+        _createButton(text5, enabled, onClick) {
           let btn2 = document.createElement("button");
-          return btn2.type = "button", btn2.className = "pagination-btn", btn2.textContent = text3, btn2.disabled = !enabled, btn2.style.cssText = [
+          return btn2.type = "button", btn2.className = "pagination-btn", btn2.textContent = text5, btn2.disabled = !enabled, btn2.style.cssText = [
             "min-width: 32px;",
             "height: 32px;",
             "padding: 0 8px;",
@@ -6690,8 +6690,8 @@ Please ensure the file is saved in UTF-8 format.`
         }
         /** @private Percentage label beside the bar. */
         _createBarText(pct) {
-          let text3 = document.createElement("span");
-          return text3.className = "cl-progress-text", text3.textContent = `${Math.round(pct)}%`, text3.style.cssText = "font-size: var(--cl-font-size-xs); color: var(--cl-text-secondary); white-space: nowrap; font-family: var(--cl-font-family);", text3;
+          let text5 = document.createElement("span");
+          return text5.className = "cl-progress-text", text5.textContent = `${Math.round(pct)}%`, text5.style.cssText = "font-size: var(--cl-font-size-xs); color: var(--cl-text-secondary); white-space: nowrap; font-family: var(--cl-font-family);", text5;
         }
         /** @private Create circular Canvas DOM. */
         _createCircle() {
@@ -6709,14 +6709,14 @@ Please ensure the file is saved in UTF-8 format.`
         }
         /** @private Percentage label centred over the circle. */
         _createCircleText(pct) {
-          let { size: size3 } = this.options, text3 = document.createElement("span");
-          return text3.className = "cl-progress-circle-text", text3.textContent = `${Math.round(pct)}%`, text3.style.cssText = [
+          let { size: size3 } = this.options, text5 = document.createElement("span");
+          return text5.className = "cl-progress-circle-text", text5.textContent = `${Math.round(pct)}%`, text5.style.cssText = [
             "position: absolute;",
             "font-size: var(--cl-font-size-xs);",
             "color: var(--cl-text-secondary);",
             "font-family: var(--cl-font-family);",
             "font-weight: 600;"
-          ].join(" "), size3 === "small" ? text3.style.fontSize = "var(--cl-font-size-2xs)" : size3 === "large" && (text3.style.fontSize = "var(--cl-font-size-lg)"), text3;
+          ].join(" "), size3 === "small" ? text5.style.fontSize = "var(--cl-font-size-2xs)" : size3 === "large" && (text5.style.fontSize = "var(--cl-font-size-lg)"), text5;
         }
         /* ------------------------------------------------------------------ */
         /*  Canvas circle drawing                                             */
@@ -7318,7 +7318,7 @@ Please ensure the file is saved in UTF-8 format.`
          * @returns {HTMLElement}
          */
         _createElement() {
-          let { text: text3, variant, closable, clickable, icon: icon2, size: size3, rounded: rounded2 } = this.options, vs = _Tag._VARIANT_STYLES[variant] || _Tag._VARIANT_STYLES.default, el4 = document.createElement("span");
+          let { text: text5, variant, closable, clickable, icon: icon2, size: size3, rounded: rounded2 } = this.options, vs = _Tag._VARIANT_STYLES[variant] || _Tag._VARIANT_STYLES.default, el4 = document.createElement("span");
           if (el4.className = this._buildClassName(), el4.style.cssText = [
             "display: inline-flex;",
             "align-items: center;",
@@ -7342,7 +7342,7 @@ Please ensure the file is saved in UTF-8 format.`
             let iconEl = document.createElement("span");
             iconEl.className = "cl-tag__icon", iconEl.textContent = icon2, iconEl.style.cssText = "display: inline-flex; align-items: center; flex-shrink: 0;", el4.appendChild(iconEl);
           }
-          if (this._textEl = document.createElement("span"), this._textEl.className = "cl-tag__text", this._textEl.textContent = text3, this._textEl.style.cssText = "overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", el4.appendChild(this._textEl), closable) {
+          if (this._textEl = document.createElement("span"), this._textEl.className = "cl-tag__text", this._textEl.textContent = text5, this._textEl.style.cssText = "overflow: hidden; text-overflow: ellipsis; white-space: nowrap;", el4.appendChild(this._textEl), closable) {
             let closeBtn = document.createElement("button");
             closeBtn.className = "cl-tag__close", closeBtn.type = "button", closeBtn.setAttribute("aria-label", "Remove tag"), closeBtn.innerHTML = "&times;", closeBtn.style.cssText = [
               "display: inline-flex;",
@@ -7426,8 +7426,8 @@ Please ensure the file is saved in UTF-8 format.`
          * @param {string} text
          * @returns {Tag}
          */
-        setText(text3) {
-          return this.options.text = text3, this._textEl && (this._textEl.textContent = text3), this;
+        setText(text5) {
+          return this.options.text = text5, this._textEl && (this._textEl.textContent = text5), this;
         }
         /**
          * Switch to a different colour variant at runtime.
@@ -7595,10 +7595,10 @@ Please ensure the file is saved in UTF-8 format.`
          *
          * @param {string} text - New tooltip text (or HTML if options.html is true)
          */
-        setText(text3) {
-          if (this.options.text = text3, this._el) {
+        setText(text5) {
+          if (this.options.text = text5, this._el) {
             let body = this._el.querySelector(".cl-tooltip__body");
-            body && (this.options.html ? body.innerHTML = sanitizeHTML(text3) : body.textContent = text3);
+            body && (this.options.html ? body.innerHTML = sanitizeHTML(text5) : body.textContent = text5);
           }
         }
         /* ------------------------------------------------------------------ */
@@ -7612,8 +7612,8 @@ Please ensure the file is saved in UTF-8 format.`
          * @param {Object}     [options] - Extra options forwarded to the constructor
          * @returns {Tooltip}
          */
-        static create(element2, text3, options = {}) {
-          return new _Tooltip({ text: text3, ...options }).attach(element2);
+        static create(element2, text5, options = {}) {
+          return new _Tooltip({ text: text5, ...options }).attach(element2);
         }
         /* ------------------------------------------------------------------ */
         /*  Internal: Arrow styling (CSP-safe, element-level CSSOM)            */
@@ -7649,12 +7649,12 @@ Please ensure the file is saved in UTF-8 format.`
         _createElement() {
           let wrapper = document.createElement("div");
           wrapper.className = "cl-tooltip", wrapper.style.cssText = "position: fixed; z-index: 10000; pointer-events: none; opacity: 0; transition: opacity var(--cl-transition-fast); max-width: 280px; width: max-content;", wrapper.setAttribute("role", "tooltip");
-          let id = this.options.id || nextUid("cl-tooltip");
-          wrapper.id = id, wrapper.style.maxWidth = `${this.options.maxWidth}px`;
+          let id2 = this.options.id || nextUid("cl-tooltip");
+          wrapper.id = id2, wrapper.style.maxWidth = `${this.options.maxWidth}px`;
           let body = document.createElement("div");
           body.className = "cl-tooltip__body", body.style.cssText = "background: var(--cl-bg-dark); color: var(--cl-text-inverse); font-family: var(--cl-font-family); font-size: var(--cl-font-size-sm); line-height: 1.45; padding: 6px 10px; border-radius: var(--cl-radius-sm); box-shadow: var(--cl-shadow-md); word-wrap: break-word; overflow-wrap: break-word;", this.options.html ? body.innerHTML = sanitizeHTML(this.options.text) : body.textContent = this.options.text, wrapper.appendChild(body);
           let arrow = document.createElement("div");
-          arrow.className = "cl-tooltip__arrow", arrow.style.cssText = "position: absolute; width: 0; height: 0; border-style: solid; border-color: transparent;", wrapper.appendChild(arrow), this._el = wrapper, this._target && this._target.setAttribute("aria-describedby", id);
+          arrow.className = "cl-tooltip__arrow", arrow.style.cssText = "position: absolute; width: 0; height: 0; border-style: solid; border-color: transparent;", wrapper.appendChild(arrow), this._el = wrapper, this._target && this._target.setAttribute("aria-describedby", id2);
         }
         /* ------------------------------------------------------------------ */
         /*  Internal: Positioning                                              */
@@ -8037,8 +8037,8 @@ Please ensure the file is saved in UTF-8 format.`
             font-size: var(--cl-font-size-md);
             color: ${isError ? "var(--cl-danger)" : "inherit"};
         `;
-          let text3 = document.createElement("span");
-          if (text3.textContent = i18n_default.t(isError ? "treeList.loadError" : "treeList.loading"), row2.appendChild(text3), isError) {
+          let text5 = document.createElement("span");
+          if (text5.textContent = i18n_default.t(isError ? "treeList.loadError" : "treeList.loading"), row2.appendChild(text5), isError) {
             let retry = document.createElement("button");
             retry.type = "button", retry.className = "tree-node-retry", retry.textContent = i18n_default.t("treeList.retry"), retry.setAttribute("aria-label", i18n_default.t("treeList.retryLabel", { label: String(node3.label ?? "") })), retry.style.cssText = `
                 padding: 2px 10px;
@@ -8087,16 +8087,16 @@ Please ensure the file is saved in UTF-8 format.`
           this.element && previousId !== this.activeId && (this._clearHoverResidue(), this._rowsWithin(this.element).forEach((row2) => {
             let meta = this._nodeMeta.get(row2);
             if (!meta) return;
-            let id = meta.node.id;
-            if (id !== previousId && id !== this.activeId) return;
-            let isActive = id === this.activeId, hasChildren = this._hasChildren(meta.node), parts = this._rowParts.get(row2), arrow = parts?.arrow, iconBox = parts?.iconBox;
-            this._applyRowStyle(row2, this._rowStyleText(meta.level, isActive)), row2.setAttribute("aria-selected", isActive ? "true" : "false"), arrow && (arrow.style.cssText = this._toggleStyleText(hasChildren, isActive, this.expandedIds.has(id))), iconBox && (iconBox.style.cssText = this._nodeIconStyleText(isActive)), (this._rowIcons.get(row2) || []).forEach((icon2) => icon2.redraw());
+            let id2 = meta.node.id;
+            if (id2 !== previousId && id2 !== this.activeId) return;
+            let isActive = id2 === this.activeId, hasChildren = this._hasChildren(meta.node), parts = this._rowParts.get(row2), arrow = parts?.arrow, iconBox = parts?.iconBox;
+            this._applyRowStyle(row2, this._rowStyleText(meta.level, isActive)), row2.setAttribute("aria-selected", isActive ? "true" : "false"), arrow && (arrow.style.cssText = this._toggleStyleText(hasChildren, isActive, this.expandedIds.has(id2))), iconBox && (iconBox.style.cssText = this._nodeIconStyleText(isActive)), (this._rowIcons.get(row2) || []).forEach((icon2) => icon2.redraw());
           }));
         }
-        _updateExpansion(id) {
+        _updateExpansion(id2) {
           if (!this.element) return;
           let hadFocus = this._hasFocusWithin();
-          [...this.element.querySelectorAll(".tree-node-wrapper")].filter((wrapper) => this._nodeMeta.get(wrapper)?.node.id === id).forEach((wrapper) => {
+          [...this.element.querySelectorAll(".tree-node-wrapper")].filter((wrapper) => this._nodeMeta.get(wrapper)?.node.id === id2).forEach((wrapper) => {
             if (!this.element.contains(wrapper)) return;
             let meta = this._nodeMeta.get(wrapper), row2 = wrapper.children[0], childrenContainer = wrapper.children[1], node3 = meta.node;
             this._maybeStartLoad(node3);
@@ -8110,8 +8110,8 @@ Please ensure the file is saved in UTF-8 format.`
             next && wrapper.appendChild(next), row2 && this._applyRowAria(row2, node3);
           }), this._signature = this._visibleSignature(), this._ensureTabStop(hadFocus);
         }
-        _toggleExpand(id) {
-          this.expandedIds.has(id) ? this.expandedIds.delete(id) : (this.expandedIds.add(id), this._loadStates.get(id)?.status === "error" && this._loadStates.delete(id)), this._updateExpansion(id);
+        _toggleExpand(id2) {
+          this.expandedIds.has(id2) ? this.expandedIds.delete(id2) : (this.expandedIds.add(id2), this._loadStates.get(id2)?.status === "error" && this._loadStates.delete(id2)), this._updateExpansion(id2);
         }
         _handleSelect(node3) {
           let previousId = this.activeId;
@@ -8190,11 +8190,11 @@ Please ensure the file is saved in UTF-8 format.`
           return this._checkedKeys.has(node3.id) ? "true" : this._halfCheckedKeys.has(node3.id) ? "mixed" : "false";
         }
         /** 接受陣列或 Set;其他值(null、undefined…)視為空集合。 */
-        _checkedKeysInput(keys2) {
-          return Array.isArray(keys2) ? keys2 : keys2 instanceof Set ? [...keys2] : [];
+        _checkedKeysInput(keys3) {
+          return Array.isArray(keys3) ? keys3 : keys3 instanceof Set ? [...keys3] : [];
         }
-        _resetCheckedKeys(keys2) {
-          let list = this._checkedKeysInput(keys2);
+        _resetCheckedKeys(keys3) {
+          let list = this._checkedKeysInput(keys3);
           this._checkedKeys = new Set(list.filter((key2) => key2 != null)), this._halfCheckedKeys = /* @__PURE__ */ new Set(), this._inheritOverride.clear(), this._normalizeCheckState();
         }
         /** 由目前的勾選集合推導整棵(已載入)樹:勾選的父節點帶動子孫,再由下而上推導父節點與半選。 */
@@ -8332,12 +8332,12 @@ Please ensure the file is saved in UTF-8 format.`
         }
         /** 丟棄 root 與其已載入子孫的快取及進行中的載入(進行中的結果回來後會因 token 不符被忽略)。 */
         _forgetLoaded(root) {
-          let keys2 = [], visited = /* @__PURE__ */ new Set(), stack2 = [root];
+          let keys3 = [], visited = /* @__PURE__ */ new Set(), stack2 = [root];
           for (; stack2.length; ) {
             let node3 = stack2.pop();
-            !node3 || typeof node3 != "object" || visited.has(node3) || (visited.add(node3), keys2.push(node3.id), this._childList(node3).forEach((child) => stack2.push(child)));
+            !node3 || typeof node3 != "object" || visited.has(node3) || (visited.add(node3), keys3.push(node3.id), this._childList(node3).forEach((child) => stack2.push(child)));
           }
-          keys2.forEach((key2) => {
+          keys3.forEach((key2) => {
             this._loadedChildren.delete(key2), this._loadStates.delete(key2);
           });
         }
@@ -8443,19 +8443,19 @@ Please ensure the file is saved in UTF-8 format.`
         /**
          * 設定選中項目
          */
-        setActive(id) {
+        setActive(id2) {
           if (this._destroyed) return this;
           let previousId = this.activeId;
-          this.activeId = id, this.options.activeId = id;
+          this.activeId = id2, this.options.activeId = id2;
           let expandedBefore = this.expandedIds.size;
-          if (this._expandToId(this.data, id), this.expandedIds.size !== expandedBefore || this._visibleSignature() !== this._signature ? this._renderContent(this.element) : this._updateSelection(previousId), !this._hasFocusWithin()) {
-            let activeRow = this._rowForKey(id);
+          if (this._expandToId(this.data, id2), this.expandedIds.size !== expandedBefore || this._visibleSignature() !== this._signature ? this._renderContent(this.element) : this._updateSelection(previousId), !this._hasFocusWithin()) {
+            let activeRow = this._rowForKey(id2);
             activeRow && this._setTabStop(activeRow);
           }
           return this._ensureTabStop(), this;
         }
-        setActiveId(id) {
-          return this.setActive(id);
+        setActiveId(id2) {
+          return this.setActive(id2);
         }
         /**
          * 取得勾選的節點 id(已載入的依樹狀順序,之後是尚未載入但被設定為勾選的 id)
@@ -8479,8 +8479,8 @@ Please ensure the file is saved in UTF-8 format.`
         /**
          * 以程式設定勾選(不觸發 onCheck)。連動模式下會帶動子孫並推導父節點;停用節點照給定值設定。
          */
-        setCheckedKeys(keys2) {
-          return this._destroyed ? this : (this._resetCheckedKeys(keys2), this.options.checkedKeys = [...this._checkedKeysInput(keys2)], this._syncCheckDom(), this);
+        setCheckedKeys(keys3) {
+          return this._destroyed ? this : (this._resetCheckedKeys(keys3), this.options.checkedKeys = [...this._checkedKeysInput(keys3)], this._syncCheckDom(), this);
         }
         /** 勾選所有已載入且未停用的節點(不觸發 onCheck,停用節點維持原狀)。 */
         checkAll() {
@@ -8566,10 +8566,10 @@ Please ensure the file is saved in UTF-8 format.`
          * 註冊 Panel
          */
         register(panel, parent = null) {
-          let id = panel.id;
-          if (this.panels.set(id, panel), parent) {
+          let id2 = panel.id;
+          if (this.panels.set(id2, panel), parent) {
             let parentId = parent.id;
-            this.parents.set(id, parentId), this.children.has(parentId) || this.children.set(parentId, /* @__PURE__ */ new Set()), this.children.get(parentId).add(id);
+            this.parents.set(id2, parentId), this.children.has(parentId) || this.children.set(parentId, /* @__PURE__ */ new Set()), this.children.get(parentId).add(id2);
           }
           return this;
         }
@@ -8577,24 +8577,24 @@ Please ensure the file is saved in UTF-8 format.`
          * 取消註冊 Panel
          */
         unregister(panel) {
-          let id = panel.id, parentId = this.parents.get(id);
-          return parentId && this.children.has(parentId) && this.children.get(parentId).delete(id), this.children.has(id) && (this.children.get(id).forEach((childId) => {
+          let id2 = panel.id, parentId = this.parents.get(id2);
+          return parentId && this.children.has(parentId) && this.children.get(parentId).delete(id2), this.children.has(id2) && (this.children.get(id2).forEach((childId) => {
             this.parents.delete(childId);
-          }), this.children.delete(id)), this._purgeFromStack(this.modalStack, id), this._purgeFromStack(this.focusStack, id), this.parents.delete(id), this.panels.delete(id), this.previousStates.delete(id), this;
+          }), this.children.delete(id2)), this._purgeFromStack(this.modalStack, id2), this._purgeFromStack(this.focusStack, id2), this.parents.delete(id2), this.panels.delete(id2), this.previousStates.delete(id2), this;
         }
         /**
          * 從堆疊中移除某個 id 的所有項目
          */
-        _purgeFromStack(stack2, id) {
-          let index = stack2.indexOf(id);
+        _purgeFromStack(stack2, id2) {
+          let index = stack2.indexOf(id2);
           for (; index >= 0; )
-            stack2.splice(index, 1), index = stack2.indexOf(id);
+            stack2.splice(index, 1), index = stack2.indexOf(id2);
         }
         /**
          * 取得 Panel
          */
-        get(id) {
-          return this.panels.get(id);
+        get(id2) {
+          return this.panels.get(id2);
         }
         /**
          * 取得父容器
@@ -8608,7 +8608,7 @@ Please ensure the file is saved in UTF-8 format.`
          */
         getChildren(panel) {
           let childIds = this.children.get(panel.id);
-          return childIds ? Array.from(childIds).map((id) => this.panels.get(id)).filter(Boolean) : [];
+          return childIds ? Array.from(childIds).map((id2) => this.panels.get(id2)).filter(Boolean) : [];
         }
         /**
          * 取得同層容器
@@ -8620,7 +8620,7 @@ Please ensure the file is saved in UTF-8 format.`
               (p) => !this.parents.has(p.id) && p.id !== panel.id
             );
           let siblingIds = this.children.get(parentId);
-          return siblingIds ? Array.from(siblingIds).filter((id) => id !== panel.id).map((id) => this.panels.get(id)).filter(Boolean) : [];
+          return siblingIds ? Array.from(siblingIds).filter((id2) => id2 !== panel.id).map((id2) => this.panels.get(id2)).filter(Boolean) : [];
         }
         /**
          * 取得所有後代容器
@@ -8696,10 +8696,10 @@ Please ensure the file is saved in UTF-8 format.`
          * 恢復其他容器
          */
         _restoreOthers(panel) {
-          this.previousStates.forEach((state3, id) => {
+          this.previousStates.forEach((state3, id2) => {
             if (state3.disabledBy === panel.id) {
-              let p = this.panels.get(id);
-              p && p.setDisabled(state3.disabled), this.previousStates.delete(id);
+              let p = this.panels.get(id2);
+              p && p.setDisabled(state3.disabled), this.previousStates.delete(id2);
             }
           });
         }
@@ -9976,11 +9976,11 @@ Please ensure the file is saved in UTF-8 format.`
           let ext = file.name.split(".").pop()?.toLowerCase(), headerBytes = await this._readFileHeader(file, 16);
           if (!headerBytes) return !0;
           let matched = !1, expectedFormat = "";
-          for (let format of allowedFormats) {
-            let magic = _UploadButton.MAGIC_NUMBERS[format];
+          for (let format2 of allowedFormats) {
+            let magic = _UploadButton.MAGIC_NUMBERS[format2];
             if (!magic) continue;
             if (magic.bytes.every((byte, i) => headerBytes[magic.offset + i] === byte)) {
-              matched = !0, expectedFormat = format;
+              matched = !0, expectedFormat = format2;
               break;
             }
           }
@@ -10330,11 +10330,11 @@ Please ensure the file is saved in UTF-8 format.`
         setItems(items) {
           return this.options.items = Array.isArray(items) ? items : [], this._renderItems(), this._applyState(), this;
         }
-        setActive(id) {
-          return this.activeId = id, this.options.activeId = id, this._applyActiveState(), this._applyState(), this;
+        setActive(id2) {
+          return this.activeId = id2, this.options.activeId = id2, this._applyActiveState(), this._applyState(), this;
         }
-        setActiveId(id) {
-          return this.setActive(id);
+        setActiveId(id2) {
+          return this.setActive(id2);
         }
         destroy() {
           this.element && (this._clearRenderedItems(), this.send("DESTROY"), this.element.remove(), this.element = null);
@@ -10696,8 +10696,8 @@ Please ensure the file is saved in UTF-8 format.`
             `;
             let labelSpan = document.createElement("span");
             if (labelSpan.textContent = item.label, option.appendChild(labelSpan), isSelected) {
-              let check6 = document.createElement("span"), checkIcon = new Icon({ name: "check", size: 14, color: "var(--cl-primary)" });
-              checkIcon.mount(check6), this._itemIcons.push(checkIcon), option.appendChild(check6);
+              let check7 = document.createElement("span"), checkIcon = new Icon({ name: "check", size: 14, color: "var(--cl-primary)" });
+              checkIcon.mount(check7), this._itemIcons.push(checkIcon), option.appendChild(check7);
             }
             isDisabled || (option.addEventListener("mouseenter", () => {
               isSelected || (option.style.background = "var(--cl-bg-secondary)");
@@ -12258,27 +12258,27 @@ Please ensure the file is saved in UTF-8 format.`
           return LIVE_POLITENESS.has(value2) ? value2 : "polite";
         }
         _render(parts) {
-          let text3;
-          this._completed ? text3 = this._completedText() : Number.isFinite(this._targetMs) ? text3 = this._format(parts) : text3 = i18n_default.t("countdown.noTarget"), this._display.textContent !== text3 && (this._display.textContent = text3), this.element.dataset.state = this._completed ? "completed" : this._running ? "running" : "stopped", this._applyVariant(parts.totalMs);
+          let text5;
+          this._completed ? text5 = this._completedText() : Number.isFinite(this._targetMs) ? text5 = this._format(parts) : text5 = i18n_default.t("countdown.noTarget"), this._display.textContent !== text5 && (this._display.textContent = text5), this.element.dataset.state = this._completed ? "completed" : this._running ? "running" : "stopped", this._applyVariant(parts.totalMs);
         }
         _completedText() {
-          let text3 = this.options.completedText;
-          return text3 == null || text3 === "" ? i18n_default.t("countdown.completed") : String(text3);
+          let text5 = this.options.completedText;
+          return text5 == null || text5 === "" ? i18n_default.t("countdown.completed") : String(text5);
         }
         _unit(name, value2) {
           return i18n_default.t(`countdown.units.${name}`, { value: value2 });
         }
         _format(parts) {
-          let { format } = this.options;
-          if (typeof format == "function")
+          let { format: format2 } = this.options;
+          if (typeof format2 == "function")
             try {
-              return String(format({ ...parts }) ?? "");
+              return String(format2({ ...parts }) ?? "");
             } catch (error) {
               console.error("[Countdown] format 函式執行失敗：", error);
             }
           let separator = i18n_default.t("countdown.separator"), { days, hours, minutes, seconds } = parts;
-          if (format === "hms") return `${pad2(days * 24 + hours)}:${pad2(minutes)}:${pad2(seconds)}`;
-          if (format === "dhms")
+          if (format2 === "hms") return `${pad2(days * 24 + hours)}:${pad2(minutes)}:${pad2(seconds)}`;
+          if (format2 === "dhms")
             return [
               this._unit("days", days),
               this._unit("hours", pad2(hours)),
@@ -12306,9 +12306,9 @@ Please ensure the file is saved in UTF-8 format.`
           let style = VARIANT_STYLES[variant];
           this.element.style.color = style.color, this.element.style.background = style.background, this.element.style.borderColor = style.border, this.element.style.fontWeight = variant === "danger" ? "600" : "";
         }
-        _announce(text3) {
-          this._destroyed || !text3 || this._politeness() === "off" || (this._announceTimer && clearTimeout(this._announceTimer), this._announceTimer = setTimeout(() => {
-            this._announceTimer = null, this._destroyed || (this._live.textContent = text3);
+        _announce(text5) {
+          this._destroyed || !text5 || this._politeness() === "off" || (this._announceTimer && clearTimeout(this._announceTimer), this._announceTimer = setTimeout(() => {
+            this._announceTimer = null, this._destroyed || (this._live.textContent = text5);
           }, ANNOUNCE_DELAY));
         }
         _emit(name, ...args) {
@@ -12496,13 +12496,13 @@ Please ensure the file is saved in UTF-8 format.`
         _normalizeIssues(issues, previous = []) {
           let list = Array.isArray(issues) ? issues : [], keyById = /* @__PURE__ */ new Map();
           for (let record of previous) {
-            let id = record.issue.id;
-            id != null && !keyById.has(String(id)) && keyById.set(String(id), record.key);
+            let id2 = record.issue.id;
+            id2 != null && !keyById.has(String(id2)) && keyById.set(String(id2), record.key);
           }
           let used = /* @__PURE__ */ new Set(), records2 = [];
           for (let issue of list) {
             if (!issue || typeof issue != "object") continue;
-            let id = issue.id, reusable = id != null ? keyById.get(String(id)) : void 0, record = reusable && !used.has(reusable) ? { key: reusable, issue, severity: normalizeSeverity(issue.severity) } : this._createRecord(issue);
+            let id2 = issue.id, reusable = id2 != null ? keyById.get(String(id2)) : void 0, record = reusable && !used.has(reusable) ? { key: reusable, issue, severity: normalizeSeverity(issue.severity) } : this._createRecord(issue);
             used.add(record.key), records2.push(record);
           }
           return records2;
@@ -12611,16 +12611,16 @@ Please ensure the file is saved in UTF-8 format.`
           icon2.className = "cl-issue-list__icon", icon2.setAttribute("aria-hidden", "true"), icon2.style.cssText = ICON_CSS, icon2.style.color = SEVERITY_COLOR[severity], icon2.textContent = SEVERITY_GLYPH[severity];
           let badge = document.createElement("span");
           badge.className = "cl-issue-list__severity", badge.style.cssText = BADGE_CSS, badge.style.background = SEVERITY_SOFT[severity], badge.textContent = i18n_default.t(`issueList.severity.${severity}`);
-          let text3 = document.createElement("span");
-          text3.className = "cl-issue-list__text", text3.style.cssText = TEXT_CSS;
+          let text5 = document.createElement("span");
+          text5.className = "cl-issue-list__text", text5.style.cssText = TEXT_CSS;
           let title = document.createElement("span");
-          title.className = "cl-issue-list__title", title.style.cssText = TITLE_CSS, title.textContent = titleText, text3.appendChild(title);
+          title.className = "cl-issue-list__title", title.style.cssText = TITLE_CSS, title.textContent = titleText, text5.appendChild(title);
           let messageText = textOf(issue.message);
           if (messageText) {
             let message = document.createElement("span");
-            message.className = "cl-issue-list__message", message.style.cssText = MESSAGE_CSS, message.textContent = messageText, text3.appendChild(message);
+            message.className = "cl-issue-list__message", message.style.cssText = MESSAGE_CSS, message.textContent = messageText, text5.appendChild(message);
           }
-          row2.append(icon2, badge, text3);
+          row2.append(icon2, badge, text5);
           let metaText = textOf(issue.meta);
           if (metaText) {
             let meta = document.createElement("span");
@@ -12765,8 +12765,8 @@ Please ensure the file is saved in UTF-8 format.`
         }
         _flushAnnouncement() {
           if (this._announceTimer = null, this._destroyed || !this._live) return;
-          let text3 = this._summaryText();
-          text3 !== this._announcedSummary && (this._announcedSummary = text3, this._live.textContent = text3);
+          let text5 = this._summaryText();
+          text5 !== this._announcedSummary && (this._announcedSummary = text5, this._live.textContent = text5);
         }
         // ── 公開 API ─────────────────────────────────────────
         /** 取狀態機快照（lifecycle、filter） */
@@ -12784,10 +12784,10 @@ Please ensure the file is saved in UTF-8 format.`
           return existing ? (existing.issue = issue, existing.severity = normalizeSeverity(issue.severity)) : this._records.push(this._createRecord(issue)), this._render(), this._queueAnnouncement(), this;
         }
         /** 移除指定 id 的問題（不觸發 onDismiss） */
-        removeIssue(id) {
+        removeIssue(id2) {
           if (this._destroyed) return this;
           let before = this._records.length;
-          return this._records = this._records.filter((record) => !sameId(record.issue.id, id)), this._records.length !== before && (this._render(), this._queueAnnouncement()), this;
+          return this._records = this._records.filter((record) => !sameId(record.issue.id, id2)), this._records.length !== before && (this._render(), this._queueAnnouncement()), this;
         }
         /** 清空全部問題 */
         clear() {
@@ -13026,8 +13026,8 @@ Please ensure the file is saved in UTF-8 format.`
               }
               entry.appendChild(link);
             } else {
-              let text3 = document.createElement("span");
-              text3.className = "cl-approval-timeline__attachment cl-approval-timeline__attachment--disabled", text3.style.cssText = DISABLED_LINK_CSS, text3.textContent = name, entry.appendChild(text3);
+              let text5 = document.createElement("span");
+              text5.className = "cl-approval-timeline__attachment cl-approval-timeline__attachment--disabled", text5.style.cssText = DISABLED_LINK_CSS, text5.textContent = name, entry.appendChild(text5);
             }
             list.appendChild(entry);
           }), list;
@@ -13144,8 +13144,8 @@ Please ensure the file is saved in UTF-8 format.`
     }
     return null;
   }
-  function idKeyOf(id) {
-    return id == null ? null : String(id);
+  function idKeyOf(id2) {
+    return id2 == null ? null : String(id2);
   }
   function textOf3(value2) {
     return value2 == null ? "" : String(value2);
@@ -13597,9 +13597,9 @@ Please ensure the file is saved in UTF-8 format.`
           return this._destroyed ? this : (this._markRecordsRead(this._records, emit), this);
         }
         /** 移除指定 id 的通知 */
-        remove(id) {
+        remove(id2) {
           if (this._destroyed) return this;
-          let idKey = idKeyOf(id), before = this._records.length;
+          let idKey = idKeyOf(id2), before = this._records.length;
           return this._records = this._records.filter((record) => record.idKey === null || record.idKey !== idKey), this._records.length !== before && this._afterDataChange(), this;
         }
         /** 目前的通知（新到舊）；回傳淺拷貝並帶上目前的 read 狀態 */
@@ -13702,27 +13702,27 @@ Please ensure the file is saved in UTF-8 format.`
     return String(template).replace(/\{(\w+)\}/g, (match, key2) => params[key2] !== void 0 ? String(params[key2]) : match);
   }
   function formatDate(date, dateTimeFormat) {
-    let format = dateTimeFormat && typeof dateTimeFormat == "object" ? dateTimeFormat : void 0;
+    let format2 = dateTimeFormat && typeof dateTimeFormat == "object" ? dateTimeFormat : void 0;
     try {
-      return new Intl.DateTimeFormat(i18n_default.getLang(), format).format(date);
+      return new Intl.DateTimeFormat(i18n_default.getLang(), format2).format(date);
     } catch {
       try {
-        return new Intl.DateTimeFormat(void 0, format).format(date);
+        return new Intl.DateTimeFormat(void 0, format2).format(date);
       } catch {
         return date.toISOString();
       }
     }
   }
-  function formatObject(value2, strings) {
+  function formatObject(value2, strings2) {
     try {
       let json = JSON.stringify(value2);
-      return json === void 0 ? strings.empty : json;
+      return json === void 0 ? strings2.empty : json;
     } catch {
       return String(value2);
     }
   }
-  function formatDefault(value2, strings, dateTimeFormat) {
-    return value2 == null || value2 === "" ? strings.empty : typeof value2 == "boolean" ? value2 ? strings.yes : strings.no : value2 instanceof Date ? Number.isNaN(value2.getTime()) ? strings.empty : formatDate(value2, dateTimeFormat) : Array.isArray(value2) ? value2.length ? value2.map((item) => formatDefault(item, strings, dateTimeFormat)).join(", ") : strings.empty : typeof value2 == "object" ? formatObject(value2, strings) : String(value2);
+  function formatDefault(value2, strings2, dateTimeFormat) {
+    return value2 == null || value2 === "" ? strings2.empty : typeof value2 == "boolean" ? value2 ? strings2.yes : strings2.no : value2 instanceof Date ? Number.isNaN(value2.getTime()) ? strings2.empty : formatDate(value2, dateTimeFormat) : Array.isArray(value2) ? value2.length ? value2.map((item) => formatDefault(item, strings2, dateTimeFormat)).join(", ") : strings2.empty : typeof value2 == "object" ? formatObject(value2, strings2) : String(value2);
   }
   function setShown(element2, shown, display = "flex") {
     element2.hidden = !shown, element2.style.display = shown ? display : "none";
@@ -13887,9 +13887,9 @@ Please ensure the file is saved in UTF-8 format.`
           let labels3 = this.options.labels && typeof this.options.labels == "object" ? this.options.labels : void 0;
           return i18n_default.getComponentStrings("conflictNotice", labels3);
         }
-        _titleText(strings = this._strings()) {
+        _titleText(strings2 = this._strings()) {
           let { title } = this.options;
-          return title == null ? strings.title : String(title);
+          return title == null ? strings2.title : String(title);
         }
         _normalizeActions(actions2) {
           let source = Array.isArray(actions2) ? actions2 : ACTION_KEYS, result = [];
@@ -13903,31 +13903,31 @@ Please ensure the file is saved in UTF-8 format.`
           return result.length ? result : [...ACTION_KEYS];
         }
         _create() {
-          let strings = this._strings(), root = document.createElement("div");
+          let strings2 = this._strings(), root = document.createElement("div");
           if (root.className = "cl-conflict-notice", root.dataset.variant = this._embedded ? "modal" : "inline", root.style.cssText = this._embedded ? ROOT_EMBEDDED_STYLE : ROOT_INLINE_STYLE, !this._embedded) {
             root.setAttribute("role", "alert");
-            let titleText = this._titleText(strings);
+            let titleText = this._titleText(strings2);
             if (titleText) {
               let title = document.createElement("div");
               title.className = "cl-conflict-notice__title", title.id = this._idFor("title"), title.style.cssText = TITLE_STYLE, title.textContent = titleText, root.setAttribute("aria-labelledby", title.id), root.appendChild(title);
             }
           }
-          let messageText = this.options.message === null || this.options.message === void 0 ? strings.message : String(this.options.message);
+          let messageText = this.options.message === null || this.options.message === void 0 ? strings2.message : String(this.options.message);
           if (messageText) {
             let message = document.createElement("p");
             message.className = "cl-conflict-notice__message", message.id = this._idFor("message"), message.style.cssText = MESSAGE_STYLE, message.textContent = messageText, this._embedded || root.setAttribute("aria-describedby", message.id), root.appendChild(message), this._messageElement = message;
           }
-          let meta = this._buildMeta(strings);
+          let meta = this._buildMeta(strings2);
           meta && root.appendChild(meta);
-          let table = this._buildDiffTable(strings);
+          let table = this._buildDiffTable(strings2);
           table && root.appendChild(table);
           let actions2 = document.createElement("div");
-          actions2.className = "cl-conflict-notice__actions", actions2.setAttribute("role", "group"), actions2.setAttribute("aria-label", strings.actionsLabel), actions2.style.cssText = ACTIONS_STYLE, setShown(actions2, !0);
+          actions2.className = "cl-conflict-notice__actions", actions2.setAttribute("role", "group"), actions2.setAttribute("aria-label", strings2.actionsLabel), actions2.style.cssText = ACTIONS_STYLE, setShown(actions2, !0);
           for (let action3 of this._actionList) {
-            let button6 = this._createButton(action3, strings[action3], this._variantFor(action3));
+            let button6 = this._createButton(action3, strings2[action3], this._variantFor(action3));
             this._buttons[action3] = button6, actions2.appendChild(button6);
           }
-          root.appendChild(actions2), this._actionsElement = actions2, this._actionList.includes("overwrite") && this.options.confirmOverwrite && root.appendChild(this._buildConfirm(strings)), root.addEventListener("click", this._rootClickHandler), root.addEventListener("keydown", this._onKeydown), this.element = root;
+          root.appendChild(actions2), this._actionsElement = actions2, this._actionList.includes("overwrite") && this.options.confirmOverwrite && root.appendChild(this._buildConfirm(strings2)), root.addEventListener("click", this._rootClickHandler), root.addEventListener("keydown", this._onKeydown), this.element = root;
         }
         _variantFor(action3) {
           return action3 === "reload" ? "primary" : action3 === "overwrite" && this.options.danger ? "danger" : "secondary";
@@ -13936,44 +13936,44 @@ Please ensure the file is saved in UTF-8 format.`
           let button6 = document.createElement("button");
           return button6.type = "button", button6.className = `cl-conflict-notice__button cl-conflict-notice__button--${action3}`, button6.dataset.action = action3, button6.style.cssText = `${BUTTON_BASE_STYLE} ${BUTTON_VARIANT_STYLE[variant] || BUTTON_VARIANT_STYLE.secondary}`, button6.textContent = label4, button6;
         }
-        _buildConfirm(strings) {
+        _buildConfirm(strings2) {
           let box3 = document.createElement("div");
           box3.className = "cl-conflict-notice__confirm", box3.setAttribute("role", "group"), box3.style.cssText = CONFIRM_STYLE, setShown(box3, !1);
-          let text3 = document.createElement("p");
-          text3.id = this._idFor("confirm"), text3.style.cssText = CONFIRM_MESSAGE_STYLE, text3.textContent = strings.confirmOverwriteMessage, box3.setAttribute("aria-labelledby", text3.id);
+          let text5 = document.createElement("p");
+          text5.id = this._idFor("confirm"), text5.style.cssText = CONFIRM_MESSAGE_STYLE, text5.textContent = strings2.confirmOverwriteMessage, box3.setAttribute("aria-labelledby", text5.id);
           let row2 = document.createElement("div");
           row2.style.cssText = CONFIRM_BUTTONS_STYLE;
-          let back = this._createButton("back", strings.back, "secondary"), confirm2 = this._createButton(
+          let back = this._createButton("back", strings2.back, "secondary"), confirm2 = this._createButton(
             "confirm-overwrite",
-            strings.confirmOverwrite,
+            strings2.confirmOverwrite,
             this.options.danger ? "danger" : "primary"
           );
-          return row2.append(back, confirm2), box3.append(text3, row2), this._confirmButtons = { back, confirm: confirm2 }, this._confirmElement = box3, box3;
+          return row2.append(back, confirm2), box3.append(text5, row2), this._confirmButtons = { back, confirm: confirm2 }, this._confirmElement = box3, box3;
         }
-        _buildMeta(strings) {
+        _buildMeta(strings2) {
           let { serverUpdatedBy } = this.options, user = serverUpdatedBy == null ? "" : String(serverUpdatedBy), time = this._formatTimestamp(this.options.serverUpdatedAt);
           if (!user && !time) return null;
-          let text3;
-          user && time ? text3 = interpolate(strings.updatedByAt, { user, time }) : user ? text3 = interpolate(strings.updatedBy, { user }) : text3 = interpolate(strings.updatedAt, { time });
+          let text5;
+          user && time ? text5 = interpolate(strings2.updatedByAt, { user, time }) : user ? text5 = interpolate(strings2.updatedBy, { user }) : text5 = interpolate(strings2.updatedAt, { time });
           let meta = document.createElement("p");
-          return meta.className = "cl-conflict-notice__meta", meta.style.cssText = META_STYLE, meta.textContent = text3, meta;
+          return meta.className = "cl-conflict-notice__meta", meta.style.cssText = META_STYLE, meta.textContent = text5, meta;
         }
         _formatTimestamp(value2) {
           if (value2 == null || value2 === "") return "";
           let date = value2 instanceof Date ? value2 : new Date(value2);
           return Number.isNaN(date.getTime()) ? String(value2) : formatDate(date, this.options.dateTimeFormat);
         }
-        _buildDiffTable(strings) {
+        _buildDiffTable(strings2) {
           let diffs = Array.isArray(this.options.diffs) ? this.options.diffs.filter((diff) => diff && typeof diff == "object") : [];
           if (diffs.length === 0) return null;
           let table = document.createElement("table");
           table.className = "cl-conflict-notice__diffs", table.style.cssText = TABLE_STYLE;
           let caption = document.createElement("caption");
-          caption.style.cssText = CAPTION_STYLE, caption.textContent = strings.diffCaption;
+          caption.style.cssText = CAPTION_STYLE, caption.textContent = strings2.diffCaption;
           let head = document.createElement("thead"), headRow = document.createElement("tr");
-          for (let text3 of [strings.columnField, strings.columnLocal, strings.columnServer]) {
+          for (let text5 of [strings2.columnField, strings2.columnLocal, strings2.columnServer]) {
             let cell = document.createElement("th");
-            cell.scope = "col", cell.style.cssText = HEAD_CELL_STYLE, cell.textContent = text3, headRow.appendChild(cell);
+            cell.scope = "col", cell.style.cssText = HEAD_CELL_STYLE, cell.textContent = text5, headRow.appendChild(cell);
           }
           head.appendChild(headRow);
           let body = document.createElement("tbody"), rows = document.createDocumentFragment();
@@ -13985,13 +13985,13 @@ Please ensure the file is saved in UTF-8 format.`
             let labelValue = diff.label ?? diff.field;
             label4.textContent = labelValue == null ? "" : String(labelValue);
             let local = document.createElement("td");
-            local.className = "cl-conflict-notice__local", local.style.cssText = CELL_STYLE, local.textContent = this._formatValue(diff.local, diff, "local", strings);
+            local.className = "cl-conflict-notice__local", local.style.cssText = CELL_STYLE, local.textContent = this._formatValue(diff.local, diff, "local", strings2);
             let server = document.createElement("td");
-            server.className = "cl-conflict-notice__server", server.style.cssText = CELL_STYLE, server.textContent = this._formatValue(diff.server, diff, "server", strings), row2.append(label4, local, server), rows.appendChild(row2);
+            server.className = "cl-conflict-notice__server", server.style.cssText = CELL_STYLE, server.textContent = this._formatValue(diff.server, diff, "server", strings2), row2.append(label4, local, server), rows.appendChild(row2);
           }
           return body.appendChild(rows), table.append(caption, head, body), table;
         }
-        _formatValue(value2, diff, side, strings) {
+        _formatValue(value2, diff, side, strings2) {
           let custom = this.options.formatValue;
           if (typeof custom == "function") {
             let out2;
@@ -14000,9 +14000,9 @@ Please ensure the file is saved in UTF-8 format.`
             } catch (error) {
               console.error("[ConflictNotice] formatValue failed; using the default format", error), out2 = void 0;
             }
-            if (out2 !== void 0) return out2 === null || out2 === "" ? strings.empty : String(out2);
+            if (out2 !== void 0) return out2 === null || out2 === "" ? strings2.empty : String(out2);
           }
-          return formatDefault(value2, strings, this.options.dateTimeFormat);
+          return formatDefault(value2, strings2, this.options.dateTimeFormat);
         }
         _handleClick(event) {
           let button6 = event.target && typeof event.target.closest == "function" ? event.target.closest("button[data-action]") : null;
@@ -17734,9 +17734,9 @@ Please ensure the file is saved in UTF-8 format.`
           }
           return this.wrapper = wrapper, container.appendChild(wrapper), container;
         }
-        _createButton(text3, onClick) {
+        _createButton(text5, onClick) {
           let sizeStyles = this._getSizeStyles(), btn2 = document.createElement("button");
-          return btn2.type = "button", btn2.textContent = text3, btn2.disabled = this.options.disabled, btn2.style.cssText = `
+          return btn2.type = "button", btn2.textContent = text5, btn2.disabled = this.options.disabled, btn2.style.cssText = `
             width: ${sizeStyles.btnWidth};
             border: none;
             background: var(--cl-bg-secondary);
@@ -17778,8 +17778,8 @@ Please ensure the file is saved in UTF-8 format.`
         _validateAndUpdate(inputValue) {
           let previous = this.value;
           if (this.options.preserveInvalidDraft) {
-            let text3 = inputValue.trim(), draft = Number(text3);
-            if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text3) || !Number.isFinite(draft) || draft < this.options.min || draft > this.options.max || this.options.precision === 0 && !Number.isInteger(draft)) return;
+            let text5 = inputValue.trim(), draft = Number(text5);
+            if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text5) || !Number.isFinite(draft) || draft < this.options.min || draft > this.options.max || this.options.precision === 0 && !Number.isInteger(draft)) return;
           }
           let num = Number.parseFloat(inputValue);
           if (Number.isNaN(num))
@@ -17795,8 +17795,8 @@ Please ensure the file is saved in UTF-8 format.`
         _applyState({ syncValue = !0 } = {}) {
           let state3 = this.snapshot();
           if (this.element && (this.element.style.display = state3.visibility === "hidden" ? "none" : ""), this.input) {
-            let text3 = this._formatValue(state3.value);
-            syncValue && (this.input.value = text3), this.input.disabled = state3.availability === "disabled", this.input.style.color = state3.availability === "disabled" ? "var(--cl-text-placeholder)" : "var(--cl-text)", this.input.style.cursor = state3.availability === "disabled" ? "not-allowed" : "text", this._adjustFontSize(syncValue ? text3 : this.input.value);
+            let text5 = this._formatValue(state3.value);
+            syncValue && (this.input.value = text5), this.input.disabled = state3.availability === "disabled", this.input.style.color = state3.availability === "disabled" ? "var(--cl-text-placeholder)" : "var(--cl-text)", this.input.style.cursor = state3.availability === "disabled" ? "not-allowed" : "text", this._adjustFontSize(syncValue ? text5 : this.input.value);
           }
           this.wrapper && (this.wrapper.style.background = state3.availability === "disabled" ? "var(--cl-bg-secondary)" : "var(--cl-bg)", state3.availability === "disabled" ? (this.wrapper.style.borderColor = "var(--cl-border)", this.wrapper.style.boxShadow = "none") : state3.interaction === "focused" ? (this.wrapper.style.borderColor = "var(--cl-primary)", this.wrapper.style.boxShadow = "0 0 0 3px rgba(var(--cl-primary-rgb), 0.1)") : (this.wrapper.style.borderColor = "var(--cl-border)", this.wrapper.style.boxShadow = "none")), [this.decreaseBtn, this.increaseBtn].filter(Boolean).forEach((btn2) => {
             btn2.disabled = state3.availability === "disabled", btn2.style.cursor = state3.availability === "disabled" ? "not-allowed" : "pointer", btn2.style.color = state3.availability === "disabled" ? "var(--cl-text-placeholder)" : "var(--cl-text-secondary)", btn2.style.background = "var(--cl-bg-secondary)";
@@ -18237,9 +18237,9 @@ Please ensure the file is saved in UTF-8 format.`
             }
           })).mount(panel), panel;
         }
-        _createLabel(text3) {
+        _createLabel(text5) {
           let label4 = document.createElement("span");
-          return label4.textContent = text3, label4.style.cssText = `
+          return label4.textContent = text5, label4.style.cssText = `
             color: var(--cl-text-secondary);
             font-size: var(--cl-font-size-lg);
         `, label4;
@@ -18251,8 +18251,8 @@ Please ensure the file is saved in UTF-8 format.`
           });
         }
         _setupCanvas() {
-          let dpr = window.devicePixelRatio || 1, rect2 = this.canvas.getBoundingClientRect(), w6 = rect2.width || this.width, h2 = rect2.height || this.height;
-          this.canvas.width = w6 * dpr, this.canvas.height = h2 * dpr, this.ctx.scale(dpr, dpr), this.canvas.style.width = w6 + "px", this.canvas.style.height = "auto";
+          let dpr = window.devicePixelRatio || 1, rect2 = this.canvas.getBoundingClientRect(), w7 = rect2.width || this.width, h2 = rect2.height || this.height;
+          this.canvas.width = w7 * dpr, this.canvas.height = h2 * dpr, this.ctx.scale(dpr, dpr), this.canvas.style.width = w7 + "px", this.canvas.style.height = "auto";
         }
         _setupEventListeners() {
           this.canvas.addEventListener("mousedown", (e) => this._handleMouseDown(e)), this.canvas.addEventListener("mousemove", (e) => this._handleMouseMove(e)), this.canvas.addEventListener("mouseup", (e) => this._handleMouseUp(e)), this.canvas.addEventListener("dblclick", (e) => this._handleDoubleClick(e)), this._handleKeyDown = (e) => {
@@ -18455,8 +18455,8 @@ Please ensure the file is saved in UTF-8 format.`
             let scale = Math.min(
               this.canvas.width / this.backgroundImage.width,
               this.canvas.height / this.backgroundImage.height
-            ) / (window.devicePixelRatio || 1), w6 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) / this.zoom - w6) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) / this.zoom - h2) / 2;
-            ctx.drawImage(this.backgroundImage, x, y, w6, h2);
+            ) / (window.devicePixelRatio || 1), w7 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) / this.zoom - w7) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) / this.zoom - h2) / 2;
+            ctx.drawImage(this.backgroundImage, x, y, w7, h2);
           }
           let visibleLayerIds = new Set(
             this.layers.filter((l) => l.visible).map((l) => l.id)
@@ -18471,8 +18471,8 @@ Please ensure the file is saved in UTF-8 format.`
             ctx.font = `${el4.fontSize}px ${el4.fontFamily}`, ctx.fillStyle = el4.color, ctx.fillText(el4.text, el4.x, el4.y);
           else if (el4.type === "rect") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth;
-            let w6 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.fillRect(el4.x, el4.y, w6, h2), ctx.strokeRect(el4.x, el4.y, w6, h2);
+            let w7 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.fillRect(el4.x, el4.y, w7, h2), ctx.strokeRect(el4.x, el4.y, w7, h2);
           } else if (el4.type === "circle") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth, ctx.beginPath();
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
@@ -18509,8 +18509,8 @@ Please ensure the file is saved in UTF-8 format.`
             let metrics = ctx.measureText(el4.text);
             ctx.strokeRect(el4.x - 2, el4.y - el4.fontSize - 2, metrics.width + 4, el4.fontSize + 4);
           } else if (el4.type === "rect") {
-            let w6 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.strokeRect(el4.x - 2, el4.y - 2, w6 + 4, h2 + 4);
+            let w7 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.strokeRect(el4.x - 2, el4.y - 2, w7 + 4, h2 + 4);
           } else if (el4.type === "circle") {
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
             ctx.beginPath(), ctx.ellipse(cx, cy, rx + 2, ry + 2, 0, 0, Math.PI * 2), ctx.stroke();
@@ -18568,8 +18568,8 @@ Please ensure the file is saved in UTF-8 format.`
           let pngWithMetadata = this._addPNGTextChunk(array, "MapEditor", JSON.stringify(metadata)), blob = new Blob([pngWithMetadata], { type: "image/png" }), link = document.createElement("a");
           link.download = `${i18n_default.t("webPainter.exportFilename")}${nextUid("web-painter-export")}.png`, link.href = URL.createObjectURL(blob), link.click(), URL.revokeObjectURL(link.href), console.log(i18n_default.t("webPainter.exportSuccess")), console.log(i18n_default.t("webPainter.metadataLabel"), metadata);
         }
-        _addPNGTextChunk(pngData, keyword, text3) {
-          let iendPosition = pngData.length - 12, keywordBytes = new TextEncoder().encode(keyword), textBytes = new TextEncoder().encode(text3), chunkDataLength = keywordBytes.length + 5 + textBytes.length, chunkData = new Uint8Array(chunkDataLength), cursor = 0;
+        _addPNGTextChunk(pngData, keyword, text5) {
+          let iendPosition = pngData.length - 12, keywordBytes = new TextEncoder().encode(keyword), textBytes = new TextEncoder().encode(text5), chunkDataLength = keywordBytes.length + 5 + textBytes.length, chunkData = new Uint8Array(chunkDataLength), cursor = 0;
           chunkData.set(keywordBytes, cursor), cursor += keywordBytes.length, chunkData[cursor++] = 0, chunkData[cursor++] = 0, chunkData[cursor++] = 0, chunkData[cursor++] = 0, chunkData[cursor++] = 0, chunkData.set(textBytes, cursor);
           let chunkType = new TextEncoder().encode("iTXt"), chunkLength = chunkData.length, chunk = new Uint8Array(12 + chunkLength), view = new DataView(chunk.buffer);
           view.setUint32(0, chunkLength, !1), chunk.set(chunkType, 4), chunk.set(chunkData, 8);
@@ -18735,7 +18735,7 @@ Please ensure the file is saved in UTF-8 format.`
           });
         }
         _extractPNGMetadata(pngData) {
-          let offset = 8, decoder2 = new TextDecoder();
+          let offset = 8, decoder3 = new TextDecoder();
           for (; offset < pngData.length - 12; ) {
             let chunkLength = new DataView(pngData.buffer, pngData.byteOffset + offset).getUint32(0, !1), chunkType = String.fromCharCode(...pngData.subarray(offset + 4, offset + 8));
             if (chunkType === "IEND") break;
@@ -18746,7 +18746,7 @@ Please ensure the file is saved in UTF-8 format.`
                   nullIndex = i;
                   break;
                 }
-              if (nullIndex !== -1 && decoder2.decode(chunkData.subarray(0, nullIndex)) === "MapEditor") {
+              if (nullIndex !== -1 && decoder3.decode(chunkData.subarray(0, nullIndex)) === "MapEditor") {
                 let textData = null;
                 if (chunkType === "tEXt")
                   textData = chunkData.subarray(nullIndex + 1);
@@ -18758,8 +18758,8 @@ Please ensure the file is saved in UTF-8 format.`
                 }
                 if (textData)
                   try {
-                    let text3 = decoder2.decode(textData);
-                    return JSON.parse(text3);
+                    let text5 = decoder3.decode(textData);
+                    return JSON.parse(text5);
                   } catch (e) {
                     console.error(i18n_default.t("webPainter.parseMetaFailed"), e);
                   }
@@ -19332,8 +19332,8 @@ Please ensure the file is saved in UTF-8 format.`
             e.ctrlKey && e.key.toLowerCase() === "f" && (this.editor.contains(document.activeElement) || document.activeElement === this.editor) && (e.preventDefault(), this._openSearchDialog(!1)), e.ctrlKey && e.key.toLowerCase() === "h" && (this.editor.contains(document.activeElement) || document.activeElement === this.editor) && (e.preventDefault(), this._openSearchDialog(!0));
           }), this.editor.addEventListener("keyup", (e) => this._onKeyUp(e)), this.editor.addEventListener("input", () => this._onContentChange()), this.editor.addEventListener("paste", (e) => {
             e.preventDefault();
-            let text3 = (e.originalEvent || e).clipboardData.getData("text/plain");
-            document.execCommand("insertText", !1, text3);
+            let text5 = (e.originalEvent || e).clipboardData.getData("text/plain");
+            document.execCommand("insertText", !1, text5);
           }), this._listenGlobal(document, "selectionchange", () => {
             let sel = window.getSelection();
             if (sel.rangeCount > 0) {
@@ -19435,18 +19435,18 @@ Please ensure the file is saved in UTF-8 format.`
           reader.onload = (e) => {
             let result = e.target.result, imgObj = new Image();
             imgObj.onload = () => {
-              let id = nextUid(this.instanceId + "-img"), defaultData = {
+              let id2 = nextUid(this.instanceId + "-img"), defaultData = {
                 width: imgObj.width,
                 height: imgObj.height,
                 backgroundImage: result,
                 // 這裡存 Base64，雖然大但方便自包含
                 elements: [],
                 layers: [{ id: "layer-1", name: i18n_default.t("webTextEditor.defaultDrawingLayer"), visible: !0 }]
-              }, imgHtml = `<img src="${result}" class="web-painter-embed" id="${id}" title="點擊編輯圖片/繪圖" />`;
+              }, imgHtml = `<img src="${result}" class="web-painter-embed" id="${id2}" title="點擊編輯圖片/繪圖" />`;
               document.execCommand("insertHTML", !1, imgHtml), document.execCommand("insertHTML", !1, "<p><br/></p>");
-              let insertedImg = this.editor.querySelector("#" + id);
+              let insertedImg = this.editor.querySelector("#" + id2);
               insertedImg && (insertedImg.style.cssText = "max-width: 100%; display: block; margin: 10px auto; cursor: pointer;"), setTimeout(() => {
-                let img = this.editor.querySelector("#" + id);
+                let img = this.editor.querySelector("#" + id2);
                 img && (img.dataset.webPainterData = JSON.stringify(defaultData));
               }, 0);
             }, imgObj.src = result;
@@ -19454,15 +19454,15 @@ Please ensure the file is saved in UTF-8 format.`
         }
         // --- WebPainter 整合 ---
         _insertWebPainter() {
-          let id = nextUid(this.instanceId + "-wp"), placeholderCanvas = document.createElement("canvas");
+          let id2 = nextUid(this.instanceId + "-wp"), placeholderCanvas = document.createElement("canvas");
           placeholderCanvas.width = 400, placeholderCanvas.height = 300;
           let context2 = placeholderCanvas.getContext("2d"), styles = getComputedStyle(this.editor);
           context2.fillStyle = styles.getPropertyValue("--cl-bg-tertiary").trim(), context2.fillRect(0, 0, 400, 300), context2.strokeStyle = styles.getPropertyValue("--cl-border-medium").trim(), context2.strokeRect(0.5, 0.5, 399, 299), context2.fillStyle = styles.getPropertyValue("--cl-text-secondary").trim(), context2.textAlign = "center", context2.textBaseline = "middle", context2.font = "60px sans-serif", context2.fillText("🎨", 200, 135), context2.font = "20px sans-serif", context2.fillText("Click to Edit Illustration", 200, 195);
-          let imgHtml = `<img src="${placeholderCanvas.toDataURL("image/png")}" class="web-painter-embed" id="${id}" title="點擊編輯插圖" />`;
+          let imgHtml = `<img src="${placeholderCanvas.toDataURL("image/png")}" class="web-painter-embed" id="${id2}" title="點擊編輯插圖" />`;
           document.execCommand("insertHTML", !1, imgHtml), document.execCommand("insertHTML", !1, "<p><br/></p>");
-          let insertedImg = this.editor.querySelector("#" + id);
+          let insertedImg = this.editor.querySelector("#" + id2);
           insertedImg && (insertedImg.style.cssText = "cursor: pointer; border: 2px dashed var(--cl-border-dark); max-width: 100%; display: block; margin: 10px auto;"), setTimeout(() => {
-            let img = this.editor.querySelector("#" + id);
+            let img = this.editor.querySelector("#" + id2);
             if (img) {
               let defaultData = { width: 800, height: 600, elements: [], layers: [] };
               img.dataset.webPainterData = JSON.stringify(defaultData);
@@ -19750,8 +19750,8 @@ Please ensure the file is saved in UTF-8 format.`
             box-shadow: var(--cl-shadow-md);
         `, overlay.appendChild(toolbar), document.body.appendChild(overlay), this.overlay = overlay, this.overlayToolbar = toolbar;
         }
-        _selectObject(obj) {
-          this.selectedObject !== obj && (this.selectedObject = obj, this._updateObjectToolbar(), this.overlay.style.display = "block", this._updateOverlayPosition());
+        _selectObject(obj2) {
+          this.selectedObject !== obj2 && (this.selectedObject = obj2, this._updateObjectToolbar(), this.overlay.style.display = "block", this._updateOverlayPosition());
         }
         _updateObjectToolbar() {
           if (!this.selectedObject || !this.overlayToolbar) return;
@@ -19835,9 +19835,9 @@ Please ensure the file is saved in UTF-8 format.`
         load(data) {
           try {
             let state3 = typeof data == "string" ? JSON.parse(data) : data;
-            return !state3 || !state3.html ? (console.warn("Invalid editor data"), !1) : (this.editor.innerHTML = sanitizeHTML(String(state3.html)), state3.painterData && Object.keys(state3.painterData).forEach((id) => {
-              let img = this.editor.querySelector("#" + id);
-              img && !img.dataset.webPainterData && (img.dataset.webPainterData = state3.painterData[id]);
+            return !state3 || !state3.html ? (console.warn("Invalid editor data"), !1) : (this.editor.innerHTML = sanitizeHTML(String(state3.html)), state3.painterData && Object.keys(state3.painterData).forEach((id2) => {
+              let img = this.editor.querySelector("#" + id2);
+              img && !img.dataset.webPainterData && (img.dataset.webPainterData = state3.painterData[id2]);
             }), !0);
           } catch (e) {
             return console.error("Failed to load editor data:", e), !1;
@@ -19940,7 +19940,7 @@ Please ensure the file is saved in UTF-8 format.`
           this._normalizeStyles(), this._updateStats(), this._autoSaveTimer && clearTimeout(this._autoSaveTimer), this._autoSaveTimer = setTimeout(() => this._autoSave(), 5e3), this.options.onChange && this.options.onChange(this.getHTML());
         }
         _updateStats() {
-          let text3 = this.editor.innerText || "", chineseChars = (text3.match(/[\u4e00-\u9fa5]/g) || []).length, englishWords = text3.replace(/[\u4e00-\u9fa5]/g, " ").trim().split(/\s+/).filter((w6) => w6.length > 0).length, wordCount = chineseChars + englishWords, charCount = text3.length, charNoSpace = text3.replace(/\s/g, "").length, paragraphs = this.editor.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote"), paraCount = Array.from(paragraphs).filter((p) => p.textContent.trim().length > 0).length || (text3.trim() ? 1 : 0), wordEl = document.getElementById(`${this.instanceId}-word-count`), charEl = document.getElementById(`${this.instanceId}-char-count`), charNoSpaceEl = document.getElementById(`${this.instanceId}-char-no-space`), paraEl = document.getElementById(`${this.instanceId}-para-count`);
+          let text5 = this.editor.innerText || "", chineseChars = (text5.match(/[\u4e00-\u9fa5]/g) || []).length, englishWords = text5.replace(/[\u4e00-\u9fa5]/g, " ").trim().split(/\s+/).filter((w7) => w7.length > 0).length, wordCount = chineseChars + englishWords, charCount = text5.length, charNoSpace = text5.replace(/\s/g, "").length, paragraphs = this.editor.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote"), paraCount = Array.from(paragraphs).filter((p) => p.textContent.trim().length > 0).length || (text5.trim() ? 1 : 0), wordEl = document.getElementById(`${this.instanceId}-word-count`), charEl = document.getElementById(`${this.instanceId}-char-count`), charNoSpaceEl = document.getElementById(`${this.instanceId}-char-no-space`), paraEl = document.getElementById(`${this.instanceId}-para-count`);
           wordEl && (wordEl.textContent = wordCount), charEl && (charEl.textContent = charCount), charNoSpaceEl && (charNoSpaceEl.textContent = charNoSpace), paraEl && (paraEl.textContent = paraCount);
         }
         _onKeyUp(e) {
@@ -19951,7 +19951,7 @@ Please ensure the file is saved in UTF-8 format.`
           if (!selection.rangeCount) return;
           let range3 = selection.getRangeAt(0), node3 = range3.startContainer;
           if (node3.nodeType !== 3) return;
-          let text3 = node3.textContent, pos = range3.startOffset, lineText = text3.substring(0, pos), shortcuts = [
+          let text5 = node3.textContent, pos = range3.startOffset, lineText = text5.substring(0, pos), shortcuts = [
             { pattern: /^#\s$/, command: "formatBlock", value: "H1" },
             { pattern: /^##\s$/, command: "formatBlock", value: "H2" },
             { pattern: /^>\s$/, command: "formatBlock", value: "blockquote" },
@@ -20117,7 +20117,7 @@ Please ensure the file is saved in UTF-8 format.`
           if (this._clearSearchHighlights(), this.searchMatches = [], this.currentMatchIndex = -1, !searchText || searchText.length === 0) return;
           let pattern2 = searchText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           wholeWord && (pattern2 = `\\b${pattern2}\\b`);
-          let flags = caseSensitive ? "g" : "gi", regex = new RegExp(pattern2, flags), walker = document.createTreeWalker(
+          let flags2 = caseSensitive ? "g" : "gi", regex = new RegExp(pattern2, flags2), walker = document.createTreeWalker(
             this.editor,
             NodeFilter.SHOW_TEXT,
             null,
@@ -20126,8 +20126,8 @@ Please ensure the file is saved in UTF-8 format.`
           for (; node3 = walker.nextNode(); )
             node3.parentElement.classList.contains("wte-search-highlight") || textNodes.push(node3);
           textNodes.forEach((textNode) => {
-            let text3 = textNode.textContent, match, matches = [];
-            for (; (match = regex.exec(text3)) !== null; )
+            let text5 = textNode.textContent, match, matches = [];
+            for (; (match = regex.exec(text5)) !== null; )
               matches.push({ index: match.index, length: match[0].length });
             if (matches.length > 0) {
               let parent = textNode.parentNode, currentNode = textNode;
@@ -20147,8 +20147,8 @@ Please ensure the file is saved in UTF-8 format.`
          */
         _clearSearchHighlights() {
           this.editor.querySelectorAll(".wte-search-highlight").forEach((span) => {
-            let parent = span.parentNode, text3 = document.createTextNode(span.textContent);
-            parent.replaceChild(text3, span), parent.normalize();
+            let parent = span.parentNode, text5 = document.createTextNode(span.textContent);
+            parent.replaceChild(text5, span), parent.normalize();
           }), this.searchMatches = [], this.currentMatchIndex = -1;
         }
         /**
@@ -20197,7 +20197,7 @@ Please ensure the file is saved in UTF-8 format.`
           if (!searchText) return 0;
           let count = 0, pattern2 = searchText.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           wholeWord && (pattern2 = `\\b${pattern2}\\b`);
-          let flags = caseSensitive ? "g" : "gi", regex = new RegExp(pattern2, flags), walker = document.createTreeWalker(
+          let flags2 = caseSensitive ? "g" : "gi", regex = new RegExp(pattern2, flags2), walker = document.createTreeWalker(
             this.editor,
             NodeFilter.SHOW_TEXT,
             null,
@@ -20474,10 +20474,10 @@ ${childContent.trim()}
           let headings = this.editor.querySelectorAll("h1, h2, h3, h4, h5, h6"), toc = [];
           return headings.forEach((heading, index) => {
             if (heading.closest(".wte-toc")) return;
-            let level = parseInt(heading.tagName.charAt(1)), text3 = heading.textContent.trim();
+            let level = parseInt(heading.tagName.charAt(1)), text5 = heading.textContent.trim();
             isSafeId(heading.id) || (heading.id = `wte-heading-${this.instanceId}-${index}`), toc.push({
               level,
-              text: text3,
+              text: text5,
               id: heading.id
             });
           }), toc;
@@ -20539,7 +20539,7 @@ ${childContent.trim()}
             }), item.addEventListener("mouseleave", () => {
               item.style.background = "transparent";
             }), item.onclick = () => {
-              let id = item.dataset.id, heading = document.getElementById(id);
+              let id2 = item.dataset.id, heading = document.getElementById(id2);
               heading && (document.body.removeChild(overlay), heading.scrollIntoView({ behavior: "smooth", block: "center" }), heading.style.background = "var(--cl-canvas-highlight)", setTimeout(() => heading.style.background = "", 2e3));
             };
           }), panel.querySelector(".insert-btn").onclick = () => {
@@ -21977,8 +21977,8 @@ ${childContent.trim()}
           this.options.required = required, this._requiredMark && (this._requiredMark.style.display = required ? "inline" : "none");
         }
         /** 設定標籤文字 */
-        setLabel(text3) {
-          this.options.label = text3, this._labelText && (this._labelText.textContent = text3);
+        setLabel(text5) {
+          this.options.label = text5, this._labelText && (this._labelText.textContent = text5);
         }
         /** 取得內部元件實例 */
         getComponent() {
@@ -22849,10 +22849,10 @@ ${childContent.trim()}
           return this.options.hint ? { status: "hint", message: this.options.hint } : { status: "idle", message: "" };
         }
         _limitInputValue(value2) {
-          let text3 = String(value2 ?? ""), configured = this.options.maxLength;
-          if (configured == null || configured === "") return text3;
+          let text5 = String(value2 ?? ""), configured = this.options.maxLength;
+          if (configured == null || configured === "") return text5;
           let limit2 = Number(configured);
-          return Number.isInteger(limit2) && limit2 >= 0 && text3.length > limit2 ? text3.slice(0, limit2) : text3;
+          return Number.isInteger(limit2) && limit2 >= 0 && text5.length > limit2 ? text5.slice(0, limit2) : text5;
         }
         _create() {
           let {
@@ -22926,8 +22926,8 @@ ${childContent.trim()}
           let state3 = this.snapshot();
           if (this.element && (this.element.style.display = state3.visibility === "hidden" ? "none" : ""), this.input) {
             this.input.value = state3.value, this.input.disabled = state3.availability === "disabled", this.input.readOnly = state3.readonly, this.input.style.background = state3.availability === "disabled" ? "var(--cl-bg-secondary)" : "var(--cl-bg)", this.input.style.color = state3.availability === "disabled" ? "var(--cl-text-placeholder)" : "var(--cl-text)", this.input.style.cursor = state3.availability === "disabled" ? "not-allowed" : "text";
-            let invalid = state3.validation.status === "error";
-            invalid !== this._ariaInvalid && (invalid ? this.input.setAttribute("aria-invalid", "true") : this.input.removeAttribute("aria-invalid"), this._ariaInvalid = invalid), state3.validation.status === "error" ? (this.input.style.borderColor = "var(--cl-danger)", this.input.style.boxShadow = "0 0 0 3px rgba(var(--cl-danger-rgb), 0.1)") : state3.interaction === "focused" && state3.availability !== "disabled" ? (this.input.style.borderColor = "var(--cl-primary)", this.input.style.boxShadow = "0 0 0 3px rgba(var(--cl-primary-rgb), 0.1)") : (this.input.style.borderColor = "var(--cl-border)", this.input.style.boxShadow = "none");
+            let invalid2 = state3.validation.status === "error";
+            invalid2 !== this._ariaInvalid && (invalid2 ? this.input.setAttribute("aria-invalid", "true") : this.input.removeAttribute("aria-invalid"), this._ariaInvalid = invalid2), state3.validation.status === "error" ? (this.input.style.borderColor = "var(--cl-danger)", this.input.style.boxShadow = "0 0 0 3px rgba(var(--cl-danger-rgb), 0.1)") : state3.interaction === "focused" && state3.availability !== "disabled" ? (this.input.style.borderColor = "var(--cl-primary)", this.input.style.boxShadow = "0 0 0 3px rgba(var(--cl-primary-rgb), 0.1)") : (this.input.style.borderColor = "var(--cl-border)", this.input.style.boxShadow = "none");
           }
           let messageText = state3.validation.display === !1 ? "" : state3.validation.message;
           if (!this.message && messageText) {
@@ -23092,8 +23092,8 @@ ${childContent.trim()}
           form.appendChild(actions2), this.element = form, this._fieldsContainer = fieldsContainer, this._updateVisibility();
         }
         _renderFields(container) {
-          let { fields: fields2, columns, visibleRows } = this.options;
-          fields2.forEach((field3, index) => {
+          let { fields: fields3, columns, visibleRows } = this.options;
+          fields3.forEach((field3, index) => {
             let fieldEl = document.createElement("div");
             if (fieldEl.className = "search-form-field", fieldEl.style.cssText = "display: flex; flex-direction: column; gap: 4px;", fieldEl.dataset.index = index, Math.floor(index / columns) >= visibleRows && !this._expanded && (fieldEl.classList.add("hidden"), fieldEl.style.display = "none"), field3.label) {
               let label4 = document.createElement("label");
@@ -23194,8 +23194,8 @@ ${childContent.trim()}
           }
         }
         _shouldShowExpand() {
-          let { fields: fields2, columns, visibleRows } = this.options;
-          return Math.ceil(fields2.length / columns) > visibleRows;
+          let { fields: fields3, columns, visibleRows } = this.options;
+          return Math.ceil(fields3.length / columns) > visibleRows;
         }
         _updateVisibility() {
           let { columns, visibleRows } = this.options;
@@ -23207,8 +23207,8 @@ ${childContent.trim()}
           this._values[key2] = value2, this._clearFieldError(key2), this.options.onChange && this.options.onChange(key2, value2, this._values);
         }
         _handleSearch() {
-          let values = this.getValues(), { fields: fields2 } = this.options;
-          for (let field3 of fields2)
+          let values = this.getValues(), { fields: fields3 } = this.options;
+          for (let field3 of fields3)
             if (this._clearFieldError(field3.key), field3.required) {
               let value2 = values[field3.key];
               if (value2 == null || value2 === "") {
@@ -24407,14 +24407,14 @@ ${childContent.trim()}
         // DOM 建構
         // ------------------------------------------------------------------
         _createElement() {
-          let { multiple, placeholder, width: width2, ariaLabel } = this.options, id = this._id, root = document.createElement("div");
+          let { multiple, placeholder, width: width2, ariaLabel } = this.options, id2 = this._id, root = document.createElement("div");
           root.className = `remote-select${multiple ? " remote-select--multiple" : ""}`, root.style.cssText = "position:relative;display:inline-block;max-width:100%;min-width:0;box-sizing:border-box;font-family:inherit;vertical-align:middle;", root.style.width = typeof width2 == "number" ? `${width2}px` : String(width2 || "100%");
           let control = document.createElement("div");
           control.className = "remote-select__control", control.style.cssText = `display:flex;align-items:center;flex-wrap:${multiple ? "wrap" : "nowrap"};gap:4px;min-height:36px;box-sizing:border-box;padding:3px 6px 3px 10px;background:var(--cl-bg);border:1px solid var(--cl-border);border-radius:var(--cl-radius-md);cursor:text;transition:border-color var(--cl-transition), box-shadow var(--cl-transition);`;
           let tags = null;
           multiple && (tags = document.createElement("div"), tags.className = "remote-select__tags", tags.setAttribute("role", "list"), tags.setAttribute("aria-label", i18n_default.t("remoteSelect.selectedItems")), tags.style.cssText = "display:none;flex-wrap:wrap;gap:4px;min-width:0;max-width:100%;", control.appendChild(tags));
           let input2 = document.createElement("input");
-          input2.type = "text", input2.className = "remote-select__input", input2.id = `${id}-input`, input2.autocomplete = "off", input2.spellcheck = !1, input2.placeholder = String(placeholder ?? ""), input2.setAttribute("role", "combobox"), input2.setAttribute("aria-autocomplete", "list"), input2.setAttribute("aria-haspopup", "listbox"), input2.setAttribute("aria-expanded", "false"), input2.setAttribute("aria-controls", `${id}-listbox`), ariaLabel && input2.setAttribute("aria-label", String(ariaLabel)), input2.style.cssText = `flex:${multiple ? "1 1 80px" : "1 1 auto"};width:0;min-width:${multiple ? "60px" : "0"};box-sizing:border-box;border:none;outline:none;background:transparent;padding:4px 0;margin:0;font-family:inherit;font-size:var(--cl-font-size-lg);color:var(--cl-text);`, control.appendChild(input2);
+          input2.type = "text", input2.className = "remote-select__input", input2.id = `${id2}-input`, input2.autocomplete = "off", input2.spellcheck = !1, input2.placeholder = String(placeholder ?? ""), input2.setAttribute("role", "combobox"), input2.setAttribute("aria-autocomplete", "list"), input2.setAttribute("aria-haspopup", "listbox"), input2.setAttribute("aria-expanded", "false"), input2.setAttribute("aria-controls", `${id2}-listbox`), ariaLabel && input2.setAttribute("aria-label", String(ariaLabel)), input2.style.cssText = `flex:${multiple ? "1 1 80px" : "1 1 auto"};width:0;min-width:${multiple ? "60px" : "0"};box-sizing:border-box;border:none;outline:none;background:transparent;padding:4px 0;margin:0;font-family:inherit;font-size:var(--cl-font-size-lg);color:var(--cl-text);`, control.appendChild(input2);
           let icons = document.createElement("div");
           icons.className = "remote-select__icons", icons.style.cssText = "display:flex;align-items:center;gap:2px;flex:0 0 auto;margin-left:auto;";
           let spinner = document.createElement("span");
@@ -24422,17 +24422,17 @@ ${childContent.trim()}
           let spinnerIcon = new Icon({ name: "refresh", size: 14, color: "var(--cl-text-secondary)" }).mount(spinner), clearButton = document.createElement("button");
           clearButton.type = "button", clearButton.className = "remote-select__clear", clearButton.setAttribute("aria-label", i18n_default.t("remoteSelect.clear")), clearButton.title = i18n_default.t("remoteSelect.clear"), clearButton.style.cssText = `${ICON_BUTTON_CSS}display:none;`;
           let clearIcon = new Icon({ name: "close", size: 14, color: "var(--cl-text-secondary)" }).mount(clearButton), toggleButton = document.createElement("button");
-          toggleButton.type = "button", toggleButton.className = "remote-select__toggle", toggleButton.tabIndex = -1, toggleButton.setAttribute("aria-label", i18n_default.t("remoteSelect.toggle")), toggleButton.setAttribute("aria-expanded", "false"), toggleButton.setAttribute("aria-controls", `${id}-listbox`), toggleButton.style.cssText = ICON_BUTTON_CSS;
+          toggleButton.type = "button", toggleButton.className = "remote-select__toggle", toggleButton.tabIndex = -1, toggleButton.setAttribute("aria-label", i18n_default.t("remoteSelect.toggle")), toggleButton.setAttribute("aria-expanded", "false"), toggleButton.setAttribute("aria-controls", `${id2}-listbox`), toggleButton.style.cssText = ICON_BUTTON_CSS;
           let arrowIcon = new Icon({ name: "chevron-down", size: 12, color: "var(--cl-text-secondary)" }).mount(toggleButton);
           arrowIcon.element.style.transition = "transform var(--cl-transition)", icons.append(spinner, clearButton, toggleButton), control.appendChild(icons);
           let panel = document.createElement("div");
           panel.className = "remote-select__panel", panel.style.cssText = "position:absolute;top:100%;left:0;right:0;margin-top:4px;z-index:1000;display:none;box-sizing:border-box;background:var(--cl-bg);border:1px solid var(--cl-border);border-radius:var(--cl-radius-md);box-shadow:var(--cl-shadow-md);overflow:hidden;";
           let listbox = document.createElement("div");
-          listbox.className = "remote-select__listbox", listbox.id = `${id}-listbox`, listbox.setAttribute("role", "listbox"), listbox.setAttribute("aria-label", String(ariaLabel || placeholder || "")), listbox.setAttribute("aria-busy", "false"), multiple && listbox.setAttribute("aria-multiselectable", "true"), listbox.style.cssText = "max-height:240px;overflow-y:auto;overscroll-behavior:contain;";
+          listbox.className = "remote-select__listbox", listbox.id = `${id2}-listbox`, listbox.setAttribute("role", "listbox"), listbox.setAttribute("aria-label", String(ariaLabel || placeholder || "")), listbox.setAttribute("aria-busy", "false"), multiple && listbox.setAttribute("aria-multiselectable", "true"), listbox.style.cssText = "max-height:240px;overflow-y:auto;overscroll-behavior:contain;";
           let statusRow = document.createElement("div");
           statusRow.className = "remote-select__status-row", statusRow.dataset.mode = "hidden", statusRow.style.cssText = SR_ONLY_CSS5;
           let status2 = document.createElement("div");
-          status2.className = "remote-select__status", status2.id = `${id}-status`, status2.setAttribute("role", "status"), status2.style.cssText = "min-width:0;";
+          status2.className = "remote-select__status", status2.id = `${id2}-status`, status2.setAttribute("role", "status"), status2.style.cssText = "min-width:0;";
           let retryButton = document.createElement("button");
           return retryButton.type = "button", retryButton.className = "remote-select__retry", retryButton.textContent = i18n_default.t("remoteSelect.retry"), retryButton.style.cssText = "display:none;flex:0 0 auto;padding:2px 10px;margin:0;border:1px solid var(--cl-border);border-radius:var(--cl-radius-sm);background:var(--cl-bg);color:var(--cl-primary);font-family:inherit;font-size:var(--cl-font-size-sm);cursor:pointer;", statusRow.append(status2, retryButton), panel.append(listbox, statusRow), root.append(control, panel), this._control = control, this._tagsWrap = tags, this._input = input2, this._spinner = spinner, this._spinnerIcon = spinnerIcon, this._clearButton = clearButton, this._toggleButton = toggleButton, this._arrowIcon = arrowIcon, this._panel = panel, this._listbox = listbox, this._statusRow = statusRow, this._status = status2, this._retryButton = retryButton, this._icons.push(spinnerIcon, clearIcon, arrowIcon), root;
         }
@@ -24492,8 +24492,8 @@ ${childContent.trim()}
           input2.disabled = disabled, input2.setAttribute("aria-expanded", open2 ? "true" : "false"), this._toggleButton.setAttribute("aria-expanded", open2 ? "true" : "false"), this._toggleButton.disabled = disabled;
           let activeId = open2 ? this._optionIdAt(s3.highlightIndex) : null;
           if (activeId ? input2.setAttribute("aria-activedescendant", activeId) : input2.removeAttribute("aria-activedescendant"), !s3.searching) {
-            let text3 = this.options.multiple ? "" : this._selectedLabel();
-            input2.value !== text3 && (input2.value = text3);
+            let text5 = this.options.multiple ? "" : this._selectedLabel();
+            input2.value !== text5 && (input2.value = text5);
           }
           input2.placeholder = this.options.multiple && this._selected.length ? "" : String(this.options.placeholder ?? ""), this._applyControlStyle(s3);
           let busy = s3.status === "loading" || s3.loadingMore;
@@ -24543,8 +24543,8 @@ ${childContent.trim()}
           for (let entry of this._selected) {
             let label4 = this._labelFor(entry), tag2 = document.createElement("span");
             tag2.className = "remote-select__tag", tag2.setAttribute("role", "listitem"), tag2.dataset.value = entry.key, this._pendingLabels.has(entry.key) && (tag2.dataset.labelPending = "true"), tag2.style.cssText = `display:inline-flex;align-items:center;gap:2px;max-width:100%;min-width:0;padding:1px ${disabled ? "8px" : "2px"} 1px 8px;background:var(--cl-primary-light);color:var(--cl-primary-dark);border-radius:var(--cl-radius-sm);font-size:var(--cl-font-size-sm);line-height:1.6;`;
-            let text3 = document.createElement("span");
-            if (text3.className = "remote-select__tag-label", text3.textContent = label4, text3.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px;", tag2.appendChild(text3), !disabled) {
+            let text5 = document.createElement("span");
+            if (text5.className = "remote-select__tag-label", text5.textContent = label4, text5.style.cssText = "overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:180px;", tag2.appendChild(text5), !disabled) {
               let remove = document.createElement("button");
               remove.type = "button", remove.className = "remote-select__tag-remove", remove.textContent = "×", remove.setAttribute("aria-label", i18n_default.t("remoteSelect.removeTag", { label: label4 })), remove.style.cssText = "display:inline-flex;align-items:center;justify-content:center;padding:0 4px;margin:0;border:none;background:transparent;color:inherit;border-radius:var(--cl-radius-sm);font-family:inherit;font-size:var(--cl-font-size-md);line-height:1;cursor:pointer;", remove.addEventListener("click", () => {
                 this._removeKey(entry.key), this.focus();
@@ -24575,8 +24575,8 @@ ${childContent.trim()}
         _createOption(item, index, s3) {
           let el4 = document.createElement("div");
           el4.className = "remote-select__option", el4.id = `${this._id}-option-${index}`, el4.setAttribute("role", "option"), el4.dataset.index = String(index), el4.dataset.value = keyOf(item.value), el4.style.cssText = "display:flex;align-items:flex-start;gap:6px;padding:8px 12px;font-size:var(--cl-font-size-md);line-height:1.4;";
-          let check6 = document.createElement("span");
-          check6.className = "remote-select__check", check6.setAttribute("aria-hidden", "true"), check6.style.cssText = "flex:0 0 14px;color:var(--cl-primary);";
+          let check7 = document.createElement("span");
+          check7.className = "remote-select__check", check7.setAttribute("aria-hidden", "true"), check7.style.cssText = "flex:0 0 14px;color:var(--cl-primary);";
           let body = document.createElement("span");
           body.className = "remote-select__option-body", body.style.cssText = "display:flex;flex-direction:column;gap:2px;min-width:0;";
           let label4 = document.createElement("span");
@@ -24584,7 +24584,7 @@ ${childContent.trim()}
             let description = document.createElement("span");
             description.className = "remote-select__option-description", description.textContent = String(item.description), description.style.cssText = "font-size:var(--cl-font-size-sm);color:var(--cl-text-secondary);font-weight:400;overflow-wrap:anywhere;", body.appendChild(description);
           }
-          return el4.append(check6, body), this._paintOption(el4, index, s3), el4;
+          return el4.append(check7, body), this._paintOption(el4, index, s3), el4;
         }
         _paintOption(el4, index, s3) {
           let item = this._results?.items[index];
@@ -24600,8 +24600,8 @@ ${childContent.trim()}
           }
           let el4 = this._loadMoreEl;
           el4 || (el4 = document.createElement("div"), el4.className = "remote-select__option remote-select__load-more", el4.id = `${this._id}-load-more`, el4.setAttribute("role", "option"), el4.setAttribute("aria-selected", "false"), el4.dataset.action = "load-more", el4.style.cssText = "padding:8px 12px;text-align:center;font-size:var(--cl-font-size-md);line-height:1.4;color:var(--cl-primary);border-top:1px solid var(--cl-border-light);", this._loadMoreEl = el4), this._listbox.lastChild !== el4 && this._listbox.appendChild(el4);
-          let loading = s3.loadingMore, text3 = i18n_default.t(loading ? "remoteSelect.loadingMore" : "remoteSelect.loadMore");
-          el4.textContent !== text3 && (el4.textContent = text3), loading ? el4.setAttribute("aria-disabled", "true") : el4.removeAttribute("aria-disabled");
+          let loading = s3.loadingMore, text5 = i18n_default.t(loading ? "remoteSelect.loadingMore" : "remoteSelect.loadMore");
+          el4.textContent !== text5 && (el4.textContent = text5), loading ? el4.setAttribute("aria-disabled", "true") : el4.removeAttribute("aria-disabled");
           let highlighted = s3.highlightIndex === entry.items.length;
           el4.style.background = highlighted ? "var(--cl-bg-hover)" : "transparent", el4.style.boxShadow = highlighted ? "inset 3px 0 0 var(--cl-primary)" : "none", el4.style.cursor = loading ? "progress" : "pointer";
         }
@@ -25140,8 +25140,8 @@ ${childContent.trim()}
       button6 && grid.contains(button6) && button6.dataset.disabled !== "true" && (state3.returnFocus = !0);
     }, calendarId = calendar.id || nextUid("b4a-date-calendar");
     calendar.id = calendarId, calendar.setAttribute("role", "dialog"), trigger.setAttribute("role", "combobox"), trigger.setAttribute("aria-haspopup", "dialog"), trigger.setAttribute("aria-controls", calendarId), trigger.setAttribute("aria-expanded", String(state3.open));
-    let applyLabel = (text3) => {
-      toggleAttr(trigger, "aria-label", text3 ? String(text3) : null), toggleAttr(calendar, "aria-label", text3 ? String(text3) : null);
+    let applyLabel = (text5) => {
+      toggleAttr(trigger, "aria-label", text5 ? String(text5) : null), toggleAttr(calendar, "aria-label", text5 ? String(text5) : null);
     }, applyDisabled = (disabled) => {
       state3.disabled = !!disabled, trigger.tabIndex = state3.disabled ? -1 : 0, toggleAttr(trigger, "aria-disabled", state3.disabled ? "true" : null);
     };
@@ -25154,8 +25154,8 @@ ${childContent.trim()}
     portalObserver.observe(calendar, { attributes: !0, attributeFilter: ["data-portal"] });
     let daysObserver = new MutationObserver(decorateDays);
     return daysObserver.observe(grid, { childList: !0 }), {
-      setLabel(text3) {
-        applyLabel(text3);
+      setLabel(text5) {
+        applyLabel(text5);
       },
       setDisabled(disabled) {
         applyDisabled(disabled);
@@ -25254,7 +25254,7 @@ ${childContent.trim()}
           target.addEventListener(type, handler), this._offs.push(() => target.removeEventListener(type, handler));
         }
         _createElement() {
-          let { label: label4, ariaLabel, required, separator, clearable, presets, width: width2, format } = this.options, root = document.createElement("div");
+          let { label: label4, ariaLabel, required, separator, clearable, presets, width: width2, format: format2 } = this.options, root = document.createElement("div");
           if (root.className = "date-range-picker", root.setAttribute("role", "group"), root.style.cssText = "display:block;max-width:100%;box-sizing:border-box;font-family:var(--cl-font-family);", root.style.width = typeof width2 == "number" ? `${width2}px` : String(width2 || ""), label4) {
             let labelEl = document.createElement("div");
             if (labelEl.className = "date-range-picker__label", labelEl.id = nextUid("date-range-picker-label"), labelEl.textContent = String(label4), labelEl.style.cssText = "display:block;margin-bottom:4px;font-size:var(--cl-font-size-md);font-weight:500;color:var(--cl-text);", required) {
@@ -25271,7 +25271,7 @@ ${childContent.trim()}
             slot.className = `date-range-picker__${which}`, slot.style.cssText = "flex:1 1 140px;min-width:0;";
             let picker = new DatePicker({
               placeholder,
-              format,
+              format: format2,
               onChange: () => this._handlePick(which)
             });
             return picker.mount(slot), picker.element.style.width = "100%", row2.appendChild(slot), picker;
@@ -25627,8 +25627,8 @@ ${childContent.trim()}
         item.setAttribute("role", "option"), item.id = item.id || nextUid(`b4a-time-${type}`);
       });
     });
-    let applyLabel = (text3) => {
-      toggleAttr2(trigger, "aria-label", text3 ? String(text3) : null), toggleAttr2(panel, "aria-label", text3 ? String(text3) : null);
+    let applyLabel = (text5) => {
+      toggleAttr2(trigger, "aria-label", text5 ? String(text5) : null), toggleAttr2(panel, "aria-label", text5 ? String(text5) : null);
     }, applyDisabled = (disabled) => {
       state3.disabled = !!disabled, trigger.tabIndex = state3.disabled ? -1 : 0, toggleAttr2(trigger, "aria-disabled", state3.disabled ? "true" : null);
     };
@@ -25641,8 +25641,8 @@ ${childContent.trim()}
     }), on(trigger, "keydown", onTriggerKeydown), on(trigger, "focusout", onTriggerFocusout), on(trigger, "click", syncOpen), lists.forEach((list) => on(list, "keydown", onListKeydown)), on(panel, "keydown", onPanelKeydown), on(panel, "click", onPanelClickCapture, !0), on(panel, "click", onPanelClick);
     let portalObserver = new MutationObserver(syncOpen);
     return portalObserver.observe(panel, { attributes: !0, attributeFilter: ["data-portal"] }), {
-      setLabel(text3) {
-        applyLabel(text3);
+      setLabel(text5) {
+        applyLabel(text5);
       },
       setDisabled(disabled) {
         applyDisabled(disabled);
@@ -25792,9 +25792,9 @@ ${childContent.trim()}
         }
         // 依另一端限制本端面板可選的時間；check(minutes) 回傳錯誤代碼（空字串 = 可選）
         _applyConstraints() {
-          let { start, end } = this._state.snapshot(), startMinutes = parseTimeOfDay(start), endMinutes = parseTimeOfDay(end), constrain = (bridge, check6) => bridge.setConstraint(
-            check6 && ((minutes) => !check6(minutes)),
-            check6 && ((minutes) => this._message(check6(minutes)))
+          let { start, end } = this._state.snapshot(), startMinutes = parseTimeOfDay(start), endMinutes = parseTimeOfDay(end), constrain = (bridge, check7) => bridge.setConstraint(
+            check7 && ((minutes) => !check7(minutes)),
+            check7 && ((minutes) => this._message(check7(minutes)))
           );
           constrain(this._startBridge, endMinutes === null ? null : (minutes) => this._problem(minutes, endMinutes)), constrain(this._endBridge, startMinutes === null ? null : (minutes) => this._problem(startMinutes, minutes));
         }
@@ -25967,8 +25967,8 @@ ${childContent.trim()}
   });
 
   // lib/ui_components/form/Transfer/Transfer.js
-  function normalizeSearchText(text3) {
-    return String(text3 ?? "").normalize("NFKD").replace(NONSPACING_MARKS, "").toLowerCase();
+  function normalizeSearchText(text5) {
+    return String(text5 ?? "").normalize("NFKD").replace(NONSPACING_MARKS, "").toLowerCase();
   }
   function isDomNode(value2) {
     return !!value2 && typeof value2 == "object" && typeof value2.nodeType == "number";
@@ -26145,9 +26145,9 @@ ${description}` : label4)
           }
           return view.panel = panel, view;
         }
-        _createButton(className, text3, onActivate) {
+        _createButton(className, text5, onActivate) {
           let button6 = document.createElement("button");
-          return button6.type = "button", button6.className = className, button6.textContent = text3, button6.style.cssText = "min-width:36px;height:32px;padding:0 10px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-md);background:var(--cl-bg);color:var(--cl-text);font-size:var(--cl-font-size-lg);font-family:inherit;line-height:1;cursor:pointer;", button6.addEventListener("click", () => {
+          return button6.type = "button", button6.className = className, button6.textContent = text5, button6.style.cssText = "min-width:36px;height:32px;padding:0 10px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-md);background:var(--cl-bg);color:var(--cl-text);font-size:var(--cl-font-size-lg);font-family:inherit;line-height:1;cursor:pointer;", button6.addEventListener("click", () => {
             button6.disabled || onActivate();
           }), button6;
         }
@@ -26912,9 +26912,9 @@ ${description}` : label4)
           }, this.element = this._createElement(), this._render();
         }
         // ── 欄位與資料模型 ──────────────────────────────────────
-        _normalizeFields(fields2) {
+        _normalizeFields(fields3) {
           let list = [], map = /* @__PURE__ */ new Map();
-          for (let raw3 of Array.isArray(fields2) ? fields2 : []) {
+          for (let raw3 of Array.isArray(fields3) ? fields3 : []) {
             if (!isObjectLike(raw3)) continue;
             let key2 = raw3.key === null || raw3.key === void 0 ? "" : String(raw3.key);
             if (!key2) continue;
@@ -27003,11 +27003,11 @@ ${description}` : label4)
           for (let node3 of group3.rules) count += node3.kind === "group" ? this._countRules(node3) : 1;
           return count;
         }
-        _findParent(id, group3 = this._root) {
+        _findParent(id2, group3 = this._root) {
           for (let node3 of group3.rules) {
-            if (node3.id === id) return group3;
+            if (node3.id === id2) return group3;
             if (node3.kind === "group") {
-              let found = this._findParent(id, node3);
+              let found = this._findParent(id2, node3);
               if (found) return found;
             }
           }
@@ -27052,9 +27052,9 @@ ${description}` : label4)
           let live = document.createElement("div");
           return live.className = "cl-condition-builder__live", live.setAttribute("role", "status"), live.setAttribute("aria-live", "polite"), live.setAttribute("aria-atomic", "true"), live.style.cssText = VISUALLY_HIDDEN2, this._live = live, root.append(tree2, live), root;
         }
-        _button(text3, className, { ariaLabel = "", variant = "default" } = {}) {
+        _button(text5, className, { ariaLabel = "", variant = "default" } = {}) {
           let button6 = document.createElement("button");
-          return button6.type = "button", button6.className = className, button6.textContent = text3, button6.style.cssText = BUTTON_STYLE, variant === "danger" && (button6.style.color = "var(--cl-danger)"), ariaLabel && (button6.setAttribute("aria-label", ariaLabel), button6.title = ariaLabel), button6;
+          return button6.type = "button", button6.className = className, button6.textContent = text5, button6.style.cssText = BUTTON_STYLE, variant === "danger" && (button6.style.color = "var(--cl-danger)"), ariaLabel && (button6.setAttribute("aria-label", ariaLabel), button6.title = ariaLabel), button6;
         }
         _setEnabled(control, enabled) {
           control.disabled = !enabled, control.style.opacity = enabled ? "1" : "0.5", control.style.cursor = enabled ? "pointer" : "not-allowed";
@@ -27074,8 +27074,8 @@ ${description}` : label4)
           let context2 = { ruleIndex: 0, total: this._countRules(), disabled: state3.availability === "disabled" };
           this._tree.replaceChildren(this._renderGroup(this._root, 1, "", context2)), request2 && this._focusNode(request2);
         }
-        _focusNode({ id, role }) {
-          let element2 = this._focusTargets.get(`${id}:${role}`) || this._focusTargets.get(`${id}:first`);
+        _focusNode({ id: id2, role }) {
+          let element2 = this._focusTargets.get(`${id2}:${role}`) || this._focusTargets.get(`${id2}:first`);
           if (!element2) return;
           (element2.matches(FOCUSABLE) ? element2 : element2.querySelector(FOCUSABLE))?.focus();
         }
@@ -27090,8 +27090,8 @@ ${description}` : label4)
             notLabel.className = "cl-condition-builder__not", notLabel.style.cssText = "display:inline-flex;align-items:center;gap:4px;font-size:var(--cl-font-size-sm);color:var(--cl-text-secondary);cursor:pointer;";
             let checkbox = document.createElement("input");
             checkbox.type = "checkbox", checkbox.className = "cl-condition-builder__not-toggle", checkbox.checked = !!group3.not, checkbox.disabled = context2.disabled, checkbox.setAttribute("aria-label", i18n_default.t("conditionBuilder.notLabel", { depth })), checkbox.style.cssText = "margin:0;width:16px;height:16px;accent-color:var(--cl-primary);", checkbox.addEventListener("change", () => this._setNot(group3, checkbox.checked));
-            let text3 = document.createElement("span");
-            text3.textContent = i18n_default.t("conditionBuilder.not"), notLabel.append(checkbox, text3), header.appendChild(notLabel), this._registerFocus(group3.id, "not", checkbox);
+            let text5 = document.createElement("span");
+            text5.textContent = i18n_default.t("conditionBuilder.not"), notLabel.append(checkbox, text5), header.appendChild(notLabel), this._registerFocus(group3.id, "not", checkbox);
           } else if (group3.not) {
             let badge = document.createElement("span");
             badge.className = "cl-condition-builder__not-badge", badge.textContent = i18n_default.t("conditionBuilder.not"), badge.title = i18n_default.t("conditionBuilder.notLabel", { depth }), badge.style.cssText = "padding:2px 8px;border-radius:var(--cl-radius-sm);background:var(--cl-warning-light);color:var(--cl-warning-dark);font-size:var(--cl-font-size-sm);font-weight:600;", header.appendChild(badge);
@@ -27326,8 +27326,8 @@ ${description}` : label4)
         _labelDateTrigger(picker, label4) {
           let trigger = picker.inputWrapper;
           if (!trigger) return;
-          let text3 = picker.getFormattedValue?.() || "";
-          trigger.setAttribute("aria-label", text3 ? i18n_default.t("conditionBuilder.dateTriggerLabel", { label: label4, value: text3 }) : label4);
+          let text5 = picker.getFormattedValue?.() || "";
+          trigger.setAttribute("aria-label", text5 ? i18n_default.t("conditionBuilder.dateTriggerLabel", { label: label4, value: text5 }) : label4);
         }
         _afterDateSelected(picker, label4) {
           this._labelDateTrigger(picker, label4);
@@ -27720,10 +27720,10 @@ ${description}` : label4)
           let first2 = columns[0];
           if (first2.name !== void 0) return { columns, data };
           if (first2.key !== void 0) {
-            let keys2 = columns.map((c) => c.key), newCols = columns.map((col) => {
+            let keys3 = columns.map((c) => c.key), newCols = columns.map((col) => {
               let opts = {};
               if (col.hidden && (opts.display = !1), col.width && (opts.setCellProps = () => ({ style: { width: col.width } })), col.sortable === !1 && (opts.sort = !1), (col.searchable === !1 || col.action) && (opts.searchable = !1), (col.sticky === "left" || col.sticky === "right") && (opts.sticky = col.sticky), col.hideable === !1 && (opts.hideable = !1), col.render) {
-                let renderFn = col.render, colKeys = keys2;
+                let renderFn = col.render, colKeys = keys3;
                 opts.customBodyRender = (value2, tableMeta) => {
                   let rowObj = {};
                   return colKeys.forEach((k, i) => {
@@ -27736,7 +27736,7 @@ ${description}` : label4)
                 label: col.title || col.key,
                 options: Object.keys(opts).length > 0 ? opts : void 0
               };
-            }), newData = Array.isArray(data) ? data.map((row2) => Array.isArray(row2) ? row2 : keys2.map((k) => row2[k] !== void 0 ? row2[k] : "")) : [];
+            }), newData = Array.isArray(data) ? data.map((row2) => Array.isArray(row2) ? row2 : keys3.map((k) => row2[k] !== void 0 ? row2[k] : "")) : [];
             return { columns: newCols, data: newData };
           }
           return first2.title !== void 0 ? { columns: columns.map((col, i) => {
@@ -27810,12 +27810,12 @@ ${description}` : label4)
          * 以 key 取代目前選取（不觸發 onRowSelectionChange）。尚未載入的 key 也會保留，
          * 該列載入後自動勾選；未設定 rowKey 時 keys 視為 dataIndex。
          */
-        setSelectedKeys(keys2) {
-          let list = Array.isArray(keys2) ? keys2 : [];
+        setSelectedKeys(keys3) {
+          let list = Array.isArray(keys3) ? keys3 : [];
           return this._hasRowKey() ? (this._selectedKeyMap.clear(), list.forEach((key2) => {
             if (key2 == null) return;
-            let id = String(key2), dataIndex = this._rowKeyIndex?.get(id);
-            this._selectedKeyMap.set(id, dataIndex === void 0 ? { key: key2, row: void 0 } : { key: this._rowKeyValues[dataIndex], row: this._sourceRow(dataIndex) });
+            let id2 = String(key2), dataIndex = this._rowKeyIndex?.get(id2);
+            this._selectedKeyMap.set(id2, dataIndex === void 0 ? { key: key2, row: void 0 } : { key: this._rowKeyValues[dataIndex], row: this._sourceRow(dataIndex) });
           }), this._syncSelectedRowsFromKeys(), this._rerender(), this) : (this._selectedRows = list.map((key2) => Number(key2)).filter((index) => Number.isInteger(index) && index >= 0 && index < this.data.length), this._rerender(), this);
         }
         /**
@@ -28468,8 +28468,8 @@ ${description}` : label4)
         }
         _renderServerStatus() {
           if (!this._loading) return '<div class="b4a-dt__status" role="status"></div>';
-          let text3 = this._label("body", "loading", "dataTable.loading");
-          return `<div class="b4a-dt__status b4a-dt__status--loading" role="status"><span class="b4a-dt__spinner-host" aria-hidden="true"></span><span class="b4a-dt__status-text">${escapeHtml(text3)}</span></div>`;
+          let text5 = this._label("body", "loading", "dataTable.loading");
+          return `<div class="b4a-dt__status b4a-dt__status--loading" role="status"><span class="b4a-dt__spinner-host" aria-hidden="true"></span><span class="b4a-dt__status-text">${escapeHtml(text5)}</span></div>`;
         }
         _renderServerPlaceholderRow(colspan) {
           if (this._loadError) {
@@ -28494,8 +28494,8 @@ ${description}` : label4)
         /** 與 setData 既有邏輯相同的正規化；另保留原始列供 rowKey / expandable 取用 */
         _assignData(data) {
           if (data && data.length > 0 && !Array.isArray(data[0]) && typeof data[0] == "object") {
-            let keys2 = this.columns.map((c) => c.name);
-            this.data = data.map((row2) => keys2.map((k) => row2[k] !== void 0 ? row2[k] : ""));
+            let keys3 = this.columns.map((c) => c.name);
+            this.data = data.map((row2) => keys3.map((k) => row2[k] !== void 0 ? row2[k] : ""));
           } else
             this.data = data || [];
           this._sourceRows = Array.isArray(data) ? data : this.data, this._rebuildRowKeys();
@@ -28518,8 +28518,8 @@ ${description}` : label4)
               value2 = void 0;
             }
             (value2 == null || value2 === "") && (missing = !0, value2 = `\0row:${dataIndex}`);
-            let id = String(value2);
-            ids3[dataIndex] = id, values[dataIndex] = value2, index.has(id) || index.set(id, dataIndex);
+            let id2 = String(value2);
+            ids3[dataIndex] = id2, values[dataIndex] = value2, index.has(id2) || index.set(id2, dataIndex);
           }
           let keysMatter = this.options.selectableRows !== "none" && this.options.selectableRows !== !1 || !!this._getExpandable();
           missing && keysMatter && !this._missingKeyWarned && (this._missingKeyWarned = !0, console.warn("[DataTable] rowKey 無法從部分資料列取得 key，這些列的選取與展開狀態不會跨頁或跨重新載入保留。")), this._rowKeyIds = ids3, this._rowKeyValues = values, this._rowKeyIndex = index;
@@ -28534,15 +28534,15 @@ ${description}` : label4)
         /** 由 key 集合推導目前已載入列的 dataIndex 選取清單，並以最新的列物件更新 key → row 對照 */
         _syncSelectedRowsFromKeys() {
           let selected2 = [];
-          this._selectedKeyMap.size > 0 && this._rowKeyIds && this._rowKeyIds.forEach((id, dataIndex) => {
-            let entry = this._selectedKeyMap.get(id);
+          this._selectedKeyMap.size > 0 && this._rowKeyIds && this._rowKeyIds.forEach((id2, dataIndex) => {
+            let entry = this._selectedKeyMap.get(id2);
             entry && (entry.key = this._rowKeyValues[dataIndex], entry.row = this._sourceRow(dataIndex), selected2.push(dataIndex));
           }), this._selectedRows = selected2;
         }
         _setKeyedSelection(dataIndices, selected2) {
           this._rowKeyIds && (dataIndices.forEach((dataIndex) => {
-            let id = this._rowKeyIds[dataIndex];
-            id !== void 0 && (selected2 ? this._selectedKeyMap.set(id, { key: this._rowKeyValues[dataIndex], row: this._sourceRow(dataIndex) }) : this._selectedKeyMap.delete(id));
+            let id2 = this._rowKeyIds[dataIndex];
+            id2 !== void 0 && (selected2 ? this._selectedKeyMap.set(id2, { key: this._rowKeyValues[dataIndex], row: this._sourceRow(dataIndex) }) : this._selectedKeyMap.delete(id2));
           }), this._syncSelectedRowsFromKeys());
         }
         _toggleKeyedRow(dataIndex, checked) {
@@ -28628,10 +28628,10 @@ ${description}` : label4)
             if (locked && !visible) return;
             let item = document.createElement("div");
             item.className = "b4a-dt__column-menu-item", item.setAttribute("role", "menuitemcheckbox"), item.setAttribute("aria-checked", visible ? "true" : "false"), item.tabIndex = -1, item.dataset.colIndex = String(colIdx), locked && item.setAttribute("aria-disabled", "true");
-            let check6 = document.createElement("span");
-            check6.className = "b4a-dt__column-menu-check", check6.setAttribute("aria-hidden", "true"), check6.textContent = visible ? "✓" : "";
-            let text3 = document.createElement("span");
-            text3.className = "b4a-dt__column-menu-label", text3.textContent = String(col.label || col.name || ""), item.append(check6, text3), menu.appendChild(item);
+            let check7 = document.createElement("span");
+            check7.className = "b4a-dt__column-menu-check", check7.setAttribute("aria-hidden", "true"), check7.textContent = visible ? "✓" : "";
+            let text5 = document.createElement("span");
+            text5.className = "b4a-dt__column-menu-label", text5.textContent = String(col.label || col.name || ""), item.append(check7, text5), menu.appendChild(item);
           });
           let handlers = {
             keydown: (event) => this._onColumnMenuKeydown(event),
@@ -28711,8 +28711,8 @@ ${description}` : label4)
           this._columnMenuItems().forEach((item) => {
             let colIdx = Number(item.dataset.colIndex), col = this.columns[colIdx], visible = !!col && this._isColumnDisplayed(col, colIdx);
             item.setAttribute("aria-checked", visible ? "true" : "false");
-            let check6 = item.querySelector(".b4a-dt__column-menu-check");
-            check6 && (check6.textContent = visible ? "✓" : "");
+            let check7 = item.querySelector(".b4a-dt__column-menu-check");
+            check7 && (check7.textContent = visible ? "✓" : "");
           });
         }
         /** 選單開啟中整表重繪：改指向新的觸發鈕、同步勾選狀態並重新定位 */
@@ -28741,13 +28741,13 @@ ${description}` : label4)
         _expandKeyValue(dataIndex) {
           return this._rowKeyValues ? this._rowKeyValues[dataIndex] : dataIndex;
         }
-        _dataIndexForExpandId(id) {
+        _dataIndexForExpandId(id2) {
           if (this._rowKeyIndex) {
-            let dataIndex2 = this._rowKeyIndex.get(id);
+            let dataIndex2 = this._rowKeyIndex.get(id2);
             return dataIndex2 === void 0 ? -1 : dataIndex2;
           }
-          if (!/^\d+$/.test(id)) return -1;
-          let dataIndex = Number(id);
+          if (!/^\d+$/.test(id2)) return -1;
+          let dataIndex = Number(id2);
           return dataIndex < this.data.length ? dataIndex : -1;
         }
         _isRowExpandable(expandable, dataIndex) {
@@ -28799,17 +28799,17 @@ ${description}` : label4)
         }
         _toggleExpandByIndex(dataIndex) {
           if (!Number.isInteger(dataIndex) || dataIndex < 0 || dataIndex >= this.data.length) return;
-          let id = this._expandId(dataIndex);
-          this._setRowExpanded(this._expandKeyValue(dataIndex), !this._expandedKeys.has(id));
+          let id2 = this._expandId(dataIndex);
+          this._setRowExpanded(this._expandKeyValue(dataIndex), !this._expandedKeys.has(id2));
         }
         _setRowExpanded(key2, expanded) {
           if (key2 == null) return this;
-          let id = String(key2);
-          if (this._expandedKeys.has(id) === expanded) return this;
-          let dataIndex = this._dataIndexForExpandId(id);
+          let id2 = String(key2);
+          if (this._expandedKeys.has(id2) === expanded) return this;
+          let dataIndex = this._dataIndexForExpandId(id2);
           if (expanded && dataIndex < 0 && !this._rowKeyIndex) return this;
           let expandable = this._getExpandable();
-          return expanded && dataIndex >= 0 && expandable && !this._isRowExpandable(expandable, dataIndex) ? this : (expanded ? this._expandedKeys.set(id, dataIndex >= 0 ? this._expandKeyValue(dataIndex) : key2) : this._expandedKeys.delete(id), dataIndex >= 0 && expandable && this._syncExpandedRowDom(dataIndex, expanded, expandable), this);
+          return expanded && dataIndex >= 0 && expandable && !this._isRowExpandable(expandable, dataIndex) ? this : (expanded ? this._expandedKeys.set(id2, dataIndex >= 0 ? this._expandKeyValue(dataIndex) : key2) : this._expandedKeys.delete(id2), dataIndex >= 0 && expandable && this._syncExpandedRowDom(dataIndex, expanded, expandable), this);
         }
         /** 就地插入/移除明細列並更新展開鈕狀態（不整表重繪，焦點留在展開鈕上） */
         _syncExpandedRowDom(dataIndex, expanded, expandable) {
@@ -29081,9 +29081,9 @@ ${description}` : label4)
             display: flex;
             border-top: 1px solid var(--cl-border-light);
         `;
-          let createBtn = (text3, color2, onClick) => {
+          let createBtn = (text5, color2, onClick) => {
             let btn2 = document.createElement("button");
-            return btn2.textContent = text3, btn2.style.cssText = `
+            return btn2.textContent = text5, btn2.style.cssText = `
                 flex: 1;
                 border: none;
                 background: transparent;
@@ -29346,8 +29346,8 @@ ${description}` : label4)
           let doc = this.documents[index];
           this.documents.splice(index, 1), doc && this.selectedIds.delete(doc.id), this.render();
         }
-        _toggleSelect(id) {
-          this.selectedIds.has(id) ? this.selectedIds.delete(id) : this.selectedIds.add(id), this.render();
+        _toggleSelect(id2) {
+          this.selectedIds.has(id2) ? this.selectedIds.delete(id2) : this.selectedIds.add(id2), this.render();
         }
         _updateDownloadBtn() {
           if (!this.downloadBtn) return;
@@ -29674,7 +29674,7 @@ ${description}` : label4)
          * 清空所有項目
          */
         clearAllItems() {
-          Array.from(this.itemMap.keys()).forEach((id) => this.removeItem(id));
+          Array.from(this.itemMap.keys()).forEach((id2) => this.removeItem(id2));
         }
         /**
          * 銷毀容器
@@ -29864,8 +29864,8 @@ ${description}` : label4)
           else if (data.html)
             content.innerHTML = isRawHtml(data.html) ? data.html.__html : sanitizeHTML(String(data.html));
           else if (data.text) {
-            let text3 = document.createElement("p");
-            text3.textContent = data.text, content.appendChild(text3);
+            let text5 = document.createElement("p");
+            text5.textContent = data.text, content.appendChild(text5);
           }
           return content;
         }
@@ -29942,7 +29942,7 @@ ${description}` : label4)
          * 清空所有面板
          */
         clearAllPanels() {
-          Array.from(this.panelMap.keys()).forEach((id) => this.removePanel(id));
+          Array.from(this.panelMap.keys()).forEach((id2) => this.removePanel(id2));
         }
         /**
          * 銷毀容器
@@ -30138,8 +30138,8 @@ ${description}` : label4)
         _destroyRenderIcons() {
           this._renderIcons.forEach((icon2) => icon2.destroy()), this._renderIcons = [];
         }
-        _toggleSelect(id) {
-          this.selectedIds.has(id) ? this.selectedIds.delete(id) : this.selectedIds.add(id), this.render(), this._updateDownloadBtn();
+        _toggleSelect(id2) {
+          this.selectedIds.has(id2) ? this.selectedIds.delete(id2) : this.selectedIds.add(id2), this.render(), this._updateDownloadBtn();
         }
         _updateDownloadBtn() {
           let count = this.selectedIds.size;
@@ -30316,8 +30316,8 @@ ${description}` : label4)
               let icon2 = document.createElement("span");
               icon2.className = "side-menu-icon", icon2.textContent = item.icon, link.appendChild(icon2);
             }
-            let text3 = document.createElement("span");
-            if (text3.className = "side-menu-text", text3.textContent = item.text, link.appendChild(text3), item.badge !== void 0 && item.badge !== null) {
+            let text5 = document.createElement("span");
+            if (text5.className = "side-menu-text", text5.textContent = item.text, link.appendChild(text5), item.badge !== void 0 && item.badge !== null) {
               let badge = document.createElement("span");
               badge.className = "side-menu-badge", badge.textContent = item.badge > 99 ? "99+" : item.badge, link.appendChild(badge);
             }
@@ -30334,21 +30334,21 @@ ${description}` : label4)
             container.appendChild(itemEl);
           });
         }
-        _toggleExpand(id) {
-          this._expandedIds.has(id) ? this._expandedIds.delete(id) : (this.options.accordion && this._expandedIds.clear(), this._expandedIds.add(id)), this._updateExpanded();
+        _toggleExpand(id2) {
+          this._expandedIds.has(id2) ? this._expandedIds.delete(id2) : (this.options.accordion && this._expandedIds.clear(), this._expandedIds.add(id2)), this._updateExpanded();
         }
         _updateExpanded() {
           this.element.querySelectorAll(".side-menu-item").forEach((item) => {
-            let id = item.dataset.id, arrow = item.querySelector(":scope > .side-menu-link > .side-menu-arrow"), children = item.querySelector(":scope > .side-menu-children");
-            arrow && children && (this._expandedIds.has(id) ? (arrow.classList.add("expanded"), children.style.maxHeight = "1000px") : (arrow.classList.remove("expanded"), children.style.maxHeight = "0"));
+            let id2 = item.dataset.id, arrow = item.querySelector(":scope > .side-menu-link > .side-menu-arrow"), children = item.querySelector(":scope > .side-menu-children");
+            arrow && children && (this._expandedIds.has(id2) ? (arrow.classList.add("expanded"), children.style.maxHeight = "1000px") : (arrow.classList.remove("expanded"), children.style.maxHeight = "0"));
           });
         }
-        _setActive(id) {
+        _setActive(id2) {
           this.element.querySelectorAll(".side-menu-link.active").forEach((el4) => {
             el4.classList.remove("active");
           });
-          let item = this.element.querySelector(`.side-menu-item[data-id="${id}"]`);
-          item && item.querySelector(":scope > .side-menu-link")?.classList.add("active"), this.options.activeId = id;
+          let item = this.element.querySelector(`.side-menu-item[data-id="${id2}"]`);
+          item && item.querySelector(":scope > .side-menu-link")?.classList.add("active"), this.options.activeId = id2;
         }
         toggle() {
           return this.options.collapsed = !this.options.collapsed, this.element.classList.toggle("collapsed", this.options.collapsed), this.element.style.width = this.options.collapsed ? this.options.collapsedWidth : this.options.width, this._toggleEl.innerHTML = this.options.collapsed ? "☰" : "◀", this._toggleEl.title = this.options.collapsed ? i18n_default.t("sideMenu.expand") : i18n_default.t("sideMenu.collapse"), this.options.onToggle && this.options.onToggle(this.options.collapsed), this;
@@ -30359,14 +30359,14 @@ ${description}` : label4)
         collapse() {
           return this.options.collapsed || this.toggle(), this;
         }
-        setActive(id) {
-          return this._setActive(id), this;
+        setActive(id2) {
+          return this._setActive(id2), this;
         }
         setItems(items) {
           return this.options.items = items, this._contentEl.innerHTML = "", this._renderItems(this._contentEl, items), this;
         }
-        updateBadge(id, badge) {
-          let item = this.element.querySelector(`.side-menu-item[data-id="${id}"]`);
+        updateBadge(id2, badge) {
+          let item = this.element.querySelector(`.side-menu-item[data-id="${id2}"]`);
           if (item) {
             let badgeEl = item.querySelector(".side-menu-badge");
             if (badge == null || badge === 0)
@@ -30519,8 +30519,8 @@ ${description}` : label4)
                         background: ${lineColor};
                     `, item.appendChild(line);
             }
-            let text3 = document.createElement("div");
-            text3.style.cssText = `
+            let text5 = document.createElement("div");
+            text5.style.cssText = `
                 display: flex;
                 flex-direction: column;
                 align-items: ${horizontal ? "center" : "flex-start"};
@@ -30533,14 +30533,14 @@ ${description}` : label4)
                 font-size: var(--cl-font-size-md);
                 font-weight: ${isActive ? "600" : "400"};
                 color: ${isActive || isDone ? "var(--cl-text)" : "var(--cl-text-muted)"};
-            `, title.textContent = step.title ?? "", text3.appendChild(title), step.description) {
+            `, title.textContent = step.title ?? "", text5.appendChild(title), step.description) {
               let desc = document.createElement("div");
               desc.style.cssText = `
                     font-size: var(--cl-font-size-sm);
                     color: var(--cl-text-muted);
-                `, desc.textContent = step.description, text3.appendChild(desc);
+                `, desc.textContent = step.description, text5.appendChild(desc);
             }
-            item.appendChild(text3), clickable && (item.setAttribute("role", "button"), item.setAttribute("tabindex", "0"), item.setAttribute("aria-label", escapeHtml(step.title ?? `step ${i + 1}`)), item.addEventListener("click", () => this.goTo(i)), item.addEventListener("keydown", (e) => {
+            item.appendChild(text5), clickable && (item.setAttribute("role", "button"), item.setAttribute("tabindex", "0"), item.setAttribute("aria-label", escapeHtml(step.title ?? `step ${i + 1}`)), item.addEventListener("click", () => this.goTo(i)), item.addEventListener("keydown", (e) => {
               (e.key === "Enter" || e.key === " ") && (e.preventDefault(), this.goTo(i));
             })), item.setAttribute("aria-current", isActive ? "step" : "false"), this.element.appendChild(item);
           });
@@ -30686,7 +30686,7 @@ ${description}` : label4)
             return;
           }
           let previousTabId = this.activeTabId;
-          this.tabMap.forEach((tab, id) => {
+          this.tabMap.forEach((tab, id2) => {
             tab.tabItem.classList.remove("active"), tab.panel.style.display = "none";
           });
           let activeTab = this.tabMap.get(tabId);
@@ -30780,7 +30780,7 @@ ${description}` : label4)
          * 移除所有頁籤
          */
         removeAllTabs() {
-          Array.from(this.tabMap.keys()).forEach((id) => this.closeTab(id));
+          Array.from(this.tabMap.keys()).forEach((id2) => this.closeTab(id2));
         }
         /**
          * 銷毀容器
@@ -30955,13 +30955,13 @@ ${description}` : label4)
          * 邏輯欄位 → 資料屬性名；只接受非空字串，其餘鍵沿用 DEFAULT_FIELD_MAP。
          */
         _buildFieldMap(fieldMap) {
-          let fields2 = { ..._WorkflowPanel.DEFAULT_FIELD_MAP };
+          let fields3 = { ..._WorkflowPanel.DEFAULT_FIELD_MAP };
           if (fieldMap !== null && typeof fieldMap == "object")
-            for (let key2 of Object.keys(fields2)) {
+            for (let key2 of Object.keys(fields3)) {
               let prop = fieldMap[key2];
-              typeof prop == "string" && prop !== "" && (fields2[key2] = prop);
+              typeof prop == "string" && prop !== "" && (fields3[key2] = prop);
             }
-          return fields2;
+          return fields3;
         }
         /**
          * 取得階段外觀 { name, icon, color }。
@@ -31474,8 +31474,8 @@ ${description}` : label4)
       order: field3.order
     };
   }
-  function firstAvailableLayout(fields2, requested, columns, excludeId = null) {
-    let desired = clampLayout(requested, columns), occupied = fields2.filter((field3) => field3.field_id !== excludeId), fits = (layout2) => !occupied.some((field3) => layoutsOverlap(layout2, field3.layout));
+  function firstAvailableLayout(fields3, requested, columns, excludeId = null) {
+    let desired = clampLayout(requested, columns), occupied = fields3.filter((field3) => field3.field_id !== excludeId), fits = (layout2) => !occupied.some((field3) => layoutsOverlap(layout2, field3.layout));
     if (fits(desired)) return desired;
     for (let row2 = 1; row2 <= 1e3; row2 += 1)
       for (let column = 1; column <= columns - desired.column_span + 1; column += 1) {
@@ -31519,16 +31519,16 @@ ${description}` : label4)
     });
     return packFormDesignerFields(normalized, safeColumns);
   }
-  function packFormDesignerFields(fields2, columns = 12) {
-    let safeColumns = normalizeColumns(columns), ordered = fields2.map(cloneField).sort((left, right3) => left.order - right3.order || left.field_id.localeCompare(right3.field_id)), packed = [];
+  function packFormDesignerFields(fields3, columns = 12) {
+    let safeColumns = normalizeColumns(columns), ordered = fields3.map(cloneField).sort((left, right3) => left.order - right3.order || left.field_id.localeCompare(right3.field_id)), packed = [];
     for (let field3 of ordered) {
       let next = cloneField(field3);
       next.layout = firstAvailableLayout(packed, next.layout, safeColumns), packed.push(next);
     }
     return packed.sort((left, right3) => left.layout.row - right3.layout.row || left.layout.column - right3.layout.column || left.order - right3.order || left.field_id.localeCompare(right3.field_id)).map((field3, index) => ({ ...field3, order: index + 1 }));
   }
-  function tryLayout(fields2, fieldId, proposedLayout, columns) {
-    let safeColumns = normalizeColumns(columns), original = fields2.map(cloneField), index = original.findIndex((field3) => field3.field_id === fieldId);
+  function tryLayout(fields3, fieldId, proposedLayout, columns) {
+    let safeColumns = normalizeColumns(columns), original = fields3.map(cloneField), index = original.findIndex((field3) => field3.field_id === fieldId);
     if (index < 0) return { fields: original, accepted: !1 };
     let candidate2 = clampLayout(proposedLayout, safeColumns);
     return original.some((field3, fieldIndex) => fieldIndex !== index && layoutsOverlap(candidate2, field3.layout)) ? { fields: original, accepted: !1 } : (original[index].layout = candidate2, {
@@ -31536,24 +31536,24 @@ ${description}` : label4)
       fields: original.sort((left, right3) => left.layout.row - right3.layout.row || left.layout.column - right3.layout.column || left.order - right3.order || left.field_id.localeCompare(right3.field_id)).map((field3, order) => ({ ...field3, order: order + 1 }))
     });
   }
-  function tryMoveFormDesignerField(fields2, fieldId, target, columns = 12) {
-    let current = fields2.find((field3) => field3.field_id === fieldId);
-    return current ? tryLayout(fields2, fieldId, {
+  function tryMoveFormDesignerField(fields3, fieldId, target, columns = 12) {
+    let current = fields3.find((field3) => field3.field_id === fieldId);
+    return current ? tryLayout(fields3, fieldId, {
       ...current.layout,
       row: target?.row,
       column: target?.column
-    }, columns) : { fields: fields2.map(cloneField), accepted: !1 };
+    }, columns) : { fields: fields3.map(cloneField), accepted: !1 };
   }
-  function tryResizeFormDesignerField(fields2, fieldId, size3, columns = 12) {
-    let current = fields2.find((field3) => field3.field_id === fieldId);
-    return current ? tryLayout(fields2, fieldId, {
+  function tryResizeFormDesignerField(fields3, fieldId, size3, columns = 12) {
+    let current = fields3.find((field3) => field3.field_id === fieldId);
+    return current ? tryLayout(fields3, fieldId, {
       ...current.layout,
       column_span: size3?.column_span,
       row_span: size3?.row_span
-    }, columns) : { fields: fields2.map(cloneField), accepted: !1 };
+    }, columns) : { fields: fields3.map(cloneField), accepted: !1 };
   }
-  function cloneFormDesignerFields(fields2) {
-    return fields2.map(cloneField);
+  function cloneFormDesignerFields(fields3) {
+    return fields3.map(cloneField);
   }
   var FORM_DESIGNER_COMPONENTS, FORM_DESIGNER_COMPONENT_ICONS, FORM_DESIGNER_COMPONENT_FIELD_TYPES, BLOCKED_KEYS, init_layout_helpers = __esm({
     "lib/ui_components/layout/FormDesigner/layout-helpers.js"() {
@@ -31624,8 +31624,8 @@ ${description}` : label4)
     let cloned = cloneFormDesignerJson(value2);
     return delete cloned.fields, cloned;
   }
-  function selectedField(fields2, fieldId) {
-    return fields2.find((field3) => field3.field_id === fieldId) || null;
+  function selectedField(fields3, fieldId) {
+    return fields3.find((field3) => field3.field_id === fieldId) || null;
   }
   function componentItems() {
     return FORM_DESIGNER_COMPONENTS.map((value2) => ({ value: value2, label: value2 }));
@@ -32154,16 +32154,16 @@ ${description}` : label4)
           let key2 = String(rec.id);
           return this._items.has(key2) ? (this._report([{ key: `item-dup:${key2}`, text: `項目 id "${key2}" 已存在，addItem 已略過（要修改請用 updateItem）` }]), this) : (this._items.set(key2, rec), this._orderOf.set(key2, this._orderSeq++), this._refreshItems([key2], []), this);
         }
-        updateItem(id, patch = {}) {
-          if (this._destroyed || id === void 0 || id === null) return this;
-          let key2 = String(id), rec = this._items.get(key2);
+        updateItem(id2, patch = {}) {
+          if (this._destroyed || id2 === void 0 || id2 === null) return this;
+          let key2 = String(id2), rec = this._items.get(key2);
           if (!rec) return this;
           let oldCol = this._resolved.get(key2)?.col, changes = { ...patch || {} };
           return delete changes.id, Object.assign(rec, changes), this._touchPending(key2), this._refreshItems([key2], oldCol === void 0 ? [] : [oldCol]), this;
         }
-        removeItem(id) {
-          if (this._destroyed || id === void 0 || id === null) return this;
-          let key2 = String(id);
+        removeItem(id2) {
+          if (this._destroyed || id2 === void 0 || id2 === null) return this;
+          let key2 = String(id2);
           if (!this._items.has(key2)) return this;
           let oldCol = this._resolved.get(key2)?.col;
           return this._items.delete(key2), this._orderOf.delete(key2), this._touchPending(key2), this._refreshItems([key2], oldCol === void 0 ? [] : [oldCol]), this;
@@ -32230,18 +32230,18 @@ ${description}` : label4)
         _rebuildColumns() {
           let problems = [], list = [], index = /* @__PURE__ */ new Map();
           return (Array.isArray(this.options.columns) ? this.options.columns : []).forEach((raw3, i) => {
-            let id = raw3 && typeof raw3 == "object" ? raw3.key : void 0;
-            if (id == null || id === "") {
+            let id2 = raw3 && typeof raw3 == "object" ? raw3.key : void 0;
+            if (id2 == null || id2 === "") {
               problems.push({ key: `column-nokey:${i}`, text: `第 ${i + 1} 個欄缺少 key，已略過` });
               return;
             }
-            let lookup = String(id);
+            let lookup = String(id2);
             if (index.has(lookup)) {
               problems.push({ key: `column-dup:${lookup}`, text: `欄 key "${lookup}" 重複，已略過後者` });
               return;
             }
             index.set(lookup, list.length), list.push({
-              id,
+              id: id2,
               lookup,
               label: raw3.label === void 0 || raw3.label === null ? lookup : String(raw3.label),
               sublabel: raw3.sublabel === void 0 || raw3.sublabel === null ? "" : String(raw3.sublabel),
@@ -32259,10 +32259,10 @@ ${description}` : label4)
                 problems.push({ key: `slot-invalid:${i}:${raw3?.start}-${raw3?.end}`, text: `第 ${i + 1} 個時段的 start/end 無效，已略過` });
                 return;
               }
-              let id = raw3.key === void 0 || raw3.key === null || raw3.key === "" ? _TimeGrid._formatTime(start) : raw3.key;
+              let id2 = raw3.key === void 0 || raw3.key === null || raw3.key === "" ? _TimeGrid._formatTime(start) : raw3.key;
               candidates.push({
-                id,
-                lookup: String(id),
+                id: id2,
+                lookup: String(id2),
                 label: raw3.label === void 0 || raw3.label === null ? "" : String(raw3.label),
                 start,
                 end,
@@ -32303,9 +32303,9 @@ ${description}` : label4)
             this._resolved.set(key2, result), this._byColumn[result.col].push(key2);
           }
         }
-        _refreshItems(keys2, extraCols) {
+        _refreshItems(keys3, extraCols) {
           let problems = [], cols = new Set(extraCols);
-          for (let key2 of keys2) {
+          for (let key2 of keys3) {
             let before = this._resolved.get(key2);
             if (before) {
               cols.add(before.col);
@@ -32324,22 +32324,22 @@ ${description}` : label4)
           this._report(problems), this._preserveFocus(() => this._layoutColumns([...cols]));
         }
         _resolve(rec) {
-          let id = String(rec.id), col = this._colIndex.get(String(rec.column));
+          let id2 = String(rec.id), col = this._colIndex.get(String(rec.column));
           if (col === void 0)
-            return { error: { key: `column:${String(rec.column)}`, text: `欄 "${String(rec.column)}" 不存在`, item: id } };
+            return { error: { key: `column:${String(rec.column)}`, text: `欄 "${String(rec.column)}" 不存在`, item: id2 } };
           let total = this._slots.length;
-          if (!total) return { error: { key: "no-slots", text: "沒有任何時段可放置項目", item: id } };
+          if (!total) return { error: { key: "no-slots", text: "沒有任何時段可放置項目", item: id2 } };
           let start = this._boundary(rec.start, "start");
-          if (start.error) return { error: { key: `${start.error}:${String(rec.start)}`, text: _TimeGrid._boundaryText(start.error, rec.start), item: id } };
+          if (start.error) return { error: { key: `${start.error}:${String(rec.start)}`, text: _TimeGrid._boundaryText(start.error, rec.start), item: id2 } };
           let s3 = start.index, e = s3 + 1;
           if (!(rec.end === void 0 || rec.end === null || rec.end === "")) {
             let end = this._boundary(rec.end, "end");
-            if (end.error) return { error: { key: `${end.error}:${String(rec.end)}`, text: _TimeGrid._boundaryText(end.error, rec.end), item: id } };
+            if (end.error) return { error: { key: `${end.error}:${String(rec.end)}`, text: _TimeGrid._boundaryText(end.error, rec.end), item: id2 } };
             if (e = end.index, e <= s3) {
               let startTime = _TimeGrid._parseTime(rec.start), endTime = _TimeGrid._parseTime(rec.end), slots = this._slots;
               if (e === s3 && (String(rec.end) === String(rec.start) || startTime !== null && startTime === endTime))
                 e = s3 + 1;
-              else return startTime !== null && endTime !== null && endTime > startTime ? endTime <= slots[0].start || startTime >= slots[slots.length - 1].end ? { error: { key: `outside:${String(rec.end)}`, text: _TimeGrid._boundaryText("outside", `${rec.start}–${rec.end}`), item: id } } : { error: { key: `gap:${id}`, text: `項目 "${id}" 的 ${rec.start}–${rec.end} 落在時段之間的空檔`, item: id } } : { error: { key: `range:${id}`, text: `項目 "${id}" 的結束（${rec.end}）不晚於開始（${rec.start}）`, item: id } };
+              else return startTime !== null && endTime !== null && endTime > startTime ? endTime <= slots[0].start || startTime >= slots[slots.length - 1].end ? { error: { key: `outside:${String(rec.end)}`, text: _TimeGrid._boundaryText("outside", `${rec.start}–${rec.end}`), item: id2 } } : { error: { key: `gap:${id2}`, text: `項目 "${id2}" 的 ${rec.start}–${rec.end} 落在時段之間的空檔`, item: id2 } } : { error: { key: `range:${id2}`, text: `項目 "${id2}" 的結束（${rec.end}）不晚於開始（${rec.start}）`, item: id2 } };
             }
           }
           return { col, s: s3, e: Math.min(e, total) };
@@ -32373,7 +32373,7 @@ ${description}` : label4)
           let parts = [];
           for (let [key2, group3] of groups2) {
             this._warned.add(key2);
-            let ids3 = group3.items, shown = ids3.slice(0, 5).map((id) => `"${id}"`).join("、");
+            let ids3 = group3.items, shown = ids3.slice(0, 5).map((id2) => `"${id2}"`).join("、");
             parts.push(ids3.length ? `${group3.text}（項目 ${shown}${ids3.length > 5 ? ` 等 ${ids3.length} 筆` : ""}）` : group3.text);
           }
           console.warn(`[TimeGrid] 已略過無法使用的資料：${parts.join("；")}`);
@@ -32658,10 +32658,10 @@ ${description}` : label4)
             via: sel.via
           };
         }
-        _restoreSelection(keys2) {
-          if (this._state.send("SELECT", { selection: null }), !keys2 || !this._canSelect()) return;
-          let col = this._colIndex.get(keys2.column), anchor = this._slotIndex.get(keys2.anchor), focus = this._slotIndex.get(keys2.focus);
-          col === void 0 || anchor === void 0 || focus === void 0 || this._setSelection({ col, anchor, focus, confirmed: keys2.confirmed, via: keys2.via });
+        _restoreSelection(keys3) {
+          if (this._state.send("SELECT", { selection: null }), !keys3 || !this._canSelect()) return;
+          let col = this._colIndex.get(keys3.column), anchor = this._slotIndex.get(keys3.anchor), focus = this._slotIndex.get(keys3.focus);
+          col === void 0 || anchor === void 0 || focus === void 0 || this._setSelection({ col, anchor, focus, confirmed: keys3.confirmed, via: keys3.via });
         }
         // ── 移動 ──────────────────────────────────────────────────
         _beginMove(key2, via) {
@@ -32747,8 +32747,8 @@ ${description}` : label4)
             return moved >= 0 && moved <= 1440 ? _TimeGrid._formatTime(moved) : null;
           }, candidate2 = { ...snapped };
           if (startIsKey || (candidate2.start = shift(rec.start)), hasEnd && !endIsKey && (candidate2.end = shift(rec.end)), candidate2.start === null || candidate2.end === null) return snapped;
-          let check6 = this._resolve({ ...rec, ...candidate2 });
-          return !check6.error && check6.col === target.col && check6.s === ts && check6.e === te ? candidate2 : snapped;
+          let check7 = this._resolve({ ...rec, ...candidate2 });
+          return !check7.error && check7.col === target.col && check7.s === ts && check7.e === te ? candidate2 : snapped;
         }
         _finishMove(key2) {
           this._state.send("MOVE_END"), this._hideDrop(), key2 !== void 0 && this._restyleItem(key2, null);
@@ -32987,13 +32987,13 @@ ${description}` : label4)
         _focusCellAt(row2, col) {
           this._itemAnchor = null, this._setActive(row2, col, { focus: !0 });
         }
-        _restoreActive(keys2) {
+        _restoreActive(keys3) {
           let nCols = this._columns.length, nRows = this._slots.length;
           if (!nCols || !nRows) {
             this._active = { row: 0, col: 0 };
             return;
           }
-          let col = keys2 ? this._colIndex.get(keys2.column) : void 0, row2 = keys2 ? this._slotIndex.get(keys2.slot) : void 0, next = {
+          let col = keys3 ? this._colIndex.get(keys3.column) : void 0, row2 = keys3 ? this._slotIndex.get(keys3.slot) : void 0, next = {
             row: row2 !== void 0 ? row2 : _TimeGrid._clamp(this._active.row, 0, nRows - 1),
             col: col !== void 0 ? col : _TimeGrid._clamp(this._active.col, 0, nCols - 1)
           };
@@ -33462,8 +33462,8 @@ ${description}` : label4)
   function parseNumber(raw3) {
     if (typeof raw3 == "number") return Number.isFinite(raw3) ? raw3 : NaN;
     if (raw3 == null) return null;
-    let text3 = String(raw3).normalize("NFKC").trim().replace(/,/g, "");
-    return text3 === "" ? null : NUMBER_PATTERN.test(text3) ? Number(text3) : NaN;
+    let text5 = String(raw3).normalize("NFKC").trim().replace(/,/g, "");
+    return text5 === "" ? null : NUMBER_PATTERN.test(text5) ? Number(text5) : NaN;
   }
   function roundTo(value2, precision) {
     if (precision == null || !Number.isFinite(value2)) return value2;
@@ -33478,9 +33478,9 @@ ${description}` : label4)
   function parseDate(raw3) {
     if (raw3 instanceof Date) return Number.isNaN(raw3.getTime()) ? INVALID3 : `${raw3.getFullYear()}-${pad22(raw3.getMonth() + 1)}-${pad22(raw3.getDate())}`;
     if (raw3 == null) return null;
-    let text3 = String(raw3).normalize("NFKC").trim();
-    if (text3 === "") return null;
-    let match = DATE_PATTERN.exec(text3) || COMPACT_DATE_PATTERN.exec(text3);
+    let text5 = String(raw3).normalize("NFKC").trim();
+    if (text5 === "") return null;
+    let match = DATE_PATTERN.exec(text5) || COMPACT_DATE_PATTERN.exec(text5);
     if (!match) return INVALID3;
     let month2 = Number(match[2]), day = Number(match[3]), daysInMonth = new Date(Date.UTC(Number(match[1]), month2, 0)).getUTCDate();
     return month2 >= 1 && month2 <= 12 && day >= 1 && day <= daysInMonth ? `${match[1]}-${pad22(month2)}-${pad22(day)}` : INVALID3;
@@ -33489,8 +33489,8 @@ ${description}` : label4)
     if (typeof raw3 == "boolean") return raw3;
     if (raw3 == null) return !1;
     if (typeof raw3 == "number") return raw3 === 1 ? !0 : raw3 === 0 ? !1 : INVALID3;
-    let text3 = String(raw3).normalize("NFKC").trim().toLowerCase();
-    return TRUE_WORDS.has(text3) ? !0 : FALSE_WORDS.has(text3) ? !1 : INVALID3;
+    let text5 = String(raw3).normalize("NFKC").trim().toLowerCase();
+    return TRUE_WORDS.has(text5) ? !0 : FALSE_WORDS.has(text5) ? !1 : INVALID3;
   }
   function sameValue2(a, b) {
     let blankA = isEmpty(a), blankB = isEmpty(b);
@@ -33503,17 +33503,17 @@ ${description}` : label4)
     let needle = String(value2);
     return column.options.find((option) => String(option.value) === needle) || null;
   }
-  function matchOption(column, text3) {
-    let needle = normalizeText(text3);
-    return findOption(column, text3) || column.options.find((option) => normalizeText(option.label) === needle || normalizeText(option.value) === needle) || null;
+  function matchOption(column, text5) {
+    let needle = normalizeText(text5);
+    return findOption(column, text5) || column.options.find((option) => normalizeText(option.label) === needle || normalizeText(option.value) === needle) || null;
   }
   function isValidWidth(width2) {
-    let text3 = String(width2).trim();
-    return /^\d+(?:\.\d+)?$/.test(text3) || WIDTH_PATTERN.test(text3);
+    let text5 = String(width2).trim();
+    return /^\d+(?:\.\d+)?$/.test(text5) || WIDTH_PATTERN.test(text5);
   }
   function trackFor(column) {
-    let width2 = column.width, text3 = typeof width2 == "string" ? width2.trim() : "";
-    return typeof width2 == "number" && Number.isFinite(width2) && width2 > 0 ? `${width2}px` : /^\d+(?:\.\d+)?$/.test(text3) ? `${text3}px` : WIDTH_PATTERN.test(text3) ? text3 : `minmax(${DEFAULT_TRACK_MIN[column.type]}px, 1fr)`;
+    let width2 = column.width, text5 = typeof width2 == "string" ? width2.trim() : "";
+    return typeof width2 == "number" && Number.isFinite(width2) && width2 > 0 ? `${width2}px` : /^\d+(?:\.\d+)?$/.test(text5) ? `${text5}px` : WIDTH_PATTERN.test(text5) ? text5 : `minmax(${DEFAULT_TRACK_MIN[column.type]}px, 1fr)`;
   }
   function trackMinPx(column) {
     let width2 = column.width;
@@ -33639,8 +33639,8 @@ ${description}` : label4)
           return this._insertRecords([record], at), record.key;
         }
         /** 依列鍵移除一或多列；回傳實際移除的列數。 */
-        removeRows(keys2) {
-          let list = Array.isArray(keys2) ? keys2 : [keys2], targets = /* @__PURE__ */ new Set();
+        removeRows(keys3) {
+          let list = Array.isArray(keys3) ? keys3 : [keys3], targets = /* @__PURE__ */ new Set();
           if (list.forEach((key2) => {
             let record = key2 == null ? null : this._byKey.get(String(key2));
             record && targets.add(record);
@@ -33751,8 +33751,8 @@ ${description}` : label4)
           return !0;
         }
         /** 解析試算表複製的 TSV：支援引號欄位（內含 tab、換行、雙引號）與結尾換行。 */
-        static parseTSV(text3) {
-          let source = String(text3 ?? "").replace(/\r\n?/g, `
+        static parseTSV(text5) {
+          let source = String(text5 ?? "").replace(/\r\n?/g, `
 `), rows = [];
           if (source === "") return rows;
           let length = source.length, row2 = [], index = 0;
@@ -33778,8 +33778,8 @@ ${description}` : label4)
         /** 將二維陣列轉成 TSV；含 tab、換行或雙引號的值以雙引號包住。 */
         static toTSV(matrix2) {
           return (Array.isArray(matrix2) ? matrix2 : []).map((row2) => (Array.isArray(row2) ? row2 : [row2]).map((cell) => {
-            let text3 = cell == null ? "" : String(cell);
-            return /[\t\n\r"]/.test(text3) ? `"${text3.replace(/"/g, '""')}"` : text3;
+            let text5 = cell == null ? "" : String(cell);
+            return /[\t\n\r"]/.test(text5) ? `"${text5.replace(/"/g, '""')}"` : text5;
           }).join("	")).join(`
 `);
         }
@@ -34009,8 +34009,8 @@ ${description}` : label4)
           return base2 ? !this._equal(column, base2.data[column.key], value2) : !isBlankCell(column, value2);
         }
         _diffRow(baseData, data, stopAtFirst) {
-          let changes = {}, fields2 = /* @__PURE__ */ new Set([...Object.keys(baseData), ...Object.keys(data)]);
-          for (let field3 of fields2) {
+          let changes = {}, fields3 = /* @__PURE__ */ new Set([...Object.keys(baseData), ...Object.keys(data)]);
+          for (let field3 of fields3) {
             let column = this._columnByKey(field3);
             if (!(column ? this._equal(column, baseData[field3], data[field3]) : sameValue2(baseData[field3], data[field3])) && (changes[field3] = { from: baseData[field3], to: data[field3] }, stopAtFirst))
               break;
@@ -34295,15 +34295,15 @@ ${description}` : label4)
         }
         _updateStatus() {
           if (this._destroyed) return;
-          let position2 = this._activePosition(), text3 = "";
+          let position2 = this._activePosition(), text5 = "";
           if (position2) {
             let record = this._records[position2.rowIndex], column = this._columns[position2.colIndex], message = this._errors.get(record.keyStr)?.get(column.key);
-            message && (text3 = i18n_default.t("dataGrid.cellMessage", { row: position2.rowIndex + 1, column: column.label, message }));
+            message && (text5 = i18n_default.t("dataGrid.cellMessage", { row: position2.rowIndex + 1, column: column.label, message }));
           }
-          this._statusEl.textContent !== text3 && (this._statusEl.textContent = text3), this._statusEl.style.display = text3 ? "" : "none";
+          this._statusEl.textContent !== text5 && (this._statusEl.textContent = text5), this._statusEl.style.display = text5 ? "" : "none";
         }
-        _announce(text3) {
-          this._liveEl && !this._destroyed && (this._liveEl.textContent = text3);
+        _announce(text5) {
+          this._liveEl && !this._destroyed && (this._liveEl.textContent = text5);
         }
         // ── 作用中儲存格與選取 ──────────────────────────────────
         _isDisabled() {
@@ -34502,7 +34502,7 @@ ${description}` : label4)
         }
         // ── 編輯 ────────────────────────────────────────────────
         /** 在作用中儲存格開啟編輯器；唯讀、計算欄、checkbox 或停用時回傳 false。 */
-        _startEdit({ text: text3 = null } = {}) {
+        _startEdit({ text: text5 = null } = {}) {
           if (this._edit || this._destroyed || this._isDisabled()) return !1;
           let position2 = this._activePosition();
           if (!position2) return !1;
@@ -34510,7 +34510,7 @@ ${description}` : label4)
           if (column.type === "checkbox" || this._isReadonly(record, column)) return !1;
           let entry = this._rendered.get(record.keyStr);
           if (!entry) return !1;
-          let cell = entry.cells[position2.colIndex], parts = entry.parts[position2.colIndex], input2 = this._createEditor(column, record.data[column.key], position2.rowIndex, text3);
+          let cell = entry.cells[position2.colIndex], parts = entry.parts[position2.colIndex], input2 = this._createEditor(column, record.data[column.key], position2.rowIndex, text5);
           if (parts.value.style.visibility = "hidden", cell.appendChild(input2), this._edit = { record, column, input: input2, cell, parts }, this._ui.send("SET_EDITING", { editing: !0 }), input2.addEventListener("blur", this._onEditorBlur), focusWithoutScroll(input2), input2.type === "text") {
             let end = input2.value.length;
             try {
@@ -34520,7 +34520,7 @@ ${description}` : label4)
           }
           return !0;
         }
-        _createEditor(column, value2, rowIndex, text3) {
+        _createEditor(column, value2, rowIndex, text5) {
           let input2;
           if (column.type === "select") {
             input2 = document.createElement("select");
@@ -34539,17 +34539,17 @@ ${description}` : label4)
                 current.value = CURRENT_OPTION, current.textContent = String(value2), input2.appendChild(current), selected2 = CURRENT_OPTION;
               }
             }
-            if (typeof text3 == "string" && text3.trim()) {
-              let needle = normalizeText(text3), index = column.options.findIndex((option) => normalizeText(option.label).startsWith(needle));
+            if (typeof text5 == "string" && text5.trim()) {
+              let needle = normalizeText(text5), index = column.options.findIndex((option) => normalizeText(option.label).startsWith(needle));
               index >= 0 && (selected2 = String(index));
             }
             input2.value = selected2;
           } else if (input2 = document.createElement("input"), column.type === "date") {
             input2.type = "date", column.min !== null && (input2.min = column.min), column.max !== null && (input2.max = column.max);
-            let iso = text3 === null ? parseDate(value2) : null;
+            let iso = text5 === null ? parseDate(value2) : null;
             input2.value = typeof iso == "string" ? iso : "";
           } else
-            input2.type = "text", input2.autocomplete = "off", input2.spellcheck = !1, column.type === "number" && input2.setAttribute("inputmode", "decimal"), column.maxLength !== null && (input2.maxLength = column.maxLength), input2.value = text3 === null ? this._editText(column, value2) : text3;
+            input2.type = "text", input2.autocomplete = "off", input2.spellcheck = !1, column.type === "number" && input2.setAttribute("inputmode", "decimal"), column.maxLength !== null && (input2.maxLength = column.maxLength), input2.value = text5 === null ? this._editText(column, value2) : text5;
           return input2.className = "b4a-datagrid__editor", input2.setAttribute("aria-label", i18n_default.t("dataGrid.editorLabel", { column: column.label, row: rowIndex + 1 })), input2.style.cssText = EDITOR_CSS, input2;
         }
         _editText(column, value2) {
@@ -34709,23 +34709,23 @@ ${description}` : label4)
         }
         _handleCopy(event, cut) {
           if (this._destroyed || this._edit) return;
-          let text3 = this._selectionText();
-          text3 !== null && (this._copyPending = !1, event.clipboardData && typeof event.clipboardData.setData == "function" ? (event.clipboardData.setData("text/plain", text3), event.preventDefault()) : this._writeClipboard(text3), this._announce(i18n_default.t("dataGrid.copied", this._lastCopySize)), cut && this._clearSelection());
+          let text5 = this._selectionText();
+          text5 !== null && (this._copyPending = !1, event.clipboardData && typeof event.clipboardData.setData == "function" ? (event.clipboardData.setData("text/plain", text5), event.preventDefault()) : this._writeClipboard(text5), this._announce(i18n_default.t("dataGrid.copied", this._lastCopySize)), cut && this._clearSelection());
         }
         /** 沒有選取文字時部分瀏覽器不觸發 copy 事件：Ctrl+C 後若事件沒來，改用 Clipboard API。 */
         _armCopyFallback(cut) {
           this._copyPending = !0, this._copyTimer && clearTimeout(this._copyTimer), this._copyTimer = setTimeout(() => {
             if (this._copyTimer = null, !this._copyPending || this._destroyed || this._edit) return;
             this._copyPending = !1;
-            let text3 = this._selectionText();
-            text3 !== null && (this._writeClipboard(text3), this._announce(i18n_default.t("dataGrid.copied", this._lastCopySize)), cut && this._clearSelection());
+            let text5 = this._selectionText();
+            text5 !== null && (this._writeClipboard(text5), this._announce(i18n_default.t("dataGrid.copied", this._lastCopySize)), cut && this._clearSelection());
           }, 0);
         }
-        _writeClipboard(text3) {
+        _writeClipboard(text5) {
           let clipboard = typeof navigator < "u" ? navigator.clipboard : null;
           if (!(!clipboard || typeof clipboard.writeText != "function"))
             try {
-              let pending2 = clipboard.writeText(text3);
+              let pending2 = clipboard.writeText(text5);
               pending2 && typeof pending2.catch == "function" && pending2.catch(() => {
               });
             } catch {
@@ -34733,33 +34733,33 @@ ${description}` : label4)
         }
         _handlePaste(event) {
           if (this._destroyed || this._edit) return;
-          let data = event.clipboardData, text3 = data && typeof data.getData == "function" ? data.getData("text/plain") : "";
-          event.preventDefault(), !this._isDisabled() && this._pasteText(text3);
+          let data = event.clipboardData, text5 = data && typeof data.getData == "function" ? data.getData("text/plain") : "";
+          event.preventDefault(), !this._isDisabled() && this._pasteText(text5);
         }
         /** 貼上時的型別轉換：無法轉換的值保留原文（之後被標示為錯誤），不會被丟棄。 */
         _coercePaste(column, raw3) {
-          let text3 = raw3 == null ? "" : String(raw3);
+          let text5 = raw3 == null ? "" : String(raw3);
           if (column.type === "number") {
-            let number4 = parseNumber(text3);
-            return number4 === null ? null : Number.isNaN(number4) ? text3 : roundTo(number4, column.precision);
+            let number4 = parseNumber(text5);
+            return number4 === null ? null : Number.isNaN(number4) ? text5 : roundTo(number4, column.precision);
           }
           if (column.type === "date") {
-            let iso = parseDate(text3);
-            return iso === null ? null : iso === INVALID3 ? text3 : iso;
+            let iso = parseDate(text5);
+            return iso === null ? null : iso === INVALID3 ? text5 : iso;
           }
           if (column.type === "select") {
-            if (text3.trim() === "") return null;
-            let option = matchOption(column, text3);
-            return option ? option.value : text3;
+            if (text5.trim() === "") return null;
+            let option = matchOption(column, text5);
+            return option ? option.value : text5;
           }
           if (column.type === "checkbox") {
-            let checked = parseBoolean(text3);
-            return checked === INVALID3 ? text3 : checked;
+            let checked = parseBoolean(text5);
+            return checked === INVALID3 ? text5 : checked;
           }
-          return text3;
+          return text5;
         }
-        _pasteText(text3) {
-          let data = _DataGrid.parseTSV(text3), colCount = this._columns.length;
+        _pasteText(text5) {
+          let data = _DataGrid.parseTSV(text5), colCount = this._columns.length;
           if (!data.length || !colCount) return;
           let allowAdd = !!this.options.allowAddRowsOnPaste, rect2 = this._rangeRect();
           if (!rect2) {
@@ -34827,15 +34827,15 @@ ${description}` : label4)
   });
 
   // lib/ui_components/layout/ImportWizard/csv-parser.js
-  function stripBom(text3) {
-    let value2 = text3 == null ? "" : String(text3);
+  function stripBom(text5) {
+    let value2 = text5 == null ? "" : String(text5);
     return value2.charCodeAt(0) === 65279 ? value2.slice(1) : value2;
   }
-  function parseCsv(text3, { delimiter: delimiter2 = ",", skipEmptyLines = !0, maxRecords = 1 / 0 } = {}) {
+  function parseCsv(text5, { delimiter: delimiter2 = ",", skipEmptyLines = !0, maxRecords = 1 / 0 } = {}) {
     if (typeof delimiter2 != "string" || delimiter2.length !== 1 || delimiter2 === QUOTE || delimiter2 === `
 ` || delimiter2 === "\r")
       throw new TypeError("parseCsv: delimiter must be one character other than a double quote or a line break.");
-    let input2 = stripBom(text3), length = input2.length, rows = [], lines = [], errors2 = [], isBreak = (char) => char === `
+    let input2 = stripBom(text5), length = input2.length, rows = [], lines = [], errors2 = [], isBreak = (char) => char === `
 ` || char === "\r", index = 0, line = 1, truncated = !1;
     for (; index < length; ) {
       if (rows.length >= maxRecords) {
@@ -34888,8 +34888,8 @@ ${description}` : label4)
     }
     return { rows, lines, errors: errors2, truncated };
   }
-  function detectDelimiter(text3, candidates = DELIMITER_CANDIDATES) {
-    let input2 = stripBom(text3), sample = input2.length > 65536 ? input2.slice(0, 65536) : input2, partial = sample.length < input2.length, best = candidates[0] ?? ",", bestScore = 0;
+  function detectDelimiter(text5, candidates = DELIMITER_CANDIDATES) {
+    let input2 = stripBom(text5), sample = input2.length > 65536 ? input2.slice(0, 65536) : input2, partial = sample.length < input2.length, best = candidates[0] ?? ",", bestScore = 0;
     for (let delimiter2 of candidates) {
       let parsed;
       try {
@@ -35108,27 +35108,27 @@ ${description}` : label4)
   });
 
   // lib/ui_components/layout/ImportWizard/ImportWizard.js
-  function normalizeHeader(text3) {
-    return String(text3 ?? "").normalize("NFKC").toLowerCase().replace(HEADER_NOISE, "");
+  function normalizeHeader(text5) {
+    return String(text5 ?? "").normalize("NFKC").toLowerCase().replace(HEADER_NOISE, "");
   }
-  function coerceNumber(text3) {
-    let normalized = text3.normalize("NFKC");
+  function coerceNumber(text5) {
+    let normalized = text5.normalize("NFKC");
     /^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(normalized) && (normalized = normalized.replace(/,/g, ""));
     let value2 = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(normalized) ? Number(normalized) : Number.NaN;
     return Number.isFinite(value2) ? { ok: !0, value: value2 } : { ok: !1, error: "number" };
   }
-  function coerceDate(text3) {
-    let match = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(text3.normalize("NFKC"));
+  function coerceDate(text5) {
+    let match = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(text5.normalize("NFKC"));
     if (!match) return { ok: !1, error: "date" };
     let [year, month2, day] = [Number(match[1]), Number(match[2]), Number(match[3])], date = new Date(year, month2 - 1, day);
     return date.getFullYear() === year && date.getMonth() === month2 - 1 && date.getDate() === day ? { ok: !0, value: `${match[1]}-${String(month2).padStart(2, "0")}-${String(day).padStart(2, "0")}` } : { ok: !1, error: "date" };
   }
-  function coerceBoolean(text3) {
-    let word2 = text3.normalize("NFKC").toLowerCase();
-    return TRUE_WORDS2.has(word2) ? { ok: !0, value: !0 } : FALSE_WORDS2.has(word2) ? { ok: !0, value: !1 } : { ok: !1, error: "boolean" };
+  function coerceBoolean(text5) {
+    let word3 = text5.normalize("NFKC").toLowerCase();
+    return TRUE_WORDS2.has(word3) ? { ok: !0, value: !0 } : FALSE_WORDS2.has(word3) ? { ok: !0, value: !1 } : { ok: !1, error: "boolean" };
   }
-  function coerceValue(text3, type) {
-    return type === "number" ? coerceNumber(text3) : type === "date" ? coerceDate(text3) : type === "boolean" ? coerceBoolean(text3) : { ok: !0, value: text3 };
+  function coerceValue(text5, type) {
+    return type === "number" ? coerceNumber(text5) : type === "date" ? coerceDate(text5) : type === "boolean" ? coerceBoolean(text5) : { ok: !0, value: text5 };
   }
   function readBytes(file) {
     return typeof file.arrayBuffer == "function" ? file.arrayBuffer() : new Promise((resolve, reject) => {
@@ -35224,9 +35224,9 @@ ${description}` : label4)
           }, this.element = this._createElement(), this._render();
         }
         // ── 設定與狀態 ──────────────────────────────────────────
-        _normalizeFields(fields2) {
+        _normalizeFields(fields3) {
           let list = [], seen = /* @__PURE__ */ new Set();
-          for (let raw3 of Array.isArray(fields2) ? fields2 : []) {
+          for (let raw3 of Array.isArray(fields3) ? fields3 : []) {
             if (!raw3 || typeof raw3 != "object") continue;
             let key2 = raw3.key === null || raw3.key === void 0 ? "" : String(raw3.key);
             !key2 || seen.has(key2) || (seen.add(key2), list.push({
@@ -35287,8 +35287,8 @@ ${description}` : label4)
         }
         _canConfirm() {
           if (!this._data) return !1;
-          let { valid: valid2, invalid } = this._validate();
-          return valid2.length > 0 && (this.options.allowPartial || invalid.length === 0);
+          let { valid: valid2, invalid: invalid2 } = this._validate();
+          return valid2.length > 0 && (this.options.allowPartial || invalid2.length === 0);
         }
         _canReach(index, state3 = this._snap()) {
           return ["reading", "importing", "done"].includes(state3.status) ? !1 : index === 0 ? !0 : this._data ? index === 1 ? !0 : this._missingRequired(state3).length ? !1 : index === 2 ? !0 : this._canConfirm() : !1;
@@ -35333,36 +35333,36 @@ ${description}` : label4)
             return;
           }
           if (this._destroyed || token !== this._readToken) return;
-          let encoding = String(this.options.encoding || "utf-8"), text3;
+          let encoding = String(this.options.encoding || "utf-8"), text5;
           try {
-            text3 = new TextDecoder(encoding).decode(buffer);
+            text5 = new TextDecoder(encoding).decode(buffer);
           } catch {
             this._fail({ key: "importWizard.errors.encoding", params: { encoding } });
             return;
           }
-          this._loadText(text3, { name: String(file.name || ""), decoded: !0 });
+          this._loadText(text5, { name: String(file.name || ""), decoded: !0 });
         }
         _loadPasted() {
           let { status: status2 } = this._snap();
           if (this._destroyed || status2 === "reading" || status2 === "importing") return;
-          let text3 = this._pasteDraft;
-          if (!text3.trim()) {
+          let text5 = this._pasteDraft;
+          if (!text5.trim()) {
             this._fail({ key: "importWizard.errors.pasteEmpty" });
             return;
           }
-          let max = Number(this.options.maxFileSize), bytes2 = new TextEncoder().encode(text3).length;
+          let max = Number(this.options.maxFileSize), bytes2 = new TextEncoder().encode(text5).length;
           if (Number.isFinite(max) && max > 0 && bytes2 > max) {
             this._fail({ key: "importWizard.errors.fileSize", params: { size: this._formatSize(bytes2), max: this._formatSize(max) } });
             return;
           }
-          this._readToken += 1, this._loadText(text3, { name: "", pasted: !0, decoded: !1 });
+          this._readToken += 1, this._loadText(text5, { name: "", pasted: !0, decoded: !1 });
         }
-        _resolveDelimiter(text3, name) {
+        _resolveDelimiter(text5, name) {
           let option = this.options.delimiter;
-          return option === "auto" || option === null || option === void 0 ? detectDelimiter(text3, /\.tsv$/i.test(name) ? ["	", ",", ";"] : DELIMITER_CANDIDATES) : typeof option == "string" && option.length === 1 ? option : ",";
+          return option === "auto" || option === null || option === void 0 ? detectDelimiter(text5, /\.tsv$/i.test(name) ? ["	", ",", ";"] : DELIMITER_CANDIDATES) : typeof option == "string" && option.length === 1 ? option : ",";
         }
-        _loadText(text3, { name = "", pasted = !1, decoded = !1 } = {}) {
-          let clean4 = stripBom(text3);
+        _loadText(text5, { name = "", pasted = !1, decoded = !1 } = {}) {
+          let clean4 = stripBom(text5);
           if (!clean4.trim()) {
             this._fail({ key: "importWizard.errors.empty" });
             return;
@@ -35457,12 +35457,12 @@ ${description}` : label4)
             }
             let typed = {}, failed = /* @__PURE__ */ new Map();
             for (let field3 of this._fields) {
-              let text3 = raw3[field3.key];
-              if (typed[field3.key] = null, text3 === "") {
+              let text5 = raw3[field3.key];
+              if (typed[field3.key] = null, text5 === "") {
                 field3.required && failed.set(field3.key, i18n_default.t("importWizard.errors.required"));
                 continue;
               }
-              let coerced = coerceValue(text3, field3.type);
+              let coerced = coerceValue(text5, field3.type);
               coerced.ok ? typed[field3.key] = coerced.value : failed.set(field3.key, i18n_default.t(`importWizard.errors.${coerced.error}`));
             }
             for (let field3 of this._fields)
@@ -35529,18 +35529,18 @@ ${description}` : label4)
           if (!element2) return;
           (element2.matches(FOCUSABLE2) || element2.getAttribute("tabindex") === "-1" ? element2 : element2.querySelector(FOCUSABLE2))?.focus();
         }
-        _heading(text3) {
+        _heading(text5) {
           let heading = document.createElement("div");
-          return heading.className = "cl-import-wizard__heading", heading.setAttribute("role", "heading"), heading.setAttribute("aria-level", "3"), heading.tabIndex = -1, heading.dataset.focusKey = "heading", heading.textContent = text3, heading.style.cssText = "margin:0;font-size:var(--cl-font-size-lg);font-weight:600;color:var(--cl-text-heading);", heading;
+          return heading.className = "cl-import-wizard__heading", heading.setAttribute("role", "heading"), heading.setAttribute("aria-level", "3"), heading.tabIndex = -1, heading.dataset.focusKey = "heading", heading.textContent = text5, heading.style.cssText = "margin:0;font-size:var(--cl-font-size-lg);font-weight:600;color:var(--cl-text-heading);", heading;
         }
-        _paragraph(text3, className, tone = "default") {
+        _paragraph(text5, className, tone = "default") {
           let paragraph = document.createElement("p");
-          paragraph.className = className, paragraph.textContent = text3;
+          paragraph.className = className, paragraph.textContent = text5;
           let color2 = { default: "var(--cl-text)", muted: "var(--cl-text-muted)", danger: "var(--cl-danger)", warning: "var(--cl-warning-dark)", success: "var(--cl-success-dark)" }[tone];
           return paragraph.style.cssText = `margin:0;font-size:var(--cl-font-size-md);line-height:1.5;color:${color2};overflow-wrap:anywhere;`, paragraph;
         }
-        _alert(text3, className) {
-          let alert = this._paragraph(text3, className, "danger");
+        _alert(text5, className) {
+          let alert = this._paragraph(text5, className, "danger");
           return alert.setAttribute("role", "alert"), alert;
         }
         /**
@@ -35676,24 +35676,24 @@ ${description}` : label4)
           view.sample.textContent = value2 ? i18n_default.t("importWizard.mapping.sample", { value: value2 }) : "";
         }
         _buildPreview(state3) {
-          let { valid: valid2, invalid, byIndex } = this._validate(), rows = this._data?.rows ?? [], content = [
+          let { valid: valid2, invalid: invalid2, byIndex } = this._validate(), rows = this._data?.rows ?? [], content = [
             this._heading(i18n_default.t("importWizard.preview.heading")),
-            this._paragraph(i18n_default.t("importWizard.preview.summary", { total: rows.length, valid: valid2.length, invalid: invalid.length }), "cl-import-wizard__summary")
+            this._paragraph(i18n_default.t("importWizard.preview.summary", { total: rows.length, valid: valid2.length, invalid: invalid2.length }), "cl-import-wizard__summary")
           ], blockedText = "";
-          valid2.length ? invalid.length && !this.options.allowPartial && (blockedText = i18n_default.t("importWizard.preview.blocked", { count: invalid.length })) : blockedText = i18n_default.t("importWizard.preview.nothingToImport");
+          valid2.length ? invalid2.length && !this.options.allowPartial && (blockedText = i18n_default.t("importWizard.preview.blocked", { count: invalid2.length })) : blockedText = i18n_default.t("importWizard.preview.nothingToImport");
           let blockedId = `${this._uid}-blocked`;
           if (blockedText) {
             let blocked = this._paragraph(blockedText, "cl-import-wizard__blocked", "danger");
             blocked.id = blockedId, content.push(blocked);
           }
           let errorsSection = document.createElement("div");
-          if (errorsSection.className = "cl-import-wizard__errors", errorsSection.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;", invalid.length) {
+          if (errorsSection.className = "cl-import-wizard__errors", errorsSection.style.cssText = "display:flex;flex-direction:column;gap:6px;min-width:0;", invalid2.length) {
             let title = document.createElement("div");
             title.setAttribute("role", "heading"), title.setAttribute("aria-level", "4"), title.textContent = i18n_default.t("importWizard.preview.errorsHeading"), title.style.cssText = "font-weight:600;font-size:var(--cl-font-size-md);";
             let list = document.createElement("ul");
             list.className = "cl-import-wizard__error-list", list.style.cssText = "margin:0;padding-left:20px;max-height:180px;overflow:auto;font-size:var(--cl-font-size-sm);color:var(--cl-danger);";
             let labels3 = new Map(this._fields.map((field3) => [field3.key, field3.label])), total = 0;
-            for (let entry of invalid)
+            for (let entry of invalid2)
               for (let error of entry.errors) {
                 if (total += 1, total > MAX_LISTED_ERRORS) continue;
                 let item = document.createElement("li");
@@ -35729,9 +35729,9 @@ ${description}` : label4)
           let captionEl = document.createElement("caption");
           captionEl.textContent = caption, captionEl.style.cssText = "caption-side:top;text-align:left;padding:6px 8px;color:var(--cl-text-muted);", table.appendChild(captionEl);
           let cellStyle = "padding:6px 8px;border-bottom:1px solid var(--cl-border-light);text-align:left;vertical-align:top;max-width:280px;overflow-wrap:anywhere;", thead = document.createElement("thead"), headRow = document.createElement("tr");
-          [i18n_default.t("importWizard.preview.rowHeader"), ...this._fields.map((field3) => field3.label)].forEach((text3) => {
+          [i18n_default.t("importWizard.preview.rowHeader"), ...this._fields.map((field3) => field3.label)].forEach((text5) => {
             let th = document.createElement("th");
-            th.scope = "col", th.textContent = text3, th.style.cssText = `${cellStyle}position:sticky;top:0;background:var(--cl-bg-secondary);font-weight:600;`, headRow.appendChild(th);
+            th.scope = "col", th.textContent = text5, th.style.cssText = `${cellStyle}position:sticky;top:0;background:var(--cl-bg-secondary);font-weight:600;`, headRow.appendChild(th);
           }), thead.appendChild(headRow), table.appendChild(thead);
           let tbody = document.createElement("tbody"), { mapping } = state3, fragment = document.createDocumentFragment();
           for (let index = 0; index < count; index += 1) {
@@ -35760,8 +35760,8 @@ ${description}` : label4)
                 onActivate: () => this.reset()
               })]
             };
-          let { valid: valid2, invalid } = this._validate();
-          content.push(this._paragraph(i18n_default.t("importWizard.confirm.summary", { valid: valid2.length }), "cl-import-wizard__summary")), invalid.length && content.push(this._paragraph(i18n_default.t("importWizard.confirm.skipped", { invalid: invalid.length }), "cl-import-wizard__skipped", "warning"));
+          let { valid: valid2, invalid: invalid2 } = this._validate();
+          content.push(this._paragraph(i18n_default.t("importWizard.confirm.summary", { valid: valid2.length }), "cl-import-wizard__summary")), invalid2.length && content.push(this._paragraph(i18n_default.t("importWizard.confirm.skipped", { invalid: invalid2.length }), "cl-import-wizard__skipped", "warning"));
           let importing = state3.status === "importing";
           importing && content.push(this._paragraph(i18n_default.t("importWizard.confirm.busy"), "cl-import-wizard__busy", "muted")), state3.status === "failed" && content.push(this._alert(state3.importError ? i18n_default.t("importWizard.confirm.failureDetail", { detail: state3.importError }) : i18n_default.t("importWizard.confirm.failure"), "cl-import-wizard__failure"));
           let failed = state3.status === "failed";
@@ -35813,12 +35813,12 @@ ${description}` : label4)
         async _runImport() {
           let state3 = this._snap();
           if (this._destroyed || state3.step !== 3 || state3.status === "importing" || state3.status === "done" || !this._canConfirm()) return;
-          let token = ++this._importToken, { valid: valid2, rowNumbers, invalid } = this._validate();
+          let token = ++this._importToken, { valid: valid2, rowNumbers, invalid: invalid2 } = this._validate();
           this._send("IMPORTING"), this._render({ keepFocus: !0 }), this._announce(i18n_default.t("importWizard.confirm.busy"));
           let result;
           try {
             result = typeof this.options.onImport == "function" ? await this.options.onImport(valid2.map((row2) => ({ ...row2 })), {
-              invalidRows: invalid.map((entry) => ({ row: entry.row, values: { ...entry.values }, errors: entry.errors.map((error) => ({ ...error })) })),
+              invalidRows: invalid2.map((entry) => ({ row: entry.row, values: { ...entry.values }, errors: entry.errors.map((error) => ({ ...error })) })),
               mapping: this.getMapping(),
               headers: [...this._data?.headers ?? []],
               rowNumbers: [...rowNumbers]
@@ -35830,7 +35830,7 @@ ${description}` : label4)
             return;
           }
           if (this._destroyed || token !== this._importToken) return;
-          let imported = Number.isFinite(result?.imported) ? result.imported : valid2.length, failed = Number.isFinite(result?.failed) ? result.failed : invalid.length;
+          let imported = Number.isFinite(result?.imported) ? result.imported : valid2.length, failed = Number.isFinite(result?.failed) ? result.failed : invalid2.length;
           this._send("IMPORT_DONE", { result: { imported, failed } }), this._render({ focusKey: "restart" }), this._announce(i18n_default.t("importWizard.confirm.success", { imported, failed }));
         }
         // ── 公開 API ────────────────────────────────────────────
@@ -35868,10 +35868,10 @@ ${description}` : label4)
          * valid 為轉換後的列物件；invalid 為 { row（來源行號）, values（原始文字）, errors: [{ field, message }] }。
          */
         getRows() {
-          let { valid: valid2, invalid } = this._validate();
+          let { valid: valid2, invalid: invalid2 } = this._validate();
           return {
             valid: valid2.map((row2) => ({ ...row2 })),
-            invalid: invalid.map((entry) => ({ row: entry.row, values: { ...entry.values }, errors: entry.errors.map((error) => ({ ...error })) }))
+            invalid: invalid2.map((entry) => ({ row: entry.row, values: { ...entry.values }, errors: entry.errors.map((error) => ({ ...error })) }))
           };
         }
         show() {
@@ -36279,9 +36279,9 @@ ${description}` : label4)
           }), this._applyState(), this._initializeFields();
         }
         _buildInitialState() {
-          let values = {}, fields2 = {};
+          let values = {}, fields3 = {};
           return this.options.fields.forEach((field3, index) => {
-            values[field3.name] = defaultFieldValue(field3), fields2[field3.name] = {
+            values[field3.name] = defaultFieldValue(field3), fields3[field3.name] = {
               availability: index === 0 ? "enabled" : "disabled",
               visibility: index === 0 || !field3.hideWhenDisabled ? "visible" : "hidden",
               loading: "idle"
@@ -36290,7 +36290,7 @@ ${description}` : label4)
             lifecycle: "created",
             visibility: "visible",
             values,
-            fields: fields2
+            fields: fields3
           };
         }
         _createElement() {
@@ -36566,7 +36566,7 @@ ${description}` : label4)
             if (typeof loader != "function")
               throw new Error(`AddressInput requires a real ${name} data loader.`);
             return loader;
-          }, fields2 = [
+          }, fields3 = [
             {
               name: "city",
               type: "select",
@@ -36597,7 +36597,7 @@ ${description}` : label4)
           ];
           super({
             ...options,
-            fields: fields2,
+            fields: fields3,
             gap: "8px"
           });
         }
@@ -37147,7 +37147,7 @@ ${description}` : label4)
             if (typeof loadUnits != "function")
               throw new Error("OrganizationInput requires a real loadUnits data loader.");
             return (await loadUnits(parentId)).map((u) => ({ value: u?.value ?? u?.id, label: u?.label ?? u?.name }));
-          }, fields2 = [
+          }, fields3 = [
             {
               name: "level1",
               type: "select",
@@ -37187,7 +37187,7 @@ ${description}` : label4)
           ];
           super({
             ...options,
-            fields: fields2,
+            fields: fields3,
             gap: "8px"
           });
         }
@@ -37239,14 +37239,14 @@ ${description}` : label4)
                     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
                     gap: 12px;
                 `;
-              let fields2 = [
+              let fields3 = [
                 { name: "name", label: i18n_default.t("personInfoList.nameLabel"), type: "text", placeholder: i18n_default.t("personInfoList.namePlaceholder") },
                 { name: "gender", label: i18n_default.t("personInfoList.genderLabel"), type: "select", options: Object.values(i18n_default.t("personInfoList.genderOptions")) },
                 { name: "age", label: i18n_default.t("personInfoList.ageLabel"), type: "number", min: 0, max: 150 },
                 { name: "id", label: i18n_default.t("personInfoList.idLabel"), type: "text", maxLength: 20, placeholder: i18n_default.t("personInfoList.idPlaceholder") },
                 { name: "otherId", label: i18n_default.t("personInfoList.otherIdLabel"), type: "text" }
               ], currentValues = value2 || {};
-              fields2.forEach((field3) => {
+              fields3.forEach((field3) => {
                 let fieldDiv = document.createElement("div");
                 fieldDiv.style.cssText = "display: flex; flex-direction: column; gap: 4px;";
                 let label4 = document.createElement("label");
@@ -37429,7 +37429,7 @@ ${description}` : label4)
       init_i18n();
       StudentInput = class extends ChainedInput {
         constructor(options = {}) {
-          let fields2 = [
+          let fields3 = [
             {
               name: "isStudent",
               type: "checkbox",
@@ -37451,7 +37451,7 @@ ${description}` : label4)
           ];
           super({
             ...options,
-            fields: fields2,
+            fields: fields3,
             layout: "horizontal",
             gap: "20px"
           });
@@ -37628,7 +37628,7 @@ ${description}` : label4)
           target.addEventListener(type, handler), this._offs.push(() => target.removeEventListener(type, handler));
         }
         _createElement() {
-          let { label: label4, ariaLabel, required, separator, clearable, width: width2, format } = this.options, t2 = (key2) => i18n_default.t(`dateTimeRangePicker.${key2}`), root = document.createElement("div");
+          let { label: label4, ariaLabel, required, separator, clearable, width: width2, format: format2 } = this.options, t2 = (key2) => i18n_default.t(`dateTimeRangePicker.${key2}`), root = document.createElement("div");
           if (root.className = "datetime-range-picker", root.setAttribute("role", "group"), root.style.cssText = "display:block;max-width:100%;box-sizing:border-box;font-family:var(--cl-font-family);", root.style.width = typeof width2 == "number" ? `${width2}px` : String(width2 || ""), label4) {
             let labelEl = document.createElement("div");
             if (labelEl.className = "datetime-range-picker__label", labelEl.id = nextUid("datetime-range-picker-label"), labelEl.textContent = String(label4), labelEl.style.cssText = "display:block;margin-bottom:4px;font-size:var(--cl-font-size-md);font-weight:500;color:var(--cl-text);", required) {
@@ -37647,7 +37647,7 @@ ${description}` : label4)
             dateSlot.className = "datetime-range-picker__date", dateSlot.style.cssText = "flex:1 1 140px;min-width:0;";
             let datePicker = new DatePicker({
               placeholder: t2(`${which}Date`),
-              format,
+              format: format2,
               onChange: () => this._handlePick(which, "Date")
             });
             datePicker.mount(dateSlot), datePicker.element.style.width = "100%";
@@ -37727,10 +37727,10 @@ ${description}` : label4)
           ENDS.forEach((which) => {
             let { lo, hi } = this._interval(which, parts), time = parseTimeOfDay(parts[`${which}Time`]), minDay = time === null ? Math.floor(lo / DAY_MINUTES) : Math.ceil((lo - time) / DAY_MINUTES), maxDay = Math.floor(time === null ? hi / DAY_MINUTES : (hi - time) / DAY_MINUTES);
             setDatePickerBounds(this._pickers[`${which}Date`], minDay, maxDay);
-            let day = parseIsoDay(parts[`${which}Date`]), check6 = day === null ? null : (minutes) => this._problemFor(which, day * DAY_MINUTES + minutes, parts);
+            let day = parseIsoDay(parts[`${which}Date`]), check7 = day === null ? null : (minutes) => this._problemFor(which, day * DAY_MINUTES + minutes, parts);
             this._bridges[`${which}Time`].setConstraint(
-              check6 && ((minutes) => !check6(minutes)),
-              check6 && ((minutes) => this._message(check6(minutes)))
+              check7 && ((minutes) => !check7(minutes)),
+              check7 && ((minutes) => this._message(check7(minutes)))
             );
           });
         }
@@ -38828,18 +38828,18 @@ ${description}` : label4)
   }
   function a11yCellText(value2, col, lang) {
     if (value2 == null || value2 === "") return "";
-    let format = col.format;
-    if (format === "text") return String(value2);
-    if (format === "datetime" || value2 instanceof Date) {
+    let format2 = col.format;
+    if (format2 === "text") return String(value2);
+    if (format2 === "datetime" || value2 instanceof Date) {
       let d = value2 instanceof Date ? value2 : new Date(value2);
       return Number.isNaN(d.getTime()) ? String(value2) : a11yFormatter("datetime", lang).format(d);
     }
     if (a11yNumericColumn(col) || typeof value2 == "number") {
       let n2 = typeof value2 == "number" ? value2 : Number(value2);
       if (!Number.isFinite(n2)) return typeof value2 == "number" ? "" : String(value2);
-      if (format === "percent") return a11yFormatter("percent", lang).format(n2);
-      let text3 = a11yFormatter("number", lang).format(n2);
-      return col.unit ? `${text3} ${col.unit}` : text3;
+      if (format2 === "percent") return a11yFormatter("percent", lang).format(n2);
+      let text5 = a11yFormatter("number", lang).format(n2);
+      return col.unit ? `${text5} ${col.unit}` : text5;
     }
     return String(value2);
   }
@@ -39004,16 +39004,16 @@ ${description}` : label4)
           return `${weight} ${sizePx}px ${fam}`;
         }
         /** 文字截斷(measureText;超寬加 …)。 */
-        ellipsis(ctx, text3, maxWidth) {
-          if (ctx.measureText(text3).width <= maxWidth) return text3;
-          let s3 = String(text3);
+        ellipsis(ctx, text5, maxWidth) {
+          if (ctx.measureText(text5).width <= maxWidth) return text5;
+          let s3 = String(text5);
           for (; s3.length > 1 && ctx.measureText(s3 + "…").width > maxWidth; ) s3 = s3.slice(0, -1);
           return s3 + "…";
         }
         /** 文字換行(回傳行陣列)。 */
-        wrapText(ctx, text3, maxWidth) {
+        wrapText(ctx, text5, maxWidth) {
           let out2 = [], line = "";
-          for (let ch2 of String(text3))
+          for (let ch2 of String(text5))
             ctx.measureText(line + ch2).width > maxWidth && line ? (out2.push(line), line = ch2) : line += ch2;
           return line && out2.push(line), out2;
         }
@@ -39179,8 +39179,8 @@ ${description}` : label4)
           }
           if (a.mode === mode) return;
           a.mode === "visible" && this._a11yUnpin(a), a.mode = mode;
-          let w6 = a.wrap;
-          w6.dataset.mode = mode, mode === "visible" ? (w6.style.cssText = A11Y_VISIBLE_CSS, w6.setAttribute("role", "region"), w6.setAttribute("tabindex", "0"), w6.setAttribute("aria-labelledby", a.captionId), a.table.style.cssText = A11Y_TABLE_CSS) : (w6.style.cssText = A11Y_HIDDEN_CSS, w6.removeAttribute("role"), w6.removeAttribute("tabindex"), w6.removeAttribute("aria-labelledby"), a.table.style.cssText = ""), this._a11yMarkDirty();
+          let w7 = a.wrap;
+          w7.dataset.mode = mode, mode === "visible" ? (w7.style.cssText = A11Y_VISIBLE_CSS, w7.setAttribute("role", "region"), w7.setAttribute("tabindex", "0"), w7.setAttribute("aria-labelledby", a.captionId), a.table.style.cssText = A11Y_TABLE_CSS) : (w7.style.cssText = A11Y_HIDDEN_CSS, w7.removeAttribute("role"), w7.removeAttribute("tabindex"), w7.removeAttribute("aria-labelledby"), a.table.style.cssText = ""), this._a11yMarkDirty();
         }
         /** 移除資料表、語系監聽、可見模式的高度固定,並還原 canvas ARIA(destroy / 關閉時)。 */
         _a11yTeardown() {
@@ -39189,7 +39189,7 @@ ${description}` : label4)
           this._a11y = null, this._a11yUnpin(a), typeof window < "u" && a.onLocale && window.removeEventListener("locale-changed", a.onLocale), a.wrap.parentNode && a.wrap.parentNode.removeChild(a.wrap);
           let c = this.canvas;
           if (!c) return;
-          let ids3 = (c.getAttribute("aria-describedby") || "").split(/\s+/).filter((id) => id && id !== a.tableId);
+          let ids3 = (c.getAttribute("aria-describedby") || "").split(/\s+/).filter((id2) => id2 && id2 !== a.tableId);
           ids3.length ? c.setAttribute("aria-describedby", ids3.join(" ")) : c.removeAttribute("aria-describedby"), a.addedRole && c.removeAttribute("role"), a.addedLabel && c.removeAttribute("aria-label");
         }
         /** 標記資料表需重建;同一輪事件內多次變更以微任務合併為一次(與繪製排程脫鉤,離視口亦同步)。 */
@@ -39204,8 +39204,8 @@ ${description}` : label4)
         }
         /** caption:getDataTable().caption → title → ariaLabel → Locale 預設。 */
         _a11yCaption(model2) {
-          let o = this.options, text3 = (v) => v != null && v !== "" ? String(v) : "";
-          return text3(model2 && model2.caption) || text3(o.title) || text3(o.ariaLabel) || i18n_default.t("canvasChart.tableCaption");
+          let o = this.options, text5 = (v) => v != null && v !== "" ? String(v) : "";
+          return text5(model2 && model2.caption) || text5(o.title) || text5(o.ariaLabel) || i18n_default.t("canvasChart.tableCaption");
         }
         /** 依 getDataTable() 重建 caption / thead / tbody(一律 textContent;超過上限以末列註明省略筆數)。 */
         _a11yBuild(a) {
@@ -39229,11 +39229,11 @@ ${description}` : label4)
             }
             thead.appendChild(tr2), table.appendChild(thead);
           }
-          let tbody = document.createElement("tbody"), note2 = (text3) => {
+          let tbody = document.createElement("tbody"), note2 = (text5) => {
             let tr2 = document.createElement("tr");
             tr2.className = "cl-canvas-chart__table-note";
             let td = document.createElement("td");
-            return td.setAttribute("colspan", span), td.textContent = text3, visible && (td.style.cssText = A11Y_NOTE_CSS), tr2.appendChild(td), tr2;
+            return td.setAttribute("colspan", span), td.textContent = text5, visible && (td.style.cssText = A11Y_NOTE_CSS), tr2.appendChild(td), tr2;
           };
           if (!columns.length || !rows.length)
             tbody.appendChild(note2(i18n_default.t("canvasChart.empty")));
@@ -39281,16 +39281,16 @@ ${description}` : label4)
          */
         exportPNG(scale = 2) {
           (this._released || !this.canvas.width || !this.canvas.height) && this._renderNow();
-          let w6 = this._lastSize ? this._lastSize.w : this._canvasWrap.clientWidth, h2 = this._lastSize ? this._lastSize.h : this._canvasWrap.clientHeight, off = document.createElement("canvas");
-          off.width = Math.round(w6 * scale), off.height = Math.round(h2 * scale);
+          let w7 = this._lastSize ? this._lastSize.w : this._canvasWrap.clientWidth, h2 = this._lastSize ? this._lastSize.h : this._canvasWrap.clientHeight, off = document.createElement("canvas");
+          off.width = Math.round(w7 * scale), off.height = Math.round(h2 * scale);
           let ctx = off.getContext("2d");
           ctx.setTransform(scale, 0, 0, scale, 0, 0);
           let { "--cl-bg": bg } = this.tokens(["--cl-bg"]);
-          ctx.fillStyle = bg || FALLBACK_PAINT, ctx.fillRect(0, 0, w6, h2);
+          ctx.fillStyle = bg || FALLBACK_PAINT, ctx.fillRect(0, 0, w7, h2);
           let savedRegions = this._regions;
           this._regions = [];
           try {
-            this.draw(ctx, w6, h2);
+            this.draw(ctx, w7, h2);
           } finally {
             this._regions = savedRegions;
           }
@@ -39413,10 +39413,10 @@ ${description}` : label4)
           let c = this.options.colors;
           return c && c[si] || categoricalColor(si);
         }
-        draw(ctx, w6, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border-light", "--cl-text-dim"]), labels3 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w6 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
+        draw(ctx, w7, h2) {
+          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border-light", "--cl-text-dim"]), labels3 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w7 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
           if (!labels3.length || !series.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
           let maxV = 0, minV = 0;
@@ -39468,9 +39468,9 @@ ${description}` : label4)
           ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
           let cx = x;
           for (let i = 0; i < names2.length; i++) {
-            let label4 = String(names2[i] ?? ""), w6 = 14 + ctx.measureText(label4).width + 14;
-            if (cx + w6 > x + maxW) break;
-            ctx.fillStyle = this._color(i), ctx.fillRect(cx, y - 4, 9, 9), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, cx + 13, y), cx += w6;
+            let label4 = String(names2[i] ?? ""), w7 = 14 + ctx.measureText(label4).width + 14;
+            if (cx + w7 > x + maxW) break;
+            ctx.fillStyle = this._color(i), ctx.fillRect(cx, y - 4, 9, 9), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, cx + 13, y), cx += w7;
           }
         }
         getTooltip(d) {
@@ -39516,10 +39516,10 @@ ${description}` : label4)
           let c = this.options.colors;
           return c && c[si] || categoricalColor(si);
         }
-        draw(ctx, w6, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-border-light", "--cl-text-dim", "--cl-bg"]), labels3 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w6 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
+        draw(ctx, w7, h2) {
+          let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-border-light", "--cl-text-dim", "--cl-bg"]), labels3 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w7 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
           if (!labels3.length || !series.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
           let all = [];
@@ -39609,13 +39609,13 @@ ${description}` : label4)
           let c = this.options.colors;
           return c && c[i] || categoricalColor(i);
         }
-        draw(ctx, w6, h2) {
+        draw(ctx, w7, h2) {
           let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-text-dim", "--cl-bg", "--cl-text"]), data = (o.data || []).filter((d) => d && Number(d.value) > 0), total = data.reduce((s3, d) => s3 + Number(d.value), 0);
           if (!data.length || total <= 0) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
-          let legendW = w6 >= 220 ? Math.min(120, w6 * 0.38) : 0, cw = w6 - legendW, R = Math.max(20, Math.min(cw, h2) / 2 - Math.max(o.padding.top, 8)), cx = cw / 2, cy = h2 / 2, r0 = o.donut ? R * 0.55 : 0, angle = -Math.PI / 2;
+          let legendW = w7 >= 220 ? Math.min(120, w7 * 0.38) : 0, cw = w7 - legendW, R = Math.max(20, Math.min(cw, h2) / 2 - Math.max(o.padding.top, 8)), cx = cw / 2, cy = h2 / 2, r0 = o.donut ? R * 0.55 : 0, angle = -Math.PI / 2;
           if (data.forEach((d, i) => {
             let frac = Number(d.value) / total, a2 = angle + frac * Math.PI * 2, path = new Path2D();
             if (path.moveTo(cx + Math.cos(angle) * r0, cy + Math.sin(angle) * r0), path.arc(cx, cy, R, angle, a2), path.lineTo(cx + Math.cos(a2) * r0, cy + Math.sin(a2) * r0), r0 && path.arc(cx, cy, r0, a2, angle, !0), path.closePath(), ctx.fillStyle = this._color(i), ctx.fill(path), ctx.strokeStyle = t2["--cl-bg"], ctx.lineWidth = 1.5, ctx.stroke(path), this.addRegion({
@@ -39697,13 +39697,13 @@ ${description}` : label4)
           let c = this.options.colors;
           return c && c[i] || categoricalColor(i);
         }
-        draw(ctx, w6, h2) {
+        draw(ctx, w7, h2) {
           let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-text-dim", "--cl-bg"]), labels3 = o.data && o.data.labels || [], series = o.data && o.data.series || [];
           if (!labels3.length || !series.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
-          let multi = series.length > 1, legendH = multi ? 18 : 0, cx = w6 / 2, cy = (h2 + legendH) / 2, maxRadius = Math.min(cx, cy - legendH) * 0.88, totalValues = new Array(labels3.length).fill(0);
+          let multi = series.length > 1, legendH = multi ? 18 : 0, cx = w7 / 2, cy = (h2 + legendH) / 2, maxRadius = Math.min(cx, cy - legendH) * 0.88, totalValues = new Array(labels3.length).fill(0);
           series.forEach((s3) => {
             s3.data.forEach((val, i) => {
               totalValues[i] += Number(val) || 0;
@@ -39730,7 +39730,7 @@ ${description}` : label4)
             });
           }), multi) {
             ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
-            let lh = 16, totalLegendW = series.reduce((acc, s3) => acc + 14 + ctx.measureText(String(s3.name ?? "")).width + 14, 0), lx = Math.max(8, (w6 - totalLegendW) / 2), ly = legendH / 2 + 2;
+            let lh = 16, totalLegendW = series.reduce((acc, s3) => acc + 14 + ctx.measureText(String(s3.name ?? "")).width + 14, 0), lx = Math.max(8, (w7 - totalLegendW) / 2), ly = legendH / 2 + 2;
             for (let i = 0; i < series.length; i++) {
               let label4 = String(series[i].name ?? "");
               ctx.fillStyle = this._color(i), ctx.fillRect(lx, ly - 4, 9, 9), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, lx + 13, ly), lx += 14 + ctx.measureText(label4).width + 14;
@@ -39810,10 +39810,10 @@ ${description}` : label4)
           let data = this.options.data, minOpt = this.options.min, maxOpt = this.options.max, min = minOpt !== void 0 ? minOpt : Math.min(...data), span = (maxOpt !== void 0 ? maxOpt : Math.max(...data)) - min || 1;
           return { min, span };
         }
-        draw(ctx, w6, h2) {
+        draw(ctx, w7, h2) {
           let { data, type, fill, showLast } = this.options, color2 = this._resolveColor();
           if (!Array.isArray(data) || data.length === 0) return;
-          let pad3 = 2, iw = w6 - pad3 * 2, ih = h2 - pad3 * 2, { min, span } = this._scale(), yPx = (v) => pad3 + ih - (v - min) / span * ih;
+          let pad3 = 2, iw = w7 - pad3 * 2, ih = h2 - pad3 * 2, { min, span } = this._scale(), yPx = (v) => pad3 + ih - (v - min) / span * ih;
           if (type === "bar") {
             let barW = Math.max(1, iw / data.length - 1);
             data.forEach((v, i) => {
@@ -39905,10 +39905,10 @@ ${description}` : label4)
           let d = o.colorDomain || [Math.min(...vals), Math.max(...vals)];
           return sequentialScale(o.hue, d);
         }
-        draw(ctx, w6, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border", "--cl-bg-secondary", "--cl-text-dim"]), legendH = o.legend ? 30 : 0, p = o.padding, gx = p.left, gy = p.top, gw = Math.max(10, w6 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom - legendH), nx = o.xLabels.length, ny = o.yLabels.length;
+        draw(ctx, w7, h2) {
+          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border", "--cl-bg-secondary", "--cl-text-dim"]), legendH = o.legend ? 30 : 0, p = o.padding, gx = p.left, gy = p.top, gw = Math.max(10, w7 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom - legendH), nx = o.xLabels.length, ny = o.yLabels.length;
           if (!nx || !ny || !this._flat().length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
           let scale = this._makeScale(), cw = gw / nx, ch2 = gh / ny, gap = Math.min(2, cw * 0.06, ch2 * 0.06);
@@ -39950,12 +39950,12 @@ ${description}` : label4)
           let h2 = hex.replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2.slice(0, 6), n2 = parseInt(v, 16);
           return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
         }
-        _drawLegend(ctx, scale, x, y, w6, barH, t2) {
-          let stops = scale.legendStops(24), grad = ctx.createLinearGradient(x, 0, x + w6, 0);
+        _drawLegend(ctx, scale, x, y, w7, barH, t2) {
+          let stops = scale.legendStops(24), grad = ctx.createLinearGradient(x, 0, x + w7, 0);
           for (let s3 of stops) grad.addColorStop(s3.t, s3.color);
-          ctx.fillStyle = grad, ctx.fillRect(x, y, w6, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w6 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(10);
+          ctx.fillStyle = grad, ctx.fillRect(x, y, w7, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w7 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(10);
           let unit = this.options.unit ? ` ${this.options.unit}` : "";
-          ctx.textBaseline = "top", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value) + unit, x, y + barH + 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value) + unit, x + w6, y + barH + 2);
+          ctx.textBaseline = "top", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value) + unit, x, y + barH + 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value) + unit, x + w7, y + barH + 2);
         }
         getTooltip(d) {
           let u = this.options.unit || "";
@@ -40043,10 +40043,10 @@ ${description}` : label4)
           }
           return { pts, colorMode, cats, cScale, rOf };
         }
-        draw(ctx, w6, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border", "--cl-border-light", "--cl-text-dim", "--cl-primary"]), { pts, colorMode, cats, cScale, rOf } = this._prep(), p = o.padding, legendH = o.legend && colorMode !== "none" ? 24 : 0, gx = p.left, gy = p.top, gw = Math.max(10, w6 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom - legendH);
+        draw(ctx, w7, h2) {
+          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border", "--cl-border-light", "--cl-text-dim", "--cl-primary"]), { pts, colorMode, cats, cScale, rOf } = this._prep(), p = o.padding, legendH = o.legend && colorMode !== "none" ? 24 : 0, gx = p.left, gy = p.top, gw = Math.max(10, w7 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom - legendH);
           if (!pts.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
           let xs = pts.map((pt) => Number(pt.x)), ys = pts.map((pt) => Number(pt.y)), xT = this.niceTicks(Math.min(...xs), Math.max(...xs), 6), yT = this.niceTicks(Math.min(...ys), Math.max(...ys), 5), X = (v) => gx + (v - xT.lo) / (xT.hi - xT.lo || 1) * gw, Y = (v) => gy + gh - (v - yT.lo) / (yT.hi - yT.lo || 1) * gh;
@@ -40072,15 +40072,15 @@ ${description}` : label4)
           ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
           let cx = x;
           for (let i = 0; i < cats.length; i++) {
-            let label4 = cats[i], w6 = 12 + ctx.measureText(label4).width + 14;
-            if (cx + w6 > x + maxW) break;
-            ctx.fillStyle = categoricalColor(i), ctx.beginPath(), ctx.arc(cx + 4, y + 4, 4, 0, Math.PI * 2), ctx.fill(), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, cx + 12, y + 4), cx += w6;
+            let label4 = cats[i], w7 = 12 + ctx.measureText(label4).width + 14;
+            if (cx + w7 > x + maxW) break;
+            ctx.fillStyle = categoricalColor(i), ctx.beginPath(), ctx.arc(cx + 4, y + 4, 4, 0, Math.PI * 2), ctx.fill(), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, cx + 12, y + 4), cx += w7;
           }
         }
-        _drawSeqLegend(ctx, scale, x, y, w6, barH, t2) {
-          let stops = scale.legendStops(16), grad = ctx.createLinearGradient(x, 0, x + w6, 0);
+        _drawSeqLegend(ctx, scale, x, y, w7, barH, t2) {
+          let stops = scale.legendStops(16), grad = ctx.createLinearGradient(x, 0, x + w7, 0);
           for (let s3 of stops) grad.addColorStop(s3.t, s3.color);
-          ctx.fillStyle = grad, ctx.fillRect(x, y, w6, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w6 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(9), ctx.textBaseline = "middle", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value), x + w6 + 6, y + barH / 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value), x - 6, y + barH / 2);
+          ctx.fillStyle = grad, ctx.fillRect(x, y, w7, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w7 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(9), ctx.textBaseline = "middle", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value), x + w7 + 6, y + barH / 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value), x - 6, y + barH / 2);
         }
         getTooltip(d) {
           let o = this.options, rows = [];
@@ -40163,8 +40163,8 @@ ${description}` : label4)
     for (; stack2.length; ) {
       let node3 = stack2.pop();
       if (!node3 || node3.mass === 0) continue;
-      let isLeaf = node3.kids === null, dx = node3.mx - x, dy = node3.my - y, d2 = dx * dx + dy * dy, w6 = node3.x1 - node3.x0;
-      if (isLeaf || w6 * w6 / d2 < theta * theta) {
+      let isLeaf = node3.kids === null, dx = node3.mx - x, dy = node3.my - y, d2 = dx * dx + dy * dy, w7 = node3.x1 - node3.x0;
+      if (isLeaf || w7 * w7 / d2 < theta * theta) {
         let mass = node3.mass;
         if (isLeaf) {
           let bodies = [];
@@ -40362,18 +40362,18 @@ ${description}` : label4)
           this._members = /* @__PURE__ */ new Map();
           for (let p of nodes)
             this._members.has(p.group) || this._members.set(p.group, []), this._members.get(p.group).push(p);
-          this._tops = groups2.filter((g) => g.parent == null).map((g) => g.id), this._topIndex = new Map(this._tops.map((id, i) => [id, i])), this._topOf = /* @__PURE__ */ new Map(), this._levelOf = /* @__PURE__ */ new Map();
-          let walk = (id, top3, lv) => {
-            this._topOf.set(id, top3), this._levelOf.set(id, lv);
-            for (let c of this._children.get(id) || []) walk(c, top3, lv + 1);
+          this._tops = groups2.filter((g) => g.parent == null).map((g) => g.id), this._topIndex = new Map(this._tops.map((id2, i) => [id2, i])), this._topOf = /* @__PURE__ */ new Map(), this._levelOf = /* @__PURE__ */ new Map();
+          let walk = (id2, top3, lv) => {
+            this._topOf.set(id2, top3), this._levelOf.set(id2, lv);
+            for (let c of this._children.get(id2) || []) walk(c, top3, lv + 1);
           };
           for (let tid of this._tops) walk(tid, tid, 0);
           this._countOf = /* @__PURE__ */ new Map();
-          let count = (id) => {
-            if (this._countOf.has(id)) return this._countOf.get(id);
-            let n2 = (this._members.get(id) || []).length;
-            for (let c of this._children.get(id) || []) n2 += count(c);
-            return this._countOf.set(id, n2), n2;
+          let count = (id2) => {
+            if (this._countOf.has(id2)) return this._countOf.get(id2);
+            let n2 = (this._members.get(id2) || []).length;
+            for (let c of this._children.get(id2) || []) n2 += count(c);
+            return this._countOf.set(id2, n2), n2;
           };
           for (let g of groups2) count(g.id);
           keepView || (this._view = { tx: 0, ty: 0, scale: 1 }, this._expanded.clear()), this._rebuildSim(prev), this._a11yMarkDirty();
@@ -40427,9 +40427,9 @@ ${description}` : label4)
                   clusterKey: this._topOf.get(gid)
                 };
                 vis.push(v);
-                let mark2 = (id) => {
-                  for (let p of this._members.get(id) || []) repOf.set(p.id, v.vid);
-                  for (let c of this._children.get(id) || []) mark2(c);
+                let mark2 = (id2) => {
+                  for (let p of this._members.get(id2) || []) repOf.set(p.id, v.vid);
+                  for (let c of this._children.get(id2) || []) mark2(c);
                 };
                 mark2(gid);
               }
@@ -40506,8 +40506,8 @@ ${description}` : label4)
             n2 ? (n2.fixed = !0, this._drag = { node: n2, moved: !1 }, this._sim.reheat(0.25), this._startLoop()) : this._drag = { pan: { sx: e.offsetX, sy: e.offsetY, tx: this._view.tx, ty: this._view.ty }, moved: !1 };
           }), c.addEventListener("mousemove", (e) => {
             if (this._drag?.node) {
-              let w6 = this._toWorld(e.offsetX, e.offsetY);
-              this._drag.node.x = w6.x, this._drag.node.y = w6.y, this._drag.moved = !0;
+              let w7 = this._toWorld(e.offsetX, e.offsetY);
+              this._drag.node.x = w7.x, this._drag.node.y = w7.y, this._drag.moved = !0;
             } else if (this._drag?.pan)
               this._view.tx = this._drag.pan.tx + (e.offsetX - this._drag.pan.sx), this._view.ty = this._drag.pan.ty + (e.offsetY - this._drag.pan.sy), this._drag.moved = !0, this._simTree = null, this._renderNow();
             else {
@@ -40533,16 +40533,16 @@ ${description}` : label4)
         }
         _collapse(gid) {
           this._expanded.delete(gid);
-          let rec = (id) => {
-            for (let c of this._children.get(id) || [])
+          let rec = (id2) => {
+            for (let c of this._children.get(id2) || [])
               this._expanded.delete(c), rec(c);
           };
           rec(gid);
         }
         _collectMembers(gid) {
-          let out2 = [], rec = (id) => {
-            for (let p of this._members.get(id) || []) out2.push(p);
-            for (let c of this._children.get(id) || []) rec(c);
+          let out2 = [], rec = (id2) => {
+            for (let p of this._members.get(id2) || []) out2.push(p);
+            for (let c of this._children.get(id2) || []) rec(c);
           };
           return rec(gid), out2;
         }
@@ -40556,9 +40556,9 @@ ${description}` : label4)
           this._sim.reheat(0.6), this._startLoop();
         }
         _deterministicJitter(value2, axis) {
-          let text3 = `${axis}:${String(value2 ?? "")}`, hash = 2166136261;
-          for (let i = 0; i < text3.length; i++)
-            hash ^= text3.charCodeAt(i), hash = Math.imul(hash, 16777619);
+          let text5 = `${axis}:${String(value2 ?? "")}`, hash = 2166136261;
+          for (let i = 0; i < text5.length; i++)
+            hash ^= text5.charCodeAt(i), hash = Math.imul(hash, 16777619);
           return ((hash >>> 0) / 4294967295 - 0.5) * 30;
         }
         _nodeTooltip(n2) {
@@ -40578,13 +40578,13 @@ ${description}` : label4)
           ];
         }
         /* ── 繪製 ── */
-        draw(ctx, w6, h2) {
+        draw(ctx, w7, h2) {
           let t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border-medium", "--cl-bg", "--cl-text-dim"]), v = this._view;
           if (!this._simNodes.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
-          this._centered || (v.tx = w6 / 2, v.ty = h2 / 2, this._centered = !0), ctx.save(), ctx.translate(v.tx, v.ty), ctx.scale(v.scale, v.scale), this.options.mode === "overview" && this._drawHulls(ctx), ctx.strokeStyle = t2["--cl-border-medium"];
+          this._centered || (v.tx = w7 / 2, v.ty = h2 / 2, this._centered = !0), ctx.save(), ctx.translate(v.tx, v.ty), ctx.scale(v.scale, v.scale), this.options.mode === "overview" && this._drawHulls(ctx), ctx.strokeStyle = t2["--cl-border-medium"];
           for (let l of this._simLinks)
             ctx.globalAlpha = Math.min(0.75, 0.18 + l.weight * 0.08), ctx.lineWidth = Math.min(4, 0.6 + l.weight * 0.3) / v.scale, ctx.beginPath(), ctx.moveTo(l.source.x, l.source.y), ctx.lineTo(l.target.x, l.target.y), ctx.stroke();
           ctx.globalAlpha = 1;
@@ -40786,8 +40786,8 @@ ${description}` : label4)
             ...options,
             width: px6(options.width, "100%"),
             height: px6(options.height, "300px")
-          }), this.root = options.root || null, this.nodeWidth = 140, this.nodeHeight = 60, this.levelGap = 100, this.expandedNodes = /* @__PURE__ */ new Set(), this.root && this._expandAll(this.root), this.nodes = [], this.links = [], this._userPointClick = typeof this.options.onPointClick == "function" ? this.options.onPointClick : null, this.options.onPointClick = (data, region) => {
-            this._handleRegionClick(data), this._userPointClick && this._userPointClick(data, region);
+          }), this.root = options.root || null, this.nodeWidth = 140, this.nodeHeight = 60, this.levelGap = 100, this.expandedNodes = /* @__PURE__ */ new Set(), this.root && this._expandAll(this.root), this.nodes = [], this.links = [], this._userPointClick = typeof this.options.onPointClick == "function" ? this.options.onPointClick : null, this.options.onPointClick = (data, region2) => {
+            this._handleRegionClick(data), this._userPointClick && this._userPointClick(data, region2);
           };
         }
         _expandAll(node3) {
@@ -40801,10 +40801,10 @@ ${description}` : label4)
          * 列出完整樹(不受收合狀態影響:+/- 鈕無法以鍵盤操作,資料表是輔助科技唯一的完整入口)。
          */
         getDataTable() {
-          let text3 = (v) => v != null && v !== "" ? String(v) : "", rows = [];
+          let text5 = (v) => v != null && v !== "" ? String(v) : "", rows = [];
           return this._a11yWalkTree(
             this.root,
-            (n2) => text3(n2.title) || text3(n2.label) || text3(n2.id),
+            (n2) => text5(n2.title) || text5(n2.label) || text5(n2.id),
             (node3, path) => rows.push({ path, description: node3.label })
           ), {
             columns: [
@@ -40823,10 +40823,10 @@ ${description}` : label4)
             if (!this.expandedNodes.has(node3.id) && node3 !== this.root) return 0;
             if (!node3.children || node3.children.length === 0 || !this.expandedNodes.has(node3.id))
               return this.nodeWidth;
-            let w6 = 0;
+            let w7 = 0;
             return node3.children.forEach((c) => {
-              w6 += measure(c);
-            }), w6 += (node3.children.length - 1) * 20, Math.max(this.nodeWidth, w6);
+              w7 += measure(c);
+            }), w7 += (node3.children.length - 1) * 20, Math.max(this.nodeWidth, w7);
           }, maxDepth = 0, layout2 = (node3, x, depth) => {
             maxDepth = Math.max(maxDepth, depth);
             let mySubtreeWidth = measure(node3), myX = x + mySubtreeWidth / 2, n2 = {
@@ -40851,7 +40851,7 @@ ${description}` : label4)
           layout2(this.root, 0, 0), this.contentWidth = totalWidth, this.contentHeight = (maxDepth + 1) * 150;
         }
         /* ── Canvas 渲染(佈局 content 座標 → 等比縮放置中;命中區以螢幕座標註冊)── */
-        draw(ctx, w6, h2) {
+        draw(ctx, w7, h2) {
           if (!this.root || (this._computeLayout(), !this.nodes.length)) return;
           let t2 = this.tokens([
             "--cl-bg",
@@ -40865,7 +40865,7 @@ ${description}` : label4)
           this.nodes.forEach((n2) => {
             minX = Math.min(minX, n2.x - n2.w / 2), maxX = Math.max(maxX, n2.x + n2.w / 2), minY = Math.min(minY, n2.y - n2.h / 2), maxY = Math.max(maxY, n2.y + n2.h / 2);
           }), minX -= pad3, maxX += pad3, minY -= pad3, maxY += pad3;
-          let vw = Math.max(1, maxX - minX), vh = Math.max(1, maxY - minY), k = Math.min(w6 / vw, h2 / vh), ox = (w6 - vw * k) / 2 - minX * k, oy = (h2 - vh * k) / 2 - minY * k, sx = (x) => ox + x * k, sy = (y) => oy + y * k;
+          let vw = Math.max(1, maxX - minX), vh = Math.max(1, maxY - minY), k = Math.min(w7 / vw, h2 / vh), ox = (w7 - vw * k) / 2 - minX * k, oy = (h2 - vh * k) / 2 - minY * k, sx = (x) => ox + x * k, sy = (y) => oy + y * k;
           ctx.save(), ctx.translate(ox, oy), ctx.scale(k, k), ctx.strokeStyle = t2["--cl-border-medium"], ctx.lineWidth = 2, this.links.forEach((l) => {
             let midY = (l.source.y + this.nodeHeight / 2 + l.target.y - this.nodeHeight / 2) / 2;
             ctx.beginPath(), ctx.moveTo(l.source.x, l.source.y + this.nodeHeight / 2), ctx.lineTo(l.source.x, midY), ctx.lineTo(l.target.x, midY), ctx.lineTo(l.target.x, l.target.y - this.nodeHeight / 2), ctx.stroke();
@@ -40894,23 +40894,23 @@ ${description}` : label4)
           }), ctx.restore();
         }
         /** 圓角矩形路徑(ctx.roundRect 有就用,否則 arcTo 退化)。 */
-        _roundRectPath(ctx, x, y, w6, h2, r) {
+        _roundRectPath(ctx, x, y, w7, h2, r) {
           if (ctx.beginPath(), typeof ctx.roundRect == "function") {
-            ctx.roundRect(x, y, w6, h2, r);
+            ctx.roundRect(x, y, w7, h2, r);
             return;
           }
-          let rr = Math.min(r, w6 / 2, h2 / 2);
-          ctx.moveTo(x + rr, y), ctx.arcTo(x + w6, y, x + w6, y + h2, rr), ctx.arcTo(x + w6, y + h2, x, y + h2, rr), ctx.arcTo(x, y + h2, x, y, rr), ctx.arcTo(x, y, x + w6, y, rr), ctx.closePath();
+          let rr = Math.min(r, w7 / 2, h2 / 2);
+          ctx.moveTo(x + rr, y), ctx.arcTo(x + w7, y, x + w7, y + h2, rr), ctx.arcTo(x + w7, y + h2, x, y + h2, rr), ctx.arcTo(x, y + h2, x, y, rr), ctx.arcTo(x, y, x + w7, y, rr), ctx.closePath();
         }
         /* ── 互動(region 分派;語意同舊 DOM 版)── */
         _handleRegionClick(data) {
           !data || !data.action || (data.action === "toggle" ? this._handleToggleClick(data.id) : data.action === "node" && this._handleNodeClick(data.id));
         }
-        _handleToggleClick(id) {
-          this.expandedNodes.has(id) ? this.expandedNodes.delete(id) : this.expandedNodes.add(id), this.render();
+        _handleToggleClick(id2) {
+          this.expandedNodes.has(id2) ? this.expandedNodes.delete(id2) : this.expandedNodes.add(id2), this.render();
         }
-        _handleNodeClick(id) {
-          let node3 = this._findNode(this.root, id);
+        _handleNodeClick(id2) {
+          let node3 = this._findNode(this.root, id2);
           node3 && this._showNodeDetail(node3);
         }
         _showNodeDetail(node3) {
@@ -40950,11 +40950,11 @@ ${description}` : label4)
             btn2 && (btn2.onclick = () => action3.onClick(node3));
           }, 0);
         }
-        _findNode(node3, id) {
-          if (node3.id === id) return node3;
+        _findNode(node3, id2) {
+          if (node3.id === id2) return node3;
           if (node3.children)
             for (let c of node3.children) {
-              let found = this._findNode(c, id);
+              let found = this._findNode(c, id2);
               if (found) return found;
             }
           return null;
@@ -41108,8 +41108,8 @@ ${description}` : label4)
             hash ^= seed.charCodeAt(i), hash = Math.imul(hash, 16777619);
           return (hash >>> 0) / 4294967295;
         }
-        _ensurePositions(w6, h2) {
-          let cx = w6 / 2, cy = h2 / 2;
+        _ensurePositions(w7, h2) {
+          let cx = w7 / 2, cy = h2 / 2;
           this.nodes.forEach((node3, index) => {
             if (node3.x === void 0) {
               let key2 = this._nodeSeed(node3, index);
@@ -41146,10 +41146,10 @@ ${description}` : label4)
           this.simulation = requestAnimationFrame(tick3);
         }
         _tickPhysics() {
-          let w6 = this.width, h2 = this.height;
-          if (!w6 || !h2 || !this.nodes.length) return;
-          this._prepFrame(), this._ensurePositions(w6, h2);
-          let repulsion = 1e3, linkDist = 120, centerStrength = 5e-3, cx = w6 / 2, cy = h2 / 2;
+          let w7 = this.width, h2 = this.height;
+          if (!w7 || !h2 || !this.nodes.length) return;
+          this._prepFrame(), this._ensurePositions(w7, h2);
+          let repulsion = 1e3, linkDist = 120, centerStrength = 5e-3, cx = w7 / 2, cy = h2 / 2;
           this.nodes.forEach((node3) => {
             node3 !== this.draggingNode && (node3.vx += (cx - node3.x) * centerStrength, node3.vy += (cy - node3.y) * centerStrength, this.nodes.forEach((other) => {
               if (node3 === other) return;
@@ -41165,16 +41165,16 @@ ${description}` : label4)
             source !== this.draggingNode && (source.vx += fx, source.vy += fy), target !== this.draggingNode && (target.vx -= fx, target.vy -= fy);
           }
           this.nodes.forEach((node3) => {
-            node3 !== this.draggingNode && (node3.vx *= 0.85, node3.vy *= 0.85, node3.x += node3.vx, node3.y += node3.vy, node3.x = Math.max(BOUND_R, Math.min(w6 - BOUND_R, node3.x)), node3.y = Math.max(BOUND_R, Math.min(h2 - BOUND_R, node3.y)));
+            node3 !== this.draggingNode && (node3.vx *= 0.85, node3.vy *= 0.85, node3.x += node3.vx, node3.y += node3.vy, node3.x = Math.max(BOUND_R, Math.min(w7 - BOUND_R, node3.x)), node3.y = Math.max(BOUND_R, Math.min(h2 - BOUND_R, node3.y)));
           });
         }
         /* ── 繪製(CanvasChart 子類契約)── */
-        draw(ctx, w6, h2) {
-          this.width = w6, this.height = h2;
+        draw(ctx, w7, h2) {
+          this.width = w7, this.height = h2;
           let nodes = this.nodes || [];
           if (!nodes.length) return;
           let nodeRadius = this._nodeRadius();
-          this._ensureControls(), this._prepFrame(), this._ensurePositions(w6, h2);
+          this._ensureControls(), this._prepFrame(), this._ensurePositions(w7, h2);
           let t2 = this.tokens([
             "--cl-text-placeholder",
             "--cl-bg",
@@ -41202,14 +41202,14 @@ ${description}` : label4)
             let value2 = link?.value;
             value2 != null && value2 !== "" && ctx.fillText(String(value2), (source.x + target.x) / 2, (source.y + target.y) / 2);
           }
-          ctx.restore(), this.options.showLegend && this._drawLegend(ctx, w6, h2, t2);
+          ctx.restore(), this.options.showLegend && this._drawLegend(ctx, w7, h2, t2);
         }
-        _drawLegend(ctx, w6, h2, t2) {
+        _drawLegend(ctx, w7, h2, t2) {
           let items = [...this._groupOrder.entries()].map(([label4, idx]) => ({ label: String(label4), color: categoricalColor(idx) }));
           if (!items.length) return;
           let iconSize = 10, gap = 6, itemSpacing = 20;
           ctx.font = this.font(12);
-          let widths = items.map((it) => iconSize + gap + ctx.measureText(it.label).width), total = widths.reduce((a, b) => a + b, 0) + itemSpacing * (items.length - 1), x = Math.max(20, (w6 - total) / 2), y = h2 - 15;
+          let widths = items.map((it) => iconSize + gap + ctx.measureText(it.label).width), total = widths.reduce((a, b) => a + b, 0) + itemSpacing * (items.length - 1), x = Math.max(20, (w7 - total) / 2), y = h2 - 15;
           ctx.textAlign = "left", ctx.textBaseline = "middle", items.forEach((it, i) => {
             ctx.fillStyle = it.color, ctx.fillRect(x, y - iconSize / 2 - 2, iconSize, iconSize), ctx.fillStyle = t2["--cl-text-heading"], ctx.fillText(it.label, x + iconSize + gap, y), x += widths[i] + itemSpacing;
           });
@@ -41230,9 +41230,9 @@ ${description}` : label4)
           checkbox.type = "checkbox", checkbox.checked = !0, checkbox.style.marginRight = "5px", checkbox.addEventListener("change", (e) => {
             this.detailsEnabled = e.target.checked;
           }), label4.appendChild(checkbox), label4.appendChild(document.createTextNode(i18n_default.t("relationChart.hoverTooltip"))), controls.appendChild(label4);
-          let makeButton = (text3, title, action3) => {
+          let makeButton = (text5, title, action3) => {
             let button6 = document.createElement("button");
-            button6.type = "button", button6.textContent = text3, button6.title = title, button6.setAttribute("aria-label", title), button6.style.cssText = "margin-left:6px;padding:2px 7px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-sm);background:var(--cl-bg);color:var(--cl-text);cursor:pointer;", button6.addEventListener("click", action3), controls.appendChild(button6);
+            button6.type = "button", button6.textContent = text5, button6.title = title, button6.setAttribute("aria-label", title), button6.style.cssText = "margin-left:6px;padding:2px 7px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-sm);background:var(--cl-bg);color:var(--cl-text);cursor:pointer;", button6.addEventListener("click", action3), controls.appendChild(button6);
           };
           makeButton("＋", "放大", () => this.zoomBy(1.2)), makeButton("－", "縮小", () => this.zoomBy(1 / 1.2)), makeButton("重設", "重設檢視", () => this.resetViewport()), this._canvasWrap.appendChild(controls), this._controls = controls, this.detailsEnabled = !0;
         }
@@ -41393,10 +41393,10 @@ ${description}` : label4)
           });
         }
         /* ── 佈局計算 ── */
-        _buildLayout(w6, h2) {
+        _buildLayout(w7, h2) {
           let raw3 = this.options.data || { nodes: [], links: [] };
           if (!raw3.nodes || raw3.nodes.length === 0) return null;
-          let p = this.options.padding, gw = Math.max(10, w6 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom), nodes = raw3.nodes.map((n2, i) => ({
+          let p = this.options.padding, gw = Math.max(10, w7 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom), nodes = raw3.nodes.map((n2, i) => ({
             ...n2,
             id: i,
             sourceLinks: [],
@@ -41440,13 +41440,13 @@ ${description}` : label4)
           }), { nodes, links, nodeW, numCols, colSpan };
         }
         /* ── 繪製 ── */
-        draw(ctx, w6, h2) {
+        draw(ctx, w7, h2) {
           let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-text-dim", "--cl-bg"]), raw3 = o.data || { nodes: [], links: [] };
           if (!raw3.nodes || raw3.nodes.length === 0) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
-          let layout2 = this._buildLayout(w6, h2);
+          let layout2 = this._buildLayout(w7, h2);
           if (!layout2) return;
           let { nodes, links, nodeW } = layout2;
           links.forEach((l, li) => {
@@ -41593,13 +41593,13 @@ ${description}` : label4)
           return traverse(root, 0, 0, 1, 0), out2;
         }
         /* ── 繪製 ── */
-        draw(ctx, w6, h2) {
+        draw(ctx, w7, h2) {
           let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-text-dim", "--cl-bg"]), data = o.data;
           if (!data || !data.name) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
-          let p = o.padding, cw = w6 - p.left - p.right, ch2 = h2 - p.top - p.bottom, cx = p.left + cw / 2, cy = p.top + ch2 / 2, maxDepth = this._maxDepth(data), ringW = Math.max(10, Math.min(cw, ch2) / 2) / Math.max(maxDepth, 1);
+          let p = o.padding, cw = w7 - p.left - p.right, ch2 = h2 - p.top - p.bottom, cx = p.left + cw / 2, cy = p.top + ch2 / 2, maxDepth = this._maxDepth(data), ringW = Math.max(10, Math.min(cw, ch2) / 2) / Math.max(maxDepth, 1);
           this._partition(data, cx, cy, ringW).forEach((n2, ni) => {
             let color2;
             if (n2.depth === 0 ? color2 = t2["--cl-text-dim"] || FALLBACK_PAINT : color2 = hierarchicalColor(n2.topIndex, n2.depth - 1), ctx.fillStyle = color2, ctx.fill(n2.path), ctx.strokeStyle = t2["--cl-bg"], ctx.lineWidth = 1, ctx.stroke(n2.path), this.addRegion({
@@ -41731,25 +41731,25 @@ ${description}` : label4)
           return [this.data];
         }
         /** 展平樹狀資料為帶位置的節點陣列。 */
-        _flatten(w6) {
+        _flatten(w7) {
           let totalValue = this.data.value || 1, nodes = [], traverse = (node3, level, x, nodeW) => {
             if (nodes.push({ ...node3, level, x, width: nodeW }), node3.children && node3.children.length) {
               let cx = x;
               for (let child of node3.children) {
-                let cw = child.value / totalValue * w6;
+                let cw = child.value / totalValue * w7;
                 traverse(child, level + 1, cx, cw), cx += cw;
               }
             }
           };
-          return traverse(this.data, 0, 0, w6), nodes;
+          return traverse(this.data, 0, 0, w7), nodes;
         }
-        draw(ctx, w6, h2) {
+        draw(ctx, w7, h2) {
           let data = this.data, tok = this.tokens(["--cl-text-dim", "--cl-text-secondary"]);
           if (!data || !data.name) {
-            ctx.font = this.font(13), ctx.fillStyle = tok["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = tok["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
-          let p = this.options.padding, drawW = Math.max(10, w6 - p.left - p.right), drawH = Math.max(10, h2 - p.top - p.bottom), BAR_H = 24, STEP = BAR_H + 2, nodes = this._flatten(drawW), maxLevel = Math.max(...nodes.map((n2) => n2.level)), startY = p.top + drawH - BAR_H;
+          let p = this.options.padding, drawW = Math.max(10, w7 - p.left - p.right), drawH = Math.max(10, h2 - p.top - p.bottom), BAR_H = 24, STEP = BAR_H + 2, nodes = this._flatten(drawW), maxLevel = Math.max(...nodes.map((n2) => n2.level)), startY = p.top + drawH - BAR_H;
           ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
           for (let n2 of nodes) {
             let bx = p.left + n2.x, bw = Math.max(0, n2.width - 1);
@@ -41859,7 +41859,7 @@ ${description}` : label4)
         _a11ySources() {
           return [this.data];
         }
-        draw(ctx, w6, h2) {
+        draw(ctx, w7, h2) {
           let data = this.data, tok = this.tokens([
             "--cl-text",
             "--cl-text-secondary",
@@ -41868,21 +41868,21 @@ ${description}` : label4)
             "--cl-bg-secondary"
           ]);
           if (!data || !data.length) {
-            ctx.font = this.font(13), ctx.fillStyle = tok["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w6 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = tok["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w7 / 2, h2 / 2);
             return;
           }
-          let p = this.options.padding, marginTop = p.top, marginBottom = p.bottom, marginLeft = p.left, marginRight = p.right, groups2 = [...new Set(data.map((d) => d.group))], laneH = Math.max(10, h2 - marginTop - marginBottom) / groups2.length, BAR_H = Math.min(20, laneH * 0.55), times = data.flatMap((d) => [d.start, d.end]), minTime = Math.min(...times), maxTime = Math.max(...times), timeRange = Math.max(1, maxTime - minTime), drawW = Math.max(10, w6 - marginLeft - marginRight), xOf = (t2) => marginLeft + (t2 - minTime) / timeRange * drawW;
+          let p = this.options.padding, marginTop = p.top, marginBottom = p.bottom, marginLeft = p.left, marginRight = p.right, groups2 = [...new Set(data.map((d) => d.group))], laneH = Math.max(10, h2 - marginTop - marginBottom) / groups2.length, BAR_H = Math.min(20, laneH * 0.55), times = data.flatMap((d) => [d.start, d.end]), minTime = Math.min(...times), maxTime = Math.max(...times), timeRange = Math.max(1, maxTime - minTime), drawW = Math.max(10, w7 - marginLeft - marginRight), xOf = (t2) => marginLeft + (t2 - minTime) / timeRange * drawW;
           ctx.lineWidth = 1, ctx.strokeStyle = tok["--cl-border-light"], ctx.fillStyle = tok["--cl-text"], ctx.font = this.font(12, 600), ctx.textAlign = "right", ctx.textBaseline = "middle";
           for (let i = 0; i < groups2.length; i++) {
             let laneY = marginTop + i * laneH;
-            ctx.beginPath(), ctx.moveTo(0, laneY), ctx.lineTo(w6, laneY), ctx.stroke(), ctx.fillText(
+            ctx.beginPath(), ctx.moveTo(0, laneY), ctx.lineTo(w7, laneY), ctx.stroke(), ctx.fillText(
               this.ellipsis(ctx, groups2[i], marginLeft - 12),
               marginLeft - 8,
               laneY + laneH / 2
             );
           }
           let bottomY = marginTop + groups2.length * laneH;
-          ctx.beginPath(), ctx.moveTo(0, bottomY), ctx.lineTo(w6, bottomY), ctx.stroke(), ctx.font = this.font(10), ctx.textBaseline = "middle";
+          ctx.beginPath(), ctx.moveTo(0, bottomY), ctx.lineTo(w7, bottomY), ctx.stroke(), ctx.font = this.font(10), ctx.textBaseline = "middle";
           for (let i = 0; i < data.length; i++) {
             let d = data[i], gi = groups2.indexOf(d.group), bx = xOf(d.start), bw = Math.max(2, xOf(d.end) - bx), by = marginTop + gi * laneH + (laneH - BAR_H) / 2, fillHex = categoricalColor(gi);
             ctx.fillStyle = fillHex;
@@ -42340,9 +42340,9 @@ ${description}` : label4)
             height: auto;
         `, this.canvas = canvas, this.ctx = canvas.getContext("2d"), canvasContainer.appendChild(canvas), wrapper.appendChild(toolbar), wrapper.appendChild(settings), wrapper.appendChild(canvasContainer), wrapper;
         }
-        _createButton(text3, onClick) {
+        _createButton(text5, onClick) {
           let btn2 = document.createElement("button");
-          return btn2.textContent = text3, btn2.style.cssText = `
+          return btn2.textContent = text5, btn2.style.cssText = `
             padding: 8px 12px;
             border: 1px solid var(--cl-border-dark);
             border-radius: var(--cl-radius-sm);
@@ -42356,8 +42356,8 @@ ${description}` : label4)
             btn2.style.background = "var(--cl-bg)", btn2.style.transform = "translateY(0)";
           }, btn2.onclick = onClick, btn2;
         }
-        _createToolButton(text3, tool) {
-          return this._createButton(text3, () => {
+        _createToolButton(text5, tool) {
+          return this._createButton(text5, () => {
             this.currentTool = tool, this._updateToolButtons();
           });
         }
@@ -42404,9 +42404,9 @@ ${description}` : label4)
           });
           return panel.appendChild(lineWidth), panel;
         }
-        _createLabel(text3) {
+        _createLabel(text5) {
           let label4 = document.createElement("span");
-          return label4.textContent = text3, label4.style.color = "var(--cl-text-secondary)", label4;
+          return label4.textContent = text5, label4.style.color = "var(--cl-text-secondary)", label4;
         }
         _createNumberInput(value2, min, max, onChange) {
           let input2 = document.createElement("input");
@@ -42487,12 +42487,12 @@ ${description}` : label4)
               y: pos.y - this.selectedElement.y
             });
           else if (this.currentTool === "text") {
-            let text3 = prompt("Enter text:");
-            text3 && (this.elements.push({
+            let text5 = prompt("Enter text:");
+            text5 && (this.elements.push({
               type: "text",
               x: pos.x,
               y: pos.y,
-              text: text3,
+              text: text5,
               fontSize: this.settings.fontSize,
               fontFamily: this.settings.fontFamily,
               color: this.settings.textColor
@@ -42564,8 +42564,8 @@ ${description}` : label4)
             let scale = Math.min(
               this.canvas.width / this.backgroundImage.width,
               this.canvas.height / this.backgroundImage.height
-            ), w6 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) - w6) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) - h2) / 2;
-            ctx.drawImage(this.backgroundImage, x, y, w6, h2);
+            ), w7 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) - w7) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) - h2) / 2;
+            ctx.drawImage(this.backgroundImage, x, y, w7, h2);
           }
           this.elements.forEach((el4) => this._drawElement(el4)), this.tempShape && this._drawElement(this.tempShape, !0), this.selectedElement && this._drawSelection(this.selectedElement);
         }
@@ -42575,8 +42575,8 @@ ${description}` : label4)
             ctx.font = `${el4.fontSize}px ${el4.fontFamily}`, ctx.fillStyle = el4.color, ctx.fillText(el4.text, el4.x, el4.y);
           else if (el4.type === "rect") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth;
-            let w6 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.fillRect(el4.x, el4.y, w6, h2), ctx.strokeRect(el4.x, el4.y, w6, h2);
+            let w7 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.fillRect(el4.x, el4.y, w7, h2), ctx.strokeRect(el4.x, el4.y, w7, h2);
           } else if (el4.type === "circle") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth, ctx.beginPath();
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
@@ -42600,8 +42600,8 @@ ${description}` : label4)
             let metrics = ctx.measureText(el4.text);
             ctx.strokeRect(el4.x - 2, el4.y - el4.fontSize - 2, metrics.width + 4, el4.fontSize + 4);
           } else if (el4.type === "rect") {
-            let w6 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.strokeRect(el4.x - 2, el4.y - 2, w6 + 4, h2 + 4);
+            let w7 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.strokeRect(el4.x - 2, el4.y - 2, w7 + 4, h2 + 4);
           } else if (el4.type === "circle") {
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
             ctx.beginPath(), ctx.ellipse(cx, cy, rx + 2, ry + 2, 0, 0, Math.PI * 2), ctx.stroke();
@@ -42636,8 +42636,8 @@ ${description}` : label4)
           let pngWithMetadata = this._addPNGTextChunk(array, "MapEditor", JSON.stringify(metadata)), blob = new Blob([pngWithMetadata], { type: "image/png" }), link = document.createElement("a");
           link.download = `${nextUid("map-edited")}.png`, link.href = URL.createObjectURL(blob), link.click(), URL.revokeObjectURL(link.href), console.log("✅ PNG exported with embedded metadata"), console.log("📊 Metadata:", metadata);
         }
-        _addPNGTextChunk(pngData, keyword, text3) {
-          let iendPosition = pngData.length - 12, keywordBytes = new TextEncoder().encode(keyword), textBytes = new TextEncoder().encode(text3), chunkData = new Uint8Array(keywordBytes.length + 1 + textBytes.length);
+        _addPNGTextChunk(pngData, keyword, text5) {
+          let iendPosition = pngData.length - 12, keywordBytes = new TextEncoder().encode(keyword), textBytes = new TextEncoder().encode(text5), chunkData = new Uint8Array(keywordBytes.length + 1 + textBytes.length);
           chunkData.set(keywordBytes, 0), chunkData[keywordBytes.length] = 0, chunkData.set(textBytes, keywordBytes.length + 1);
           let chunkType = new TextEncoder().encode("tEXt"), chunkLength = chunkData.length, chunk = new Uint8Array(12 + chunkLength), view = new DataView(chunk.buffer);
           view.setUint32(0, chunkLength, !1), chunk.set(chunkType, 4), chunk.set(chunkData, 8);
@@ -42701,9 +42701,9 @@ ${description}` : label4)
                   break;
                 }
               if (nullIndex !== -1 && new TextDecoder().decode(chunkData.subarray(0, nullIndex)) === "MapEditor") {
-                let text3 = new TextDecoder().decode(chunkData.subarray(nullIndex + 1));
+                let text5 = new TextDecoder().decode(chunkData.subarray(nullIndex + 1));
                 try {
-                  return JSON.parse(text3);
+                  return JSON.parse(text5);
                 } catch (e) {
                   console.error("Failed to parse metadata:", e);
                 }
@@ -43073,9 +43073,9 @@ ${description}` : label4)
             }
           })).mount(panel), panel;
         }
-        _createLabel(text3) {
+        _createLabel(text5) {
           let label4 = document.createElement("span");
-          return label4.textContent = text3, label4.style.cssText = `
+          return label4.textContent = text5, label4.style.cssText = `
             color: var(--cl-text-secondary);
             font-size: var(--cl-font-size-lg);
         `, label4;
@@ -43096,8 +43096,8 @@ ${description}` : label4)
           });
         }
         _setupCanvas() {
-          let dpr = window.devicePixelRatio || 1, rect2 = this.canvas.getBoundingClientRect(), w6 = rect2.width || this.width, h2 = rect2.height || this.height;
-          this.canvas.width = w6 * dpr, this.canvas.height = h2 * dpr, this.ctx.scale(dpr, dpr), this.canvas.style.width = w6 + "px", this.canvas.style.height = "auto";
+          let dpr = window.devicePixelRatio || 1, rect2 = this.canvas.getBoundingClientRect(), w7 = rect2.width || this.width, h2 = rect2.height || this.height;
+          this.canvas.width = w7 * dpr, this.canvas.height = h2 * dpr, this.ctx.scale(dpr, dpr), this.canvas.style.width = w7 + "px", this.canvas.style.height = "auto";
         }
         _setupEventListeners() {
           this.canvas.addEventListener("mousedown", (e) => this._handleMouseDown(e)), this.canvas.addEventListener("mousemove", (e) => this._handleMouseMove(e)), this.canvas.addEventListener("mouseup", (e) => this._handleMouseUp(e)), this.canvas.addEventListener("dblclick", (e) => this._handleDoubleClick(e)), this._handleKeyDown = (e) => {
@@ -43129,25 +43129,25 @@ ${description}` : label4)
               y: pos.y - this.selectedElement.y
             });
           else if (this.currentTool === "text") {
-            let text3 = prompt(i18n_default.t("webPainter.promptText"));
-            text3 && (this.elements.push({
+            let text5 = prompt(i18n_default.t("webPainter.promptText"));
+            text5 && (this.elements.push({
               type: "text",
               layerId: this.currentLayerId,
               x: pos.x,
               y: pos.y,
-              text: text3,
+              text: text5,
               fontSize: this.settings.fontSize,
               fontFamily: this.settings.fontFamily,
               color: this.settings.textColor
             }), this._saveHistory());
           } else if (this.currentTool === "marker") {
-            let text3 = prompt(i18n_default.t("webPainter.promptPin"));
-            text3 !== null && (this.elements.push({
+            let text5 = prompt(i18n_default.t("webPainter.promptPin"));
+            text5 !== null && (this.elements.push({
               type: "marker",
               layerId: this.currentLayerId,
               x: pos.x,
               y: pos.y,
-              text: text3,
+              text: text5,
               fontSize: this.settings.fontSize,
               fontFamily: this.settings.fontFamily,
               color: this.settings.textColor,
@@ -43255,8 +43255,8 @@ ${description}` : label4)
             let scale = Math.min(
               this.canvas.width / this.backgroundImage.width,
               this.canvas.height / this.backgroundImage.height
-            ) / (window.devicePixelRatio || 1), w6 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) / this.zoom - w6) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) / this.zoom - h2) / 2;
-            ctx.drawImage(this.backgroundImage, x, y, w6, h2);
+            ) / (window.devicePixelRatio || 1), w7 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) / this.zoom - w7) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) / this.zoom - h2) / 2;
+            ctx.drawImage(this.backgroundImage, x, y, w7, h2);
           }
           let visibleLayerIds = new Set(
             this.layers.filter((l) => l.visible).map((l) => l.id)
@@ -43271,8 +43271,8 @@ ${description}` : label4)
             ctx.font = `${el4.fontSize}px ${el4.fontFamily}`, ctx.fillStyle = el4.color, ctx.fillText(el4.text, el4.x, el4.y);
           else if (el4.type === "rect") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth;
-            let w6 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.fillRect(el4.x, el4.y, w6, h2), ctx.strokeRect(el4.x, el4.y, w6, h2);
+            let w7 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.fillRect(el4.x, el4.y, w7, h2), ctx.strokeRect(el4.x, el4.y, w7, h2);
           } else if (el4.type === "circle") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth, ctx.beginPath();
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
@@ -43309,8 +43309,8 @@ ${description}` : label4)
             let metrics = ctx.measureText(el4.text);
             ctx.strokeRect(el4.x - 2, el4.y - el4.fontSize - 2, metrics.width + 4, el4.fontSize + 4);
           } else if (el4.type === "rect") {
-            let w6 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.strokeRect(el4.x - 2, el4.y - 2, w6 + 4, h2 + 4);
+            let w7 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.strokeRect(el4.x - 2, el4.y - 2, w7 + 4, h2 + 4);
           } else if (el4.type === "circle") {
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
             ctx.beginPath(), ctx.ellipse(cx, cy, rx + 2, ry + 2, 0, 0, Math.PI * 2), ctx.stroke();
@@ -43370,8 +43370,8 @@ ${description}` : label4)
           let pngWithMetadata = this._addPNGTextChunk(array, "MapEditor", JSON.stringify(metadata)), blob = new Blob([pngWithMetadata], { type: "image/png" }), link = document.createElement("a");
           link.download = `${i18n_default.t("webPainter.exportFilename")}${nextUid("map-export")}.png`, link.href = URL.createObjectURL(blob), link.click(), URL.revokeObjectURL(link.href), console.log(i18n_default.t("webPainter.exportSuccess")), console.log(i18n_default.t("webPainter.metadataLabel"), metadata);
         }
-        _addPNGTextChunk(pngData, keyword, text3) {
-          let iendPosition = pngData.length - 12, keywordBytes = new TextEncoder().encode(keyword), textBytes = new TextEncoder().encode(text3), chunkData = new Uint8Array(keywordBytes.length + 1 + textBytes.length);
+        _addPNGTextChunk(pngData, keyword, text5) {
+          let iendPosition = pngData.length - 12, keywordBytes = new TextEncoder().encode(keyword), textBytes = new TextEncoder().encode(text5), chunkData = new Uint8Array(keywordBytes.length + 1 + textBytes.length);
           chunkData.set(keywordBytes, 0), chunkData[keywordBytes.length] = 0, chunkData.set(textBytes, keywordBytes.length + 1);
           let chunkType = new TextEncoder().encode("tEXt"), chunkLength = chunkData.length, chunk = new Uint8Array(12 + chunkLength), view = new DataView(chunk.buffer);
           view.setUint32(0, chunkLength, !1), chunk.set(chunkType, 4), chunk.set(chunkData, 8);
@@ -43456,9 +43456,9 @@ ${description}` : label4)
                   break;
                 }
               if (nullIndex !== -1 && new TextDecoder().decode(chunkData.subarray(0, nullIndex)) === "MapEditor") {
-                let text3 = new TextDecoder().decode(chunkData.subarray(nullIndex + 1));
+                let text5 = new TextDecoder().decode(chunkData.subarray(nullIndex + 1));
                 try {
-                  return JSON.parse(text3);
+                  return JSON.parse(text5);
                 } catch (e) {
                   console.error(i18n_default.t("webPainter.parseMetaFailed"), e);
                 }
@@ -43525,11 +43525,11 @@ ${description}` : label4)
         _addMapUI() {
           let toolbar = this.element.querySelector(".map-editor-toolbar");
           if (!toolbar) return;
-          let strings = i18n_default.getComponentStrings("osmMapEditor");
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor");
           this._addSeparator(toolbar);
           let mapBtn = new EditorButton({
             type: "custom",
-            label: strings.toggleMap || "Map",
+            label: strings2.toggleMap || "Map",
             theme: "gradient",
             onClick: () => this._toggleMap()
           });
@@ -43548,14 +43548,14 @@ ${description}` : label4)
           areaBtn.mount(toolbar), this._childComponents.add(areaBtn), this._areaBtn = areaBtn, this._addSeparator(toolbar);
           let exportBtn = new EditorButton({
             type: EditorButton.TYPES.EXPORT_JSON,
-            label: strings.exportGeoJSON || "Export GeoJSON",
+            label: strings2.exportGeoJSON || "Export GeoJSON",
             theme: "gradient",
             onClick: () => this._exportGeoJSON()
           });
           exportBtn.mount(toolbar), this._childComponents.add(exportBtn);
           let importBtn = new UploadButton({
             accept: ".json,.geojson",
-            label: strings.importGeoJSON || "Import GeoJSON",
+            label: strings2.importGeoJSON || "Import GeoJSON",
             size: "small",
             onSelect: (files) => this._importGeoJSON(files[0])
           });
@@ -43569,7 +43569,7 @@ ${description}` : label4)
         // 地圖容器
         // ============================================
         _createMapContainer() {
-          let strings = i18n_default.getComponentStrings("osmMapEditor"), container = document.createElement("div");
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor"), container = document.createElement("div");
           container.style.cssText = `
             display: none;
             position: fixed;
@@ -43590,9 +43590,9 @@ ${description}` : label4)
             align-items: center;
         `;
           let title = document.createElement("h3");
-          title.textContent = `🗺️ ${this.constructor.MAP_TITLE || strings.mapTitle || "OpenStreetMap"}`, title.style.margin = "0";
+          title.textContent = `🗺️ ${this.constructor.MAP_TITLE || strings2.mapTitle || "OpenStreetMap"}`, title.style.margin = "0";
           let closeBtn = document.createElement("button");
-          closeBtn.textContent = `✕ ${strings.close || "Close"}`, closeBtn.style.cssText = `
+          closeBtn.textContent = `✕ ${strings2.close || "Close"}`, closeBtn.style.cssText = `
             background: var(--cl-danger);
             color: var(--cl-text-inverse);
             border: none;
@@ -43625,7 +43625,7 @@ ${description}` : label4)
             box-shadow: 0 0 0 9999px var(--cl-bg-overlay-soft-hover);
         `;
           let frameLabel = document.createElement("div");
-          frameLabel.textContent = `📸 ${strings.captureHint || "Capture Area"} ${this.width}×${this.height}px`, frameLabel.style.cssText = `
+          frameLabel.textContent = `📸 ${strings2.captureHint || "Capture Area"} ${this.width}×${this.height}px`, frameLabel.style.cssText = `
             position: absolute;
             top: -35px; left: 50%;
             transform: translateX(-50%);
@@ -43651,7 +43651,7 @@ ${description}` : label4)
         `;
           let captureButton = new EditorButton({
             type: "custom",
-            label: strings.captureMap || "Capture Map",
+            label: strings2.captureMap || "Capture Map",
             theme: "gradient",
             variant: "primary",
             onClick: () => this._captureMap()
@@ -43673,10 +43673,10 @@ ${description}` : label4)
           }), layerSelector.onchange = (e) => this._switchTileLayer(e.target.value), controls.appendChild(layerSelector);
           let hint = document.createElement("div"), hintBox = document.createElement("div");
           hintBox.style.cssText = "background: var(--cl-bg-secondary); padding: 12px; border-radius: var(--cl-radius-md); font-size: var(--cl-font-size-md); color: var(--cl-text-secondary); line-height: 1.8;", hintBox.innerHTML = `
-                <div>🗺️ ${strings.hintDrag || "Drag to adjust position"}</div>
-                <div>🔍 ${strings.hintZoom || "Scroll to zoom"}</div>
-                <div>📸 ${strings.hintCapture || "Capture frame content"}</div>
-                <div>📏 ${strings.hintMeasure || "Use toolbar to measure"}</div>
+                <div>🗺️ ${strings2.hintDrag || "Drag to adjust position"}</div>
+                <div>🔍 ${strings2.hintZoom || "Scroll to zoom"}</div>
+                <div>📸 ${strings2.hintCapture || "Capture frame content"}</div>
+                <div>📏 ${strings2.hintMeasure || "Use toolbar to measure"}</div>
         `, hint.appendChild(hintBox), controls.appendChild(hint), mapWrapper.appendChild(mapDiv), mapWrapper.appendChild(captureFrame2), mapWrapper.appendChild(controls), this.showCoords && this._createCoordPanel(mapWrapper), this.showScale && this._createScaleControl(mapWrapper), this.showCompass && this._createCompassControl(mapWrapper), container.appendChild(header), container.appendChild(mapWrapper), document.body.appendChild(container), this.mapContainer = container, this._mapDiv = mapDiv, this._mapWrapper = mapWrapper;
         }
         // ============================================
@@ -43734,7 +43734,7 @@ ${description}` : label4)
             ModalPanel.alert({ message: i18n_default.t("osmMapEditor.mapNotReady") });
             return;
           }
-          let strings = i18n_default.getComponentStrings("osmMapEditor");
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor");
           try {
             let frameRect = this._captureFrame.getBoundingClientRect(), mapRect = this._mapDiv.getBoundingClientRect(), x = frameRect.left - mapRect.left, y = frameRect.top - mapRect.top, fullCanvas = await this.leafletMap.captureToCanvas();
             try {
@@ -43754,7 +43754,7 @@ ${description}` : label4)
               this.width,
               this.height
             ), this.setBackgroundImage(cropped.toDataURL("image/png")), this._toggleMap(), ModalPanel.alert({
-              message: `${strings.captureSuccess || "Map captured"} (${this.width}×${this.height}px)`
+              message: `${strings2.captureSuccess || "Map captured"} (${this.width}×${this.height}px)`
             });
           } catch (error) {
             console.warn("OSMMapEditor: native capture failed, trying html2canvas", error);
@@ -43777,10 +43777,10 @@ ${description}` : label4)
                 this.width,
                 this.height
               ), this.setBackgroundImage(cropped.toDataURL("image/png")), this._toggleMap(), ModalPanel.alert({
-                message: `${strings.captureSuccess || "Map captured"} (${this.width}×${this.height}px)`
+                message: `${strings2.captureSuccess || "Map captured"} (${this.width}×${this.height}px)`
               });
             } catch (fallbackError) {
-              console.error("OSMMapEditor: html2canvas failed", fallbackError), ModalPanel.alert({ message: strings.captureFailed || "Capture failed" });
+              console.error("OSMMapEditor: html2canvas failed", fallbackError), ModalPanel.alert({ message: strings2.captureFailed || "Capture failed" });
             }
           }
         }
@@ -43795,7 +43795,7 @@ ${description}` : label4)
         // 座標面板
         // ============================================
         _createCoordPanel(mapWrapper) {
-          let strings = i18n_default.getComponentStrings("osmMapEditor"), panel = document.createElement("div");
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor"), panel = document.createElement("div");
           panel.style.cssText = `
             position: absolute;
             bottom: 10px; left: 10px;
@@ -43811,11 +43811,11 @@ ${description}` : label4)
           let coordDisplay = document.createElement("div");
           coordDisplay.style.cssText = "margin-bottom: 8px; line-height: 1.6;", coordDisplay.innerHTML = `
             <div>
-                <span>${strings.latitude || "Lat"}:</span>
+                <span>${strings2.latitude || "Lat"}:</span>
                 <span class="coord-lat">--</span>
             </div>
             <div>
-                <span>${strings.longitude || "Lng"}:</span>
+                <span>${strings2.longitude || "Lng"}:</span>
                 <span class="coord-lng">--</span>
             </div>
         `, coordDisplay.querySelectorAll(":scope > div").forEach((row2, i) => {
@@ -43826,7 +43826,7 @@ ${description}` : label4)
           let formatToggle = document.createElement("div");
           formatToggle.style.cssText = "display: flex; gap: 5px; border-top: 1px solid var(--cl-border-light); padding-top: 8px;";
           let ddBtn = document.createElement("button");
-          ddBtn.textContent = strings.coordDD || "DD", ddBtn.style.cssText = `
+          ddBtn.textContent = strings2.coordDD || "DD", ddBtn.style.cssText = `
             flex: 1; padding: 4px 8px;
             border: 1px solid var(--cl-primary);
             background: var(--cl-primary);
@@ -43834,7 +43834,7 @@ ${description}` : label4)
             border-radius: var(--cl-radius-sm); cursor: pointer; font-size: var(--cl-font-size-sm);
         `;
           let dmsBtn = document.createElement("button");
-          dmsBtn.textContent = strings.coordDMS || "DMS", dmsBtn.style.cssText = `
+          dmsBtn.textContent = strings2.coordDMS || "DMS", dmsBtn.style.cssText = `
             flex: 1; padding: 4px 8px;
             border: 1px solid var(--cl-primary);
             background: var(--cl-bg);
@@ -43891,8 +43891,8 @@ ${description}` : label4)
         }
         _updateScaleDisplay(zoom, lat = 25) {
           if (!this._scaleTextEl || !this._scaleLineEl) return;
-          let strings = i18n_default.getComponentStrings("osmMapEditor"), distance2 = 40075016686e-3 * Math.cos(lat * Math.PI / 180) / Math.pow(2, zoom + 8) * 100, unit = strings.meters || "m", displayDistance = distance2;
-          distance2 >= 1e3 && (displayDistance = distance2 / 1e3, unit = strings.kilometers || "km");
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor"), distance2 = 40075016686e-3 * Math.cos(lat * Math.PI / 180) / Math.pow(2, zoom + 8) * 100, unit = strings2.meters || "m", displayDistance = distance2;
+          distance2 >= 1e3 && (displayDistance = distance2 / 1e3, unit = strings2.kilometers || "km");
           let rounded2;
           displayDistance >= 100 ? rounded2 = Math.round(displayDistance / 100) * 100 : displayDistance >= 10 ? rounded2 = Math.round(displayDistance / 10) * 10 : displayDistance >= 1 ? rounded2 = Math.round(displayDistance) : rounded2 = Math.round(displayDistance * 10) / 10;
           let scaleWidth = 100 * (rounded2 / displayDistance);
@@ -43902,7 +43902,7 @@ ${description}` : label4)
         // 指北針
         // ============================================
         _createCompassControl(mapWrapper) {
-          let strings = i18n_default.getComponentStrings("osmMapEditor"), compass = document.createElement("div");
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor"), compass = document.createElement("div");
           compass.style.cssText = `
             position: absolute;
             top: 10px; right: 10px;
@@ -43917,7 +43917,7 @@ ${description}` : label4)
             cursor: pointer;
         `;
           let canvas = document.createElement("canvas"), dpr = Math.max(1, window.devicePixelRatio || 1);
-          canvas.width = Math.round(40 * dpr), canvas.height = Math.round(40 * dpr), canvas.style.width = "40px", canvas.style.height = "40px", canvas.setAttribute("aria-hidden", "true"), compass.appendChild(canvas), compass.title = strings.compass || "Compass - Click to reset", compass.onclick = () => {
+          canvas.width = Math.round(40 * dpr), canvas.height = Math.round(40 * dpr), canvas.style.width = "40px", canvas.style.height = "40px", canvas.setAttribute("aria-hidden", "true"), compass.appendChild(canvas), compass.title = strings2.compass || "Compass - Click to reset", compass.onclick = () => {
             this.leafletMap && this.leafletMap.map && this.leafletMap.map.setBearing && this.leafletMap.map.setBearing(0);
           }, mapWrapper.appendChild(compass), this.compassControl = compass, this._compassCanvas = canvas, this._drawCompass(), this._offCompassTheme && this._offCompassTheme(), this._offCompassTheme = onThemeChange(() => this._drawCompass());
         }
@@ -43942,7 +43942,7 @@ ${description}` : label4)
             this._exitMeasureMode();
           else {
             this._exitMeasureMode(), this.measureMode = mode, this.measurePoints = [], this._updateMeasureButtonStyles(), this.leafletMap && this.leafletMap.map && (this.leafletMap.map.getContainer().style.cursor = "crosshair");
-            let strings = i18n_default.getComponentStrings("osmMapEditor"), hint = mode === "distance" ? strings.distanceHint || "Click to add points, double-click to finish" : strings.areaHint || "Click to add vertices, double-click to close";
+            let strings2 = i18n_default.getComponentStrings("osmMapEditor"), hint = mode === "distance" ? strings2.distanceHint || "Click to add points, double-click to finish" : strings2.areaHint || "Click to add vertices, double-click to close";
             this._showMeasureTooltip(hint);
           }
         }
@@ -43952,7 +43952,7 @@ ${description}` : label4)
         _updateMeasureButtonStyles() {
           this._distanceBtn && (this._distanceBtn.active = this.measureMode === "distance"), this._areaBtn && (this._areaBtn.active = this.measureMode === "area");
         }
-        _showMeasureTooltip(text3) {
+        _showMeasureTooltip(text5) {
           this._mapWrapper && (this.measureTooltip || (this.measureTooltip = document.createElement("div"), this.measureTooltip.style.cssText = `
                 position: absolute;
                 top: 60px; left: 50%;
@@ -43964,7 +43964,7 @@ ${description}` : label4)
                 font-size: var(--cl-font-size-lg);
                 z-index: 2000;
                 white-space: nowrap;
-            `, this._mapWrapper.appendChild(this.measureTooltip)), this.measureTooltip.textContent = text3, this.measureTooltip.style.display = "block");
+            `, this._mapWrapper.appendChild(this.measureTooltip)), this.measureTooltip.textContent = text5, this.measureTooltip.style.display = "block");
         }
         _hideMeasureTooltip() {
           this.measureTooltip && (this.measureTooltip.style.display = "none");
@@ -43976,7 +43976,7 @@ ${description}` : label4)
         }
         _updateMeasureDisplay() {
           if (!this.leafletMap || !this.leafletMap.map) return;
-          let map = this.leafletMap.map, strings = i18n_default.getComponentStrings("osmMapEditor");
+          let map = this.leafletMap.map, strings2 = i18n_default.getComponentStrings("osmMapEditor");
           if (this._clearMeasureLayer(), this.measurePoints.length !== 0 && (this.measurePoints.forEach((point2, index) => {
             let marker = L.circleMarker([point2.lat, point2.lng], {
               radius: 6,
@@ -44000,7 +44000,7 @@ ${description}` : label4)
               }).addTo(map);
               let distance2 = this._calculateTotalDistance(this.measurePoints);
               this._showMeasureTooltip(
-                `${strings.totalDistance || "Total"}: ${this._formatDistance(distance2)}`
+                `${strings2.totalDistance || "Total"}: ${this._formatDistance(distance2)}`
               );
             } else if (this.measureMode === "area") {
               let closed = [...latlngs, latlngs[0]];
@@ -44013,39 +44013,39 @@ ${description}` : label4)
               }).addTo(map), this.measurePoints.length >= 3) {
                 let area2 = this._calculatePolygonArea(this.measurePoints);
                 this._showMeasureTooltip(
-                  `${strings.area || "Area"}: ${this._formatArea(area2)}`
+                  `${strings2.area || "Area"}: ${this._formatArea(area2)}`
                 );
               } else
-                this._showMeasureTooltip(strings.needMorePoints || "Need at least 3 points");
+                this._showMeasureTooltip(strings2.needMorePoints || "Need at least 3 points");
             }
           }
         }
         _finishDistanceMeasure() {
-          let strings = i18n_default.getComponentStrings("osmMapEditor");
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor");
           if (this.measurePoints.length < 2) {
-            ModalPanel.alert({ message: strings.needTwoPoints || "Need at least 2 points" });
+            ModalPanel.alert({ message: strings2.needTwoPoints || "Need at least 2 points" });
             return;
           }
           let distance2 = this._calculateTotalDistance(this.measurePoints);
           ModalPanel.alert({
-            message: `📏 ${strings.distanceResult || "Distance"}
+            message: `📏 ${strings2.distanceResult || "Distance"}
 
-${strings.totalDistance || "Total"}: ${this._formatDistance(distance2)}
-${strings.pointCount || "Points"}: ${this.measurePoints.length}`
+${strings2.totalDistance || "Total"}: ${this._formatDistance(distance2)}
+${strings2.pointCount || "Points"}: ${this.measurePoints.length}`
           }), this._exitMeasureMode();
         }
         _finishAreaMeasure() {
-          let strings = i18n_default.getComponentStrings("osmMapEditor");
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor");
           if (this.measurePoints.length < 3) {
-            ModalPanel.alert({ message: strings.needThreePoints || "Need at least 3 points" });
+            ModalPanel.alert({ message: strings2.needThreePoints || "Need at least 3 points" });
             return;
           }
           let area2 = this._calculatePolygonArea(this.measurePoints);
           ModalPanel.alert({
-            message: `📐 ${strings.areaResult || "Area"}
+            message: `📐 ${strings2.areaResult || "Area"}
 
-${strings.area || "Area"}: ${this._formatArea(area2)}
-${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
+${strings2.area || "Area"}: ${this._formatArea(area2)}
+${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           }), this._exitMeasureMode();
         }
         // ============================================
@@ -44080,13 +44080,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
         /** 格式化距離 */
         _formatDistance(meters) {
-          let strings = i18n_default.getComponentStrings("osmMapEditor");
-          return meters >= 1e3 ? `${(meters / 1e3).toFixed(2)} ${strings.kilometers || "km"}` : `${meters.toFixed(1)} ${strings.meters || "m"}`;
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor");
+          return meters >= 1e3 ? `${(meters / 1e3).toFixed(2)} ${strings2.kilometers || "km"}` : `${meters.toFixed(1)} ${strings2.meters || "m"}`;
         }
         /** 格式化面積 */
         _formatArea(sqMeters) {
-          let strings = i18n_default.getComponentStrings("osmMapEditor");
-          return sqMeters >= 1e6 ? `${(sqMeters / 1e6).toFixed(4)} ${strings.squareKilometers || "km²"}` : sqMeters >= 1e4 ? `${(sqMeters / 1e4).toFixed(4)} ${strings.hectares || "ha"}` : `${sqMeters.toFixed(2)} ${strings.squareMeters || "m²"}`;
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor");
+          return sqMeters >= 1e6 ? `${(sqMeters / 1e6).toFixed(4)} ${strings2.squareKilometers || "km²"}` : sqMeters >= 1e4 ? `${(sqMeters / 1e4).toFixed(4)} ${strings2.hectares || "ha"}` : `${sqMeters.toFixed(2)} ${strings2.squareMeters || "m²"}`;
         }
         // ============================================
         // GeoJSON 匯入/匯出
@@ -44124,7 +44124,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             }
           }, blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/geo+json" }), link = document.createElement("a");
           link.download = `${nextUid("map-data")}.geojson`, link.href = URL.createObjectURL(blob), link.click(), URL.revokeObjectURL(link.href);
-          let strings = i18n_default.getComponentStrings("osmMapEditor");
+          let strings2 = i18n_default.getComponentStrings("osmMapEditor");
           ModalPanel.alert({
             message: i18n_default.t("osmMapEditor.exportSuccess", { count: features.length }) || `Exported ${features.length} features`
           });
@@ -44186,7 +44186,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               return;
             }
             try {
-              let text3 = await file.text(), geojsonData = JSON.parse(text3);
+              let text5 = await file.text(), geojsonData = JSON.parse(text5);
               if (!geojsonData.type || geojsonData.type !== "FeatureCollection" && geojsonData.type !== "Feature")
                 throw new Error("Invalid GeoJSON");
               let map = this.leafletMap.map, features = geojsonData.type === "FeatureCollection" ? geojsonData.features : [geojsonData], importCount = 0, bounds2 = L.latLngBounds();
@@ -44742,8 +44742,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function groupBy(rows, keyFns) {
     let fns = (Array.isArray(keyFns) ? keyFns : [keyFns]).map((k) => typeof k == "function" ? k : (r) => r[k]), map = /* @__PURE__ */ new Map();
     for (let row2 of rows) {
-      let keys2 = fns.map((f2) => keyOf2(f2(row2))), key2 = keys2.join(""), g = map.get(key2);
-      g || (g = { key: keys2.join(" / "), keys: keys2, rows: [] }, map.set(key2, g)), g.rows.push(row2);
+      let keys3 = fns.map((f2) => keyOf2(f2(row2))), key2 = keys3.join(""), g = map.get(key2);
+      g || (g = { key: keys3.join(" / "), keys: keys3, rows: [] }, map.set(key2, g)), g.rows.push(row2);
     }
     return [...map.values()];
   }
@@ -44754,8 +44754,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function pivot(rows, { x, series, y }) {
     let xLabels = groupBy(rows, x.key || x.field).map((g) => g.key), xIndex = new Map(xLabels.map((l, i) => [l, i])), seriesLabels = groupBy(rows, series.key || series.field).map((g) => g.key), cell = /* @__PURE__ */ new Map();
     for (let row2 of rows) {
-      let xk = keyOf2(typeof (x.key || x.field) == "function" ? (x.key || x.field)(row2) : row2[x.field]), sk = keyOf2(typeof (series.key || series.field) == "function" ? (series.key || series.field)(row2) : row2[series.field]), id = seriesLabels.indexOf(sk) + "|" + xIndex.get(xk);
-      cell.has(id) || cell.set(id, []), cell.get(id).push(row2);
+      let xk = keyOf2(typeof (x.key || x.field) == "function" ? (x.key || x.field)(row2) : row2[x.field]), sk = keyOf2(typeof (series.key || series.field) == "function" ? (series.key || series.field)(row2) : row2[series.field]), id2 = seriesLabels.indexOf(sk) + "|" + xIndex.get(xk);
+      cell.has(id2) || cell.set(id2, []), cell.get(id2).push(row2);
     }
     let matrix2 = seriesLabels.map((_, si) => xLabels.map((_2, xi) => {
       let rs = cell.get(si + "|" + xi);
@@ -45626,11 +45626,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     spreadsheetValue: () => spreadsheetValue,
     write: () => write
   });
-  function fail(code, message) {
+  function fail2(code, message) {
     let error = new Error(message);
     throw error.code = code, error;
   }
-  function check2(signal) {
+  function check3(signal) {
     if (signal?.aborted) throw new DOMException("Export cancelled.", "AbortError");
   }
   function clean2(value2) {
@@ -45657,12 +45657,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function clamp7(value2, min, max) {
     return Math.min(max, Math.max(min, value2));
   }
-  function integer2(value2) {
+  function integer3(value2) {
     return Math.round(number2(value2));
   }
   function color(value2, fallback2 = "000000") {
-    let text3 = String(value2 || "").replace(/^#/, "");
-    return /^[0-9a-f]{6}$/i.test(text3) ? text3.toUpperCase() : fallback2;
+    let text5 = String(value2 || "").replace(/^#/, "");
+    return /^[0-9a-f]{6}$/i.test(text5) ? text5.toUpperCase() : fallback2;
   }
   function font(value2, fallback2 = "Arial") {
     let name = clean2(value2 || "").trim();
@@ -45672,7 +45672,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (value2 instanceof Uint8Array) return value2;
     if (value2 instanceof ArrayBuffer) return new Uint8Array(value2);
     if (ArrayBuffer.isView(value2)) return new Uint8Array(value2.buffer, value2.byteOffset, value2.byteLength);
-    fail("PDF_OFFICE_IMAGE_DATA", "Invalid image data.");
+    fail2("PDF_OFFICE_IMAGE_DATA", "Invalid image data.");
   }
   function relationships(entries) {
     return XML + '<Relationships xmlns="' + REL + '">' + entries.map(
@@ -45680,17 +45680,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ).join("") + "</Relationships>";
   }
   function normalizeItem(item) {
-    let text3 = clean2(item?.text ?? item?.str ?? ""), size3 = clamp7(number2(item?.fontSize, number2(item?.height, 11)), 1, 400);
+    let text5 = clean2(item?.text ?? item?.str ?? ""), size3 = clamp7(number2(item?.fontSize, number2(item?.height, 11)), 1, 400);
     return {
       ...item,
-      text: text3,
+      text: text5,
       x: number2(item?.x),
       y: number2(item?.y),
       width: Math.max(
         0,
         number2(
           item?.width,
-          Array.from(text3).reduce((sum, char) => sum + (char.codePointAt(0) > 255 ? 1 : 0.55), 0) * size3
+          Array.from(text5).reduce((sum, char) => sum + (char.codePointAt(0) > 255 ? 1 : 0.55), 0) * size3
         )
       ),
       height: Math.max(1, number2(item?.height, size3)),
@@ -45706,7 +45706,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let supplied = page2.items?.length ? page2.items : (page2.lines?.length ? page2.lines : page2.paragraphs || []).flatMap(
       (line) => line.items || line.runs || [typeof line == "string" ? { text: line } : line]
     );
-    return supplied.length > 5e4 && fail("PDF_OFFICE_PAGE_TOO_COMPLEX", "Too many text items on one page."), supplied.map(normalizeItem).filter((item) => item.text.trim());
+    return supplied.length > 5e4 && fail2("PDF_OFFICE_PAGE_TOO_COMPLEX", "Too many text items on one page."), supplied.map(normalizeItem).filter((item) => item.text.trim());
   }
   function inferPage(page2) {
     let items = pageItems(page2).map(
@@ -45735,12 +45735,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let cluster = clusters.at(-1);
       (!cluster || cell.x - cluster.x > 6) && (cluster = { id: clusters.length, parent: clusters.length, x: cell.x, rows: /* @__PURE__ */ new Set() }, clusters.push(cluster)), cell.cluster = cluster.id, cluster.rows.add(cell.row);
     }
-    let root = (id) => {
-      let current = id;
+    let root = (id2) => {
+      let current = id2;
       for (; clusters[current].parent !== current; ) current = clusters[current].parent;
-      for (; clusters[id].parent !== id; ) {
-        let next = clusters[id].parent;
-        clusters[id].parent = current, id = next;
+      for (; clusters[id2].parent !== id2; ) {
+        let next = clusters[id2].parent;
+        clusters[id2].parent = current, id2 = next;
       }
       return current;
     };
@@ -45773,14 +45773,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let group3 of rightGroups) {
       if (group3.cells.length < 2 || Math.max(...group3.cells.map((cell) => cell.x)) - Math.min(...group3.cells.map((cell) => cell.x)) <= 6 || new Set(group3.cells.map((cell) => cell.row)).size !== group3.cells.length)
         continue;
-      let id = group3.cells[0].cluster, valid2 = !0;
+      let id2 = group3.cells[0].cluster, valid2 = !0;
       for (let cell of group3.cells.slice(1))
-        if (!unite(id, cell.cluster)) {
+        if (!unite(id2, cell.cluster)) {
           valid2 = !1;
           break;
         }
       if (valid2) {
-        group3.root = root(id), group3.left = Math.min(...group3.cells.map((cell) => cell.x)), usable.push(group3);
+        group3.root = root(id2), group3.left = Math.min(...group3.cells.map((cell) => cell.x)), usable.push(group3);
         for (let cell of group3.cells) cell.align = "right";
       }
     }
@@ -45798,7 +45798,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     let roots = [...new Set(clusters.map((cluster) => root(cluster.id)))].sort(
       (a, b) => clusters[a].x - clusters[b].x
-    ), columns = roots.map((id) => clusters[id].x), indices = new Map(roots.map((id, index) => [id, index])), cellMap = /* @__PURE__ */ new Map();
+    ), columns = roots.map((id2) => clusters[id2].x), indices = new Map(roots.map((id2, index) => [id2, index])), cellMap = /* @__PURE__ */ new Map();
     for (let cell of all) {
       let column = indices.get(root(cell.cluster)), key2 = cell.row + ":" + column, existing = cellMap.get(key2);
       existing ? (existing.text !== cell.text && (existing.text += `
@@ -45818,9 +45818,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     };
   }
   function normalizePages(pages) {
-    return (!Array.isArray(pages) || !pages.length) && fail("PDF_OFFICE_NO_PAGES", "No selected pages to export."), pages.map((page2, index) => {
+    return (!Array.isArray(pages) || !pages.length) && fail2("PDF_OFFICE_NO_PAGES", "No selected pages to export."), pages.map((page2, index) => {
       let width2 = number2(page2.width), height2 = number2(page2.height);
-      return (width2 <= 0 || height2 <= 0 || width2 > 72e3 || height2 > 72e3) && fail("PDF_OFFICE_PAGE_SIZE", "Invalid source page size."), {
+      return (width2 <= 0 || height2 <= 0 || width2 > 72e3 || height2 > 72e3) && fail2("PDF_OFFICE_PAGE_SIZE", "Invalid source page size."), {
         ...page2,
         number: page2.number ?? index + 1,
         width: width2,
@@ -45835,11 +45835,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function picture2(state3, image2) {
     let bytes2 = byteArray(image2.bytes ?? image2.data), extension, mime;
-    bytes2[0] === 137 && bytes2[1] === 80 && bytes2[2] === 78 && bytes2[3] === 71 ? (extension = "png", mime = "image/png") : bytes2[0] === 255 && bytes2[1] === 216 ? (extension = "jpeg", mime = "image/jpeg") : fail("PDF_OFFICE_IMAGE_FORMAT", "Only PNG and JPEG images can be embedded.");
-    let id = state3.media.length + 1, name = "image" + id + "." + extension, record = {
+    bytes2[0] === 137 && bytes2[1] === 80 && bytes2[2] === 78 && bytes2[3] === 71 ? (extension = "png", mime = "image/png") : bytes2[0] === 255 && bytes2[1] === 216 ? (extension = "jpeg", mime = "image/jpeg") : fail2("PDF_OFFICE_IMAGE_FORMAT", "Only PNG and JPEG images can be embedded.");
+    let id2 = state3.media.length + 1, name = "image" + id2 + "." + extension, record = {
       ...image2,
       bytes: bytes2,
-      id,
+      id: id2,
       name,
       extension,
       mime,
@@ -45885,27 +45885,27 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' + defaults2.map(([extension, type]) => '<Default Extension="' + extension + '" ContentType="' + type + '"/>').join("") + state3.overrides.map((entry) => '<Override PartName="' + entry.part + '" ContentType="' + entry.type + '"/>').join("") + "</Types>";
   }
   function progress2(context2, current, total) {
-    check2(context2.signal), context2.onProgress?.({ current, total, phase: "writing" }), check2(context2.signal);
+    check3(context2.signal), context2.onProgress?.({ current, total, phase: "writing" }), check3(context2.signal);
   }
   async function tick2(context2) {
-    await new Promise((resolve) => setTimeout(resolve, 0)), check2(context2.signal);
+    await new Promise((resolve) => setTimeout(resolve, 0)), check3(context2.signal);
   }
-  function wordRun(item, text3) {
-    let size3 = integer2(item.fontSize * 2), properties = '<w:rPr><w:rFonts w:ascii="' + escape(item.fontFamily) + '" w:hAnsi="' + escape(item.fontFamily) + '" w:eastAsia="Noto Sans TC"/>' + (item.bold ? "<w:b/>" : "") + (item.italic ? "<w:i/>" : "") + '<w:color w:val="' + color(item.color) + '"/><w:sz w:val="' + size3 + '"/><w:szCs w:val="' + size3 + '"/></w:rPr>';
-    return String(text3 ?? item.text).split(/(\n|\t)/).map(
+  function wordRun(item, text5) {
+    let size3 = integer3(item.fontSize * 2), properties = '<w:rPr><w:rFonts w:ascii="' + escape(item.fontFamily) + '" w:hAnsi="' + escape(item.fontFamily) + '" w:eastAsia="Noto Sans TC"/>' + (item.bold ? "<w:b/>" : "") + (item.italic ? "<w:i/>" : "") + '<w:color w:val="' + color(item.color) + '"/><w:sz w:val="' + size3 + '"/><w:szCs w:val="' + size3 + '"/></w:rPr>';
+    return String(text5 ?? item.text).split(/(\n|\t)/).map(
       (part) => "<w:r>" + properties + (part === `
 ` ? "<w:br/>" : part === "	" ? "<w:tab/>" : '<w:t xml:space="preserve">' + escape(part) + "</w:t>") + "</w:r>"
     ).join("");
   }
   function section(page2, last) {
-    return "<w:sectPr>" + (last ? "" : '<w:type w:val="nextPage"/>') + '<w:pgSz w:w="' + integer2(page2.width * 20) + '" w:h="' + integer2(page2.height * 20) + '"' + (page2.width > page2.height ? ' w:orient="landscape"' : "") + '/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
+    return "<w:sectPr>" + (last ? "" : '<w:type w:val="nextPage"/>') + '<w:pgSz w:w="' + integer3(page2.width * 20) + '" w:h="' + integer3(page2.height * 20) + '"' + (page2.width > page2.height ? ' w:orient="landscape"' : "") + '/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
   }
   function wordPicture(image2, relation) {
-    let cx = integer2(image2.width * EMU), cy = integer2(image2.height * EMU);
+    let cx = integer3(image2.width * EMU), cy = integer3(image2.height * EMU);
     return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="' + image2.id + '" name="Image ' + image2.id + '"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="' + image2.name + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + relation + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
   }
   async function docx(zip, pages, state3, context2) {
-    pages.some((page2) => page2.width > 1584 || page2.height > 1584) && fail("PDF_OFFICE_PAGE_SIZE", "Word pages cannot exceed 31,680 twips (1,584 pt) on either side.");
+    pages.some((page2) => page2.width > 1584 || page2.height > 1584) && fail2("PDF_OFFICE_PAGE_SIZE", "Word pages cannot exceed 31,680 twips (1,584 pt) on either side.");
     let rels = [
       { id: "rIdStyles", type: NS.r + "/styles", target: "styles.xml" },
       { id: "rIdSettings", type: NS.r + "/settings", target: "settings.xml" }
@@ -45922,18 +45922,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       blocks.sort((a, b) => a.y - b.y || a.x - b.x), blocks.length || blocks.push({ x: 0, y: 0, height: 1, runs: [] });
       let bottom = 0;
       blocks.forEach((block2, blockIndex) => {
-        let before = Math.max(0, block2.y - bottom), indent = Math.max(0, block2.x), runs = block2.runs || [], tabs = runs.slice(1).filter((item, i) => item.x > runs[i].x + runs[i].width + Math.max(5, item.fontSize * 0.7)).map((item) => '<w:tab w:val="left" w:pos="' + integer2(item.x * 20) + '"/>').join(""), text3 = "";
+        let before = Math.max(0, block2.y - bottom), indent = Math.max(0, block2.x), runs = block2.runs || [], tabs = runs.slice(1).filter((item, i) => item.x > runs[i].x + runs[i].width + Math.max(5, item.fontSize * 0.7)).map((item) => '<w:tab w:val="left" w:pos="' + integer3(item.x * 20) + '"/>').join(""), text5 = "";
         for (let run2 = 0; run2 < runs.length; run2++) {
           let item = runs[run2], previous = runs[run2 - 1];
           if (previous) {
             let gap = item.x - (previous.x + previous.width);
-            gap > Math.max(5, item.fontSize * 0.7) ? text3 += wordRun(item, "	") : gap > Math.max(1, item.fontSize * 0.12) && !/[\s]$/.test(previous.text) && !/^\s/.test(item.text) && (text3 += wordRun(item, " "));
+            gap > Math.max(5, item.fontSize * 0.7) ? text5 += wordRun(item, "	") : gap > Math.max(1, item.fontSize * 0.12) && !/[\s]$/.test(previous.text) && !/^\s/.test(item.text) && (text5 += wordRun(item, " "));
           }
-          text3 += wordRun(item);
+          text5 += wordRun(item);
         }
         let end = blockIndex === blocks.length - 1 && index < pages.length - 1 ? section(page2, !1) : "";
         body.push(
-          "<w:p><w:pPr>" + (tabs ? "<w:tabs>" + tabs + "</w:tabs>" : "") + '<w:spacing w:before="' + integer2(before * 20) + '" w:after="0"/><w:ind w:left="' + integer2(indent * 20) + '"/>' + end + "</w:pPr>" + (block2.drawing || text3) + "</w:p>"
+          "<w:p><w:pPr>" + (tabs ? "<w:tabs>" + tabs + "</w:tabs>" : "") + '<w:spacing w:before="' + integer3(before * 20) + '" w:after="0"/><w:ind w:left="' + integer3(indent * 20) + '"/>' + end + "</w:pPr>" + (block2.drawing || text5) + "</w:p>"
         ), bottom = Math.max(bottom, block2.y + block2.height);
       }), progress2(context2, index + 1, pages.length + 1), await tick2(context2);
     }
@@ -45962,16 +45962,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ), state3.warningKeys.add("reverse.warnings.docxReflow");
   }
   function columnName(index) {
-    let value2 = index + 1, text3 = "";
+    let value2 = index + 1, text5 = "";
     for (; value2 > 0; )
-      value2--, text3 = String.fromCharCode(65 + value2 % 26) + text3, value2 = Math.floor(value2 / 26);
-    return text3;
+      value2--, text5 = String.fromCharCode(65 + value2 % 26) + text5, value2 = Math.floor(value2 / 26);
+    return text5;
   }
   function spreadsheetValue(value2) {
     if (typeof value2 == "boolean") return { type: "b", value: value2 ? 1 : 0 };
     if (typeof value2 == "number" && Number.isFinite(value2))
       return Number.isInteger(value2) && !Number.isSafeInteger(value2) ? { type: "inlineStr", value: String(value2) } : { type: "n", value: value2 };
-    let text3 = clean2(value2), trimmed = text3.trim();
+    let text5 = clean2(value2), trimmed = text5.trim();
     if (/^-?(?:0|[1-9]\d*)(?:\.\d+)?$/.test(trimmed) && trimmed.replace(/[-.]/g, "").length <= 15 && !/^-?0\d/.test(trimmed)) {
       let n2 = Number(trimmed);
       if (Number.isFinite(n2) && (!Number.isInteger(n2) || Number.isSafeInteger(n2))) {
@@ -45979,7 +45979,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         return { type: "n", value: n2, ...digits ? { formatCode: "0." + "0".repeat(digits) } : {} };
       }
     }
-    return { type: "inlineStr", value: text3 };
+    return { type: "inlineStr", value: text5 };
   }
   function spreadsheetCells(page2) {
     if (!page2.tables?.length) return inferPage(page2);
@@ -46011,8 +46011,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     };
   }
   function sheetPicture(image2, relation) {
-    let cx = integer2(image2.width * EMU), cy = integer2(image2.height * EMU);
-    return "<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>" + integer2(image2.x * EMU) + "</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>" + integer2(image2.y * EMU) + '</xdr:rowOff></xdr:from><xdr:ext cx="' + cx + '" cy="' + cy + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + image2.id + '" name="' + image2.name + '"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="' + relation + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+    let cx = integer3(image2.width * EMU), cy = integer3(image2.height * EMU);
+    return "<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>" + integer3(image2.x * EMU) + "</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>" + integer3(image2.y * EMU) + '</xdr:rowOff></xdr:from><xdr:ext cx="' + cx + '" cy="' + cy + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + image2.id + '" name="' + image2.name + '"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="' + relation + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
   }
   async function xlsx(zip, pages, state3, context2) {
     let workbookRels = [], sheets = [], styleRecords = [
@@ -46033,7 +46033,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let usedNames = /* @__PURE__ */ new Set();
     for (let index = 0; index < pages.length; index++) {
       let page2 = pages[index], grid = spreadsheetCells(page2), sheetId = index + 1;
-      page2.tables?.length || state3.warningKeys.add("reverse.warnings.xlsxGridInferred"), (grid.rows.length > 1048576 || grid.columns.length > 16384) && fail("PDF_OFFICE_SHEET_LIMIT", "Spreadsheet dimensions exceed Excel limits.");
+      page2.tables?.length || state3.warningKeys.add("reverse.warnings.xlsxGridInferred"), (grid.rows.length > 1048576 || grid.columns.length > 16384) && fail2("PDF_OFFICE_SHEET_LIMIT", "Spreadsheet dimensions exceed Excel limits.");
       let name = clean2(page2.sheetName || "Page " + page2.number).replace(/[\[\]:*?/\\\r\n\t]/g, " ").replace(/^'+|'+$/g, "").slice(0, 31) || "Sheet", base2 = name, suffix = 2;
       for (; usedNames.has(name.toLowerCase()); ) name = base2.slice(0, 27) + " (" + suffix++ + ")";
       usedNames.add(name.toLowerCase()), sheets.push('<sheet name="' + escape(name) + '" sheetId="' + sheetId + '" r:id="rIdSheet' + sheetId + '"/>'), workbookRels.push({
@@ -46044,7 +46044,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let rows = Array.from({ length: grid.rows.length }, () => []), heights = grid.rows.map((row2) => number2(row2.height, 16) * 1.2);
       for (let cell of grid.cells) {
         let reference = columnName(cell.column) + (cell.row + 1), value2 = spreadsheetValue(Object.hasOwn(cell, "value") ? cell.value : cell.text);
-        value2.type === "inlineStr" && value2.value.length > 32767 && fail("PDF_OFFICE_SHEET_LIMIT", "Excel cells cannot contain more than 32,767 characters.");
+        value2.type === "inlineStr" && value2.value.length > 32767 && fail2("PDF_OFFICE_SHEET_LIMIT", "Excel cells cannot contain more than 32,767 characters.");
         let style = styleFor(cell, value2);
         rows[cell.row].push(
           '<c r="' + reference + '" s="' + style + '" t="' + value2.type + '">' + (value2.type === "inlineStr" ? '<is><t xml:space="preserve">' + spreadsheetText(value2.value) + "</t></is>" : "<v>" + value2.value + "</v>") + "</c>"
@@ -46099,7 +46099,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ).join(""), formats3 = /* @__PURE__ */ new Map();
     for (let style of styleRecords)
       style.numberFormat !== "General" && !formats3.has(style.numberFormat) && formats3.set(style.numberFormat, 164 + formats3.size);
-    let numFormats = formats3.size ? '<numFmts count="' + formats3.size + '">' + [...formats3].map(([code, id]) => '<numFmt numFmtId="' + id + '" formatCode="' + escape(code) + '"/>').join("") + "</numFmts>" : "", xfs = styleRecords.map(
+    let numFormats = formats3.size ? '<numFmts count="' + formats3.size + '">' + [...formats3].map(([code, id2]) => '<numFmt numFmtId="' + id2 + '" formatCode="' + escape(code) + '"/>').join("") + "</numFmts>" : "", xfs = styleRecords.map(
       (style, index) => '<xf numFmtId="' + (formats3.get(style.numberFormat) || 0) + '" fontId="' + index + '" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"' + (style.numberFormat !== "General" ? ' applyNumberFormat="1"' : "") + '><alignment horizontal="' + (style.horizontal || "left") + '" vertical="top" wrapText="1"/></xf>'
     ).join("");
     zip.file(
@@ -46115,17 +46115,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function transform(item, fit2) {
     return {
-      x: integer2(fit2.x + item.x * fit2.scale * EMU),
-      y: integer2(fit2.y + item.y * fit2.scale * EMU),
-      cx: Math.max(1, integer2(item.width * fit2.scale * EMU)),
-      cy: Math.max(1, integer2(item.height * fit2.scale * EMU))
+      x: integer3(fit2.x + item.x * fit2.scale * EMU),
+      y: integer3(fit2.y + item.y * fit2.scale * EMU),
+      cx: Math.max(1, integer3(item.width * fit2.scale * EMU)),
+      cy: Math.max(1, integer3(item.height * fit2.scale * EMU))
     };
   }
-  function pptxPicture(image2, relation, id, fit2) {
+  function pptxPicture(image2, relation, id2, fit2) {
     let box3 = transform(image2, fit2);
-    return '<p:pic><p:nvPicPr><p:cNvPr id="' + id + '" name="' + image2.name + '"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="' + relation + '"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="' + box3.x + '" y="' + box3.y + '"/><a:ext cx="' + box3.cx + '" cy="' + box3.cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
+    return '<p:pic><p:nvPicPr><p:cNvPr id="' + id2 + '" name="' + image2.name + '"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="' + relation + '"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="' + box3.x + '" y="' + box3.y + '"/><a:ext cx="' + box3.cx + '" cy="' + box3.cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>';
   }
-  function pptxText(item, id, fit2) {
+  function pptxText(item, id2, fit2) {
     let box3 = transform(
       {
         ...item,
@@ -46133,11 +46133,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         height: Math.max(item.height, item.fontSize * 1.3)
       },
       fit2
-    ), size3 = integer2(clamp7(item.fontSize * fit2.scale, 1, 400) * 100), properties = ' lang="zh-TW" sz="' + size3 + '"' + (item.bold ? ' b="1"' : "") + (item.italic ? ' i="1"' : ""), style = '<a:solidFill><a:srgbClr val="' + item.color + '"/></a:solidFill><a:latin typeface="' + escape(item.fontFamily) + '"/><a:ea typeface="Noto Sans TC"/><a:cs typeface="' + escape(item.fontFamily) + '"/>', paragraphs = item.text.split(`
+    ), size3 = integer3(clamp7(item.fontSize * fit2.scale, 1, 400) * 100), properties = ' lang="zh-TW" sz="' + size3 + '"' + (item.bold ? ' b="1"' : "") + (item.italic ? ' i="1"' : ""), style = '<a:solidFill><a:srgbClr val="' + item.color + '"/></a:solidFill><a:latin typeface="' + escape(item.fontFamily) + '"/><a:ea typeface="Noto Sans TC"/><a:cs typeface="' + escape(item.fontFamily) + '"/>', paragraphs = item.text.split(`
 `).map(
       (line) => '<a:p><a:pPr marL="0" indent="0"/><a:r><a:rPr' + properties + ">" + style + '</a:rPr><a:t xml:space="preserve">' + escape(line) + "</a:t></a:r><a:endParaRPr" + properties + "/></a:p>"
     ).join("");
-    return '<p:sp><p:nvSpPr><p:cNvPr id="' + id + '" name="Text ' + id + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm' + (item.rotation ? ' rot="' + integer2(item.rotation * 6e4) + '"' : "") + '><a:off x="' + box3.x + '" y="' + box3.y + '"/><a:ext cx="' + box3.cx + '" cy="' + box3.cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:spAutoFit/></a:bodyPr><a:lstStyle/>' + paragraphs + "</p:txBody></p:sp>";
+    return '<p:sp><p:nvSpPr><p:cNvPr id="' + id2 + '" name="Text ' + id2 + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm' + (item.rotation ? ' rot="' + integer3(item.rotation * 6e4) + '"' : "") + '><a:off x="' + box3.x + '" y="' + box3.y + '"/><a:ext cx="' + box3.cx + '" cy="' + box3.cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:spAutoFit/></a:bodyPr><a:lstStyle/>' + paragraphs + "</p:txBody></p:sp>";
   }
   function theme() {
     let fills = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'.repeat(3), lines = [9525, 25400, 38100].map(
@@ -46148,7 +46148,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ).join("") + '<a:hlink><a:srgbClr val="0000FF"/></a:hlink><a:folHlink><a:srgbClr val="800080"/></a:folHlink></a:clrScheme><a:fontScheme name="PDF"><a:majorFont>' + fontSet + "</a:majorFont><a:minorFont>" + fontSet + '</a:minorFont></a:fontScheme><a:fmtScheme name="PDF"><a:fillStyleLst>' + fills + "</a:fillStyleLst><a:lnStyleLst>" + lines + "</a:lnStyleLst><a:effectStyleLst>" + "<a:effectStyle><a:effectLst/></a:effectStyle>".repeat(3) + "</a:effectStyleLst><a:bgFillStyleLst>" + fills + "</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>";
   }
   async function pptx(zip, pages, state3, context2) {
-    let width2 = clamp7(integer2(pages[0].width * EMU), 914400, 51206400), height2 = clamp7(integer2(pages[0].height * EMU), 914400, 51206400), slides = [], relations = [{ id: "rIdMaster", type: NS.r + "/slideMaster", target: "slideMasters/slideMaster1.xml" }];
+    let width2 = clamp7(integer3(pages[0].width * EMU), 914400, 51206400), height2 = clamp7(integer3(pages[0].height * EMU), 914400, 51206400), slides = [], relations = [{ id: "rIdMaster", type: NS.r + "/slideMaster", target: "slideMasters/slideMaster1.xml" }];
     for (let index = 0; index < pages.length; index++) {
       let page2 = pages[index], scale = Math.min(width2 / (page2.width * EMU), height2 / (page2.height * EMU)), fit2 = { scale, x: (width2 - page2.width * scale * EMU) / 2, y: (height2 - page2.height * scale * EMU) / 2 }, objects = [], rels = [{ id: "rIdLayout", type: NS.r + "/slideLayout", target: "../slideLayouts/slideLayout1.xml" }], objectId = 2;
       (Math.abs(page2.width - pages[0].width) > 0.01 || Math.abs(page2.height - pages[0].height) > 0.01 || Math.abs(scale - 1) > 1e-3) && state3.warningKeys.add("reverse.warnings.pptxPageSizeScaled");
@@ -46159,12 +46159,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         rels.push({ id: relation, type: NS.r + "/image", target: "../media/" + image2.name }), objects.push(pptxPicture(image2, relation, objectId++, fit2));
       }
       for (let item of page2.items) objects.push(pptxText(item, objectId++, fit2));
-      let id = index + 1;
-      slides.push('<p:sldId id="' + (255 + id) + '" r:id="rIdSlide' + id + '"/>'), relations.push({ id: "rIdSlide" + id, type: NS.r + "/slide", target: "slides/slide" + id + ".xml" }), zip.file(
-        "ppt/slides/slide" + id + ".xml",
+      let id2 = index + 1;
+      slides.push('<p:sldId id="' + (255 + id2) + '" r:id="rIdSlide' + id2 + '"/>'), relations.push({ id: "rIdSlide" + id2, type: NS.r + "/slide", target: "slides/slide" + id2 + ".xml" }), zip.file(
+        "ppt/slides/slide" + id2 + ".xml",
         XML + '<p:sld xmlns:p="' + NS.p + '" xmlns:a="' + NS.a + '" xmlns:r="' + NS.r + '"><p:cSld name="Page ' + escape(page2.number) + '"><p:spTree>' + group2 + objects.join("") + "</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>"
-      ), zip.file("ppt/slides/_rels/slide" + id + ".xml.rels", relationships(rels)), state3.overrides.push({
-        part: "/ppt/slides/slide" + id + ".xml",
+      ), zip.file("ppt/slides/_rels/slide" + id2 + ".xml.rels", relationships(rels)), state3.overrides.push({
+        part: "/ppt/slides/slide" + id2 + ".xml",
         type: "application/vnd.openxmlformats-officedocument.presentationml.slide+xml"
       }), progress2(context2, index + 1, pages.length + 1), await tick2(context2);
     }
@@ -46229,24 +46229,24 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }).resume();
     });
   }
-  async function write(format, model2 = {}, config = {}) {
-    if (format && typeof format == "object") {
-      let request2 = format;
-      format = request2.format, model2 = request2, config = request2;
+  async function write(format2, model2 = {}, config = {}) {
+    if (format2 && typeof format2 == "object") {
+      let request2 = format2;
+      format2 = request2.format, model2 = request2, config = request2;
     }
-    MIME[format] || fail("PDF_OFFICE_FORMAT", "Unsupported editable Office format."), globalThis.JSZip || fail("PDF_OFFICE_ZIP_UNAVAILABLE", "The offline ZIP library has not loaded.");
+    MIME[format2] || fail2("PDF_OFFICE_FORMAT", "Unsupported editable Office format."), globalThis.JSZip || fail2("PDF_OFFICE_ZIP_UNAVAILABLE", "The offline ZIP library has not loaded.");
     let context2 = { options: config.options || {}, signal: config.signal, onProgress: config.onProgress };
-    check2(context2.signal);
+    check3(context2.signal);
     let pages = normalizePages(model2.pages), zip = new globalThis.JSZip(), state3 = { media: [], overrides: [], warningKeys: new Set(model2.warningKeys || []) };
-    common2(zip, format, state3, { ...model2.metadata || {}, ...model2.title ? { title: model2.title } : {} }, pages), pages.some((page2) => !page2.items.length && page2.images.length) && state3.warningKeys.add("reverse.warnings.imagePages"), await { docx, xlsx, pptx }[format](zip, pages, state3, context2);
-    let directory = format === "docx" ? "word" : format === "xlsx" ? "xl" : "ppt";
+    common2(zip, format2, state3, { ...model2.metadata || {}, ...model2.title ? { title: model2.title } : {} }, pages), pages.some((page2) => !page2.items.length && page2.images.length) && state3.warningKeys.add("reverse.warnings.imagePages"), await { docx, xlsx, pptx }[format2](zip, pages, state3, context2);
+    let directory = format2 === "docx" ? "word" : format2 === "xlsx" ? "xl" : "ppt";
     for (let image2 of state3.media) zip.file(directory + "/media/" + image2.name, image2.bytes);
-    zip.file("[Content_Types].xml", contentTypes(state3)), check2(context2.signal);
+    zip.file("[Content_Types].xml", contentTypes(state3)), check3(context2.signal);
     let bytes2 = await generate(zip, context2);
-    return check2(context2.signal), progress2(context2, pages.length + 1, pages.length + 1), {
+    return check3(context2.signal), progress2(context2, pages.length + 1, pages.length + 1), {
       bytes: bytes2,
-      mime: MIME[format],
-      extension: format,
+      mime: MIME[format2],
+      extension: format2,
       warnings: [...model2.warnings || []],
       warningKeys: [...state3.warningKeys]
     };
@@ -46277,7 +46277,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return Array.from(digest2, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
   async function readDescriptor(bytes2) {
-    let info = JSON.parse(decoder.decode(bytes2));
+    let info = JSON.parse(decoder2.decode(bytes2));
     if (info.product !== "Pdf4Agent" || info.format !== 1 || !Array.isArray(info.files) || !info.files.length) throw Error("Invalid release manifest");
     let seen = /* @__PURE__ */ new Set([descriptor]);
     for (let entry of info.files) {
@@ -46303,9 +46303,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return zip.file(descriptor, manifestBytes, options), zip.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 } }, (meta) => report(60 + meta.percent * 0.4));
   }
-  var decoder, timestamp, descriptor, init_release_archive = __esm({
+  var decoder2, timestamp, descriptor, init_release_archive = __esm({
     "js/release-archive.js"() {
-      decoder = new TextDecoder("utf-8", { fatal: !0 }), timestamp = /* @__PURE__ */ new Date("2000-01-01T00:00:00Z"), descriptor = "release-manifest.json";
+      decoder2 = new TextDecoder("utf-8", { fatal: !0 }), timestamp = /* @__PURE__ */ new Date("2000-01-01T00:00:00Z"), descriptor = "release-manifest.json";
     }
   });
 
@@ -46400,16 +46400,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     extractDocument: () => extractDocument,
     process: () => process
   });
-  function fail4(code, params = {}) {
+  function fail5(code, params = {}) {
     let error = new Error(code);
     return error.code = code, error.params = params, error;
   }
   function ensure(value2, code, params) {
-    if (!value2) throw fail4(code, params);
+    if (!value2) throw fail5(code, params);
   }
-  function check5(signal) {
+  function check6(signal) {
     if (signal?.aborted) {
-      let error = fail4("PDF_OFFICE_CANCELLED");
+      let error = fail5("PDF_OFFICE_CANCELLED");
       throw error.name = "AbortError", error;
     }
   }
@@ -46427,7 +46427,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return (key2, values = {}) => dictionary[key2].replace(/\{(\w+)\}/g, (_, name) => String(values[name] ?? ""));
   }
   function notify2(context2, fraction, phase, values = {}, resource) {
-    check5(context2.signal), context2.onProgress?.({
+    check6(context2.signal), context2.onProgress?.({
       current: Math.max(0, Math.min(1, fraction)),
       total: 1,
       phase,
@@ -46437,18 +46437,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     });
   }
   async function yieldControl(signal) {
-    await new Promise((resolve) => setTimeout(resolve, 0)), check5(signal);
+    await new Promise((resolve) => setTimeout(resolve, 0)), check6(signal);
   }
   async function abortable(promise, signal) {
     if (!signal) return promise;
-    check5(signal);
+    check6(signal);
     let listener;
     try {
       return await Promise.race([
         promise,
         new Promise((_, reject) => {
           listener = () => {
-            let error = fail4("PDF_OFFICE_CANCELLED");
+            let error = fail5("PDF_OFFICE_CANCELLED");
             error.name = "AbortError", reject(error);
           }, signal.addEventListener("abort", listener, { once: !0 });
         })
@@ -46470,8 +46470,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   async function ocrEngine() {
     return globalThis.PDFOCR?.process ? globalThis.PDFOCR : (ocrPromise || (ocrPromise = new Promise((resolve, reject) => {
       let script = document.createElement("script");
-      script.src = new URL("./pdf-ocr.js", new URL("js/pdf-office-export.js", document.baseURI).href).href, script.onload = () => globalThis.PDFOCR?.process ? resolve(globalThis.PDFOCR) : reject(fail4("PDF_OFFICE_OCR_UNAVAILABLE")), script.onerror = () => {
-        script.remove(), reject(fail4("PDF_OFFICE_OCR_UNAVAILABLE"));
+      script.src = new URL("./pdf-ocr.js", new URL("js/pdf-office-export.js", document.baseURI).href).href, script.onload = () => globalThis.PDFOCR?.process ? resolve(globalThis.PDFOCR) : reject(fail5("PDF_OFFICE_OCR_UNAVAILABLE")), script.onerror = () => {
+        script.remove(), reject(fail5("PDF_OFFICE_OCR_UNAVAILABLE"));
       }, document.head.append(script);
     }).catch((error) => {
       throw ocrPromise = null, error;
@@ -46479,7 +46479,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   async function openPDF(data, context2) {
     let library = await abortable(libraries(), context2.signal);
-    check5(context2.signal);
+    check6(context2.signal);
     let task = library.getDocument({
       data: data.slice(),
       isEvalSupported: !1,
@@ -46495,7 +46495,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       return { pdf: await abortable(task.promise, context2.signal), task, stop, library };
     } catch (error) {
       throw context2.signal?.removeEventListener("abort", stop), await task.destroy().catch(() => {
-      }), check5(context2.signal), error.name === "PasswordException" || /password|encrypt/i.test(error.name || "") ? fail4("PDF_OFFICE_PASSWORD") : fail4("PDF_OFFICE_INVALID_INPUT");
+      }), check6(context2.signal), error.name === "PasswordException" || /password|encrypt/i.test(error.name || "") ? fail5("PDF_OFFICE_PASSWORD") : fail5("PDF_OFFICE_INVALID_INPUT");
     }
   }
   async function closePDF(opened, context2) {
@@ -46516,7 +46516,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return [transform2[0] * x + transform2[2] * y + transform2[4], transform2[1] * x + transform2[3] * y + transform2[5]];
   }
   async function textPage(pdf, index, sourceNumber, context2) {
-    check5(context2.signal);
+    check6(context2.signal);
     let page2 = await pdf.getPage(index + 1), viewport = page2.getViewport({ scale: 1 });
     ensure(
       viewport.width > 0 && viewport.height > 0 && viewport.width <= 14400 && viewport.height <= 14400,
@@ -46611,7 +46611,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }), stop = () => task.cancel();
     context2.signal?.addEventListener("abort", stop, { once: !0 });
     try {
-      await abortable(task.promise, context2.signal), check5(context2.signal);
+      await abortable(task.promise, context2.signal), check6(context2.signal);
     } finally {
       context2.signal?.removeEventListener("abort", stop);
     }
@@ -46663,7 +46663,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let blob = await abortable(
         new Promise(
           (resolve, reject) => canvas.toBlob(
-            (value2) => value2 ? resolve(value2) : reject(fail4("PDF_OFFICE_WRITE_FAILED")),
+            (value2) => value2 ? resolve(value2) : reject(fail5("PDF_OFFICE_WRITE_FAILED")),
             "image/png"
           )
         ),
@@ -46704,7 +46704,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         signal: context2.signal,
         onProgress: (value2) => {
           let fraction = Number(value2.current) / Number(value2.total || 1), overall = 0.45 + Math.max(0, Math.min(1, fraction)) * 0.25;
-          value2.resource ? (check5(context2.signal), context2.onProgress?.({ ...value2, current: overall, total: 1, phase: "ocr" })) : notify2(context2, overall, "ocr");
+          value2.resource ? (check6(context2.signal), context2.onProgress?.({ ...value2, current: overall, total: 1, phase: "ocr" })) : notify2(context2, overall, "ocr");
         }
       });
       ensure(outputs.length === 1 && bytes(outputs[0].bytes), "PDF_OFFICE_OCR_FAILED"), recognized = await openPDF(outputs[0].bytes, context2), ensure(recognized.pdf.numPages === missing.length, "PDF_OFFICE_OCR_FAILED");
@@ -46714,14 +46714,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       context2.warningKeys.add("reverse.warnings.ocrReview");
     } catch (error) {
-      throw check5(context2.signal), error.code === "PDF_OFFICE_OCR_UNAVAILABLE" || error.code === "PDF_OFFICE_LIMIT" ? error : fail4("PDF_OFFICE_OCR_FAILED", { language: context2.options.language || "eng" });
+      throw check6(context2.signal), error.code === "PDF_OFFICE_OCR_UNAVAILABLE" || error.code === "PDF_OFFICE_LIMIT" ? error : fail5("PDF_OFFICE_OCR_FAILED", { language: context2.options.language || "eng" });
     } finally {
       await closePDF(recognized, context2);
     }
   }
-  async function extractDocument({ format = "docx", file, files, options = {}, onProgress, signal } = {}) {
+  async function extractDocument({ format: format2 = "docx", file, files, options = {}, onProgress, signal } = {}) {
     let input2 = file || (Array.isArray(files) && files.length === 1 ? files[0] : null), data = bytes(input2?.bytes);
-    ensure(formats2.has(format) && data?.length && (!files || files.length === 1), "PDF_OFFICE_INVALID_INPUT"), ensure(data.length <= 67108864, "PDF_OFFICE_LIMIT");
+    ensure(formats2.has(format2) && data?.length && (!files || files.length === 1), "PDF_OFFICE_INVALID_INPUT"), ensure(data.length <= 67108864, "PDF_OFFICE_LIMIT");
     let ocrMode = options.ocrMode || "off";
     ensure(["off", "auto"].includes(ocrMode), "PDF_OFFICE_INVALID_INPUT");
     let context2 = {
@@ -46736,12 +46736,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       imageBytes: 0
     }, opened;
     try {
-      check5(signal), notify2(context2, 0, "reader", {}, { phase: "office-reader" }), opened = await openPDF(data, context2), context2.library = opened.library, ensure(opened.pdf.numPages > 0 && opened.pdf.numPages <= 5e3, "PDF_OFFICE_LIMIT"), ensure(globalThis.PDFTools?.parseRange, "PDF_OFFICE_INVALID_INPUT");
+      check6(signal), notify2(context2, 0, "reader", {}, { phase: "office-reader" }), opened = await openPDF(data, context2), context2.library = opened.library, ensure(opened.pdf.numPages > 0 && opened.pdf.numPages <= 5e3, "PDF_OFFICE_LIMIT"), ensure(globalThis.PDFTools?.parseRange, "PDF_OFFICE_INVALID_INPUT");
       let indices;
       try {
         indices = globalThis.PDFTools.parseRange(options.range, opened.pdf.numPages);
       } catch {
-        throw fail4("PDF_OFFICE_RANGE");
+        throw fail5("PDF_OFFICE_RANGE");
       }
       ensure(indices.length > 0 && indices.length <= 200, "PDF_OFFICE_LIMIT");
       let pages = [];
@@ -46753,10 +46753,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let missing = pages.flatMap((page2, index) => page2.items.length ? [] : [index]);
       missing.length && ocrMode === "auto" && await recognizeMissing(data, pages, missing, context2);
       let skippedPages = pages.filter((page2) => !page2.items.length).map((page2) => page2.number), editable = pages.filter((page2) => page2.items.length);
-      if (ensure(editable.length, "PDF_OFFICE_NO_TEXT", { pages: skippedPages.join(",") }), skippedPages.length && context2.warningKeys.add("reverse.warnings.skippedPages"), format === "pptx" && options.preserveGraphics !== !1 && options.preserveGraphics !== "false")
+      if (ensure(editable.length, "PDF_OFFICE_NO_TEXT", { pages: skippedPages.join(",") }), skippedPages.length && context2.warningKeys.add("reverse.warnings.skippedPages"), format2 === "pptx" && options.preserveGraphics !== !1 && options.preserveGraphics !== "false")
         for (let index = 0; index < editable.length; index++)
           notify2(context2, 0.7 + 0.12 * index / editable.length, "graphics"), await graphicBackground(opened.pdf, editable[index], context2), await yieldControl(signal);
-      else format !== "pptx" && context2.warningKeys.add("reverse.warnings.graphicsOmitted");
+      else format2 !== "pptx" && context2.warningKeys.add("reverse.warnings.graphicsOmitted");
       let info = {};
       try {
         info = (await opened.pdf.getMetadata()).info || {};
@@ -46778,14 +46778,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         warningKeys: Array.from(context2.warningKeys)
       };
     } catch (error) {
-      throw check5(signal), error.code?.startsWith("PDF_OFFICE_") ? error : fail4("PDF_OFFICE_INVALID_INPUT");
+      throw check6(signal), error.code?.startsWith("PDF_OFFICE_") ? error : fail5("PDF_OFFICE_INVALID_INPUT");
     } finally {
       await closePDF(opened, context2);
     }
   }
-  async function process({ tool, format, file, files, options = {}, onProgress, signal } = {}) {
-    let selectedFormat = format || { "pdf-docx": "docx", "pdf-xlsx": "xlsx", "pdf-pptx": "pptx" }[tool];
-    ensure(formats2.has(selectedFormat), "PDF_OFFICE_INVALID_INPUT"), check5(signal);
+  async function process({ tool, format: format2, file, files, options = {}, onProgress, signal } = {}) {
+    let selectedFormat = format2 || { "pdf-docx": "docx", "pdf-xlsx": "xlsx", "pdf-pptx": "pptx" }[tool];
+    ensure(formats2.has(selectedFormat), "PDF_OFFICE_INVALID_INPUT"), check6(signal);
     let model2 = await extractDocument({ format: selectedFormat, file, files, options, onProgress, signal }), context2 = { t: translation(options.locale), signal, onProgress };
     notify2(context2, 0.83, "writer", {}, { phase: "office-writer" });
     let writer, result;
@@ -46799,9 +46799,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
       });
     } catch (error) {
-      throw check5(signal), error.code?.startsWith("PDF_OFFICE_") ? error : fail4("PDF_OFFICE_WRITE_FAILED");
+      throw check6(signal), error.code?.startsWith("PDF_OFFICE_") ? error : fail5("PDF_OFFICE_WRITE_FAILED");
     }
-    check5(signal);
+    check6(signal);
     let output = bytes(result?.bytes);
     ensure(output?.length, "PDF_OFFICE_WRITE_FAILED");
     let input2 = file || files?.[0], name = (clean3(options.outputName || input2?.name || "document").replace(/\.(?:pdf|docx|xlsx|pptx)$/i, "").replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").replace(/^\.+/, "").slice(0, 120) || "document") + "." + selectedFormat, warningKeys = Array.from(/* @__PURE__ */ new Set([...model2.warningKeys, ...result.warningKeys || []]));
@@ -46881,8 +46881,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           target.origin === "https://package.invalid" && result.set(rel.getAttribute("Id"), target.pathname.slice(1));
         }
       return result;
-    }, image: async (shape, relations) => {
-      let path = relations.get(first(shape, "blip")?.getAttributeNS(relNS, "embed"));
+    }, image: async (shape2, relations) => {
+      let path = relations.get(first(shape2, "blip")?.getAttributeNS(relNS, "embed"));
       if (!path || !/\.(?:png|jpe?g)$/i.test(path)) return null;
       let content = await zip.file(path).async("base64");
       return "data:image/" + (/\.png$/i.test(path) ? "png" : "jpeg") + ";base64," + content;
@@ -47028,39 +47028,39 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       async render(index) {
         let path2 = rels.get(slides[index].getAttributeNS(relNS, "id")), slide = await parts.xml(path2), media = await parts.relationships(path2), element2 = svgTag("svg");
         element2.setAttribute("viewBox", `0 0 ${width2} ${height2}`), element2.classList.add("office-slide");
-        for (let shape of first(slide, "spTree").children) {
-          let xf = first(first(shape, "spPr"), "xfrm");
+        for (let shape2 of first(slide, "spTree").children) {
+          let xf = first(first(shape2, "spPr"), "xfrm");
           if (!xf) continue;
-          let origin = first(xf, "off"), extent = first(xf, "ext"), x = number3(origin, "x") / emuPerPoint, y = number3(origin, "y") / emuPerPoint, w6 = number3(extent, "cx") / emuPerPoint, h2 = number3(extent, "cy") / emuPerPoint, group3 = svgTag("g"), angle = number3(xf, "rot") / 6e4;
-          if (angle && group3.setAttribute("transform", `rotate(${angle} ${x + w6 / 2} ${y + h2 / 2})`), shape.localName === "pic") {
-            let url = await parts.image(shape, media);
+          let origin = first(xf, "off"), extent = first(xf, "ext"), x = number3(origin, "x") / emuPerPoint, y = number3(origin, "y") / emuPerPoint, w7 = number3(extent, "cx") / emuPerPoint, h2 = number3(extent, "cy") / emuPerPoint, group3 = svgTag("g"), angle = number3(xf, "rot") / 6e4;
+          if (angle && group3.setAttribute("transform", `rotate(${angle} ${x + w7 / 2} ${y + h2 / 2})`), shape2.localName === "pic") {
+            let url = await parts.image(shape2, media);
             if (!url) continue;
             let img = svgTag("image");
             for (let [key2, value2] of Object.entries({
               x,
               y,
-              width: w6,
+              width: w7,
               height: h2,
               href: url,
               preserveAspectRatio: "none"
             }))
               img.setAttribute(key2, value2);
             group3.append(img);
-          } else if (shape.localName === "sp") {
-            let box3 = first(shape, "txBody");
+          } else if (shape2.localName === "sp") {
+            let box3 = first(shape2, "txBody");
             if (!box3) continue;
             let lineTop = y;
             for (let p of elements(box3, "p")) {
-              let text3 = svgTag("text");
-              text3.setAttribute("x", x), text3.setAttribute("xml:space", "preserve");
+              let text5 = svgTag("text");
+              text5.setAttribute("x", x), text5.setAttribute("xml:space", "preserve");
               let lineSize = 0;
               for (let run2 of elements(p, "r")) {
                 let style = first(run2, "rPr"), span = svgTag("tspan"), fontSize = number3(style, "sz", 1200) / 100;
                 lineSize = Math.max(lineSize, fontSize), span.setAttribute("font-size", fontSize), span.setAttribute("font-family", first(style, "latin")?.getAttribute("typeface") || "sans-serif"), style?.getAttribute("b") === "1" && span.setAttribute("font-weight", "bold"), style?.getAttribute("i") === "1" && span.setAttribute("font-style", "italic");
                 let color2 = first(style, "srgbClr")?.getAttribute("val");
-                span.setAttribute("fill", /^[a-f0-9]{6}$/i.test(color2) ? "#" + color2 : "#171717"), span.textContent = literal(run2), text3.append(span);
+                span.setAttribute("fill", /^[a-f0-9]{6}$/i.test(color2) ? "#" + color2 : "#171717"), span.textContent = literal(run2), text5.append(span);
               }
-              text3.setAttribute("y", lineTop + lineSize), lineTop += lineSize * 1.2, group3.append(text3);
+              text5.setAttribute("y", lineTop + lineSize), lineTop += lineSize * 1.2, group3.append(text5);
             }
           }
           group3.hasChildNodes() && element2.append(group3);
@@ -47069,9 +47069,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
     };
   }
-  function readOfficePreview(result, format) {
+  function readOfficePreview(result, format2) {
     if (!previews.has(result)) {
-      let read = { docx: readWord, xlsx: readWorkbook, pptx: readPresentation }[format];
+      let read = { docx: readWord, xlsx: readWorkbook, pptx: readPresentation }[format2];
       previews.set(
         result,
         window.JSZip.loadAsync(result.bytes).then((zip) => read(openParts(zip)))
@@ -47354,7 +47354,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       ["暗号化を解除", "元のパスワードで保護を解除して保存します。"]
     ]
   }, ids = ["merge", "split", "images", "pdf-images", "extract", "reorder", "delete", "rotate", "watermark", "page-numbers", "encrypt", "decrypt"], catalogs = {};
-  for (let [lang, values] of Object.entries(toolText)) catalogs[lang] = { tools: Object.fromEntries(ids.map((id, i) => [id, { title: values[i][0], description: values[i][1] }])) };
+  for (let [lang, values] of Object.entries(toolText)) catalogs[lang] = { tools: Object.fromEntries(ids.map((id2, i) => [id2, { title: values[i][0], description: values[i][1] }])) };
   var fields = {
     "zh-TW": {
       range: "處理頁碼",
@@ -47649,15 +47649,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ["docx-pdf", "convert"],
     ["xlsx-pdf", "convert"],
     ["pptx-pdf", "convert"]
-  ].map(([id, category]) => ({
-    id,
+  ].map(([id2, category]) => ({
+    id: id2,
     category,
-    titleKey: `${id.endsWith("x-pdf") ? "office" : "advanced"}.tools.${id}.title`,
-    descriptionKey: `${id.endsWith("x-pdf") ? "office" : "advanced"}.tools.${id}.description`,
-    input: ["docx-pdf", "xlsx-pdf", "pptx-pdf"].includes(id) ? id.split("-")[0] : id === "html" ? "html" : id === "scan" ? "images" : id === "compare" ? "pdf-pair" : "pdf",
-    multiple: ["scan", "compare"].includes(id),
-    explicit: ["ocr", "repair", "docx-pdf", "xlsx-pdf", "pptx-pdf"].includes(id),
-    engine: id.endsWith("x-pdf") ? "office" : id === "ocr" ? "ocr" : id === "html" ? "html" : id === "scan" ? "core" : "advanced"
+    titleKey: `${id2.endsWith("x-pdf") ? "office" : "advanced"}.tools.${id2}.title`,
+    descriptionKey: `${id2.endsWith("x-pdf") ? "office" : "advanced"}.tools.${id2}.description`,
+    input: ["docx-pdf", "xlsx-pdf", "pptx-pdf"].includes(id2) ? id2.split("-")[0] : id2 === "html" ? "html" : id2 === "scan" ? "images" : id2 === "compare" ? "pdf-pair" : "pdf",
+    multiple: ["scan", "compare"].includes(id2),
+    explicit: ["ocr", "repair", "docx-pdf", "xlsx-pdf", "pptx-pdf"].includes(id2),
+    engine: id2.endsWith("x-pdf") ? "office" : id2 === "ocr" ? "ocr" : id2 === "html" ? "html" : id2 === "scan" ? "core" : "advanced"
   })), f = (name, component, label4, extra = {}) => ({ name, component, labelKey: "advanced." + label4, ...extra }), n = (name, label4, value2, min, max) => f(name, "NumberInput", label4, { value: value2, min, max, step: 1 }), tx = (name, label4, extra = {}) => f(name, "TextInput", label4, { value: "", ...extra }), ch = (name, label4, items, value2) => f(name, "Dropdown", label4, { value: value2, items: items.map(([value3, label5]) => ({ value: value3, labelKey: "advanced." + label5 })) }), h = (key2) => ({ component: "Text", textKey: "advanced." + key2 }), range = () => ({ name: "range", component: "TextInput", labelKey: "fields.range", value: "", placeholderKey: "fields.rangePlaceholder", hintKey: "fields.rangeHint" }), box = () => [n("x", "x", 10, 0, 99), n("y", "y", 10, 0, 99), n("width", "width", 40, 1, 100), n("height", "height", 15, 1, 100), h("boxHelp")], image = (name, label4) => f(name, "File", label4, { accept: ".png,.jpg,.jpeg,image/png,image/jpeg" }), documentType = ch("ocrMode", "ocrMode", [["print", "ocrPrint"], ["handwriting", "ocrHand"]], "print"), fileEdition = globalThis.location?.protocol === "file:", office = () => {
     let items = [{ value: "light", labelKey: "office.officeLight" }];
     return fileEdition || items.push({ value: "full", labelKey: "office.officeFull" }), [
@@ -47700,18 +47700,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   };
 
   // js/office-export-config.js
-  var formats = ["docx", "xlsx", "pptx"], exportTools = formats.map((format) => ({
-    id: "pdf-" + format,
-    titleKey: "reverse." + format + "Title",
-    descriptionKey: "reverse." + format + "Description",
+  var formats = ["docx", "xlsx", "pptx"], exportTools = formats.map((format2) => ({
+    id: "pdf-" + format2,
+    titleKey: "reverse." + format2 + "Title",
+    descriptionKey: "reverse." + format2 + "Description",
     category: "convert",
     input: "pdf",
     multiple: !1,
     explicit: !0,
     engine: "officeExport"
   })), exportSchemas = Object.fromEntries(
-    formats.map((format) => [
-      "pdf-" + format,
+    formats.map((format2) => [
+      "pdf-" + format2,
       [
         {
           name: "range",
@@ -47743,7 +47743,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             { value: "jpn", labelKey: "advanced.japanese" }
           ]
         },
-        { component: "Text", textKey: "reverse." + format + "Help" }
+        { component: "Text", textKey: "reverse." + format2 + "Help" }
       ]
     ])
   );
@@ -47762,7 +47762,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ["page-numbers", "edit"],
     ["encrypt", "security"],
     ["decrypt", "security"]
-  ].map(([id, category, popular = !1]) => Object.freeze({ id, category, popular, titleKey: `tools.${id}.title`, descriptionKey: `tools.${id}.description`, input: id === "images" ? "images" : "pdf", multiple: ["images", "merge"].includes(id), explicit: ["encrypt", "decrypt"].includes(id), engine: ["encrypt", "decrypt"].includes(id) ? "security" : "core" })).concat(additionalTools, exportTools), field = (name, component, labelKey, extra = {}) => ({ name, component, labelKey: `fields.${labelKey}`, ...extra }), text = (name, label4, extra = {}) => field(name, "TextInput", label4, extra), number = (name, label4, value2, min, max, extra = {}) => field(name, "NumberInput", label4, { value: value2, min, max, step: 1, ...extra }), choice = (name, label4, items, value2, extra = {}) => field(name, "Dropdown", label4, { items: items.map(([value3, label5]) => ({ value: value3, labelKey: `fields.${label5}` })), value: value2, ...extra }), help = (key2) => ({ component: "Text", textKey: `fields.${key2}` }), range2 = () => text("range", "range", { value: "", placeholderKey: "fields.rangePlaceholder", hintKey: "fields.rangeHint" }), position = () => choice("position", "position", [["center", "center"], ["top", "top"], ["bottom", "bottom"]], "center"), pagePositions = [["bottom-center", "bottomCenter"], ["bottom-left", "bottomLeft"], ["bottom-right", "bottomRight"], ["top-center", "topCenter"], ["top-left", "topLeft"], ["top-right", "topRight"]], toolSchemas = Object.freeze({
+  ].map(([id2, category, popular = !1]) => Object.freeze({ id: id2, category, popular, titleKey: `tools.${id2}.title`, descriptionKey: `tools.${id2}.description`, input: id2 === "images" ? "images" : "pdf", multiple: ["images", "merge"].includes(id2), explicit: ["encrypt", "decrypt"].includes(id2), engine: ["encrypt", "decrypt"].includes(id2) ? "security" : "core" })).concat(additionalTools, exportTools), field = (name, component, labelKey, extra = {}) => ({ name, component, labelKey: `fields.${labelKey}`, ...extra }), text = (name, label4, extra = {}) => field(name, "TextInput", label4, extra), number = (name, label4, value2, min, max, extra = {}) => field(name, "NumberInput", label4, { value: value2, min, max, step: 1, ...extra }), choice = (name, label4, items, value2, extra = {}) => field(name, "Dropdown", label4, { items: items.map(([value3, label5]) => ({ value: value3, labelKey: `fields.${label5}` })), value: value2, ...extra }), help = (key2) => ({ component: "Text", textKey: `fields.${key2}` }), range2 = () => text("range", "range", { value: "", placeholderKey: "fields.rangePlaceholder", hintKey: "fields.rangeHint" }), position = () => choice("position", "position", [["center", "center"], ["top", "top"], ["bottom", "bottom"]], "center"), pagePositions = [["bottom-center", "bottomCenter"], ["bottom-left", "bottomLeft"], ["bottom-right", "bottomRight"], ["top-center", "topCenter"], ["top-left", "topLeft"], ["top-right", "topRight"]], toolSchemas = Object.freeze({
     ...additionalSchemas,
     ...exportSchemas,
     merge: [help("mergeHelp")],
@@ -47819,13 +47819,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function connectListbox(component) {
     let { selector, menu, input: input2 } = component;
     if (!selector || !menu || input2 || selector.hasAttribute("tabindex")) return;
-    let id = "desk-listbox-" + ++listboxId;
-    menu.id = id, menu.setAttribute("role", "listbox"), selector.setAttribute("role", "combobox"), selector.setAttribute("aria-controls", id);
+    let id2 = "desk-listbox-" + ++listboxId;
+    menu.id = id2, menu.setAttribute("role", "listbox"), selector.setAttribute("role", "combobox"), selector.setAttribute("aria-controls", id2);
     let item = (index) => menu.querySelector('[data-index="' + index + '"]'), sync = () => {
       let state3 = component.snapshot();
       if (selector.tabIndex = state3.availability === "disabled" ? -1 : 0, selector.setAttribute("aria-expanded", String(state3.open)), selector.setAttribute("aria-disabled", String(selector.tabIndex < 0)), selector.removeAttribute("aria-activedescendant"), !!state3.open)
         for (let opt of menu.querySelectorAll("[data-index]"))
-          opt.id = id + "-" + opt.dataset.index, opt.setAttribute("role", "option"), opt.setAttribute("aria-selected", String(opt.dataset.value === String(component.getValue()))), Number(opt.dataset.index) === state3.highlightIndex && state3.highlightIndex >= 0 && selector.setAttribute("aria-activedescendant", opt.id);
+          opt.id = id2 + "-" + opt.dataset.index, opt.setAttribute("role", "option"), opt.setAttribute("aria-selected", String(opt.dataset.value === String(component.getValue()))), Number(opt.dataset.index) === state3.highlightIndex && state3.highlightIndex >= 0 && selector.setAttribute("aria-activedescendant", opt.id);
     };
     new MutationObserver(sync).observe(menu, { childList: !0, attributes: !0, attributeFilter: ["style"] }), sync(), selector.addEventListener("keydown", (event) => {
       let state3 = component.snapshot(), key2 = event.key;
@@ -48327,7 +48327,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     registerMessages(locale, "scan", Object.fromEntries(Object.entries(copy).map(([key2, row2]) => [key2, row2[i]])));
 
   // js/scan-boundary.js
-  var $ = (id) => document.getElementById(id), s = (key2, params) => t("scan." + key2, params), action = (key2) => '<button type="button" data-boundary="' + key2 + '" data-i18n="scan.' + key2 + '"></button>', actions = (keys2) => keys2.map(action).join(""), byKey = (key2) => $("scanPage").querySelector('[data-boundary="' + key2 + '"]'), strengths = [0.5, 0.75, 1];
+  var $ = (id2) => document.getElementById(id2), s = (key2, params) => t("scan." + key2, params), action = (key2) => '<button type="button" data-boundary="' + key2 + '" data-i18n="scan.' + key2 + '"></button>', actions = (keys3) => keys3.map(action).join(""), byKey = (key2) => $("scanPage").querySelector('[data-boundary="' + key2 + '"]'), strengths = [0.5, 0.75, 1];
   function boundaryControls() {
     return `
   <div id="scanBoundary" class="scan-choice">${actions(["straight", "bend", "ai"])}</div>
@@ -48357,8 +48357,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let { points, edges } = file.scan;
     return { points: copy2(points), edges: copy2(edges) };
   }
-  function lockTo(file, shape) {
-    setBoundary(file, copy2(shape.points), copy2(shape.edges)), file.scanLocked = !0;
+  function lockTo(file, shape2) {
+    setBoundary(file, copy2(shape2.points), copy2(shape2.edges)), file.scanLocked = !0;
   }
   function setBoundary(file, points, edges) {
     file.scan.grid && (file.uvStatus = "uvOld"), Object.assign(file.scan, { points, edges, grid: void 0, strength: void 0 }), file.scanNotice = null;
@@ -48480,9 +48480,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         return !!fixed;
       },
       prepare(files, previous) {
-        let shape = fixed || previous?.scanLocked && geometry(previous);
-        if (shape) for (let file of files) lockTo(file, shape);
-        return !!shape;
+        let shape2 = fixed || previous?.scanLocked && geometry(previous);
+        if (shape2) for (let file of files) lockTo(file, shape2);
+        return !!shape2;
       },
       reset() {
         job?.abort(), model2 = fixed = null, expanded = !1, PdfScanUnwarp.dispose(), picker.value = "";
@@ -48557,9 +48557,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function check(signal) {
     if (signal?.aborted) throw signal.reason || new DOMException("Cancelled", "AbortError");
   }
-  function context(w6, h2) {
+  function context(w7, h2) {
     let canvas = document.createElement("canvas");
-    canvas.width = w6, canvas.height = h2;
+    canvas.width = w7, canvas.height = h2;
     let ctx = canvas.getContext("2d", { alpha: !1, willReadFrequently: !0 });
     if (!ctx) throw Error("video");
     return ctx.imageSmoothingQuality = "high", ctx;
@@ -48571,16 +48571,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return blob;
   }
   function dimensions(video) {
-    let w6 = video.videoWidth || video.width, h2 = video.videoHeight || video.height;
-    if (!(w6 && h2)) throw Error("video");
-    let k = Math.min(1, 2560 / Math.max(w6, h2), Math.sqrt(36e5 / (w6 * h2)));
-    return [Math.max(1, Math.round(w6 * k)), Math.max(1, Math.round(h2 * k))];
+    let w7 = video.videoWidth || video.width, h2 = video.videoHeight || video.height;
+    if (!(w7 && h2)) throw Error("video");
+    let k = Math.min(1, 2560 / Math.max(w7, h2), Math.sqrt(36e5 / (w7 * h2)));
+    return [Math.max(1, Math.round(w7 * k)), Math.max(1, Math.round(h2 * k))];
   }
   async function captureFrame(video, time, { signal } = {}) {
     check(signal);
-    let [w6, h2] = dimensions(video), ctx = context(w6, h2);
+    let [w7, h2] = dimensions(video), ctx = context(w7, h2);
     try {
-      return ctx.drawImage(video, 0, 0, w6, h2), await encode(ctx.canvas, signal);
+      return ctx.drawImage(video, 0, 0, w7, h2), await encode(ctx.canvas, signal);
     } finally {
       ctx.canvas.width = 0;
     }
@@ -48602,7 +48602,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return { mask, coverage: count / ((r - l + 1) * (b - t2 + 1)), bounds: [l, t2, r, b] };
   }
   function sampleFrame(video, time) {
-    let [w6, h2] = dimensions(video), ctx = context(256, 256);
+    let [w7, h2] = dimensions(video), ctx = context(256, 256);
     ctx.drawImage(video, 0, 0, 256, 256);
     let { data } = ctx.getImageData(0, 0, 256, 256);
     ctx.canvas.width = 0;
@@ -48614,7 +48614,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       lap += d * d, grad += dx * dx + dy * dy;
     }
     let sharpness = lap / signature.length;
-    return { time, w: w6, h: h2, signature, sharpness, blur: sharpness < 65 || lap < grad * 0.5, ...paperMask(signature, data) };
+    return { time, w: w7, h: h2, signature, sharpness, blur: sharpness < 65 || lap < grad * 0.5, ...paperMask(signature, data) };
   }
   function frameChange(a, b) {
     if (!a || !b) return "motion";
@@ -48664,15 +48664,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   }
   function align(reference, other, base2, peer) {
-    let { w: w6, h: h2, mask } = base2, radius = Math.min(8, Math.ceil(Math.min(w6, h2) / 160)), margin2 = radius + 2, step = Math.max(2, Math.round(Math.sqrt(w6 * h2 / 3e4))), features = [], minX = w6, maxX = 0, minY = h2, maxY = 0;
-    for (let y = margin2; y < h2 - margin2; y += step) for (let x = margin2; x < w6 - margin2; x += step) {
-      let m = Math.floor(y * 256 / h2) * 256 + Math.floor(x * 256 / w6), j = 4 * (y * w6 + x) + 1, v = reference[j];
-      mask[m] || peer.mask[m] || Math.max(Math.abs(v - reference[j + 4]), Math.abs(v - reference[j + w6 * 4])) < 55 || (features.push(j), minX = Math.min(minX, x), maxX = Math.max(maxX, x), minY = Math.min(minY, y), maxY = Math.max(maxY, y));
+    let { w: w7, h: h2, mask } = base2, radius = Math.min(8, Math.ceil(Math.min(w7, h2) / 160)), margin2 = radius + 2, step = Math.max(2, Math.round(Math.sqrt(w7 * h2 / 3e4))), features = [], minX = w7, maxX = 0, minY = h2, maxY = 0;
+    for (let y = margin2; y < h2 - margin2; y += step) for (let x = margin2; x < w7 - margin2; x += step) {
+      let m = Math.floor(y * 256 / h2) * 256 + Math.floor(x * 256 / w7), j = 4 * (y * w7 + x) + 1, v = reference[j];
+      mask[m] || peer.mask[m] || Math.max(Math.abs(v - reference[j + 4]), Math.abs(v - reference[j + w7 * 4])) < 55 || (features.push(j), minX = Math.min(minX, x), maxX = Math.max(maxX, x), minY = Math.min(minY, y), maxY = Math.max(maxY, y));
     }
-    if (features.length < 32 || maxX - minX < w6 * 0.2 || maxY - minY < h2 * 0.2) return;
+    if (features.length < 32 || maxX - minX < w7 * 0.2 || maxY - minY < h2 * 0.2) return;
     let best = 1 / 0, offset;
     for (let y = -radius; y <= radius; y++) for (let x = -radius; x <= radius; x++) {
-      let shift = (y * w6 + x) * 4, error = 0;
+      let shift = (y * w7 + x) * 4, error = 0;
       for (let i of features)
         if (error += Math.min(60, Math.abs(reference[i] - other[i + shift])), error > best) break;
       (error < best || error === best && !shift) && (best = error, offset = { x, y, shift });
@@ -48690,18 +48690,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return Math.abs(a[i] - b[j]) + Math.abs(a[i + 1] - b[j + 1]) + Math.abs(a[i + 2] - b[j + 2]);
   }
   async function recover(reference, donors, base2, required, signal) {
-    let { w: w6, h: h2 } = base2, area2 = repairMask(base2.mask), count = 0, deadline = performance.now() + 16;
+    let { w: w7, h: h2 } = base2, area2 = repairMask(base2.mask), count = 0, deadline = performance.now() + 16;
     for (let y = 0; y < h2; y++) {
       performance.now() > deadline && (await new Promise((resolve) => setTimeout(resolve, 0)), check(signal), deadline = performance.now() + 16);
       let row2 = Math.floor(y * 256 / h2) * 256;
-      for (let x = 0, i = y * w6 * 4; x < w6; x++, i += 4) {
-        if (!area2[row2 + Math.floor(x * 256 / w6)]) continue;
+      for (let x = 0, i = y * w7 * 4; x < w7; x++, i += 4) {
+        if (!area2[row2 + Math.floor(x * 256 / w7)]) continue;
         let best, loss = 1 / 0;
         for (let a of donors) {
-          if (x + a.x < 0 || x + a.x >= w6 || y + a.y < 0 || y + a.y >= h2 || distance(reference, i, a.data, i + a.shift) < 58) continue;
+          if (x + a.x < 0 || x + a.x >= w7 || y + a.y < 0 || y + a.y >= h2 || distance(reference, i, a.data, i + a.shift) < 58) continue;
           let votes = 0, total = 0;
           for (let b of donors) {
-            if (x + b.x < 0 || x + b.x >= w6 || y + b.y < 0 || y + b.y >= h2) continue;
+            if (x + b.x < 0 || x + b.x >= w7 || y + b.y < 0 || y + b.y >= h2) continue;
             let d = distance(a.data, i + a.shift, b.data, i + b.shift);
             d < 45 && (votes++, total += d);
           }
@@ -48717,22 +48717,22 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   async function buildPage(selection, { signal } = {}) {
     check(signal);
-    let sorted = rankSelection(selection), base2 = sorted[0], { w: w6, h: h2, time } = base2, warnings2 = [];
-    base2.blur && warnings2.push("blur"), (Math.min(w6, h2) < 480 || sorted.length < 3) && warnings2.push("low");
+    let sorted = rankSelection(selection), base2 = sorted[0], { w: w7, h: h2, time } = base2, warnings2 = [];
+    base2.blur && warnings2.push("blur"), (Math.min(w7, h2) < 480 || sorted.length < 3) && warnings2.push("low");
     let image2 = base2.image, covered = base2.coverage > 3e-3;
     if (covered && base2.coverage < 0.4 && sorted.length >= 3 && typeof createImageBitmap == "function") {
-      let ctx = context(w6, h2);
+      let ctx = context(w7, h2);
       try {
         let original = await decode(ctx, image2, signal), donors = [], required = Math.floor(sorted.length / 2) + 1;
         for (let peer of sorted.slice(1)) {
-          if (peer.w !== w6 || peer.h !== h2 || peer.blur) continue;
+          if (peer.w !== w7 || peer.h !== h2 || peer.blur) continue;
           let { data } = await decode(ctx, peer.image, signal), match = align(original.data, data, base2, peer);
           match && donors.push({ ...match, data });
         }
         if (donors.length < required) warnings2.push("motion");
         else {
           let changed = await recover(original.data, donors, base2, required, signal);
-          changed > w6 * h2 * 5e-4 && changed < w6 * h2 * 0.25 && (ctx.putImageData(original, 0, 0), image2 = await encode(ctx.canvas, signal), covered = sampleFrame(ctx.canvas, time).coverage > 3e-3, warnings2.push("recovered"));
+          changed > w7 * h2 * 5e-4 && changed < w7 * h2 * 0.25 && (ctx.putImageData(original, 0, 0), image2 = await encode(ctx.canvas, signal), covered = sampleFrame(ctx.canvas, time).coverage > 3e-3, warnings2.push("recovered"));
         }
       } finally {
         ctx.canvas.width = 0;
@@ -48828,7 +48828,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         wasmBinary: "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4",
         palm: "78ff51c38496b7fc8b8ebdb6cc8c1abb02fa6c38427c6848254cdaba57fcce7c"
       }, session;
-      async function verify(key2, encoded) {
+      async function verify2(key2, encoded) {
         let raw3 = Uint8Array.fromBase64 ? Uint8Array.fromBase64(encoded) : Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)), bytes2 = key2 === "palm" ? raw3.buffer : await new Response(
           new Blob([raw3]).stream().pipeThrough(new DecompressionStream("gzip"))
         ).arrayBuffer(), digest2 = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2));
@@ -48839,11 +48839,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       async function init(assets) {
         let urls = [];
         async function asset3(key2, type = "text/javascript") {
-          let bytes2 = await verify(key2, assets[key2]), url = URL.createObjectURL(new Blob([bytes2], { type }));
+          let bytes2 = await verify2(key2, assets[key2]), url = URL.createObjectURL(new Blob([bytes2], { type }));
           return urls.push(url), url;
         }
         try {
-          let model2 = await verify("palm", assets.palm), script = await asset3("ortJS"), mjs = await asset3("wasmLoader"), wasm = await asset3("wasmBinary", "application/wasm");
+          let model2 = await verify2("palm", assets.palm), script = await asset3("ortJS"), mjs = await asset3("wasmLoader"), wasm = await asset3("wasmBinary", "application/wasm");
           self.postMessage({ progress: 0.6 }), importScripts(script), Object.assign(self.ort.env.wasm, { numThreads: 1, proxy: !1, wasmPaths: { mjs, wasm } }), session = await self.ort.InferenceSession.create(model2, { executionProviders: ["wasm"] });
         } finally {
           for (let url of urls) URL.revokeObjectURL(url);
@@ -48915,8 +48915,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       signal.throwIfAborted(), canvas.width = canvas.height = 192;
       let ctx = canvas.getContext("2d", { alpha: !1 });
       ctx.fillStyle = "black", ctx.fillRect(0, 0, 192, 192);
-      let k = 192 / Math.max(image2.width, image2.height), w6 = Math.max(1, Math.floor(image2.width * k)), h2 = Math.max(1, Math.floor(image2.height * k));
-      return ctx.imageSmoothingQuality = "high", ctx.drawImage(image2, 192 - w6 >> 1, 192 - h2 >> 1, w6, h2), ctx.getImageData(0, 0, 192, 192).data;
+      let k = 192 / Math.max(image2.width, image2.height), w7 = Math.max(1, Math.floor(image2.width * k)), h2 = Math.max(1, Math.floor(image2.height * k));
+      return ctx.imageSmoothingQuality = "high", ctx.drawImage(image2, 192 - w7 >> 1, 192 - h2 >> 1, w7, h2), ctx.getImageData(0, 0, 192, 192).data;
     } finally {
       image2.close(), canvas.width = 0;
     }
@@ -48941,9 +48941,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       onProgress(assets?.palm ? 0.42 : 0.8), control.throwIfAborted();
       let score = await new Promise((resolve, reject) => {
-        let fail5 = () => reject(Error("Palm detector unavailable"));
-        control.addEventListener("abort", () => reject(control.reason), { once: !0 }), worker.onerror = worker.onmessageerror = fail5, worker.onmessage = ({ data }) => {
-          if (data.error) return fail5();
+        let fail6 = () => reject(Error("Palm detector unavailable"));
+        control.addEventListener("abort", () => reject(control.reason), { once: !0 }), worker.onerror = worker.onmessageerror = fail6, worker.onmessage = ({ data }) => {
+          if (data.error) return fail6();
           if (data.progress)
             try {
               onProgress(data.progress);
@@ -48990,7 +48990,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let spacing = first2?.coverage > 3e-3 ? 0.27 : 0.2;
       return !selection.length || sample.time - last.time >= spacing;
     }
-    async function inspect(sample, manual) {
+    async function inspect2(sample, manual) {
       if (manual)
         clear3(), previous = sample, processing = !0, onState("processing");
       else if (!collect(sample)) return;
@@ -49029,7 +49029,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     });
     for (onState("hold"), signal.aborted || onReady(captureNow); !signal.aborted && (force || await next(), !signal.aborted); ) {
       let manual = force;
-      force = !1, await inspect(sampleFrame(video, (performance.now() - start) / 1e3), manual);
+      force = !1, await inspect2(sampleFrame(video, (performance.now() - start) / 1e3), manual);
     }
   }
   async function captureBook(video, { signal, onPage, onState, onReady = () => {
@@ -49064,7 +49064,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/scan-book.js
-  var msg = (key2, params) => t("book." + key2, params), button = (key2) => '<button type="button" data-book="' + key2 + '" data-i18n="book.' + key2 + '"></button>', buttons = (...keys2) => keys2.map(button).join("");
+  var msg = (key2, params) => t("book." + key2, params), button = (key2) => '<button type="button" data-book="' + key2 + '" data-i18n="book.' + key2 + '"></button>', buttons = (...keys3) => keys3.map(button).join("");
   function clock(sec) {
     let cs = Math.round(sec * 100);
     return Math.floor(cs / 6e3) + ":" + (cs % 6e3 / 100).toFixed(2).padStart(5, "0");
@@ -49112,9 +49112,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   async function halves(image2, { spine, rtl }, signal) {
     let bitmap = await createImageBitmap(image2), c = document.createElement("canvas");
     try {
-      let w6 = bitmap.width, x = Math.round(w6 * spine / 100), chunks = [];
+      let w7 = bitmap.width, x = Math.round(w7 * spine / 100), chunks = [];
       c.height = bitmap.height;
-      for (let [start, width2] of [[0, x], [x, w6 - x]]) {
+      for (let [start, width2] of [[0, x], [x, w7 - x]]) {
         signal.throwIfAborted(), c.width = width2, c.getContext("2d").drawImage(bitmap, -start, 0);
         let blob = await new Promise((resolve) => c.toBlob(resolve, "image/jpeg", 0.96));
         if (!blob?.size) throw Error("failed");
@@ -49128,21 +49128,21 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function mountBook(root, add, available, enabled) {
     let dialog = document.createElement("dialog");
     dialog.id = "scanBook", dialog.setAttribute("aria-labelledby", "bookTitle"), root.append(dialog), setHTML(dialog, markup());
-    let $7 = (id) => document.getElementById("book" + id), btn2 = (key2) => root.querySelector('[data-book="' + key2 + '"]'), video = dialog.querySelector("video"), paper = $7("Paper"), image2 = $7("Frame"), privacy = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open", canSeek = () => video.readyState >= 1 && !!video.videoWidth && Number.isFinite(video.duration) && video.duration > 0, job, valid2 = (s3) => !!s3 && s3 === job && dialog.open && privacy(), active2 = () => job.pages[job.index], order = mountComponent("Checkbox", $7("Order"), { checked: !1, onChange: (checked) => {
+    let $8 = (id2) => document.getElementById("book" + id2), btn2 = (key2) => root.querySelector('[data-book="' + key2 + '"]'), video = dialog.querySelector("video"), paper = $8("Paper"), image2 = $8("Frame"), privacy = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open", canSeek = () => video.readyState >= 1 && !!video.videoWidth && Number.isFinite(video.duration) && video.duration > 0, job, valid2 = (s3) => !!s3 && s3 === job && dialog.open && privacy(), active2 = () => job.pages[job.index], order = mountComponent("Checkbox", $8("Order"), { checked: !1, onChange: (checked) => {
       job && active2() && (active2().rtl = checked);
     } });
     order.input.id = "bookRtl";
     let status2 = (k, p) => {
-      let text3 = msg(k, p);
-      $7("Status").textContent !== text3 && ($7("Status").textContent = text3);
+      let text5 = msg(k, p);
+      $8("Status").textContent !== text5 && ($8("Status").textContent = text5);
     }, count = () => {
-      $7("Count").textContent = msg("total", { n: job.pages.length });
+      $8("Count").textContent = msg("total", { n: job.pages.length });
     }, errorKey = (e, otherwise) => e?.message === "limit" ? "limit" : otherwise;
     function close() {
       let s3 = job;
       if (s3) {
         job = null, s3.abort.abort(), s3.stream.abort(), s3.check?.abort(), disposePalm(), video.pause(), video.srcObject?.getTracks().forEach((track2) => track2.stop()), video.srcObject = null, video.removeAttribute("src"), video.load(), image2.removeAttribute("src");
-        for (let el4 of [$7("Choices"), $7("Strip")])
+        for (let el4 of [$8("Choices"), $8("Strip")])
           destroyWithin(el4), el4.replaceChildren();
         for (let url2 of s3.urls.values()) URL.revokeObjectURL(url2);
         s3.src && URL.revokeObjectURL(s3.src), s3.pages.length = 0, s3.urls.clear(), dialog.open && dialog.close();
@@ -49158,7 +49158,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function step(key2) {
       dialog.dataset.step = key2;
       let review2 = key2 === "review", live = key2 === "live", seeking = key2 === "seek", reading = key2 === "reading", checking = key2 === "checking", saving = key2 === "saving" || checking;
-      btn2("palm").hidden = !review2, btn2("stopCheck").hidden = !checking, $7("PalmResult").hidden = !review2, $7("PalmResult").textContent = "", $7("Title").textContent = msg(review2 || seeking || saving ? "review" : job.src ? "title" : "live"), $7("Progress").hidden = !reading && !saving, $7("Stage").hidden = !(live || review2 || reading || seeking), video.hidden = !(live || reading || seeking), video.muted = !0, paper.hidden = !review2, $7("Review").hidden = !review2, $7("Timeline").hidden = !seeking, $7("Strip").hidden = !review2, $7("Help").hidden = !live && !review2 && !reading, $7("Help").textContent = msg(live ? "liveHelp" : review2 ? "verify" : "intro"), btn2("finish").hidden = btn2("capture").hidden = !live, btn2("apply").hidden = !review2, btn2("all").hidden = job.pages.length < 2, btn2("seek").hidden = !job.src || !canSeek(), btn2("back").hidden = btn2("replace").hidden = !job.pages.length, dialog.querySelector("footer").hidden = !live && !review2 && !checking, count();
+      btn2("palm").hidden = !review2, btn2("stopCheck").hidden = !checking, $8("PalmResult").hidden = !review2, $8("PalmResult").textContent = "", $8("Title").textContent = msg(review2 || seeking || saving ? "review" : job.src ? "title" : "live"), $8("Progress").hidden = !reading && !saving, $8("Stage").hidden = !(live || review2 || reading || seeking), video.hidden = !(live || reading || seeking), video.muted = !0, paper.hidden = !review2, $8("Review").hidden = !review2, $8("Timeline").hidden = !seeking, $8("Strip").hidden = !review2, $8("Help").hidden = !live && !review2 && !reading, $8("Help").textContent = msg(live ? "liveHelp" : review2 ? "verify" : "intro"), btn2("finish").hidden = btn2("capture").hidden = !live, btn2("apply").hidden = !review2, btn2("all").hidden = job.pages.length < 2, btn2("seek").hidden = !job.src || !canSeek(), btn2("back").hidden = btn2("replace").hidden = !job.pages.length, dialog.querySelector("footer").hidden = !live && !review2 && !checking, count();
     }
     function tile(host, label4, blob, pressed, action3) {
       let b = mountComponent("BasicButton", host, { type: "custom", variant: "plain", showIcon: !1, customLabel: label4, onClick: action3 }).element;
@@ -49171,30 +49171,30 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       b.classList.toggle("book-check", !!suspect), b.classList.toggle("book-palm", frame3.palm >= 0.55);
     }
     function strip() {
-      let host = $7("Strip");
+      let host = $8("Strip");
       destroyWithin(host), host.replaceChildren(), job.pages.forEach((p, i) => {
         let choice2 = selected(p), b = tile(host, String(i + 1), choice2.image, i === job.index, () => review(i));
         b.setAttribute("aria-label", msg("select", { n: i + 1, time: clock(choice2.time) })), mark2(p, b);
       });
     }
     function summary() {
-      $7("Count").textContent = msg("count", { n: job.pages.reduce((a, p2) => a + (p2.split ? 2 : 1), 0) });
+      $8("Count").textContent = msg("count", { n: job.pages.reduce((a, p2) => a + (p2.split ? 2 : 1), 0) });
       let p = active2();
       for (let k of ["single", "both"]) btn2(k).setAttribute("aria-pressed", String(p.split === (k === "both")));
-      $7("Split").hidden = $7("Line").hidden = !p.split, $7("Spine").value = p.spine, $7("Pos").textContent = p.spine + "%", $7("Line").style.left = p.spine + "%", order.setChecked(p.rtl);
+      $8("Split").hidden = $8("Line").hidden = !p.split, $8("Spine").value = p.spine, $8("Pos").textContent = p.spine + "%", $8("Line").style.left = p.spine + "%", order.setChecked(p.rtl);
     }
     function fit2() {
       if (!job || paper.hidden || !image2.naturalWidth) return;
-      let k = Math.min($7("Stage").clientWidth / image2.naturalWidth, $7("Stage").clientHeight / image2.naturalHeight);
+      let k = Math.min($8("Stage").clientWidth / image2.naturalWidth, $8("Stage").clientHeight / image2.naturalHeight);
       paper.style.width = image2.naturalWidth * k + "px", paper.style.height = image2.naturalHeight * k + "px";
     }
-    image2.onload = fit2, new ResizeObserver(fit2).observe($7("Stage"));
+    image2.onload = fit2, new ResizeObserver(fit2).observe($8("Stage"));
     function choose(i) {
       let p = active2();
       p.pick = i;
       let frame3 = selected(p);
       image2.src = url(frame3.image), image2.alt = msg("select", { n: job.index + 1, time: clock(frame3.time) });
-      let card = $7("Strip").children[job.index];
+      let card = $8("Strip").children[job.index];
       card.querySelector("img").src = image2.src, card.setAttribute("aria-label", image2.alt);
       let notices = p.warnings.filter((k) => i < 0 || k !== "recovered" && k !== "cover");
       if (i >= 0 && frame3.covered && notices.push("cover"), frame3.palm >= 0.55) {
@@ -49203,18 +49203,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       mark2(p, card);
       let done = job.pages.every((page2) => Number.isFinite(selected(page2).palm));
-      $7("PalmResult").textContent = done ? msg("checked", { n: job.pages.filter((page2) => selected(page2).palm >= 0.55).length }) : "", $7("Warning").textContent = notices.map((k) => msg(k)).join(" "), $7("Warning").hidden = !notices.length, $7("Warning").classList.toggle("book-info", notices.every((k) => k === "recovered"));
-      for (let b of $7("Choices").children) b.setAttribute("aria-pressed", String(+b.dataset.pick === i));
+      $8("PalmResult").textContent = done ? msg("checked", { n: job.pages.filter((page2) => selected(page2).palm >= 0.55).length }) : "", $8("Warning").textContent = notices.map((k) => msg(k)).join(" "), $8("Warning").hidden = !notices.length, $8("Warning").classList.toggle("book-info", notices.every((k) => k === "recovered"));
+      for (let b of $8("Choices").children) b.setAttribute("aria-pressed", String(+b.dataset.pick === i));
       status2("select", { n: job.index + 1, time: clock(frame3.time) });
     }
     function review(index = 0, notice2) {
       job.index = index, step("review");
-      let p = active2(), host = $7("Choices");
+      let p = active2(), host = $8("Choices");
       dialog.scrollTop && (dialog.scrollTop = 0), host.scrollLeft = 0, destroyWithin(host), host.replaceChildren(), [p, ...p.frames].forEach((f2, j) => {
         let b = tile(host, j ? clock(f2.time) : msg("best"), f2.image, j - 1 === p.pick, () => choose(j - 1));
         b.dataset.pick = j - 1;
       });
-      let list = $7("Strip");
+      let list = $8("Strip");
       list.childElementCount !== job.pages.length && strip(), Array.from(list.children).forEach((b, i) => b.setAttribute("aria-pressed", String(index === i)));
       let card = list.children[index];
       list.scrollLeft = card.offsetLeft + (card.offsetWidth - list.clientWidth) / 2, choose(p.pick), summary(), fit2();
@@ -49223,20 +49223,20 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function seek2() {
       step("seek");
-      let range3 = $7("Time");
+      let range3 = $8("Time");
       range3.max = Math.max(0, video.duration - 0.02), range3.value = active2() ? selected(active2()).time : 0, selectTime(), job.pages.length || status2("empty");
     }
     function selectTime() {
-      let time = +$7("Time").value;
-      $7("Stamp").textContent = clock(time) + " / " + clock(video.duration), video.currentTime = time;
+      let time = +$8("Time").value;
+      $8("Stamp").textContent = clock(time) + " / " + clock(video.duration), video.currentTime = time;
       for (let key2 of ["insert", "replace"]) setDisabled(btn2(key2), !0);
     }
     function seekReady() {
       if (job && dialog.dataset.step === "seek" && !video.seeking && video.readyState >= 2)
         for (let key2 of ["insert", "replace"]) setDisabled(btn2(key2), !1);
     }
-    video.addEventListener("seeked", seekReady), video.addEventListener("loadeddata", seekReady), $7("Time").oninput = selectTime, $7("Spine").oninput = () => {
-      active2().spine = +$7("Spine").value, summary();
+    video.addEventListener("seeked", seekReady), video.addEventListener("loadeddata", seekReady), $8("Time").oninput = selectTime, $8("Spine").oninput = () => {
+      active2().spine = +$8("Spine").value, summary();
     };
     function received(s3, p) {
       valid2(s3) && (s3.pages.push(makePage(p, s3.settings)), count(), s3.src || setDisabled(btn2("finish"), !1));
@@ -49261,14 +49261,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
     }
     async function palms(s3) {
-      let check6 = s3.check = new AbortController(), { signal } = check6;
-      step("checking"), status2("checkingModel"), $7("Progress").value = 0, $7("Help").hidden = !1, $7("Help").textContent = msg("palmInfo");
+      let check7 = s3.check = new AbortController(), { signal } = check7;
+      step("checking"), status2("checkingModel"), $8("Progress").value = 0, $8("Help").hidden = !1, $8("Help").textContent = msg("palmInfo");
       let failed = !1;
       try {
         let count2 = s3.pages.length;
         for (let i = 0; i < count2; i++) {
           let frame3 = selected(s3.pages[i]), score = await palmScore(frame3.image, { signal, onProgress: (value2) => {
-            !valid2(s3) || signal.aborted || ($7("Progress").value = (i + value2) / count2, (i || value2 >= 0.8) && status2("checking", { n: i + 1, count: count2 }));
+            !valid2(s3) || signal.aborted || ($8("Progress").value = (i + value2) / count2, (i || value2 >= 0.8) && status2("checking", { n: i + 1, count: count2 }));
           } });
           if (signal.throwIfAborted(), !Number.isFinite(score)) throw Error("palm");
           frame3.palm = score;
@@ -49276,11 +49276,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       } catch {
         failed = !signal.aborted;
       } finally {
-        valid2(s3) && (disposePalm(), s3.check = null, strip(), review(s3.index), failed && ($7("PalmResult").textContent = msg("palmFail")));
+        valid2(s3) && (disposePalm(), s3.check = null, strip(), review(s3.index), failed && ($8("PalmResult").textContent = msg("palmFail")));
       }
     }
     async function commit(s3) {
-      step("saving"), $7("Progress").value = 0;
+      step("saving"), $8("Progress").value = 0;
       let files = [];
       try {
         let remaining = available();
@@ -49292,7 +49292,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             if (remaining -= blob.size, remaining < 0) throw Error("limit");
             files.push(new File([blob], "book-" + String(files.length + 1).padStart(3, "0") + ".jpg", { type: "image/jpeg" }));
           }
-          $7("Progress").value = (i + 1) / s3.pages.length;
+          $8("Progress").value = (i + 1) / s3.pages.length;
         }
         valid2(s3) && files.length && (close(), await add(files));
       } catch (e) {
@@ -49302,11 +49302,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function start(file) {
       if (job || !enabled() || !privacy()) return;
       let s3 = job = { pages: [], index: 0, settings: initial(), urls: /* @__PURE__ */ new Map(), abort: new AbortController(), stream: new AbortController() };
-      file && (s3.src = URL.createObjectURL(file)), step(file ? "reading" : "live"), $7("Progress").value = 0, setDisabled(btn2("finish"), !0), setDisabled(btn2("capture"), !0), status2(file ? "loading" : "grant"), dialog.showModal(), dialog.scrollTop = 0;
+      file && (s3.src = URL.createObjectURL(file)), step(file ? "reading" : "live"), $8("Progress").value = 0, setDisabled(btn2("finish"), !0), setDisabled(btn2("capture"), !0), status2(file ? "loading" : "grant"), dialog.showModal(), dialog.scrollTop = 0;
       let notice2, options = { maxBytes: budget, onPage: (p) => received(s3, p), signal: s3.stream.signal };
       try {
         file ? (video.src = s3.src, await extractVideo(video, file, { ...options, onProgress: (value2) => {
-          valid2(s3) && ($7("Progress").value = value2, status2("analyzing", { n: Math.floor(value2 * 100) }));
+          valid2(s3) && ($8("Progress").value = value2, status2("analyzing", { n: Math.floor(value2 * 100) }));
         } })) : await captureBook(video, {
           ...options,
           onState: (key2) => {
@@ -49348,26 +49348,26 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         } else k === "both" || k === "single" ? (p.split = k === "both", summary(), fit2()) : k === "all" && (job.settings = { split: p.split, rtl: p.rtl, spine: p.spine }, job.pages.forEach((page2) => Object.assign(page2, job.settings)), summary(), status2("applied"));
     }), dialog.addEventListener("cancel", close), dialog.addEventListener("close", () => {
       dialog.open || close();
-    }), $7("File").onchange = (e) => {
+    }), $8("File").onchange = (e) => {
       let [file] = e.target.files;
       e.target.value = "", file && start(file);
     }, root.addEventListener("click", (event) => {
       let k = event.target.closest("[data-book]")?.dataset.book;
-      k === "import" && enabled() && $7("File").click(), k === "live" && start();
+      k === "import" && enabled() && $8("File").click(), k === "live" && start();
     }), btn2("live").hidden = !navigator.mediaDevices?.getUserMedia, window.addEventListener("pagehide", close), document.addEventListener("visibilitychange", () => {
       document.hidden && stopLive("stopped");
     }), globalThis.Pdf4AgentPrivacy?.sensitive) {
-      let check6 = () => {
+      let check7 = () => {
         privacy() || close();
       };
-      window.addEventListener("online", check6), new MutationObserver(check6).observe(document.documentElement, { attributes: !0, attributeFilter: ["data-privacy-gate"] });
+      window.addEventListener("online", check7), new MutationObserver(check7).observe(document.documentElement, { attributes: !0, attributeFilter: ["data-privacy-gate"] });
     }
     return { close, load: start };
   }
 
   // js/scan-camera.js
   function mountCamera(dialog, add, remainingBytes) {
-    let text3 = (key2, params) => t("scan." + key2, params);
+    let text5 = (key2, params) => t("scan." + key2, params);
     setHTML(dialog, `
     <div class="scan-camera-head"><h2 id="cameraHeading" data-i18n="scan.series"></h2>
       <button data-action="close" data-i18n="work.cancel"></button></div>
@@ -49387,7 +49387,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let { files, saving } = session;
       setDisabled(button6("snap"), saving || !video.videoWidth);
       for (let key2 of ["undo", "done"]) setDisabled(button6(key2), saving || !files.length);
-      dialog.querySelector("p").textContent = text3(video.videoWidth ? "captured" : "grant", { count: files.length });
+      dialog.querySelector("p").textContent = text5(video.videoWidth ? "captured" : "grant", { count: files.length });
     }
     function stop() {
       session = null;
@@ -49398,14 +49398,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       stop(), dialog.open && dialog.close();
     }
     function unavailable2() {
-      dismiss(), notify(text3("unavailable"));
+      dismiss(), notify(text5("unavailable"));
     }
-    function check6() {
+    function check7() {
       session && !ready(session) && dismiss();
     }
     dialog.addEventListener("close", () => {
       dialog.open || stop();
-    }), dialog.addEventListener("cancel", stop), video.addEventListener("loadeddata", update), video.addEventListener("resize", update), document.addEventListener("visibilitychange", check6), window.addEventListener("pagehide", dismiss), globalThis.Pdf4AgentPrivacy?.sensitive && (window.addEventListener("online", check6), new MutationObserver(check6).observe(document.documentElement, { attributes: !0, attributeFilter: ["data-privacy-gate"] }));
+    }), dialog.addEventListener("cancel", stop), video.addEventListener("loadeddata", update), video.addEventListener("resize", update), document.addEventListener("visibilitychange", check7), window.addEventListener("pagehide", dismiss), globalThis.Pdf4AgentPrivacy?.sensitive && (window.addEventListener("online", check7), new MutationObserver(check7).observe(document.documentElement, { attributes: !0, attributeFilter: ["data-privacy-gate"] }));
     async function capture(job) {
       if (job.saving || !video.videoWidth || video.readyState < 2) return;
       job.saving = !0, update();
@@ -49421,7 +49421,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
         job.files.push(new File([blob], "scan-" + Date.now() + ".jpg", { type: "image/jpeg" }));
       } catch {
-        ready(job) && notify(text3("failed"));
+        ready(job) && notify(text5("failed"));
       } finally {
         frame3.width = 0, job.saving = !1, ready(job) && (update(), job.limit && (dialog.querySelector("p").textContent = t("work.sizeLimit")), job.limit = !1);
       }
@@ -49465,19 +49465,19 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function coords(file) {
     return file.scan.points.concat(file.scan.edges || []);
   }
-  var clamp4 = (n2) => Math.min(1, Math.max(0, n2)), button2 = (key2) => '<button type="button" data-scan="' + key2 + '" data-i18n="scan.' + key2 + '"></button>', group = (keys2) => keys2.map(button2).join("");
+  var clamp4 = (n2) => Math.min(1, Math.max(0, n2)), button2 = (key2) => '<button type="button" data-scan="' + key2 + '" data-i18n="scan.' + key2 + '"></button>', group = (keys3) => keys3.map(button2).join("");
   async function photo(file, edge = 1200) {
     let image2 = new Image();
     image2.src = file.url, await image2.decode();
-    let w6 = image2.naturalWidth, h2 = image2.naturalHeight;
-    if (!w6 || !h2 || w6 * h2 > 48e6) throw Error(s2("failed"));
-    let canvas = document.createElement("canvas"), k = Math.min(1, edge / Math.max(w6, h2));
-    canvas.width = Math.max(1, Math.round(w6 * k)), canvas.height = Math.max(1, Math.round(h2 * k));
+    let w7 = image2.naturalWidth, h2 = image2.naturalHeight;
+    if (!w7 || !h2 || w7 * h2 > 48e6) throw Error(s2("failed"));
+    let canvas = document.createElement("canvas"), k = Math.min(1, edge / Math.max(w7, h2));
+    canvas.width = Math.max(1, Math.round(w7 * k)), canvas.height = Math.max(1, Math.round(h2 * k));
     let ctx = canvas.getContext("2d");
     return ctx.fillStyle = "white", ctx.fillRect(0, 0, canvas.width, canvas.height), ctx.drawImage(image2, 0, 0, canvas.width, canvas.height), canvas;
   }
   function initScanner({ state: state3, add, move, remove, changed, invalidate, refresh: refresh2, showPage }) {
-    let $7 = (id2) => document.getElementById(id2), root = $7("scanEditor"), command = (key2) => root.querySelector('[data-scan="' + key2 + '"]'), active2 = () => state3.files.find((f2) => f2.id === id), id, source, renderJob, detectJob, drag, replaceId, loading, mode = "raw", automatic = !0;
+    let $8 = (id3) => document.getElementById(id3), root = $8("scanEditor"), command = (key2) => root.querySelector('[data-scan="' + key2 + '"]'), active2 = () => state3.files.find((f2) => f2.id === id2), id2, source, renderJob, detectJob, drag, replaceId, loading, mode = "raw", automatic = !0;
     setHTML(root, `
     <div class="scan-inputs">${group(["camera", "series", "album"])}
       <input id="scanCamera" type="file" accept="image/jpeg,image/png" capture="environment" hidden>
@@ -49513,37 +49513,37 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     camera.id = "scanLive", camera.setAttribute("aria-labelledby", "cameraHeading"), root.append(camera);
     let begin = mountCamera(camera, add, () => 200 * 1048576 - state3.files.reduce((n2, f2) => n2 + f2.bytes.length, 0)), book = mountBook(root, add, () => 200 * 1048576 - state3.files.reduce((sum, f2) => sum + f2.bytes.length, 0), () => !root.hidden && !busy());
     command("series").hidden = !navigator.mediaDevices?.getUserMedia;
-    let toggle = mountComponent("Checkbox", $7("scanAuto"), { checked: !0, onChange: (value2) => {
+    let toggle = mountComponent("Checkbox", $8("scanAuto"), { checked: !0, onChange: (value2) => {
       automatic = value2;
     } });
     toggle.input.id = "scanAutoInput";
-    let sheet2 = $7("scanSheet"), surface = $7("scanSurface"), stage2 = $7("scanStage"), strip = $7("scanStrip"), handles = () => Array.from(sheet2.querySelectorAll("[data-handle]")), busy = () => state3.busy || state3.loading || !!detectJob, boundary = initBoundary({ state: state3, active: active2, source: () => source, update, invalidate, refresh: refresh2, changed, setMode: (value2) => {
+    let sheet2 = $8("scanSheet"), surface = $8("scanSurface"), stage2 = $8("scanStage"), strip = $8("scanStrip"), handles = () => Array.from(sheet2.querySelectorAll("[data-handle]")), busy = () => state3.busy || state3.loading || !!detectJob, boundary = initBoundary({ state: state3, active: active2, source: () => source, update, invalidate, refresh: refresh2, changed, setMode: (value2) => {
       mode = value2;
     } });
     new ResizeObserver(fit2).observe(stage2);
     function sync() {
       if (root.hidden) return;
       let locked = busy(), current = active2(), index = state3.files.indexOf(current);
-      setDisabled(toggle.input, locked || boundary.fixed), $7("scanAuto").parentElement.hidden = boundary.fixed, $7("scanCamera").disabled = locked;
+      setDisabled(toggle.input, locked || boundary.fixed), $8("scanAuto").parentElement.hidden = boundary.fixed, $8("scanCamera").disabled = locked;
       for (let b of root.querySelectorAll("button")) {
         if (b.closest("dialog") || b.dataset.scan === "stop" || b.dataset.boundary === "uvCancel") continue;
         let limit2 = !!(current?.scanLocked && (b.hasAttribute("data-handle") || ["full", "detect"].includes(b.dataset.scan))) || b.dataset.scan === "earlier" && index <= 0 || b.dataset.scan === "later" && index === state3.files.length - 1;
         b.disabled !== (locked || limit2) && setDisabled(b, locked || limit2);
       }
-      if (root.dataset.filled = String(!!current), $7("scanPage").hidden = !current, $7("scanBusy").hidden = !detectJob, $7("workspace").classList.toggle("scan-filled", !!current), detectJob && showProgress(), !current) return;
-      $7("scanCount").textContent = s2("page", { n: index + 1, count: state3.files.length });
+      if (root.dataset.filled = String(!!current), $8("scanPage").hidden = !current, $8("scanBusy").hidden = !detectJob, $8("workspace").classList.toggle("scan-filled", !!current), detectJob && showProgress(), !current) return;
+      $8("scanCount").textContent = s2("page", { n: index + 1, count: state3.files.length });
       for (let key2 of ["raw", "processed", ...filters])
         command(key2).setAttribute("aria-pressed", String(mode === key2 || current.scan.filter === key2));
       command("all").hidden = state3.files.length < 2, boundary.sync(current);
       let label4 = mode === "raw" ? current.scanLocked ? "frozen" : current.scan.edges ? "curveHint" : "edge" : "hint", ai = current.scan.grid ? s2("uvEffect", { n: Math.round(current.scan.strength * 100) }) : "";
-      $7("scanHelp").textContent = [ai, mode === "raw" && current.scanLocked ? "" : s2(label4)].filter(Boolean).join(" · "), $7("scanHelp").hidden = mode === "raw" && current.scanLocked && !ai, $7("scanNotes").textContent = [current.scanNotice, ...current.scanWarnings || []].filter(Boolean).map((key2) => s2(key2)).join(" ");
-      for (let b of strip.querySelectorAll("[data-page-id]")) b.setAttribute("aria-pressed", String(b.dataset.pageId === id));
+      $8("scanHelp").textContent = [ai, mode === "raw" && current.scanLocked ? "" : s2(label4)].filter(Boolean).join(" · "), $8("scanHelp").hidden = mode === "raw" && current.scanLocked && !ai, $8("scanNotes").textContent = [current.scanNotice, ...current.scanWarnings || []].filter(Boolean).map((key2) => s2(key2)).join(" ");
+      for (let b of strip.querySelectorAll("[data-page-id]")) b.setAttribute("aria-pressed", String(b.dataset.pageId === id2));
       for (let b of handles()) b.hidden = mode !== "raw" || Number(b.dataset.handle) >= 4 && !current.scan.edges;
       sheet2.dataset.locked = String(!!current.scanLocked);
     }
     function showProgress() {
       let { n: n2, count, progress: progress3 } = loading;
-      $7("scanLoading").textContent = (progress3 < 0.8 && n2 === 1 ? s2("loading") : s2("prepare", { n: n2, count })) + " · " + Math.round((n2 - 1 + progress3) / count * 100) + "%", $7("scanProgress").value = (n2 - 1 + progress3) / count;
+      $8("scanLoading").textContent = (progress3 < 0.8 && n2 === 1 ? s2("loading") : s2("prepare", { n: n2, count })) + " · " + Math.round((n2 - 1 + progress3) / count * 100) + "%", $8("scanProgress").value = (n2 - 1 + progress3) / count;
     }
     async function detect(files, again = !1) {
       let job = detectJob = new AbortController(), { signal } = job;
@@ -49582,17 +49582,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       sheet2.style.width = Math.max(1, Math.round(surface.width * k)) + "px", sheet2.style.height = Math.max(1, Math.round(surface.height * k)) + "px";
     }
     function renderCorners() {
-      let f2 = active2(), { points, edges } = f2.scan, ctx = surface.getContext("2d"), { width: w6, height: h2 } = surface;
+      let f2 = active2(), { points, edges } = f2.scan, ctx = surface.getContext("2d"), { width: w7, height: h2 } = surface;
       ctx.drawImage(source, 0, 0);
       let path = new Path2D();
-      path.moveTo(points[0][0] * w6, points[0][1] * h2);
+      path.moveTo(points[0][0] * w7, points[0][1] * h2);
       for (let i = 0; i < 4; i++) {
         let a = points[i], b = points[(i + 1) % 4];
-        edges ? path.quadraticCurveTo((2 * edges[i][0] - (a[0] + b[0]) / 2) * w6, (2 * edges[i][1] - (a[1] + b[1]) / 2) * h2, b[0] * w6, b[1] * h2) : path.lineTo(b[0] * w6, b[1] * h2);
+        edges ? path.quadraticCurveTo((2 * edges[i][0] - (a[0] + b[0]) / 2) * w7, (2 * edges[i][1] - (a[1] + b[1]) / 2) * h2, b[0] * w7, b[1] * h2) : path.lineTo(b[0] * w7, b[1] * h2);
       }
       path.closePath();
       let mask = new Path2D(path);
-      mask.rect(0, 0, w6, h2), ctx.fillStyle = "rgba(4,21,27,.58)", ctx.fill(mask, "evenodd"), ctx.lineWidth = 2.4 * w6 / Math.max(1, sheet2.clientWidth), ctx.strokeStyle = f2.scanLocked ? "#f4bd55" : "#00bda1", ctx.stroke(path);
+      mask.rect(0, 0, w7, h2), ctx.fillStyle = "rgba(4,21,27,.58)", ctx.fill(mask, "evenodd"), ctx.lineWidth = 2.4 * w7 / Math.max(1, sheet2.clientWidth), ctx.strokeStyle = f2.scanLocked ? "#f4bd55" : "#00bda1", ctx.stroke(path);
       let values = coords(f2);
       handles().forEach((b, i) => {
         if (!values[i]) return;
@@ -49607,23 +49607,23 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let { signal } = renderJob = new AbortController();
       sync(), sheet2.style.visibility = "hidden";
       try {
-        if (source?.dataset.id !== id) {
+        if (source?.dataset.id !== id2) {
           let img2 = await photo(file);
           if (signal.aborted) {
             img2.width = 0;
             return;
           }
-          source && (source.width = 0), source = img2, source.dataset.id = id, file.scanWarnings = Object.entries(PdfScanImage.quality(source)).filter(([, v]) => v).map(([key2]) => key2), sync();
+          source && (source.width = 0), source = img2, source.dataset.id = id2, file.scanWarnings = Object.entries(PdfScanImage.quality(source)).filter(([, v]) => v).map(([key2]) => key2), sync();
         }
         let img = mode === "raw" ? source : await PdfScanImage.render(source, { ...file.scan, maxEdge: 1200, signal });
         if (signal.aborted) return;
         surface.width = img.width, surface.height = img.height, fit2(), mode === "raw" ? renderCorners() : (surface.getContext("2d").drawImage(img, 0, 0), img.width = 0), sheet2.style.visibility = "visible";
       } catch {
-        signal.aborted || ($7("scanNotes").textContent = s2("failed"));
+        signal.aborted || ($8("scanNotes").textContent = s2("failed"));
       }
     }
     function select3(file) {
-      busy() || file.id === id || (id = file.id, update(), showPage(state3.files.indexOf(file)));
+      busy() || file.id === id2 || (id2 = file.id, update(), showPage(state3.files.indexOf(file)));
     }
     function rebuild() {
       if (root.hidden) return;
@@ -49631,7 +49631,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         reset2();
         return;
       }
-      active2() || (id = state3.files[0].id), destroyWithin(strip), strip.replaceChildren(), state3.files.forEach((f2, i) => {
+      active2() || (id2 = state3.files[0].id), destroyWithin(strip), strip.replaceChildren(), state3.files.forEach((f2, i) => {
         let label4 = s2("select", { n: i + 1 }), b = mountComponent("BasicButton", strip, {
           type: "custom",
           variant: "plain",
@@ -49647,7 +49647,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       strip.scrollLeft = selected2.offsetLeft + (selected2.offsetWidth - strip.clientWidth) / 2;
     }
     function reset2() {
-      book.close(), renderJob?.abort(), detectJob?.abort(), boundary.reset(), PdfScanDetector.dispose(), source && (source.width = 0), source = null, id = replaceId = drag = null, mode = "raw", surface.width = $7("scanLens").width = 0, $7("scanLens").hidden = !0, $7("scanCamera").value = "", destroyWithin(strip), strip.replaceChildren(), $7("workspace").classList.remove("scan-filled"), sync();
+      book.close(), renderJob?.abort(), detectJob?.abort(), boundary.reset(), PdfScanDetector.dispose(), source && (source.width = 0), source = null, id2 = replaceId = drag = null, mode = "raw", surface.width = $8("scanLens").width = 0, $8("scanLens").hidden = !0, $8("scanCamera").value = "", destroyWithin(strip), strip.replaceChildren(), $8("workspace").classList.remove("scan-filled"), sync();
     }
     function place2(i, x, y) {
       let file = active2();
@@ -49673,7 +49673,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let { i, x, y, startX, startY, rect: rect2 } = drag, u = clamp4(x + (e.clientX - startX) / rect2.width), v = clamp4(y + (e.clientY - startY) / rect2.height);
       if (!place2(i, u, v)) return;
       drag.moved || (drag.moved = !0, invalidate());
-      let lens = $7("scanLens");
+      let lens = $8("scanLens");
       lens.hidden = !1, lens.width = 192, lens.style.left = u > 0.5 ? "10px" : "auto", lens.style.right = u > 0.5 ? "auto" : "10px";
       let ctx = lens.getContext("2d"), k = 3 * rect2.width / source.width;
       ctx.fillStyle = "#163137", ctx.fillRect(0, 0, 192, 192), ctx.drawImage(source, 96 - u * source.width * k, 96 - v * source.height * k, source.width * k, source.height * k), ctx.fillStyle = "#00bda1", ctx.fillRect(95, 0, 2, 192), ctx.fillRect(0, 95, 192, 2);
@@ -49681,7 +49681,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function finish(e) {
       if (!drag || drag.pointer !== e.pointerId) return;
       let { moved } = drag;
-      drag = null, $7("scanLens").hidden = !0, moved && (sync(), changed());
+      drag = null, $8("scanLens").hidden = !0, moved && (sync(), changed());
     }
     for (let name of ["pointerup", "pointercancel", "lostpointercapture"]) sheet2.addEventListener(name, finish);
     return sheet2.addEventListener("keydown", (e) => {
@@ -49690,7 +49690,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       e.preventDefault();
       let i = Number(e.target.closest("[data-handle]").dataset.handle), [x, y] = coords(active2())[i], k = e.shiftKey ? 0.02 : 2e-3;
       place2(i, x + k * d[0], y + k * d[1]) && (sync(), changed());
-    }), $7("scanCamera").onchange = (e) => {
+    }), $8("scanCamera").onchange = (e) => {
       let files = Array.from(e.target.files), target = replaceId;
       e.target.value = "", replaceId = null, files.length && add(files, target);
     }, root.addEventListener("click", (e) => {
@@ -49703,17 +49703,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (busy()) return;
       let f2 = active2(), index = state3.files.indexOf(f2);
       if (key2 === "camera" || key2 === "retake") {
-        replaceId = key2 === "retake" ? id : null, $7("scanCamera").click();
+        replaceId = key2 === "retake" ? id2 : null, $8("scanCamera").click();
         return;
       }
       if (key2 === "series") return begin();
       if (key2 === "album") {
-        $7("fileInput").click();
+        $8("fileInput").click();
         return;
       }
       if (f2) {
         if (key2 === "remove") {
-          id = (state3.files[index + 1] || state3.files[index - 1])?.id, remove(index);
+          id2 = (state3.files[index + 1] || state3.files[index - 1])?.id, remove(index);
           return;
         }
         if (key2 === "earlier" || key2 === "later") {
@@ -49742,19 +49742,19 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       rebuild,
       importVideo: book.load,
       open(enabled) {
-        root.hidden = !enabled, $7("workspace").classList.toggle("scan-mode", enabled), sync();
+        root.hidden = !enabled, $8("workspace").classList.toggle("scan-mode", enabled), sync();
       },
       async prepare(files, replaceId2) {
         let previous = state3.files.find((file) => file.id === replaceId2);
         for (let f2 of files) f2.scan = { points: frame(), rotation: previous?.scan.rotation || 0, filter: previous?.scan.filter || "original" };
-        !boundary.prepare(files, previous) && automatic && await detect(files), id = files[0].id, mode = "raw";
+        !boundary.prepare(files, previous) && automatic && await detect(files), id2 = files[0].id, mode = "raw";
       },
       pageIndex: () => Math.max(0, state3.files.indexOf(active2()))
     };
   }
 
   // js/tool-icons.js
-  var box2 = (x, y, w6, h2, r = 1.5) => `M${x + r} ${y}h${w6 - 2 * r}q${r} 0 ${r} ${r}v${h2 - 2 * r}q0 ${r} -${r} ${r}h-${w6 - 2 * r}q-${r} 0 -${r} -${r}v-${h2 - 2 * r}q0 -${r} ${r} -${r}Z`, ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 -${r * 2} 0Z`, sheet = "M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2ZM14 2v5h5", stack = box2(7, 6, 13, 15, 2) + "M4 17V5q0-2 2-2h10", lock = box2(4.5, 10, 15, 11, 2) + "M12 14.5V17", guard = "M12 2 20 5v6c0 5-3.6 8.6-8 11-4.4-2.4-8-6-8-11V5Z", picture = "M3 15 8 10l5 5 3-3 5 5" + ring(15.5, 8, 1.2), brackets = "M3 8V5q0-2 2-2h3M16 3h3q2 0 2 2v3M21 16v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3", out = "M15 16h7m-3.3-3.3L22 16l-3.3 3.3", into = "M22 16h-7m3.3-3.3L15 16l3.3 3.3", page = "M16 10V7l-5-5H5q-2 0-2 2v16q0 2 2 2h10M11 2v5h5", documentMark = page + "M6.5 10.5h6M6.5 14h4M6.5 17.5h3", tableMark = page + "M6 10.5h6.2v7H6ZM6 14h6.2M9.1 10.5v7", slideMark = page + "M6 10h6.5v5H6ZM9.25 15v2.5M6.75 19l2.5-1.5 2.5 1.5", imageMark = "M20 10V6q0-2-2-2H5q-2 0-2 2v12q0 2 2 2h7M3 15l4-4 4 4M10 14l3-3 1 1" + ring(10.5, 8, 1.1), paths = Object.freeze({
+  var box2 = (x, y, w7, h2, r = 1.5) => `M${x + r} ${y}h${w7 - 2 * r}q${r} 0 ${r} ${r}v${h2 - 2 * r}q0 ${r} -${r} ${r}h-${w7 - 2 * r}q-${r} 0 -${r} -${r}v-${h2 - 2 * r}q0 -${r} ${r} -${r}Z`, ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 -${r * 2} 0Z`, sheet = "M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2ZM14 2v5h5", stack = box2(7, 6, 13, 15, 2) + "M4 17V5q0-2 2-2h10", lock = box2(4.5, 10, 15, 11, 2) + "M12 14.5V17", guard = "M12 2 20 5v6c0 5-3.6 8.6-8 11-4.4-2.4-8-6-8-11V5Z", picture = "M3 15 8 10l5 5 3-3 5 5" + ring(15.5, 8, 1.2), brackets = "M3 8V5q0-2 2-2h3M16 3h3q2 0 2 2v3M21 16v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3", out = "M15 16h7m-3.3-3.3L22 16l-3.3 3.3", into = "M22 16h-7m3.3-3.3L15 16l3.3 3.3", page = "M16 10V7l-5-5H5q-2 0-2 2v16q0 2 2 2h10M11 2v5h5", documentMark = page + "M6.5 10.5h6M6.5 14h4M6.5 17.5h3", tableMark = page + "M6 10.5h6.2v7H6ZM6 14h6.2M9.1 10.5v7", slideMark = page + "M6 10h6.5v5H6ZM9.25 15v2.5M6.75 19l2.5-1.5 2.5 1.5", imageMark = "M20 10V6q0-2-2-2H5q-2 0-2 2v12q0 2 2 2h7M3 15l4-4 4 4M10 14l3-3 1 1" + ring(10.5, 8, 1.1), paths = Object.freeze({
     merge: stack + "M10.5 13.5h6M13.5 10.5v6",
     split: ring(6, 6, 3) + ring(6, 18, 3) + "M8.2 8.2 20 20M8.2 15.8 20 4",
     images: imageMark + into,
@@ -49828,7 +49828,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/desk.js
-  var el = (id) => document.getElementById(id), shortList = ["merge", "split", "compress", "ocr", "images", "pdf-docx"], visibleTools = [...toolDefinitions].sort((a, b) => (shortList.includes(a.id) ? shortList.indexOf(a.id) : shortList.length) - (shortList.includes(b.id) ? shortList.indexOf(b.id) : shortList.length));
+  var el = (id2) => document.getElementById(id2), shortList = ["merge", "split", "compress", "ocr", "images", "pdf-docx"], visibleTools = [...toolDefinitions].sort((a, b) => (shortList.includes(a.id) ? shortList.indexOf(a.id) : shortList.length) - (shortList.includes(b.id) ? shortList.indexOf(b.id) : shortList.length));
   function drawTool(component, tool) {
     let card = component.element;
     card.dataset.group = tool.category;
@@ -49853,8 +49853,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let c = canvas.getContext("2d");
     if (!c) return canvas;
     c.scale(2.4, 2.4);
-    let round2 = (x, y, w6, h2, r, color2) => {
-      c.fillStyle = color2, c.beginPath(), c.roundRect(x, y, w6, h2, r), c.fill();
+    let round2 = (x, y, w7, h2, r, color2) => {
+      c.fillStyle = color2, c.beginPath(), c.roundRect(x, y, w7, h2, r), c.fill();
     }, shade = () => {
       c.shadowColor = "rgba(0,25,22,.28)", c.shadowBlur = 34, c.shadowOffsetY = 19;
     }, turn = (x, y, a, draw2) => {
@@ -49866,7 +49866,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       shade(), round2(-51, -60, 105, 128, 9, "#a1e3cc");
     }), turn(183, 94, -0.09, () => {
       c.save(), shade(), c.fillStyle = "#fff", c.beginPath(), c.moveTo(-46, -68), c.lineTo(30, -68), c.lineTo(55, -43), c.lineTo(55, 59), c.arcTo(55, 68, 46, 68, 9), c.lineTo(-46, 68), c.arcTo(-55, 68, -55, 59, 9), c.lineTo(-55, -59), c.arcTo(-55, -68, -46, -68, 9), c.fill(), c.restore(), c.beginPath(), c.moveTo(30, -68), c.lineTo(30, -51), c.quadraticCurveTo(30, -43, 38, -43), c.lineTo(55, -43), c.fillStyle = "#c9e2dc", c.fill(), round2(-67, -48, 55, 27, 5, "#e76746"), c.fillStyle = "white", c.font = "bold 15px Arial", c.fillText("PDF", -55, -29), round2(-39, -7, 48, 6, 3, "#417269");
-      for (let [i, w6] of [78, 77, 54].entries()) round2(-39, 9 + i * 10, w6, 4, 2, "#c4d5d1");
+      for (let [i, w7] of [78, 77, 54].entries()) round2(-39, 9 + i * 10, w7, 4, 2, "#c4d5d1");
       for (let [i, h2] of [10, 18, 14, 23, 32].entries()) round2(-38 + i * 12, 55 - h2, 8, h2, 1.7, i === 4 ? "#008376" : "#7bcbb8");
     }), turn(259, 130, 0, () => {
       c.save(), shade(), round2(-26, -26, 52, 52, 26, "#b8f4ca"), c.restore(), c.strokeStyle = "#085948", c.lineWidth = 4, c.beginPath(), c.moveTo(-10, 1), c.lineTo(-3, 8), c.lineTo(11, -8), c.stroke();
@@ -49891,8 +49891,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let studio = el("studioLaunch");
     if (!studio.querySelector(".flow-picture")) {
       studio.append(pipeline());
-      for (let [id, name] of [["new", "workflow"], ["forms", "fields"], ["terms", "dictionary"]])
-        studio.querySelector('[data-flow="' + id + '"]')?.prepend(icon(name));
+      for (let [id2, name] of [["new", "workflow"], ["forms", "fields"], ["terms", "dictionary"]])
+        studio.querySelector('[data-flow="' + id2 + '"]')?.prepend(icon(name));
     }
     paintIcons();
   }
@@ -49977,6 +49977,73 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     qaGuide: ["在「保留 PDF 原版面」的預覽可用透視鏡和品質檢查。", "Use the lens and quality check in the Keep PDF layout preview.", "元のレイアウトのプレビューで比較と品質チェックができます。"],
     ...Object.fromEntries(Object.entries(types).map(([key2, labels3]) => ["qa_" + key2, labels3]))
   }, copy3 = {
+    previewMemory: ["比對全文件記憶", "Match all memories", "全文書のメモリ照合"],
+    memoryCount: ["全部記憶比對完成，預計修改 {n} 個區塊。", "All memories checked. {n} blocks to change.", "全メモリ照合済み。変更予定 {n} 件。"],
+    openProject: ["開啟專案", "Open project", "プロジェクトを開く"],
+    saveProject: ["儲存 .p4a", "Save .p4a", ".p4a を保存"],
+    library: ["術語與記憶", "Terms & memory", "用語と翻訳メモリ"],
+    projectNote: ["專案含原稿、校對紀錄與詞庫，未加密。請自行儲存，翻譯模型另載。", "Save your work before closing. Projects contain the original, edits and library in plain form. Load the model separately.", "原稿・履歴・用語を暗号化せず保存します。閉じる前に保存してください。モデルは別途読み込みます。"],
+    replaceTitle: ["要換成這份專案嗎？", "Open this project instead?", "このプロジェクトに切り替えますか？"],
+    replaceHelp: ["目前的文件和詞庫會被取代。若要先儲存，請取消後按「儲存 .p4a」。", "This replaces your document and library. To save first, cancel and choose Save .p4a.", "現在の文書と用語集が置き換わります。先に保存するにはキャンセルしてください。"],
+    cancelProject: ["取消", "Cancel", "キャンセル"],
+    replaceProject: ["取代並開啟", "Replace and open", "置き換えて開く"],
+    projectInvalid: ["無法開啟專案。請確認檔案完整且為支援的 .p4a 版本。", "Check that the project is intact and uses a supported .p4a version.", "ファイルの破損や .p4a のバージョンを確認してください。"],
+    savingProject: ["正在打包專案", "Packaging project", "プロジェクトの保存中"],
+    openingProject: ["正在檢查並載入專案", "Checking and opening project", "プロジェクトを確認中"],
+    projectSaved: ["已開始下載專案，請妥善保管原稿與紀錄。", "Project download started. Keep the original and history private.", "保存を開始しました。原稿や履歴の取り扱いにご注意ください。"],
+    projectReady: ["已開啟專案，可繼續校對。", "Project opened. Continue reviewing.", "プロジェクトを開きました。"],
+    projectNoModel: ["已開啟專案。重新翻譯或使用日文字型時，請選取翻譯包。", "Project opened. Load the translation pack for new translations or Japanese fonts.", "開きました。再翻訳や日本語フォントには翻訳パックを選択してください。"],
+    libraryTitle: ["術語庫與翻譯記憶", "Glossary and translation memory", "用語集と翻訳メモリ"],
+    libraryCount: ["共 {n} 筆", "{n} entries", "全 {n} 件"],
+    closeLibrary: ["返回文件", "Back to document", "文書に戻る"],
+    libraryImport: ["匯入詞庫", "Import JSON", "JSON 読込"],
+    libraryExport: ["匯出詞庫", "Export JSON", "JSON 保存"],
+    libraryNote: ["JSON 含各語言的原文和譯文。匯入衝突時保留現有紀錄。", "JSON contains text pairs in all languages. Imports keep existing entries on conflict.", "全言語の原文・訳文を含みます。重複時は現在の登録を優先します。"],
+    findEntry: ["搜尋原文或譯文", "Search source or translation", "原文・訳文を検索"],
+    moreEntries: ["顯示更多詞條", "More entries", "さらに表示"],
+    addTerm: ["術語", "Term", "用語"],
+    addMemory: ["整段記憶", "Whole block", "全文一致"],
+    term: ["術語", "Term", "用語"],
+    memory: ["記憶", "Memory", "メモリ"],
+    termSource: ["比對原文", "Match source", "照合する原文"],
+    newTarget: ["採用譯文", "Preferred translation", "採用する訳文"],
+    oldTarget: ["要替換的舊譯詞", "Old wording to replace", "置き換える語句"],
+    storeEntry: ["儲存詞條", "Save entry", "登録"],
+    deleteEntry: ["刪除此筆", "Delete entry", "削除"],
+    undoDelete: ["復原刪除", "Undo deletion", "削除を取り消す"],
+    applyScope: ["套用範圍", "Apply to", "適用範囲"],
+    scopeBlock: ["目前區塊", "Current block", "このブロック"],
+    scopePage: ["本頁", "This page", "このページ"],
+    scopeAll: ["整份文件", "Document", "文書全体"],
+    previewMatches: ["預覽替換", "Preview changes", "置換を確認"],
+    undoMatches: ["復原上次替換", "Undo last batch", "直前の置換を元に戻す"],
+    moreMatches: ["顯示更多差異", "More changes", "続きを表示"],
+    applyMatches: ["套用這些變更", "Apply changes", "変更を適用"],
+    remember: ["記住這組譯文", "Remember pair", "この訳を登録"],
+    rememberApply: ["套用時記住這組譯文", "Remember this pair when applying", "適用時にこの訳を登録"],
+    includeEdited: ["也替換其他已校對區塊", "Include other manually edited blocks", "校正済みの他の箇所も含める"],
+    termHint: ["例如填入 mouse、滑鼠、鼠標。未填舊譯詞時，只替換整段符合的內容。同一原文再儲存會更新詞條。", "For mouse → 滑鼠, enter 鼠標 as the old wording. Without it, only whole blocks change. Saving the same source updates its entry.", "例は mouse → マウス。旧訳が空欄の場合は全文一致のみ置換。同じ原文を保存すると更新します。"],
+    memoryHint: ["原文整段相符才會套用。同一原文再儲存會更新記憶。", "Only exact source blocks match. Saving the same source updates its memory.", "原文全体が一致する箇所に適用します。同じ原文は更新します。"],
+    entries: ["此方向 {n} 筆，共 {k} 筆", "{n} in this direction, {k} total", "この方向 {n} 件、全 {k} 件"],
+    noEntries: ["這個語言方向還沒有詞條。可自行新增或匯入 JSON。", "No entries for this language pair. Add one or import JSON.", "この言語の組み合わせにはまだ登録がありません。"],
+    noMatches: ["找不到符合的詞條。", "No entries found.", "該当する登録はありません。"],
+    suggested: ["找到 {n} 筆可參考的譯法，點選查看替換預覽。", "{n} suggestions. Select one to review changes.", "候補 {n} 件。選択して置換内容を確認できます。"],
+    matchCount: ["預計修改 {n} 個區塊", "{n} blocks to change", "変更予定 {n} 件"],
+    skip_kept: ["保留原文 {n}", "Kept originals {n}", "原文を保持 {n}"],
+    skip_edited: ["略過已校對 {n}", "Edited blocks skipped {n}", "校正済み {n}"],
+    skip_missing: ["找不到舊譯詞 {n}", "Old wording missing {n}", "旧訳なし {n}"],
+    skip_ambiguous: ["對應不明 {n}", "Ambiguous {n}", "対応不明 {n}"],
+    skip_limit: ["超過長度 {n}", "Too long {n}", "長すぎる訳文 {n}"],
+    skip_unchanged: ["已一致 {n}", "Already matching {n}", "変更不要 {n}"],
+    batchDone: ["已更新 {n} 個區塊。請返回文件查看結果。", "Updated {n} blocks. Return to the document to review.", "{n} 件を更新しました。文書でご確認ください。"],
+    stored: ["已記入專案詞庫。離開前請儲存專案或匯出詞庫。", "Added to this library. Save the project or export the library before closing.", "登録しました。閉じる前にプロジェクトか用語集を保存してください。"],
+    appliedRemember: ["已套用並記入專案詞庫。", "Applied and saved to the project library.", "適用し、用語集に登録しました。"],
+    removedEntry: ["已刪除詞條。", "Entry removed.", "登録を削除しました。"],
+    invalidEntry: ["請確認原文與譯文均已填寫，並檢查文字長度與詞庫容量。", "Enter both texts and check length and library limits.", "原文・訳文と文字数、登録上限を確認してください。"],
+    badLibrary: ["無法匯入詞庫，請確認 JSON 格式與容量。", "Check the format and size of the JSON library.", "JSON の形式と容量を確認してください。"],
+    stalePlan: ["內容已變更，請重新預覽替換。", "Content changed. Preview changes again.", "内容が変わりました。再度確認してください。"],
+    imported: ["新增 {n} 筆，保留原有衝突詞條 {k} 筆。", "Added {n}. Kept {k} conflicting entries.", "追加 {n} 件、競合は既存の {k} 件を保持しました。"],
+    librarySaved: ["已開始下載詞庫 JSON。", "Library JSON download started.", "用語集の保存を開始しました。"],
     ...reviewCopy,
     ...lensCopy,
     region: ["框選 OCR", "Select for OCR", "範囲 OCR"],
@@ -50090,642 +50157,6 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   };
   for (let [i, locale] of ["zh-TW", "en", "ja"].entries())
     registerMessages(locale, "trans", Object.fromEntries(Object.entries(copy3).map(([k, v]) => [k, v[i]])));
-
-  // js/translation-lens.js
-  var modes = ["lensTranslation", "lensOriginal", "lensOcr", "lensCompare"], w = (key2) => t("trans." + key2), raw2 = (b) => b.ocrText ?? b.text ?? b.originalText ?? b.source, clamp5 = (v, a, b) => Math.max(a, Math.min(b, v));
-  function lensMarkup(btn2) {
-    return `<div id="mtLensTools" hidden>
-    <strong id="mtLensTitle" data-i18n="trans.lensName"></strong>
-    <div role="group" aria-labelledby="mtLensTitle">${modes.map(btn2).join("")}</div>
-  </div>`;
-  }
-  function previewLens(s3, { canvas, zones, command, select: select3 }) {
-    let dialog = canvas.closest("dialog"), tools2 = dialog.querySelector("#mtLensTools"), hint = dialog.querySelector("#mtCanvasHint"), view = canvas.parentNode, add = (host, tag2, id) => {
-      let el4 = document.createElement(tag2);
-      return el4.id = "mtLens" + id, host.append(el4), el4;
-    }, original = add(canvas, "img", "Original"), ocr = add(canvas, "div", "Ocr"), handle = add(canvas, "div", "Handle"), peek = add(canvas, "aside", "Peek"), crop = add(peek, "canvas", "Crop"), sourceLabel = add(peek, "strong", "SourceLabel"), source = add(peek, "div", "PeekSource"), targetLabel = add(peek, "strong", "TargetLabel"), target = add(peek, "div", "PeekText");
-    original.draggable = !1, original.alt = w("lensOriginal"), original.hidden = ocr.hidden = peek.hidden = handle.hidden = !0, sourceLabel.textContent = w("lensSource"), targetLabel.textContent = w("lensTranslation");
-    for (let node3 of [ocr, source, target])
-      node3.setAttribute("translate", "no"), node3.dataset.userContent = "";
-    peek.setAttribute("role", "tooltip");
-    let slider = mountComponent("Slider", handle, { min: 0, max: 100, value: 50, showValue: !1, onInput: split }), divider = slider.input;
-    divider.id = "mtLensDivider", divider.setAttribute("aria-label", w("lensDivider"));
-    let mode = modes[0], page2 = null, geometry2 = null, cache = null, painted = null, locked = !0, drag = null, press = null, over = null, timer = 0, suppress = 0, active2 = () => canvas.isConnected && !s3.controller && s3.pdf && s3.preserve && geometry2 && !locked, isSplit = () => mode === modes[3];
-    function split(v) {
-      let ratio = clamp5(Math.round(v), 0, 100);
-      slider.setValue(ratio), divider.setAttribute("aria-valuenow", String(ratio)), handle.style.left = ratio + "%", original.style.clipPath = isSplit() ? "inset(0 " + (100 - ratio) + "% 0 0)" : "none";
-    }
-    function move(e) {
-      if (!drag || drag.id !== e.pointerId) return;
-      let b = canvas.getBoundingClientRect();
-      split((e.clientX - b.left) / b.width * 100);
-    }
-    handle.addEventListener("pointerdown", (e) => {
-      !active2() || !isSplit() || !e.isPrimary || e.button !== 0 || (e.stopPropagation(), e.preventDefault(), hidePeek(), divider.focus({ preventScroll: !0 }), drag = { id: e.pointerId }, handle.setPointerCapture(e.pointerId), move(e));
-    }), handle.addEventListener("pointermove", move), handle.addEventListener("pointerup", (e) => {
-      move(e), drag = null;
-    }), handle.addEventListener("lostpointercapture", () => {
-      drag = null;
-    }), divider.addEventListener("keydown", (e) => {
-      let offset = { ArrowLeft: -5, ArrowRight: 5, ArrowUp: 5, ArrowDown: -5 }[e.key];
-      offset && (e.preventDefault(), split(slider.getValue() + offset));
-    });
-    function clearPage() {
-      hidePeek(), cache = painted = null, original.removeAttribute("src"), ocr.replaceChildren(), original.hidden = ocr.hidden = handle.hidden = !0;
-    }
-    function load() {
-      if (cache) return cache;
-      let task = PDFTools.thumbnail(s3.original, s3.pdf.index, 1.25).then(async ({ url }) => cache !== task || !canvas.isConnected ? !1 : (original.src = url, await original.decode(), cache === task && canvas.isConnected)).catch(() => (cache === task && (cache = null), !1));
-      return cache = task, task;
-    }
-    function recognized() {
-      if (painted === page2) return;
-      let frag = document.createDocumentFragment(), ctx = document.createElement("canvas").getContext("2d");
-      ctx.font = "100px sans-serif";
-      for (let [i, b] of page2.blocks.entries()) {
-        let cell = document.createElement("span"), r = geometry2.toView(b), text3 = raw2(b);
-        cell.dataset.recognized = String(i), cell.textContent = text3;
-        let lines = text3.split(/\r?\n/), widest = lines.reduce((n2, l) => Math.max(n2, ctx.measureText(l).width), 1), font2 = Math.min(100 * r.height * geometry2.height / (1.12 * lines.length * geometry2.width), 1e4 * r.width / widest);
-        Object.assign(cell.style, { left: r.x * 100 + "%", top: r.y * 100 + "%", width: r.width * 100 + "%", height: r.height * 100 + "%", fontSize: font2 + "cqw" }), frag.append(cell);
-      }
-      ocr.lang = s3.from, ocr.replaceChildren(frag), painted = page2;
-    }
-    function paint2() {
-      for (let key3 of modes) command(key3).setAttribute("aria-pressed", String(key3 === mode));
-      if (original.hidden = ocr.hidden = handle.hidden = !0, zones.style.visibility = "", !active2()) return;
-      if (mode === modes[0]) {
-        hint.textContent = w("lensHint");
-        return;
-      }
-      hint.textContent = w("lensLoading");
-      let current = page2, key2 = mode;
-      load().then((ok) => {
-        if (!active2() || current !== page2 || key2 !== mode) return;
-        if (!ok) {
-          mode = modes[0], paint2(), hint.textContent = w("lensError");
-          return;
-        }
-        let text3 = mode === modes[2];
-        text3 && recognized(), original.hidden = !1, ocr.hidden = !text3, handle.hidden = !isSplit(), zones.style.visibility = isSplit() ? "" : "hidden", split(slider.getValue()), hint.textContent = w(text3 && !page2.blocks.length ? "lensEmpty" : mode + "Hint");
-      });
-    }
-    function hit(e) {
-      if (!active2() || drag) return;
-      let zone = e.target.closest("[data-zone]");
-      if (zone) return Number(zone.dataset.zone);
-      let cell = e.target.closest("[data-recognized]");
-      if (cell) return Number(cell.dataset.recognized);
-      if (e.target !== original && e.target !== ocr) return;
-      let rect2 = canvas.getBoundingClientRect(), x = (e.clientX - rect2.left) / rect2.width, y = (e.clientY - rect2.top) / rect2.height, i = page2.blocks.findIndex((b) => {
-        let r = geometry2.toView(b);
-        return x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height;
-      });
-      if (i !== -1) return i;
-    }
-    function hidePeek() {
-      clearTimeout(timer), press = over = null, peek.hidden || (peek.hidden = !0, crop.width = crop.height = 1, source.textContent = target.textContent = "");
-    }
-    function place2(r) {
-      let a = canvas.getBoundingClientRect(), b = view.getBoundingClientRect(), left = Math.max(a.left, b.left), right3 = Math.min(a.right, b.right), top3 = Math.max(a.top, b.top, dialog.querySelector("header").getBoundingClientRect().bottom), bottom = Math.min(a.bottom, b.bottom, dialog.querySelector("footer").getBoundingClientRect().top), x = a.left + a.width * (r.x + r.width / 2), y = a.top + a.height * r.y, after = y + a.height * r.height;
-      peek.style.width = Math.min(340, Math.max(0, right3 - left - 20)) + "px", peek.style.maxHeight = Math.min(250, Math.max(0, bottom - top3 - 16)) + "px";
-      let width2 = peek.offsetWidth, height2 = peek.offsetHeight, preferred = after + height2 + 14 <= bottom || bottom - after > y - top3 ? after + 10 : y - height2 - 10;
-      peek.style.left = clamp5(x - width2 / 2, left + 8, right3 - width2 - 8) - a.left + "px", peek.style.top = clamp5(preferred, top3 + 6, bottom - height2 - 6) - a.top + "px";
-    }
-    function showPeek(index, atSource) {
-      if (!active2() || over !== index) return;
-      let block2 = page2.blocks[index], r = geometry2.toView(block2), box3 = atSource ? r : geometry2.toView(s3.pdf.file.report.pages[s3.pdf.index].boxes[index]);
-      source.lang = s3.from, source.textContent = raw2(block2), target.lang = s3.to, target.textContent = block2.translation || "", targetLabel.hidden = target.hidden = !block2.translation || !!block2.keep, crop.hidden = !0, peek.hidden = !1, place2(box3);
-      let current = page2;
-      load().then((ok) => {
-        if (!ok || !active2() || current !== page2 || over !== index || peek.hidden) return;
-        let w6 = original.naturalWidth, h2 = original.naturalHeight, width2 = r.width * w6, height2 = r.height * h2, scale = Math.min(2, 900 / width2, 200 / height2);
-        crop.width = Math.max(1, Math.round(width2 * scale)), crop.height = Math.max(1, Math.round(height2 * scale)), crop.getContext("2d").drawImage(original, r.x * w6, r.y * h2, width2, height2, 0, 0, crop.width, crop.height), crop.hidden = !1, place2(box3);
-      });
-    }
-    function schedule2(e, delay) {
-      let index = hit(e);
-      if (index === over || (hidePeek(), index === void 0)) return;
-      let atSource = !e.target.closest("[data-zone]");
-      over = index, timer = setTimeout(() => showPeek(index, atSource), delay);
-    }
-    canvas.addEventListener("pointerover", (e) => {
-      e.pointerType === "mouse" && !e.buttons && schedule2(e, 170);
-    }), canvas.addEventListener("pointermove", (e) => {
-      press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10 ? hidePeek() : !e.buttons && e.pointerType === "mouse" && e.target === original && schedule2(e, 170);
-    }), canvas.addEventListener("pointerleave", hidePeek), canvas.addEventListener("pointercancel", hidePeek), zones.addEventListener("focusin", (e) => {
-      e.target.matches(":focus-visible") && schedule2(e, 0);
-    }), zones.addEventListener("focusout", hidePeek), canvas.addEventListener("pointerdown", (e) => {
-      suppress = 0, !(!e.isPrimary || e.pointerType === "mouse" || hit(e) === void 0) && (hidePeek(), schedule2(e, 460), press = { id: e.pointerId, x: e.clientX, y: e.clientY });
-    }), canvas.addEventListener("pointerup", (e) => {
-      !press || press.id !== e.pointerId || (peek.hidden || (suppress = performance.now() + 750), hidePeek());
-    }), canvas.addEventListener("contextmenu", (e) => {
-      press && e.preventDefault();
-    }), canvas.addEventListener("click", (e) => {
-      if (suppress > performance.now() && e.detail) {
-        e.preventDefault(), e.stopImmediatePropagation(), suppress = 0;
-        return;
-      }
-      if (e.target.closest("[data-zone]")) return;
-      let index = hit(e);
-      index !== void 0 && (hidePeek(), select3(index));
-    }, !0), view.addEventListener("scroll", hidePeek, { passive: !0 }), dialog.addEventListener("scroll", hidePeek, { passive: !0 }), dialog.addEventListener("close", () => dialog.removeEventListener("scroll", hidePeek), { once: !0 });
-    function refresh2(busy, layout2) {
-      locked = busy, geometry2 = layout2;
-      let next = s3.pages[s3.pdf.index];
-      next !== page2 && (clearPage(), page2 = next), tools2.hidden = locked || !geometry2, (locked || s3.controller) && (hidePeek(), drag = null), locked && (mode = modes[0]), paint2();
-    }
-    function reset2() {
-      locked = !0, drag = null, page2 = geometry2 = null, clearPage(), mode = modes[0], split(50), zones.style.visibility = "", tools2.hidden = !0;
-    }
-    function action3(key2) {
-      return modes.includes(key2) ? (active2() && (hidePeek(), drag = null, mode = key2, paint2()), !0) : !1;
-    }
-    function escape2() {
-      return peek.hidden ? active2() && mode !== modes[0] ? action3(modes[0]) : !1 : (hidePeek(), !0);
-    }
-    return { refresh: refresh2, action: action3, reset: reset2, escape: escape2 };
-  }
-
-  // js/translation-quality.js
-  var clean = (text3) => (text3 || "").normalize("NFKC").replace(/[‐‑−]/gu, "-").replace(/\s+/gu, " ").trim();
-  function key(text3) {
-    let end = text3.length;
-    for (; end && ".。!?！？".includes(text3[end - 1]); ) end--;
-    return text3.slice(0, end).toLowerCase().trim();
-  }
-  var excerpt = (text3) => text3.length <= 72 ? text3 : text3.slice(0, 70).replace(/[\uD800-\uDBFF]$/u, "") + "…";
-  function decimal(raw3) {
-    let s3 = raw3.replace(/,/g, "").replace(/^\+/, "").replace(/^(-?)0+(?=\d)/, "$1");
-    if (!s3.includes(".")) return s3;
-    let end = s3.length;
-    for (; s3[end - 1] === "0"; ) end--;
-    return s3.slice(0, s3[end - 1] === "." ? end - 1 : end);
-  }
-  var value = String.raw`[+-]?\d+(?:,\d{3})*(?:\.\d+)?`, prefix = String.raw`(?<![A-Za-z0-9.])`, months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], month = "(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)", yearFirst = /(?<!\d)(\d{4}) *(?:[./-]|年) *(\d{1,2}) *(?:[./-]|月) *(\d{1,2})(?!\d)日?/gu, yearLast = /(?<!\d)(\d{1,2}) *[/-] *(\d{1,2}) *[/-] *(\d{4})(?!\d)/gu, monthFirst = new RegExp("\\b" + month + "\\.? (\\d{1,2})(?:st|nd|rd|th)?,? (\\d{4})(?!\\d)", "giu"), dayFirst = new RegExp("\\b(\\d{1,2}) " + month + "\\.? (\\d{4})(?!\\d)", "giu"), currencies = {
-    TWD: "新臺幣|新台幣|臺幣|台幣|TWD|NT\\$|NTD",
-    USD: "美元|美金|米ドル|USD|US\\$|\\$",
-    JPY: "日圓|日円|日元|日幣|円|JPY|¥",
-    EUR: "歐元|欧元|ユーロ|EUR|€",
-    GBP: "英鎊|GBP|£",
-    CNY: "人民幣|人民币|CNY|RMB",
-    HKD: "港幣|港元|HKD|HK\\$"
-  }, currency = Object.entries(currencies).map(([name, symbols]) => [name, new RegExp("^(?:" + symbols + ")$", "iu")]), currencyNames = "(" + Object.values(currencies).join("|") + ")", beforeMoney = new RegExp("(?<![a-z])" + currencyNames + " *(" + value + ")(?:元|圓|円)?", "giu"), afterMoney = new RegExp(prefix + "(" + value + ") *(" + Object.values(currencies).join("|") + "|元|圓)(?![a-z])", "giu"), percent = new RegExp(prefix + "(" + value + ") *(?:%|percent(?:age)?\\b|パーセント)", "giu"), units = {
-    mm: "毫米|公釐|ミリメートル|millimet(?:er|re)s?",
-    cm: "公分|厘米|センチメートル|centimet(?:er|re)s?",
-    km: "公里|千米|キロメートル|kilomet(?:er|re)s?",
-    m: "公尺|米|メートル|met(?:er|re)s?",
-    kg: "公斤|千克|キログラム|kilograms?",
-    g: "公克|克|グラム|grams?",
-    mg: "毫克|ミリグラム|milligrams?",
-    ml: "毫升|公撮|ミリリットル|millilit(?:er|re)s?",
-    l: "公升|升|リットル|lit(?:er|re)s?",
-    v: "伏特|伏|ボルト|volts?",
-    w: "瓦特|瓦|ワット|watts?",
-    a: "安培|アンペア|amps?",
-    "°c": "度C|度c|° *c",
-    "°f": "度F|度f|° *f",
-    hz: "赫茲|ヘルツ|hertz",
-    h: "小時|小时|時間|hours?",
-    min: "分鐘|分钟|分間|minutes?",
-    s: "秒鐘|秒間|秒|seconds?"
-  }, abbreviations = "mm2|cm2|m2|mm3|cm3|m3|km/h|m/s|km|mm|cm|kg|mg|ml|l|v|w|a|g|m|h|min|s|ms|hz|khz|mhz|ghz|mv|ma|kw|mw|kwh|kpa|pa|rpm|tb|gb|mb|kb|°c|°f", unitWords = Object.entries(units).map(([name, aliases]) => [name, new RegExp("^(?:" + aliases + ")$", "iu")]), measured = new RegExp(prefix + "(" + value + ") *(" + abbreviations + "|" + Object.values(units).join("|") + ")(?![a-z0-9])", "giu"), model = /(?<![a-z0-9])([a-z][a-z0-9]{0,39}(?:[-_][a-z0-9]{1,30}){0,5})(?![a-z0-9])/giu, rawNumber = new RegExp(prefix + value, "g"), monthIndex = (m) => months.indexOf(m.slice(0, 3).toLowerCase()) + 1;
-  function tokens(text3) {
-    let sets = {}, measurements = [], add = (code, s3) => ((sets[code] ??= []).push(s3), " "), date = (all, y, m, d) => m < 1 || m > 12 || d < 1 || d > 31 ? all : add("date", y + "-" + Number(m) + "-" + Number(d));
-    function money(n2, c) {
-      let name = currency.find(([, regex]) => regex.test(c))?.[0] || "元";
-      return add("amount", name + " " + decimal(n2));
-    }
-    return text3 = text3.replace(yearFirst, date).replace(yearLast, (s3, a, b, y) => Number(a) > 12 ? date(s3, y, b, a) : date(s3, y, a, b)).replace(monthFirst, (s3, m, d, y) => date(s3, y, monthIndex(m), d)).replace(dayFirst, (s3, d, m, y) => date(s3, y, monthIndex(m), d)).replace(beforeMoney, (_, c, n2) => money(n2, c)).replace(afterMoney, (_, n2, c) => money(n2, c)).replace(percent, (_, n2) => add("percent", decimal(n2) + "%")).replace(/百分之 *([+-]?\d+(?:\.\d+)?)/gu, (_, n2) => add("percent", decimal(n2) + "%")).replace(model, (s3) => /\d/.test(s3) ? add("model", s3.toUpperCase()) : s3).replace(measured, (_, n2, u) => {
-      let unit = { MW: "MW", MV: "MV", MA: "MA", mW: "mw", mV: "mv", mA: "ma" }[u] || unitWords.find(([, regex]) => regex.test(u))?.[0] || u.toLowerCase();
-      return measurements.push(decimal(n2) + " " + unit), add("number", decimal(n2)), add("unit", unit);
-    }).replace(rawNumber, (n2) => add("number", decimal(n2))), { sets, measurements, words: text3 };
-  }
-  function different(a, b) {
-    let count = /* @__PURE__ */ new Map();
-    for (let item of b) count.set(item, (count.get(item) || 0) + 1);
-    let extra = [];
-    for (let item of a) {
-      let n2 = count.get(item);
-      n2 ? count.set(item, n2 - 1) : extra.push(item);
-    }
-    return extra;
-  }
-  function compare(leftTokens, rightTokens, warn) {
-    let from = leftTokens.sets, to = rightTokens.sets, checkPairs = !0;
-    for (let code of /* @__PURE__ */ new Set([...Object.keys(from), ...Object.keys(to)])) {
-      let a = from[code] || [], b = to[code] || [], left = different(a, b), right3 = different(b, a);
-      (left.length || right3.length) && (warn(code, left.slice(0, 4).join(", "), right3.slice(0, 4).join(", ")), (code === "number" || code === "unit") && (checkPairs = !1));
-    }
-    if (checkPairs && leftTokens.measurements.length) {
-      let a = leftTokens.measurements, b = rightTokens.measurements, left = different(a, b);
-      left.length && warn("unit", left.slice(0, 4).join(", "), different(b, a).slice(0, 4).join(", "));
-    }
-  }
-  var negative = {
-    en: /\b(?:not|no|never|neither|nor|without|cannot|forbidden|prohibited|mustn['’]t)\b|n['’]t\b/iu,
-    "zh-Hant": /不|禁止|勿|切忌|無(?!線)|未(?!來)|別再|別讓|別把|沒|嚴禁|避免|毋/u,
-    ja: /禁止|ない|なかっ|ません|ずに|ならぬ|不可|しない|なし|できず|厳禁|無効|不要|未完|避け/u
-  };
-  function untranslated(a, b, source, target) {
-    return b ? key(a) !== key(b) ? !1 : source === "en" ? /[a-z]{3}|[a-z]+ [a-z]/i.test(a) && !/^[A-Z]{2,6}$/.test(a) : target === "en" ? /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(a) : /[\p{sc=Hiragana}\p{sc=Katakana}]/u.test(a) || /\p{sc=Han}{8}/u.test(a) : !0;
-  }
-  function repeated(text3) {
-    let phrase = text3.toLowerCase().replace(/[\s。.!！?？,，;；、]+/gu, "");
-    if (phrase.length < 6 || !/\p{L}/u.test(phrase)) return !1;
-    for (let n2 of [2, 3]) if (phrase.length % n2 === 0 && phrase.slice(0, phrase.length / n2).repeat(n2) === phrase) return !0;
-    return !1;
-  }
-  var right = (r) => r.x + r.width, top = (r) => r.y + r.height, valid = (r) => r && r.width > 0 && r.height > 0 && Number.isFinite(right(r) + top(r)), intersects = (a, b) => a.x < right(b) && b.x < right(a) && a.y < top(b) && b.y < top(a);
-  function overlaps(a, b) {
-    if (!valid(a) || !valid(b) || !intersects(a, b)) return !1;
-    let w6 = Math.min(right(a), right(b)) - Math.max(a.x, b.x), h2 = Math.min(top(a), top(b)) - Math.max(a.y, b.y);
-    return w6 * h2 > 0.08 * Math.min(a.width * a.height, b.width * b.height);
-  }
-  function outside(b, view) {
-    return view && valid(b) && (b.x < view[0] - 1e-3 || b.y < view[1] - 1e-3 || right(b) > view[2] + 1e-3 || top(b) > view[3] + 1e-3);
-  }
-  function tree(entries) {
-    if (!entries.length) return null;
-    let x = 1 / 0, y = 1 / 0, r = -1 / 0, t2 = -1 / 0;
-    for (let { box: box3 } of entries)
-      x = Math.min(x, box3.x), y = Math.min(y, box3.y), r = Math.max(r, right(box3)), t2 = Math.max(t2, top(box3));
-    let node3 = { x, y, width: r - x, height: t2 - y };
-    if (entries.length <= 8) return { ...node3, entries };
-    let axis = node3.width > node3.height ? "x" : "y";
-    entries.sort((a, b) => a.box[axis] - b.box[axis]);
-    let mid = entries.length >> 1;
-    return { ...node3, left: tree(entries.slice(0, mid)), right: tree(entries.slice(mid)) };
-  }
-  function obstruction(node3, item, budget2) {
-    if (!(!node3 || !intersects(node3, item.box) || --budget2.remaining < 0))
-      return node3.entries ? node3.entries.find((other) => other !== item && overlaps(item.box, other.box) && !overlaps(item.original, other.original)) : obstruction(node3.left, item, budget2) || obstruction(node3.right, item, budget2);
-  }
-  function layout(p, boxes, add) {
-    let entries = [];
-    for (let [index, block2] of p.blocks.entries()) {
-      let box3 = boxes[index];
-      valid(box3) && entries.push({ box: box3, original: block2, index });
-    }
-    if (!entries.length) return;
-    let area2 = p.view ? (p.view[2] - p.view[0]) * (p.view[3] - p.view[1]) : 1 / 0, images = tree((p.images || []).filter((r) => valid(r) && r.width * r.height < area2 * 0.8).map((box3) => ({ box: box3, original: box3 }))), text3 = tree(entries.slice());
-    for (let item of entries) {
-      let { original, index, box: box3 } = item;
-      if (original.keep || !box3.changed) continue;
-      let hit = obstruction(text3, item, { remaining: 256 }), label4 = original.translation || original.source || "";
-      hit && (!overlaps(original, hit.box) || overlaps(box3, hit.original)) && add(index, "overlap", label4, hit.original.keep ? hit.original.source : hit.original.translation || hit.original.source || ""), obstruction(images, item, { remaining: 256 }) && add(index, "image", label4, "");
-    }
-  }
-  function checkTranslation(pages, report, { source, target } = {}) {
-    let issues = [], terms = /* @__PURE__ */ new Map();
-    function push(page2, index, code, from, to) {
-      issues.push({ page: page2, index, code, from: excerpt(from), to: excerpt(to) });
-    }
-    for (let [page2, p] of pages.entries()) {
-      let boxes = report?.pages?.[page2]?.boxes || [];
-      for (let [index, block2] of p.blocks.entries()) {
-        if (block2.keep) continue;
-        let a = clean(block2.source), b = clean(block2.translation), box3 = boxes[index], warn = (code, from = a, to = b) => push(page2, index, code, from, to);
-        if (Number.isFinite(block2.confidence) && block2.confidence < 85 && !block2.ocrReviewed && warn("ocr", a, Math.round(block2.confidence) + "/100"), !b) {
-          a && warn("missing");
-          continue;
-        }
-        if ((box3?.changed === !1 && a !== b || outside(box3, p.view)) && warn("fit"), !a) continue;
-        let words3 = a;
-        if (/\d/.test(a) || /\d/.test(b)) {
-          let left = tokens(a), right3 = tokens(b);
-          words3 = left.words, compare(left, right3, warn);
-        }
-        untranslated(a, b, source, target) && /\p{L}/u.test(words3) && warn("missing"), negative[source]?.test(a) && !negative[target]?.test(b) && warn("negation"), repeated(b) && !repeated(a) && warn("duplicate");
-        let id = key(a);
-        if (!id || id.length > 160 || !/\p{L}/u.test(words3)) continue;
-        let term = terms.get(id) || { rows: [], variants: /* @__PURE__ */ new Map() }, variant = key(b), stats = term.variants.get(variant) || { count: 0, label: b };
-        stats.count++, term.variants.set(variant, stats), term.rows.push({ page: page2, index, variant, b }), terms.set(id, term);
-      }
-      boxes.length && layout(p, boxes, (...args) => push(page2, ...args));
-    }
-    for (let { rows, variants } of terms.values()) {
-      if (variants.size < 2) continue;
-      let best;
-      for (let stats of variants.values()) (!best || stats.count > best.count) && (best = stats);
-      for (let { page: page2, index, variant, b } of rows) variants.get(variant) !== best && push(page2, index, "term", best.label, b);
-    }
-    return issues.sort((a, b) => a.page - b.page || a.index - b.index);
-  }
-
-  // js/translation-review.js
-  var $2 = (id) => document.getElementById("mt" + id), w2 = (key2, params) => t("trans." + key2, params);
-  function reviewMarkup(btn2) {
-    return `<section id="mtQualityPanel" aria-labelledby="mtCheckHeading" hidden>
-    <div class="mt-row"><h3 id="mtCheckHeading" data-i18n="trans.checkTitle"></h3>${btn2("closeIssues")}</div>
-    <p id="mtScope"></p><small data-i18n="trans.checkExcluded"></small>
-    <div id="mtIssueList"></div>${btn2("moreIssues")}
-  </section>`;
-  }
-  function element(tag2, text3) {
-    let el4 = document.createElement(tag2);
-    return el4.textContent = text3, el4;
-  }
-  function qualityReview(s3, { command, zones, jump }) {
-    let panel = $2("QualityPanel"), list = $2("IssueList"), summary = $2("IssueSummary"), batch = 24, locations = /* @__PURE__ */ new Map(), opened = !1, report = null, issues = [], rendered = 0, current = -1, key2 = (page2, index) => page2 + ":" + index, here = (page2, index) => locations.get(key2(page2, index)) || [], label4 = (issue) => w2("qa_" + issue.code), details = ({ from, to }) => from || to ? (from || "—") + " → " + (to || "—") : "";
-    function reset2() {
-      opened = !1, report = null, issues = [], locations.clear(), current = -1, panel.hidden = !0, summary.replaceChildren(), summary.hidden = !0, destroyWithin(list), list.replaceChildren(), rendered = 0;
-    }
-    function more() {
-      let end = Math.min(rendered + batch, issues.length);
-      for (; rendered < end; rendered++) {
-        let issue = issues[rendered], { page: page2, index, code } = issue, location2 = w2("regionPage", { i: page2 + 1, j: index + 1 }), title = label4(issue), item = mountComponent("BasicButton", list, { type: "custom", variant: "plain", showIcon: !1, customLabel: " " }).element;
-        item.dataset.issue = code, item.dataset.page = page2, item.dataset.index = index, item.setAttribute("aria-label", location2 + " · " + title + " " + details(issue));
-        let excerpt2 = element("bdi", details(issue));
-        excerpt2.setAttribute("translate", "no"), excerpt2.dataset.userContent = "", item.replaceChildren(element("span", location2), element("strong", title), excerpt2);
-      }
-      command("moreIssues").hidden = rendered >= issues.length;
-    }
-    function refresh2(locked, draft) {
-      let next = s3.pdf.file.report;
-      if (report !== next) {
-        report = next, current = -1, locations.clear(), issues = checkTranslation(s3.pages, report, { source: s3.from, target: s3.to });
-        for (let issue of issues) {
-          let k = key2(issue.page, issue.index);
-          locations.has(k) || locations.set(k, []), locations.get(k).push(issue);
-        }
-        let n2 = s3.pages.reduce((sum, p) => sum + p.blocks.filter((b) => !b.keep).length, 0);
-        $2("Scope").textContent = n2 ? w2("checkScope", { n: n2 }) + (issues.length ? "" : " " + w2("checkEmpty")) : w2("checkBlank"), destroyWithin(list), list.replaceChildren(), rendered = 0, setButtonLabel(command("quality"), "trans.issueCount", { n: issues.length });
-      }
-      let trigger = command("quality");
-      if (trigger.setAttribute("aria-controls", "mtQualityPanel"), trigger.classList.toggle("has-issues", issues.length > 0), locked && (opened = !1), trigger.hidden = locked, panel.hidden = !opened, trigger.setAttribute("aria-expanded", String(opened)), opened && !rendered && more(), current !== s3.pdf.index) {
-        current = s3.pdf.index;
-        for (let zone of zones.children) {
-          let found = here(current, +zone.dataset.zone);
-          zone.classList.toggle("mt-flag", found.length > 0), found.length && zone.setAttribute("aria-label", w2("regionPage", { i: current + 1, j: +zone.dataset.zone + 1 }) + " · " + found.map(label4).join(", "));
-        }
-      }
-      summary.replaceChildren();
-      let local = draft ? here(current, draft.index) : [];
-      if (summary.hidden = !local.length, local.length) {
-        summary.append(element("strong", w2("qaHere")));
-        for (let item of local) {
-          let row2 = element("div", label4(item));
-          if (row2.dataset.check = item.code, details(item)) {
-            let excerpt2 = element("bdi", details(item));
-            excerpt2.setAttribute("translate", "no"), excerpt2.dataset.userContent = "", row2.append(" · ", excerpt2);
-          }
-          draft.issue === item.code ? summary.firstElementChild.after(row2) : summary.append(row2);
-        }
-      }
-    }
-    function show(value2) {
-      opened = value2, panel.hidden = !opened, command("quality").setAttribute("aria-expanded", String(opened)), opened && (rendered || more(), panel.scrollIntoView({ block: "nearest" }));
-    }
-    list.addEventListener("click", (e) => {
-      let row2 = e.target.closest("[data-issue]");
-      if (!row2 || s3.controller || !opened) return;
-      let { page: page2, index } = row2.dataset;
-      jump(+page2, +index, row2.dataset.issue);
-    });
-    function action3(k) {
-      if (k === "quality") show(!opened);
-      else if (k === "closeIssues") show(!1);
-      else if (k === "moreIssues") {
-        let n2 = rendered;
-        more(), list.children[n2]?.focus();
-      } else return !1;
-      return !0;
-    }
-    function escape2() {
-      return opened ? (show(!1), command("quality").focus(), !0) : !1;
-    }
-    return { action: action3, refresh: refresh2, reset: reset2, escape: escape2 };
-  }
-
-  // js/translation-region.js
-  var models = { "zh-Hant": "chi_tra", en: "eng", ja: "jpn" }, white = [255, 255, 255], padding = 12, luminance = (r, g, b) => 54 * r + 183 * g + 19 * b >> 8;
-  function quantile(histogram, rank2) {
-    for (let i = 0; i < 256; i++) if ((rank2 -= histogram[i]) < 0) return i;
-    return 255;
-  }
-  function prepare(ctx, width2, height2) {
-    let image2 = ctx.getImageData(0, 0, width2, height2), d = image2.data, hist = Array.from({ length: 4 }, () => new Uint32Array(256)), count = 0;
-    function add(i) {
-      hist[0][d[i]]++, hist[1][d[i + 1]]++, hist[2][d[i + 2]]++, hist[3][luminance(d[i], d[i + 1], d[i + 2])]++, count++;
-    }
-    for (let x = 0; x < width2; x++)
-      add(x * 4), add(((height2 - 1) * width2 + x) * 4);
-    for (let y = 1; y < height2 - 1; y++)
-      add(y * width2 * 4), add(((y + 1) * width2 - 1) * 4);
-    let [r, g, b, mid] = hist.map((h2) => quantile(h2, count / 2)), low = quantile(hist[3], count * 0.05), high = quantile(hist[3], count * 0.95), complex = Math.min(r, g, b) < 160 || hist.slice(0, 3).some((h2) => quantile(h2, count * 0.99) - quantile(h2, count * 0.01) > 28), invert = !1;
-    if (mid < 160 && high - low < 40) {
-      let dark = 0, light = 0;
-      for (let i = 0; i < d.length; i += 4) {
-        let lum = luminance(d[i], d[i + 1], d[i + 2]);
-        lum < mid - 32 && dark++, lum > mid + 32 && light++;
-      }
-      invert = light > dark;
-    }
-    let level = Math.max(24, invert ? 255 - high : low), ink2 = 0, coloured = 0, rowInk = 0, last = -1, lines = 0;
-    for (let i = 0; i < d.length; i += 4) {
-      let lum = luminance(d[i], d[i + 1], d[i + 2]), gray = Math.min(255, Math.round((invert ? 255 - lum : lum) * 255 / level)), dr = r - d[i], dg = g - d[i + 1], db = b - d[i + 2];
-      if (Math.max(dr, dg, db) - Math.min(dr, dg, db) > 42 && coloured++, gray < 175 && (ink2++, rowInk++), d[i] = d[i + 1] = d[i + 2] = gray, (i / 4 + 1) % width2 === 0) {
-        let y = Math.floor(i / 4 / width2);
-        rowInk >= Math.max(2, width2 * 2e-3) && ((last < 0 || y - last > 8) && lines++, last = y), rowInk = 0;
-      }
-    }
-    return complex = complex || coloured > width2 * height2 * 0.025 || ink2 > width2 * height2 * 0.48, ctx.fillStyle = "white", ctx.fillRect(0, 0, width2 + 2 * padding, height2 + 2 * padding), ctx.putImageData(image2, padding, padding), { background: complex ? white.slice() : [r, g, b], complex, ink: ink2, layout: lines === 1 ? "line" : "block" };
-  }
-  async function recognizeRegion(originalBytes, pageIndex, rect2, { source, signal, onProgress = () => {
-  } } = {}) {
-    let report = (f2) => {
-      signal?.throwIfAborted(), onProgress(f2, "ocr"), signal?.throwIfAborted();
-    };
-    if (report(0), !Object.hasOwn(models, source)) throw Error("language");
-    let { x, y, width: width2, height: height2 } = rect2 || {};
-    if (![x, y, width2, height2].every(Number.isFinite) || x < 0 || y < 0 || width2 <= 0 || height2 <= 0 || x + width2 > 1 + 1e-9 || y + height2 > 1 + 1e-9 || !Number.isInteger(pageIndex) || pageIndex < 0) throw Error("region");
-    if (!originalBytes?.byteLength || originalBytes.byteLength > 64 * 1024 * 1024) throw Error("limit");
-    let doc = await globalThis.PDFTools.renderDocument(originalBytes), canvas;
-    try {
-      if (report(0.02), pageIndex >= doc.numPages) throw Error("region");
-      let page2 = await doc.getPage(pageIndex + 1), view = page2.getViewport({ scale: 1 }), w6 = width2 * view.width, h2 = height2 * view.height;
-      if (!Number.isFinite(w6 + h2) || Math.min(w6, h2) < 1) throw Error("region");
-      let scale = Math.min(Math.max(3, 96 / h2), 6, Math.sqrt(8e6 / (w6 * h2)), 8192 / Math.max(w6, h2));
-      if (!Number.isFinite(scale) || scale < 0.5) throw Error("limit");
-      let viewport = page2.getViewport({ scale }), pw = Math.floor(viewport.width * width2), ph = Math.floor(viewport.height * height2);
-      if (Math.min(pw, ph) < 4) throw Error("region");
-      canvas = document.createElement("canvas"), canvas.width = pw + padding * 2, canvas.height = ph + padding * 2;
-      let ctx = canvas.getContext("2d", { alpha: !1, willReadFrequently: !0 });
-      report(0.04);
-      let task = page2.render({
-        canvasContext: ctx,
-        viewport,
-        background: "#fff",
-        annotationMode: 0,
-        transform: [1, 0, 0, 1, -x * viewport.width, -y * viewport.height]
-      }), cancel = () => task.cancel();
-      signal?.addEventListener("abort", cancel, { once: !0 });
-      try {
-        await task.promise;
-      } finally {
-        signal?.removeEventListener("abort", cancel), signal?.throwIfAborted();
-      }
-      report(0.12);
-      let { background, complex, ink: ink2, layout: layout2 } = prepare(ctx, pw, ph), text3 = "", confidence = 0;
-      if (ink2 >= 8) {
-        let blob = await new Promise((resolve) => canvas.toBlob(resolve));
-        if (!blob) throw Error("engine");
-        let png = await blob.arrayBuffer();
-        report(0.18);
-        let blocks = await globalThis.PDFOCR.recognizeLines(png, {
-          language: models[source],
-          layout: layout2,
-          signal,
-          onProgress: (f2) => {
-            signal?.aborted || onProgress(0.18 + 0.81 * f2, "ocr");
-          }
-        });
-        signal?.throwIfAborted();
-        let lines = blocks.flatMap((b) => (b.paragraphs || []).flatMap((p) => p.lines || [])).filter((l) => l.text?.trim());
-        if (text3 = lines.map((l) => l.text.trim()).join(`
-`).replace(/[\x00-\x09\x0b-\x1f\x7f]/g, ""), source !== "en" && (text3 = text3.replace(/([\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]) +(?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}])/gu, "$1")), text3.length > 5e5) throw Error("limit");
-        text3 && (confidence = Math.round(lines.reduce((sum, l) => sum + Math.min(100, Math.max(0, Number(l.confidence) || 0)), 0) / lines.length));
-      }
-      return report(1), { text: text3, confidence, background, complex };
-    } finally {
-      canvas && (canvas.width = canvas.height = 1), await doc.destroy();
-    }
-  }
-
-  // js/translation-worker.js
-  (() => {
-    function runTranslationWorker() {
-      "use strict";
-      let engine, initializing = !1, failed = !1;
-      function fail5(message) {
-        failed || (failed = !0, self.postMessage({ type: "error", message }));
-      }
-      async function verify(buffer, expected) {
-        if (!(buffer instanceof ArrayBuffer)) throw Error();
-        let bytes2 = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
-        if (Array.from(bytes2, (b) => b.toString(16).padStart(2, "0")).join("") !== expected) throw Error();
-      }
-      async function runtime({ js, wasm }) {
-        await verify(js, "faff1ef6285b0d26f01787776fd49299dfb756ecb9688aa990c250e66797b47d"), await verify(wasm, "a3a89d9ad0a4ed8f27bf3e403701b23f5709816f6376438503f2fa5b0182c2dc");
-        let url = URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
-        try {
-          self.importScripts(url);
-        } finally {
-          URL.revokeObjectURL(url);
-        }
-        return new Promise((resolve, reject) => {
-          let api = self.loadBergamot({
-            wasmBinary: wasm,
-            INITIAL_MEMORY: 41943040,
-            print() {
-            },
-            printErr() {
-            },
-            onAbort() {
-              reject(Error());
-            },
-            onRuntimeInitialized() {
-              queueMicrotask(() => resolve(api));
-            }
-          });
-        });
-      }
-      async function initialize(assets, direction) {
-        let pair = (/* @__PURE__ */ new Map([
-          ["en-zh-Hant", ["en", "zh-Hant"]],
-          ["zh-Hant-en", ["zh-Hant", "en"]],
-          ["en-ja", ["en", "ja"]],
-          ["ja-en", ["ja", "en"]]
-        ])).get(direction);
-        if (!pair) throw Error();
-        let vocabulary = direction === "ja-en" ? ["vocab"] : ["srcvocab", "trgvocab"], api = await runtime(assets), vocab = new api.AlignedMemoryList(), allocated = [], copy8 = (key2, alignment = 64) => {
-          let bytes2 = assets[key2];
-          if (!(bytes2 instanceof ArrayBuffer) || !bytes2.byteLength) throw Error();
-          let block2 = new api.AlignedMemory(bytes2.byteLength, alignment);
-          return allocated.push(block2), block2.getByteArrayView().set(new Uint8Array(bytes2)), block2;
-        };
-        try {
-          for (let key2 of vocabulary) vocab.push_back(copy8(key2));
-          let settings = [
-            "gemm-precision: int8shiftAlphaAll",
-            "cpu-threads: 0",
-            "workspace: 96",
-            "mini-batch-words: 512",
-            "max-length-break: 128",
-            "max-length-factor: 3.0",
-            "beam-size: 3",
-            "normalize: 1.0",
-            "alignment: soft",
-            "quiet: true",
-            "quiet-translation: true",
-            ""
-          ].join(`
-`), model2 = new api.TranslationModel(...pair, settings, copy8("model", 256), copy8("lex"), vocab, null), service = new api.BlockingService({ cacheSize: 0 });
-          return { api, model: model2, service };
-        } finally {
-          vocab.delete();
-          for (let memory of allocated) memory.delete();
-        }
-      }
-      function translate2(sentences) {
-        if (!Array.isArray(sentences) || sentences.length > 64) throw Error();
-        let { api, model: model2, service } = engine, input2 = new api.VectorString(), options = new api.VectorResponseOptions(), output = sentences.slice(), positions = [], responses, length = 0;
-        try {
-          for (let [i, text3] of sentences.entries()) {
-            if (typeof text3 != "string" || text3.includes("\0") || (length += text3.length) > 16384) throw Error();
-            text3.trim() && (positions.push(i), input2.push_back(text3), options.push_back({ html: !1, alignment: !1, qualityScores: !1 }));
-          }
-          if (!positions.length) return output;
-          if (responses = service.translate(model2, input2, options), responses.size() !== positions.length) throw Error();
-          for (let [j, i] of positions.entries()) {
-            let response = responses.get(j);
-            try {
-              let value2 = response.getTranslatedText();
-              if (!response.size() || response.getOriginalText() !== sentences[i] || !value2.trim() || value2.includes("\0")) throw Error();
-              for (let k = 0; k < response.size(); k++) {
-                let source = response.getSourceSentence(k), target = response.getTranslatedSentence(k);
-                if (source.end > source.begin && target.end <= target.begin) throw Error();
-              }
-              output[i] = value2;
-            } finally {
-              response.delete();
-            }
-          }
-          return output;
-        } finally {
-          responses?.delete(), options.delete(), input2.delete();
-        }
-      }
-      self.onmessage = async ({ data }) => {
-        if (!failed)
-          if (data?.type === "init" && !initializing && !engine) {
-            initializing = !0;
-            try {
-              engine = await initialize(data.assets, data.direction), failed || self.postMessage({ type: "ready" });
-            } catch {
-              fail5("init");
-            } finally {
-              initializing = !1;
-            }
-          } else if (data?.type === "translate" && engine)
-            try {
-              self.postMessage({ type: "result", translations: translate2(data.sentences) });
-            } catch {
-              if (!data.partial) return fail5("translate");
-              let translations = data.sentences.map((sentence) => {
-                try {
-                  return translate2([sentence])[0];
-                } catch {
-                  return null;
-                }
-              });
-              self.postMessage({ type: "result", translations });
-            }
-          else fail5("protocol");
-      };
-    }
-    typeof document > "u" ? runTranslationWorker() : location.protocol === "file:" && (globalThis.Pdf4AgentTranslationWorker = runTranslationWorker);
-  })();
 
   // js/translation-native.js
   var stale = /* @__PURE__ */ new WeakMap(), sha = async (bytes2) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2)), (v) => v.toString(16).padStart(2, "0")).join(""), requireSafe = (value2) => {
@@ -50860,8 +50291,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           typeof g != "number" && (requireSafe(typeof g?.unicode == "string"), value2 += g.unicode);
         let color2 = raw3 && state3.mode === 0 && state3.opaque && /^#[\da-f]{6}$/i.test(state3.fill) ? state3.fill : null, run2 = runs.at(-1);
         (!raw3 || !run2 || run2.id !== raw3.run) && (run2 = { id: raw3?.run, color: color2, text: "", ranges: [] }, runs.push(run2)), (color2 !== run2.color || /[\u0000\ufffd]/.test(value2)) && (run2.color = null);
-        let text3 = canonical(value2);
-        raw3?.actual && (raw3.actual.blocked || raw3.actual.text !== text3 ? run2.color = null : run2.ranges.push(raw3.actual.range)), run2.text += text3, raw3 && run2.ranges.push([raw3.start, raw3.end]);
+        let text5 = canonical(value2);
+        raw3?.actual && (raw3.actual.blocked || raw3.actual.text !== text5 ? run2.color = null : run2.ranges.push(raw3.actual.range)), run2.text += text5, raw3 && run2.ranges.push([raw3.start, raw3.end]);
         continue;
       }
       if (!depth)
@@ -50897,8 +50328,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function align2(runs, items) {
     let parts = [];
     for (let [index, item] of items.entries()) {
-      let text3 = canonical(item.str || "");
-      text3 && parts.push({ index, text: text3 });
+      let text5 = canonical(item.str || "");
+      text5 && parts.push({ index, text: text5 });
     }
     let groups2 = [], a = 0, b = 0;
     for (; a < runs.length && b < parts.length; ) {
@@ -50919,8 +50350,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function imageBounds(ops, O) {
     let boxes = [], stack2 = [], matrix2 = [1, 0, 0, 1, 0, 0];
-    function concat([a, b, c, d, e, f2], [u, v, w6, x, y, z]) {
-      return [a * u + c * v, b * u + d * v, a * w6 + c * x, b * w6 + d * x, a * y + c * z + e, b * y + d * z + f2];
+    function concat([a, b, c, d, e, f2], [u, v, w7, x, y, z]) {
+      return [a * u + c * v, b * u + d * v, a * w7 + c * x, b * w7 + d * x, a * y + c * z + e, b * y + d * z + f2];
     }
     function paint2([a, b, c, d, e, f2]) {
       let x = e + Math.min(0, a) + Math.min(0, c), y = f2 + Math.min(0, b) + Math.min(0, d), width2 = Math.abs(a) + Math.abs(c), height2 = Math.abs(b) + Math.abs(d);
@@ -51005,17 +50436,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let { PDFArray, PDFDict, PDFRef, PDFStream } = globalThis.PDFLib, context2 = doc.context, previous = stale.get(context2);
     if (!previous?.size) return;
     let seen = /* @__PURE__ */ new Set(), pending2 = Object.values(context2.trailerInfo);
-    for (let [ref, obj] of context2.enumerateIndirectObjects()) previous.has(ref) || pending2.push(obj);
+    for (let [ref, obj2] of context2.enumerateIndirectObjects()) previous.has(ref) || pending2.push(obj2);
     for (; pending2.length; ) {
-      let obj = pending2.pop();
-      if (!(!obj || seen.has(obj)))
-        if (seen.add(obj), obj instanceof PDFRef)
-          previous.delete(obj) && pending2.push(context2.lookup(obj));
-        else if (obj instanceof PDFDict)
-          for (let value2 of obj.values()) pending2.push(value2);
-        else if (obj instanceof PDFArray)
-          for (let value2 of obj.asArray()) pending2.push(value2);
-        else obj instanceof PDFStream && pending2.push(obj.dict);
+      let obj2 = pending2.pop();
+      if (!(!obj2 || seen.has(obj2)))
+        if (seen.add(obj2), obj2 instanceof PDFRef)
+          previous.delete(obj2) && pending2.push(context2.lookup(obj2));
+        else if (obj2 instanceof PDFDict)
+          for (let value2 of obj2.values()) pending2.push(value2);
+        else if (obj2 instanceof PDFArray)
+          for (let value2 of obj2.asArray()) pending2.push(value2);
+        else obj2 instanceof PDFStream && pending2.push(obj2.dict);
     }
     for (let ref of previous) context2.delete(ref);
     stale.delete(context2);
@@ -51024,15 +50455,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   // js/translation-scan.js
   var languages = { "zh-Hant": "chi_tra", en: "eng", ja: "jpn" };
   function candidate(line, canvas) {
-    let text3 = line.text?.trim().replace(/(\p{sc=Han}|\p{sc=Katakana}|\p{sc=Hiragana})\s+(?=\p{sc=Han}|\p{sc=Katakana}|\p{sc=Hiragana})/gu, "$1"), { bbox, confidence, words: words3, baseline } = line;
-    if (!bbox || !text3 || !/\p{L}/u.test(text3) || /[\u0000-\u001f\ufffd]/u.test(text3) || !(confidence >= 83) || !words3?.length || words3.some((w6) => !(w6.confidence >= 60) || !w6.bbox)) return;
+    let text5 = line.text?.trim().replace(/(\p{sc=Han}|\p{sc=Katakana}|\p{sc=Hiragana})\s+(?=\p{sc=Han}|\p{sc=Katakana}|\p{sc=Hiragana})/gu, "$1"), { bbox, confidence, words: words3, baseline } = line;
+    if (!bbox || !text5 || !/\p{L}/u.test(text5) || /[\u0000-\u001f\ufffd]/u.test(text5) || !(confidence >= 83) || !words3?.length || words3.some((w7) => !(w7.confidence >= 60) || !w7.bbox)) return;
     let { x0, y0, x1, y1 } = bbox, width2 = x1 - x0, height2 = y1 - y0;
     if (![x0, x1, y0, y1].every(Number.isSafeInteger) || height2 < 10 || width2 < height2 * 0.65 || width2 * height2 > 2e6 || !baseline || Math.abs(baseline.y1 - baseline.y0) > 0.22 * height2) return;
     for (let i = 1; i < words3.length; i++)
       if (words3[i].bbox.x0 - words3[i - 1].bbox.x1 > height2 * 1.3) return;
     let pad3 = Math.max(3, Math.min(10, Math.ceil(height2 * 0.15)));
     if (!(x0 < pad3 || y0 < pad3 || x1 + pad3 > canvas.width || y1 + pad3 > canvas.height))
-      return { text: text3, confidence, x0: x0 - pad3, y0: y0 - pad3, x1: x1 + pad3, y1: y1 + pad3 };
+      return { text: text5, confidence, x0: x0 - pad3, y0: y0 - pad3, x1: x1 + pad3, y1: y1 + pad3 };
   }
   function plainBackground(ctx, box3) {
     let width2 = box3.x1 - box3.x0, height2 = box3.y1 - box3.y0, data = ctx.getImageData(box3.x0, box3.y0, width2, height2).data, color2 = [0, 0, 0];
@@ -51055,7 +50486,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let density = ink2 / (width2 * height2);
     if (density > 0.025 && density < 0.55) return color2;
   }
-  function overlaps2(a, b) {
+  function overlaps(a, b) {
     return a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
   }
   async function scanBlocks(page2, { source, signal, onProgress = () => {
@@ -51097,7 +50528,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         return report(1), { blocks: [], skipped: lines.length };
       let candidates = lines.map((line) => candidate(line, canvas)), blocks = [];
       for (let [i, box3] of candidates.entries()) {
-        if (!box3 || lines.some((line, j) => j !== i && line.bbox && overlaps2(box3, candidates[j] || line.bbox))) continue;
+        if (!box3 || lines.some((line, j) => j !== i && line.bbox && overlaps(box3, candidates[j] || line.bbox))) continue;
         let background = plainBackground(ctx, box3);
         if (!background) continue;
         let [x, y] = viewport.convertToPdfPoint(box3.x0, box3.y1), [right3, top3] = viewport.convertToPdfPoint(box3.x1, box3.y0);
@@ -51128,8 +50559,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     signal?.throwIfAborted(), notify3(value2, phase), signal?.throwIfAborted();
   }
   var eastAsian = /[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}ー]/u;
-  function reflow(text3, ocr) {
-    let lines = text3.replace(/\r\n?/g, `
+  function reflow(text5, ocr) {
+    let lines = text5.replace(/\r\n?/g, `
 `).replace(/[\x00-\x08\x0b-\x1f\x7f\u200b\ufeff]/g, "").split(`
 `), result = [], last = "";
     for (let row2 of lines) {
@@ -51180,9 +50611,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
 `);
     if (sections.length !== pageCount) throw Error("pages");
     let count = 0, blank = [], pages = sections.map((raw3, i) => {
-      let text3 = reflow(raw3, !1);
-      if (count += text3.length, count > maxText) throw Error("limit");
-      return !text3 && ocr && blank.push(i), { page: i + 1, source: text3, ocr: !1 };
+      let text5 = reflow(raw3, !1);
+      if (count += text5.length, count > maxText) throw Error("limit");
+      return !text5 && ocr && blank.push(i), { page: i + 1, source: text5, ocr: !1 };
     });
     if (!blank.length)
       return progress(signal, onProgress, 1, "reading"), pages;
@@ -51208,9 +50639,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       });
       if (signal?.throwIfAborted(), recognized.ocrTextPages?.length !== indices.length) throw Error("pages");
       indices.forEach((index, j) => {
-        let text3 = reflow(recognized.ocrTextPages[j], !0);
-        if (count += text3.length, count > maxText) throw Error("limit");
-        pages[index] = { page: index + 1, source: text3, ocr: !0 };
+        let text5 = reflow(recognized.ocrTextPages[j], !0);
+        if (count += text5.length, count > maxText) throw Error("limit");
+        pages[index] = { page: index + 1, source: text5, ocr: !0 };
       }), done += indices.length;
     }
     return progress(signal, onProgress, 1, "ocr"), pages;
@@ -51252,11 +50683,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function glyph(char) {
       let result = cache.get(char);
       if (result) return result;
-      let cp = char.codePointAt(0), match = fonts.find((f2) => f2.codes.has(cp)), font2 = (match || fonts[0]).font, text3 = match ? char : "[U+" + cp.toString(16).toUpperCase().padStart(4, "0") + "]";
-      return result = { char, font: font2, text: text3, width: font2.widthOfTextAtSize(text3, 1) }, cache.set(char, result), result;
+      let cp = char.codePointAt(0), match = fonts.find((f2) => f2.codes.has(cp)), font2 = (match || fonts[0]).font, text5 = match ? char : "[U+" + cp.toString(16).toUpperCase().padStart(4, "0") + "]";
+      return result = { char, font: font2, text: text5, width: font2.widthOfTextAtSize(text5, 1) }, cache.set(char, result), result;
     }
-    function* wrap(text3, max = area / bodySize) {
-      for (let raw3 of text3.normalize("NFC").replace(/\r\n?/g, `
+    function* wrap(text5, max = area / bodySize) {
+      for (let raw3 of text5.normalize("NFC").replace(/\r\n?/g, `
 `).split(`
 `)) {
         let row2 = [], total = 0;
@@ -51282,9 +50713,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function put(page2, row2, x, y, size3, color2) {
     let i = 0;
     for (; i < row2.length; ) {
-      let font2 = row2[i].font, text3 = "";
-      for (; i < row2.length && row2[i].font === font2; ) text3 += row2[i++].text;
-      page2.drawText(text3, { x, y, font: font2, size: size3, color: color2 }), x += font2.widthOfTextAtSize(text3, size3);
+      let font2 = row2[i].font, text5 = "";
+      for (; i < row2.length && row2[i].font === font2; ) text5 += row2[i++].text;
+      page2.drawText(text5, { x, y, font: font2, size: size3, color: color2 }), x += font2.widthOfTextAtSize(text5, size3);
     }
   }
   async function translationFonts(pdf, pages, { source, target, signal, bilingual, japaneseFont, loadJapaneseFont }) {
@@ -51292,8 +50723,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       font2.encodeText(" "), fonts.push({ font: font2, codes: new Set(font2.getCharacterSet()) });
     };
     register(await globalThis.PDFTools.fontFor(pdf, "漢"));
-    function missing(text3) {
-      for (let c of text3 || "") if (c > " " && !fonts[0].codes.has(c.codePointAt(0))) return !0;
+    function missing(text5) {
+      for (let c of text5 || "") if (c > " " && !fonts[0].codes.has(c.codePointAt(0))) return !0;
       return !1;
     }
     if (needJP || pages.some((p) => missing(p.translation) || bilingual && missing(p.source))) {
@@ -51312,8 +50743,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let { PDFDocument, rgb } = globalThis.PDFLib, pdf = await PDFDocument.create(), copy8 = labels[target];
     pdf.setTitle(copy8.title), pdf.setCreator("Pdf4Agent"), pdf.setLanguage(target);
     let ink2 = rgb(0.09, 0.17, 0.19), teal = rgb(0.02, 0.37, 0.33), muted = rgb(0.32, 0.39, 0.42), rule = rgb(0.8, 0.86, 0.85), style = await translationFonts(pdf, pages, { source, target, signal, bilingual, japaneseFont, loadJapaneseFont }), heading = style(target), sheet2, y, pageIndex;
-    function label4(text3, x, y2, size3, color2, right3 = !1) {
-      let row2 = Array.from(text3, heading.glyph);
+    function label4(text5, x, y2, size3, color2, right3 = !1) {
+      let row2 = Array.from(text5, heading.glyph);
       right3 && (x -= size3 * row2.reduce((n2, g) => n2 + g.width, 0)), put(sheet2, row2, x, y2, size3, color2);
     }
     function line(yPos) {
@@ -51331,9 +50762,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       pageIndex = Number.isSafeInteger(p.page) && p.page > 0 ? p.page : i + 1, next();
       let entries = [["translation", target, p.translation]];
       bilingual && entries.push(["original", source, p.source]);
-      for (let [key2, language2, text3] of entries) {
-        if (y < 122 && next(), section2(key2, language2), text3?.trim())
-          for (let row2 of style(language2).wrap(text3))
+      for (let [key2, language2, text5] of entries) {
+        if (y < 122 && next(), section2(key2, language2), text5?.trim())
+          for (let row2 of style(language2).wrap(text5))
             y < 62 && (next(), section2(key2, language2)), put(sheet2, row2, margin, y, bodySize, ink2), y -= leading;
         else
           label4(copy8.empty, margin, y, bodySize, muted), y -= leading;
@@ -51350,24 +50781,24 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/translation-layout.js
-  var maxFile2 = 64 * 1024 * 1024, limit = 5e5, pause = () => new Promise((resolve) => setTimeout(resolve, 0)), hasLetters = (text3) => /\p{L}/u.test(text3), uncertain = (text3) => /[\uFFFD\p{Co}\p{Cs}\p{Cc}]/u.test(text3) || /^(?:https?:\/\/|www\.)|^[^\s]+@[^\s]+\.[^\s]+$/iu.test(text3), right2 = (b) => b.x + b.width, top2 = (b) => b.y + b.height, rowOrder = (a, b) => Math.abs(a.y - b.y) < 0.3 * Math.min(a.height, b.height) ? a.x - b.x : b.y - a.y;
+  var maxFile2 = 64 * 1024 * 1024, limit = 5e5, pause = () => new Promise((resolve) => setTimeout(resolve, 0)), hasLetters = (text5) => /\p{L}/u.test(text5), uncertain = (text5) => /[\uFFFD\p{Co}\p{Cs}\p{Cc}]/u.test(text5) || /^(?:https?:\/\/|www\.)|^[^\s]+@[^\s]+\.[^\s]+$/iu.test(text5), right = (b) => b.x + b.width, top = (b) => b.y + b.height, rowOrder = (a, b) => Math.abs(a.y - b.y) < 0.3 * Math.min(a.height, b.height) ? a.x - b.x : b.y - a.y;
   function join(a, b, gap) {
     let cjk = /[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}]/u;
     return a + ((gap > 0.11 || /\s$/.test(a)) && !cjk.test(a.at(-1)) && !cjk.test(b[0]) ? " " : "") + b;
   }
   function runBox(items, ids3, index, color2, view) {
-    let runs = ids3.map((id) => items[id]).filter((t2) => t2?.str?.trim());
+    let runs = ids3.map((id2) => items[id2]).filter((t2) => t2?.str?.trim());
     if (!runs.length) return;
     let { transform: [, , , size3, x, baseline] } = runs[0], y = baseline - 0.22 * size3;
     if (!Number.isFinite(size3) || size3 < 4 || size3 > 240 || x < view[0] - 0.5 || y < view[1] - 1 || y + size3 > view[3] + 1) return;
-    let end = x, text3 = "";
+    let end = x, text5 = "";
     for (let t2 of runs) {
       let [a, b, c, d, left, base2] = t2.transform;
       if (t2.dir !== "ltr" || a <= 0 || Math.abs(b) > 0.01 || Math.abs(c) > 0.01 || Math.abs(d - size3) > 0.1 * size3 || Math.abs(base2 - baseline) > 0.15 * size3 || left < end - 0.15 * size3 || left > end + 0.7 * size3 || t2.width <= 0) return;
-      text3 = join(text3, t2.str.trim().replace(/[\u2f00-\u2fd5]/gu, (c2) => c2.normalize("NFKC")), (left - end) / size3), end = left + t2.width;
+      text5 = join(text5, t2.str.trim().replace(/[\u2f00-\u2fd5]/gu, (c2) => c2.normalize("NFKC")), (left - end) / size3), end = left + t2.width;
     }
-    if (!(!Number.isFinite(end) || end > view[2] + 0.5 || uncertain(text3)))
-      return { source: text3, x, y, width: end - x, height: size3, baseline, groups: [index], color: color2 || [0, 0, 0] };
+    if (!(!Number.isFinite(end) || end > view[2] + 0.5 || uncertain(text5)))
+      return { source: text5, x, y, width: end - x, height: size3, baseline, groups: [index], color: color2 || [0, 0, 0] };
   }
   async function allowRoom(page2, blocks, signal) {
     if (!blocks.length) return;
@@ -51381,7 +50812,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       await task.promise;
       let { width: width2, height: height2 } = canvas, pixels2 = ctx.getImageData(0, 0, width2, height2).data, budget2 = 24e6;
       for (let b of blocks) {
-        let [x0, y0] = view.convertToViewportPoint(b.x, top2(b) + b.height * 0.13), [x1, y1] = view.convertToViewportPoint(right2(b), b.y), start = Math.ceil(x1) + 1, end = Math.min(width2 - 2, start + Math.ceil(sx * Math.min(180, Math.max(32, b.width * 1.6)))), y = Math.max(0, Math.floor(y0)), bottom = Math.min(height2, Math.ceil(y1));
+        let [x0, y0] = view.convertToViewportPoint(b.x, top(b) + b.height * 0.13), [x1, y1] = view.convertToViewportPoint(right(b), b.y), start = Math.ceil(x1) + 1, end = Math.min(width2 - 2, start + Math.ceil(sx * Math.min(180, Math.max(32, b.width * 1.6)))), y = Math.max(0, Math.floor(y0)), bottom = Math.min(height2, Math.ceil(y1));
         if (start >= end || bottom <= y || budget2 <= 0) continue;
         let ref = (y * width2 + start) * 4, same = (i) => Math.abs(pixels2[i] - pixels2[ref]) + Math.abs(pixels2[i + 1] - pixels2[ref + 1]) + Math.abs(pixels2[i + 2] - pixels2[ref + 2]) < 15, edge = start;
         across: for (; edge < end; edge++)
@@ -51407,15 +50838,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   async function nativePage(page2, lib, items, signal) {
     let plan = await planNative(lib, page2, items, signal), matched = /* @__PURE__ */ new Set(), runs = [], skipped = 0;
     for (let [i, g] of plan.groups.entries()) {
-      for (let id of g.indices) matched.add(id);
+      for (let id2 of g.indices) matched.add(id2);
       let box3 = runBox(items, g.indices, i, g.color, page2.view);
-      box3 ? runs.push(box3) : g.indices.some((id) => hasLetters(items[id]?.str || "")) && skipped++;
+      box3 ? runs.push(box3) : g.indices.some((id2) => hasLetters(items[id2]?.str || "")) && skipped++;
     }
     for (let [i, item] of items.entries()) !matched.has(i) && hasLetters(item.str || "") && skipped++;
     let lines = [];
     for (let b of runs.sort(rowOrder)) {
-      let prev = lines.at(-1), gap = prev ? (b.x - right2(prev)) / b.height : 0;
-      prev && Math.abs(prev.baseline - b.baseline) < 0.1 * b.height && Math.abs(prev.height - b.height) < 0.1 * b.height && gap >= -0.04 && gap < 0.45 && prev.color.every((v, i) => Math.abs(v - b.color[i]) < 0.01) ? (prev.source = join(prev.source, b.source, gap), prev.width = right2(b) - prev.x, prev.groups.push(...b.groups)) : lines.push(b);
+      let prev = lines.at(-1), gap = prev ? (b.x - right(prev)) / b.height : 0;
+      prev && Math.abs(prev.baseline - b.baseline) < 0.1 * b.height && Math.abs(prev.height - b.height) < 0.1 * b.height && gap >= -0.04 && gap < 0.45 && prev.color.every((v, i) => Math.abs(v - b.color[i]) < 0.01) ? (prev.source = join(prev.source, b.source, gap), prev.width = right(b) - prev.x, prev.groups.push(...b.groups)) : lines.push(b);
     }
     let blocks = lines.filter((b) => hasLetters(b.source));
     return await allowRoom(page2, blocks, signal), { blocks, plan, skipped, images: plan.images || [] };
@@ -51458,7 +50889,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           page: i + 1,
           ocr: scan2,
           ...layout2,
-          view: view?.view?.slice() || [fallback2.x, fallback2.y, right2(fallback2), top2(fallback2)],
+          view: view?.view?.slice() || [fallback2.x, fallback2.y, right(fallback2), top(fallback2)],
           rotation: view?.rotate ?? pdf.getPage(i).getRotation().angle,
           userUnit: view?.userUnit || 1
         }), onProgress((i + 1) / total, "analysing"), await pause();
@@ -51487,10 +50918,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let [i, row2] of rows.entries()) {
       let x = 0, j = 0, y = baseline - i * 1.18 * size3;
       for (; j < row2.length; ) {
-        let font2 = row2[j].font, embed = font2.embedder, text3 = "";
-        for (; j < row2.length && row2[j].font === font2; ) text3 += row2[j++].text;
+        let font2 = row2[j].font, embed = font2.embedder, text5 = "";
+        for (; j < row2.length && row2[j].font === font2; ) text5 += row2[j++].text;
         let face = embed.font, scale = size3 / face.unitsPerEm;
-        for (let glyph of face.layout(text3, embed.fontFeatures).glyphs) {
+        for (let glyph of face.layout(text5, embed.fontFeatures).glyphs) {
           let box3 = glyph.bbox;
           left = Math.min(left, x + box3.minX * scale), right3 = Math.max(right3, x + box3.maxX * scale), bottom = Math.min(bottom, y + box3.minY * scale), top3 = Math.max(top3, y + box3.maxY * scale), x += glyph.advanceWidth * scale;
         }
@@ -51500,18 +50931,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return { x: Math.min(x0, x1), y: Math.min(y0, y1), width: Math.abs(x1 - x0), height: Math.abs(y1 - y0), size: size3, changed: !0 };
   }
   function inside(box3, view) {
-    return box3.width > 0 && box3.height > 0 && box3.x >= view[0] - 1e-3 && box3.y >= view[1] - 1e-3 && right2(box3) <= view[2] + 1e-3 && top2(box3) <= view[3] + 1e-3;
+    return box3.width > 0 && box3.height > 0 && box3.x >= view[0] - 1e-3 && box3.y >= view[1] - 1e-3 && right(box3) <= view[2] + 1e-3 && top(box3) <= view[3] + 1e-3;
   }
   function fit(block2, style, scan2, rotation, view) {
-    let text3 = block2.translation?.trim().normalize("NFC");
-    if (block2.keep || !text3 || text3.length > 3e3 || /[\uFFFD\p{Co}\p{Cs}]/u.test(text3) || !block2.manual && !block2.placement && text3 === block2.source.trim()) return;
+    let text5 = block2.translation?.trim().normalize("NFC");
+    if (block2.keep || !text5 || text5.length > 3e3 || /[\uFFFD\p{Co}\p{Cs}]/u.test(text5) || !block2.manual && !block2.placement && text5 === block2.source.trim()) return;
     let local = frame2(block2, rotation), { height: height2 } = local;
     if (![local.ox, local.oy].every(Number.isFinite) || block2.manual && !inside(block2, view)) return;
     let explicit = block2.placement?.size != null, width2 = explicit ? 1 / 0 : block2.room || local.width, max = explicit ? block2.placement.size : initialSize(block2, scan2, height2);
     if (!Number.isFinite(max) || max <= 0 || max > 14400) return;
     let min = explicit ? max : Math.min(max, Math.max(6, max * (block2.manual ? 0.33 : 0.66))), step = Math.max(0.5, (max - min) / 64);
     for (let size3 = max; size3 >= min - 1e-3; size3 = Math.max(min, size3 - step)) {
-      let rows = [...style.wrap(text3, width2 / size3)], lines = explicit ? 1 / 0 : block2.manual ? Math.floor(1 + (height2 / size3 - 1) / 1.18) : block2.twoLines ? 2 : 1;
+      let rows = [...style.wrap(text5, width2 / size3)], lines = explicit ? 1 / 0 : block2.manual ? Math.floor(1 + (height2 / size3 - 1) / 1.18) : block2.twoLines ? 2 : 1;
       if (rows.length <= lines && rows.every((row2) => row2.every((g) => g.char === g.text) && row2.reduce((n2, g) => n2 + g.width * size3, 0) <= width2 + 0.01)) {
         let baseline = scan2 ? (height2 - size3) * 0.5 + size3 * (0.19 + 0.59 * (rows.length - 1)) : block2.baseline - block2.y, box3 = ink(rows, size3, baseline, local);
         return inside(box3, view) ? { block: block2, rows, size: size3, baseline, box: box3, local, scan: scan2 } : void 0;
@@ -51543,7 +50974,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let style = blocks.length || interactive ? (await translationFonts(pdf, blocks, { target, signal, loadJapaneseFont, bilingual: !1 }))(target) : null, report = { changed: 0, kept: 0, pages: [] };
     for (let [i, p] of pages.entries()) {
       signal?.throwIfAborted();
-      let page2 = pdf.getPage(i), kept = [], boxes = [], changes = [], crop = page2.getCropBox(), view = p.view || [crop.x, crop.y, right2(crop), top2(crop)], rotation = p.rotation ?? page2.getRotation().angle;
+      let page2 = pdf.getPage(i), kept = [], boxes = [], changes = [], crop = page2.getCropBox(), view = p.view || [crop.x, crop.y, right(crop), top(crop)], rotation = p.rotation ?? page2.getRotation().angle;
       for (let [index, b] of p.blocks.entries()) {
         let scan2 = p.ocr || !!b.manual, angle = b.manual ? rotation : 0, plan = fit(b, style, scan2, angle, view), { x, y, width: width2, height: height2 } = b;
         boxes.push({ x, y, width: width2, height: height2, size: initialSize(b, scan2, frame2(b, angle).height), changed: !1 }), plan ? changes.push({ ...plan, index }) : kept.push(index + 1);
@@ -51564,6 +50995,1336 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let bytes2 = report.changed ? await pdf.save({ updateFieldAppearances: !1 }) : original.slice();
     return signal?.throwIfAborted(), onProgress(1, "export"), interactive ? { bytes: bytes2, report, measure: measureWith(style) } : { bytes: bytes2, report };
   }
+
+  // js/translation-memory.js
+  var format = "Pdf4Agent-translation-library";
+  var languages2 = /* @__PURE__ */ new Set(["en", "zh-Hant", "ja"]), encoder = new TextEncoder(), fields2 = /* @__PURE__ */ new Set(["kind", "from", "to", "source", "target", "previous"]), invalid = () => {
+    throw Error("library");
+  }, messageLimit = 15e5, canonical2 = (text5) => text5.trim().replace(/\r\n?/g, `
+`).normalize("NFC"), id = (entry) => [
+    entry.kind,
+    entry.from,
+    entry.to,
+    entry.kind === "memory" ? entry.source : entry.source.toLowerCase()
+  ].join("\0");
+  function shape(data, allowed) {
+    (!data || typeof data != "object" || Array.isArray(data) || ![Object.prototype, null].includes(Object.getPrototypeOf(data)) || Object.keys(data).some((k) => !allowed.has(k))) && invalid();
+  }
+  function text2(value2, limit2) {
+    (typeof value2 != "string" || value2.length > limit2 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f\u202a-\u202e\u2066-\u2069\p{Cs}]/u.test(value2)) && invalid();
+    let result = canonical2(value2);
+    return (!result || result.length > limit2) && invalid(), result;
+  }
+  function sanitize(item) {
+    shape(item, fields2);
+    let { kind, from, to } = item;
+    (!["memory", "term"].includes(kind) || !languages2.has(from) || !languages2.has(to) || from === to) && invalid();
+    let source = text2(item.source, kind === "term" ? 160 : 2e4), target = text2(item.target, 3e3), result = { kind, from, to, source, target };
+    if (item.previous !== void 0 && item.previous !== "") {
+      let previous = text2(item.previous, 3e3);
+      previous !== target && kind === "term" && (result.previous = previous);
+    }
+    return result;
+  }
+  var serialize = (entries) => JSON.stringify({ format, version: 1, entries });
+  function validateLibrary(array) {
+    (!Array.isArray(array) || array.length > 5e3) && invalid();
+    let records2 = [], seen = /* @__PURE__ */ new Set(), bytes2 = serialize([]).length;
+    for (let raw3 of array) {
+      let entry = sanitize(raw3), key2 = id(entry);
+      bytes2 += encoder.encode(JSON.stringify(entry)).length + +(records2.length > 0), (bytes2 > 8388608 || seen.has(key2)) && invalid(), seen.add(key2), records2.push(entry);
+    }
+    return records2;
+  }
+  function encodeLibrary(library) {
+    return serialize(validateLibrary(library));
+  }
+  function decodeLibrary(json) {
+    (typeof json != "string" || json.length > 8388608 || encoder.encode(json).length > 8388608) && invalid();
+    let data;
+    try {
+      data = JSON.parse(json.replace(/^\uFEFF/, ""));
+    } catch {
+      invalid();
+    }
+    return shape(data, /* @__PURE__ */ new Set(["format", "version", "entries"])), (data.format !== format || data.version !== 1) && invalid(), validateLibrary(data.entries);
+  }
+  function mergeLibrary(current, incoming, { overwrite = !1 } = {}) {
+    let entries = new Map(validateLibrary(current).map((entry) => [id(entry), entry])), added = 0, updated = 0, conflicts = 0;
+    for (let entry of validateLibrary(incoming)) {
+      let key2 = id(entry), prior = entries.get(key2);
+      if (!prior) added++;
+      else {
+        if (prior.target === entry.target && prior.previous === entry.previous || (conflicts++, !overwrite)) continue;
+        updated++;
+      }
+      entries.set(key2, entry);
+    }
+    return { library: validateLibrary([...entries.values()]), added, updated, conflicts };
+  }
+  function upsertEntry(library, entry) {
+    return mergeLibrary(library, [entry], { overwrite: !0 }).library;
+  }
+  var word = /[\p{Script=Latin}\p{M}\p{N}_]/u;
+  function occurrences(value2, part, stop = 1 / 0, found) {
+    if (!part.length || value2.length < part.length) return 0;
+    let left = word.test(part[0]), right3 = word.test(part.at(-1)), count = 0;
+    for (let i = 0; (i = value2.indexOf(part, i)) !== -1; ) {
+      let end = i + part.length;
+      if (left && i > 0 && word.test(value2[i - 1]) || right3 && end < value2.length && word.test(value2[end])) {
+        if (i++, left) for (; i < value2.length && word.test(value2[i - 1]); ) i++;
+        continue;
+      }
+      if (found?.(i, end), ++count >= stop) return count;
+      i = end;
+    }
+    return count;
+  }
+  function filterTerms(value2) {
+    let seen = new Uint8Array(65536), gram = (s3, i) => s3.charCodeAt(i) * 29791 + s3.charCodeAt(i + 1) * 961 + s3.charCodeAt(i + 2) * 31 + s3.charCodeAt(i + 3) & 65535;
+    for (let i = 0; i + 3 < value2.length; i++) seen[gram(value2, i)] = 1;
+    return (part) => {
+      for (let i = 0; i + 3 < part.length; i++) if (!seen[gram(part, i)]) return !1;
+      return !0;
+    };
+  }
+  function suggestEntries(library, { from, to, source }) {
+    if (!source || !library.length) return [];
+    let whole = canonical2(source), lower = whole.toLowerCase(), memory = [], terms = [], possible = library.length * lower.length > 2e6 ? filterTerms(lower) : null;
+    for (let entry of library)
+      if (!(entry.from !== from || entry.to !== to))
+        if (entry.kind === "memory")
+          whole === entry.source && memory.push(entry);
+        else {
+          let part = entry.source.toLowerCase();
+          (!possible || possible(part)) && occurrences(lower, part, 1) && terms.push(entry);
+        }
+    return memory.concat(terms.sort((a, b) => b.source.length - a.source.length));
+  }
+  function replaceTerm(before, needle, replacement) {
+    let start = 0, after = "";
+    return occurrences(before, needle, 1 / 0, (i, end) => {
+      after += before.slice(start, i) + replacement, start = end;
+    }), after + before.slice(start);
+  }
+  function planEntry(pages, raw3, { from, to, scope = "document", page: page2 = 0, index = 0, includeEdited = !1, bilingual = !1 } = {}) {
+    let entry = sanitize(raw3), { kind, source, target, previous } = entry, changes = [], skipped = { kept: 0, edited: 0, missing: 0, ambiguous: 0, limit: 0, unchanged: 0 };
+    if ((!["current", "page", "document"].includes(scope) || !Number.isSafeInteger(page2) || page2 < 0 || !Number.isSafeInteger(index) || index < 0) && invalid(), from !== entry.from || to !== entry.to) return { changes, skipped };
+    let needle = kind === "term" ? source.toLowerCase() : source, total = 0;
+    for (let p of pages) for (let b of p.blocks || [p])
+      total += (b.translation?.length || 0) + (bilingual && !p.blocks ? b.source.length : 0);
+    for (let [pi, p] of pages.entries())
+      if (!(pi !== page2 && scope !== "document"))
+        for (let [bi, b] of (p.blocks || [p]).entries()) {
+          let current = pi === page2 && bi === index;
+          if (scope === "current" && !current) continue;
+          let whole = canonical2(b.source), count = kind === "term" ? occurrences(whole.toLowerCase(), needle) : +(whole === needle);
+          if (!count) continue;
+          let before = b.translation || "";
+          if (b.keep) {
+            skipped.kept++;
+            continue;
+          }
+          if (b.edited && !current && !includeEdited) {
+            skipped.edited++;
+            continue;
+          }
+          let max = Math.min(p.blocks ? 3e3 : messageLimit, messageLimit - total + before.length), after = target;
+          if (kind === "term") {
+            if (previous) {
+              let hits = occurrences(before, previous, count + 1), already = occurrences(before, target, count + 1);
+              if (already && (!hits || !previous.includes(target))) {
+                skipped[already === count ? "unchanged" : "ambiguous"]++;
+                continue;
+              }
+              if (!hits) {
+                skipped.missing++;
+                continue;
+              }
+              if (hits !== count) {
+                skipped.ambiguous++;
+                continue;
+              }
+              if (before.length + hits * (target.length - previous.length) > max) {
+                skipped.limit++;
+                continue;
+              }
+              after = replaceTerm(before, previous, target);
+            } else if (whole.toLowerCase() !== needle) {
+              skipped.missing++;
+              continue;
+            }
+          }
+          if (before === after) {
+            skipped.unchanged++;
+            continue;
+          }
+          if (after.length > max) {
+            skipped.limit++;
+            continue;
+          }
+          total += after.length - before.length, changes.push({ page: pi, index: bi, source: b.source, before, after });
+        }
+    return { changes, skipped };
+  }
+  function planMemories(pages, library, { from, to, bilingual = !1, includeEdited = !1 } = {}) {
+    let changes = [], skipped = { kept: 0, edited: 0, missing: 0, ambiguous: 0, limit: 0, unchanged: 0 }, matches = /* @__PURE__ */ new Map();
+    for (let entry of validateLibrary(library))
+      entry.kind === "memory" && entry.from === from && entry.to === to && matches.set(entry.source, entry.target);
+    if (!matches.size) return { changes, skipped };
+    let total = 0;
+    for (let p of pages) for (let b of p.blocks || [p])
+      total += (b.translation?.length || 0) + (bilingual && !p.blocks ? b.source.length : 0);
+    for (let [page2, p] of pages.entries())
+      for (let [index, b] of (p.blocks || [p]).entries()) {
+        let after = matches.get(canonical2(b.source));
+        if (after === void 0) continue;
+        if (b.keep) {
+          skipped.kept++;
+          continue;
+        }
+        if (b.edited && !includeEdited) {
+          skipped.edited++;
+          continue;
+        }
+        let before = b.translation || "";
+        if (before === after) {
+          skipped.unchanged++;
+          continue;
+        }
+        let next = total + after.length - before.length;
+        if (next > messageLimit || p.blocks && after.length > 3e3) {
+          skipped.limit++;
+          continue;
+        }
+        total = next, changes.push({ page: page2, index, source: b.source, before, after });
+      }
+    return { changes, skipped };
+  }
+  function applyPlan(pages, { changes }) {
+    let result = pages.slice();
+    for (let { page: page2, index, source, before, after } of changes) {
+      let p = result[page2], b = p?.blocks ? p.blocks[index] : index === 0 ? p : null;
+      if (!Number.isSafeInteger(page2) || !Number.isSafeInteger(index) || !b || b.keep || b.source !== source || (b.translation || "") !== before || !after) throw Error("stale");
+      let next = { ...b, translation: after, edited: !0 };
+      p.blocks ? (p === pages[page2] && (result[page2] = { ...p, blocks: p.blocks.slice() }), result[page2].blocks[index] = next) : result[page2] = next;
+    }
+    return result;
+  }
+
+  // js/translation-project.js
+  var MiB = 1024 * 1024, limits = { "manifest.json": 2048, "project.json": 32 * MiB, "original.pdf": 64 * MiB }, maxArchive = 96 * MiB + 4096, encoder2 = new TextEncoder(), decoder = new TextDecoder("utf-8", { fatal: !0 }), langs = ["en", "zh-Hant", "ja"], check2 = (ok) => {
+    if (!ok) throw Error("project");
+  }, bound = (ok) => {
+    if (!ok) throw Error("limit");
+  }, obj = (x) => x && typeof x == "object" && !Array.isArray(x), keys = (o, list) => check2(obj(o) && Object.keys(o).every((k) => list.includes(k))), integer2 = (n2, max) => Number.isInteger(n2) && n2 >= 0 && n2 <= max, finite = (n2, max = 1e8) => Number.isFinite(n2) && Math.abs(n2) <= max, bool = (x) => typeof x == "boolean", text3 = (x) => typeof x == "string" && x.length <= 15e5, encode2 = (x) => encoder2.encode(JSON.stringify(x)), parse = (bytes2) => JSON.parse(decoder.decode(bytes2)), checkedName = (name) => (check2(typeof name == "string" && name.length > 0 && name.length <= 1024 && !/[\/\\\u0000-\u001f\u007f]/u.test(name)), name);
+  async function stamp(bytes2) {
+    let digest2 = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2));
+    return { size: bytes2.length, sha256: Array.from(digest2, (b) => b.toString(16).padStart(2, "0")).join("") };
+  }
+  async function verify(bytes2, entry) {
+    keys(entry, ["size", "sha256"]), check2(entry.size === bytes2.length && entry.sha256 === (await stamp(bytes2)).sha256);
+  }
+  function inspect(bytes2) {
+    let view = new DataView(bytes2.buffer, bytes2.byteOffset, bytes2.byteLength), u16 = (i) => view.getUint16(i, !0), u32 = (i) => view.getUint32(i, !0), end = bytes2.length - 22;
+    check2(end > 0 && u32(end) === 101010256 && !u32(end + 4) && !u16(end + 20));
+    let count = u16(end + 10), directory = u32(end + 16);
+    check2((count === 2 || count === 3) && u16(end + 8) === count && directory + u32(end + 12) === end);
+    let data = /* @__PURE__ */ new Map(), local = 0, c = directory;
+    for (let i = 0; i < count; i++) {
+      check2(c + 46 <= end && u32(c) === 33639248 && !u32(c + 8) && u32(c + 42) === local);
+      let length = u16(c + 28), size3 = u32(c + 20);
+      check2(length <= 16 && !u32(c + 30) && !u16(c + 34) && size3 === u32(c + 24));
+      let filename = decoder.decode(bytes2.subarray(c + 46, c + 46 + length));
+      check2(Object.hasOwn(limits, filename) && !data.has(filename) && size3 > 0), bound(size3 <= limits[filename]), check2(u32(local) === 67324752 && !u32(local + 6) && u32(local + 14) === u32(c + 16)), check2(u32(local + 18) === size3 && u32(local + 22) === size3 && u32(local + 26) === length);
+      let start = local + 30 + length;
+      check2(start + size3 <= directory && decoder.decode(bytes2.subarray(local + 30, start)) === filename), data.set(filename, bytes2.subarray(start, start + size3)), local = start + size3, c += 46 + length;
+    }
+    return check2(local === directory && c === end && data.has("manifest.json") && data.has("project.json")), data;
+  }
+  var strings = ["source", "translation", "pivot", "originalText", "ocrText", "text"], flags = ["edited", "keep", "ocrReviewed", "complex", "manual"], attrs = [...strings, ...flags, "placement", "confidence"], coords2 = ["x", "y", "width", "height", "background"];
+  function checkBlock(row2) {
+    check2(text3(row2.source));
+    for (let k of strings) k in row2 && check2(text3(row2[k]) || k === "pivot" && row2[k] === null);
+    for (let k of flags) k in row2 && check2(bool(row2[k]));
+    if ("confidence" in row2 && check2(finite(row2.confidence, 100) && row2.confidence >= 0), "placement" in row2) {
+      let p = row2.placement;
+      keys(p, ["dx", "dy", "size"]), check2(finite(p.dx) && finite(p.dy) && (!("size" in p) || finite(p.size, 14400) && p.size > 0));
+    }
+  }
+  function region(row2, view) {
+    let { x, y, width: width2, height: height2, background } = row2;
+    check2([x, y, width2, height2].every((v) => finite(v)) && width2 > 0 && height2 > 0), check2(Array.isArray(background) && background.length === 3 && background.every((n2) => finite(n2, 255) && n2 >= 0)), check2(x >= view[0] - 1e-3 && y >= view[1] - 1e-3 && x + width2 <= view[2] + 1e-3 && y + height2 <= view[3] + 1e-3);
+  }
+  function checkMode(m) {
+    check2(bool(m.translated) && bool(m.preserve) && Array.isArray(m.pages) && m.pages.length), bound(m.pages.length <= 200), check2(integer2(m.index, m.pages.length - 1) && integer2(m.block, m.preserve ? Math.max(0, m.pages[m.index].blocks.length - 1) : 0));
+  }
+  function pick(o, list) {
+    let result = {};
+    for (let k of list) o[k] !== void 0 && (result[k] = o[k]);
+    return result;
+  }
+  function reflow2(pages, reading) {
+    return pages.map((p, index) => {
+      let fields3 = ["page", "ocr", ...strings, "edited"];
+      reading && keys(p, fields3);
+      let row2 = pick(p, fields3);
+      return check2(row2.page === index + 1 && bool(row2.ocr)), checkBlock(row2), row2;
+    });
+  }
+  function storeMode(state3) {
+    let result = pick(state3, ["translated", "preserve", "index", "block"]);
+    if (checkMode(state3), !state3.preserve) return { ...result, pages: reflow2(state3.pages, !1) };
+    let known = /* @__PURE__ */ new Map(), records2 = [], budget2 = 0;
+    function store(rows, page2) {
+      return bound(rows.length <= 25e3), rows.map((b, index) => {
+        let record = pick(b, attrs);
+        checkBlock(record), (page2.ocr || b.manual) && (Object.assign(record, pick(b, coords2)), region(record, page2.view));
+        let identity = page2.page + "/" + index + "/" + JSON.stringify(record);
+        return known.has(identity) ? known.get(identity) : (budget2 += identity.length, bound(budget2 <= limits["project.json"] && records2.length < 1e5), known.set(identity, records2.length), records2.push(record), records2.length - 1);
+      });
+    }
+    let pages = state3.pages.map((p) => ({ page: p.page, ocr: p.ocr, skipped: p.skipped, blocks: store(p.blocks, p) })), history = (state3.history || []).slice(-20).map(({ page: page2, blocks }) => ({ page: page2, blocks: store(blocks, state3.pages[page2]) }));
+    return { ...result, pages, records: records2, history };
+  }
+  function restoreMode(m, layout2) {
+    let base2 = ["preserve", "translated", "index", "block", "pages"];
+    if (keys(m, m.preserve ? [...base2, "history", "records"] : base2), checkMode(m), !m.preserve) return { ...m, pages: reflow2(m.pages, !0), original: void 0 };
+    check2(layout2?.pages.length === m.pages.length && Array.isArray(m.records) && Array.isArray(m.history)), bound(m.records.length <= 1e5 && m.history.length <= 20);
+    let used = /* @__PURE__ */ new Map();
+    for (let b of m.records)
+      keys(b, [...attrs, ...coords2]), checkBlock(b);
+    function blocks(refs, i) {
+      let page2 = m.pages[i], fresh = layout2.pages[i];
+      check2(Array.isArray(refs) && refs.length >= fresh.blocks.length), bound(refs.length <= 25e3);
+      let unique = /* @__PURE__ */ new Set();
+      return refs.map((ref, j) => {
+        check2(integer2(ref, m.records.length - 1) && !unique.has(ref)), check2(!used.has(ref) || used.get(ref) === i), unique.add(ref), used.set(ref, i);
+        let b = m.records[ref], native = fresh.blocks[j];
+        return native ? (check2(!b.manual && !coords2.some((k) => k in b)), check2((b.originalText ?? b.source) === native.source), { ...native, ...b }) : (check2(page2.ocr || b.manual), region(b, fresh.view), { ...b });
+      });
+    }
+    let count = 0, pages = m.pages.map((p, i) => {
+      keys(p, ["page", "ocr", "skipped", "blocks"]);
+      let fresh = layout2.pages[i];
+      check2(p.page === i + 1 && bool(p.ocr) && integer2(p.skipped, 1e6) && (!p.ocr || !fresh.blocks.length && !fresh.rotation));
+      let rows = blocks(p.blocks, i);
+      return count += rows.length, bound(count <= 25e3), { ...fresh, ocr: p.ocr, skipped: p.skipped, blocks: rows };
+    }), history = m.history.map((item) => (keys(item, ["page", "blocks"]), check2(integer2(item.page, pages.length - 1)), { page: item.page, blocks: blocks(item.blocks, item.page) }));
+    return check2(used.size === m.records.length), { ...pick(m, ["index", "block", "preserve", "translated"]), pages, original: layout2.bytes, history };
+  }
+  function configuration(data) {
+    let { from, to, ocrEnabled, bilingual } = data;
+    return check2(langs.includes(from) && langs.includes(to) && from !== to && bool(ocrEnabled) && bool(bilingual)), { from, to, ocrEnabled, bilingual, library: validateLibrary(data.library) };
+  }
+  function reporter(signal, onProgress) {
+    return (value2) => {
+      signal?.throwIfAborted(), onProgress(value2), signal?.throwIfAborted();
+    };
+  }
+  function fail(error, signal) {
+    throw signal?.throwIfAborted(), error.message === "limit" || error.name === "AbortError" ? error : Error("project");
+  }
+  async function saveProject(state3, { signal, onProgress = () => {
+  } } = {}) {
+    try {
+      let report = reporter(signal, onProgress);
+      report(0);
+      let config = configuration(state3), name = state3.file ? checkedName(state3.file.name) : null, main = storeMode(state3), other = state3.other ? storeMode(state3.other) : null;
+      check2(!other || name && main.preserve !== other.preserve && main.pages.length === other.pages.length), check2(!main.preserve || name);
+      let project = encode2({ ...config, name, main, other });
+      bound(project.length <= limits["project.json"]), report(0.1);
+      let manifest = { format: "Pdf4Agent", version: 1, project: await stamp(project), original: null }, zip = new globalThis.JSZip();
+      if (zip.file("project.json", project), name) {
+        let file = state3.file;
+        bound((file.size ?? file.bytes?.length) <= limits["original.pdf"]);
+        let bytes3 = (state3.preserve ? state3 : state3.other)?.original || (file.bytes instanceof Uint8Array ? file.bytes : new Uint8Array(await file.arrayBuffer()));
+        check2(bytes3 instanceof Uint8Array && bytes3.length > 0), bound(bytes3.length <= limits["original.pdf"]), manifest.original = await stamp(bytes3), zip.file("original.pdf", bytes3);
+      }
+      zip.file("manifest.json", encode2(manifest)), report(0.35);
+      let bytes2 = await zip.generateAsync({ type: "uint8array", compression: "STORE" }, ({ percent: percent2 }) => {
+        signal?.aborted || onProgress(0.35 + 0.64 * percent2 / 100);
+      });
+      return report(1), { bytes: bytes2, name: "Pdf4Agent-" + state3.from + "-" + state3.to + ".p4a", mime: "application/zip" };
+    } catch (error) {
+      fail(error, signal);
+    }
+  }
+  async function loadProject(file, { signal, onProgress = () => {
+  } } = {}) {
+    try {
+      let report = reporter(signal, onProgress);
+      report(0), bound((file.size ?? file.bytes?.byteLength) <= maxArchive);
+      let bytes2 = file.bytes instanceof Uint8Array ? file.bytes : new Uint8Array(await file.arrayBuffer());
+      bound(bytes2.length <= maxArchive);
+      let entries = inspect(bytes2);
+      report(0.06), await globalThis.JSZip.loadAsync(bytes2, { checkCRC32: !0 });
+      let manifest = parse(entries.get("manifest.json"));
+      keys(manifest, ["format", "version", "project", "original"]), check2(manifest.format === "Pdf4Agent" && manifest.version === 1);
+      let project = entries.get("project.json"), pdf = entries.get("original.pdf");
+      await verify(project, manifest.project), pdf ? await verify(pdf, manifest.original) : check2(manifest.original === null), report(0.22);
+      let data = parse(project);
+      keys(data, ["from", "to", "ocrEnabled", "bilingual", "library", "name", "main", "other"]);
+      let config = configuration(data), { main, other } = data;
+      check2(obj(main) && (other === null || obj(other))), check2(!other || pdf && main.preserve !== other.preserve && main.pages.length === other.pages.length), check2(pdf ? checkedName(data.name) : data.name === null && !main.preserve);
+      let original = pdf ? new File([pdf], data.name, { type: "application/pdf" }) : null, layout2;
+      if (main.preserve || other?.preserve)
+        layout2 = await readLayout(original, { source: config.from, ocr: !1, signal, onProgress: (f2) => report(0.22 + 0.7 * f2) });
+      else if (pdf) {
+        let { pageCount } = await globalThis.PDFTools.inspectPDF(pdf);
+        check2(main.pages.length === pageCount);
+      }
+      report(0.93);
+      let state3 = { ...config, ...restoreMode(main, layout2), file: original, other: other ? restoreMode(other, layout2) : null };
+      return report(1), state3;
+    } catch (error) {
+      fail(error, signal);
+    }
+  }
+
+  // js/translation-desk.js
+  var $2 = (id2) => document.getElementById("mt" + id2), w = (key2, params) => t("trans." + key2, params), short = (value2) => value2.length > 96 ? value2.slice(0, 95) + "…" : value2, scopes = { scopeBlock: "current", scopePage: "page", scopeAll: "document" }, hasText = (s3) => !!(s3.file || s3.library.length || s3.pages.some((p) => p.source || p.translation)), comparable = (a, b) => a.kind === b.kind && a.from === b.from && a.to === b.to && (a.kind === "memory" ? a.source === b.source : a.source.toLowerCase() === b.source.toLowerCase());
+  function projectMarkup(btn2) {
+    let field3 = (id2, key2) => `<div><label for="mtTerm${id2}" data-i18n="trans.${key2}"></label><div id="mtField${id2}"></div></div>`;
+    return `<div id="mtProjectBar">
+    <div class="mt-actions">${btn2("openProject")}${btn2("saveProject")}${btn2("library")}<span id="mtLibraryCount"></span></div>
+    <bdi id="mtProjectName" translate="no" data-user-content></bdi>
+    <small data-i18n="trans.projectNote"></small>
+    <input type="file" id="mtProject" hidden accept=".p4a,application/zip">
+  </div>
+  <section id="mtReplace" hidden aria-labelledby="mtReplaceLabel">
+    <h3 id="mtReplaceLabel" data-i18n="trans.replaceTitle"></h3>
+    <p id="mtReplaceName" data-user-content></p><p data-i18n="trans.replaceHelp"></p>
+    <div class="mt-actions">${btn2("cancelProject")}${btn2("replaceProject")}</div>
+  </section>
+  <section id="mtLibrary" aria-labelledby="mtLibraryTitle" hidden>
+    <div class="mt-row"><h3 id="mtLibraryTitle" data-i18n="trans.libraryTitle"></h3>${btn2("closeLibrary")}</div>
+    <p id="mtLibraryRoute"></p>
+    <div id="mtLibraryWorkspace">
+      <section id="mtShelf">
+        <div class="mt-actions">${btn2("libraryImport")}${btn2("libraryExport")}</div>
+        <input type="file" id="mtLibraryFile" hidden accept=".json,application/json">
+        <small data-i18n="trans.libraryNote"></small>
+        <div id="mtFilter"></div><div id="mtEntries"></div>
+        ${btn2("moreEntries")}
+      </section>
+      <section id="mtTermEditor">
+        <div class="mt-actions">${btn2("addTerm")}${btn2("addMemory")}</div>
+        <small id="mtEntryHint"></small>
+        <div class="mt-fields">${field3("Source", "termSource")}${field3("Target", "newTarget")}${field3("Previous", "oldTarget")}</div>
+        <div class="mt-actions">${btn2("storeEntry")}${btn2("deleteEntry")}${btn2("undoDelete")}</div>
+        <section id="mtBatch">
+          <h4 data-i18n="trans.applyScope"></h4>
+          <div class="mt-actions">${btn2("scopeBlock")}${btn2("scopePage")}${btn2("scopeAll")}</div>
+          <div id="mtIncludeEdited"></div>
+          <div class="mt-actions">${btn2("previewMatches")}${btn2("previewMemory")}${btn2("undoMatches")}</div>
+          <p id="mtMatchCount" role="status"></p>
+          <small id="mtSkip"></small>
+          <div id="mtMatches"></div><div class="mt-actions">${btn2("moreMatches")}${btn2("applyMatches")}</div>
+        </section>
+      </section>
+    </div>
+  </section>`;
+  }
+  function textElement(tag2, text5) {
+    let el4 = document.createElement(tag2);
+    return el4.textContent = text5, el4;
+  }
+  function excerpt(host, text5) {
+    let el4 = textElement("bdi", short(text5));
+    el4.setAttribute("translate", "no"), el4.dataset.userContent = "", host.append(el4);
+  }
+  function projectDesk(s3, { command, work, page: page2, current, dialog, refresh: refresh2, status: status2, download: download3, names: names2 }) {
+    let pending2 = null, library = !1, fields3, kind = "term", scope = "current", selected2 = null, undo = null, deleted = null, plan = null, matches = 0, shown = 0, filtered = [], last = null, here = () => current(s3), route = () => ({ from: s3.from, to: s3.to }), sameRoute = (e) => e.from === s3.from && e.to === s3.to, on = (key2, checked) => command(key2).setAttribute("aria-pressed", String(checked)), go = (id2) => $2(id2).scrollIntoView({ block: "nearest", behavior: "instant" }), memory = (source, target) => upsertEntry(s3.library, { ...route(), kind: "memory", source, target });
+    function clearPlan() {
+      plan = null, matches = 0, $2("Matches").replaceChildren(), $2("MatchCount").textContent = $2("Skip").textContent = "", command("applyMatches").hidden = command("moreMatches").hidden = !0;
+    }
+    function clearLibraryView() {
+      if (clearPlan(), destroyWithin($2("Entries")), $2("Entries").replaceChildren(), filtered = [], shown = 0, fields3) {
+        for (let key2 of ["Source", "Target", "Previous", "filter"]) fields3[key2].setValue("");
+        fields3.include.setChecked(!1);
+      }
+      deleted = selected2 = null;
+    }
+    function invalidate(clearHistory = !0) {
+      undo = null, clearHistory && (s3.history = []), last = null;
+    }
+    function save() {
+      let index = s3.pdf && s3.preserve ? s3.pdf.index : s3.index, data = {
+        ...route(),
+        pages: s3.pages,
+        index,
+        block: index === s3.index ? s3.block : 0,
+        translated: s3.translated,
+        preserve: s3.preserve,
+        original: s3.original,
+        file: s3.file,
+        other: s3.other,
+        history: s3.history,
+        library: s3.library,
+        ocrEnabled: s3.ocr.isChecked(),
+        bilingual: s3.bilingual.isChecked()
+      };
+      return work(async (signal, progress3) => {
+        let file = await saveProject(data, { signal, onProgress: (f2) => progress3(f2, "savingProject") });
+        if (signal.throwIfAborted(), s3.file && !globalThis.Pdf4AgentPrivacy?.sensitive) {
+          let title = s3.file.name.replace(/\.pdf$/i, "").replace(/[^\p{L}\p{N}\p{M} _-]/gu, "_").trim().slice(0, 64);
+          title && (file.name = title + "-" + s3.from + "-" + s3.to + ".p4a");
+        }
+        download3(file), status2("projectSaved");
+      });
+    }
+    function restore2() {
+      let data = pending2.data;
+      pending2 = null, clearLibraryView(), last = undo = null, s3.editor.reset();
+      let { from, to, pages, index, block: block2, preserve, translated, file, original, other, history, library: entries } = data;
+      Object.assign(s3, { from, to, pages, index, block: block2, preserve, translated, file, original, other, library: entries, history: history || [], pdf: null }), s3.fromSelect.setValue(from), s3.toSelect.setValue(to), s3.ocr.setChecked(data.ocrEnabled), s3.bilingual.setChecked(data.bilingual), s3.layout.setChecked(preserve), $2("ReplaceName").textContent = "", $2("PageImage").removeAttribute("src"), page2(), dialog.scrollTop = 0, status2(s3.pack ? "projectReady" : "projectNoModel");
+    }
+    $2("Project").onchange = (e) => {
+      let file = e.target.files[0];
+      e.target.value = "", !(!file || pending2 || library || s3.pdf) && work(async (signal, progress3) => {
+        let data = await loadProject(file, { signal, onProgress: (f2) => progress3(f2, "openingProject") });
+        signal.throwIfAborted(), pending2 = { data }, $2("ReplaceName").textContent = file.name, hasText(s3) ? (status2(""), dialog.scrollTop = 0) : restore2();
+      });
+    }, $2("LibraryFile").onchange = (e) => {
+      let file = e.target.files[0];
+      e.target.value = "", !(!file || !library) && work(async (signal) => {
+        if (file.size > 8388608) throw Error("library");
+        let text5 = await file.text();
+        signal.throwIfAborted();
+        let merged = mergeLibrary(s3.library, decodeLibrary(text5));
+        s3.library = merged.library, deleted = null, selected2 && (selected2 = s3.library.find((e2) => comparable(e2, selected2)) || null), fields3.filter.setValue(""), listEntries(), status2("imported", { n: merged.added, k: merged.conflicts });
+      });
+    };
+    function init() {
+      if (!fields3) {
+        fields3 = {};
+        for (let id2 of ["Source", "Previous", "Target"]) {
+          let f2 = fields3[id2] = mountComponent("TextArea", $2("Field" + id2), {
+            rows: 2,
+            sizing: "fixed",
+            sizingToggle: !1,
+            onInput: () => {
+              clearPlan(), status2("");
+            }
+          });
+          f2.textarea.id = "mtTerm" + id2, f2.textarea.setAttribute("translate", "no"), f2.textarea.dataset.userContent = "", f2.textarea.autocomplete = "off", f2.textarea.spellcheck = !1;
+        }
+        fields3.include = mountComponent("Checkbox", $2("IncludeEdited"), { label: w("includeEdited"), onChange: clearPlan }), fields3.filter = mountComponent("TextInput", $2("Filter"), { width: "100%", placeholder: w("findEntry"), onChange: () => listEntries() }), fields3.filter.input.setAttribute("aria-label", w("findEntry")), fields3.filter.input.autocomplete = "off";
+      }
+    }
+    function addButton(host, entry, which) {
+      let button6 = mountComponent("BasicButton", host, { type: "custom", variant: "plain", showIcon: !1, customLabel: " " }).element;
+      button6.dataset.entry = entry.kind, button6.replaceChildren(textElement("span", w(entry.kind === "term" ? "term" : "memory"))), excerpt(button6, entry.source + " → " + entry.target), button6.setAttribute("aria-label", button6.textContent), button6.addEventListener("click", () => {
+        s3.controller || (which === "suggestion" ? openLibrary(entry) : (fill(entry), go("TermEditor")));
+      });
+    }
+    function listEntries(more = !1) {
+      if (!more) {
+        let q = fields3.filter.input.value.trim().toLowerCase();
+        filtered = s3.library.filter((e) => sameRoute(e) && (!q || [e.source, e.target, e.previous].some((v) => v?.toLowerCase().includes(q)))).reverse(), destroyWithin($2("Entries")), $2("Entries").replaceChildren(), shown = 0, filtered.length || $2("Entries").append(textElement("small", w(q ? "noMatches" : "noEntries")));
+      }
+      let end = Math.min(filtered.length, shown + 24);
+      for (; shown < end; shown++) addButton($2("Entries"), filtered[shown], "list");
+      command("moreEntries").hidden = shown >= filtered.length, command("previewMemory").hidden = !s3.library.some((e) => e.kind === "memory" && sameRoute(e)), $2("LibraryRoute").textContent = names2[s3.from] + " → " + names2[s3.to] + " · " + w("entries", { n: s3.library.filter(sameRoute).length, k: s3.library.length }), setDisabled(command("libraryExport"), !s3.library.length || !!s3.controller);
+    }
+    function selectScope(key2) {
+      scope = scopes[key2];
+      for (let k of Object.keys(scopes)) on(k, k === key2);
+      clearPlan();
+    }
+    function fill(entry) {
+      clearPlan(), status2(""), kind = entry.kind, selected2 = s3.library.find((e) => comparable(e, entry)) || null;
+      for (let id2 of ["Source", "Previous", "Target"]) fields3[id2].setValue(entry[id2.toLowerCase()] || "");
+      $2("FieldPrevious").parentElement.hidden = kind === "memory", $2("EntryHint").textContent = w(kind === "term" ? "termHint" : "memoryHint"), on("addTerm", kind === "term"), on("addMemory", kind === "memory"), command("deleteEntry").hidden = !selected2, command("undoDelete").hidden = !deleted, fields3.include.setChecked(!1), selectScope("scopeBlock"), command("undoMatches").hidden = !undo;
+    }
+    function openLibrary(entry) {
+      library = !0, init(), fields3.filter.setValue(""), listEntries(), fill(entry || { kind: "term" }), refresh2(), dialog.scrollTop = 0, entry && go("TermEditor");
+    }
+    function closeLibrary() {
+      library = !1, clearLibraryView(), page2(), dialog.scrollTop = 0, status2("");
+    }
+    function entryData() {
+      let e = { ...route(), kind, source: fields3.Source.textarea.value.trim(), target: fields3.Target.textarea.value.trim() };
+      return kind === "term" && fields3.Previous.textarea.value.trim() && (e.previous = fields3.Previous.textarea.value.trim()), e;
+    }
+    function storeEntry() {
+      let entry = entryData();
+      s3.library = upsertEntry(s3.library, entry), fields3.filter.setValue(""), listEntries(), fill(entry), status2("stored");
+    }
+    function moreMatches() {
+      let end = Math.min(matches + 24, plan.changes.length);
+      for (; matches < end; matches++) {
+        let { page: page3, index, before, after } = plan.changes[matches], row2 = document.createElement("div");
+        if (row2.dataset.match = matches, row2.append(textElement("strong", s3.preserve ? w("regionPage", { i: page3 + 1, j: index + 1 }) : w("page", { i: page3 + 1, n: s3.pages.length }))), before.length + after.length <= 92) excerpt(row2, (before || "—") + " → " + after);
+        else {
+          let box3 = document.createElement("details"), offset = 0;
+          for (; offset < before.length && before[offset] === after[offset]; ) offset++;
+          let context2 = (text5) => (offset > 20 ? "…" : "") + text5.slice(Math.max(0, offset - 20), offset + 32) + (text5.length > offset + 32 ? "…" : "");
+          box3.append(textElement("summary", (context2(before) || "—") + " → " + context2(after))), box3.setAttribute("translate", "no"), box3.dataset.userContent = "", box3.addEventListener("toggle", () => {
+            box3.open && box3.childElementCount === 1 && box3.append(textElement("p", before || "—"), textElement("p", after));
+          }), row2.append(box3);
+        }
+        $2("Matches").append(row2);
+      }
+      command("moreMatches").hidden = matches >= plan.changes.length;
+    }
+    function preview(all = !1) {
+      clearPlan(), status2("");
+      let options = { ...route(), bilingual: s3.bilingual.isChecked(), includeEdited: fields3.include.isChecked() };
+      all ? (selectScope("scopeAll"), plan = planMemories(s3.pages, s3.library, options)) : plan = planEntry(s3.pages, entryData(), { ...options, scope, page: s3.index, index: s3.block });
+      let { changes, skipped } = plan;
+      $2("MatchCount").textContent = w(all ? "memoryCount" : "matchCount", { n: changes.length }), $2("Skip").textContent = Object.entries(skipped).filter(([, n2]) => n2).map(([k, n2]) => w("skip_" + k, { n: n2 })).join(" · "), moreMatches(), command("applyMatches").hidden = !changes.length, go("MatchCount");
+    }
+    function apply() {
+      if (!plan?.changes.length) return;
+      let n2 = plan.changes.length, pages = applyPlan(s3.pages, plan);
+      undo = { pages: s3.pages, history: s3.history, translated: s3.translated }, s3.pages = pages, s3.history = [];
+      let blocks = s3.preserve ? pages.flatMap((p) => p.blocks) : pages;
+      s3.translated = s3.translated || blocks.every((b) => b.keep || !b.source.trim() || b.translation !== void 0), clearPlan(), page2(), status2("batchDone", { n: n2 });
+    }
+    function suggestions() {
+      let host = $2("Suggestions"), p = here();
+      if (last && last.p === p && last.source === p?.source && last.from === s3.from && last.to === s3.to && last.library === s3.library) return;
+      last = { p, source: p?.source, library: s3.library, ...route() }, destroyWithin(host), host.replaceChildren();
+      let entries = p?.source && s3.library.length ? suggestEntries(s3.library, { ...route(), source: p.source }) : [];
+      if (host.hidden = !entries.length, entries.length) {
+        host.append(textElement("small", w("suggested", { n: entries.length })));
+        for (let entry of entries.slice(0, 5)) addButton(host, entry, "suggestion");
+      }
+    }
+    function update() {
+      let busy = !!s3.controller, locked = !!s3.editor.locked(), editing = !!pending2 || library;
+      $2("Replace").hidden = !pending2, $2("Library").hidden = !library, $2("ProjectBar").hidden = editing || locked, command("openProject").hidden = command("library").hidden = !!s3.pdf, setDisabled(command("saveProject"), busy || !hasText(s3)), $2("ProjectName").textContent = s3.file?.name || "", $2("LibraryCount").textContent = s3.library.length ? w("libraryCount", { n: s3.library.length }) : "";
+      let item = here();
+      command("remember").hidden = !s3.translated || item?.keep || !item?.source?.trim() || !item?.translation?.trim();
+      let direct = !s3.pack && s3.translated, preview2 = command("preview"), host = direct ? dialog.querySelector("footer") : $2("Exports");
+      if (preview2.parentNode !== host && host.append(preview2), preview2.hidden = direct && (editing || busy || !!s3.pdf), direct && (command("run").hidden = !0), editing && ($2("Edit").hidden = !0, command("run").hidden = !0), library) {
+        command("undoMatches").hidden = !undo, command("undoDelete").hidden = !deleted, setDisabled(command("libraryExport"), busy || !s3.library.length);
+        for (let id2 of ["Source", "Target", "Previous"]) fields3[id2].setReadonly(busy);
+        fields3.include.setDisabled(busy);
+      } else !pending2 && !s3.pdf && suggestions();
+    }
+    function action3(k) {
+      try {
+        switch (k) {
+          case "saveProject":
+            save();
+            break;
+          case "openProject":
+            $2("Project").click();
+            break;
+          case "replaceProject":
+            pending2 && restore2();
+            break;
+          case "cancelProject":
+            pending2 = null, $2("ReplaceName").textContent = "", status2(""), refresh2();
+            break;
+          case "library":
+            openLibrary();
+            break;
+          case "closeLibrary":
+            closeLibrary();
+            break;
+          case "remember":
+            s3.library = memory(here().source, here().translation), refresh2(), status2("stored");
+            break;
+          case "libraryExport":
+            download3({ bytes: new TextEncoder().encode(encodeLibrary(s3.library)), name: "Pdf4Agent-library.json", mime: "application/json" }), status2("librarySaved");
+            break;
+          case "libraryImport":
+            $2("LibraryFile").click();
+            break;
+          case "addTerm":
+            fill({ kind: "term" });
+            break;
+          case "addMemory":
+            fill({ ...route(), kind: "memory", source: here()?.source, target: here()?.translation });
+            break;
+          case "moreEntries":
+            listEntries(!0);
+            break;
+          case "storeEntry":
+            storeEntry();
+            break;
+          case "deleteEntry":
+            selected2 && (deleted = selected2, s3.library = s3.library.filter((e) => !comparable(e, selected2)), listEntries(), fill({ kind }), status2("removedEntry"));
+            break;
+          case "undoDelete":
+            if (deleted) {
+              let entry = deleted;
+              deleted = null, s3.library = upsertEntry(s3.library, entry), listEntries(), fill(entry), status2("restored");
+            }
+            break;
+          case "scopeBlock":
+          case "scopePage":
+          case "scopeAll":
+            selectScope(k);
+            break;
+          case "previewMatches":
+            preview();
+            break;
+          case "previewMemory":
+            preview(!0);
+            break;
+          case "moreMatches":
+            plan && moreMatches();
+            break;
+          case "applyMatches":
+            apply();
+            break;
+          case "undoMatches":
+            undo && (Object.assign(s3, undo), undo = null, clearPlan(), page2(), status2("restored"));
+            break;
+          default:
+            return !1;
+        }
+      } catch (e) {
+        status2(e.message === "stale" ? "stalePlan" : "invalidEntry", {}, !0);
+      }
+      return !0;
+    }
+    function escape2() {
+      return s3.controller ? !1 : pending2 ? action3("cancelProject") : library ? action3("closeLibrary") : !1;
+    }
+    return { action: action3, refresh: update, escape: escape2, invalidate, memory };
+  }
+
+  // js/translation-lens.js
+  var modes = ["lensTranslation", "lensOriginal", "lensOcr", "lensCompare"], w2 = (key2) => t("trans." + key2), raw2 = (b) => b.ocrText ?? b.text ?? b.originalText ?? b.source, clamp5 = (v, a, b) => Math.max(a, Math.min(b, v));
+  function lensMarkup(btn2) {
+    return `<div id="mtLensTools" hidden>
+    <strong id="mtLensTitle" data-i18n="trans.lensName"></strong>
+    <div role="group" aria-labelledby="mtLensTitle">${modes.map(btn2).join("")}</div>
+  </div>`;
+  }
+  function previewLens(s3, { canvas, zones, command, select: select3 }) {
+    let dialog = canvas.closest("dialog"), tools2 = dialog.querySelector("#mtLensTools"), hint = dialog.querySelector("#mtCanvasHint"), view = canvas.parentNode, add = (host, tag2, id2) => {
+      let el4 = document.createElement(tag2);
+      return el4.id = "mtLens" + id2, host.append(el4), el4;
+    }, original = add(canvas, "img", "Original"), ocr = add(canvas, "div", "Ocr"), handle = add(canvas, "div", "Handle"), peek = add(canvas, "aside", "Peek"), crop = add(peek, "canvas", "Crop"), sourceLabel = add(peek, "strong", "SourceLabel"), source = add(peek, "div", "PeekSource"), targetLabel = add(peek, "strong", "TargetLabel"), target = add(peek, "div", "PeekText");
+    original.draggable = !1, original.alt = w2("lensOriginal"), original.hidden = ocr.hidden = peek.hidden = handle.hidden = !0, sourceLabel.textContent = w2("lensSource"), targetLabel.textContent = w2("lensTranslation");
+    for (let node3 of [ocr, source, target])
+      node3.setAttribute("translate", "no"), node3.dataset.userContent = "";
+    peek.setAttribute("role", "tooltip");
+    let slider = mountComponent("Slider", handle, { min: 0, max: 100, value: 50, showValue: !1, onInput: split }), divider = slider.input;
+    divider.id = "mtLensDivider", divider.setAttribute("aria-label", w2("lensDivider"));
+    let mode = modes[0], page2 = null, geometry2 = null, cache = null, painted = null, locked = !0, drag = null, press = null, over = null, timer = 0, suppress = 0, active2 = () => canvas.isConnected && !s3.controller && s3.pdf && s3.preserve && geometry2 && !locked, isSplit = () => mode === modes[3];
+    function split(v) {
+      let ratio = clamp5(Math.round(v), 0, 100);
+      slider.setValue(ratio), divider.setAttribute("aria-valuenow", String(ratio)), handle.style.left = ratio + "%", original.style.clipPath = isSplit() ? "inset(0 " + (100 - ratio) + "% 0 0)" : "none";
+    }
+    function move(e) {
+      if (!drag || drag.id !== e.pointerId) return;
+      let b = canvas.getBoundingClientRect();
+      split((e.clientX - b.left) / b.width * 100);
+    }
+    handle.addEventListener("pointerdown", (e) => {
+      !active2() || !isSplit() || !e.isPrimary || e.button !== 0 || (e.stopPropagation(), e.preventDefault(), hidePeek(), divider.focus({ preventScroll: !0 }), drag = { id: e.pointerId }, handle.setPointerCapture(e.pointerId), move(e));
+    }), handle.addEventListener("pointermove", move), handle.addEventListener("pointerup", (e) => {
+      move(e), drag = null;
+    }), handle.addEventListener("lostpointercapture", () => {
+      drag = null;
+    }), divider.addEventListener("keydown", (e) => {
+      let offset = { ArrowLeft: -5, ArrowRight: 5, ArrowUp: 5, ArrowDown: -5 }[e.key];
+      offset && (e.preventDefault(), split(slider.getValue() + offset));
+    });
+    function clearPage() {
+      hidePeek(), cache = painted = null, original.removeAttribute("src"), ocr.replaceChildren(), original.hidden = ocr.hidden = handle.hidden = !0;
+    }
+    function load() {
+      if (cache) return cache;
+      let task = PDFTools.thumbnail(s3.original, s3.pdf.index, 1.25).then(async ({ url }) => cache !== task || !canvas.isConnected ? !1 : (original.src = url, await original.decode(), cache === task && canvas.isConnected)).catch(() => (cache === task && (cache = null), !1));
+      return cache = task, task;
+    }
+    function recognized() {
+      if (painted === page2) return;
+      let frag = document.createDocumentFragment(), ctx = document.createElement("canvas").getContext("2d");
+      ctx.font = "100px sans-serif";
+      for (let [i, b] of page2.blocks.entries()) {
+        let cell = document.createElement("span"), r = geometry2.toView(b), text5 = raw2(b);
+        cell.dataset.recognized = String(i), cell.textContent = text5;
+        let lines = text5.split(/\r?\n/), widest = lines.reduce((n2, l) => Math.max(n2, ctx.measureText(l).width), 1), font2 = Math.min(100 * r.height * geometry2.height / (1.12 * lines.length * geometry2.width), 1e4 * r.width / widest);
+        Object.assign(cell.style, { left: r.x * 100 + "%", top: r.y * 100 + "%", width: r.width * 100 + "%", height: r.height * 100 + "%", fontSize: font2 + "cqw" }), frag.append(cell);
+      }
+      ocr.lang = s3.from, ocr.replaceChildren(frag), painted = page2;
+    }
+    function paint2() {
+      for (let key3 of modes) command(key3).setAttribute("aria-pressed", String(key3 === mode));
+      if (original.hidden = ocr.hidden = handle.hidden = !0, zones.style.visibility = "", !active2()) return;
+      if (mode === modes[0]) {
+        hint.textContent = w2("lensHint");
+        return;
+      }
+      hint.textContent = w2("lensLoading");
+      let current = page2, key2 = mode;
+      load().then((ok) => {
+        if (!active2() || current !== page2 || key2 !== mode) return;
+        if (!ok) {
+          mode = modes[0], paint2(), hint.textContent = w2("lensError");
+          return;
+        }
+        let text5 = mode === modes[2];
+        text5 && recognized(), original.hidden = !1, ocr.hidden = !text5, handle.hidden = !isSplit(), zones.style.visibility = isSplit() ? "" : "hidden", split(slider.getValue()), hint.textContent = w2(text5 && !page2.blocks.length ? "lensEmpty" : mode + "Hint");
+      });
+    }
+    function hit(e) {
+      if (!active2() || drag) return;
+      let zone = e.target.closest("[data-zone]");
+      if (zone) return Number(zone.dataset.zone);
+      let cell = e.target.closest("[data-recognized]");
+      if (cell) return Number(cell.dataset.recognized);
+      if (e.target !== original && e.target !== ocr) return;
+      let rect2 = canvas.getBoundingClientRect(), x = (e.clientX - rect2.left) / rect2.width, y = (e.clientY - rect2.top) / rect2.height, i = page2.blocks.findIndex((b) => {
+        let r = geometry2.toView(b);
+        return x >= r.x && x <= r.x + r.width && y >= r.y && y <= r.y + r.height;
+      });
+      if (i !== -1) return i;
+    }
+    function hidePeek() {
+      clearTimeout(timer), press = over = null, peek.hidden || (peek.hidden = !0, crop.width = crop.height = 1, source.textContent = target.textContent = "");
+    }
+    function place2(r) {
+      let a = canvas.getBoundingClientRect(), b = view.getBoundingClientRect(), left = Math.max(a.left, b.left), right3 = Math.min(a.right, b.right), top3 = Math.max(a.top, b.top, dialog.querySelector("header").getBoundingClientRect().bottom), bottom = Math.min(a.bottom, b.bottom, dialog.querySelector("footer").getBoundingClientRect().top), x = a.left + a.width * (r.x + r.width / 2), y = a.top + a.height * r.y, after = y + a.height * r.height;
+      peek.style.width = Math.min(340, Math.max(0, right3 - left - 20)) + "px", peek.style.maxHeight = Math.min(250, Math.max(0, bottom - top3 - 16)) + "px";
+      let width2 = peek.offsetWidth, height2 = peek.offsetHeight, preferred = after + height2 + 14 <= bottom || bottom - after > y - top3 ? after + 10 : y - height2 - 10;
+      peek.style.left = clamp5(x - width2 / 2, left + 8, right3 - width2 - 8) - a.left + "px", peek.style.top = clamp5(preferred, top3 + 6, bottom - height2 - 6) - a.top + "px";
+    }
+    function showPeek(index, atSource) {
+      if (!active2() || over !== index) return;
+      let block2 = page2.blocks[index], r = geometry2.toView(block2), box3 = atSource ? r : geometry2.toView(s3.pdf.file.report.pages[s3.pdf.index].boxes[index]);
+      source.lang = s3.from, source.textContent = raw2(block2), target.lang = s3.to, target.textContent = block2.translation || "", targetLabel.hidden = target.hidden = !block2.translation || !!block2.keep, crop.hidden = !0, peek.hidden = !1, place2(box3);
+      let current = page2;
+      load().then((ok) => {
+        if (!ok || !active2() || current !== page2 || over !== index || peek.hidden) return;
+        let w7 = original.naturalWidth, h2 = original.naturalHeight, width2 = r.width * w7, height2 = r.height * h2, scale = Math.min(2, 900 / width2, 200 / height2);
+        crop.width = Math.max(1, Math.round(width2 * scale)), crop.height = Math.max(1, Math.round(height2 * scale)), crop.getContext("2d").drawImage(original, r.x * w7, r.y * h2, width2, height2, 0, 0, crop.width, crop.height), crop.hidden = !1, place2(box3);
+      });
+    }
+    function schedule2(e, delay) {
+      let index = hit(e);
+      if (index === over || (hidePeek(), index === void 0)) return;
+      let atSource = !e.target.closest("[data-zone]");
+      over = index, timer = setTimeout(() => showPeek(index, atSource), delay);
+    }
+    canvas.addEventListener("pointerover", (e) => {
+      e.pointerType === "mouse" && !e.buttons && schedule2(e, 170);
+    }), canvas.addEventListener("pointermove", (e) => {
+      press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10 ? hidePeek() : !e.buttons && e.pointerType === "mouse" && e.target === original && schedule2(e, 170);
+    }), canvas.addEventListener("pointerleave", hidePeek), canvas.addEventListener("pointercancel", hidePeek), zones.addEventListener("focusin", (e) => {
+      e.target.matches(":focus-visible") && schedule2(e, 0);
+    }), zones.addEventListener("focusout", hidePeek), canvas.addEventListener("pointerdown", (e) => {
+      suppress = 0, !(!e.isPrimary || e.pointerType === "mouse" || hit(e) === void 0) && (hidePeek(), schedule2(e, 460), press = { id: e.pointerId, x: e.clientX, y: e.clientY });
+    }), canvas.addEventListener("pointerup", (e) => {
+      !press || press.id !== e.pointerId || (peek.hidden || (suppress = performance.now() + 750), hidePeek());
+    }), canvas.addEventListener("contextmenu", (e) => {
+      press && e.preventDefault();
+    }), canvas.addEventListener("click", (e) => {
+      if (suppress > performance.now() && e.detail) {
+        e.preventDefault(), e.stopImmediatePropagation(), suppress = 0;
+        return;
+      }
+      if (e.target.closest("[data-zone]")) return;
+      let index = hit(e);
+      index !== void 0 && (hidePeek(), select3(index));
+    }, !0), view.addEventListener("scroll", hidePeek, { passive: !0 }), dialog.addEventListener("scroll", hidePeek, { passive: !0 }), dialog.addEventListener("close", () => dialog.removeEventListener("scroll", hidePeek), { once: !0 });
+    function refresh2(busy, layout2) {
+      locked = busy, geometry2 = layout2;
+      let next = s3.pages[s3.pdf.index];
+      next !== page2 && (clearPage(), page2 = next), tools2.hidden = locked || !geometry2, (locked || s3.controller) && (hidePeek(), drag = null), locked && (mode = modes[0]), paint2();
+    }
+    function reset2() {
+      locked = !0, drag = null, page2 = geometry2 = null, clearPage(), mode = modes[0], split(50), zones.style.visibility = "", tools2.hidden = !0;
+    }
+    function action3(key2) {
+      return modes.includes(key2) ? (active2() && (hidePeek(), drag = null, mode = key2, paint2()), !0) : !1;
+    }
+    function escape2() {
+      return peek.hidden ? active2() && mode !== modes[0] ? action3(modes[0]) : !1 : (hidePeek(), !0);
+    }
+    return { refresh: refresh2, action: action3, reset: reset2, escape: escape2 };
+  }
+
+  // js/translation-quality.js
+  var clean = (text5) => (text5 || "").normalize("NFKC").replace(/[‐‑−]/gu, "-").replace(/\s+/gu, " ").trim();
+  function key(text5) {
+    let end = text5.length;
+    for (; end && ".。!?！？".includes(text5[end - 1]); ) end--;
+    return text5.slice(0, end).toLowerCase().trim();
+  }
+  var excerpt2 = (text5) => text5.length <= 72 ? text5 : text5.slice(0, 70).replace(/[\uD800-\uDBFF]$/u, "") + "…";
+  function decimal(raw3) {
+    let s3 = raw3.replace(/,/g, "").replace(/^\+/, "").replace(/^(-?)0+(?=\d)/, "$1");
+    if (!s3.includes(".")) return s3;
+    let end = s3.length;
+    for (; s3[end - 1] === "0"; ) end--;
+    return s3.slice(0, s3[end - 1] === "." ? end - 1 : end);
+  }
+  var value = String.raw`[+-]?\d+(?:,\d{3})*(?:\.\d+)?`, prefix = String.raw`(?<![A-Za-z0-9.])`, months = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], month = "(Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)", yearFirst = /(?<!\d)(\d{4}) *(?:[./-]|年) *(\d{1,2}) *(?:[./-]|月) *(\d{1,2})(?!\d)日?/gu, yearLast = /(?<!\d)(\d{1,2}) *[/-] *(\d{1,2}) *[/-] *(\d{4})(?!\d)/gu, monthFirst = new RegExp("\\b" + month + "\\.? (\\d{1,2})(?:st|nd|rd|th)?,? (\\d{4})(?!\\d)", "giu"), dayFirst = new RegExp("\\b(\\d{1,2}) " + month + "\\.? (\\d{4})(?!\\d)", "giu"), currencies = {
+    TWD: "新臺幣|新台幣|臺幣|台幣|TWD|NT\\$|NTD",
+    USD: "美元|美金|米ドル|USD|US\\$|\\$",
+    JPY: "日圓|日円|日元|日幣|円|JPY|¥",
+    EUR: "歐元|欧元|ユーロ|EUR|€",
+    GBP: "英鎊|GBP|£",
+    CNY: "人民幣|人民币|CNY|RMB",
+    HKD: "港幣|港元|HKD|HK\\$"
+  }, currency = Object.entries(currencies).map(([name, symbols]) => [name, new RegExp("^(?:" + symbols + ")$", "iu")]), currencyNames = "(" + Object.values(currencies).join("|") + ")", beforeMoney = new RegExp("(?<![a-z])" + currencyNames + " *(" + value + ")(?:元|圓|円)?", "giu"), afterMoney = new RegExp(prefix + "(" + value + ") *(" + Object.values(currencies).join("|") + "|元|圓)(?![a-z])", "giu"), percent = new RegExp(prefix + "(" + value + ") *(?:%|percent(?:age)?\\b|パーセント)", "giu"), units = {
+    mm: "毫米|公釐|ミリメートル|millimet(?:er|re)s?",
+    cm: "公分|厘米|センチメートル|centimet(?:er|re)s?",
+    km: "公里|千米|キロメートル|kilomet(?:er|re)s?",
+    m: "公尺|米|メートル|met(?:er|re)s?",
+    kg: "公斤|千克|キログラム|kilograms?",
+    g: "公克|克|グラム|grams?",
+    mg: "毫克|ミリグラム|milligrams?",
+    ml: "毫升|公撮|ミリリットル|millilit(?:er|re)s?",
+    l: "公升|升|リットル|lit(?:er|re)s?",
+    v: "伏特|伏|ボルト|volts?",
+    w: "瓦特|瓦|ワット|watts?",
+    a: "安培|アンペア|amps?",
+    "°c": "度C|度c|° *c",
+    "°f": "度F|度f|° *f",
+    hz: "赫茲|ヘルツ|hertz",
+    h: "小時|小时|時間|hours?",
+    min: "分鐘|分钟|分間|minutes?",
+    s: "秒鐘|秒間|秒|seconds?"
+  }, abbreviations = "mm2|cm2|m2|mm3|cm3|m3|km/h|m/s|km|mm|cm|kg|mg|ml|l|v|w|a|g|m|h|min|s|ms|hz|khz|mhz|ghz|mv|ma|kw|mw|kwh|kpa|pa|rpm|tb|gb|mb|kb|°c|°f", unitWords = Object.entries(units).map(([name, aliases]) => [name, new RegExp("^(?:" + aliases + ")$", "iu")]), measured = new RegExp(prefix + "(" + value + ") *(" + abbreviations + "|" + Object.values(units).join("|") + ")(?![a-z0-9])", "giu"), model = /(?<![a-z0-9])([a-z][a-z0-9]{0,39}(?:[-_][a-z0-9]{1,30}){0,5})(?![a-z0-9])/giu, rawNumber = new RegExp(prefix + value, "g"), monthIndex = (m) => months.indexOf(m.slice(0, 3).toLowerCase()) + 1;
+  function tokens(text5) {
+    let sets = {}, measurements = [], add = (code, s3) => ((sets[code] ??= []).push(s3), " "), date = (all, y, m, d) => m < 1 || m > 12 || d < 1 || d > 31 ? all : add("date", y + "-" + Number(m) + "-" + Number(d));
+    function money(n2, c) {
+      let name = currency.find(([, regex]) => regex.test(c))?.[0] || "元";
+      return add("amount", name + " " + decimal(n2));
+    }
+    return text5 = text5.replace(yearFirst, date).replace(yearLast, (s3, a, b, y) => Number(a) > 12 ? date(s3, y, b, a) : date(s3, y, a, b)).replace(monthFirst, (s3, m, d, y) => date(s3, y, monthIndex(m), d)).replace(dayFirst, (s3, d, m, y) => date(s3, y, monthIndex(m), d)).replace(beforeMoney, (_, c, n2) => money(n2, c)).replace(afterMoney, (_, n2, c) => money(n2, c)).replace(percent, (_, n2) => add("percent", decimal(n2) + "%")).replace(/百分之 *([+-]?\d+(?:\.\d+)?)/gu, (_, n2) => add("percent", decimal(n2) + "%")).replace(model, (s3) => /\d/.test(s3) ? add("model", s3.toUpperCase()) : s3).replace(measured, (_, n2, u) => {
+      let unit = { MW: "MW", MV: "MV", MA: "MA", mW: "mw", mV: "mv", mA: "ma" }[u] || unitWords.find(([, regex]) => regex.test(u))?.[0] || u.toLowerCase();
+      return measurements.push(decimal(n2) + " " + unit), add("number", decimal(n2)), add("unit", unit);
+    }).replace(rawNumber, (n2) => add("number", decimal(n2))), { sets, measurements, words: text5 };
+  }
+  function different(a, b) {
+    let count = /* @__PURE__ */ new Map();
+    for (let item of b) count.set(item, (count.get(item) || 0) + 1);
+    let extra = [];
+    for (let item of a) {
+      let n2 = count.get(item);
+      n2 ? count.set(item, n2 - 1) : extra.push(item);
+    }
+    return extra;
+  }
+  function compare(leftTokens, rightTokens, warn) {
+    let from = leftTokens.sets, to = rightTokens.sets, checkPairs = !0;
+    for (let code of /* @__PURE__ */ new Set([...Object.keys(from), ...Object.keys(to)])) {
+      let a = from[code] || [], b = to[code] || [], left = different(a, b), right3 = different(b, a);
+      (left.length || right3.length) && (warn(code, left.slice(0, 4).join(", "), right3.slice(0, 4).join(", ")), (code === "number" || code === "unit") && (checkPairs = !1));
+    }
+    if (checkPairs && leftTokens.measurements.length) {
+      let a = leftTokens.measurements, b = rightTokens.measurements, left = different(a, b);
+      left.length && warn("unit", left.slice(0, 4).join(", "), different(b, a).slice(0, 4).join(", "));
+    }
+  }
+  var negative = {
+    en: /\b(?:not|no|never|neither|nor|without|cannot|forbidden|prohibited|mustn['’]t)\b|n['’]t\b/iu,
+    "zh-Hant": /不|禁止|勿|切忌|無(?!線)|未(?!來)|別再|別讓|別把|沒|嚴禁|避免|毋/u,
+    ja: /禁止|ない|なかっ|ません|ずに|ならぬ|不可|しない|なし|できず|厳禁|無効|不要|未完|避け/u
+  };
+  function untranslated(a, b, source, target) {
+    return b ? key(a) !== key(b) ? !1 : source === "en" ? /[a-z]{3}|[a-z]+ [a-z]/i.test(a) && !/^[A-Z]{2,6}$/.test(a) : target === "en" ? /[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]/u.test(a) : /[\p{sc=Hiragana}\p{sc=Katakana}]/u.test(a) || /\p{sc=Han}{8}/u.test(a) : !0;
+  }
+  function repeated(text5) {
+    let phrase = text5.toLowerCase().replace(/[\s。.!！?？,，;；、]+/gu, "");
+    if (phrase.length < 6 || !/\p{L}/u.test(phrase)) return !1;
+    for (let n2 of [2, 3]) if (phrase.length % n2 === 0 && phrase.slice(0, phrase.length / n2).repeat(n2) === phrase) return !0;
+    return !1;
+  }
+  var right2 = (r) => r.x + r.width, top2 = (r) => r.y + r.height, valid = (r) => r && r.width > 0 && r.height > 0 && Number.isFinite(right2(r) + top2(r)), intersects = (a, b) => a.x < right2(b) && b.x < right2(a) && a.y < top2(b) && b.y < top2(a);
+  function overlaps2(a, b) {
+    if (!valid(a) || !valid(b) || !intersects(a, b)) return !1;
+    let w7 = Math.min(right2(a), right2(b)) - Math.max(a.x, b.x), h2 = Math.min(top2(a), top2(b)) - Math.max(a.y, b.y);
+    return w7 * h2 > 0.08 * Math.min(a.width * a.height, b.width * b.height);
+  }
+  function outside(b, view) {
+    return view && valid(b) && (b.x < view[0] - 1e-3 || b.y < view[1] - 1e-3 || right2(b) > view[2] + 1e-3 || top2(b) > view[3] + 1e-3);
+  }
+  function tree(entries) {
+    if (!entries.length) return null;
+    let x = 1 / 0, y = 1 / 0, r = -1 / 0, t2 = -1 / 0;
+    for (let { box: box3 } of entries)
+      x = Math.min(x, box3.x), y = Math.min(y, box3.y), r = Math.max(r, right2(box3)), t2 = Math.max(t2, top2(box3));
+    let node3 = { x, y, width: r - x, height: t2 - y };
+    if (entries.length <= 8) return { ...node3, entries };
+    let axis = node3.width > node3.height ? "x" : "y";
+    entries.sort((a, b) => a.box[axis] - b.box[axis]);
+    let mid = entries.length >> 1;
+    return { ...node3, left: tree(entries.slice(0, mid)), right: tree(entries.slice(mid)) };
+  }
+  function obstruction(node3, item, budget2) {
+    if (!(!node3 || !intersects(node3, item.box) || --budget2.remaining < 0))
+      return node3.entries ? node3.entries.find((other) => other !== item && overlaps2(item.box, other.box) && !overlaps2(item.original, other.original)) : obstruction(node3.left, item, budget2) || obstruction(node3.right, item, budget2);
+  }
+  function layout(p, boxes, add) {
+    let entries = [];
+    for (let [index, block2] of p.blocks.entries()) {
+      let box3 = boxes[index];
+      valid(box3) && entries.push({ box: box3, original: block2, index });
+    }
+    if (!entries.length) return;
+    let area2 = p.view ? (p.view[2] - p.view[0]) * (p.view[3] - p.view[1]) : 1 / 0, images = tree((p.images || []).filter((r) => valid(r) && r.width * r.height < area2 * 0.8).map((box3) => ({ box: box3, original: box3 }))), text5 = tree(entries.slice());
+    for (let item of entries) {
+      let { original, index, box: box3 } = item;
+      if (original.keep || !box3.changed) continue;
+      let hit = obstruction(text5, item, { remaining: 256 }), label4 = original.translation || original.source || "";
+      hit && (!overlaps2(original, hit.box) || overlaps2(box3, hit.original)) && add(index, "overlap", label4, hit.original.keep ? hit.original.source : hit.original.translation || hit.original.source || ""), obstruction(images, item, { remaining: 256 }) && add(index, "image", label4, "");
+    }
+  }
+  function checkTranslation(pages, report, { source, target } = {}) {
+    let issues = [], terms = /* @__PURE__ */ new Map();
+    function push(page2, index, code, from, to) {
+      issues.push({ page: page2, index, code, from: excerpt2(from), to: excerpt2(to) });
+    }
+    for (let [page2, p] of pages.entries()) {
+      let boxes = report?.pages?.[page2]?.boxes || [];
+      for (let [index, block2] of p.blocks.entries()) {
+        if (block2.keep) continue;
+        let a = clean(block2.source), b = clean(block2.translation), box3 = boxes[index], warn = (code, from = a, to = b) => push(page2, index, code, from, to);
+        if (Number.isFinite(block2.confidence) && block2.confidence < 85 && !block2.ocrReviewed && warn("ocr", a, Math.round(block2.confidence) + "/100"), !b) {
+          a && warn("missing");
+          continue;
+        }
+        if ((box3?.changed === !1 && a !== b || outside(box3, p.view)) && warn("fit"), !a) continue;
+        let words3 = a;
+        if (/\d/.test(a) || /\d/.test(b)) {
+          let left = tokens(a), right3 = tokens(b);
+          words3 = left.words, compare(left, right3, warn);
+        }
+        untranslated(a, b, source, target) && /\p{L}/u.test(words3) && warn("missing"), negative[source]?.test(a) && !negative[target]?.test(b) && warn("negation"), repeated(b) && !repeated(a) && warn("duplicate");
+        let id2 = key(a);
+        if (!id2 || id2.length > 160 || !/\p{L}/u.test(words3)) continue;
+        let term = terms.get(id2) || { rows: [], variants: /* @__PURE__ */ new Map() }, variant = key(b), stats = term.variants.get(variant) || { count: 0, label: b };
+        stats.count++, term.variants.set(variant, stats), term.rows.push({ page: page2, index, variant, b }), terms.set(id2, term);
+      }
+      boxes.length && layout(p, boxes, (...args) => push(page2, ...args));
+    }
+    for (let { rows, variants } of terms.values()) {
+      if (variants.size < 2) continue;
+      let best;
+      for (let stats of variants.values()) (!best || stats.count > best.count) && (best = stats);
+      for (let { page: page2, index, variant, b } of rows) variants.get(variant) !== best && push(page2, index, "term", best.label, b);
+    }
+    return issues.sort((a, b) => a.page - b.page || a.index - b.index);
+  }
+
+  // js/translation-review.js
+  var $3 = (id2) => document.getElementById("mt" + id2), w3 = (key2, params) => t("trans." + key2, params);
+  function reviewMarkup(btn2) {
+    return `<section id="mtQualityPanel" aria-labelledby="mtCheckHeading" hidden>
+    <div class="mt-row"><h3 id="mtCheckHeading" data-i18n="trans.checkTitle"></h3>${btn2("closeIssues")}</div>
+    <p id="mtScope"></p><small data-i18n="trans.checkExcluded"></small>
+    <div id="mtIssueList"></div>${btn2("moreIssues")}
+  </section>`;
+  }
+  function element(tag2, text5) {
+    let el4 = document.createElement(tag2);
+    return el4.textContent = text5, el4;
+  }
+  function qualityReview(s3, { command, zones, jump }) {
+    let panel = $3("QualityPanel"), list = $3("IssueList"), summary = $3("IssueSummary"), batch = 24, locations = /* @__PURE__ */ new Map(), opened = !1, report = null, issues = [], rendered = 0, current = -1, key2 = (page2, index) => page2 + ":" + index, here = (page2, index) => locations.get(key2(page2, index)) || [], label4 = (issue) => w3("qa_" + issue.code), details = ({ from, to }) => from || to ? (from || "—") + " → " + (to || "—") : "";
+    function reset2() {
+      opened = !1, report = null, issues = [], locations.clear(), current = -1, panel.hidden = !0, summary.replaceChildren(), summary.hidden = !0, destroyWithin(list), list.replaceChildren(), rendered = 0;
+    }
+    function more() {
+      let end = Math.min(rendered + batch, issues.length);
+      for (; rendered < end; rendered++) {
+        let issue = issues[rendered], { page: page2, index, code } = issue, location2 = w3("regionPage", { i: page2 + 1, j: index + 1 }), title = label4(issue), item = mountComponent("BasicButton", list, { type: "custom", variant: "plain", showIcon: !1, customLabel: " " }).element;
+        item.dataset.issue = code, item.dataset.page = page2, item.dataset.index = index, item.setAttribute("aria-label", location2 + " · " + title + " " + details(issue));
+        let excerpt3 = element("bdi", details(issue));
+        excerpt3.setAttribute("translate", "no"), excerpt3.dataset.userContent = "", item.replaceChildren(element("span", location2), element("strong", title), excerpt3);
+      }
+      command("moreIssues").hidden = rendered >= issues.length;
+    }
+    function refresh2(locked, draft) {
+      let next = s3.pdf.file.report;
+      if (report !== next) {
+        report = next, current = -1, locations.clear(), issues = checkTranslation(s3.pages, report, { source: s3.from, target: s3.to });
+        for (let issue of issues) {
+          let k = key2(issue.page, issue.index);
+          locations.has(k) || locations.set(k, []), locations.get(k).push(issue);
+        }
+        let n2 = s3.pages.reduce((sum, p) => sum + p.blocks.filter((b) => !b.keep).length, 0);
+        $3("Scope").textContent = n2 ? w3("checkScope", { n: n2 }) + (issues.length ? "" : " " + w3("checkEmpty")) : w3("checkBlank"), destroyWithin(list), list.replaceChildren(), rendered = 0, setButtonLabel(command("quality"), "trans.issueCount", { n: issues.length });
+      }
+      let trigger = command("quality");
+      if (trigger.setAttribute("aria-controls", "mtQualityPanel"), trigger.classList.toggle("has-issues", issues.length > 0), locked && (opened = !1), trigger.hidden = locked, panel.hidden = !opened, trigger.setAttribute("aria-expanded", String(opened)), opened && !rendered && more(), current !== s3.pdf.index) {
+        current = s3.pdf.index;
+        for (let zone of zones.children) {
+          let found = here(current, +zone.dataset.zone);
+          zone.classList.toggle("mt-flag", found.length > 0), found.length && zone.setAttribute("aria-label", w3("regionPage", { i: current + 1, j: +zone.dataset.zone + 1 }) + " · " + found.map(label4).join(", "));
+        }
+      }
+      summary.replaceChildren();
+      let local = draft ? here(current, draft.index) : [];
+      if (summary.hidden = !local.length, local.length) {
+        summary.append(element("strong", w3("qaHere")));
+        for (let item of local) {
+          let row2 = element("div", label4(item));
+          if (row2.dataset.check = item.code, details(item)) {
+            let excerpt3 = element("bdi", details(item));
+            excerpt3.setAttribute("translate", "no"), excerpt3.dataset.userContent = "", row2.append(" · ", excerpt3);
+          }
+          draft.issue === item.code ? summary.firstElementChild.after(row2) : summary.append(row2);
+        }
+      }
+    }
+    function show(value2) {
+      opened = value2, panel.hidden = !opened, command("quality").setAttribute("aria-expanded", String(opened)), opened && (rendered || more(), panel.scrollIntoView({ block: "nearest" }));
+    }
+    list.addEventListener("click", (e) => {
+      let row2 = e.target.closest("[data-issue]");
+      if (!row2 || s3.controller || !opened) return;
+      let { page: page2, index } = row2.dataset;
+      jump(+page2, +index, row2.dataset.issue);
+    });
+    function action3(k) {
+      if (k === "quality") show(!opened);
+      else if (k === "closeIssues") show(!1);
+      else if (k === "moreIssues") {
+        let n2 = rendered;
+        more(), list.children[n2]?.focus();
+      } else return !1;
+      return !0;
+    }
+    function escape2() {
+      return opened ? (show(!1), command("quality").focus(), !0) : !1;
+    }
+    return { action: action3, refresh: refresh2, reset: reset2, escape: escape2 };
+  }
+
+  // js/translation-region.js
+  var models = { "zh-Hant": "chi_tra", en: "eng", ja: "jpn" }, white = [255, 255, 255], padding = 12, luminance = (r, g, b) => 54 * r + 183 * g + 19 * b >> 8;
+  function quantile(histogram, rank2) {
+    for (let i = 0; i < 256; i++) if ((rank2 -= histogram[i]) < 0) return i;
+    return 255;
+  }
+  function prepare(ctx, width2, height2) {
+    let image2 = ctx.getImageData(0, 0, width2, height2), d = image2.data, hist = Array.from({ length: 4 }, () => new Uint32Array(256)), count = 0;
+    function add(i) {
+      hist[0][d[i]]++, hist[1][d[i + 1]]++, hist[2][d[i + 2]]++, hist[3][luminance(d[i], d[i + 1], d[i + 2])]++, count++;
+    }
+    for (let x = 0; x < width2; x++)
+      add(x * 4), add(((height2 - 1) * width2 + x) * 4);
+    for (let y = 1; y < height2 - 1; y++)
+      add(y * width2 * 4), add(((y + 1) * width2 - 1) * 4);
+    let [r, g, b, mid] = hist.map((h2) => quantile(h2, count / 2)), low = quantile(hist[3], count * 0.05), high = quantile(hist[3], count * 0.95), complex = Math.min(r, g, b) < 160 || hist.slice(0, 3).some((h2) => quantile(h2, count * 0.99) - quantile(h2, count * 0.01) > 28), invert = !1;
+    if (mid < 160 && high - low < 40) {
+      let dark = 0, light = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        let lum = luminance(d[i], d[i + 1], d[i + 2]);
+        lum < mid - 32 && dark++, lum > mid + 32 && light++;
+      }
+      invert = light > dark;
+    }
+    let level = Math.max(24, invert ? 255 - high : low), ink2 = 0, coloured = 0, rowInk = 0, last = -1, lines = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      let lum = luminance(d[i], d[i + 1], d[i + 2]), gray = Math.min(255, Math.round((invert ? 255 - lum : lum) * 255 / level)), dr = r - d[i], dg = g - d[i + 1], db = b - d[i + 2];
+      if (Math.max(dr, dg, db) - Math.min(dr, dg, db) > 42 && coloured++, gray < 175 && (ink2++, rowInk++), d[i] = d[i + 1] = d[i + 2] = gray, (i / 4 + 1) % width2 === 0) {
+        let y = Math.floor(i / 4 / width2);
+        rowInk >= Math.max(2, width2 * 2e-3) && ((last < 0 || y - last > 8) && lines++, last = y), rowInk = 0;
+      }
+    }
+    return complex = complex || coloured > width2 * height2 * 0.025 || ink2 > width2 * height2 * 0.48, ctx.fillStyle = "white", ctx.fillRect(0, 0, width2 + 2 * padding, height2 + 2 * padding), ctx.putImageData(image2, padding, padding), { background: complex ? white.slice() : [r, g, b], complex, ink: ink2, layout: lines === 1 ? "line" : "block" };
+  }
+  async function recognizeRegion(originalBytes, pageIndex, rect2, { source, signal, onProgress = () => {
+  } } = {}) {
+    let report = (f2) => {
+      signal?.throwIfAborted(), onProgress(f2, "ocr"), signal?.throwIfAborted();
+    };
+    if (report(0), !Object.hasOwn(models, source)) throw Error("language");
+    let { x, y, width: width2, height: height2 } = rect2 || {};
+    if (![x, y, width2, height2].every(Number.isFinite) || x < 0 || y < 0 || width2 <= 0 || height2 <= 0 || x + width2 > 1 + 1e-9 || y + height2 > 1 + 1e-9 || !Number.isInteger(pageIndex) || pageIndex < 0) throw Error("region");
+    if (!originalBytes?.byteLength || originalBytes.byteLength > 64 * 1024 * 1024) throw Error("limit");
+    let doc = await globalThis.PDFTools.renderDocument(originalBytes), canvas;
+    try {
+      if (report(0.02), pageIndex >= doc.numPages) throw Error("region");
+      let page2 = await doc.getPage(pageIndex + 1), view = page2.getViewport({ scale: 1 }), w7 = width2 * view.width, h2 = height2 * view.height;
+      if (!Number.isFinite(w7 + h2) || Math.min(w7, h2) < 1) throw Error("region");
+      let scale = Math.min(Math.max(3, 96 / h2), 6, Math.sqrt(8e6 / (w7 * h2)), 8192 / Math.max(w7, h2));
+      if (!Number.isFinite(scale) || scale < 0.5) throw Error("limit");
+      let viewport = page2.getViewport({ scale }), pw = Math.floor(viewport.width * width2), ph = Math.floor(viewport.height * height2);
+      if (Math.min(pw, ph) < 4) throw Error("region");
+      canvas = document.createElement("canvas"), canvas.width = pw + padding * 2, canvas.height = ph + padding * 2;
+      let ctx = canvas.getContext("2d", { alpha: !1, willReadFrequently: !0 });
+      report(0.04);
+      let task = page2.render({
+        canvasContext: ctx,
+        viewport,
+        background: "#fff",
+        annotationMode: 0,
+        transform: [1, 0, 0, 1, -x * viewport.width, -y * viewport.height]
+      }), cancel = () => task.cancel();
+      signal?.addEventListener("abort", cancel, { once: !0 });
+      try {
+        await task.promise;
+      } finally {
+        signal?.removeEventListener("abort", cancel), signal?.throwIfAborted();
+      }
+      report(0.12);
+      let { background, complex, ink: ink2, layout: layout2 } = prepare(ctx, pw, ph), text5 = "", confidence = 0;
+      if (ink2 >= 8) {
+        let blob = await new Promise((resolve) => canvas.toBlob(resolve));
+        if (!blob) throw Error("engine");
+        let png = await blob.arrayBuffer();
+        report(0.18);
+        let blocks = await globalThis.PDFOCR.recognizeLines(png, {
+          language: models[source],
+          layout: layout2,
+          signal,
+          onProgress: (f2) => {
+            signal?.aborted || onProgress(0.18 + 0.81 * f2, "ocr");
+          }
+        });
+        signal?.throwIfAborted();
+        let lines = blocks.flatMap((b) => (b.paragraphs || []).flatMap((p) => p.lines || [])).filter((l) => l.text?.trim());
+        if (text5 = lines.map((l) => l.text.trim()).join(`
+`).replace(/[\x00-\x09\x0b-\x1f\x7f]/g, ""), source !== "en" && (text5 = text5.replace(/([\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]) +(?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}])/gu, "$1")), text5.length > 5e5) throw Error("limit");
+        text5 && (confidence = Math.round(lines.reduce((sum, l) => sum + Math.min(100, Math.max(0, Number(l.confidence) || 0)), 0) / lines.length));
+      }
+      return report(1), { text: text5, confidence, background, complex };
+    } finally {
+      canvas && (canvas.width = canvas.height = 1), await doc.destroy();
+    }
+  }
+
+  // js/translation-worker.js
+  (() => {
+    function runTranslationWorker() {
+      "use strict";
+      let engine, initializing = !1, failed = !1;
+      function fail6(message) {
+        failed || (failed = !0, self.postMessage({ type: "error", message }));
+      }
+      async function verify2(buffer, expected) {
+        if (!(buffer instanceof ArrayBuffer)) throw Error();
+        let bytes2 = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
+        if (Array.from(bytes2, (b) => b.toString(16).padStart(2, "0")).join("") !== expected) throw Error();
+      }
+      async function runtime({ js, wasm }) {
+        await verify2(js, "faff1ef6285b0d26f01787776fd49299dfb756ecb9688aa990c250e66797b47d"), await verify2(wasm, "a3a89d9ad0a4ed8f27bf3e403701b23f5709816f6376438503f2fa5b0182c2dc");
+        let url = URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
+        try {
+          self.importScripts(url);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+        return new Promise((resolve, reject) => {
+          let api = self.loadBergamot({
+            wasmBinary: wasm,
+            INITIAL_MEMORY: 41943040,
+            print() {
+            },
+            printErr() {
+            },
+            onAbort() {
+              reject(Error());
+            },
+            onRuntimeInitialized() {
+              queueMicrotask(() => resolve(api));
+            }
+          });
+        });
+      }
+      async function initialize(assets, direction) {
+        let pair = (/* @__PURE__ */ new Map([
+          ["en-zh-Hant", ["en", "zh-Hant"]],
+          ["zh-Hant-en", ["zh-Hant", "en"]],
+          ["en-ja", ["en", "ja"]],
+          ["ja-en", ["ja", "en"]]
+        ])).get(direction);
+        if (!pair) throw Error();
+        let vocabulary = direction === "ja-en" ? ["vocab"] : ["srcvocab", "trgvocab"], api = await runtime(assets), vocab = new api.AlignedMemoryList(), allocated = [], copy8 = (key2, alignment = 64) => {
+          let bytes2 = assets[key2];
+          if (!(bytes2 instanceof ArrayBuffer) || !bytes2.byteLength) throw Error();
+          let block2 = new api.AlignedMemory(bytes2.byteLength, alignment);
+          return allocated.push(block2), block2.getByteArrayView().set(new Uint8Array(bytes2)), block2;
+        };
+        try {
+          for (let key2 of vocabulary) vocab.push_back(copy8(key2));
+          let settings = [
+            "gemm-precision: int8shiftAlphaAll",
+            "cpu-threads: 0",
+            "workspace: 96",
+            "mini-batch-words: 512",
+            "max-length-break: 128",
+            "max-length-factor: 3.0",
+            "beam-size: 3",
+            "normalize: 1.0",
+            "alignment: soft",
+            "quiet: true",
+            "quiet-translation: true",
+            ""
+          ].join(`
+`), model2 = new api.TranslationModel(...pair, settings, copy8("model", 256), copy8("lex"), vocab, null), service = new api.BlockingService({ cacheSize: 0 });
+          return { api, model: model2, service };
+        } finally {
+          vocab.delete();
+          for (let memory of allocated) memory.delete();
+        }
+      }
+      function translate2(sentences) {
+        if (!Array.isArray(sentences) || sentences.length > 64) throw Error();
+        let { api, model: model2, service } = engine, input2 = new api.VectorString(), options = new api.VectorResponseOptions(), output = sentences.slice(), positions = [], responses, length = 0;
+        try {
+          for (let [i, text5] of sentences.entries()) {
+            if (typeof text5 != "string" || text5.includes("\0") || (length += text5.length) > 16384) throw Error();
+            text5.trim() && (positions.push(i), input2.push_back(text5), options.push_back({ html: !1, alignment: !1, qualityScores: !1 }));
+          }
+          if (!positions.length) return output;
+          if (responses = service.translate(model2, input2, options), responses.size() !== positions.length) throw Error();
+          for (let [j, i] of positions.entries()) {
+            let response = responses.get(j);
+            try {
+              let value2 = response.getTranslatedText();
+              if (!response.size() || response.getOriginalText() !== sentences[i] || !value2.trim() || value2.includes("\0")) throw Error();
+              for (let k = 0; k < response.size(); k++) {
+                let source = response.getSourceSentence(k), target = response.getTranslatedSentence(k);
+                if (source.end > source.begin && target.end <= target.begin) throw Error();
+              }
+              output[i] = value2;
+            } finally {
+              response.delete();
+            }
+          }
+          return output;
+        } finally {
+          responses?.delete(), options.delete(), input2.delete();
+        }
+      }
+      self.onmessage = async ({ data }) => {
+        if (!failed)
+          if (data?.type === "init" && !initializing && !engine) {
+            initializing = !0;
+            try {
+              engine = await initialize(data.assets, data.direction), failed || self.postMessage({ type: "ready" });
+            } catch {
+              fail6("init");
+            } finally {
+              initializing = !1;
+            }
+          } else if (data?.type === "translate" && engine)
+            try {
+              self.postMessage({ type: "result", translations: translate2(data.sentences) });
+            } catch {
+              if (!data.partial) return fail6("translate");
+              let translations = data.sentences.map((sentence) => {
+                try {
+                  return translate2([sentence])[0];
+                } catch {
+                  return null;
+                }
+              });
+              self.postMessage({ type: "result", translations });
+            }
+          else fail6("protocol");
+      };
+    }
+    typeof document > "u" ? runTranslationWorker() : location.protocol === "file:" && (globalThis.Pdf4AgentTranslationWorker = runTranslationWorker);
+  })();
 
   // js/translation-pins.js
   var translationPack = {
@@ -51778,7 +52539,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   };
 
   // js/translation.js
-  var languages2 = ["zh-Hant", "en", "ja"], pivoted = (a, b) => a !== "en" && b !== "en" && a !== b;
+  var languages3 = ["zh-Hant", "en", "ja"], pivoted = (a, b) => a !== "en" && b !== "en" && a !== b;
   async function digest(bytes2) {
     let result = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2));
     return Array.from(result, (b) => b.toString(16).padStart(2, "0")).join("");
@@ -51835,7 +52596,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
     });
   }
-  function units2(text3, locale) {
+  function units2(text5, locale) {
     let parts = [], max = locale === "en" ? 450 : 136, segmenter = Intl.Segmenter ? new Intl.Segmenter(locale, { granularity: "sentence" }) : null;
     function piece(str) {
       let value2 = str.trim(), start = str.indexOf(value2);
@@ -51847,7 +52608,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let rest = str.slice(start + value2.length);
       rest && parts.push({ literal: rest });
     }
-    for (let line of text3.replace(/\r\n?/g, `
+    for (let line of text5.replace(/\r\n?/g, `
 `).split(/(\n+)/)) {
       if (!line.trim()) {
         parts.push({ literal: line });
@@ -51873,7 +52634,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let worker2 = workerForTranslation();
     try {
       await request(worker2, { type: "init", direction, assets }, signal);
-      let pages = input2.map((text3) => units2(text3 ?? "", from)), work = pages.flat().filter((s3) => s3.text);
+      let pages = input2.map((text5) => units2(text5 ?? "", from)), work = pages.flat().filter((s3) => s3.text);
       report(0.18, "translating");
       for (let i = 0; i < work.length; i += 6) {
         let group3 = work.slice(i, i + 6), values = await request(worker2, { type: "translate", partial, sentences: group3.map((u) => u.text) }, signal);
@@ -51896,7 +52657,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   async function translateUnits(pages, { source, target, translationPack: translationPack2, signal, onProgress = () => {
   } }, partial = !1) {
-    if (!languages2.includes(source) || !languages2.includes(target) || target === source) throw Error("language");
+    if (!languages3.includes(source) || !languages3.includes(target) || target === source) throw Error("language");
     let input2 = pages.map((p) => p.source.replace(/\0/g, ""));
     if (!input2.some((t2) => t2.trim())) throw Error("empty");
     if (pages.length > (partial ? 25e3 : 200) || input2.reduce((n2, t2) => n2 + t2.length, 0) > 5e5) throw Error("limit");
@@ -51919,10 +52680,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
 \f
 `);
   }
-  async function exportTranslation(pages, { format, source, target, translationPack: translationPack2, signal, bilingual = !0, onProgress, layout: layout2, original, interactive = !1 }) {
+  async function exportTranslation(pages, { format: format2, source, target, translationPack: translationPack2, signal, bilingual = !0, onProgress, layout: layout2, original, interactive = !1 }) {
     signal?.throwIfAborted();
-    let name = "translation-" + source + "-" + target + "." + format;
-    if (format === "pdf") {
+    let name = "translation-" + source + "-" + target + "." + format2;
+    if (format2 === "pdf") {
       let loadJapaneseFont = async () => (await verifyPack(translationPack2, { signal }), new Uint8Array(await member(translationPack2, translationPack.entries.find((e) => e.type === "font"), signal)));
       if (layout2 === "preserve") {
         let result = await preservePdf(pages, { original, target, signal, loadJapaneseFont, onProgress, interactive: interactive && (target !== "ja" || !!translationPack2) });
@@ -51931,13 +52692,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let bytes2 = await makeTranslationPdf(pages, { source, target, bilingual, signal, loadJapaneseFont, onProgress });
       return { name, mime: "application/pdf", bytes: bytes2 };
     }
-    if (layout2 === "preserve" || !["json", "txt"].includes(format)) throw Error("format");
-    let json = format === "json", value2 = json ? JSON.stringify({ source, target, pages }, null, 2) : asText(pages, bilingual);
+    if (layout2 === "preserve" || !["json", "txt"].includes(format2)) throw Error("format");
+    let json = format2 === "json", value2 = json ? JSON.stringify({ source, target, pages }, null, 2) : asText(pages, bilingual);
     return { name, mime: json ? "application/json" : "text/plain", bytes: new TextEncoder().encode(value2) };
   }
 
   // js/translation-editor.js
-  var $3 = (id) => document.getElementById("mt" + id), w3 = (key2, params) => t("trans." + key2, params), clamp6 = (n2, min, max) => Math.max(min, Math.min(max, n2)), round = (n2) => Math.round(n2 * 10) / 10, rect = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) }), bounds = (box3, point2) => rect(point2(box3.x, box3.y), point2(box3.x + box3.width, box3.y + box3.height)), intersects2 = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y, setRect = (node3, r) => {
+  var $4 = (id2) => document.getElementById("mt" + id2), w4 = (key2, params) => t("trans." + key2, params), clamp6 = (n2, min, max) => Math.max(min, Math.min(max, n2)), round = (n2) => Math.round(n2 * 10) / 10, rect = (a, b) => ({ x: Math.min(a.x, b.x), y: Math.min(a.y, b.y), width: Math.abs(b.x - a.x), height: Math.abs(b.y - a.y) }), bounds = (box3, point2) => rect(point2(box3.x, box3.y), point2(box3.x + box3.width, box3.y + box3.height)), intersects2 = (a, b) => a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y, setRect = (node3, r) => {
     for (let [key2, value2] of Object.entries({ left: r.x, top: r.y, width: r.width, height: r.height })) node3.style[key2] = value2 * 100 + "%";
   };
   function pageGeometry(page2) {
@@ -51997,7 +52758,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         <div class="mt-actions"><label for="mtRegionText" data-i18n="trans.regionText"></label>${btn2("regionTranslate")}${btn2("pickModel")}</div>
         <div id="mtRegionTo"></div>
         <details id="mtPivotBox" hidden><summary data-i18n="trans.english"></summary><span id="mtPivotText" lang="en" translate="no" data-user-content></span></details>
-        <div id="mtRegionKeep"></div>
+        <div id="mtRegionKeep"></div><div id="mtRemember"></div>
         <div id="mtPositionFields">${["Size", "X", "Y"].map((field3) => `<div><label for="mtRegion${field3}" data-i18n="trans.region${field3}"></label><div id="mtInput${field3}"></div></div>`).join("")}</div>
         ${btn2("resetPlacement")}
         <small id="mtOverlayNote"></small>${btn2("removeRegion")}
@@ -52005,37 +52766,37 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     </div>`;
   }
   function previewEditor(s3, { dialog, work, status: status2, settings, sheet: sheet2, refresh: refresh2, command }) {
-    let canvas = $3("Canvas"), zones = $3("Zones"), outline = $3("Outline"), viewport = $3("Viewport"), history = [], lens = previewLens(s3, { canvas, zones, command, status: status2, select: select3 }), review = qualityReview(s3, { command, zones, jump });
+    let canvas = $4("Canvas"), zones = $4("Zones"), outline = $4("Outline"), viewport = $4("Viewport"), lens = previewLens(s3, { canvas, zones, command, status: status2, select: select3 }), review = qualityReview(s3, { command, zones, jump });
     async function jump(page2, index, issue) {
       if (!canAct() || draft || drawing || !s3.pages[page2]?.blocks[index] || (s3.pdf.index !== page2 && await work((signal) => sheet2(s3.pdf, page2, signal)), !dialog.open || !canAct() || s3.pdf.index !== page2) || (select3(index, null, issue), !draft)) return;
-      $3("IssueSummary").scrollTop = 0, outline.scrollIntoView({ block: "center", inline: "center" });
-      let heading = $3("BlockTitle");
-      heading.tabIndex = -1, innerWidth < 860 ? (heading.focus({ preventScroll: !0 }), viewport.scrollIntoView({ block: "start" })) : (fields2.text.textarea.focus({ preventScroll: !0 }), $3("Inspector").scrollTop = 0);
+      $4("IssueSummary").scrollTop = 0, outline.scrollIntoView({ block: "center", inline: "center" });
+      let heading = $4("BlockTitle");
+      heading.tabIndex = -1, innerWidth < 860 ? (heading.focus({ preventScroll: !0 }), viewport.scrollIntoView({ block: "start" })) : (fields3.text.textarea.focus({ preventScroll: !0 }), $4("Inspector").scrollTop = 0);
     }
-    let drawing = !1, drag = null, draft = null, fields2 = null, shown = null, geometry2, zoom = 1, visible = !0, active2 = () => s3.pages[s3.pdf.index], detail = () => s3.pdf.file.report.pages[s3.pdf.index], canAct = () => !!s3.pdf && s3.preserve && !!geometry2 && !s3.controller, setLabel = (key2, text3) => {
+    let drawing = !1, drag = null, draft = null, fields3 = null, shown = null, geometry2, zoom = 1, visible = !0, active2 = () => s3.pages[s3.pdf.index], detail = () => s3.pdf.file.report.pages[s3.pdf.index], canAct = () => !!s3.pdf && s3.preserve && !!geometry2 && !s3.controller, setLabel = (key2, text5) => {
       let button6 = command(key2);
-      button6.getAttribute("aria-label") !== w3(text3) && setButtonLabel(button6, "trans." + text3);
+      button6.getAttribute("aria-label") !== w4(text5) && setButtonLabel(button6, "trans." + text5);
     };
     function reset2() {
-      lens.reset(), review.reset(), setLabel("save", "save"), drawing = !1, draft = null, drag = null, shown = null, geometry2 = null, destroyWithin(zones), zones.replaceChildren(), history.length = 0, fields2 && (fields2.source.setValue(""), fields2.text.setValue(""), $3("PivotText").textContent = ""), $3("Inspector").hidden = $3("CanvasTools").hidden = $3("Mask").hidden = outline.hidden = !0, dialog.classList.remove("mt-preserving", "mt-inspecting", "mt-reviewing"), canvas.classList.remove("mt-drawing", "mt-selected"), canvas.style.removeProperty("width"), zoom = 1;
+      lens.reset(), review.reset(), setLabel("save", "save"), drawing = !1, draft = null, drag = null, shown = null, geometry2 = null, destroyWithin(zones), zones.replaceChildren(), fields3 && (fields3.source.setValue(""), fields3.text.setValue(""), $4("PivotText").textContent = ""), $4("Inspector").hidden = $4("CanvasTools").hidden = $4("Mask").hidden = outline.hidden = !0, dialog.classList.remove("mt-preserving", "mt-inspecting", "mt-reviewing"), canvas.classList.remove("mt-drawing", "mt-selected"), canvas.style.removeProperty("width"), zoom = 1;
     }
     function setZoom(value2) {
-      zoom = clamp6(value2, 1, 3), canvas.style.width = zoom * 100 + "%", $3("ZoomValue").textContent = Math.round(100 * zoom) + "%", setDisabled(command("zoomOut"), !!s3.controller || zoom === 1), setDisabled(command("zoomIn"), !!s3.controller || zoom === 3);
+      zoom = clamp6(value2, 1, 3), canvas.style.width = zoom * 100 + "%", $4("ZoomValue").textContent = Math.round(100 * zoom) + "%", setDisabled(command("zoomOut"), !!s3.controller || zoom === 1), setDisabled(command("zoomIn"), !!s3.controller || zoom === 3);
     }
     function showPage() {
       let info = detail();
       if (info !== shown && (destroyWithin(zones), zones.replaceChildren(), geometry2 = active2().view ? pageGeometry(active2()) : null, shown?.page !== info.page && (viewport.scrollTop = viewport.scrollLeft = 0), shown = info, !!geometry2))
         for (let [i, box3] of info.boxes.entries()) {
           let el4 = mountComponent("BasicButton", zones, { type: "custom", variant: "plain", showIcon: !1, customLabel: " " }).element;
-          el4.dataset.zone = i, el4.setAttribute("aria-label", w3("regionPage", { i: info.page, j: i + 1 })), el4.classList.toggle("mt-retained", !box3.changed), setRect(el4, geometry2.toView(box3));
+          el4.dataset.zone = i, el4.setAttribute("aria-label", w4("regionPage", { i: info.page, j: i + 1 })), el4.classList.toggle("mt-retained", !box3.changed), setRect(el4, geometry2.toView(box3));
         }
     }
     function paintDraft() {
       if (!draft) return;
-      let { block: block2, text: text3, custom, keep } = draft, x = Number(fields2.X.input.value), y = Number(fields2.Y.input.value), size3 = custom ? Number(fields2.Size.input.value) / geometry2.unit : 0, prev = draft.metrics;
-      if (!prev || prev.text !== text3 || prev.size !== size3 || prev.keep !== keep) {
-        let placement = custom ? { size: size3 } : {}, box3 = !keep && text3.trim() && s3.pdf.file.measure?.({ ...block2, translation: text3, keep, placement }, active2());
-        draft.metrics = { text: text3, size: size3, keep, box: box3 || block2 }, !custom && box3 && document.activeElement !== fields2.Size.input && fields2.Size.setValue(clamp6(round(box3.size * geometry2.unit), 1, 720));
+      let { block: block2, text: text5, custom, keep } = draft, x = Number(fields3.X.input.value), y = Number(fields3.Y.input.value), size3 = custom ? Number(fields3.Size.input.value) / geometry2.unit : 0, prev = draft.metrics;
+      if (!prev || prev.text !== text5 || prev.size !== size3 || prev.keep !== keep) {
+        let placement = custom ? { size: size3 } : {}, box3 = !keep && text5.trim() && s3.pdf.file.measure?.({ ...block2, translation: text5, keep, placement }, active2());
+        draft.metrics = { text: text5, size: size3, keep, box: box3 || block2 }, !custom && box3 && document.activeElement !== fields3.Size.input && fields3.Size.setValue(clamp6(round(box3.size * geometry2.unit), 1, 720));
       }
       let r = geometry2.toView(draft.metrics.box);
       keep || (r.x += x / geometry2.width, r.y += y / geometry2.height), setRect(outline, r);
@@ -52043,33 +52804,33 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function refreshControls() {
       if (!s3.pdf || !s3.preserve) return;
       let busy = !!s3.controller, editing = !!draft, locked = drawing || editing;
-      dialog.classList.add("mt-preserving"), dialog.classList.toggle("mt-inspecting", editing), dialog.classList.toggle("mt-reviewing", !!draft?.issue), showPage(), $3("CanvasTools").hidden = !geometry2, $3("Inspector").hidden = !editing, $3("Report").hidden = locked || !detail().kept, $3("CanvasHint").textContent = w3(drawing ? "drawHint" : editing ? "draftHint" : "zoneHint"), canvas.classList.toggle("mt-drawing", drawing), canvas.classList.toggle("mt-selected", editing), zones.classList.toggle("mt-unmarked", !visible), zones.inert = busy || locked, outline.hidden = !editing;
+      dialog.classList.add("mt-preserving"), dialog.classList.toggle("mt-inspecting", editing), dialog.classList.toggle("mt-reviewing", !!draft?.issue), showPage(), $4("CanvasTools").hidden = !geometry2, $4("Inspector").hidden = !editing, $4("Report").hidden = locked || !detail().kept, $4("CanvasHint").textContent = w4(drawing ? "drawHint" : editing ? "draftHint" : "zoneHint"), canvas.classList.toggle("mt-drawing", drawing), canvas.classList.toggle("mt-selected", editing), zones.classList.toggle("mt-unmarked", !visible), zones.inert = busy || locked, outline.hidden = !editing;
       for (let k of ["save", "editing"]) command(k).hidden = busy || locked;
       for (let k of ["applyRegion", "discardRegion"]) command(k).hidden = busy || !editing;
-      if (command("region").hidden = editing, command("undoRegion").hidden = command("hideRegions").hidden = locked, setDisabled(command("undoRegion"), busy || !history.length), setLabel("region", drawing ? "stopRegion" : "region"), setLabel("hideRegions", visible ? "hideRegions" : "showRegions"), locked) for (let el4 of $3("Pdf").querySelectorAll("[data-mt=back],[data-mt=next]")) setDisabled(el4, !0);
-      if ($3("Mask").hidden = !draft?.block.manual, draft?.block.manual && setRect($3("Mask"), geometry2.toView(draft.block)), setLabel("save", "lensSave"), setZoom(zoom), lens.refresh(locked, geometry2), review.refresh(locked, draft), !editing) return;
+      if (command("region").hidden = editing, command("undoRegion").hidden = command("hideRegions").hidden = locked, setDisabled(command("undoRegion"), busy || !s3.history.length), setLabel("region", drawing ? "stopRegion" : "region"), setLabel("hideRegions", visible ? "hideRegions" : "showRegions"), locked) for (let el4 of $4("Pdf").querySelectorAll("[data-mt=back],[data-mt=next]")) setDisabled(el4, !0);
+      if ($4("Mask").hidden = !draft?.block.manual, draft?.block.manual && setRect($4("Mask"), geometry2.toView(draft.block)), setLabel("save", "lensSave"), setZoom(zoom), lens.refresh(locked, geometry2), review.refresh(locked, draft), !editing) return;
       let manual = !!draft.block.manual;
-      fields2.source.setReadonly(busy), fields2.text.setReadonly(busy || draft.keep), fields2.keep.setDisabled(busy), fields2.reviewed.setDisabled(busy), $3("Reviewed").hidden = !(draft.block.confidence < 85) || draft.keep, $3("RegionKeep").hidden = manual, command("removeRegion").hidden = !manual || draft.fresh, command("pickModel").hidden = !!s3.pack, command("regionTranslate").hidden = !s3.pack, $3("PivotBox").hidden = !draft.pivot, $3("PivotText").textContent = draft.pivot || "", $3("OverlayNote").hidden = !manual, $3("OverlayNote").textContent = (draft.block.complex ? w3("complex") + " " : "") + w3("overlayNote");
-      for (let id of ["X", "Y", "Size"]) fields2[id].setDisabled(busy || draft.keep);
+      fields3.source.setReadonly(busy), fields3.text.setReadonly(busy || draft.keep), fields3.keep.setDisabled(busy), fields3.remember.setDisabled(busy || draft.keep), $4("Remember").hidden = draft.keep, fields3.reviewed.setDisabled(busy), $4("Reviewed").hidden = !(draft.block.confidence < 85) || draft.keep, $4("RegionKeep").hidden = manual, command("removeRegion").hidden = !manual || draft.fresh, command("pickModel").hidden = !!s3.pack, command("regionTranslate").hidden = !s3.pack, $4("PivotBox").hidden = !draft.pivot, $4("PivotText").textContent = draft.pivot || "", $4("OverlayNote").hidden = !manual, $4("OverlayNote").textContent = (draft.block.complex ? w4("complex") + " " : "") + w4("overlayNote");
+      for (let id2 of ["X", "Y", "Size"]) fields3[id2].setDisabled(busy || draft.keep);
       for (let k of ["regionTranslate", "resetPlacement"]) setDisabled(command(k), busy || draft.keep);
       paintDraft();
     }
     function initFields() {
-      if (fields2) return;
-      fields2 = {};
-      function area2(host, id, key2) {
-        let f2 = mountComponent("TextArea", $3(host), { rows: 3, sizing: "fixed", sizingToggle: !1, onInput: (value2) => {
-          !draft || s3.controller || (draft[key2] = value2, key2 === "source" ? (draft.block.ocrReviewed = !1, fields2.reviewed.setChecked(!1), draft.pivot = null, $3("PivotBox").hidden = !0, draft.stale = !0) : (draft.stale = !1, paintDraft()), status2(draft.stale ? "regionStale" : ""));
+      if (fields3) return;
+      fields3 = {};
+      function area2(host, id2, key2) {
+        let f2 = mountComponent("TextArea", $4(host), { rows: 3, sizing: "fixed", sizingToggle: !1, onInput: (value2) => {
+          !draft || s3.controller || (draft[key2] = value2, key2 === "source" ? (draft.block.ocrReviewed = !1, fields3.reviewed.setChecked(!1), draft.pivot = null, $4("PivotBox").hidden = !0, draft.stale = !0) : (draft.stale = !1, paintDraft()), status2(draft.stale ? "regionStale" : ""));
         } }), el4 = f2.textarea;
-        return el4.id = "mtRegion" + id, el4.spellcheck = !1, el4.setAttribute("translate", "no"), el4.setAttribute("autocomplete", "off"), el4.dataset.userContent = "", f2;
+        return el4.id = "mtRegion" + id2, el4.spellcheck = !1, el4.setAttribute("translate", "no"), el4.setAttribute("autocomplete", "off"), el4.dataset.userContent = "", f2;
       }
-      fields2.source = area2("RegionFrom", "Source", "source"), fields2.text = area2("RegionTo", "Text", "text"), fields2.reviewed = mountComponent("Checkbox", $3("Reviewed"), { label: w3("qaReviewed"), onChange: (value2) => {
+      fields3.source = area2("RegionFrom", "Source", "source"), fields3.text = area2("RegionTo", "Text", "text"), fields3.remember = mountComponent("Checkbox", $4("Remember"), { label: w4("rememberApply") }), fields3.reviewed = mountComponent("Checkbox", $4("Reviewed"), { label: w4("qaReviewed"), onChange: (value2) => {
         draft && (draft.block.ocrReviewed = value2);
-      } }), fields2.keep = mountComponent("Checkbox", $3("RegionKeep"), { label: w3("keep"), onChange: (value2) => {
+      } }), fields3.keep = mountComponent("Checkbox", $4("RegionKeep"), { label: w4("keep"), onChange: (value2) => {
         draft && (draft.keep = value2, refresh2());
       } });
-      for (let id of ["Size", "X", "Y"]) {
-        let size3 = id === "Size", f2 = fields2[id] = mountComponent("NumberInput", $3("Input" + id), {
+      for (let id2 of ["Size", "X", "Y"]) {
+        let size3 = id2 === "Size", f2 = fields3[id2] = mountComponent("NumberInput", $4("Input" + id2), {
           width: "100%",
           value: size3 ? 12 : 0,
           step: size3 ? 0.5 : 1,
@@ -52081,7 +52842,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             size3 && draft && (draft.custom = !0), paintDraft();
           }
         });
-        f2.input.id = "mtRegion" + id, f2.input.setAttribute("inputmode", "decimal"), f2.input.addEventListener("input", () => {
+        f2.input.id = "mtRegion" + id2, f2.input.setAttribute("inputmode", "decimal"), f2.input.addEventListener("input", () => {
           size3 && draft && (draft.custom = !0), paintDraft();
         });
       }
@@ -52106,13 +52867,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         text: block2.translation || "",
         pivot: block2.pivot,
         custom: !!block2.placement?.size
-      }, drawing = !1, fields2.source.textarea.lang = s3.from, fields2.text.textarea.lang = s3.to, fields2.source.setValue(draft.source), fields2.text.setValue(draft.text), fields2.keep.setChecked(draft.keep), fields2.X.setValue(initial2.x), fields2.Y.setValue(initial2.y), fields2.Size.setValue(initial2.size), fields2.reviewed.setChecked(!!block2.ocrReviewed), $3("Confidence").textContent = Number.isFinite(block2.confidence) ? w3("confidence", { n: Math.round(block2.confidence) }) : "", $3("Inspector").scrollTop = 0, $3("BlockTitle").textContent = issue ? w3("regionPage", { i: s3.pdf.index + 1, j: index + 1 }) : fresh ? w3("newRegion") : w3("regionName", { i: index + 1 }), status2(""), refresh2(), !issue && innerWidth < 860 && $3("Inspector").scrollIntoView({ block: "nearest" });
+      }, drawing = !1, fields3.source.textarea.lang = s3.from, fields3.text.textarea.lang = s3.to, fields3.source.setValue(draft.source), fields3.text.setValue(draft.text), fields3.keep.setChecked(draft.keep), fields3.X.setValue(initial2.x), fields3.Y.setValue(initial2.y), fields3.Size.setValue(initial2.size), fields3.remember.setChecked(!1), fields3.reviewed.setChecked(!!block2.ocrReviewed), $4("Confidence").textContent = Number.isFinite(block2.confidence) ? w4("confidence", { n: Math.round(block2.confidence) }) : "", $4("Inspector").scrollTop = 0, $4("BlockTitle").textContent = issue ? w4("regionPage", { i: s3.pdf.index + 1, j: index + 1 }) : fresh ? w4("newRegion") : w4("regionName", { i: index + 1 }), status2(""), refresh2(), !issue && innerWidth < 860 && $4("Inspector").scrollIntoView({ block: "nearest" });
     }
     async function ocr() {
       let edit2 = draft, r = geometry2.toView(edit2.block), x = Math.max(0, r.x), y = Math.max(0, r.y), rect2 = { x, y, width: Math.min(1, r.x + r.width) - x, height: Math.min(1, r.y + r.height) - y };
       await work(async (signal, onProgress) => {
         let result = await recognizeRegion(s3.original, s3.pdf.index, rect2, { source: s3.from, signal, onProgress });
-        signal.throwIfAborted(), edit2.block.originalText ??= edit2.source, edit2.block.ocrReviewed = !1, fields2.reviewed.setChecked(!1), edit2.block.confidence = result.confidence, edit2.block.ocrText = result.text, result.text.trim() && (result.text !== edit2.source && (edit2.stale = !0, edit2.pivot = null), edit2.source = result.text, fields2.source.setValue(edit2.source), edit2.stale && status2(edit2.text.trim() ? "regionStale" : "regionReady")), edit2.block.manual && (edit2.block.background = result.background, edit2.block.complex = result.complex), $3("Confidence").textContent = result.text.trim() ? w3("confidence", { n: Math.round(result.confidence) }) : w3("noReading"), result.text.trim() || status2("noReading");
+        signal.throwIfAborted(), edit2.block.originalText ??= edit2.source, edit2.block.ocrReviewed = !1, fields3.reviewed.setChecked(!1), edit2.block.confidence = result.confidence, edit2.block.ocrText = result.text, result.text.trim() && (result.text !== edit2.source && (edit2.stale = !0, edit2.pivot = null), edit2.source = result.text, fields3.source.setValue(edit2.source), edit2.stale && status2(edit2.text.trim() ? "regionStale" : "regionReady")), edit2.block.manual && (edit2.block.background = result.background, edit2.block.complex = result.complex), $4("Confidence").textContent = result.text.trim() ? w4("confidence", { n: Math.round(result.confidence) }) : w4("noReading"), result.text.trim() || status2("noReading");
       });
     }
     function translate2() {
@@ -52123,32 +52884,39 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       return work(async (signal, onProgress) => {
         let [result] = await translatePages([{ page: s3.pdf.index + 1, source: edit2.source }], { ...settings(s3), layout: "reflow", signal, onProgress });
-        signal.throwIfAborted(), edit2.text = result.translation, edit2.pivot = result.pivot, edit2.stale = !1, fields2.text.setValue(edit2.text), status2("done");
+        signal.throwIfAborted(), edit2.text = result.translation, edit2.pivot = result.pivot, edit2.stale = !1, fields3.text.setValue(edit2.text), status2("done");
       });
     }
     function modify(mode) {
-      let undo = mode === "undoRegion", remove = mode === "removeRegion";
+      let undo = mode === "undoRegion", remove = mode === "removeRegion", history = s3.history, memory;
       if (undo && !history.length || !undo && !draft) return;
       let previous = history.at(-1), index = undo ? previous.page : s3.pdf.index, page2 = s3.pages[index], blocks = undo ? previous.blocks : page2.blocks.slice();
       if (remove && blocks.splice(draft.index, 1), !remove && !undo) {
-        let { block: block2, source, text: text3, keep, stale: stale2, custom, pivot: pivot2 } = draft;
+        let { block: block2, source, text: text5, keep, stale: stale2, custom, pivot: pivot2 } = draft;
         if (!keep && stale2) {
           status2("regionStale", {}, !0);
           return;
         }
-        let [x, y, size3] = ["X", "Y", "Size"].map((id) => parseFloat(fields2[id].input.value));
-        if (!keep && (!text3.trim() || ![x, y, size3].every(Number.isFinite) || size3 < 1 || size3 > 720)) {
+        let [x, y, size3] = ["X", "Y", "Size"].map((id2) => parseFloat(fields3[id2].input.value));
+        if (!keep && (!text5.trim() || ![x, y, size3].every(Number.isFinite) || size3 < 1 || size3 > 720)) {
           status2("regionInvalid", {}, !0);
           return;
         }
-        if (text3.length > 3e3 || source.length > 2e4) {
+        if (text5.length > 3e3 || source.length > 2e4) {
           status2("limit", {}, !0);
           return;
         }
+        if (!keep && fields3.remember.isChecked())
+          try {
+            memory = s3.desk.memory(source, text5);
+          } catch {
+            status2("invalidEntry", {}, !0);
+            return;
+          }
         let placement = geometry2.move(x, y);
         custom && (placement.size = size3 / geometry2.unit);
         let originalText = block2.originalText ?? block2.source;
-        blocks[draft.index] = { ...block2, originalText, source, translation: text3, edited: !0, pivot: pivot2, keep, placement };
+        blocks[draft.index] = { ...block2, originalText, source, translation: text5, edited: !0, pivot: pivot2, keep, placement };
       }
       return work(async (signal, onProgress) => {
         let pages = s3.pages.slice();
@@ -52158,7 +52926,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           status2("regionFit", {}, !0);
           return;
         }
-        await sheet2({ file, total: pages.length }, index, signal), undo ? history.pop() : (history.push({ page: index, blocks: page2.blocks }), history.length > 20 && history.shift()), s3.pages = pages, s3.index = index, s3.block = clamp6(draft?.index || 0, 0, Math.max(0, blocks.length - 1)), draft = null, drag = null, status2(undo ? "restored" : "applied");
+        await sheet2({ file, total: pages.length }, index, signal), memory && (s3.library = memory), s3.desk.invalidate(!1), undo ? history.pop() : (history.push({ page: index, blocks: page2.blocks }), history.length > 20 && history.shift()), s3.pages = pages, s3.index = index, s3.block = clamp6(draft?.index || 0, 0, Math.max(0, blocks.length - 1)), draft = null, drag = null, status2(undo ? "restored" : memory ? "appliedRemember" : "applied");
       });
     }
     function point2(e) {
@@ -52168,13 +52936,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function move(e) {
       if (!drag || drag.id !== e.pointerId || !canAct()) return;
       let p = point2(e);
-      drawing ? (setRect(outline, rect(drag.start, p)), outline.hidden = !1) : draft && (fields2.X.setValue(round(drag.x + (p.x - drag.start.x) * geometry2.width)), fields2.Y.setValue(round(drag.y + (p.y - drag.start.y) * geometry2.height)), paintDraft());
+      drawing ? (setRect(outline, rect(drag.start, p)), outline.hidden = !1) : draft && (fields3.X.setValue(round(drag.x + (p.x - drag.start.x) * geometry2.width)), fields3.Y.setValue(round(drag.y + (p.y - drag.start.y) * geometry2.height)), paintDraft());
     }
     function cancelDrag() {
-      drag && (draft ? (fields2.X.setValue(drag.x), fields2.Y.setValue(drag.y), paintDraft()) : outline.hidden = !0, drag = null);
+      drag && (draft ? (fields3.X.setValue(drag.x), fields3.Y.setValue(drag.y), paintDraft()) : outline.hidden = !0, drag = null);
     }
     canvas.addEventListener("pointerdown", (e) => {
-      !canAct() || !e.isPrimary || e.button !== 0 || drag || !(drawing || draft && e.target === outline) || (e.preventDefault(), canvas.setPointerCapture(e.pointerId), drag = { id: e.pointerId, start: point2(e), x: fields2?.X.getValue() || 0, y: fields2?.Y.getValue() || 0 });
+      !canAct() || !e.isPrimary || e.button !== 0 || drag || !(drawing || draft && e.target === outline) || (e.preventDefault(), canvas.setPointerCapture(e.pointerId), drag = { id: e.pointerId, start: point2(e), x: fields3?.X.getValue() || 0, y: fields3?.Y.getValue() || 0 });
     }), canvas.addEventListener("pointermove", move), canvas.addEventListener("pointercancel", cancelDrag), canvas.addEventListener("lostpointercapture", cancelDrag), canvas.addEventListener("pointerup", (e) => {
       if (!drag || drag.id !== e.pointerId) return;
       move(e);
@@ -52223,10 +52991,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           translate2();
           break;
         case "pickModel":
-          $3("Pack").click();
+          $4("Pack").click();
           break;
         case "resetPlacement":
-          fields2.X.setValue(0), fields2.Y.setValue(0), fields2.Size.setValue(clamp6(round(geometry2.toView(draft.block).height * geometry2.height * (active2().ocr || draft.block.manual ? 0.88 : 1)), 1, 720)), draft.custom = !1, paintDraft();
+          fields3.X.setValue(0), fields3.Y.setValue(0), fields3.Size.setValue(clamp6(round(geometry2.toView(draft.block).height * geometry2.height * (active2().ocr || draft.block.manual ? 0.88 : 1)), 1, 720)), draft.custom = !1, paintDraft();
           break;
         case "applyRegion":
         case "removeRegion":
@@ -52245,14 +53013,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function escape2() {
       return s3.pdf ? !draft && !drawing ? !s3.controller && (review.escape() || lens.escape()) : (s3.controller ? s3.controller.abort() : dismissDraft(), !0) : !1;
     }
-    return { action: action3, refresh: refreshControls, reset: reset2, escape: escape2 };
+    return { action: action3, refresh: refreshControls, reset: reset2, escape: escape2, locked: () => !!(draft || drawing) };
   }
 
   // js/translation-ui.js
-  var $4 = (id) => document.getElementById("mt" + id), w4 = (key2, params) => t("trans." + key2, params), names = { "zh-Hant": "繁體中文", en: "English", ja: "日本語" }, btn = (key2) => '<button type="button" data-mt="' + key2 + '" data-i18n="trans.' + key2 + '"></button>', plain = (key2, label4) => '<button type="button" data-mt="' + key2 + '">' + label4 + "</button>", row = () => ({ page: 1, source: "", ocr: !1 }), secure = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open";
+  var $5 = (id2) => document.getElementById("mt" + id2), w5 = (key2, params) => t("trans." + key2, params), names = { "zh-Hant": "繁體中文", en: "English", ja: "日本語" }, btn = (key2) => '<button type="button" data-mt="' + key2 + '" data-i18n="trans.' + key2 + '"></button>', plain = (key2, label4) => '<button type="button" data-mt="' + key2 + '">' + label4 + "</button>", row = () => ({ page: 1, source: "", ocr: !1 }), secure = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open";
   function markup2() {
     return `<header><h2 id="mtTitle" data-i18n="trans.title"></h2>${btn("close")}</header>
     <div class="mt-body">
+      ${projectMarkup(btn)}
       <section id="mtEdit">
         <div class="mt-route">
           <div id="mtFrom"></div><button type="button" data-mt="swap" data-i18n-aria-label="trans.swap">⇄</button>
@@ -52279,6 +53048,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           <section><div class="mt-row"><label for="mtSource" data-i18n="trans.source"></label><small id="mtCount"></small></div><div id="mtInput"></div></section>
           <section><div class="mt-row"><label for="mtTranslation" data-i18n="trans.target"></label>${btn("copy")}</div><div id="mtResult"></div></section>
         </div>
+        <div class="mt-actions" id="mtMemoryBar">${btn("remember")}<div id="mtSuggestions" hidden></div></div>
         <details id="mtIntermediate" hidden open><summary data-i18n="trans.english"></summary><pre id="mtEnglish" lang="en" data-user-content></pre></details>
         <div class="mt-row" id="mtExports" hidden>
           <div id="mtBilingual"></div>${plain("txt", "TXT")}${plain("json", "JSON")}${btn("preview")}
@@ -52305,41 +53075,42 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       s3 && (session = null, s3.controller?.abort(), s3.editor?.reset(), d.open && d.close(), destroyWithin(d), d.replaceChildren());
     }
     function status2(key2, params, bad = !1) {
-      $4("Status").textContent = key2 ? w4(key2, params) : "", $4("Status").classList.toggle("mt-error", bad);
+      $5("Status").textContent = key2 ? w5(key2, params) : "", $5("Status").classList.toggle("mt-error", bad);
     }
     function meter(f2, phase, route2) {
       let percent2 = Math.min(100, Math.max(0, Math.floor(f2 * 100))), info = route2 ? (route2.steps > 1 ? route2.step + "/" + route2.steps + " · " : "") + names[route2.from] + " → " + names[route2.to] + " · " : "";
-      $4("Status").textContent = info + w4(phase === "ocr" ? "ocrRun" : phase) + " · " + percent2 + "%", $4("Progress").value = f2;
+      $5("Status").textContent = info + w5(phase === "ocr" ? "ocrRun" : phase) + " · " + percent2 + "%", $5("Progress").value = f2;
     }
     function update() {
       let s3 = session, busy = !!s3.controller, pdf = !!s3.pdf, sheet3 = s3.pages[s3.index], p = current(s3) || row(), n2 = pdf ? s3.pdf.total : s3.pages.length, i = pdf ? s3.pdf.index : s3.index, original = s3.preserve, count = sheet3.blocks?.length || 0;
-      $4("LayoutTools").hidden = !s3.file && !!sheet3.source, $4("LayoutHelp").hidden = !s3.layout.isChecked(), $4("Blocks").hidden = !original, $4("Pair").hidden = original && !count, $4("BlockNav").hidden = !count, $4("Keep").hidden = !count, s3.keep.setChecked(!!p.keep), $4("Position").textContent = w4("block", { i: s3.block + 1, n: count }), $4("Skipped").textContent = count ? sheet3.skipped ? w4("skipped", { n: sheet3.skipped }) : "" : w4("noBlocks"), $4("Skipped").hidden = !$4("Skipped").textContent, $4("Bilingual").hidden = command("txt").hidden = command("json").hidden = original, $4("Note").textContent = w4(original ? "layoutNotice" : "notice");
-      let copy8 = command("copy"), label4 = w4(original ? "copyBlock" : "copy");
+      $5("LayoutTools").hidden = !s3.file && !!sheet3.source, $5("LayoutHelp").hidden = !s3.layout.isChecked(), $5("Blocks").hidden = !original, $5("Pair").hidden = original && !count, $5("BlockNav").hidden = !count, $5("Keep").hidden = !count, s3.keep.setChecked(!!p.keep), $5("Position").textContent = w5("block", { i: s3.block + 1, n: count }), $5("Skipped").textContent = count ? sheet3.skipped ? w5("skipped", { n: sheet3.skipped }) : "" : w5("noBlocks"), $5("Skipped").hidden = !$5("Skipped").textContent, $5("Bilingual").hidden = command("txt").hidden = command("json").hidden = original, $5("Note").textContent = w5(original ? "layoutNotice" : "notice");
+      let copy8 = command("copy"), label4 = w5(original ? "copyBlock" : "copy");
       copy8.getAttribute("aria-label") !== label4 && setButtonLabel(copy8, original ? "trans.copyBlock" : "trans.copy");
       let report = s3.pdf?.file.report, detail = report?.pages[i];
-      if ($4("Report").hidden = !report, report) {
+      if ($5("Report").hidden = !report, report) {
         let pages = report.pages.filter((p2) => p2.kept).map((p2) => p2.page);
-        $4("Summary").textContent = w4("summary", { n: report.changed, k: report.kept }) + (pages.length ? " " + w4("reviewPages", { pages: pages.join(", ") }) : ""), $4("Details").textContent = [
-          detail.indices.length ? w4("retained", { blocks: detail.indices.join(", ") }) : "",
-          detail.skipped ? w4("skipped", { n: detail.skipped }) : ""
+        $5("Summary").textContent = w5("summary", { n: report.changed, k: report.kept }) + (pages.length ? " " + w5("reviewPages", { pages: pages.join(", ") }) : ""), $5("Details").textContent = [
+          detail.indices.length ? w5("retained", { blocks: detail.indices.join(", ") }) : "",
+          detail.skipped ? w5("skipped", { n: detail.skipped }) : ""
         ].filter(Boolean).join(" "), command("reviewBlock").hidden = !detail.indices.length;
       }
-      $4("Edit").hidden = pdf, $4("Pdf").hidden = !pdf, $4("Nav").hidden = s3.pages.length === 1, $4("Via").hidden = !pivoted(s3.from, s3.to), $4("Page").textContent = w4("page", { i: s3.index + 1, n: s3.pages.length }) + (sheet3.ocr ? " · OCR" : ""), $4("Count").textContent = w4("count", { n: p.source.length }), $4("PackLabel").textContent = w4(s3.pack ? "verified" : "pack"), $4("PackIntro").hidden = !!s3.pack, $4("Download").hidden = !!s3.pack || globalThis.Pdf4AgentPrivacy?.sensitive === !0, $4("PackRow").classList.toggle("mt-ready", !!s3.pack), $4("Exports").hidden = !s3.translated, $4("Intermediate").hidden = p.pivot === void 0, $4("English").textContent = p.pivot || "", $4("Progress").hidden = !busy, command("cancel").hidden = !busy, command("run").hidden = pdf || busy, command("save").hidden = command("editing").hidden = !pdf || busy;
+      $5("Edit").hidden = pdf, $5("Pdf").hidden = !pdf, $5("Nav").hidden = s3.pages.length === 1, $5("Via").hidden = !pivoted(s3.from, s3.to), $5("Page").textContent = w5("page", { i: s3.index + 1, n: s3.pages.length }) + (sheet3.ocr ? " · OCR" : ""), $5("Count").textContent = w5("count", { n: p.source.length }), $5("PackLabel").textContent = w5(s3.pack ? "verified" : "pack"), $5("PackIntro").hidden = !!s3.pack, $5("Download").hidden = !!s3.pack || globalThis.Pdf4AgentPrivacy?.sensitive === !0, $5("PackRow").classList.toggle("mt-ready", !!s3.pack), $5("Exports").hidden = !s3.translated, $5("Intermediate").hidden = p.pivot === void 0, $5("English").textContent = p.pivot || "", $5("Progress").hidden = !busy, command("cancel").hidden = !busy, command("run").hidden = pdf || busy, command("save").hidden = command("editing").hidden = !pdf || busy;
       for (let b of d.querySelectorAll("button[data-mt]")) {
         let k = b.dataset.mt;
         setDisabled(b, busy && !["close", "cancel"].includes(k) || k === "back" && i === 0 || k === "next" && i >= n2 - 1 || k === "prevBlock" && s3.block === 0 || k === "nextBlock" && s3.block >= count - 1 || k === "copy" && (!p.translation || p.keep) || k === "run" && !units3(s3).some((q) => q.source.trim()));
       }
       for (let c of [s3.fromSelect, s3.toSelect, s3.ocr, s3.bilingual, s3.layout, s3.keep]) c.setDisabled(busy);
-      s3.input.setReadonly(busy || !!p.keep), s3.result.setReadonly(busy || !s3.translated || !!p.keep), $4("Guide").hidden = command("editOriginal").hidden = !pdf || original || !s3.file, command("applyRegion").hidden = command("discardRegion").hidden = !0, s3.editor.refresh();
+      s3.input.setReadonly(busy || !!p.keep), s3.result.setReadonly(busy || !s3.translated || !!p.keep), $5("Guide").hidden = command("editOriginal").hidden = !pdf || original || !s3.file, command("applyRegion").hidden = command("discardRegion").hidden = !0, s3.editor.refresh(), s3.desk.refresh();
     }
     function page2() {
       let s3 = session, p = current(s3) || row();
-      s3.input.textarea.lang = s3.from, s3.result.textarea.lang = s3.to, s3.input.setValue(p.source), s3.result.setValue(p.translation || ""), s3.input.textarea.placeholder = w4(s3.pages.length > 1 ? "blank" : "input");
+      s3.input.textarea.lang = s3.from, s3.result.textarea.lang = s3.to, s3.input.setValue(p.source), s3.result.setValue(p.translation || ""), s3.input.textarea.placeholder = w5(s3.pages.length > 1 ? "blank" : "input");
       for (let field3 of [s3.input, s3.result]) field3.textarea.scrollTop = 0;
       update();
     }
     function clearTranslation(changedPage) {
       let s3 = session;
+      s3.desk.invalidate();
       for (let p of changedPage ? [changedPage] : units3(s3))
         delete p.translation, delete p.pivot, delete p.edited;
       s3.translated && (s3.translated = !1, status2("changed")), s3.result.setValue(current(s3)?.translation || "");
@@ -52348,52 +53119,52 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let s3 = session;
       s3.controller || s3.from === from && s3.to === to || (s3.from = from, s3.to = to, s3.other = null, clearTranslation(), s3.preserve && !units3(s3).length && (s3.translated = !0), s3.fromSelect.setValue(from), s3.toSelect.setValue(to), page2());
     }
-    function schema(id, key2, value2, onChange) {
-      let field3 = mountComponent("Dropdown", $4(id), {
+    function schema(id2, key2, value2, onChange) {
+      let field3 = mountComponent("Dropdown", $5(id2), {
         width: "100%",
         clearable: !1,
         value: value2,
-        items: languages2.map((lang) => ({ value: lang, label: names[lang] })),
+        items: languages3.map((lang) => ({ value: lang, label: names[lang] })),
         onChange
       });
-      return field3.selector.setAttribute("aria-label", w4(key2)), field3.selector.id = "mt" + id + "Language", field3;
+      return field3.selector.setAttribute("aria-label", w5(key2)), field3.selector.id = "mt" + id2 + "Language", field3;
     }
     function open2(textPages, source = "zh-Hant") {
       if (session || !secure()) return;
-      let pages = textPages?.length ? textPages.map((line, i) => ({ page: i + 1, source: line || "", ocr: !0 })) : [row()], s3 = session = { from: source, to: source === "en" ? "zh-Hant" : "en", pages, index: 0, block: 0, preserve: !1, translated: !1 };
-      setHTML(d, markup2()), s3.editor = previewEditor(s3, { dialog: d, work, status: status2, settings, sheet: sheet2, refresh: update, command }), s3.fromSelect = schema("From", "source", s3.from, (v) => {
+      let pages = textPages?.length ? textPages.map((line, i) => ({ page: i + 1, source: line || "", ocr: !0 })) : [row()], s3 = session = { library: [], history: [], from: source, to: source === "en" ? "zh-Hant" : "en", pages, index: 0, block: 0, preserve: !1, translated: !1 };
+      setHTML(d, markup2()), s3.editor = previewEditor(s3, { dialog: d, work, status: status2, settings, sheet: sheet2, refresh: update, command }), s3.desk = projectDesk(s3, { command, work, page: page2, current, dialog: d, refresh: update, status: status2, download: download3, names }), s3.fromSelect = schema("From", "source", s3.from, (v) => {
         names[v] && route(v, s3.to === v ? s3.from : s3.to);
       }), s3.toSelect = schema("To", "target", s3.to, (v) => {
         names[v] && route(s3.from === v ? s3.to : s3.from, v);
       });
-      for (let [key2, id] of [["ocr", "Ocr"], ["bilingual", "Bilingual"]])
-        s3[key2] = mountComponent("Checkbox", $4(id), { label: w4(key2 === "ocr" ? "ocr" : "parallel"), checked: !0 }), s3[key2].input.id = "mt" + id + "Input";
-      s3.layout = mountComponent("Checkbox", $4("Layout"), { label: w4("layout"), checked: !1, onChange: (value2) => {
+      for (let [key2, id2] of [["ocr", "Ocr"], ["bilingual", "Bilingual"]])
+        s3[key2] = mountComponent("Checkbox", $5(id2), { label: w5(key2 === "ocr" ? "ocr" : "parallel"), checked: !0 }), s3[key2].input.id = "mt" + id2 + "Input";
+      s3.layout = mountComponent("Checkbox", $5("Layout"), { label: w5("layout"), checked: !1, onChange: (value2) => {
         s3.file ? loadFile(s3.file, value2, !0) : update();
-      } }), s3.layout.input.id = "mtLayoutInput", s3.keep = mountComponent("Checkbox", $4("Keep"), { label: w4("keep"), checked: !1, onChange: (value2) => {
+      } }), s3.layout.input.id = "mtLayoutInput", s3.keep = mountComponent("Checkbox", $5("Keep"), { label: w5("keep"), checked: !1, onChange: (value2) => {
         let b = current(s3);
-        !b || !s3.preserve || (b.keep = value2, !value2 && b.translation === void 0 && (s3.translated = !1), update());
+        !b || !s3.preserve || (s3.desk.invalidate(), b.keep = value2, !value2 && b.translation === void 0 && (s3.translated = !1), update());
       } }), s3.keep.input.id = "mtKeepInput";
-      function field3(id, label4, input2) {
-        let c = mountComponent("TextArea", $4(id), {
+      function field3(id2, label4, input2) {
+        let c = mountComponent("TextArea", $5(id2), {
           rows: 9,
           sizing: "fixed",
           sizingToggle: !1,
-          placeholder: w4(input2 ? "input" : "result"),
+          placeholder: w5(input2 ? "input" : "result"),
           onInput: (v) => {
             if (session !== s3 || s3.controller) return;
             let p = current(s3);
-            p && (input2 ? v !== p.source && (s3.preserve && (p.originalText ??= p.source, p.ocrReviewed = !1), p.source = v, clearTranslation(p), s3.file || s3.layout.setChecked(!1)) : s3.translated && (p.translation = v, p.edited = !0), update());
+            p && (input2 ? v !== p.source && (s3.preserve && (p.originalText ??= p.source, p.ocrReviewed = !1), p.source = v, clearTranslation(p), s3.file || s3.layout.setChecked(!1)) : s3.translated && (s3.desk.invalidate(), p.translation = v, p.edited = !0), update());
           }
         });
         return c.textarea.id = "mt" + label4, c.textarea.spellcheck = !1, c.textarea.setAttribute("autocomplete", "off"), c.textarea.setAttribute("translate", "no"), c.textarea.dataset.userContent = "", c;
       }
-      s3.input = field3("Input", "Source", !0), s3.result = field3("Result", "Translation", !1), globalThis.Pdf4AgentPrivacy?.sensitive || ($4("Download").href = "https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/" + translationPack.filename, $4("Download").textContent = w4("download", { n: Math.ceil(translationPack.size / 1048576) })), $4("PackIntro").textContent = w4(globalThis.Pdf4AgentPrivacy?.sensitive ? "offline" : "locally"), $4("Pack").onchange = (e) => {
+      s3.input = field3("Input", "Source", !0), s3.result = field3("Result", "Translation", !1), globalThis.Pdf4AgentPrivacy?.sensitive || ($5("Download").href = "https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/" + translationPack.filename, $5("Download").textContent = w5("download", { n: Math.ceil(translationPack.size / 1048576) })), $5("PackIntro").textContent = w5(globalThis.Pdf4AgentPrivacy?.sensitive ? "offline" : "locally"), $5("Pack").onchange = (e) => {
         let file = e.target.files[0];
         e.target.value = "", file && work(async (signal, onProgress) => {
           await verifyPack(file, { signal, onProgress: (f2) => onProgress(f2, "verify") }), signal.throwIfAborted(), s3.pack = file, status2("verified");
         });
-      }, $4("File").onchange = (e) => {
+      }, $5("File").onchange = (e) => {
         let file = e.target.files[0];
         e.target.value = "", file && loadFile(file, s3.layout.isChecked(), !1);
       }, page2(), status2("intro"), d.showModal(), d.scrollTop = 0;
@@ -52401,12 +53172,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function loadFile(file, preserve, switching) {
       let s3 = session;
       await work(async (signal, onProgress) => {
-        let previous = { pages: s3.pages, index: s3.index, translated: s3.translated, block: s3.block, original: s3.original, preserve: s3.preserve }, next = switching && s3.other;
+        let previous = { pages: s3.pages, history: s3.history, index: s3.index, translated: s3.translated, block: s3.block, original: s3.original, preserve: s3.preserve }, next = switching && s3.other;
         if (!next) {
           let options = { source: s3.from, signal, onProgress: (f2, k) => onProgress(0.99 * f2, k), ocr: s3.ocr.isChecked() }, layout2 = preserve ? await readLayout(file, options) : null, pages = layout2?.pages || await readPages(file, options), empty2 = preserve && !pages.some((p) => p.blocks.length);
           next = { pages, original: layout2?.bytes, preserve, translated: empty2, index: switching ? s3.index : 0, block: 0 };
         }
-        signal.throwIfAborted(), Object.assign(s3, next, { file, other: switching ? previous : null });
+        signal.throwIfAborted(), s3.desk.invalidate(), Object.assign(s3, next, { file, history: next.history || [], other: switching ? previous : null });
         let missing = preserve ? 0 : s3.pages.filter((p) => !p.source.trim()).length;
         status2(missing ? missing === s3.pages.length ? "empty" : "missing" : preserve && !units3(s3).length ? "originalOnly" : switching ? "modes" : "", { n: missing }, missing === s3.pages.length), page2();
       }), session === s3 && s3.file && (s3.layout.setChecked(s3.preserve), update(), switching && s3.preserve === preserve && s3.other?.translated && !s3.translated && s3.pack && units3(s3).some((b) => b.source.trim()) && await translate2());
@@ -52416,14 +53187,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (!s3 || s3.controller || !secure()) return;
       s3.controller = new AbortController();
       let { signal } = s3.controller;
-      $4("Progress").value = 0, status2(""), update();
+      $5("Progress").value = 0, status2(""), update();
       try {
         await fn(signal, (...args) => {
           session === s3 && !signal.aborted && meter(...args);
         });
       } catch (e) {
         if (session !== s3) return;
-        let err = e.message === "pack" ? "invalid" : ["engine", "limit", "empty"].includes(e.message) ? e.message : "failed";
+        let err = e.message === "pack" ? !s3.pack && s3.translated ? "need" : "invalid" : e.message === "project" ? "projectInvalid" : e.message === "library" ? "badLibrary" : ["engine", "limit", "empty"].includes(e.message) ? e.message : "failed";
         status2(signal.aborted ? "cancelled" : err, {}, !signal.aborted);
       } finally {
         session === s3 && (s3.controller = null, update());
@@ -52440,19 +53211,19 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let pages = await translatePages(s3.pages, { ...settings(s3), signal, onProgress });
         signal.throwIfAborted();
         for (let [i, p] of s3.pages.entries()) p.edited && (pages[i] = { ...pages[i], translation: p.translation, edited: !0 });
-        s3.pages = pages, s3.translated = !0, status2("done"), page2(), innerWidth < 700 && (current(s3) ? s3.result.textarea : $4("Blocks")).scrollIntoView({ block: "center" });
+        s3.desk.invalidate(), s3.pages = pages, s3.translated = !0, status2("done"), page2(), innerWidth < 700 && (current(s3) ? s3.result.textarea : $5("Blocks")).scrollIntoView({ block: "center" });
       });
     }
     function download3(file) {
       let link = document.createElement("a");
       link.href = URL.createObjectURL(new Blob([file.bytes], { type: file.mime })), link.download = file.name, document.body.append(link), link.click(), link.remove(), setTimeout(() => URL.revokeObjectURL(link.href), 6e4);
     }
-    function output(format) {
+    function output(format2) {
       let s3 = session;
       if (s3.translated)
         return work(async (signal, onProgress) => {
-          let clean4 = s3.pages.map(({ edited, ...page3 }) => page3), file = await exportTranslation(clean4, { ...settings(s3), format, signal, onProgress });
-          if (signal.throwIfAborted(), format === "pdf") {
+          let clean4 = s3.pages.map(({ edited, ...page3 }) => page3), file = await exportTranslation(clean4, { ...settings(s3), format: format2, signal, onProgress });
+          if (signal.throwIfAborted(), format2 === "pdf") {
             let { pageCount } = await PDFTools.inspectPDF(file.bytes);
             signal.throwIfAborted(), await sheet2({ file, total: pageCount }, s3.preserve ? s3.index : 0, signal);
           } else download3(file);
@@ -52461,19 +53232,19 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     async function sheet2(pdf, i, signal) {
       let preview = await PDFTools.thumbnail(pdf.file.bytes, i, 1.25);
-      signal.throwIfAborted(), session.pdf = { ...pdf, index: i }, $4("PageImage").src = preview.url, $4("Sheet").textContent = $4("PageImage").alt = w4("page", { i: i + 1, n: pdf.total }), d.scrollTop = 0;
+      signal.throwIfAborted(), session.pdf = { ...pdf, index: i }, $5("PageImage").src = preview.url, $5("Sheet").textContent = $5("PageImage").alt = w5("page", { i: i + 1, n: pdf.total }), d.scrollTop = 0;
     }
     if (d.addEventListener("click", async (event) => {
       let key2 = event.target.closest("[data-mt]")?.dataset.mt, s3 = session;
       if (!(!key2 || !s3)) {
         if (key2 === "cancel") return s3.controller?.abort();
         if (key2 === "close") return dismiss();
-        if (!(s3.controller || !secure()) && !s3.editor.action(key2))
-          if (key2 === "select") $4("Pack").click();
-          else if (key2 === "upload") $4("File").click();
+        if (!(s3.controller || !secure()) && !(s3.editor.action(key2) || s3.desk.action(key2)))
+          if (key2 === "select") $5("Pack").click();
+          else if (key2 === "upload") $5("File").click();
           else if (key2 === "swap") route(s3.to, s3.from);
           else if (key2 === "reset")
-            Object.assign(s3, { pages: [row()], index: 0, block: 0, translated: !1, original: null, file: null, preserve: !1, other: null }), s3.layout.setChecked(!1), page2(), status2("intro"), s3.input.focus();
+            s3.desk.invalidate(), Object.assign(s3, { pages: [row()], index: 0, block: 0, translated: !1, original: null, file: null, preserve: !1, other: null }), s3.layout.setChecked(!1), page2(), status2("intro"), s3.input.focus();
           else if (key2 === "back" || key2 === "next") {
             let offset = key2 === "back" ? -1 : 1;
             if (s3.pdf) return work((signal) => sheet2(s3.pdf, s3.pdf.index + offset, signal));
@@ -52487,17 +53258,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             } catch {
               session === s3 && (s3.result.textarea.select(), status2("selected"));
             }
-          else key2 === "preview" ? output("pdf") : key2 === "editOriginal" ? (s3.pdf = null, $4("PageImage").removeAttribute("src"), s3.layout.setChecked(!0), page2(), await loadFile(s3.file, !0, !0), session === s3 && s3.preserve && s3.translated && !s3.controller && await output("pdf")) : key2 === "editing" || key2 === "reviewBlock" ? (s3.preserve && (s3.pdf.index !== s3.index && (s3.block = 0), s3.index = s3.pdf.index, key2 === "reviewBlock" && (s3.block = s3.pdf.file.report.pages[s3.index].indices[0] - 1)), s3.editor.reset(), s3.pdf = null, $4("PageImage").removeAttribute("src"), d.scrollTop = 0, status2(""), page2()) : key2 === "save" ? download3(s3.pdf.file) : (key2 === "txt" || key2 === "json") && output(key2);
+          else key2 === "preview" ? output("pdf") : key2 === "editOriginal" ? (s3.pdf = null, $5("PageImage").removeAttribute("src"), s3.layout.setChecked(!0), page2(), await loadFile(s3.file, !0, !0), session === s3 && s3.preserve && s3.translated && !s3.controller && await output("pdf")) : key2 === "editing" || key2 === "reviewBlock" ? (s3.preserve && (s3.pdf.index !== s3.index && (s3.block = 0), s3.index = s3.pdf.index, key2 === "reviewBlock" && (s3.block = s3.pdf.file.report.pages[s3.index].indices[0] - 1)), s3.editor.reset(), s3.pdf = null, $5("PageImage").removeAttribute("src"), d.scrollTop = 0, status2(""), page2()) : key2 === "save" ? download3(s3.pdf.file) : (key2 === "txt" || key2 === "json") && output(key2);
       }
     }), d.addEventListener("cancel", (e) => {
-      session?.editor.escape() ? e.preventDefault() : dismiss();
+      session?.desk.escape() || session?.editor.escape() ? e.preventDefault() : dismiss();
     }), d.addEventListener("close", () => {
       d.open || dismiss();
     }), window.addEventListener("pagehide", dismiss), globalThis.Pdf4AgentPrivacy?.sensitive) {
-      let check6 = () => {
+      let check7 = () => {
         secure() || dismiss();
       };
-      window.addEventListener("online", check6), new MutationObserver(check6).observe(document.documentElement, { attributes: !0, attributeFilter: ["data-privacy-gate"] });
+      window.addEventListener("online", check7), new MutationObserver(check7).observe(document.documentElement, { attributes: !0, attributeFilter: ["data-privacy-gate"] });
     }
     return open2;
   }
@@ -52517,46 +53288,46 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     limit: ["超過欄位擷取上限，請縮小選取範圍或分批處理。", "Field extraction limit exceeded. Use smaller regions or batches.", "項目抽出の上限を超えました。範囲またはバッチを小さくしてください。"],
     format: ["請選擇 JSON、CSV 或 XLSX。", "Choose JSON, CSV or XLSX.", "JSON、CSV または XLSX を選択してください。"],
     reading: ["正在讀取欄位…", "Reading fields…", "項目を読み込み中…"]
-  }, tr = (locale, key2) => messages2[key2][locale === "zh-TW" ? 0 : locale === "ja" ? 2 : 1], fail2 = (locale, key2) => {
+  }, tr = (locale, key2) => messages2[key2][locale === "zh-TW" ? 0 : locale === "ja" ? 2 : 1], fail3 = (locale, key2) => {
     throw Object.assign(new Error(tr(locale, key2)), { code: "VALIDATION_ERROR" });
-  }, validKeys = (value2, keys2) => value2 && typeof value2 == "object" && !Array.isArray(value2) && [Object.prototype, null].includes(Object.getPrototypeOf(value2)) && Object.keys(value2).every((k) => keys2.includes(k)), isName = (s3) => typeof s3 == "string" && s3.length <= 128 && s3.trim() && !/[\x00-\x1f\x7f]/.test(s3) && !["__proto__", "constructor", "prototype"].includes(s3.trim()), fieldTypes = Object.freeze(["text", "number", "date", "phone"]), fieldOcr = Object.freeze(["off", "chi_tra", "eng", "jpn"]);
+  }, validKeys = (value2, keys3) => value2 && typeof value2 == "object" && !Array.isArray(value2) && [Object.prototype, null].includes(Object.getPrototypeOf(value2)) && Object.keys(value2).every((k) => keys3.includes(k)), isName = (s3) => typeof s3 == "string" && s3.length <= 128 && s3.trim() && !/[\x00-\x1f\x7f]/.test(s3) && !["__proto__", "constructor", "prototype"].includes(s3.trim()), fieldTypes = Object.freeze(["text", "number", "date", "phone"]), fieldOcr = Object.freeze(["off", "chi_tra", "eng", "jpn"]);
   function validateTemplate(template, locale = "en") {
-    template == null && (template = { version: 1, mode: "acroform" }), (!validKeys(template, ["version", "mode", "fields", "ocr"]) || template.version !== 1 || !["acroform", "regions"].includes(template.mode)) && fail2(locale, "template");
-    let { mode, fields: fields2 = [], ocr = "off" } = template;
-    (!fieldOcr.includes(ocr) || !Array.isArray(fields2) || fields2.length > 100 || mode === "acroform" && (fields2.length || ocr !== "off")) && fail2(locale, "template");
-    let names2 = /* @__PURE__ */ new Set(), normalized = fields2.map((field3) => {
-      validKeys(field3, ["name", "type", "page", "x", "y", "width", "height", "after"]) || fail2(locale, "template");
+    template == null && (template = { version: 1, mode: "acroform" }), (!validKeys(template, ["version", "mode", "fields", "ocr"]) || template.version !== 1 || !["acroform", "regions"].includes(template.mode)) && fail3(locale, "template");
+    let { mode, fields: fields3 = [], ocr = "off" } = template;
+    (!fieldOcr.includes(ocr) || !Array.isArray(fields3) || fields3.length > 100 || mode === "acroform" && (fields3.length || ocr !== "off")) && fail3(locale, "template");
+    let names2 = /* @__PURE__ */ new Set(), normalized = fields3.map((field3) => {
+      validKeys(field3, ["name", "type", "page", "x", "y", "width", "height", "after"]) || fail3(locale, "template");
       let { name, type = "text", page: page2 = 1, x, y, width: width2, height: height2, after = "" } = field3;
-      return (!isName(name) || names2.has(name.trim())) && fail2(locale, "name"), names2.add(name.trim()), (!fieldTypes.includes(type) || typeof after != "string" || after.length > 80 || /[\x00-\x1f\x7f]/.test(after)) && fail2(locale, "template"), (!Number.isInteger(page2) || page2 < 1 || page2 > 1e4 || ![x, y, width2, height2].every(Number.isFinite) || x < 0 || y < 0 || width2 <= 0 || height2 <= 0 || x + width2 > 1.00000001 || y + height2 > 1.00000001) && fail2(locale, "region"), { name: name.trim(), type, page: page2, x, y, width: width2, height: height2, ...after.trim() ? { after: after.trim() } : {} };
+      return (!isName(name) || names2.has(name.trim())) && fail3(locale, "name"), names2.add(name.trim()), (!fieldTypes.includes(type) || typeof after != "string" || after.length > 80 || /[\x00-\x1f\x7f]/.test(after)) && fail3(locale, "template"), (!Number.isInteger(page2) || page2 < 1 || page2 > 1e4 || ![x, y, width2, height2].every(Number.isFinite) || x < 0 || y < 0 || width2 <= 0 || height2 <= 0 || x + width2 > 1.00000001 || y + height2 > 1.00000001) && fail3(locale, "region"), { name: name.trim(), type, page: page2, x, y, width: width2, height: height2, ...after.trim() ? { after: after.trim() } : {} };
     });
     return { version: 1, mode, fields: normalized, ocr };
   }
   function checkSize(rows, locale) {
-    (!Array.isArray(rows) || !rows.length || rows.length > 1e4) && fail2(locale, "limit");
-    let keys2 = /* @__PURE__ */ new Set(), total = 0;
+    (!Array.isArray(rows) || !rows.length || rows.length > 1e4) && fail3(locale, "limit");
+    let keys3 = /* @__PURE__ */ new Set(), total = 0;
     for (let row2 of rows) {
-      (!row2 || typeof row2 != "object" || Array.isArray(row2)) && fail2(locale, "format");
+      (!row2 || typeof row2 != "object" || Array.isArray(row2)) && fail3(locale, "format");
       for (let [name, value2] of Object.entries(row2)) {
-        isName(name) || fail2(locale, "name"), value2 != null && !["string", "number", "boolean"].includes(typeof value2) && fail2(locale, "format"), typeof value2 == "number" && !Number.isFinite(value2) && fail2(locale, "format");
+        isName(name) || fail3(locale, "name"), value2 != null && !["string", "number", "boolean"].includes(typeof value2) && fail3(locale, "format"), typeof value2 == "number" && !Number.isFinite(value2) && fail3(locale, "format");
         let length = String(value2 ?? "").length;
-        total += length + name.length, keys2.add(name), (keys2.size > 1e3 || length > 32767 || total > 16e6) && fail2(locale, "limit");
+        total += length + name.length, keys3.add(name), (keys3.size > 1e3 || length > 32767 || total > 16e6) && fail3(locale, "limit");
       }
     }
-    return (!keys2.size || rows.length * keys2.size > 5e5) && fail2(locale, "limit"), Array.from(keys2);
+    return (!keys3.size || rows.length * keys3.size > 5e5) && fail3(locale, "limit"), Array.from(keys3);
   }
   function csvCell(value2) {
-    let text3 = String(value2 ?? "");
-    return typeof value2 == "string" && /^(?:[\t\r\n]|[\s\u200b-\u200f]*[=+\-@＝＋－＠])/u.test(text3) && (text3 = "'" + text3), '"' + text3.replaceAll('"', '""') + '"';
+    let text5 = String(value2 ?? "");
+    return typeof value2 == "string" && /^(?:[\t\r\n]|[\s\u200b-\u200f]*[=+\-@＝＋－＠])/u.test(text5) && (text5 = "'" + text5), '"' + text5.replaceAll('"', '""') + '"';
   }
-  async function exportRows(rows, format = "json", locale = "en") {
-    let keys2 = checkSize(rows, locale), utf8 = new TextEncoder();
-    if (format === "json") return utf8.encode(JSON.stringify(rows, null, 2) + `
+  async function exportRows(rows, format2 = "json", locale = "en") {
+    let keys3 = checkSize(rows, locale), utf8 = new TextEncoder();
+    if (format2 === "json") return utf8.encode(JSON.stringify(rows, null, 2) + `
 `);
-    let matrix2 = [keys2, ...rows.map((row2) => keys2.map((key2) => Object.hasOwn(row2, key2) ? row2[key2] ?? "" : ""))];
-    if (format === "csv") return utf8.encode("\uFEFF" + matrix2.map((row2) => row2.map(csvCell).join(",")).join(`\r
+    let matrix2 = [keys3, ...rows.map((row2) => keys3.map((key2) => Object.hasOwn(row2, key2) ? row2[key2] ?? "" : ""))];
+    if (format2 === "csv") return utf8.encode("\uFEFF" + matrix2.map((row2) => row2.map(csvCell).join(",")).join(`\r
 `) + `\r
 `);
-    format !== "xlsx" && fail2(locale, "format");
+    format2 !== "xlsx" && fail3(locale, "format");
     let page2 = { number: 1, width: 600, height: 800, sheetName: "Fields", tables: [{ rows: matrix2.map((row2, i) => row2.map((value2, j) => ({ value: value2, bold: i === 0, x: j * 150 }))) }] };
     return (await write("xlsx", { pages: [page2] })).bytes;
   }
@@ -52565,17 +53336,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     signal?.throwIfAborted(), onProgress?.(0, tr(language2, "reading"));
     let row2 = /* @__PURE__ */ Object.create(null);
     if (spec.mode === "acroform") {
-      let fields2 = await globalThis.PDFAdvanced.inspectForms(bytes2, { locale: language2 });
+      let fields3 = await globalThis.PDFAdvanced.inspectForms(bytes2, { locale: language2 });
       signal?.throwIfAborted();
-      for (let { name, type, value: value2 } of fields2)
-        type === "unsupported" || type === "signature" || ((!isName(name) || Object.hasOwn(row2, name)) && fail2(language2, "name"), row2[name] = Array.isArray(value2) ? value2.join(`
+      for (let { name, type, value: value2 } of fields3)
+        type === "unsupported" || type === "signature" || ((!isName(name) || Object.hasOwn(row2, name)) && fail3(language2, "name"), row2[name] = Array.isArray(value2) ? value2.join(`
 `) : value2);
-      Object.keys(row2).length || fail2(language2, "missing");
+      Object.keys(row2).length || fail3(language2, "missing");
     } else {
-      spec.fields.length || fail2(language2, "fields");
-      let text3 = await readRegions(bytes2, spec, context2);
+      spec.fields.length || fail3(language2, "fields");
+      let text5 = await readRegions(bytes2, spec, context2);
       spec.fields.forEach((field3, index) => {
-        let raw3 = text3[index].trim();
+        let raw3 = text5[index].trim();
         if (field3.after) {
           let line = raw3.split(/\r?\n/).find((candidate2) => candidate2.includes(field3.after));
           if (line === void 0) {
@@ -52627,14 +53398,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let doc = await loading.promise;
       return signal?.throwIfAborted(), doc;
     } catch {
-      await stop(), signal?.throwIfAborted(), fail2(language2, "file");
+      await stop(), signal?.throwIfAborted(), fail3(language2, "file");
     } finally {
       signal?.removeEventListener("abort", stop);
     }
   }
-  async function paintFieldCanvas(page2, canvas, { scale, region, signal }) {
+  async function paintFieldCanvas(page2, canvas, { scale, region: region2, signal }) {
     signal?.throwIfAborted();
-    let viewport = page2.getViewport({ scale }), { width: width2, height: height2, x, y } = region || { width: 1, height: 1, x: 0, y: 0 };
+    let viewport = page2.getViewport({ scale }), { width: width2, height: height2, x, y } = region2 || { width: 1, height: 1, x: 0, y: 0 };
     canvas.width = Math.max(1, Math.ceil(viewport.width * width2)), canvas.height = Math.max(1, Math.ceil(viewport.height * height2));
     let task = page2.render({
       canvasContext: canvas.getContext("2d", { alpha: !1 }),
@@ -52653,7 +53424,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let ctx = document.createElement("canvas").getContext("2d"), measures = /* @__PURE__ */ new Map(), runs = [], [a, b, c, d, e, f2] = view.transform, length = 0;
     for (let item of content.items) {
       if (!item.str?.trim() || !item.transform?.every(Number.isFinite)) continue;
-      length += item.str.length, length > 25e4 && fail2(language2, "limit");
+      length += item.str.length, length > 25e4 && fail3(language2, "limit");
       let [u, v, r, s3, x, y] = item.transform, angle = Math.atan2(b * u + d * v, a * u + c * v), advance = Math.max(0.1, Math.abs(item.width) * Math.hypot(a, b)), font2 = content.styles[item.fontName] || {}, height2 = Math.max(1, Math.hypot(a * r + c * s3, b * r + d * s3)), offset = Number.isFinite(font2.ascent) ? Math.max(0.1, Math.min(0.6, font2.ascent - 0.5)) : 0.32, px9 = a * x + c * y + e + offset * (a * r + c * s3), py = b * x + d * y + f2 + offset * (b * r + d * s3), family = /mono/i.test(font2.fontFamily) ? "monospace" : /sans/i.test(font2.fontFamily) ? "sans-serif" : "serif";
       ctx.font = "48px " + family;
       let chars = Array.from(item.str), weights = [], total = 0;
@@ -52672,12 +53443,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let { chars, weights, total, px: px9, py, angle, advance, height: height2, rtl } of runs) {
       let dx = Math.cos(angle) * advance, dy = Math.sin(angle) * advance;
       if (Math.max(px9, px9 + dx) < x0 || Math.min(px9, px9 + dx) > x1 || Math.max(py, py + dy) < y0 || Math.min(py, py + dy) > y1) continue;
-      let text3 = "";
+      let text5 = "";
       for (let index = 0; index < chars.length; index++) {
         let ratio = rtl ? 1 - weights[index] / total : weights[index] / total, x = px9 + ratio * dx, y = py + ratio * dy;
-        x >= x0 && x <= x1 && y >= y0 && y <= y1 && (text3 += chars[index]);
+        x >= x0 && x <= x1 && y >= y0 && y <= y1 && (text5 += chars[index]);
       }
-      text3.trim() && selected2.push({ text: text3, px: px9, py, angle, advance, height: height2 });
+      text5.trim() && selected2.push({ text: text5, px: px9, py, angle, advance, height: height2 });
     }
     if (!selected2.length) return "";
     let axis = selected2.reduce((a, b) => a.advance >= b.advance ? a : b).angle, c = Math.cos(axis), s3 = Math.sin(axis);
@@ -52698,27 +53469,27 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }).join(`
 `);
   }
-  async function readRegions(bytes2, { fields: fields2, ocr }, { signal, language: language2 = "en", onProgress }) {
-    let doc = await openFieldPdf(bytes2, signal, language2), texts = fields2.map(() => ""), pending2 = [], crops, area2 = 0;
+  async function readRegions(bytes2, { fields: fields3, ocr }, { signal, language: language2 = "en", onProgress }) {
+    let doc = await openFieldPdf(bytes2, signal, language2), texts = fields3.map(() => ""), pending2 = [], crops, area2 = 0;
     try {
-      let pages = Array.from(new Set(fields2.map((field3) => field3.page)));
-      pages.some((n2) => n2 > doc.numPages) && fail2(language2, "region");
+      let pages = Array.from(new Set(fields3.map((field3) => field3.page)));
+      pages.some((n2) => n2 > doc.numPages) && fail3(language2, "region");
       for (let [i, n2] of pages.entries()) {
         signal?.throwIfAborted();
         let page2 = await doc.getPage(n2);
         try {
           let view = page2.getViewport({ scale: 1 });
-          [view.width, view.height].every((v) => Number.isFinite(v) && v > 0) || fail2(language2, "region");
+          [view.width, view.height].every((v) => Number.isFinite(v) && v > 0) || fail3(language2, "region");
           let runs = textRuns(await page2.getTextContent(), view, language2);
-          for (let [index, field3] of fields2.entries()) {
+          for (let [index, field3] of fields3.entries()) {
             if (field3.page !== n2 || (signal?.throwIfAborted(), texts[index] = regionText(runs, view, field3), texts[index] || ocr === "off")) continue;
             let width2 = Math.ceil(view.width * field3.width * 3), height2 = Math.ceil(view.height * field3.height * 3);
-            area2 += width2 * height2, (width2 > 16384 || height2 > 16384 || width2 * height2 > 16e6 || area2 > 64e6) && fail2(language2, "limit");
+            area2 += width2 * height2, (width2 > 16384 || height2 > 16384 || width2 * height2 > 16e6 || area2 > 64e6) && fail3(language2, "limit");
             let canvas = document.createElement("canvas");
             try {
               await paintFieldCanvas(page2, canvas, { scale: 3, region: field3, signal });
               let png = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-              png || fail2(language2, "limit"), crops ??= await globalThis.PDFLib.PDFDocument.create();
+              png || fail3(language2, "limit"), crops ??= await globalThis.PDFLib.PDFDocument.create();
               let image2 = await crops.embedPng(await png.arrayBuffer());
               crops.addPage([width2, height2]).drawImage(image2, { x: 0, y: 0, width: width2, height: height2 }), pending2.push(index);
             } finally {
@@ -52749,14 +53520,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/workflow.js
-  var MiB = 1024 * 1024, workflowLimits = Object.freeze({
+  var MiB2 = 1024 * 1024, workflowLimits = Object.freeze({
     files: 100,
-    fileBytes: 64 * MiB,
-    totalBytes: 128 * MiB,
+    fileBytes: 64 * MiB2,
+    totalBytes: 128 * MiB2,
     results: 500,
-    outputBytes: 256 * MiB,
+    outputBytes: 256 * MiB2,
     pages: 1e3,
-    glmBytes: 1024 * MiB
+    glmBytes: 1024 * MiB2
   }), messages3 = {
     plan: ["請選取有效的第 1 版工作流程，步驟不可重複。", "Use a valid version 1 workflow with no repeated steps.", "各ステップを一度だけ使用するバージョン 1 のワークフローを指定してください。"],
     ocr: ["請確認辨識模式、語言及解析度。", "Check the OCR mode, language and resolution.", "認識モード、言語、解像度を確認してください。"],
@@ -52773,55 +53544,55 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     empty: ["未找到可擷取的表單欄位。", "No extractable form fields found.", "抽出できるフォーム項目がありません。"],
     noText: ["找不到文字，請先加入 OCR 步驟或調整辨識設定。", "No text found. Add OCR first or change the recognition settings.", "テキストがありません。先に OCR を実行するか認識設定を変更してください。"]
   }, translate = (locale) => (key2) => messages3[key2][locale === "ja" ? 2 : locale === "en" ? 1 : 0];
-  function fail3(message, code = "VALIDATION_ERROR") {
+  function fail4(message, code = "VALIDATION_ERROR") {
     throw Object.assign(new Error(message), { code });
   }
-  function check3(value2, message) {
-    value2 || fail3(message);
+  function check4(value2, message) {
+    value2 || fail4(message);
   }
   function capacity(condition, t2) {
-    condition || fail3(t2("limit"), "RESOURCE_LIMIT");
+    condition || fail4(t2("limit"), "RESOURCE_LIMIT");
   }
-  var simple = (value2) => value2 !== null && typeof value2 == "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value2)), keys = (value2, allowed) => simple(value2) && Object.keys(value2).every((key2) => allowed.includes(key2)), string = (value2, max) => typeof value2 == "string" && value2.length <= max && !/[\x00-\x1f\x7f]/.test(value2), builtins = /* @__PURE__ */ new Set(["name", "part", "index", "firstLine"]), extensions = ["json", "csv", "xlsx"];
+  var simple = (value2) => value2 !== null && typeof value2 == "object" && [Object.prototype, null].includes(Object.getPrototypeOf(value2)), keys2 = (value2, allowed) => simple(value2) && Object.keys(value2).every((key2) => allowed.includes(key2)), string = (value2, max) => typeof value2 == "string" && value2.length <= max && !/[\x00-\x1f\x7f]/.test(value2), builtins = /* @__PURE__ */ new Set(["name", "part", "index", "firstLine"]), extensions = ["json", "csv", "xlsx"];
   function pattern(value2, seen, t2) {
-    check3(string(value2, 120) && value2.trim() && !/[/\\]/.test(value2) && !/^\.+$/.test(value2.trim()), t2("pattern"));
-    let rest = value2.replace(/\{([^{}]*)\}/gu, (_, key2) => (builtins.has(key2) || (check3(key2.replace(/^field:/, "").trim(), t2("pattern")), check3(seen.has("extract"), t2("order"))), ""));
-    return check3(!/[{}]/.test(rest), t2("pattern")), value2.trim();
+    check4(string(value2, 120) && value2.trim() && !/[/\\]/.test(value2) && !/^\.+$/.test(value2.trim()), t2("pattern"));
+    let rest = value2.replace(/\{([^{}]*)\}/gu, (_, key2) => (builtins.has(key2) || (check4(key2.replace(/^field:/, "").trim(), t2("pattern")), check4(seen.has("extract"), t2("order"))), ""));
+    return check4(!/[{}]/.test(rest), t2("pattern")), value2.trim();
   }
   function validatePlan(plan, locale = "zh-TW") {
     let t2 = translate(locale);
-    check3(keys(plan, ["version", "steps"]) && plan.version === 1 && Array.isArray(plan.steps) && plan.steps.length >= 1 && plan.steps.length <= 5, t2("plan"));
+    check4(keys2(plan, ["version", "steps"]) && plan.version === 1 && Array.isArray(plan.steps) && plan.steps.length >= 1 && plan.steps.length <= 5, t2("plan"));
     let seen = /* @__PURE__ */ new Set(), steps = [];
     for (let step of plan.steps) {
-      check3(simple(step) && !seen.has(step.type), t2("plan"));
+      check4(simple(step) && !seen.has(step.type), t2("plan"));
       let { type } = step;
       if (seen.add(type), type === "ocr") {
         let { ocrMode = "print", language: language2 = "chi_tra", layout: layout2 = "auto", scale, smartCorrection = !0 } = step;
-        check3(keys(step, ["type", "ocrMode", "language", "layout", "scale", "smartCorrection"]) && ["print", "handwriting", "glm"].includes(ocrMode) && ["eng", "chi_tra", "jpn"].includes(language2) && ["auto", "block", "line"].includes(layout2) && (scale === void 0 || [1, 1.5, 2, 3].includes(scale)) && typeof smartCorrection == "boolean", t2("ocr")), steps.push({ type, ocrMode, language: language2, layout: layout2, smartCorrection, ...scale !== void 0 ? { scale } : {} });
+        check4(keys2(step, ["type", "ocrMode", "language", "layout", "scale", "smartCorrection"]) && ["print", "handwriting", "glm"].includes(ocrMode) && ["eng", "chi_tra", "jpn"].includes(language2) && ["auto", "block", "line"].includes(layout2) && (scale === void 0 || [1, 1.5, 2, 3].includes(scale)) && typeof smartCorrection == "boolean", t2("ocr")), steps.push({ type, ocrMode, language: language2, layout: layout2, smartCorrection, ...scale !== void 0 ? { scale } : {} });
       } else if (type === "split") {
         let { pages = 1 } = step;
-        keys(step, ["type", "pages"]) && Number.isInteger(pages) && pages > 0 && pages <= workflowLimits.pages ? steps.push({ type, pages }) : (check3(keys(step, ["type", "keyword"]) && string(step.keyword, 100) && step.keyword.trim(), t2("split")), steps.push({ type, keyword: step.keyword.trim() }));
+        keys2(step, ["type", "pages"]) && Number.isInteger(pages) && pages > 0 && pages <= workflowLimits.pages ? steps.push({ type, pages }) : (check4(keys2(step, ["type", "keyword"]) && string(step.keyword, 100) && step.keyword.trim(), t2("split")), steps.push({ type, keyword: step.keyword.trim() }));
       } else if (type === "extract") {
-        let { format = "all" } = step;
-        check3(keys(step, ["type", "format", "template"]) && (format === "all" || extensions.includes(format)), t2("extract"));
+        let { format: format2 = "all" } = step;
+        check4(keys2(step, ["type", "format", "template"]) && (format2 === "all" || extensions.includes(format2)), t2("extract"));
         let template = validateTemplate(step.template, locale);
-        check3(template.mode !== "regions" || template.fields?.length, t2("extract")), steps.push({ type, template, format });
+        check4(template.mode !== "regions" || template.fields?.length, t2("extract")), steps.push({ type, template, format: format2 });
       } else if (type === "rename") {
-        check3(keys(step, ["type", "pattern"]), t2("pattern"));
+        check4(keys2(step, ["type", "pattern"]), t2("pattern"));
         let { pattern: value2 = "{name}-{part}" } = step;
         steps.push({ type, pattern: pattern(value2, seen, t2) });
       } else if (type === "folder") {
         let { keyword = "", otherwise = "Other", pattern: value2 = "{name}" } = step;
-        check3(keys(step, ["type", "keyword", "pattern", "otherwise"]), t2("pattern")), check3(string(keyword, 100), t2("keyword")), steps.push({ type, pattern: pattern(value2, seen, t2), keyword: keyword.trim(), otherwise: pattern(otherwise, seen, t2) });
-      } else fail3(t2("plan"));
+        check4(keys2(step, ["type", "keyword", "pattern", "otherwise"]), t2("pattern")), check4(string(keyword, 100), t2("keyword")), steps.push({ type, pattern: pattern(value2, seen, t2), keyword: keyword.trim(), otherwise: pattern(otherwise, seen, t2) });
+      } else fail4(t2("plan"));
     }
     return { version: 1, steps };
   }
-  var encoder = new TextEncoder();
+  var encoder3 = new TextEncoder();
   function segment(value2, maxBytes = 156) {
     let clean4 = String(value2).normalize("NFKC").replace(/[\x00-\x1f\x7f-\x9f<>:"/\\|?*\u202a-\u202e\u2066-\u2069]/gu, "_").replace(/^[. ]+/u, "").replace(/\s+/gu, " ").trim(), result = "", total = 0;
     for (let char of clean4) {
-      if (total += encoder.encode(char).length, total > maxBytes) break;
+      if (total += encoder3.encode(char).length, total > maxBytes) break;
       result += char;
     }
     return result = result.replace(/[. ]+$/u, "") || "_", /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9]|conin\$|conout\$)(?:\s*\.|$)/iu.test(result) && (result = "_" + result), result;
@@ -52844,9 +53615,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     try {
       doc = await globalThis.PDFLib.PDFDocument.load(bytes2, { updateMetadata: !1, ignoreEncryption: !1 }), count = doc.getPageCount();
     } catch {
-      fail3(t2("invalid"), "INVALID_PDF");
+      fail4(t2("invalid"), "INVALID_PDF");
     }
-    return count || fail3(t2("invalid"), "INVALID_PDF"), capacity(count <= workflowLimits.pages, t2), doc;
+    return count || fail4(t2("invalid"), "INVALID_PDF"), capacity(count <= workflowLimits.pages, t2), doc;
   }
   var pause2 = () => new Promise((resolve) => setTimeout(resolve, 0)), fold = (s3) => s3.normalize("NFKC").replace(/\s+/gu, "").toLowerCase();
   async function readText(part, { signal, locale, t: t2 }, progress3) {
@@ -52858,9 +53629,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         options: { locale },
         onProgress: ({ current, total, message }) => progress3(current / total, message)
       });
-      signal?.throwIfAborted(), capacity(result.bytes.length <= 16 * MiB, t2), part.text = new TextDecoder().decode(result.bytes).replace(/\n$/, "").split(`
+      signal?.throwIfAborted(), capacity(result.bytes.length <= 16 * MiB2, t2), part.text = new TextDecoder().decode(result.bytes).replace(/\n$/, "").split(`
 \f
-`), part.text.length !== part.count && fail3(t2("invalid"), "INVALID_PDF");
+`), part.text.length !== part.count && fail4(t2("invalid"), "INVALID_PDF");
     }
     return part.text;
   }
@@ -52875,10 +53646,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let { signal, t: t2, available, resultBytes, warn } = env, starts = [0];
     if (step.keyword) {
       let keyword = fold(step.keyword), pages = await readText(part, env, (value2, msg2) => progress3(value2 * 0.4, msg2));
-      pages.some((text3) => text3.trim()) || fail3(t2("noText"));
+      pages.some((text5) => text5.trim()) || fail4(t2("noText"));
       let found = !1;
-      for (let [i, text3] of pages.entries())
-        fold(text3).includes(keyword) && (i > 0 && starts.push(i), found = !0);
+      for (let [i, text5] of pages.entries())
+        fold(text5).includes(keyword) && (i > 0 && starts.push(i), found = !0);
       found || warn(t2("noMatch"));
     } else
       for (let i = step.pages; i < part.count; i += step.pages) starts.push(i);
@@ -52906,14 +53677,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let { base: base2, index, t: t2 } = env, spec = step.pattern;
     if (step.keyword) {
       let pages = await readText(part, env, progress3), keyword = fold(step.keyword);
-      pages.some((s3) => s3.trim()) || fail3(t2("noText")), pages.some((s3) => fold(s3).includes(keyword)) || (spec = step.otherwise);
+      pages.some((s3) => s3.trim()) || fail4(t2("noText")), pages.some((s3) => fold(s3).includes(keyword)) || (spec = step.otherwise);
     }
     let line = spec.includes("{firstLine}") ? firstLine(await readText(part, env, progress3)) : "";
-    spec.includes("{firstLine}") && !line && fail3(t2("noText"));
+    spec.includes("{firstLine}") && !line && fail4(t2("noText"));
     let vars = { name: base2, part: part.number, index: index + 1, firstLine: line }, value2 = spec.replace(/\{([^{}]+)\}/gu, (_, key2) => {
       if (Object.hasOwn(vars, key2)) return vars[key2];
       let column = key2.replace(/^field:/, ""), row2 = part.rows?.[0];
-      return (!row2 || !Object.hasOwn(row2, column) || row2[column] == null || !String(row2[column]).trim()) && fail3(t2("field") + " · " + column), String(row2[column]).slice(0, 256);
+      return (!row2 || !Object.hasOwn(row2, column) || row2[column] == null || !String(row2[column]).trim()) && fail4(t2("field") + " · " + column), String(row2[column]).slice(0, 256);
     });
     step.type === "folder" ? part.folder = segment(value2, 100) : part.stem = segment(value2.replace(/\.pdf$/i, ""));
   }
@@ -52940,7 +53711,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         language: env.locale,
         onWarning: env.warn,
         onProgress: update
-      }), part.rows.length || fail3(env.t("empty")), env.record(part.rows), part.textPreview = JSON.stringify(part.rows[0], null, 2).slice(0, 2048)) : await substitute(part, step, env, update), capacity((bytes2 += part.bytes.byteLength) <= workflowLimits.outputBytes, env.t), update(1);
+      }), part.rows.length || fail4(env.t("empty")), env.record(part.rows), part.textPreview = JSON.stringify(part.rows[0], null, 2).slice(0, 2048)) : await substitute(part, step, env, update), capacity((bytes2 += part.bytes.byteLength) <= workflowLimits.outputBytes, env.t), update(1);
     }
     return parts;
   }
@@ -52990,7 +53761,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let t2 = translate(locale);
     signal?.throwIfAborted();
     let { steps } = validatePlan(plan, locale);
-    check3(Array.isArray(files) && files.length > 0 && files.length <= workflowLimits.files, t2("files")), sourceIndices !== void 0 && check3(Array.isArray(sourceIndices) && files.length === sourceIndices.length && sourceIndices.every((i) => Number.isInteger(i) && i >= 0 && i < workflowLimits.files) && new Set(sourceIndices).size === files.length, t2("files"));
+    check4(Array.isArray(files) && files.length > 0 && files.length <= workflowLimits.files, t2("files")), sourceIndices !== void 0 && check4(Array.isArray(sourceIndices) && files.length === sourceIndices.length && sourceIndices.every((i) => Number.isInteger(i) && i >= 0 && i < workflowLimits.files) && new Set(sourceIndices).size === files.length, t2("files"));
     let data = files.map((file) => file instanceof Blob ? file : file?.bytes), ppBytes = size2(handwritingPack);
     capacity(ppBytes <= workflowLimits.fileBytes && size2(glmPack) <= workflowLimits.glmBytes && data.reduce((sum, v) => sum + size2(v), ppBytes) <= workflowLimits.totalBytes, t2);
     let total = files.length * steps.length + 1, entries = [], errors2 = [], rows = [], warnings2 = [], outputs = [], zip = new globalThis.JSZip(), taken = /* @__PURE__ */ new Set(), resultBytes = 0, last = 0, fieldChars = 0, columns = /* @__PURE__ */ new Set();
@@ -53007,7 +53778,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let name = typeof file?.name == "string" && file.name ? file.name.slice(0, 255) : "document.pdf", base2 = segment(name.replace(/\.pdf$/i, "")), step = 0;
       try {
         let input2 = data[index], inputSize = size2(input2);
-        inputSize || fail3(t2("invalid"), "INVALID_PDF"), capacity(inputSize <= workflowLimits.fileBytes && taken.size < workflowLimits.results, t2);
+        inputSize || fail4(t2("invalid"), "INVALID_PDF"), capacity(inputSize <= workflowLimits.fileBytes && taken.size < workflowLimits.results, t2);
         let bytes2 = input2 instanceof Blob ? new Uint8Array(await input2.arrayBuffer()) : input2 instanceof ArrayBuffer ? new Uint8Array(input2) : input2, count = (await loadDocument(bytes2, t2)).getPageCount(), parts = [{ stem: base2, number: 1, count, bytes: bytes2 }], staged = [], stagedWarnings = [], stagedKeys = /* @__PURE__ */ new Set(), stagedChars = 0, env = {
           base: base2,
           index: sourceIndices?.[index] ?? index,
@@ -53032,8 +53803,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           step = i, signal?.throwIfAborted();
           let update = progress3(index, name, step, action3.type);
           update(0), parts = await execute(parts, action3, env, update), signal?.throwIfAborted(), paths2 = uniquePaths(parts, taken);
-          let sample = parts[0], text3 = (action3.type === "extract" ? sample.textPreview : sample.text?.[0] || "").slice(0, 2048);
-          onPreview && await onPreview({ index, name, step, type: action3.type, paths: paths2, text: text3, rows: staged.slice(), bytes: sample.bytes }), signal?.throwIfAborted(), update(1);
+          let sample = parts[0], text5 = (action3.type === "extract" ? sample.textPreview : sample.text?.[0] || "").slice(0, 2048);
+          onPreview && await onPreview({ index, name, step, type: action3.type, paths: paths2, text: text5, rows: staged.slice(), bytes: sample.bytes }), signal?.throwIfAborted(), update(1);
         }
         for (let [i, part] of parts.entries())
           zip.file(paths2[i], part.bytes, { createFolders: !1 }), resultBytes += part.bytes.length, taken.add(paths2[i].toLowerCase()), entries.push(paths2[i]);
@@ -53050,8 +53821,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     signal?.throwIfAborted();
     let pack = progress3(files.length - 1, "Pdf4Agent.zip", steps.length, "zip");
     if (pack(0), rows.length) {
-      let { format } = steps.find((step) => step.type === "extract");
-      for (let ext of format === "all" ? extensions : [format]) {
+      let { format: format2 } = steps.find((step) => step.type === "extract");
+      for (let ext of format2 === "all" ? extensions : [format2]) {
         signal?.throwIfAborted();
         let bytes2 = await exportRows(rows, ext, locale);
         capacity((resultBytes += bytes2.length) <= workflowLimits.outputBytes, t2);
@@ -53120,9 +53891,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     Object.fromEntries(Object.entries(copy4).map(([key2, values]) => [key2, values[index]]))
   ));
   var label = (key2, params) => t("fieldEditor." + key2, params);
-  function node(parent, tag2, className = "", text3 = "") {
+  function node(parent, tag2, className = "", text5 = "") {
     let el4 = document.createElement(tag2);
-    return className && (el4.className = className), text3 !== "" && (el4.textContent = text3), parent.append(el4), el4;
+    return className && (el4.className = className), text5 !== "" && (el4.textContent = text5), parent.append(el4), el4;
   }
   function clear(container) {
     destroyWithin(container), container.replaceChildren();
@@ -53251,10 +54022,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         select(picker, "selected", String(selected2), items, (v) => choose(Number(v)), { count: items.length });
       }
       function edit2(key2, value2, control) {
-        let previous = spec.fields[selected2], fields2 = spec.fields.slice();
-        fields2[selected2] = { ...previous, [key2]: value2 };
+        let previous = spec.fields[selected2], fields3 = spec.fields.slice();
+        fields3[selected2] = { ...previous, [key2]: value2 };
         try {
-          commit({ ...spec, fields: fields2 }), (key2 === "name" || key2 === "page") && updateChoices(), key2 === "page" && value2 !== viewPage && value2 <= pageCount ? (viewPage = value2, drawPreview()) : showBoxes();
+          commit({ ...spec, fields: fields3 }), (key2 === "name" || key2 === "page") && updateChoices(), key2 === "page" && value2 !== viewPage && value2 <= pageCount ? (viewPage = value2, drawPreview()) : showBoxes();
         } catch (e) {
           control && control.setValue(["x", "y", "width", "height"].includes(key2) ? previous[key2] * 100 : previous[key2]), error(e);
         }
@@ -53282,8 +54053,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       let toolbar = node(details, "div", "field-actions");
       button3(toolbar, "full", () => {
-        let fields2 = spec.fields.slice();
-        fields2[selected2] = { ...fields2[selected2], x: 0, y: 0, width: 1, height: 1 }, commit({ ...spec, fields: fields2 }), choose(selected2);
+        let fields3 = spec.fields.slice();
+        fields3[selected2] = { ...fields3[selected2], x: 0, y: 0, width: 1, height: 1 }, commit({ ...spec, fields: fields3 }), choose(selected2);
       }), button3(toolbar, "delete", remove);
     }
     function bindDrawing(target) {
@@ -53466,14 +54237,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   // js/personal-state.js
   var dictionaryKind = "pdf4agent-personal-dictionary";
   var safeWord = /^[\p{L}\p{N}\p{M}·、，。ー－-]+$/u;
-  function exactKeys(value2, keys2) {
-    return value2 && typeof value2 == "object" && !Array.isArray(value2) && Object.keys(value2).length === keys2.length && keys2.every((key2) => Object.hasOwn(value2, key2));
+  function exactKeys(value2, keys3) {
+    return value2 && typeof value2 == "object" && !Array.isArray(value2) && Object.keys(value2).length === keys3.length && keys3.every((key2) => Object.hasOwn(value2, key2));
   }
-  function validText(text3, max) {
-    return typeof text3 == "string" && text3.length <= max * 2 && Array.from(text3).length <= max && (text3 === "" || safeWord.test(text3));
+  function validText(text5, max) {
+    return typeof text5 == "string" && text5.length <= max * 2 && Array.from(text5).length <= max && (text5 === "" || safeWord.test(text5));
   }
-  function isTermCharacter(text3) {
-    return !!text3 && validText(text3, 1);
+  function isTermCharacter(text5) {
+    return !!text5 && validText(text5, 1);
   }
   function validateTerm(entry) {
     if (!exactKeys(entry, ["from", "to", "left", "right", "count"]) || !entry.from || !validText(entry.from, 16) || !validText(entry.to, 16) || Array.from(entry.from).length !== Array.from(entry.to).length || !validText(entry.left, 1) || !validText(entry.right, 1) || !Number.isSafeInteger(entry.count) || entry.count < 1 || entry.count > 999999)
@@ -53585,17 +54356,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/personal-dictionary.js
-  var el2 = (tag2, host, cls, text3) => {
+  var el2 = (tag2, host, cls, text5) => {
     let item = document.createElement(tag2);
-    return cls && (item.className = cls), text3 != null && (item.textContent = text3), host.append(item), item;
+    return cls && (item.className = cls), text5 != null && (item.textContent = text5), host.append(item), item;
   }, block = (host, cls) => el2("div", host, cls), note = (host, key2) => el2("p", host, "personal-note", personalLabel(key2)), reset = (box3) => {
     destroyWithin(box3), box3.replaceChildren();
   };
-  function button4(host, label4, id, onClick, variant = "secondary") {
+  function button4(host, label4, id2, onClick, variant = "secondary") {
     let { element: element2 } = mountComponent("BasicButton", host, { type: "custom", variant, customLabel: label4, showIcon: !1, onClick });
-    return id && (element2.id = id), element2.type = "button", element2;
+    return id2 && (element2.id = id2), element2.type = "button", element2;
   }
-  function field2(host, key2, id, length, value2 = "") {
+  function field2(host, key2, id2, length, value2 = "") {
     let { element: element2, input: input2 } = mountComponent("TextInput", host, {
       label: personalLabel(key2),
       value: value2,
@@ -53604,17 +54375,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       enableSecurity: !1,
       autocomplete: "off"
     });
-    return input2.id = id, input2.autocomplete = "off", input2.spellcheck = !1, element2.querySelector("label").htmlFor = id, input2;
+    return input2.id = id2, input2.autocomplete = "off", input2.spellcheck = !1, element2.querySelector("label").htmlFor = id2, input2;
   }
-  function check4(host, key2, id, checked, onChange) {
+  function check5(host, key2, id2, checked, onChange) {
     let component = mountComponent("Checkbox", host, { label: personalLabel(key2), checked, onChange });
-    return component.input.id = id, component;
+    return component.input.id = id2, component;
   }
-  function modal(id, title) {
+  function modal(id2, title) {
     let root = el2("dialog", document.body, "personal-dialog");
-    root.id = id;
+    root.id = id2;
     let header = block(root, "personal-row"), heading = el2("h2", header, "", personalLabel(title));
-    heading.id = id + "Title", root.setAttribute("aria-labelledby", heading.id), button4(header, personalLabel("close"), id + "Close", () => root.close());
+    heading.id = id2 + "Title", root.setAttribute("aria-labelledby", heading.id), button4(header, personalLabel("close"), id2 + "Close", () => root.close());
     let closed = new Promise((resolve) => root.addEventListener("close", () => {
       destroyWithin(root), root.remove(), resolve();
     }, { once: !0 }));
@@ -53640,14 +54411,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (globalThis.Pdf4AgentPrivacy?.sensitive || document.getElementById("personalDictionary")) return;
     let { root, closed } = modal("personalDictionary", "title"), memory = note(root, "volatile");
     memory.hidden = !0, memory.classList.add("personal-warning");
-    let enabled = check4(root, "enable", "personalEnabled", !1, (value2) => commit(() => setPersonalEnabled(value2)));
+    let enabled = check5(root, "enable", "personalEnabled", !1, (value2) => commit(() => setPersonalEnabled(value2)));
     note(root, "intro");
-    let privacy = note(root, "privacy"), toolbar = block(root, "personal-row"), pick = el2("input", toolbar);
-    pick.type = "file", pick.accept = ".json,application/json", pick.hidden = !0, pick.id = "personalFile";
+    let privacy = note(root, "privacy"), toolbar = block(root, "personal-row"), pick2 = el2("input", toolbar);
+    pick2.type = "file", pick2.accept = ".json,application/json", pick2.hidden = !0, pick2.id = "personalFile";
     let status2 = notice(root);
-    button4(toolbar, personalLabel("import"), "personalImport", () => pick.click()), pick.onchange = async () => {
-      let [file] = pick.files;
-      if (pick.value = "", !!file)
+    button4(toolbar, personalLabel("import"), "personalImport", () => pick2.click()), pick2.onchange = async () => {
+      let [file] = pick2.files;
+      if (pick2.value = "", !!file)
         try {
           if (file.size > 1048576) throw new RangeError();
           await importPersonalDictionary(JSON.parse(await file.text())) && await commit(readPersonalState, "imported");
@@ -53680,7 +54451,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     });
     function renderList() {
       reset(list);
-      let query = search.value.trim(), visible = entries.filter((item) => [item.from, item.to, item.left + item.from + item.right].some((word2) => word2.includes(query))), pages = Math.ceil(visible.length / perPage);
+      let query = search.value.trim(), visible = entries.filter((item) => [item.from, item.to, item.left + item.from + item.right].some((word3) => word3.includes(query))), pages = Math.ceil(visible.length / perPage);
       page2 = Math.min(page2, Math.max(0, pages - 1));
       let row2 = block(list, "personal-row");
       el2("strong", row2, "", personalLabel("entries", { count: entries.length })), pages > 1 && (setDisabled(button4(row2, personalLabel("prev"), "personalPrev", () => {
@@ -53739,7 +54510,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           for (let glyph of letters.children) glyph.setAttribute("aria-pressed", String(+glyph.dataset.column === column));
           let original = source[column], left = context2(column - 1), right3 = context2(column + 1), rowInfo = block(detail, "personal-row");
           el2("strong", rowInfo, "", personalLabel("raw", { char: original })), el2("span", rowInfo, "", left + "[" + original + "]" + right3);
-          let target = field2(detail, "to", "personalReplacement", 1, displayed[column]), limit2 = (left || right3) && check4(detail, "restrict", "personalRestrict", !0), status2 = notice(detail);
+          let target = field2(detail, "to", "personalReplacement", 1, displayed[column]), limit2 = (left || right3) && check5(detail, "restrict", "personalRestrict", !0), status2 = notice(detail);
           button4(detail, personalLabel("apply"), "personalApply", async () => {
             let replacement = target.value.trim();
             if (!isTermCharacter(replacement)) return status2("invalidLetter", !0);
@@ -53849,29 +54620,29 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }, copy5 = (key2) => words2[key2]?.[{ "zh-TW": 0, en: 1, ja: 2 }[getLanguage()]] ?? key2;
 
   // js/studio.js
-  function el3(parent, tag2, cls, text3) {
+  function el3(parent, tag2, cls, text5) {
     let item = document.createElement(tag2);
-    return cls && (item.className = cls), text3 != null && (item.textContent = text3), parent.append(item), item;
+    return cls && (item.className = cls), text5 != null && (item.textContent = text5), parent.append(item), item;
   }
   function clear2(host) {
     destroyWithin(host), host.replaceChildren();
   }
-  function button5(host, id, text3, onClick, { disabled = !1, primary = !1, aria = text3 } = {}) {
+  function button5(host, id2, text5, onClick, { disabled = !1, primary = !1, aria = text5 } = {}) {
     let item = mountComponent("BasicButton", host, {
       type: "custom",
       variant: "plain",
       showIcon: !1,
-      customLabel: text3,
+      customLabel: text5,
       disabled,
       onClick
     }).element;
-    return item.dataset.flow = id, item.title = aria, item.setAttribute("aria-label", aria), item.classList.add("flow-btn"), primary && item.classList.add("flow-primary"), item;
+    return item.dataset.flow = id2, item.title = aria, item.setAttribute("aria-label", aria), item.classList.add("flow-btn"), primary && item.classList.add("flow-primary"), item;
   }
   function download2(name, data, mime = "application/json") {
     let link = document.createElement("a");
     link.download = name, link.href = URL.createObjectURL(new Blob([data], { type: mime })), document.body.append(link), link.click(), link.remove(), setTimeout(() => URL.revokeObjectURL(link.href), 6e4);
   }
-  function select2(host, id, title, value2, items, change) {
+  function select2(host, id2, title, value2, items, change) {
     let group3 = el3(host, "div", "flow-field");
     el3(group3, "div", "flow-title", title);
     let control = mountComponent("Dropdown", group3, {
@@ -53883,17 +54654,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         next != null && next !== "" && change(next);
       }
     });
-    control.selector.dataset.flow = id, control.selector.setAttribute("aria-label", title);
+    control.selector.dataset.flow = id2, control.selector.setAttribute("aria-label", title);
   }
-  function edit(host, id, title, initial2, update, number4 = !1) {
+  function edit(host, id2, title, initial2, update, number4 = !1) {
     let item = mountComponent(number4 ? "NumberInput" : "TextInput", el3(host, "div", "flow-field"), {
       label: title,
       value: initial2,
       width: "100%",
       enableSecurity: !1,
-      ...number4 ? { min: 1, max: 1e3, step: 1, precision: 0, preserveInvalidDraft: !0, showButtons: !0, onChange: update } : { maxLength: id === "keyword" ? 100 : 120 }
+      ...number4 ? { min: 1, max: 1e3, step: 1, precision: 0, preserveInvalidDraft: !0, showButtons: !0, onChange: update } : { maxLength: id2 === "keyword" ? 100 : 120 }
     });
-    item.input.dataset.flow = id, item.input.setAttribute("aria-label", title), item.input.addEventListener("input", () => update(number4 ? Number(item.input.value) : item.input.value));
+    item.input.dataset.flow = id2, item.input.setAttribute("aria-label", title), item.input.addEventListener("input", () => update(number4 ? Number(item.input.value) : item.input.value));
   }
   var defaults = {
     ocr: () => ({ type: "ocr", ocrMode: "print", language: "chi_tra", layout: "auto", smartCorrection: !0 }),
@@ -53901,7 +54672,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     extract: () => ({ type: "extract", format: "all", template: { version: 1, mode: "acroform", fields: [] } }),
     rename: () => ({ type: "rename", pattern: "{name}-{part}" }),
     folder: () => ({ type: "folder", pattern: "{name}", keyword: "", otherwise: "Other" })
-  }, localeItems = [["zh-TW", "繁體中文"], ["en", "English"], ["ja", "日本語"]], langItems = [["chi_tra", "繁體中文"], ["eng", "English"], ["jpn", "日本語"]], MiB2 = 1048576, newSession = (mode) => ({
+  }, localeItems = [["zh-TW", "繁體中文"], ["en", "English"], ["ja", "日本語"]], langItems = [["chi_tra", "繁體中文"], ["eng", "English"], ["jpn", "日本語"]], MiB3 = 1048576, newSession = (mode) => ({
     mode,
     files: [],
     packs: {},
@@ -53969,7 +54740,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       clear2(inputs);
       let top3 = el3(inputs, "div", "flow-files"), label4 = el3(top3, "label", "flow-drop"), picker = el3(label4, "input");
       picker.type = "file", picker.multiple = !0, picker.accept = ".pdf,application/pdf", picker.id = "flowFiles", picker.setAttribute("aria-label", copy5("inputs")), el3(label4, "strong", "", "＋ " + copy5("pick"));
-      let total = active2.files.reduce((sum, file) => sum + file.size, 0), size3 = total < MiB2 ? Math.ceil(total / 1024) + " KiB" : (total / MiB2).toFixed(2) + " MiB";
+      let total = active2.files.reduce((sum, file) => sum + file.size, 0), size3 = total < MiB3 ? Math.ceil(total / 1024) + " KiB" : (total / MiB3).toFixed(2) + " MiB";
       el3(top3, "span", "flow-tip", active2.files.length ? active2.files.length + " PDF · " + size3 : copy5("limit"));
       function assign(files) {
         active2.files = files, active2.failed = [], changed(), renderFiles2(), editor?.refresh(), renderActions();
@@ -53977,7 +54748,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       function add(items) {
         let next = [...active2.files, ...items];
         if (items.length) {
-          if (next.length > 100 || next.some((f2) => !f2.size || f2.size > 64 * MiB2 || !/[.]pdf$/i.test(f2.name)) || next.reduce((n2, f2) => n2 + f2.size, 0) > 128 * MiB2) {
+          if (next.length > 100 || next.some((f2) => !f2.size || f2.size > 64 * MiB3 || !/[.]pdf$/i.test(f2.name)) || next.reduce((n2, f2) => n2 + f2.size, 0) > 128 * MiB3) {
             tell(copy5("limit"), !0), picker.value = "";
             return;
           }
@@ -54015,8 +54786,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }, row2.ondragend = () => {
           dragged = null;
         }, button5(row2, "step", String(i + 1).padStart(2, "0") + "   " + copy5(type), () => focusStep(i, !1, !0)).setAttribute("aria-pressed", String(i === active2.selected));
-        for (let [id, icon2, delta] of [["up", "↑", -1], ["down", "↓", 1]])
-          button5(row2, id, icon2, () => move(i, i + delta), { aria: copy5(id) + " " + copy5(type), disabled: !steps[i + delta] });
+        for (let [id2, icon2, delta] of [["up", "↑", -1], ["down", "↓", 1]])
+          button5(row2, id2, icon2, () => move(i, i + delta), { aria: copy5(id2) + " " + copy5(type), disabled: !steps[i + delta] });
         button5(
           row2,
           "remove",
@@ -54109,7 +54880,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let plan = currentPlan();
         if (withDictionary && !confirm(copy5("private"))) return;
         let data = withDictionary ? { version: 1, kind: "pdf4agent-profile", plan, dictionary: await exportPersonalDictionary() } : plan, json = JSON.stringify(data, null, 2);
-        if (new Blob([json]).size > 4 * MiB2) throw Error(copy5("invalid"));
+        if (new Blob([json]).size > 4 * MiB3) throw Error(copy5("invalid"));
         download2(withDictionary ? "Pdf4Agent-profile.json" : "Pdf4Agent-workflow.json", json), tell();
       } catch (error) {
         tell(error.message, !0);
@@ -54118,7 +54889,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function readPlan(file) {
       let session = active2;
       try {
-        if (file.size > 4 * MiB2) throw Error(copy5("invalid"));
+        if (file.size > 4 * MiB3) throw Error(copy5("invalid"));
         let data = JSON.parse(await file.text());
         if (session !== active2 || controller) return;
         let profile2 = data?.kind === "pdf4agent-profile";
@@ -54199,7 +54970,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         return;
       }
       if (!retry && session.attempts.some((a) => a.output && !a.saved) && !confirm(copy5("rerun"))) return;
-      let indices = retry ? session.failed.slice() : session.files.map((_, i) => i), previews2 = [], remaining = 48 * MiB2;
+      let indices = retry ? session.failed.slice() : session.files.map((_, i) => i), previews2 = [], remaining = 48 * MiB3;
       controller = new AbortController();
       let signal = controller.signal;
       area2.inert = !0, dialog.firstElementChild.inert = !0, renderActions(), progress3.hidden = !1, progress3.value = 0, tell();
@@ -54215,14 +54986,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           onProgress: (item) => {
             progress3.value = item.progress, tell([Math.floor(100 * item.progress) + "%", item.name, copy5(item.type), item.message].filter(Boolean).join(" · "));
           },
-          onPreview: ({ name, type, step, paths: paths2, text: text3, bytes: bytes2, rows: rows2 }) => {
+          onPreview: ({ name, type, step, paths: paths2, text: text5, bytes: bytes2, rows: rows2 }) => {
             let keep = bytes2?.length <= remaining;
             keep && (remaining -= bytes2.length), previews2.push({
               name,
               type,
               step,
               paths: paths2,
-              text: text3?.slice(0, 4e3),
+              text: text5?.slice(0, 4e3),
               bytes: keep ? bytes2 : void 0,
               rows: rows2?.length ? JSON.stringify(rows2.slice(0, 5), null, 2).slice(0, 4e3) : ""
             });
@@ -54300,15 +55071,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/privacy-ui.js
-  var $5 = (id) => document.getElementById("privacy" + id), word = (key2, params) => t("privacy." + key2, params), text2 = (id, value2) => {
-    $5(id).textContent !== value2 && ($5(id).textContent = value2);
+  var $6 = (id2) => document.getElementById("privacy" + id2), word2 = (key2, params) => t("privacy." + key2, params), text4 = (id2, value2) => {
+    $6(id2).textContent !== value2 && ($6(id2).textContent = value2);
   };
-  function label2(id, key2, disabled = !1) {
-    let button6 = $5(id);
-    button6.getAttribute("aria-label") !== word(key2) && setButtonLabel(button6, "privacy." + key2), setDisabled($5(id), disabled);
+  function label2(id2, key2, disabled = !1) {
+    let button6 = $6(id2);
+    button6.getAttribute("aria-label") !== word2(key2) && setButtonLabel(button6, "privacy." + key2), setDisabled($6(id2), disabled);
   }
   function initPrivacy() {
-    let { local, sensitive: sensitive2 } = globalThis.Pdf4AgentPrivacy || { local: location.protocol === "file:", sensitive: !1 }, dialog = $5("Dialog"), bar = $5("Bar"), root = document.documentElement, meter = createMeter($5("Meter"), "privacyResult"), controller, progress3, result, error, locked = !1, disposed = !1;
+    let { local, sensitive: sensitive2 } = globalThis.Pdf4AgentPrivacy || { local: location.protocol === "file:", sensitive: !1 }, dialog = $6("Dialog"), bar = $6("Bar"), root = document.documentElement, meter = createMeter($6("Meter"), "privacyResult"), controller, progress3, result, error, locked = !1, disposed = !1;
     window.addEventListener("pagehide", (event) => {
       event.persisted || (disposed = !0, controller?.abort());
     });
@@ -54317,27 +55088,27 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       return { stats, network, alert };
     }
     function details(stats) {
-      let list = $5("History").querySelector("ol");
-      $5("History").hidden = !stats?.events.length;
+      let list = $6("History").querySelector("ol");
+      $6("History").hidden = !stats?.events.length;
       let fragment = document.createDocumentFragment();
       for (let { time, type, kind } of (stats?.events || []).reverse()) {
         let item = document.createElement("li");
-        item.textContent = new Date(time).toLocaleTimeString(getLanguage()) + " · " + word(type === "script" ? "scripts" : "connections") + " · " + kind, fragment.append(item);
+        item.textContent = new Date(time).toLocaleTimeString(getLanguage()) + " · " + word2(type === "script" ? "scripts" : "connections") + " · " + kind, fragment.append(item);
       }
       list.replaceChildren(fragment);
     }
     function verification() {
       if (disposed) return;
-      let pending2 = !!controller, issues = result && [...result.failed, ...result.missing], unsupported = !globalThis.Pdf4AgentIntegrity || !globalThis.crypto?.subtle || local && !("webkitdirectory" in $5("Folder"));
+      let pending2 = !!controller, issues = result && [...result.failed, ...result.missing], unsupported = !globalThis.Pdf4AgentIntegrity || !globalThis.crypto?.subtle || local && !("webkitdirectory" in $6("Folder"));
       label2("Check", pending2 ? "cancel" : local ? "pick" : "verify", unsupported || locked);
-      let state3 = pending2 ? "checking" : error ? "error" : result ? issues.length ? "failed" : "verified" : "pending", description = word(state3, {
+      let state3 = pending2 ? "checking" : error ? "error" : result ? issues.length ? "failed" : "verified" : "pending", description = word2(state3, {
         done: progress3?.checked || 0,
         total: progress3?.total || 0,
         n: result?.total,
         bad: result?.failed.length,
         missing: result?.missing.length
       });
-      text2("Result", description), $5("Result").dataset.state = state3, $5("Issues").hidden = !issues?.length, text2("Issues", issues?.length ? issues.slice(0, 5).join(" · ") + (issues.length > 5 ? " …" : "") : ""), pending2 ? meter.show(progress3?.total ? Math.floor(progress3.checked * 100 / progress3.total) : void 0, description) : meter.clear();
+      text4("Result", description), $6("Result").dataset.state = state3, $6("Issues").hidden = !issues?.length, text4("Issues", issues?.length ? issues.slice(0, 5).join(" · ") + (issues.length > 5 ? " …" : "") : ""), pending2 ? meter.show(progress3?.total ? Math.floor(progress3.checked * 100 / progress3.total) : void 0, description) : meter.clear();
     }
     function render() {
       if (disposed) return;
@@ -54345,13 +55116,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       locked = !!(sensitive2 && (alert || network !== "offline")), sensitive2 && (root.dataset.privacyGate = locked ? "locked" : "open");
       let level = alert ? "warn" : sensitive2 ? "sensitive" : "normal";
       bar.dataset.level = level;
-      let summary = [word(sensitive2 ? "mode" : local ? "file" : "web"), word(network)];
-      alert && summary.push(word("warning")), text2("State", summary.join(" · ")), text2("Context", word(local ? "file" : "web")), text2("Network", word(network));
-      for (let [id, n2] of [["Scripts", stats?.scripts], ["Connections", stats?.connections]])
-        text2(id, n2 ? word("count", { n: n2 }) : stats?.supported ? word("none") : word("unknown"));
-      $5("Alert").hidden = !alert && !locked, text2("Alert", [alert && word(alert), locked && word(alert ? "stopped" : "locked")].filter(Boolean).join(" ")), $5("Close").hidden = locked, text2("Hint", word(local ? "hintFile" : "hintWeb")), text2("ModeText", word(sensitive2 ? "active" : local ? network === "offline" ? "ready" : "needOffline" : "needFile")), label2("Mode", sensitive2 ? "exit" : local ? "enter" : "get", !sensitive2 && (!!controller || local && (!!alert || network !== "offline"))), details(stats), verification(), locked && !dialog.open && (dialog.showModal(), dialog.scrollTop = 0), locked && !wasLocked && (dialog.scrollTop = 0, $5("Title").tabIndex = -1, $5("Title").focus({ preventScroll: !0 })), wasLocked && !locked && dialog.open && dialog.close();
+      let summary = [word2(sensitive2 ? "mode" : local ? "file" : "web"), word2(network)];
+      alert && summary.push(word2("warning")), text4("State", summary.join(" · ")), text4("Context", word2(local ? "file" : "web")), text4("Network", word2(network));
+      for (let [id2, n2] of [["Scripts", stats?.scripts], ["Connections", stats?.connections]])
+        text4(id2, n2 ? word2("count", { n: n2 }) : stats?.supported ? word2("none") : word2("unknown"));
+      $6("Alert").hidden = !alert && !locked, text4("Alert", [alert && word2(alert), locked && word2(alert ? "stopped" : "locked")].filter(Boolean).join(" ")), $6("Close").hidden = locked, text4("Hint", word2(local ? "hintFile" : "hintWeb")), text4("ModeText", word2(sensitive2 ? "active" : local ? network === "offline" ? "ready" : "needOffline" : "needFile")), label2("Mode", sensitive2 ? "exit" : local ? "enter" : "get", !sensitive2 && (!!controller || local && (!!alert || network !== "offline"))), details(stats), verification(), locked && !dialog.open && (dialog.showModal(), dialog.scrollTop = 0), locked && !wasLocked && (dialog.scrollTop = 0, $6("Title").tabIndex = -1, $6("Title").focus({ preventScroll: !0 })), wasLocked && !locked && dialog.open && dialog.close();
     }
-    async function check6(files) {
+    async function check7(files) {
       if (controller || locked) return;
       let task = controller = new AbortController();
       !result?.failed.length && !result?.missing.length && (result = null), progress3 = null, error = !1, render();
@@ -54362,22 +55133,22 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       } catch {
         task.signal.aborted || (error = !0);
       } finally {
-        controller = null, $5("Folder").value = "", render();
+        controller = null, $6("Folder").value = "", render();
       }
     }
-    $5("Open").onclick = () => {
+    $6("Open").onclick = () => {
       render(), dialog.open || dialog.showModal(), dialog.scrollTop = 0;
-    }, $5("Close").onclick = () => {
+    }, $6("Close").onclick = () => {
       locked || dialog.close();
-    }, $5("Check").onclick = () => {
+    }, $6("Check").onclick = () => {
       if (controller) {
         controller.abort();
         return;
       }
-      local ? $5("Folder").click() : check6();
-    }, $5("Folder").onchange = (event) => {
-      event.target.files.length && check6(event.target.files);
-    }, $5("Mode").onclick = () => {
+      local ? $6("Folder").click() : check7();
+    }, $6("Folder").onchange = (event) => {
+      event.target.files.length && check7(event.target.files);
+    }, $6("Mode").onclick = () => {
       if (!local) {
         dialog.close(), document.getElementById("packageBtn").click();
         return;
@@ -54449,7 +55220,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       smartCorrectionHint: "後続の文字を優先して候補を選び、繁体字に変換します。人名・地名や異体字はプレビューで確認し、1 文字ずつ元に戻せます。"
     }
   };
-  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy6[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...correctionCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
+  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy6[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...correctionCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id2, i) => [id2, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
 
   // js/office-copy.js
   var copy7 = {
@@ -54466,7 +55237,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ja: { description: "オフラインの軽量エンジンで PDF に変換します。", help: "直接開いた場合は同梱の軽量エンジンを使用します。複雑な図表や配置はプレビューで確認してください。完全な LibreOffice エンジンはオンライン版または start.cmd から使用でき、初回はインターネット接続が必要です。" }
   };
   for (let [lang, messages6] of Object.entries(copy7)) {
-    let local = globalThis.location?.protocol === "file:", tools2 = Object.fromEntries(Object.entries(messages6.tools).map(([id, tool]) => [id, local ? { ...tool, description: portable[lang].description } : tool]));
+    let local = globalThis.location?.protocol === "file:", tools2 = Object.fromEntries(Object.entries(messages6.tools).map(([id2, tool]) => [id2, local ? { ...tool, description: portable[lang].description } : tool]));
     registerMessages(lang, "office", {
       ...messages6,
       tools: tools2,
@@ -54634,43 +55405,43 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   // js/app.js
   var sensitive = globalThis.Pdf4AgentPrivacy?.sensitive === !0;
   initializeUI();
-  var $6 = (id) => document.getElementById(id);
-  mountProgress($6("progressArea"));
-  var w5 = (key2, params) => t(key2.includes(".") ? key2 : "work." + key2, params), resourceMeter = createMeter($6("resourceProgressTrack"), "resourceProgressLabel", "resourceProgressBar"), runningResource;
+  var $7 = (id2) => document.getElementById(id2);
+  mountProgress($7("progressArea"));
+  var w6 = (key2, params) => t(key2.includes(".") ? key2 : "work." + key2, params), resourceMeter = createMeter($7("resourceProgressTrack"), "resourceProgressLabel", "resourceProgressBar"), runningResource;
   function showResource(item) {
-    let panel = $6("resourceProgress");
+    let panel = $7("resourceProgress");
     if (!item?.resource) {
       if (!runningResource) return;
-      runningResource = null, panel.classList.add("hidden"), delete panel.dataset.phase, delete panel.dataset.unit, resourceMeter.clear(), $6("resourceProgressValue").textContent = $6("resourceProgressLabel").textContent = "";
+      runningResource = null, panel.classList.add("hidden"), delete panel.dataset.phase, delete panel.dataset.unit, resourceMeter.clear(), $7("resourceProgressValue").textContent = $7("resourceProgressLabel").textContent = "";
       return;
     }
     runningResource = item;
-    let { resource } = item, { phase, loaded, total, unit } = resource, locale = getLanguage(), message = item.formatMessage?.(locale) || globalThis.PDFOCR?.resourceMessage?.(locale, resource) || item.message, labelNode = $6("resourceProgressLabel");
+    let { resource } = item, { phase, loaded, total, unit } = resource, locale = getLanguage(), message = item.formatMessage?.(locale) || globalThis.PDFOCR?.resourceMessage?.(locale, resource) || item.message, labelNode = $7("resourceProgressLabel");
     labelNode.textContent !== message && (labelNode.textContent = message);
     let hasCount = Number.isFinite(loaded) && loaded >= 0, measured2 = hasCount && Number.isFinite(total) && total > 0, percent2 = measured2 ? Math.min(100, Math.floor(100 * loaded / total)) : void 0, detail = "";
     if (unit === "bytes" && hasCount) {
-      let size3 = measured2 ? total : loaded, bytesPerUnit = size3 >= 1048576 ? 1048576 : size3 >= 1024 ? 1024 : 1, format = (value2) => (value2 / bytesPerUnit).toLocaleString(locale, { maximumFractionDigits: 1 });
-      detail = (measured2 ? format(loaded) + " / " + format(total) : format(loaded)) + (bytesPerUnit === 1048576 ? " MiB" : bytesPerUnit === 1024 ? " KiB" : " B");
-    } else unit === "items" && measured2 && (detail = w5("resourceCount", { loaded, total }));
-    measured2 && (detail += (detail ? " · " : "") + percent2 + "%"), $6("resourceProgressValue").textContent !== detail && ($6("resourceProgressValue").textContent = detail), panel.dataset.phase = phase, unit ? panel.dataset.unit = unit : delete panel.dataset.unit, panel.classList.remove("hidden"), resourceMeter.show(percent2, detail);
+      let size3 = measured2 ? total : loaded, bytesPerUnit = size3 >= 1048576 ? 1048576 : size3 >= 1024 ? 1024 : 1, format2 = (value2) => (value2 / bytesPerUnit).toLocaleString(locale, { maximumFractionDigits: 1 });
+      detail = (measured2 ? format2(loaded) + " / " + format2(total) : format2(loaded)) + (bytesPerUnit === 1048576 ? " MiB" : bytesPerUnit === 1024 ? " KiB" : " B");
+    } else unit === "items" && measured2 && (detail = w6("resourceCount", { loaded, total }));
+    measured2 && (detail += (detail ? " · " : "") + percent2 + "%"), $7("resourceProgressValue").textContent !== detail && ($7("resourceProgressValue").textContent = detail), panel.dataset.phase = phase, unit ? panel.dataset.unit = unit : delete panel.dataset.unit, panel.classList.remove("hidden"), resourceMeter.show(percent2, detail);
   }
   var packaging = !1, packageMessage;
   function packageStatus(key2, params) {
-    packageMessage = [key2, params], $6("packageStatus").textContent = w5(key2, params);
+    packageMessage = [key2, params], $7("packageStatus").textContent = w6(key2, params);
   }
   window.addEventListener("app-language-changed", () => {
-    packageMessage && packageStatus(...packageMessage), setDisabled($6("packageBtn"), packaging);
+    packageMessage && packageStatus(...packageMessage), setDisabled($7("packageBtn"), packaging);
   });
-  $6("packageBtn").onclick = async () => {
+  $7("packageBtn").onclick = async () => {
     if (!packaging) {
-      packaging = !0, setDisabled($6("packageBtn"), !0), packageStatus(location.protocol === "file:" ? "packageFolder" : "packageStart");
+      packaging = !0, setDisabled($7("packageBtn"), !0), packageStatus(location.protocol === "file:" ? "packageFolder" : "packageStart");
       try {
         let { downloadOfflineBundle: downloadOfflineBundle2 } = await Promise.resolve().then(() => (init_self_package(), self_package_exports));
         await downloadOfflineBundle2((percent2) => packageStatus("packageProgress", { percent: percent2 })), packageStatus("packageDone");
       } catch (error) {
         error.name === "AbortError" ? packageStatus("packageCancelled") : (console.error("Unable to build the offline ZIP", error), packageStatus(location.protocol === "file:" ? "packageFolderError" : "packageError"));
       } finally {
-        packaging = !1, setDisabled($6("packageBtn"), !1);
+        packaging = !1, setDisabled($7("packageBtn"), !1);
       }
     }
   };
@@ -54711,78 +55482,78 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     showPage: (index) => {
       state2.previewRevision === state2.revision && state2.candidate.length && (state2.pageIndex = index, renderCandidatePage());
     }
-  }), candidateTimer, draggedId, searchControl, bytesLabel = (n2) => n2 < 1048576 ? (n2 / 1024).toFixed(1) + " KB" : (n2 / 1048576).toFixed(1) + " MB", node2 = (tag2, className, text3) => {
+  }), candidateTimer, draggedId, searchControl, bytesLabel = (n2) => n2 < 1048576 ? (n2 / 1024).toFixed(1) + " KB" : (n2 / 1048576).toFixed(1) + " MB", node2 = (tag2, className, text5) => {
     let el4 = document.createElement(tag2);
-    return className && (el4.className = className), text3 != null && (el4.textContent = text3), el4;
+    return className && (el4.className = className), text5 != null && (el4.textContent = text5), el4;
   }, isSecurity = () => securityTools.has(state2.tool), currentTool = () => toolDefinitions.find((tool) => tool.id === state2.tool), ocrModeFor = ({ ocrMode, handwritingModel }) => ocrMode === "handwriting" && handwritingModel === "glm" ? "glm" : ocrMode, explicitOcrScale = !1, isExplicit = () => !!currentTool()?.explicit, explicitHint = () => state2.tool === "ocr" ? "ocrStartHint" : "advanced.explicitHint", isImages = () => currentTool()?.input === "images", officeFormat = () => ["docx", "xlsx", "pptx"].includes(currentTool()?.input) ? currentTool().input : null, editableFields = () => state2.formFields.filter((field3) => !field3.readOnly && ["text", "checkbox", "dropdown", "option-list", "radio"].includes(field3.type) && (!Array.isArray(field3.value) || field3.value.length <= 1));
   function sameOptions(left, right3) {
-    let keys2 = Object.keys(left);
-    return keys2.length === Object.keys(right3).length && keys2.every((key2) => left[key2] === right3[key2]);
+    let keys3 = Object.keys(left);
+    return keys3.length === Object.keys(right3).length && keys3.every((key2) => left[key2] === right3[key2]);
   }
   function label3(el4, key2, params) {
     let values = params?.messageKey ? { ...params, message: t(params.messageKey, params.messageParams) } : params;
-    el4.textContent = w5(key2, values);
+    el4.textContent = w6(key2, values);
   }
   function status(key2, params = {}, error = !1) {
-    state2.status = { key: key2, params, error }, label3($6("status"), key2, params), $6("status").classList.toggle("error", error);
+    state2.status = { key: key2, params, error }, label3($7("status"), key2, params), $7("status").classList.toggle("error", error);
   }
   function previewStatus(key2, params = {}) {
-    state2.previewStatus = { key: key2, params }, label3($6("previewStatus"), key2, params);
+    state2.previewStatus = { key: key2, params }, label3($7("previewStatus"), key2, params);
   }
   function action2(host, key2, onClick, options = {}) {
     let control = mountComponent("BasicButton", host, {
       type: "custom",
       variant: "plain",
       showIcon: !1,
-      customLabel: options.symbol || actionSymbols[key2] || w5(key2, options.params),
+      customLabel: options.symbol || actionSymbols[key2] || w6(key2, options.params),
       disabled: !!options.disabled,
       onClick
     });
-    control.element.classList.add(...(options.className || "secondary").split(/\s+/).filter(Boolean)), (options.symbol || actionSymbols[key2]) && control.element.setAttribute("aria-label", w5(key2, options.params));
+    control.element.classList.add(...(options.className || "secondary").split(/\s+/).filter(Boolean)), (options.symbol || actionSymbols[key2]) && control.element.setAttribute("aria-label", w6(key2, options.params));
     for (let [name, value2] of Object.entries(options.attributes || {})) control.element.setAttribute(name, value2);
     return control;
   }
   function refresh() {
-    scanner.sync(), setDisabled($6("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($6("clearBtn"), state2.busy || state2.loading || !state2.files.length), $6("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $6("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $6("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($6("toolOptions"), state2.busy), setDisabled($6("reverseBtn"), state2.busy || state2.loading);
+    scanner.sync(), setDisabled($7("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($7("clearBtn"), state2.busy || state2.loading || !state2.files.length), $7("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $7("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $7("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($7("toolOptions"), state2.busy), setDisabled($7("reverseBtn"), state2.busy || state2.loading);
     let ocr = state2.tool === "ocr";
-    setDisabled($6("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $6("translateOcr").classList.toggle("hidden", !ocr || state2.busy || state2.loading || state2.previewRevision !== state2.revision || !state2.candidate[0]?.ocrTextPages?.length), $6("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $6("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $6("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController)), ocr && $6("personalOpen") && (setDisabled($6("personalOpen"), state2.busy || state2.loading), $6("personalRerun").classList.toggle("hidden", state2.busy || state2.loading || !state2.options.smartCorrection || state2.previewRevision !== state2.revision));
+    setDisabled($7("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $7("translateOcr").classList.toggle("hidden", !ocr || state2.busy || state2.loading || state2.previewRevision !== state2.revision || !state2.candidate[0]?.ocrTextPages?.length), $7("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $7("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $7("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController)), ocr && $7("personalOpen") && (setDisabled($7("personalOpen"), state2.busy || state2.loading), $7("personalRerun").classList.toggle("hidden", state2.busy || state2.loading || !state2.options.smartCorrection || state2.previewRevision !== state2.revision));
     for (let button6 of document.querySelectorAll("#ocrReview button, [data-save]"))
       setDisabled(button6, state2.busy || state2.loading || button6.hasAttribute("data-no-change"));
   }
   function clearResults() {
-    state2.results = [], destroyWithin($6("resultList")), $6("resultList").replaceChildren(), $6("resultPanel").classList.add("hidden");
+    state2.results = [], destroyWithin($7("resultList")), $7("resultList").replaceChildren(), $7("resultPanel").classList.add("hidden");
   }
   function invalidatePreview() {
-    showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $6("resultPreviewImg").removeAttribute("src"), $6("resultPreviewImg").classList.add("hidden"), $6("resultPreviewText").textContent = "", $6("resultPreviewText").classList.add("hidden"), clearOcrReview(), $6("resultPreviewOffice").replaceChildren(), $6("resultPreviewOffice").classList.add("hidden"), $6("resultPreviewOffice").removeAttribute("tabindex"), $6("resultWarnings").textContent = "";
+    showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $7("resultPreviewImg").removeAttribute("src"), $7("resultPreviewImg").classList.add("hidden"), $7("resultPreviewText").textContent = "", $7("resultPreviewText").classList.add("hidden"), clearOcrReview(), $7("resultPreviewOffice").replaceChildren(), $7("resultPreviewOffice").classList.add("hidden"), $7("resultPreviewOffice").removeAttribute("tabindex"), $7("resultWarnings").textContent = "";
     let emptyKey = state2.tool === "ocr" ? "ocrStartHint" : isSecurity() ? "securityPreview" : "previewEmpty";
-    $6("previewEmpty").classList.remove("hidden"), $6("previewEmpty").dataset.i18n = "work." + emptyKey, label3($6("previewEmpty"), emptyKey), $6("previewPageLabel").textContent = "", destroyWithin($6("previewOutputControl")), $6("previewOutputControl").replaceChildren(), setDisabled($6("previewPrevBtn"), !0), setDisabled($6("previewNextBtn"), !0), clearResults(), refresh();
+    $7("previewEmpty").classList.remove("hidden"), $7("previewEmpty").dataset.i18n = "work." + emptyKey, label3($7("previewEmpty"), emptyKey), $7("previewPageLabel").textContent = "", destroyWithin($7("previewOutputControl")), $7("previewOutputControl").replaceChildren(), setDisabled($7("previewPrevBtn"), !0), setDisabled($7("previewNextBtn"), !0), clearResults(), refresh();
   }
   function resetFiles() {
-    invalidatePreview(), state2.sourceToken++, state2.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)), state2.files = [], state2.order = [], state2.selection = null, state2.tool === "scan" && scanner.reset(), state2.previewLimit = 24, state2.formFields = [], $6("fileInput").value = "", destroyWithin($6("fileList")), $6("fileList").replaceChildren(), destroyWithin($6("pageGrid")), $6("pageGrid").replaceChildren(), $6("sourcePanel").classList.add("hidden"), $6("previewPanel").classList.add("hidden"), label3($6("fileSummary"), "noFiles"), refresh();
+    invalidatePreview(), state2.sourceToken++, state2.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)), state2.files = [], state2.order = [], state2.selection = null, state2.tool === "scan" && scanner.reset(), state2.previewLimit = 24, state2.formFields = [], $7("fileInput").value = "", destroyWithin($7("fileList")), $7("fileList").replaceChildren(), destroyWithin($7("pageGrid")), $7("pageGrid").replaceChildren(), $7("sourcePanel").classList.add("hidden"), $7("previewPanel").classList.add("hidden"), label3($7("fileSummary"), "noFiles"), refresh();
   }
   function renderTools() {
-    destroyWithin($6("toolGrid")), $6("toolGrid").replaceChildren();
+    destroyWithin($7("toolGrid")), $7("toolGrid").replaceChildren();
     let query = state2.query.trim().toLocaleLowerCase(), filtered = visibleTools.filter((tool) => (state2.category === "all" || tool.category === state2.category) && [t(tool.titleKey), t(tool.descriptionKey), tool.id, tool.id === "images" ? "PNG JPG JPEG" : ""].join(" ").toLocaleLowerCase().includes(query));
-    filtered.forEach((tool) => drawTool(featureCard($6("toolGrid"), tool, openTool), tool));
+    filtered.forEach((tool) => drawTool(featureCard($7("toolGrid"), tool, openTool), tool));
     let translationHit = !!query && !filtered.length && ["翻譯", "翻訳", "translate", "translation", t("trans.open").toLowerCase()].some((k) => k.includes(query));
-    $6("translateOpen").classList.toggle("search-match", translationHit), refreshDesk(state2.category, query, filtered.length + Number(translationHit)), $6("emptySearch").classList.toggle("hidden", filtered.length > 0 || translationHit);
+    $7("translateOpen").classList.toggle("search-match", translationHit), refreshDesk(state2.category, query, filtered.length + Number(translationHit)), $7("emptySearch").classList.toggle("hidden", filtered.length > 0 || translationHit);
   }
   function updateHeadings() {
     if (state2.tool) {
       let tool = currentTool();
-      $6("workTitle").textContent = t(tool.titleKey), $6("workDescription").textContent = t(tool.descriptionKey), $6("breadcrumb").textContent = w5("desk") + " / " + t(tool.titleKey);
+      $7("workTitle").textContent = t(tool.titleKey), $7("workDescription").textContent = t(tool.descriptionKey), $7("breadcrumb").textContent = w6("desk") + " / " + t(tool.titleKey);
     } else
-      label3($6("toolsTitle"), state2.category), $6("breadcrumb").textContent = w5("desk") + " / " + w5(state2.category);
-    label3($6("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "selectImages" : "selectPdf", { format: officeFormat()?.toUpperCase() }), label3($6("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label3($6("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp");
+      label3($7("toolsTitle"), state2.category), $7("breadcrumb").textContent = w6("desk") + " / " + w6(state2.category);
+    label3($7("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "selectImages" : "selectPdf", { format: officeFormat()?.toUpperCase() }), label3($7("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label3($7("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp");
     let previewHeading = state2.tool === "ocr" ? "ocrPreviewTitle" : currentTool()?.engine === "officeExport" ? "reverse.previewTitle" : "previewTitle";
-    label3($6("previewTitle"), previewHeading);
+    label3($7("previewTitle"), previewHeading);
   }
   function showHome(category = "all") {
     if (state2.busy || state2.loading) {
-      notify(w5("busy"));
+      notify(w6("busy"));
       return;
     }
-    resetFiles(), state2.tool = null, state2.category = category, $6("homeView").classList.remove("hidden"), $6("workspace").classList.add("hidden"), category === "all" && !state2.query && ($6("deskNav").scrollLeft = 0), updateHeadings(), renderTools(), window.scrollTo(0, 0);
+    resetFiles(), state2.tool = null, state2.category = category, $7("homeView").classList.remove("hidden"), $7("workspace").classList.add("hidden"), category === "all" && !state2.query && ($7("deskNav").scrollLeft = 0), updateHeadings(), renderTools(), window.scrollTo(0, 0);
   }
   function renderSettings(values = {}) {
     let extraFields = state2.tool === "forms" ? editableFields().map((field3, index) => ({
@@ -54792,11 +55563,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       value: field3.type === "checkbox" ? String(field3.value) : field3.value || "",
       ...field3.type === "text" ? { maxLength: 1e4 } : { items: field3.type === "checkbox" ? [{ value: "true", labelKey: "advanced.formTrue" }, { value: "false", labelKey: "advanced.formFalse" }] : (field3.options || []).map((value2) => ({ value: value2, label: value2 })) }
     })) : [];
-    if (state2.tool === "forms" && state2.formFields.length > editableFields().length && extraFields.push({ component: "Text", text: t("advanced.formUnsupported", { names: state2.formFields.filter((field3) => !editableFields().includes(field3)).map((field3) => field3.name).join(", ") }) }), renderToolOptions($6("toolOptions"), state2.tool, { values, extraFields, onChange: (_values, event) => {
-      let next = readToolOptions($6("toolOptions"));
-      state2.tool === "ocr" && (event?.target?.name === "scale" && (explicitOcrScale = !0), !explicitOcrScale && ocrModeFor(next) !== ocrModeFor(state2.options) && (next.scale = String(defaultOcrScales[ocrModeFor(next)]), setControlValue("scale", next.scale, $6("toolOptions")))), !sameOptions(next, state2.options) && (state2.options = next, event?.target?.name === "range" && (state2.selection = null, renderSourcePages()), scheduleCandidate());
-    } }), state2.options = readToolOptions($6("toolOptions")), state2.tool === "ocr") {
-      let host = $6("toolOptions").querySelector('[data-field="smartCorrection"]');
+    if (state2.tool === "forms" && state2.formFields.length > editableFields().length && extraFields.push({ component: "Text", text: t("advanced.formUnsupported", { names: state2.formFields.filter((field3) => !editableFields().includes(field3)).map((field3) => field3.name).join(", ") }) }), renderToolOptions($7("toolOptions"), state2.tool, { values, extraFields, onChange: (_values, event) => {
+      let next = readToolOptions($7("toolOptions"));
+      state2.tool === "ocr" && (event?.target?.name === "scale" && (explicitOcrScale = !0), !explicitOcrScale && ocrModeFor(next) !== ocrModeFor(state2.options) && (next.scale = String(defaultOcrScales[ocrModeFor(next)]), setControlValue("scale", next.scale, $7("toolOptions")))), !sameOptions(next, state2.options) && (state2.options = next, event?.target?.name === "range" && (state2.selection = null, renderSourcePages()), scheduleCandidate());
+    } }), state2.options = readToolOptions($7("toolOptions")), state2.tool === "ocr") {
+      let host = $7("toolOptions").querySelector('[data-field="smartCorrection"]');
       if (sensitive) {
         host.append(node2("p", "help", t("personal.sensitive")));
         return;
@@ -54806,12 +55577,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }, { attributes: { id: "personalRerun", type: "button" }, className: "secondary hidden" });
     }
   }
-  function openTool(id) {
+  function openTool(id2) {
     if (state2.busy || state2.loading) {
-      notify(w5("busy"));
+      notify(w6("busy"));
       return;
     }
-    resetFiles(), state2.tool = id, state2.options = {}, explicitOcrScale = !1, $6("homeView").classList.add("hidden"), $6("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $6("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", id === "scan" && ($6("fileInput").accept += ",video/*,.mp4,.webm,.mov"), $6("fileInput").multiple = !!currentTool().multiple, scanner.open(id === "scan"), setButtonLabel($6("runBtn"), id === "scan" ? "scan.output" : "work.generate"), $6("reverseBtn").classList.toggle("hidden", id !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
+    resetFiles(), state2.tool = id2, state2.options = {}, explicitOcrScale = !1, $7("homeView").classList.add("hidden"), $7("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $7("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", id2 === "scan" && ($7("fileInput").accept += ",video/*,.mp4,.webm,.mov"), $7("fileInput").multiple = !!currentTool().multiple, scanner.open(id2 === "scan"), setButtonLabel($7("runBtn"), id2 === "scan" ? "scan.output" : "work.generate"), $7("reverseBtn").classList.toggle("hidden", id2 !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
   }
   async function addFiles(incoming, replaceId = null) {
     if (state2.busy || state2.loading || !state2.tool) return;
@@ -54822,13 +55593,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       return scanner.importVideo(incoming[0]);
     }
-    let images = isImages(), html = currentTool().input === "html", format = officeFormat(), multiple = currentTool().multiple, valid2 = Array.from(incoming).filter((file) => format ? file.name.toLowerCase().endsWith("." + format) : html ? /\.html?$/i.test(file.name) || file.type === "text/html" : images ? /\.(png|jpe?g)$/i.test(file.name) || /^image\/(png|jpeg)$/.test(file.type) : /\.pdf$/i.test(file.name) || file.type === "application/pdf");
+    let images = isImages(), html = currentTool().input === "html", format2 = officeFormat(), multiple = currentTool().multiple, valid2 = Array.from(incoming).filter((file) => format2 ? file.name.toLowerCase().endsWith("." + format2) : html ? /\.html?$/i.test(file.name) || file.type === "text/html" : images ? /\.(png|jpe?g)$/i.test(file.name) || /^image\/(png|jpeg)$/.test(file.type) : /\.pdf$/i.test(file.name) || file.type === "application/pdf");
     if (!valid2.length) {
-      notify(w5(format ? "office.selectOffice" : images ? "selectImages" : "selectPdf", { format: format?.toUpperCase() }));
+      notify(w6(format2 ? "office.selectOffice" : images ? "selectImages" : "selectPdf", { format: format2?.toUpperCase() }));
       return;
     }
     if (!multiple && valid2.length > 1) {
-      notify(w5("onePdf"));
+      notify(w6("onePdf"));
       return;
     }
     state2.loading = !0, refresh();
@@ -54838,14 +55609,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       for (let file of valid2) {
         let existing = (multiple ? state2.files : []).concat(staged);
         if (state2.tool !== "compare" && state2.tool !== "scan" && existing.some((item) => item.name === file.name && item.bytes.length === file.size && item.modified === file.lastModified)) continue;
-        if (!file.size) throw new Error(w5("emptyFile", { name: file.name }));
-        if (file.size > 100 * 1048576 || existing.reduce((sum, item) => sum + (item.id === replaceId ? 0 : item.bytes.length), 0) + file.size > 200 * 1048576) throw new Error(w5("sizeLimit"));
+        if (!file.size) throw new Error(w6("emptyFile", { name: file.name }));
+        if (file.size > 100 * 1048576 || existing.reduce((sum, item) => sum + (item.id === replaceId ? 0 : item.bytes.length), 0) + file.size > 200 * 1048576) throw new Error(w6("sizeLimit"));
         status("reading", { name: file.name });
         let bytes2 = new Uint8Array(await file.arrayBuffer()), info;
         if (["decrypt", "repair"].includes(state2.tool)) {
-          if (!new TextDecoder("latin1").decode(bytes2.subarray(0, 1024)).includes("%PDF-")) throw new Error(w5("invalidPdf"));
-        } else !images && !html && !format && (info = await PDFTools.inspectPDF(bytes2));
-        let type = format ? "application/vnd.openxmlformats-officedocument." + { docx: "wordprocessingml.document", xlsx: "spreadsheetml.sheet", pptx: "presentationml.presentation" }[format] : html ? "text/html" : images ? /\.png$/i.test(file.name) || file.type === "image/png" ? "image/png" : "image/jpeg" : "application/pdf";
+          if (!new TextDecoder("latin1").decode(bytes2.subarray(0, 1024)).includes("%PDF-")) throw new Error(w6("invalidPdf"));
+        } else !images && !html && !format2 && (info = await PDFTools.inspectPDF(bytes2));
+        let type = format2 ? "application/vnd.openxmlformats-officedocument." + { docx: "wordprocessingml.document", xlsx: "spreadsheetml.sheet", pptx: "presentationml.presentation" }[format2] : html ? "text/html" : images ? /\.png$/i.test(file.name) || file.type === "image/png" ? "image/png" : "image/jpeg" : "application/pdf";
         staged.push({ id: crypto.randomUUID(), name: file.name, bytes: bytes2, type, modified: file.lastModified, pageCount: info?.pageCount, range: "", url: null });
       }
       if (!staged.length) return;
@@ -54856,7 +55627,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     } catch (error) {
       changed = !1, status("previewError", { message: localizedError(error) }, !0);
     } finally {
-      state2.loading = !1, $6("fileInput").value = "", refresh(), changed && scheduleCandidate();
+      state2.loading = !1, $7("fileInput").value = "", refresh(), changed && scheduleCandidate();
     }
   }
   function removeFile(index) {
@@ -54866,31 +55637,31 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function renderFiles() {
     state2.tool === "scan" && scanner.rebuild();
-    let root = $6("fileList");
+    let root = $7("fileList");
     destroyWithin(root), root.replaceChildren(), state2.files.forEach((file, index) => {
       let row2 = node2("div", "file-row");
       row2.dataset.id = file.id, row2.draggable = state2.files.length > 1, row2.append(node2("span", "file-symbol", officeFormat()?.toUpperCase() || (isImages() ? "IMG" : currentTool().input === "html" ? "HTML" : "PDF")));
       let meta = node2("div", "file-meta"), name = node2("div", "file-name", file.name);
-      if (name.dataset.userContent = "", meta.append(name), meta.append(node2("div", "file-detail", bytesLabel(file.bytes.length) + (file.pageCount ? " · " + w5("pagesCount", { count: file.pageCount }) : ""))), state2.tool === "merge") {
+      if (name.dataset.userContent = "", meta.append(name), meta.append(node2("div", "file-detail", bytesLabel(file.bytes.length) + (file.pageCount ? " · " + w6("pagesCount", { count: file.pageCount }) : ""))), state2.tool === "merge") {
         let holder = node2("div", "file-range-control"), control = mountComponent("TextInput", holder, {
           value: file.range,
-          placeholder: w5("rangePlaceholder"),
+          placeholder: w6("rangePlaceholder"),
           enableSecurity: !1,
           onChange: (value2) => {
             file.range !== value2 && (file.range = value2, scheduleCandidate());
           }
         });
-        control.input.setAttribute("aria-label", w5("mergeRange", { name: file.name })), control.input.dataset.range = file.id, meta.append(holder);
+        control.input.setAttribute("aria-label", w6("mergeRange", { name: file.name })), control.input.dataset.range = file.id, meta.append(holder);
       }
       row2.append(meta);
       let buttons2 = node2("div", "row-buttons");
-      state2.files.length > 1 && (action2(buttons2, "up", () => moveFile(index, -1), { disabled: index === 0 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "-1", "data-index": index, "aria-label": w5("up", { name: file.name }) } }), action2(buttons2, "down", () => moveFile(index, 1), { disabled: index === state2.files.length - 1 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "1", "data-index": index, "aria-label": w5("down", { name: file.name }) } })), action2(
+      state2.files.length > 1 && (action2(buttons2, "up", () => moveFile(index, -1), { disabled: index === 0 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "-1", "data-index": index, "aria-label": w6("up", { name: file.name }) } }), action2(buttons2, "down", () => moveFile(index, 1), { disabled: index === state2.files.length - 1 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "1", "data-index": index, "aria-label": w6("down", { name: file.name }) } })), action2(
         buttons2,
         "remove",
         () => removeFile(index),
-        { disabled: state2.busy, className: "icon-button remove", params: { name: file.name }, attributes: { "data-remove": index, "aria-label": w5("remove", { name: file.name }) } }
+        { disabled: state2.busy, className: "icon-button remove", params: { name: file.name }, attributes: { "data-remove": index, "aria-label": w6("remove", { name: file.name }) } }
       ), row2.append(buttons2), root.append(row2);
-    }), label3($6("fileSummary"), state2.files.length ? "fileSummary" : "noFiles", { count: state2.files.length, size: bytesLabel(state2.files.reduce((sum, file) => sum + file.bytes.length, 0)) }), refresh();
+    }), label3($7("fileSummary"), state2.files.length ? "fileSummary" : "noFiles", { count: state2.files.length, size: bytesLabel(state2.files.reduce((sum, file) => sum + file.bytes.length, 0)) }), refresh();
   }
   function moveFile(from, offset) {
     if (state2.busy || state2.loading) return;
@@ -54905,29 +55676,29 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return !value2.trim() && state2.tool === "delete" ? [] : PDFTools.parseRange(value2, state2.files[0].pageCount);
   }
   async function renderSourcePages() {
-    let token = ++state2.sourceToken, root = $6("pageGrid");
+    let token = ++state2.sourceToken, root = $7("pageGrid");
     destroyWithin(root), root.replaceChildren();
     let file = state2.files[0], visible = !!file && !officeFormat() && !["merge", "encrypt", "decrypt", "repair", "html", "compare", "scan"].includes(state2.tool);
-    if ($6("sourcePanel").classList.toggle("hidden", !visible), !visible) return;
+    if ($7("sourcePanel").classList.toggle("hidden", !visible), !visible) return;
     let images = isImages(), selected2 = [];
     try {
       images || (selected2 = selectedSourcePages());
     } catch {
     }
     let list = images ? state2.files.map((_, i) => i) : state2.tool === "reorder" ? state2.order : Array.from({ length: file.pageCount }, (_, i) => i);
-    $6("morePagesBtn").classList.toggle("hidden", list.length <= state2.previewLimit);
+    $7("morePagesBtn").classList.toggle("hidden", list.length <= state2.previewLimit);
     for (let [position2, page2] of list.slice(0, state2.previewLimit).entries()) {
       let card = node2("div", "page-card");
       card.dataset.page = page2;
       let image2 = new Image();
-      image2.alt = w5("sourcePage", { page: page2 + 1 }), image2.loading = "lazy", card.append(image2), images && (image2.src = state2.files[page2].url);
+      image2.alt = w6("sourcePage", { page: page2 + 1 }), image2.loading = "lazy", card.append(image2), images && (image2.src = state2.files[page2].url);
       let pageLabel = node2("div", "page-label");
-      if (pageLabel.append(node2("span", "", w5("sourcePage", { page: page2 + 1 }))), ["extract", "delete"].includes(state2.tool)) {
+      if (pageLabel.append(node2("span", "", w6("sourcePage", { page: page2 + 1 }))), ["extract", "delete"].includes(state2.tool)) {
         let host = node2("span", "page-select"), input2 = mountComponent("Checkbox", host, { checked: selected2.includes(page2), onChange: (checked) => {
           let set = new Set(selectedSourcePages());
-          checked ? set.add(page2) : set.delete(page2), state2.selection = Array.from(set).sort((a, b) => a - b), setControlValue("range", state2.selection.map((i) => i + 1).join(","), $6("toolOptions")), state2.options = readToolOptions($6("toolOptions")), scheduleCandidate();
+          checked ? set.add(page2) : set.delete(page2), state2.selection = Array.from(set).sort((a, b) => a - b), setControlValue("range", state2.selection.map((i) => i + 1).join(","), $7("toolOptions")), state2.options = readToolOptions($7("toolOptions")), scheduleCandidate();
         } }).element.querySelector("input");
-        input2.dataset.page = page2, input2.setAttribute("aria-label", w5("selectPage", { page: page2 + 1 })), pageLabel.append(host);
+        input2.dataset.page = page2, input2.setAttribute("aria-label", w6("selectPage", { page: page2 + 1 })), pageLabel.append(host);
       }
       if (card.append(pageLabel), state2.tool === "reorder") {
         let actions2 = node2("div", "page-actions");
@@ -54948,13 +55719,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           if (token !== state2.sourceToken) return;
           card.querySelector("img").src = result.url;
         } catch {
-          token === state2.sourceToken && (card.querySelector("img").alt = w5("previewUnsupported"));
+          token === state2.sourceToken && (card.querySelector("img").alt = w6("previewUnsupported"));
         }
       }
   }
   async function collectOptions() {
-    let values = readToolOptions($6("toolOptions"));
-    if (state2.options = values, !validateToolOptions($6("toolOptions"))) throw new Error(w5("genericError"));
+    let values = readToolOptions($7("toolOptions"));
+    if (state2.options = values, !validateToolOptions($7("toolOptions"))) throw new Error(w6("genericError"));
     let options = { ...values, locale: getLanguage() };
     if (state2.tool === "ocr") {
       if (options.ocrMode = ocrModeFor(values), delete options.handwritingModel, options.ocrMode !== "glm" && delete options.glmPack, options.ocrMode !== "handwriting")
@@ -54969,28 +55740,28 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     if (["extract", "delete"].includes(state2.tool)) {
       let selected2 = selectedSourcePages();
-      if (!selected2.length) throw new Error(w5("rangeError"));
+      if (!selected2.length) throw new Error(w6("rangeError"));
       options.indices = selected2;
     }
-    if (state2.tool === "reorder" && (options.indices = state2.order.slice()), state2.tool === "encrypt" && options.password !== options.confirmPassword) throw new Error(w5("passwordMismatch"));
+    if (state2.tool === "reorder" && (options.indices = state2.order.slice()), state2.tool === "encrypt" && options.password !== options.confirmPassword) throw new Error(w6("passwordMismatch"));
     if (state2.tool === "watermark" && options.watermarkType === "image") {
       let image2 = values.watermarkImage || values.imageFile;
-      if (!(image2 instanceof File)) throw new Error(w5("selectImages"));
-      if (image2.size > 20 * 1048576) throw new Error(w5("watermarkSizeError"));
+      if (!(image2 instanceof File)) throw new Error(w6("selectImages"));
+      if (image2.size > 20 * 1048576) throw new Error(w6("watermarkSizeError"));
       options.imageBytes = new Uint8Array(await image2.arrayBuffer()), options.imageType = image2.type || (/\.png$/i.test(image2.name) ? "image/png" : "image/jpeg");
     }
     if (state2.tool === "edit" && options.kind === "image" || state2.tool === "sign") {
       let image2 = state2.tool === "sign" ? values.signatureImage : values.editImage;
-      if (!(image2 instanceof File)) throw new Error(w5("selectImages"));
-      if (image2.size > 20 * 1048576) throw new Error(w5("watermarkSizeError"));
+      if (!(image2 instanceof File)) throw new Error(w6("selectImages"));
+      if (image2.size > 20 * 1048576) throw new Error(w6("watermarkSizeError"));
       let key2 = state2.tool === "sign" ? "signature" : "image";
       options[key2 + "Bytes"] = new Uint8Array(await image2.arrayBuffer()), options[key2 + "Type"] = image2.type || (/\.png$/i.test(image2.name) ? "image/png" : "image/jpeg");
     }
     return state2.tool === "forms" && (options.formValues = Object.fromEntries(editableFields().map((field3, index) => [field3.name, field3.type === "checkbox" ? values["form-" + index] === "true" : values["form-" + index]])), options.flatten = values.flatten === "true"), options;
   }
   function scheduleCandidate() {
-    if (invalidatePreview(), $6("previewPanel").classList.toggle("hidden", !state2.files.length), !state2.files.length) {
-      $6("sourcePanel").classList.add("hidden");
+    if (invalidatePreview(), $7("previewPanel").classList.toggle("hidden", !state2.files.length), !state2.files.length) {
+      $7("sourcePanel").classList.add("hidden");
       return;
     }
     if (isExplicit()) {
@@ -55010,11 +55781,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (revision !== state2.revision || controller.signal.aborted) return !1;
       let engineName = currentTool().engine, engine;
       if (engineName === "officeExport") {
-        showResource({ resource: { phase: "office-export-library" }, formatMessage: () => w5("exportLoading") });
+        showResource({ resource: { phase: "office-export-library" }, formatMessage: () => w6("exportLoading") });
         try {
           engine = await Promise.resolve().then(() => (init_pdf_office_export(), pdf_office_export_exports));
         } catch {
-          throw new Error(w5("reverse.unavailable"));
+          throw new Error(w6("reverse.unavailable"));
         }
         if (revision !== state2.revision || controller.signal.aborted) return !1;
       } else
@@ -55025,7 +55796,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         options,
         signal: controller.signal,
         onProgress: (item) => {
-          revision !== state2.revision || controller.signal.aborted || (showResource(item.resource ? item : null), $6("progressArea").classList.toggle("hidden", !!item.resource), setProgress(item.total ? 100 * item.current / item.total : 0), !item.resource && (engineName === "ocr" && item.message ? previewStatus("ocrProgress", { message: item.message }) : ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message })));
+          revision !== state2.revision || controller.signal.aborted || (showResource(item.resource ? item : null), $7("progressArea").classList.toggle("hidden", !!item.resource), setProgress(item.total ? 100 * item.current / item.total : 0), !item.resource && (engineName === "ocr" && item.message ? previewStatus("ocrProgress", { message: item.message }) : ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message })));
         }
       });
       if (controller.signal.aborted || revision !== state2.revision) return !1;
@@ -55039,79 +55810,79 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       state2.candidate = results, state2.previewRevision = revision, state2.outputIndex = 0, state2.pageIndex = state2.tool === "scan" ? scanner.pageIndex() : 0, renderOutputSelector();
       let rendered = await renderCandidatePage();
       if (revision !== state2.revision) return !1;
-      if (rendered === !1 && ["ocr", "officeExport"].includes(engineName)) throw new Error(w5(engineName === "ocr" ? "previewUnsupported" : "reverse.previewFailed"));
+      if (rendered === !1 && ["ocr", "officeExport"].includes(engineName)) throw new Error(w6(engineName === "ocr" ? "previewUnsupported" : "reverse.previewFailed"));
       return explicit || status("ready"), !0;
     } catch (error) {
       if (revision !== state2.revision || controller.signal.aborted) return !1;
       state2.candidate = [], state2.previewRevision = -1, state2.rendered = null;
-      let errorParams = currentTool().engine === "officeExport" && error.code?.startsWith("PDF_OFFICE_") ? { messageKey: `reverse.errors.${error.code.slice(11)}`, messageParams: error.params } : { message: error.code === "OFFICE_ENGINE_UNAVAILABLE" ? w5("office.officeUnavailable") : error.code === "OFFICE_ISOLATION_REQUIRED" ? w5("office.officeIsolation") : state2.tool === "repair" ? w5("advanced.repairError") : ["advanced", "ocr", "office", "officeExport"].includes(currentTool().engine) ? error.message : localizedError(error) };
+      let errorParams = currentTool().engine === "officeExport" && error.code?.startsWith("PDF_OFFICE_") ? { messageKey: `reverse.errors.${error.code.slice(11)}`, messageParams: error.params } : { message: error.code === "OFFICE_ENGINE_UNAVAILABLE" ? w6("office.officeUnavailable") : error.code === "OFFICE_ISOLATION_REQUIRED" ? w6("office.officeIsolation") : state2.tool === "repair" ? w6("advanced.repairError") : ["advanced", "ocr", "office", "officeExport"].includes(currentTool().engine) ? error.message : localizedError(error) };
       return previewStatus("previewError", errorParams), status("previewError", errorParams, !0), !1;
     } finally {
       revision === state2.revision && (showResource(null), state2.preparing = !1, state2.candidateController = null, refresh());
     }
   }
   function renderOutputSelector() {
-    if (destroyWithin($6("previewOutputControl")), $6("previewOutputControl").replaceChildren(), state2.candidate.length < 2) return;
-    let control = mountComponent("Dropdown", $6("previewOutputControl"), {
+    if (destroyWithin($7("previewOutputControl")), $7("previewOutputControl").replaceChildren(), state2.candidate.length < 2) return;
+    let control = mountComponent("Dropdown", $7("previewOutputControl"), {
       items: state2.candidate.map((result, value2) => ({ value: String(value2), label: result.name })),
       value: String(state2.outputIndex),
       onChange: (value2) => {
         state2.outputIndex = Number(value2), state2.pageIndex = 0, renderCandidatePage();
       }
     });
-    control.element.id = "previewOutputSelect", control.element.setAttribute("aria-label", w5("previewDocument"));
+    control.element.id = "previewOutputSelect", control.element.setAttribute("aria-label", w6("previewDocument"));
   }
   function showPageNumber(pageIndex, pageCount) {
-    label3($6("previewPageLabel"), "previewPage", { page: pageIndex + 1, total: pageCount }), setDisabled($6("previewPrevBtn"), pageIndex === 0), setDisabled($6("previewNextBtn"), pageIndex === pageCount - 1);
+    label3($7("previewPageLabel"), "previewPage", { page: pageIndex + 1, total: pageCount }), setDisabled($7("previewPrevBtn"), pageIndex === 0), setDisabled($7("previewNextBtn"), pageIndex === pageCount - 1);
   }
   function clearOcrReview() {
-    let root = $6("ocrReview");
+    let root = $7("ocrReview");
     destroyWithin(root), root.replaceChildren(), root.classList.add("hidden");
   }
   function renderOcrReview(review, pageIndex, textView) {
     if (clearOcrReview(), !review) return;
-    let root = $6("ocrReview"), changes = review.changes[pageIndex];
+    let root = $7("ocrReview"), changes = review.changes[pageIndex];
     if (review.allowLearning && showLesson(root, review, pageIndex, textView.textContent, (lesson) => {
       updateOcrReview("personalTeach", { ...lesson, pageIndex });
     }), !review.total) {
       root.classList.toggle("hidden", !root.childElementCount);
       return;
     }
-    let count = review.total - review.skipped.size, header = node2("div", "ocr-review-header"), title = node2("strong", "", w5("ocrReviewTitle", { count, total: review.total }));
+    let count = review.total - review.skipped.size, header = node2("div", "ocr-review-header"), title = node2("strong", "", w6("ocrReviewTitle", { count, total: review.total }));
     title.id = "ocrReviewTitle", header.append(title);
     for (let [key2, disabled] of [["ocrRevertAll", !count], ["ocrApplyAll", !review.skipped.size]]) {
       let button6 = action2(header, key2, () => updateOcrReview(key2), { attributes: { id: key2 }, disabled });
       disabled && (button6.element.dataset.noChange = "");
     }
-    if (root.append(header, node2("p", "help", w5(changes.length ? "ocrReviewHint" : "ocrReviewEmpty"))), root.classList.remove("hidden"), !changes.length) return;
-    let text3 = textView.textContent.split(`
+    if (root.append(header, node2("p", "help", w6(changes.length ? "ocrReviewHint" : "ocrReviewEmpty"))), root.classList.remove("hidden"), !changes.length) return;
+    let text5 = textView.textContent.split(`
 `), fragment = document.createDocumentFragment(), next = 0;
-    text3.forEach((line, row2) => {
+    text5.forEach((line, row2) => {
       if (row2 && fragment.append(`
 `), changes[next]?.row !== row2) {
         fragment.append(line);
         return;
       }
       let group3 = node2("div", "ocr-review-line");
-      group3.append(node2("span", "", w5("ocrReviewLine", { line: row2 + 1 }))), root.append(group3);
+      group3.append(node2("span", "", w6("ocrReviewLine", { line: row2 + 1 }))), root.append(group3);
       let chars = Array.from(line), start = 0;
       for (; changes[next]?.row === row2; ) {
-        let { id, column, original, corrected } = changes[next++], applied = !review.skipped.has(id), key2 = applied ? "ocrRevert" : "ocrApply", params = { line: row2 + 1, position: column + 1, original, corrected }, mark2 = node2("mark", applied ? "ocr-applied" : "ocr-reverted", chars[column]);
-        mark2.title = original + " → " + corrected, fragment.append(chars.slice(start, column).join(""), mark2), start = column + 1, action2(group3, key2, () => updateOcrReview(id), {
+        let { id: id2, column, original, corrected } = changes[next++], applied = !review.skipped.has(id2), key2 = applied ? "ocrRevert" : "ocrApply", params = { line: row2 + 1, position: column + 1, original, corrected }, mark2 = node2("mark", applied ? "ocr-applied" : "ocr-reverted", chars[column]);
+        mark2.title = original + " → " + corrected, fragment.append(chars.slice(start, column).join(""), mark2), start = column + 1, action2(group3, key2, () => updateOcrReview(id2), {
           params,
           symbol: (applied ? "✓ " : "") + mark2.title,
-          attributes: { "data-ocr-change": id, "aria-pressed": String(applied), title: w5(key2, params) }
+          attributes: { "data-ocr-change": id2, "aria-pressed": String(applied), title: w6(key2, params) }
         });
       }
       fragment.append(chars.slice(start).join(""));
     }), textView.replaceChildren(fragment);
   }
-  async function updateOcrReview(id, lesson) {
+  async function updateOcrReview(id2, lesson) {
     let { revision, outputIndex } = state2, result = state2.candidate[outputIndex], review = result?.ocrReview;
     if (!review || state2.busy || state2.loading || revision !== state2.previewRevision) return;
     lesson && (review = window.Pdf4AgentHandwriting.amend(review, lesson.pageIndex, lesson.row, lesson.column, lesson.replacement));
     let skipped = new Set(review.skipped);
-    id === "ocrRevertAll" ? review.changes.forEach((list) => list.forEach((change) => skipped.add(change.id))) : id === "ocrApplyAll" ? skipped.clear() : !lesson && !skipped.delete(id) && skipped.add(id);
+    id2 === "ocrRevertAll" ? review.changes.forEach((list) => list.forEach((change) => skipped.add(change.id))) : id2 === "ocrApplyAll" ? skipped.clear() : !lesson && !skipped.delete(id2) && skipped.add(id2);
     let controller = new AbortController();
     state2.operationController = controller, state2.busy = state2.preparing = !0, setProgress(0), refresh(), status("ocrReviewUpdating"), previewStatus("ocrReviewUpdating");
     try {
@@ -55123,7 +55894,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let cancelled = error.name === "AbortError", key2 = cancelled ? "cancelled" : "ocrReviewFailed";
       status(key2, {}, !cancelled), previewStatus(key2);
     } finally {
-      state2.operationController = null, state2.busy = state2.preparing = !1, refresh(), $6("ocrReview").querySelector('[data-ocr-change="' + id + '"]')?.focus({ preventScroll: !0 });
+      state2.operationController = null, state2.busy = state2.preparing = !1, refresh(), $7("ocrReview").querySelector('[data-ocr-change="' + id2 + '"]')?.focus({ preventScroll: !0 });
     }
   }
   async function renderCandidatePage() {
@@ -55132,65 +55903,65 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let warningEngine = state2.options.officeMode === "full" ? window.PDFOfficeFull : window.PDFOfficeLite, officeExport = currentTool().engine === "officeExport";
     officeExport && (state2.rendered = null);
     let warnings2 = officeExport ? (result.warningKeys || []).filter((key2) => key2 !== "reverse.warnings.layout" || state2.tool === "pdf-pptx").map((key2) => t(key2, { pages: (result.skippedPages || []).join(", ") })) : result.warningKeys && warningEngine?.translateWarnings ? warningEngine.translateWarnings(result.warningKeys, getLanguage()) : result.warnings || [];
-    $6("resultWarnings").textContent = warnings2.join(`
+    $7("resultWarnings").textContent = warnings2.join(`
 `);
-    let officeHost = $6("resultPreviewOffice");
+    let officeHost = $7("resultPreviewOffice");
     officeHost.classList.add("hidden"), officeExport && (officeHost.replaceChildren(), delete officeHost.dataset.pageIndex);
-    let img = $6("resultPreviewImg");
-    img.classList.add("hidden"), $6("resultPreviewText").classList.add("hidden"), $6("previewEmpty").classList.remove("hidden"), previewStatus("previewBuilding");
+    let img = $7("resultPreviewImg");
+    img.classList.add("hidden"), $7("resultPreviewText").classList.add("hidden"), $7("previewEmpty").classList.remove("hidden"), previewStatus("previewBuilding");
     try {
       if (state2.tool === "encrypt") {
-        label3($6("previewEmpty"), "protectedPreview"), previewStatus("protectedPreview"), $6("previewPageLabel").textContent = "", setDisabled($6("previewPrevBtn"), !0), setDisabled($6("previewNextBtn"), !0), state2.rendered = null;
+        label3($7("previewEmpty"), "protectedPreview"), previewStatus("protectedPreview"), $7("previewPageLabel").textContent = "", setDisabled($7("previewPrevBtn"), !0), setDisabled($7("previewNextBtn"), !0), state2.rendered = null;
         return;
       }
       let pdf = result.mime === "application/pdf";
       if (state2.tool === "ocr") {
-        let pageCount = result.ocrTextPages.length, pageIndex2 = Math.min(state2.pageIndex, pageCount - 1), text3 = result.ocrTextPages[pageIndex2], hasText = text3.trim().length > 0, textView = $6("resultPreviewText");
-        return textView.textContent = text3, renderOcrReview(result.ocrReview, pageIndex2, textView), textView.classList.toggle("hidden", !hasText), $6("previewEmpty").classList.toggle("hidden", hasText), hasText || label3($6("previewEmpty"), "ocrPreviewEmptyPage"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount, text: text3 }, showPageNumber(pageIndex2, pageCount), previewStatus(state2.operationController?.signal.aborted ? "cancelled" : "ocrPreviewHint"), !0;
+        let pageCount = result.ocrTextPages.length, pageIndex2 = Math.min(state2.pageIndex, pageCount - 1), text5 = result.ocrTextPages[pageIndex2], hasText2 = text5.trim().length > 0, textView = $7("resultPreviewText");
+        return textView.textContent = text5, renderOcrReview(result.ocrReview, pageIndex2, textView), textView.classList.toggle("hidden", !hasText2), $7("previewEmpty").classList.toggle("hidden", hasText2), hasText2 || label3($7("previewEmpty"), "ocrPreviewEmptyPage"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount, text: text5 }, showPageNumber(pageIndex2, pageCount), previewStatus(state2.operationController?.signal.aborted ? "cancelled" : "ocrPreviewHint"), !0;
       }
       if (officeExport) {
-        let { readOfficePreview: readOfficePreview2 } = await Promise.resolve().then(() => (init_office_export_preview(), office_export_preview_exports)), format = state2.tool.slice(4), preview = await readOfficePreview2(result, format), pageIndex2 = Math.min(state2.pageIndex, preview.count - 1), { element: element2, name } = await preview.render(pageIndex2);
-        return token !== state2.previewToken || revision !== state2.revision ? void 0 : (element2.hasChildNodes() || (element2.textContent = w5("reverse.emptyPage")), officeHost.replaceChildren(element2), officeHost.dataset.pageIndex = String(pageIndex2), officeHost.classList.remove("hidden"), $6("previewEmpty").classList.add("hidden"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount: preview.count, format, text: element2.textContent }, label3($6("previewPageLabel"), "reverse." + format + "Page", { page: pageIndex2 + 1, total: preview.count, name }), setDisabled($6("previewPrevBtn"), pageIndex2 === 0), setDisabled($6("previewNextBtn"), pageIndex2 === preview.count - 1), format === "xlsx" ? updateSheetNavigation() : previewStatus("reverse.preview"), !0);
+        let { readOfficePreview: readOfficePreview2 } = await Promise.resolve().then(() => (init_office_export_preview(), office_export_preview_exports)), format2 = state2.tool.slice(4), preview = await readOfficePreview2(result, format2), pageIndex2 = Math.min(state2.pageIndex, preview.count - 1), { element: element2, name } = await preview.render(pageIndex2);
+        return token !== state2.previewToken || revision !== state2.revision ? void 0 : (element2.hasChildNodes() || (element2.textContent = w6("reverse.emptyPage")), officeHost.replaceChildren(element2), officeHost.dataset.pageIndex = String(pageIndex2), officeHost.classList.remove("hidden"), $7("previewEmpty").classList.add("hidden"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount: preview.count, format: format2, text: element2.textContent }, label3($7("previewPageLabel"), "reverse." + format2 + "Page", { page: pageIndex2 + 1, total: preview.count, name }), setDisabled($7("previewPrevBtn"), pageIndex2 === 0), setDisabled($7("previewNextBtn"), pageIndex2 === preview.count - 1), format2 === "xlsx" ? updateSheetNavigation() : previewStatus("reverse.preview"), !0);
       }
       if (result.mime.startsWith("text/")) {
-        let text3 = new TextDecoder().decode(result.bytes);
-        $6("resultPreviewText").textContent = text3, $6("resultPreviewText").classList.remove("hidden"), $6("previewEmpty").classList.add("hidden"), state2.rendered = { resultIndex: state2.outputIndex, pageIndex: 0, text: text3 }, $6("previewPageLabel").textContent = "", setDisabled($6("previewPrevBtn"), !0), setDisabled($6("previewNextBtn"), !0), previewStatus("previewReady");
+        let text5 = new TextDecoder().decode(result.bytes);
+        $7("resultPreviewText").textContent = text5, $7("resultPreviewText").classList.remove("hidden"), $7("previewEmpty").classList.add("hidden"), state2.rendered = { resultIndex: state2.outputIndex, pageIndex: 0, text: text5 }, $7("previewPageLabel").textContent = "", setDisabled($7("previewPrevBtn"), !0), setDisabled($7("previewNextBtn"), !0), previewStatus("previewReady");
         return;
       }
       let info = pdf ? await PDFTools.inspectPDF(result.bytes) : { pageCount: 1 }, pageIndex = Math.min(state2.pageIndex, info.pageCount - 1), scale = 1, url;
       if (pdf ? url = (await PDFTools.thumbnail(result.bytes, pageIndex, scale)).url : url = await new Promise((resolve, reject) => {
         let reader = new FileReader();
         reader.onload = () => resolve(reader.result), reader.onerror = reject, reader.readAsDataURL(new Blob([result.bytes], { type: result.mime }));
-      }), token !== state2.previewToken || revision !== state2.revision || (img.src = url, img.alt = w5("previewPage", { page: pageIndex + 1, total: info.pageCount }), await img.decode(), token !== state2.previewToken || revision !== state2.revision)) return;
-      state2.pageIndex = pageIndex, state2.rendered = { resultIndex: state2.outputIndex, pageIndex, scale, url }, img.classList.remove("hidden"), $6("previewEmpty").classList.add("hidden"), showPageNumber(pageIndex, info.pageCount), previewStatus("previewReady");
+      }), token !== state2.previewToken || revision !== state2.revision || (img.src = url, img.alt = w6("previewPage", { page: pageIndex + 1, total: info.pageCount }), await img.decode(), token !== state2.previewToken || revision !== state2.revision)) return;
+      state2.pageIndex = pageIndex, state2.rendered = { resultIndex: state2.outputIndex, pageIndex, scale, url }, img.classList.remove("hidden"), $7("previewEmpty").classList.add("hidden"), showPageNumber(pageIndex, info.pageCount), previewStatus("previewReady");
     } catch (error) {
       if (token === state2.previewToken && revision === state2.revision)
-        return state2.rendered = null, previewStatus("previewError", { message: officeExport ? w5("reverse.previewFailed") : localizedError(error) }), !1;
+        return state2.rendered = null, previewStatus("previewError", { message: officeExport ? w6("reverse.previewFailed") : localizedError(error) }), !1;
     }
   }
   function updateSheetNavigation() {
-    let host = $6("resultPreviewOffice");
+    let host = $7("resultPreviewOffice");
     if (state2.tool !== "pdf-xlsx" || !host.clientWidth || !host.firstElementChild) return;
     let scrollable = host.scrollWidth > host.clientWidth + 1;
     host.tabIndex = scrollable ? 0 : -1, previewStatus(scrollable ? "reverse.sheetScroll" : "reverse.preview");
   }
-  "ResizeObserver" in window && new ResizeObserver(updateSheetNavigation).observe($6("resultPreviewOffice"));
+  "ResizeObserver" in window && new ResizeObserver(updateSheetNavigation).observe($7("resultPreviewOffice"));
   async function run() {
     if (!(state2.busy || state2.loading || !state2.files.length)) {
       state2.busy = !0, refresh();
       try {
-        if ((state2.tool === "ocr" || ["office", "officeExport"].includes(currentTool().engine) && state2.previewRevision !== state2.revision) && ($6("previewTitle").focus({ preventScroll: !0 }), $6("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
+        if ((state2.tool === "ocr" || ["office", "officeExport"].includes(currentTool().engine) && state2.previewRevision !== state2.revision) && ($7("previewTitle").focus({ preventScroll: !0 }), $7("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
         if (state2.results = state2.candidate.slice(), renderResults(), status("prepared", { count: state2.results.length }), isSecurity())
-          for (let name of ["password", "ownerPassword", "confirmPassword"]) setControlValue(name, "", $6("toolOptions"));
-        state2.tool !== "ocr" && $6("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          for (let name of ["password", "ownerPassword", "confirmPassword"]) setControlValue(name, "", $7("toolOptions"));
+        state2.tool !== "ocr" && $7("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       } finally {
         state2.busy = !1, refresh();
       }
     }
   }
   function renderResults() {
-    let root = $6("resultList");
-    destroyWithin(root), root.replaceChildren(), $6("resultPanel").classList.toggle("hidden", !state2.results.length), $6("zipBtn").classList.toggle("hidden", state2.results.length < 2), state2.results.forEach((result, index) => {
+    let root = $7("resultList");
+    destroyWithin(root), root.replaceChildren(), $7("resultPanel").classList.toggle("hidden", !state2.results.length), $7("zipBtn").classList.toggle("hidden", state2.results.length < 2), state2.results.forEach((result, index) => {
       let row2 = node2("div", "file-row");
       row2.append(node2("span", "file-symbol", result.name.split(".").pop().toUpperCase()));
       let meta = node2("div", "file-meta"), name = node2("div", "file-name", result.name);
@@ -55207,7 +55978,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function saveResult(result) {
     if (state2.busy || state2.loading) return;
     let url = URL.createObjectURL(new Blob([result.bytes], { type: result.mime })), anchor = document.createElement("a");
-    anchor.href = url, anchor.download = safeFilename(result.name), document.body.append(anchor), anchor.click(), anchor.remove(), setTimeout(() => URL.revokeObjectURL(url), 6e4), notify(w5("downloading"));
+    anchor.href = url, anchor.download = safeFilename(result.name), document.body.append(anchor), anchor.click(), anchor.remove(), setTimeout(() => URL.revokeObjectURL(url), 6e4), notify(w6("downloading"));
   }
   async function saveZip() {
     if (!(state2.busy || state2.results.length < 2)) {
@@ -55231,96 +56002,96 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   }
   function mountSearch() {
-    destroyWithin($6("searchControl")), $6("searchControl").replaceChildren(), searchControl = mountComponent("TextInput", $6("searchControl"), { type: "search", value: state2.query, placeholder: w5("search"), enableSecurity: !1, onChange: (value2) => {
+    destroyWithin($7("searchControl")), $7("searchControl").replaceChildren(), searchControl = mountComponent("TextInput", $7("searchControl"), { type: "search", value: state2.query, placeholder: w6("search"), enableSecurity: !1, onChange: (value2) => {
       state2.query = value2, renderTools();
-    } }), searchControl.input.id = "toolSearch", searchControl.input.setAttribute("aria-label", w5("search"));
+    } }), searchControl.input.id = "toolSearch", searchControl.input.setAttribute("aria-label", w6("search"));
   }
   function applyTheme(theme3) {
-    document.documentElement.dataset.theme = theme3, setButtonLabel($6("themeBtn"), theme3 === "dark" ? "work.light" : "work.dark"), $6("themeBtn").setAttribute("aria-pressed", String(theme3 === "dark"));
+    document.documentElement.dataset.theme = theme3, setButtonLabel($7("themeBtn"), theme3 === "dark" ? "work.light" : "work.dark"), $7("themeBtn").setAttribute("aria-pressed", String(theme3 === "dark"));
   }
   function languageChanged() {
-    if (translateDOM(document.body), mountSearch(), updateHeadings(), renderTools(), state2.tool === "scan" && setButtonLabel($6("runBtn"), "scan.output"), state2.tool) {
-      let values = readToolOptions($6("toolOptions"));
+    if (translateDOM(document.body), mountSearch(), updateHeadings(), renderTools(), state2.tool === "scan" && setButtonLabel($7("runBtn"), "scan.output"), state2.tool) {
+      let values = readToolOptions($7("toolOptions"));
       renderSettings(values), renderFiles(), renderSourcePages(), renderResults(), renderOutputSelector(), state2.candidate.length && renderCandidatePage();
     }
     status(state2.status.key, state2.status.params, state2.status.error), previewStatus(state2.previewStatus.key, state2.previewStatus.params), runningResource && showResource(runningResource), applyTheme(document.documentElement.dataset.theme || "light"), refresh();
   }
-  $6("resetFilter").onclick = () => {
-    state2.query = "", mountSearch(), showHome(), $6("toolSearch").focus({ preventScroll: !0 });
+  $7("resetFilter").onclick = () => {
+    state2.query = "", mountSearch(), showHome(), $7("toolSearch").focus({ preventScroll: !0 });
   };
-  $6("homeBtn").onclick = () => {
+  $7("homeBtn").onclick = () => {
     !state2.busy && !state2.loading && (state2.query = "", mountSearch()), showHome();
   };
-  $6("backBtn").onclick = () => showHome();
+  $7("backBtn").onclick = () => showHome();
   document.querySelector(".brand").onclick = (event) => {
     event.preventDefault(), showHome();
   };
-  $6("categoryNav").onclick = (event) => {
+  $7("categoryNav").onclick = (event) => {
     let button6 = event.target.closest("[data-category]");
     button6 && showHome(button6.dataset.category);
   };
-  $6("fileInput").onchange = (event) => addFiles(event.target.files);
-  $6("clearBtn").onclick = () => {
+  $7("fileInput").onchange = (event) => addFiles(event.target.files);
+  $7("clearBtn").onclick = () => {
     state2.busy || state2.loading || (resetFiles(), status("noFiles"));
   };
-  $6("dropzone").onkeydown = (event) => {
-    (event.key === "Enter" || event.key === " ") && (event.preventDefault(), $6("fileInput").click());
+  $7("dropzone").onkeydown = (event) => {
+    (event.key === "Enter" || event.key === " ") && (event.preventDefault(), $7("fileInput").click());
   };
-  for (let type of ["dragenter", "dragover"]) $6("dropzone").addEventListener(type, (event) => {
-    event.preventDefault(), $6("dropzone").classList.add("dragover");
+  for (let type of ["dragenter", "dragover"]) $7("dropzone").addEventListener(type, (event) => {
+    event.preventDefault(), $7("dropzone").classList.add("dragover");
   });
-  for (let type of ["dragleave", "drop"]) $6("dropzone").addEventListener(type, (event) => {
-    event.preventDefault(), $6("dropzone").classList.remove("dragover"), type === "drop" && addFiles(event.dataTransfer.files);
+  for (let type of ["dragleave", "drop"]) $7("dropzone").addEventListener(type, (event) => {
+    event.preventDefault(), $7("dropzone").classList.remove("dragover"), type === "drop" && addFiles(event.dataTransfer.files);
   });
-  $6("fileList").ondragstart = (event) => {
+  $7("fileList").ondragstart = (event) => {
     if (state2.busy || state2.loading) {
       event.preventDefault();
       return;
     }
     draggedId = event.target.closest("[data-id]")?.dataset.id;
   };
-  $6("fileList").ondragover = (event) => event.preventDefault();
-  $6("fileList").ondrop = (event) => {
+  $7("fileList").ondragover = (event) => event.preventDefault();
+  $7("fileList").ondrop = (event) => {
     event.preventDefault();
     let target = event.target.closest("[data-id]")?.dataset.id, from = state2.files.findIndex((file) => file.id === draggedId), to = state2.files.findIndex((file) => file.id === target);
     from >= 0 && to >= 0 && moveFile(from, to - from), draggedId = null;
   };
-  $6("reverseBtn").onclick = () => {
+  $7("reverseBtn").onclick = () => {
     state2.busy || (state2.order.reverse(), renderSourcePages(), scheduleCandidate());
   };
-  $6("morePagesBtn").onclick = () => {
+  $7("morePagesBtn").onclick = () => {
     state2.previewLimit += 24, renderSourcePages();
   };
-  $6("settingsForm").onsubmit = (event) => event.preventDefault();
-  $6("runBtn").onclick = run;
-  $6("ocrStartBtn").onclick = run;
-  $6("showPreviewBtn").onclick = () => {
+  $7("settingsForm").onsubmit = (event) => event.preventDefault();
+  $7("runBtn").onclick = run;
+  $7("ocrStartBtn").onclick = run;
+  $7("showPreviewBtn").onclick = () => {
     if (state2.tool === "ocr") return run();
-    state2.tool === "scan" && !state2.preparing && state2.previewRevision !== state2.revision && scheduleCandidate(), $6("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    state2.tool === "scan" && !state2.preparing && state2.previewRevision !== state2.revision && scheduleCandidate(), $7("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  $6("cancelBtn").onclick = $6("resourceCancelBtn").onclick = () => {
+  $7("cancelBtn").onclick = $7("resourceCancelBtn").onclick = () => {
     if (state2.tool === "ocr" && state2.operationController) {
       state2.operationController.abort();
       return;
     }
     clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.operationController?.abort(), invalidatePreview(), status("cancelled"), previewStatus("cancelled");
   };
-  $6("previewPrevBtn").onclick = () => {
+  $7("previewPrevBtn").onclick = () => {
     state2.pageIndex > 0 && (state2.pageIndex--, renderCandidatePage());
   };
-  $6("previewNextBtn").onclick = () => {
+  $7("previewNextBtn").onclick = () => {
     state2.pageIndex++, renderCandidatePage();
   };
-  $6("helpBtn").onclick = () => $6("helpDialog").showModal();
-  $6("closeHelpBtn").onclick = () => $6("helpDialog").close();
-  $6("zipBtn").onclick = saveZip;
+  $7("helpBtn").onclick = () => $7("helpDialog").showModal();
+  $7("closeHelpBtn").onclick = () => $7("helpDialog").close();
+  $7("zipBtn").onclick = saveZip;
   var theme2 = "light";
   try {
     theme2 = localStorage.getItem("pdfToolbox.theme") === "dark" ? "dark" : "light";
   } catch {
   }
   applyTheme(theme2);
-  $6("themeBtn").onclick = () => {
+  $7("themeBtn").onclick = () => {
     let value2 = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     applyTheme(value2);
     try {
@@ -55328,7 +56099,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     } catch {
     }
   };
-  mountLanguageSelector($6("languageControl"));
+  mountLanguageSelector($7("languageControl"));
   window.addEventListener("app-language-changed", languageChanged);
   mountSearch();
   updateHeadings();
@@ -55336,8 +56107,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   refresh();
   initStudio();
   var openTranslation = createTranslator();
-  $6("translateOpen").onclick = () => openTranslation();
-  $6("translateOcr").onclick = () => {
+  $7("translateOpen").onclick = () => openTranslation();
+  $7("translateOcr").onclick = () => {
     let result = state2.candidate[0];
     if (state2.tool === "ocr" && result?.ocrTextPages && !state2.busy && !state2.loading && state2.previewRevision === state2.revision) {
       let lang = state2.options.ocrMode === "handwriting" ? "chi_tra" : state2.options.language;

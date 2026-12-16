@@ -4,7 +4,7 @@
 
 透視鏡在需要時於本機渲染當頁原稿。品質檢查只在瀏覽器內對照原文、譯文、辨識分數與版面座標。預覽中的原稿縮圖、提示及 OCR 核對狀態不會寫入自動儲存區或額外送到外部服務。畫面可能顯示未遮蓋的原稿，分享螢幕前請留意。
 
-翻譯預覽的「框選 OCR」及「重新 OCR」會在瀏覽器內從原始 PDF 取出選定區域。辨識與翻譯在裝置上執行。校對內容和最近 20 次預覽修改保存在頁面記憶體，不會自動寫入個人詞庫。離開預覽會清空復原紀錄，關閉翻譯視窗會捨棄這次編輯。手動覆蓋的原始影像或文字可能仍可從下載的 PDF 取出，請勿用於遮密。
+翻譯預覽的「框選 OCR」及「重新 OCR」會在瀏覽器內從原始 PDF 取出選定區域。辨識與翻譯在裝置上執行。校對內容和最近 20 次預覽修改保存在頁面記憶體，不會自動寫入個人詞庫。返回編輯頁時保留復原紀錄，關閉翻譯視窗會捨棄尚未儲存的工作。手動覆蓋的原始影像或文字可能仍可從下載的 PDF 取出，請勿用於遮密。
 
 在網站或解壓後的 `index.html` 開啟「隱私檢查」。面板分開列出使用方式、瀏覽器的連線提示、非預期指令碼與請求。頁面不會為了測試連線而向外部網站發送探測請求。離線快取就緒只表示有一份靜態資源副本。
 
@@ -17,6 +17,10 @@
 **Page flattening.** Boundary templates and UVDoc results live in memory. Clearing the scan or leaving the tool releases the local model and its worker. Prepare the optional pack before disconnecting. The browser verifies its digest and has no network fallback.
 
 ### 翻譯
+
+按「儲存 .p4a」會下載一份**未加密**的專案。它可能包含原始 PDF、文字草稿、OCR 原始及校對結果、英文中介譯文、兩種版面的內容、位置、最近 20 筆預覽復原紀錄及所有語言方向的專案詞庫。「匯出詞庫」的 JSON 也會含有原文和譯文。即使只分享翻譯後的片段，整份專案仍可能透露完整原文和已修正的資訊。請確認收件者、下載位置及同步設定。檔案檢查可發現部分損壞，不能證明來源或保密。
+
+專案詞庫只在開啟的翻譯視窗內使用。「清除內容」與選擇另一份 PDF 會保留詞庫，方便跨文件沿用。關閉翻譯視窗會清空本次工作，不會自動同步至個人 OCR 詞庫或瀏覽器儲存空間。開啟另一份專案會取代目前的文件與詞庫。敏感模式下也請先自行儲存並保護下載的檔案。
 
 一般模式的翻譯包下載連結會開啟 GitHub。敏感模式請先備妥翻譯 ZIP，再斷網開啟主程式。選檔後只在裝置上校驗模型、取得 PDF 文字、辨識和翻譯。關閉翻譯視窗會取消作業並清空欄位。剪貼簿、已下載的檔案及原先的 OCR 工具內容仍由使用者管理。JSON 含原文和可用的英文中介文字，分享前請檢查。檔案匯出到可能同步的目錄時，請留意系統的同步設定。
 
@@ -48,11 +52,15 @@
 
 The lens renders the current original page locally on demand. Quality checks compare source text, translations, OCR scores and positions in the browser. Thumbnails, review flags and OCR confirmations are kept in memory. They are not automatically saved or sent to an external service. The lens can reveal the original page on screen. Consider this before screen sharing.
 
-Region OCR reads the selected area of the original PDF in the browser. OCR and translation run locally. The editor keeps corrections and up to 20 undo steps in memory and does not add them to the personal dictionary. Leaving the preview clears undo history. Closing the translation dialog discards the editing session. Original images or text beneath a manual overlay may remain recoverable in the downloaded PDF. Do not use these tools for redaction.
+Region OCR reads the selected area of the original PDF in the browser. OCR and translation run locally. The editor keeps corrections and up to 20 undo steps in memory and does not add them to the personal dictionary. Undo history survives leaving the preview. Closing the dialog discards unsaved work. Original images or text beneath a manual overlay may remain recoverable in the downloaded PDF. Do not use these tools for redaction.
 
 Open **Privacy check** in the website or extracted `index.html`. The panel distinguishes the app source, browser network hint, unexpected scripts and unexpected requests. It sends no connectivity probes. An installed offline cache indicates available assets only.
 
 ### Translation
+
+**Save .p4a** downloads an unencrypted project. It may include the complete original PDF, drafts, raw and corrected OCR, English intermediate text, both layouts, positioning, up to 20 preview undo steps and all language pairs in the project library. Library JSON contains source and target text. Check the recipient, download location and synchronization settings. File checks detect some damage but provide no confidentiality or proof of origin.
+
+Clearing the current document or loading another PDF keeps the library in this translation session. Closing the dialog discards unsaved work. Opening another project replaces both the document and its library. The app never automatically copies this library to browser storage or the personal OCR dictionary. Protect exported files even in sensitive mode.
 
 The standard download link opens GitHub. Prepare the translation ZIP before entering sensitive mode. File verification, text extraction, OCR and translation run locally. Closing the dialog cancels the job and clears its fields. It does not clear an existing OCR preview, clipboard, exported files or operating system sync folders. JSON always includes the original text and any intermediate English. Check its contents before sharing.
 
