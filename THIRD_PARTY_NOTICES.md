@@ -4,6 +4,12 @@
 
 本文件隨 Pdf4Agent 一同散布。Pdf4Agent 原創程式與本次隨附、專案擁有者有權授權的 Bricks4Agent 原創快照採根目錄 [MIT](LICENSE)，詳見 [授權範圍](licenses/PROJECT-LICENSE-SCOPE.md)。第三方程式、字型與資料維持以下各自的原授權；根目錄 MIT 不取代它們的條件，也不宣稱整個 Bricks4Agent 上游專案採 MIT。請連同 `vendor/licenses/`、字型與 PDF.js 內的原始授權檔一併保留。
 
+## 離線翻譯與日文字型 / Offline translation and Japanese fonts
+
+獨立翻譯包 `Pdf4Agent-translation.zip` 使用 Mozilla 的翻譯模型、Bergamot 推論引擎與載入程式。請保留[繁體中文通知與原始碼取得方式](licenses/translation/README.zh-TW.md)、[MPL-2.0 原文](licenses/translation/MPL-2.0.txt)、[第三方聲明](licenses/translation/THIRD-PARTY.txt)及 [Noto Sans JP 字型授權說明](licenses/translation-font/README.zh-TW.md)。兩個 ZIP 都隨附這些文件。
+
+The standalone translation pack contains Mozilla's translation models, the Bergamot runtime and its loader. Both archives include the [English notices and source instructions](licenses/translation/README.en.md), [source archive](licenses/translation/INFERENCE-SOURCE.zip), [upstream inventory](licenses/translation/UPSTREAM.json), [asset hashes](licenses/translation/SOURCES.json) and [Noto Sans JP notices](licenses/translation-font/README.en.md) with the [SIL Open Font License](licenses/translation-font/OFL.txt). Keep these files with redistributions.
+
 ## 選用的 UVDoc 書頁攤平模型 / Optional UVDoc page correction model
 
 獨立模型包 `Pdf4Agent-uvdoc.zip` 使用 PaddlePaddle 依 Apache-2.0 散布的原始 ONNX 權重。瀏覽器僅在記憶體中調整輸出。主程式與模型包均附[繁體中文通知](licenses/uvdoc/README.zh-TW.md)、[模型卡](licenses/uvdoc/Model-Card.md)及[來源清單](licenses/uvdoc/SOURCES.json)。

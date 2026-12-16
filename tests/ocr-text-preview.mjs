@@ -125,6 +125,17 @@ try {
       await page.getByText('此頁未辨識出文字。',{exact:true}).waitFor();
       await previous.click();
       assert.equal(await preview.textContent(),visible[0]);
+      // Preserve OCR line breaks and blank page positions without rerunning OCR.
+      await page.locator('#translateOcr').click();
+      const sourceArea=page.locator('#mtSource');
+      assert.equal(await sourceArea.getAttribute('lang'),'en');
+      for(const [i,text] of visible.entries()){
+        if(i)await page.locator('[data-mt=next]:visible').click();
+        assert.equal(compact(await sourceArea.inputValue()),compact(text));
+        if(text)assert.equal((await sourceArea.inputValue()).trim(),text.trim());
+      }
+      await page.locator('[data-mt=close]').click();
+      assert.equal(await preview.textContent(),visible[0]);
       const [download] = await Promise.all([page.waitForEvent('download'),page.locator('[data-save="0"]').click()]);
       assert.match(download.suggestedFilename(),/\.pdf$/i);
       const chunks = [];
@@ -140,6 +151,7 @@ try {
       await page.locator('#select-scale').click();
       await page.locator('.dropdown__menu:visible [data-value="2"]').click();
       assert.equal(await preview.isVisible(),false);
+      assert.equal(await page.locator('#translateOcr').isVisible(),false);
       assert.equal(await page.locator('[data-save]').count(),0);
       await page.locator('#runBtn').click();
       assert.equal(compact(await visibleOCRText(page)),compact(firstPreview));

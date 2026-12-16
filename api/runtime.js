@@ -31,10 +31,10 @@ async function engineFor(tool, options) {
   if (tool.engine === 'core') { await base({ font: true, core: true }); return globalThis.PDFTools; }
   if (tool.engine === 'security') { await base(); return loadScript('js/pdf-security.js', 'PDFSecurity'); }
   if (tool.engine === 'advanced') { await base({ font: true }); if (tool.id === 'repair') await loadScript('js/pdf-security.js', 'PDFSecurity'); return loadScript('js/pdf-advanced.js', 'PDFAdvanced'); }
-  if (tool.engine === 'workflow') {
+  if (tool.engine === 'workflow' || tool.engine === 'translate') {
     await base({zip:true,font:true,core:true});
     await Promise.all([loadScript('js/pdf-advanced.js','PDFAdvanced'),loadScript('js/pdf-ocr.js','PDFOCR')]);
-    return import('../js/workflow.js');
+    return tool.engine === 'translate' ? import('../js/translation.js') : import('../js/workflow.js');
   }
   if (tool.engine === 'ocr') {
     await base(['handwriting','glm'].includes(options.ocrMode) ? { zip: true, font: true, core: true } : {});
@@ -74,6 +74,16 @@ async function inputFile(value, maximum, total) {
   const data = await readBytes(item.bytes, maximum); ensure(data.length > 0, 'VALIDATION_ERROR', 'Empty files cannot be processed.'); total.bytes += data.length; ensure(total.bytes <= LIMITS.maxTotalBytes, 'RESOURCE_LIMIT', 'Combined input bytes exceed the request limit.');
   const mime = inferMime(item.name, data) || item.mime || item.type || 'application/octet-stream';
   return { name: item.name, bytes: data, type: mime, mime, ...(item.range !== undefined ? { range: item.range } : {}) };
+}
+function translationError(error) {
+  switch (error.message) {
+    case 'pack': return new Pdf4AgentError('VALIDATION_ERROR', 'Cannot verify Pdf4Agent-translation.zip. Use the model pack for this release.');
+    case 'empty': return new Pdf4AgentError('VALIDATION_ERROR', 'No readable text. Check the PDF and enable OCR for scanned pages.');
+    case 'limit': return new Pdf4AgentError('RESOURCE_LIMIT', 'Translation exceeds a page, text or rendering limit. Split the PDF into smaller parts.');
+    case 'pages': return new Pdf4AgentError('ENGINE_ERROR', 'Extracted text could not be matched to the source pages.');
+    case 'engine': return new Pdf4AgentError('ENGINE_ERROR', 'The local translation worker failed. Check WebAssembly support and available memory.');
+    default: return error;
+  }
 }
 function serializeEngineError(error) {
   if (error instanceof Pdf4AgentError || error.code === 'VALIDATION_ERROR' || error.code === 'UNKNOWN_TOOL') return error;
@@ -138,6 +148,12 @@ export function createRuntime({ allowNetwork = false } = {}) {
           throw new Pdf4AgentError('VALIDATION_ERROR','Cannot verify Pdf4Agent-uvdoc.zip.');
         }
       }
+      if (tool.id === 'translate') {
+        const pack = options.translationPack.bytes;
+        ensure(pack instanceof Blob && pack.size > 0, 'VALIDATION_ERROR', 'Use a local ZIP File or Blob for translationPack.bytes.');
+        ensure(pack.size <= LIMITS.maxTranslationPackBytes, 'RESOURCE_LIMIT', 'The translation pack exceeds 256 MiB.');
+        options.translationPack = pack;
+      }
       if (options.glmPack !== undefined) {
         ensure((tool.id === 'ocr' && options.ocrMode === 'glm') ||
           (tool.id==='workflow' && options.plan.steps.some(s=>s.type==='ocr' && s.ocrMode==='glm')), 'VALIDATION_ERROR', 'glmPack requires GLM-OCR mode.');
@@ -181,7 +197,11 @@ export function createRuntime({ allowNetwork = false } = {}) {
         result.warnings=[...new Set([...result.warnings,...(batch.warnings||[]),...batch.errors.map(e=>e.name+': '+e.message)])];
         return result;
       }
-      const results = await engine.process({ tool: tool.id === 'scan' ? 'images' : tool.id, files, options, signal: localSignal, onProgress: item => { if (!localSignal.aborted) onProgress?.(publicProgress(tool.id, item)); } });
+      const job = { tool: tool.id === 'scan' ? 'images' : tool.id, files, options, signal: localSignal,
+        onProgress: item => { if (!localSignal.aborted) onProgress?.(publicProgress(tool.id, item)); } };
+      const results = tool.id === 'translate'
+        ? await engine.process(job).catch(error => { throw translationError(error); })
+        : await engine.process(job);
       abort(localSignal); return publicResult(results, tool);
     }, signal);
   }

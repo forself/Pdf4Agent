@@ -18,12 +18,15 @@ const offline = JSON.parse(await read('offline-manifest.json')).files;
 const check = () => verifyArchivedNotices(read, offline);
 await check();
 
+let removed=0, altered=0;
 async function rejectChange(file, replacement, expected) {
   const saved = await read(file);
   if (replacement === null) archive.remove(file);
   else archive.file(file, replacement);
   try {
     await assert.rejects(check, expected);
+    if(replacement===null)removed++;
+    else altered++;
   } finally {
     archive.file(file, saved);
   }
@@ -55,7 +58,11 @@ const palmFile = palmDir + 'SOURCES.json';
 const palm = JSON.parse(await read(palmFile));
 const palmZh = palmDir + 'README.zh-TW.md';
 const palmEn = palmDir + 'README.en.md';
-const required = [zh, en, core,
+const mtManifest = 'licenses/translation/SOURCES.json';
+const mtNotices = JSON.parse(await read(mtManifest)).notices.map(n=>n.path);
+await rejectChange(mtManifest,'{}',/Review translation source manifest/);
+for(const file of mtNotices)await rejectChange(file,'truncated',/Translation notice differs/);
+const required = [zh, en, core, mtManifest, ...mtNotices,
   palmFile, palmEn, palmZh, ...palm.notices.map(entry => entry.local), ...fonts.notices.map(entry => entry.path),
   correctionFile, correctionEn, correctionZh, ...correction.notices.map(entry => entry.path),
   scanFile, scanEn, scanZh, ...scan.notices.map(entry => entry.local),
@@ -98,9 +105,10 @@ await rejectChange(palm.notices[0].local, 'truncated', /Palm asset differs/);
 const changedPalm = Buffer.from(await read(palm.wrapper.local));
 changedPalm[100] ^= 1;
 await rejectChange(palm.wrapper.local, changedPalm, /Palm asset differs/);
-for (const file of [scanZh, eigen, scan.dest, uvEn, palm.wrapper.local, palmZh]) {
+for (const file of [scanZh, eigen, scan.dest, uvEn, palm.wrapper.local, palmZh, mtManifest, ...mtNotices]) {
   await assert.rejects(verifyArchivedNotices(read, offline.filter(name => name !== file)),
     {message: 'Offline manifest omits ' + file});
+  altered++;
 }
-console.log('PASS archived bilingual and upstream notices; rejected ' + required.length +
-  ' missing notices and 30 altered language, source, attribution, data or inventory cases.');
+console.log('PASS archived bilingual and upstream notices; rejected ' + removed +
+  ' missing notices and '+altered+' altered language, source, attribution, data or inventory cases.');

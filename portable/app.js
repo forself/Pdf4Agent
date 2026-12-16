@@ -39,6 +39,55 @@ SOFTWARE.
       __defProp(target, name, { get: all[name], enumerable: !0 });
   };
 
+  // lib/ui_components/utils/component-state.js
+  function cloneState(value) {
+    return typeof structuredClone == "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value));
+  }
+  function createComponentState(initialState, transitions = {}) {
+    let currentState = cloneState(initialState), listeners = /* @__PURE__ */ new Set();
+    function snapshot() {
+      return cloneState(currentState);
+    }
+    function can(event) {
+      return typeof transitions[event] == "function";
+    }
+    function replace(nextState) {
+      let previousState = snapshot();
+      currentState = cloneState(nextState);
+      let nextSnapshot = snapshot();
+      for (let listener of listeners)
+        listener(nextSnapshot, previousState, "REPLACE", null);
+      return nextSnapshot;
+    }
+    function send(event, payload = null) {
+      let transition = transitions[event];
+      if (typeof transition != "function")
+        throw new Error(`Unknown component state event: ${event}`);
+      let previousState = snapshot(), nextState = transition(snapshot(), payload);
+      if (!nextState || typeof nextState != "object")
+        throw new Error(`Transition "${event}" must return a state object.`);
+      currentState = cloneState(nextState);
+      let nextSnapshot = snapshot();
+      for (let listener of listeners)
+        listener(nextSnapshot, previousState, event, payload);
+      return nextSnapshot;
+    }
+    function subscribe(listener) {
+      return listeners.add(listener), () => listeners.delete(listener);
+    }
+    return {
+      snapshot,
+      send,
+      can,
+      replace,
+      subscribe
+    };
+  }
+  var init_component_state = __esm({
+    "lib/ui_components/utils/component-state.js"() {
+    }
+  });
+
   // lib/ui_components/i18n/locales/zh-TW.js
   var zh_TW_default, init_zh_TW = __esm({
     "lib/ui_components/i18n/locales/zh-TW.js"() {
@@ -1502,6 +1551,297 @@ Please ensure the file is saved in UTF-8 format.`
     }
   });
 
+  // lib/ui_components/utils/field-error.js
+  function state(owner) {
+    return owner.__fieldError || (owner.__fieldError = { targets: [], visuals: [], messageEl: null, saved: /* @__PURE__ */ new Map() }), owner.__fieldError;
+  }
+  function addDescribedBy(target, id) {
+    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    ids3.includes(id) || ids3.push(id), target.setAttribute("aria-describedby", ids3.join(" "));
+  }
+  function removeDescribedBy(target, id) {
+    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter((item) => item && item !== id);
+    ids3.length ? target.setAttribute("aria-describedby", ids3.join(" ")) : target.removeAttribute("aria-describedby");
+  }
+  function remember(entry, element) {
+    return entry.saved.has(element) || entry.saved.set(element, {
+      ariaInvalid: element.getAttribute("aria-invalid"),
+      outline: element.style.outline,
+      outlineOffset: element.style.outlineOffset
+    }), entry.saved.get(element);
+  }
+  function restore(entry, element, { aria = !1, visual = !1 } = {}) {
+    let saved = entry.saved.get(element);
+    saved && (aria && (saved.ariaInvalid === null ? element.removeAttribute("aria-invalid") : element.setAttribute("aria-invalid", saved.ariaInvalid)), visual && (element.style.outline = saved.outline, element.style.outlineOffset = saved.outlineOffset));
+  }
+  function unmark(entry) {
+    entry.messageEl && entry.targets.forEach((target) => removeDescribedBy(target, entry.messageEl.id)), entry.targets.forEach((target) => restore(entry, target, { aria: !0 })), entry.visuals.forEach((element) => restore(entry, element, { visual: !0 })), entry.targets = [], entry.visuals = [], entry.saved.clear();
+  }
+  function mark(entry, targets, visuals) {
+    let sameTargets = targets.length === entry.targets.length && targets.every((t2, i) => t2 === entry.targets[i]), sameVisuals = visuals.length === entry.visuals.length && visuals.every((v, i) => v === entry.visuals[i]);
+    (!sameTargets || !sameVisuals) && unmark(entry), targets.forEach((target) => {
+      remember(entry, target), target.setAttribute("aria-invalid", "true");
+    }), visuals.forEach((element) => {
+      remember(entry, element), element.style.outline = "1px solid var(--cl-danger)", element.style.outlineOffset = "-1px";
+    }), entry.targets = targets, entry.visuals = visuals;
+  }
+  function removeMessage(entry) {
+    entry.messageEl && (entry.targets.forEach((target) => removeDescribedBy(target, entry.messageEl.id)), entry.messageEl.remove(), entry.messageEl = null);
+  }
+  function placeMessage(entry, { container, after, fullRow }) {
+    if (!entry.messageEl) {
+      let el5 = document.createElement("div");
+      el5.className = "b4a-field-error", el5.id = `b4a-field-error-${++fieldErrorSeq}`, el5.setAttribute("role", "alert"), el5.style.cssText = "margin-top:4px;font-size:var(--cl-font-size-sm);line-height:1.4;color:var(--cl-danger);", entry.messageEl = el5;
+    }
+    let el4 = entry.messageEl;
+    if (el4.style.flexBasis = fullRow ? "100%" : "", el4.style.gridColumn = fullRow ? "1 / -1" : "", after) {
+      let parent = after.parentNode;
+      return parent ? (after.nextSibling !== el4 && parent.insertBefore(el4, after.nextSibling), !0) : (el4.remove(), !1);
+    }
+    return container ? ((el4.parentNode !== container || container.lastChild !== el4) && container.appendChild(el4), !0) : (el4.remove(), !1);
+  }
+  function setFieldError(owner, message, {
+    target,
+    visual,
+    container,
+    after,
+    fullRow = !1,
+    display = !0
+  } = {}) {
+    if (!owner) return owner;
+    let text3 = message == null ? "" : String(message);
+    if (!text3) return clearFieldError(owner);
+    let targets = toList(target);
+    if (!targets.length) return owner;
+    let visuals = visual === void 0 ? targets : toList(visual), entry = state(owner);
+    if (mark(entry, targets, visuals), display === !1)
+      return removeMessage(entry), owner;
+    let placed = placeMessage(entry, {
+      container: container || targets[0].parentElement,
+      after,
+      fullRow
+    });
+    return entry.messageEl.textContent = text3, targets.forEach((t2) => placed ? addDescribedBy(t2, entry.messageEl.id) : removeDescribedBy(t2, entry.messageEl.id)), owner;
+  }
+  function clearFieldError(owner) {
+    let entry = owner?.__fieldError;
+    return entry && (removeMessage(entry), unmark(entry)), owner;
+  }
+  var FIELD_ERROR_CONTRACT, fieldErrorSeq, toList, init_field_error = __esm({
+    "lib/ui_components/utils/field-error.js"() {
+      FIELD_ERROR_CONTRACT = /* @__PURE__ */ Symbol.for("bricks4agent.fieldErrorContract"), fieldErrorSeq = 0, toList = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean);
+    }
+  });
+
+  // lib/ui_components/form/TextArea/TextArea.js
+  function preferredTextAreaSizing() {
+    let saved = sizingStore.get();
+    return TEXTAREA_SIZING_MODES.includes(saved) ? saved : "fixed";
+  }
+  var TEXTAREA_SIZING_MODES, TEXTAREA_SIZING_STORAGE_KEY, SIZING_LABELS, sizingStore, TextArea, TextArea_default, init_TextArea = __esm({
+    "lib/ui_components/form/TextArea/TextArea.js"() {
+      init_component_state();
+      init_i18n();
+      init_field_error();
+      TEXTAREA_SIZING_MODES = Object.freeze(["fixed", "auto"]), TEXTAREA_SIZING_STORAGE_KEY = "b4a-textarea-sizing", SIZING_LABELS = Object.freeze({
+        fixed: { icon: "⇕", title: (rows) => i18n_default.t("textArea.sizingFixedTitle", { rows }) },
+        auto: { icon: "⇳", title: (rows) => i18n_default.t("textArea.sizingAutoTitle", { rows }) }
+      }), sizingStore = {
+        get() {
+          try {
+            return localStorage.getItem(TEXTAREA_SIZING_STORAGE_KEY);
+          } catch {
+            return null;
+          }
+        },
+        set(value) {
+          try {
+            localStorage.setItem(TEXTAREA_SIZING_STORAGE_KEY, value);
+          } catch {
+          }
+        }
+      };
+      TextArea = class {
+        constructor(options = {}) {
+          this.options = {
+            label: "",
+            value: "",
+            placeholder: "",
+            rows: 5,
+            disabled: !1,
+            readonly: !1,
+            maxLength: null,
+            width: "100%",
+            monospace: !1,
+            resize: "none",
+            // none | vertical | horizontal | both(高度由 sizing 管理,預設不可拖拉)
+            sizing: null,
+            // 'fixed' | 'auto';null = 使用者上次的選擇(預設 fixed)
+            sizingToggle: !0,
+            // 框內右下角的固定/自動切換鈕
+            autoResize: !1,
+            // 舊參數:true 等同 sizing:'auto'
+            required: !1,
+            // 0626 Textarea 相容(合併統一為單一 TextArea)
+            onChange: null,
+            onInput: null,
+            onBlur: null,
+            // 0626 Textarea 相容
+            onSizingChange: null,
+            ...options
+          };
+          let rows = Number(this.options.rows);
+          this.options.rows = Number.isInteger(rows) && rows > 0 ? rows : 5;
+          let requested = this.options.sizing || (this.options.autoResize ? "auto" : null);
+          this._sizing = TEXTAREA_SIZING_MODES.includes(requested) ? requested : preferredTextAreaSizing(), this.textarea = null, this.toggle = null, this.element = this._create(), this._state = createComponentState({
+            lifecycle: "created",
+            visibility: "visible",
+            availability: this.options.disabled ? "disabled" : "enabled",
+            readonly: !!this.options.readonly,
+            value: String(this.options.value ?? "")
+          }, {
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" }),
+            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+            SET_VALUE: (s3, p) => ({ ...s3, value: String(p?.value ?? "") }),
+            CLEAR: (s3) => ({ ...s3, value: "" }),
+            SET_DISABLED: (s3, p) => ({ ...s3, availability: p?.disabled ? "disabled" : "enabled" }),
+            SET_READONLY: (s3, p) => ({ ...s3, readonly: !!p?.readonly })
+          }), this._apply();
+        }
+        // 依 maxLength 設定截斷輸入值(未設定或非法時原樣返回)
+        _limitInputValue(value) {
+          let text3 = String(value ?? ""), configured = this.options.maxLength;
+          if (configured == null || configured === "") return text3;
+          let limit = Number(configured);
+          return Number.isInteger(limit) && limit >= 0 && text3.length > limit ? text3.slice(0, limit) : text3;
+        }
+        _create() {
+          let { label: label4, placeholder, rows, maxLength, width: width2, monospace, resize, sizingToggle } = this.options, container = document.createElement("div");
+          if (container.className = "cl-textarea", container.style.cssText = `display:flex; flex-direction:column; gap:4px; width:${width2};`, label4) {
+            let l = document.createElement("label");
+            l.style.cssText = "font-size:var(--cl-font-size-md); color:var(--cl-text-secondary);", l.textContent = label4, container.appendChild(l);
+          }
+          let box3 = document.createElement("div");
+          box3.className = "cl-textarea__box", box3.style.cssText = "position:relative; display:block; width:100%; min-width:0;";
+          let ta = document.createElement("textarea");
+          ta.className = "cl-textarea__field", ta.rows = rows, placeholder && (ta.placeholder = placeholder), maxLength != null && (ta.maxLength = maxLength), this.options.required && (ta.required = !0);
+          let fontStack = monospace ? "var(--cl-font-family-mono)" : "var(--cl-font-family-cjk), var(--cl-font-family)";
+          if (ta.style.cssText = `
+            display:block; width:100%; box-sizing:border-box; padding:8px ${sizingToggle ? "30px" : "12px"} 8px 12px;
+            font-family:${fontStack};
+            font-size:var(--cl-font-size-md); line-height:1.5;
+            color:var(--cl-text); background:var(--cl-bg); border:1px solid var(--cl-border);
+            border-radius:var(--cl-radius-md); resize:${resize}; transition:border-color var(--cl-transition);
+        `, ta.addEventListener("focus", () => {
+            ta.style.borderColor = "var(--cl-primary)";
+          }), ta.addEventListener("blur", () => {
+            ta.style.borderColor = "var(--cl-border)", typeof this.options.onBlur == "function" && this.options.onBlur(ta.value);
+          }), ta.addEventListener("input", () => {
+            let limitedValue = this._limitInputValue(ta.value);
+            limitedValue !== ta.value && (ta.value = limitedValue), this._resizeToContent(), this._state.replace({ ...this._state.snapshot(), value: limitedValue }), typeof this.options.onInput == "function" && this.options.onInput(limitedValue);
+          }), ta.addEventListener("change", () => {
+            typeof this.options.onChange == "function" && this.options.onChange(ta.value);
+          }), this.textarea = ta, box3.appendChild(ta), sizingToggle) {
+            let toggle = document.createElement("button");
+            toggle.type = "button", toggle.className = "cl-textarea__sizing", toggle.tabIndex = -1, toggle.style.cssText = `
+                position:absolute; right:4px; bottom:4px; width:22px; height:22px; padding:0;
+                display:inline-flex; align-items:center; justify-content:center;
+                border:1px solid var(--cl-border); border-radius:var(--cl-radius-sm);
+                background:var(--cl-bg); color:var(--cl-primary); font-size:var(--cl-font-size-md); line-height:1;
+                cursor:pointer; opacity:0.75; z-index:1;
+            `, toggle.addEventListener("mousedown", (e) => e.preventDefault()), toggle.addEventListener("mouseenter", () => {
+              toggle.style.opacity = "1";
+            }), toggle.addEventListener("mouseleave", () => {
+              toggle.style.opacity = this._sizing === "auto" ? "1" : "0.75";
+            }), toggle.addEventListener("click", () => {
+              let next = this._sizing === "auto" ? "fixed" : "auto";
+              sizingStore.set(next), this.setSizing(next);
+            }), this.toggle = toggle, box3.appendChild(toggle);
+          }
+          return container.appendChild(box3), this._applySizing(), container;
+        }
+        _applySizing() {
+          let ta = this.textarea;
+          if (!ta) return;
+          let mode = this._sizing, rows = this.options.rows;
+          if (ta.rows = rows, ta.dataset.sizing = mode, mode === "fixed" ? (ta.style.height = "", ta.style.maxHeight = "", ta.style.overflowY = "auto") : (ta.style.maxHeight = "none", ta.style.overflowY = "hidden"), this.toggle) {
+            let label4 = SIZING_LABELS[mode];
+            this.toggle.textContent = label4.icon, this.toggle.title = label4.title(rows), this.toggle.setAttribute("aria-label", label4.title(rows)), this.toggle.setAttribute("aria-pressed", String(mode === "auto")), this.toggle.style.opacity = mode === "auto" ? "1" : "0.75";
+          }
+          this._resizeToContent();
+        }
+        /** 自動模式:高度跟著內容,但不小於 rows 行。 */
+        _resizeToContent() {
+          let ta = this.textarea;
+          if (!ta || this._sizing !== "auto") return;
+          ta.style.height = "";
+          let minHeight = ta.getBoundingClientRect().height, cs = getComputedStyle(ta), border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+          ta.scrollHeight > 0 && (ta.style.height = `${Math.max(minHeight, ta.scrollHeight + border)}px`);
+        }
+        getSizing() {
+          return this._sizing;
+        }
+        setSizing(mode) {
+          return this._sizing = TEXTAREA_SIZING_MODES.includes(mode) ? mode : "fixed", this._applySizing(), typeof this.options.onSizingChange == "function" && this.options.onSizingChange(this._sizing), this;
+        }
+        _apply() {
+          let s3 = this._state.snapshot();
+          this.textarea && (this.textarea.value !== s3.value && (this.textarea.value = s3.value), this.textarea.disabled = s3.availability === "disabled", this.textarea.readOnly = s3.readonly, this.toggle && (this.toggle.style.display = s3.availability === "disabled" || s3.readonly ? "none" : ""), this._resizeToContent()), this.element.style.display = s3.visibility === "hidden" ? "none" : "flex";
+        }
+        getValue() {
+          return this._state.snapshot().value;
+        }
+        setValue(value) {
+          return this._state.send("SET_VALUE", { value }), this._apply(), this;
+        }
+        clear() {
+          return this._state.send("CLEAR"), this._apply(), this;
+        }
+        setDisabled(disabled) {
+          return this._state.send("SET_DISABLED", { disabled }), this._apply(), this;
+        }
+        /**
+         * 標示欄位錯誤；空訊息等同 clearError()。
+         * display:false 只標示錯誤狀態、不顯示文字，給自行顯示錯誤文字的外層（FormField、SearchForm）使用。
+         */
+        setError(message, { display = !0 } = {}) {
+          return setFieldError(this, message, { target: this.textarea, container: this.element, display }), this;
+        }
+        /** 清除 setError 的標示與文字。 */
+        clearError() {
+          return clearFieldError(this), this;
+        }
+        get [FIELD_ERROR_CONTRACT]() {
+          return !0;
+        }
+        setReadonly(readonly) {
+          return this._state.send("SET_READONLY", { readonly }), this._apply(), this;
+        }
+        focus() {
+          return this.textarea?.focus?.(), this;
+        }
+        show() {
+          return this._state.send("SHOW"), this._apply(), this;
+        }
+        hide() {
+          return this._state.send("HIDE"), this._apply(), this;
+        }
+        snapshot() {
+          return this._state.snapshot();
+        }
+        mount(container) {
+          let target = typeof container == "string" ? document.querySelector(container) : container;
+          return target && (target.appendChild(this.element), this._state.send("MOUNT"), this._resizeToContent()), this;
+        }
+        destroy() {
+          this._state.send("DESTROY"), this.element?.parentNode && this.element.remove();
+        }
+      }, TextArea_default = TextArea;
+    }
+  });
+
   // lib/ui_components/utils/theme-bus.js
   function ensureObserver() {
     observer || typeof MutationObserver > "u" || typeof document > "u" || (observer = new MutationObserver(() => schedule()), observer.observe(document.documentElement, {
@@ -1523,9 +1863,9 @@ Please ensure the file is saved in UTF-8 format.`
   function onThemeChange(fn) {
     return ensureObserver(), subs.add(fn), () => subs.delete(fn);
   }
-  function resolveTokens(names, el4 = document.documentElement) {
+  function resolveTokens(names2, el4 = document.documentElement) {
     let cs = getComputedStyle(el4), out2 = {};
-    for (let n2 of names) out2[n2] = cs.getPropertyValue(n2).trim();
+    for (let n2 of names2) out2[n2] = cs.getPropertyValue(n2).trim();
     return out2;
   }
   var subs, scheduled, observer, FALLBACK_PAINT, init_theme_bus = __esm({
@@ -2074,8 +2414,8 @@ Please ensure the file is saved in UTF-8 format.`
             align-items: center;
             flex-wrap: wrap;
         `, buttons2.forEach((btnOptions) => {
-            let btn = new _ActionButton({ ...groupOptions, ...btnOptions });
-            components.push(btn), group3.appendChild(btn.element);
+            let btn2 = new _ActionButton({ ...groupOptions, ...btnOptions });
+            components.push(btn2), group3.appendChild(btn2.element);
           }), Object.defineProperty(group3, "_components", {
             value: components,
             enumerable: !1
@@ -2126,55 +2466,6 @@ Please ensure the file is saved in UTF-8 format.`
   var init_ActionButton2 = __esm({
     "lib/ui_components/common/ActionButton/index.js"() {
       init_ActionButton();
-    }
-  });
-
-  // lib/ui_components/utils/component-state.js
-  function cloneState(value) {
-    return typeof structuredClone == "function" ? structuredClone(value) : JSON.parse(JSON.stringify(value));
-  }
-  function createComponentState(initialState, transitions = {}) {
-    let currentState = cloneState(initialState), listeners = /* @__PURE__ */ new Set();
-    function snapshot() {
-      return cloneState(currentState);
-    }
-    function can(event) {
-      return typeof transitions[event] == "function";
-    }
-    function replace(nextState) {
-      let previousState = snapshot();
-      currentState = cloneState(nextState);
-      let nextSnapshot = snapshot();
-      for (let listener of listeners)
-        listener(nextSnapshot, previousState, "REPLACE", null);
-      return nextSnapshot;
-    }
-    function send(event, payload = null) {
-      let transition = transitions[event];
-      if (typeof transition != "function")
-        throw new Error(`Unknown component state event: ${event}`);
-      let previousState = snapshot(), nextState = transition(snapshot(), payload);
-      if (!nextState || typeof nextState != "object")
-        throw new Error(`Transition "${event}" must return a state object.`);
-      currentState = cloneState(nextState);
-      let nextSnapshot = snapshot();
-      for (let listener of listeners)
-        listener(nextSnapshot, previousState, event, payload);
-      return nextSnapshot;
-    }
-    function subscribe(listener) {
-      return listeners.add(listener), () => listeners.delete(listener);
-    }
-    return {
-      snapshot,
-      send,
-      can,
-      replace,
-      subscribe
-    };
-  }
-  var init_component_state = __esm({
-    "lib/ui_components/utils/component-state.js"() {
     }
   });
 
@@ -3049,8 +3340,8 @@ Please ensure the file is saved in UTF-8 format.`
             gap: ${groupOptions.gap || "8px"};
             align-items: center;
         `, buttons2.forEach((btnOptions) => {
-            let btn = new _BasicButton({ ...groupOptions, ...btnOptions });
-            components.push(btn), group3.appendChild(btn.element);
+            let btn2 = new _BasicButton({ ...groupOptions, ...btnOptions });
+            components.push(btn2), group3.appendChild(btn2.element);
           }), Object.defineProperty(group3, "_components", {
             value: components,
             enumerable: !1
@@ -3444,8 +3735,8 @@ Please ensure the file is saved in UTF-8 format.`
             ${wrap ? "flex-wrap: wrap;" : ""}
             max-width: 100%;
             min-width: 0;
-        `, this.options.buttons.forEach((btn) => {
-            btn && btn.element ? (group3.appendChild(btn.element), this.buttons.push(btn)) : btn instanceof HTMLElement && group3.appendChild(btn);
+        `, this.options.buttons.forEach((btn2) => {
+            btn2 && btn2.element ? (group3.appendChild(btn2.element), this.buttons.push(btn2)) : btn2 instanceof HTMLElement && group3.appendChild(btn2);
           }), showSeparator) {
             let separator = document.createElement("div");
             separator.className = "button-group__separator";
@@ -3478,8 +3769,8 @@ Please ensure the file is saved in UTF-8 format.`
          */
         removeButton(index) {
           if (this.buttons[index]) {
-            let btn = this.buttons[index];
-            btn.element && btn.element.parentNode && btn.element.parentNode.removeChild(btn.element), this.buttons.splice(index, 1);
+            let btn2 = this.buttons[index];
+            btn2.element && btn2.element.parentNode && btn2.element.parentNode.removeChild(btn2.element), this.buttons.splice(index, 1);
           }
           return this;
         }
@@ -3487,8 +3778,8 @@ Please ensure the file is saved in UTF-8 format.`
          * 清空所有按鈕
          */
         clear() {
-          return this.buttons.forEach((btn) => {
-            btn.destroy && btn.destroy();
+          return this.buttons.forEach((btn2) => {
+            btn2.destroy && btn2.destroy();
           }), this.buttons = [], this.element.innerHTML = "", this;
         }
         /**
@@ -3708,88 +3999,6 @@ Please ensure the file is saved in UTF-8 format.`
   var init_CodeBlock2 = __esm({
     "lib/ui_components/common/CodeBlock/index.js"() {
       init_CodeBlock();
-    }
-  });
-
-  // lib/ui_components/utils/field-error.js
-  function state(owner) {
-    return owner.__fieldError || (owner.__fieldError = { targets: [], visuals: [], messageEl: null, saved: /* @__PURE__ */ new Map() }), owner.__fieldError;
-  }
-  function addDescribedBy(target, id) {
-    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
-    ids3.includes(id) || ids3.push(id), target.setAttribute("aria-describedby", ids3.join(" "));
-  }
-  function removeDescribedBy(target, id) {
-    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter((item) => item && item !== id);
-    ids3.length ? target.setAttribute("aria-describedby", ids3.join(" ")) : target.removeAttribute("aria-describedby");
-  }
-  function remember(entry, element) {
-    return entry.saved.has(element) || entry.saved.set(element, {
-      ariaInvalid: element.getAttribute("aria-invalid"),
-      outline: element.style.outline,
-      outlineOffset: element.style.outlineOffset
-    }), entry.saved.get(element);
-  }
-  function restore(entry, element, { aria = !1, visual = !1 } = {}) {
-    let saved = entry.saved.get(element);
-    saved && (aria && (saved.ariaInvalid === null ? element.removeAttribute("aria-invalid") : element.setAttribute("aria-invalid", saved.ariaInvalid)), visual && (element.style.outline = saved.outline, element.style.outlineOffset = saved.outlineOffset));
-  }
-  function unmark(entry) {
-    entry.messageEl && entry.targets.forEach((target) => removeDescribedBy(target, entry.messageEl.id)), entry.targets.forEach((target) => restore(entry, target, { aria: !0 })), entry.visuals.forEach((element) => restore(entry, element, { visual: !0 })), entry.targets = [], entry.visuals = [], entry.saved.clear();
-  }
-  function mark(entry, targets, visuals) {
-    let sameTargets = targets.length === entry.targets.length && targets.every((t2, i) => t2 === entry.targets[i]), sameVisuals = visuals.length === entry.visuals.length && visuals.every((v, i) => v === entry.visuals[i]);
-    (!sameTargets || !sameVisuals) && unmark(entry), targets.forEach((target) => {
-      remember(entry, target), target.setAttribute("aria-invalid", "true");
-    }), visuals.forEach((element) => {
-      remember(entry, element), element.style.outline = "1px solid var(--cl-danger)", element.style.outlineOffset = "-1px";
-    }), entry.targets = targets, entry.visuals = visuals;
-  }
-  function removeMessage(entry) {
-    entry.messageEl && (entry.targets.forEach((target) => removeDescribedBy(target, entry.messageEl.id)), entry.messageEl.remove(), entry.messageEl = null);
-  }
-  function placeMessage(entry, { container, after, fullRow }) {
-    if (!entry.messageEl) {
-      let el5 = document.createElement("div");
-      el5.className = "b4a-field-error", el5.id = `b4a-field-error-${++fieldErrorSeq}`, el5.setAttribute("role", "alert"), el5.style.cssText = "margin-top:4px;font-size:var(--cl-font-size-sm);line-height:1.4;color:var(--cl-danger);", entry.messageEl = el5;
-    }
-    let el4 = entry.messageEl;
-    if (el4.style.flexBasis = fullRow ? "100%" : "", el4.style.gridColumn = fullRow ? "1 / -1" : "", after) {
-      let parent = after.parentNode;
-      return parent ? (after.nextSibling !== el4 && parent.insertBefore(el4, after.nextSibling), !0) : (el4.remove(), !1);
-    }
-    return container ? ((el4.parentNode !== container || container.lastChild !== el4) && container.appendChild(el4), !0) : (el4.remove(), !1);
-  }
-  function setFieldError(owner, message, {
-    target,
-    visual,
-    container,
-    after,
-    fullRow = !1,
-    display = !0
-  } = {}) {
-    if (!owner) return owner;
-    let text3 = message == null ? "" : String(message);
-    if (!text3) return clearFieldError(owner);
-    let targets = toList(target);
-    if (!targets.length) return owner;
-    let visuals = visual === void 0 ? targets : toList(visual), entry = state(owner);
-    if (mark(entry, targets, visuals), display === !1)
-      return removeMessage(entry), owner;
-    let placed = placeMessage(entry, {
-      container: container || targets[0].parentElement,
-      after,
-      fullRow
-    });
-    return entry.messageEl.textContent = text3, targets.forEach((t2) => placed ? addDescribedBy(t2, entry.messageEl.id) : removeDescribedBy(t2, entry.messageEl.id)), owner;
-  }
-  function clearFieldError(owner) {
-    let entry = owner?.__fieldError;
-    return entry && (removeMessage(entry), unmark(entry)), owner;
-  }
-  var FIELD_ERROR_CONTRACT, fieldErrorSeq, toList, init_field_error = __esm({
-    "lib/ui_components/utils/field-error.js"() {
-      FIELD_ERROR_CONTRACT = /* @__PURE__ */ Symbol.for("bricks4agent.fieldErrorContract"), fieldErrorSeq = 0, toList = (value) => (Array.isArray(value) ? value : [value]).filter(Boolean);
     }
   });
 
@@ -4136,7 +4345,7 @@ Please ensure the file is saved in UTF-8 format.`
         /* ------------------------------------------------------------------ */
         /** @private Build the element tree. */
         _create() {
-          let { orientation, text: text3, textPosition, lineStyle, thickness, margin } = this.options, isVertical = orientation === "vertical", px9 = THICKNESS_MAP[thickness] || THICKNESS_MAP.thin, wrapper = document.createElement("div");
+          let { orientation, text: text3, textPosition, lineStyle, thickness, margin: margin2 } = this.options, isVertical = orientation === "vertical", px9 = THICKNESS_MAP[thickness] || THICKNESS_MAP.thin, wrapper = document.createElement("div");
           wrapper.className = "cl-divider", wrapper.setAttribute("role", "separator"), wrapper.setAttribute("aria-orientation", isVertical ? "vertical" : "horizontal"), isVertical ? (wrapper.classList.add("cl-divider--vertical"), wrapper.style.cssText = [
             "display: flex;",
             "align-items: center;",
@@ -4149,7 +4358,7 @@ Please ensure the file is saved in UTF-8 format.`
             "display: flex;",
             "align-items: center;",
             "width: 100%;",
-            `margin: ${margin};`
+            `margin: ${margin2};`
           ].join(" ");
           let lineCss = this._lineCss(isVertical, lineStyle, px9);
           if (text3) {
@@ -4383,8 +4592,8 @@ Please ensure the file is saved in UTF-8 format.`
             gap: ${groupOptions.gap || "8px"};
             align-items: flex-start;
         `, buttons2.forEach((btnOptions) => {
-            let btn = new _DownloadButton({ ...groupOptions, ...btnOptions });
-            components.push(btn), group3.appendChild(btn.element);
+            let btn2 = new _DownloadButton({ ...groupOptions, ...btnOptions });
+            components.push(btn2), group3.appendChild(btn2.element);
           }), Object.defineProperty(group3, "_components", {
             value: components,
             enumerable: !1
@@ -4953,8 +5162,8 @@ Please ensure the file is saved in UTF-8 format.`
           if (this.options.actionLabel) {
             let wrap = document.createElement("div");
             wrap.className = "cl-empty-action", wrap.style.cssText = "margin-top: 8px;";
-            let btn = new BasicButton({ type: "custom", customLabel: this.options.actionLabel, showIcon: !1, variant: "primary", onClick: this.options.onAction });
-            btn.mount ? btn.mount(wrap) : btn.render?.(wrap), this.element.appendChild(wrap), this._children.push(btn);
+            let btn2 = new BasicButton({ type: "custom", customLabel: this.options.actionLabel, showIcon: !1, variant: "primary", onClick: this.options.onAction });
+            btn2.mount ? btn2.mount(wrap) : btn2.render?.(wrap), this.element.appendChild(wrap), this._children.push(btn2);
           }
         }
         _applyState() {
@@ -5285,10 +5494,10 @@ Please ensure the file is saved in UTF-8 format.`
         `, this.zoomInBtn = this._createToolButton("zoom-in", "zoom-in", () => this._zoomIn()), this.resetBtn = this._createToolButton("reset", "refresh", () => this._resetZoom()), this.closeBtn = this._createToolButton("close", "close", () => this.destroy()), this.toolbar.appendChild(this.zoomOutBtn), this.toolbar.appendChild(this.zoomDisplay), this.toolbar.appendChild(this.zoomInBtn), this.toolbar.appendChild(this.resetBtn), this.toolbar.appendChild(this.closeBtn), this.imageWrapper.appendChild(this.image), this.container.appendChild(this.imageWrapper), this.container.appendChild(this.toolbar), this.overlay.appendChild(this.prevBtn), this.overlay.appendChild(this.container), this.overlay.appendChild(this.nextBtn), document.body.appendChild(this.overlay), document.body.style.overflow = "hidden";
         }
         _createNavButton(type, iconName, onClick) {
-          let btn = document.createElement("div");
-          btn.className = `image-viewer__nav image-viewer__nav--${type}`;
+          let btn2 = document.createElement("div");
+          btn2.className = `image-viewer__nav image-viewer__nav--${type}`;
           let icon2 = new Icon({ name: iconName, size: 40, color: "currentColor" });
-          return this._icons.push(icon2), icon2.mount(btn), btn.style.cssText = `
+          return this._icons.push(icon2), icon2.mount(btn2), btn2.style.cssText = `
             position: absolute;
             top: 50%;
             transform: translateY(-50%);
@@ -5304,18 +5513,18 @@ Please ensure the file is saved in UTF-8 format.`
             color: var(--cl-text-inverse);
             transition: background var(--cl-transition), opacity var(--cl-transition);
             z-index: 10001;
-        `, btn.addEventListener("mouseenter", () => btn.style.background = "var(--cl-bg-overlay-soft-hover)"), btn.addEventListener("mouseleave", () => btn.style.background = "var(--cl-bg-overlay-soft)"), btn.addEventListener("click", (e) => {
+        `, btn2.addEventListener("mouseenter", () => btn2.style.background = "var(--cl-bg-overlay-soft-hover)"), btn2.addEventListener("mouseleave", () => btn2.style.background = "var(--cl-bg-overlay-soft)"), btn2.addEventListener("click", (e) => {
             e.stopPropagation(), onClick();
-          }), btn;
+          }), btn2;
         }
         _updateNavigation() {
           this.prevBtn && (this.prevBtn.style.display = this.options.onPrev ? "flex" : "none"), this.nextBtn && (this.nextBtn.style.display = this.options.onNext ? "flex" : "none");
         }
         _createToolButton(name, iconName, onClick) {
-          let btn = document.createElement("button");
-          btn.type = "button", btn.className = `image-viewer__btn image-viewer__btn--${name}`;
+          let btn2 = document.createElement("button");
+          btn2.type = "button", btn2.className = `image-viewer__btn image-viewer__btn--${name}`;
           let icon2 = new Icon({ name: iconName, size: 20, color: "var(--cl-text-inverse)" });
-          return this._icons.push(icon2), icon2.mount(btn), btn.style.cssText = `
+          return this._icons.push(icon2), icon2.mount(btn2), btn2.style.cssText = `
             display: flex;
             align-items: center;
             justify-content: center;
@@ -5326,9 +5535,9 @@ Please ensure the file is saved in UTF-8 format.`
             background: var(--cl-bg-inverse-soft);
             cursor: pointer;
             transition: background var(--cl-transition);
-        `, btn.addEventListener("mouseenter", () => btn.style.background = "var(--cl-bg-inverse-soft-hover)"), btn.addEventListener("mouseleave", () => btn.style.background = "var(--cl-bg-inverse-soft)"), btn.addEventListener("click", (e) => {
+        `, btn2.addEventListener("mouseenter", () => btn2.style.background = "var(--cl-bg-inverse-soft-hover)"), btn2.addEventListener("mouseleave", () => btn2.style.background = "var(--cl-bg-inverse-soft)"), btn2.addEventListener("click", (e) => {
             e.stopPropagation(), onClick();
-          }), btn;
+          }), btn2;
         }
         _bindEvents() {
           this.overlay.addEventListener("click", (e) => {
@@ -5541,10 +5750,10 @@ Please ensure the file is saved in UTF-8 format.`
             { duration: 1500, iterations: 1 / 0, easing: "ease-in-out" }
           ), pulse;
         }
-        _createBar(width, color2) {
+        _createBar(width2, color2) {
           let container = document.createElement("div");
           container.style.cssText = `
-            width: ${width}px;
+            width: ${width2}px;
             height: 4px;
             background: var(--cl-border-light);
             border-radius: var(--cl-radius-xs);
@@ -6112,8 +6321,8 @@ Please ensure the file is saved in UTF-8 format.`
                 "color: var(--cl-text-placeholder);"
               ].join(" "), pagesEl.appendChild(ellipsis);
             } else {
-              let btn = this._createButton(num, !0, () => this.goTo(num));
-              num === page2 && (btn.classList.add("active"), btn.style.background = "var(--cl-primary)", btn.style.borderColor = "var(--cl-primary)", btn.style.color = "var(--cl-text-inverse)"), pagesEl.appendChild(btn);
+              let btn2 = this._createButton(num, !0, () => this.goTo(num));
+              num === page2 && (btn2.classList.add("active"), btn2.style.background = "var(--cl-primary)", btn2.style.borderColor = "var(--cl-primary)", btn2.style.color = "var(--cl-text-inverse)"), pagesEl.appendChild(btn2);
             }
           });
           let nextBtn = this._createButton("›", page2 < totalPages, () => this.goTo(page2 + 1));
@@ -6154,8 +6363,8 @@ Please ensure the file is saved in UTF-8 format.`
             ].join(" "), this._applyFocusStyles(input2), jumperEl.appendChild(input2);
             let label22 = document.createElement("span");
             label22.textContent = i18n_default.t("pagination.page"), jumperEl.appendChild(label22);
-            let btn = document.createElement("button");
-            btn.type = "button", btn.textContent = i18n_default.t("pagination.jump"), btn.style.cssText = [
+            let btn2 = document.createElement("button");
+            btn2.type = "button", btn2.textContent = i18n_default.t("pagination.jump"), btn2.style.cssText = [
               "height: 32px;",
               "padding: 0 12px;",
               "border: 1px solid var(--cl-primary);",
@@ -6165,21 +6374,21 @@ Please ensure the file is saved in UTF-8 format.`
               "cursor: pointer;",
               "font-size: var(--cl-font-size-md);",
               "transition: all var(--cl-transition);"
-            ].join(" "), btn.addEventListener("mouseenter", () => {
-              btn.style.background = "var(--cl-primary-dark)";
-            }), btn.addEventListener("mouseleave", () => {
-              btn.style.background = "var(--cl-primary)";
-            }), btn.addEventListener("click", () => {
+            ].join(" "), btn2.addEventListener("mouseenter", () => {
+              btn2.style.background = "var(--cl-primary-dark)";
+            }), btn2.addEventListener("mouseleave", () => {
+              btn2.style.background = "var(--cl-primary)";
+            }), btn2.addEventListener("click", () => {
               let targetPage = parseInt(input2.value, 10);
               targetPage >= 1 && targetPage <= totalPages && this.goTo(targetPage);
-            }), jumperEl.appendChild(btn), input2.addEventListener("keydown", (e) => {
-              e.key === "Enter" && btn.click();
+            }), jumperEl.appendChild(btn2), input2.addEventListener("keydown", (e) => {
+              e.key === "Enter" && btn2.click();
             }), this.element.appendChild(jumperEl);
           }
         }
         _createButton(text3, enabled, onClick) {
-          let btn = document.createElement("button");
-          return btn.type = "button", btn.className = "pagination-btn", btn.textContent = text3, btn.disabled = !enabled, btn.style.cssText = [
+          let btn2 = document.createElement("button");
+          return btn2.type = "button", btn2.className = "pagination-btn", btn2.textContent = text3, btn2.disabled = !enabled, btn2.style.cssText = [
             "min-width: 32px;",
             "height: 32px;",
             "padding: 0 8px;",
@@ -6193,11 +6402,11 @@ Please ensure the file is saved in UTF-8 format.`
             "transition: all var(--cl-transition);",
             "font-size: var(--cl-font-size-lg);",
             "color: var(--cl-text);"
-          ].join(" "), enabled ? (btn.addEventListener("click", onClick), btn.addEventListener("mouseenter", () => {
-            btn.disabled || btn.classList.contains("active") || (btn.style.borderColor = "var(--cl-primary)", btn.style.color = "var(--cl-primary)");
-          }), btn.addEventListener("mouseleave", () => {
-            btn.disabled || btn.classList.contains("active") || (btn.style.borderColor = "var(--cl-border)", btn.style.color = "var(--cl-text)");
-          })) : (btn.style.cursor = "not-allowed", btn.style.opacity = "0.5", btn.style.background = "var(--cl-bg-secondary)"), btn;
+          ].join(" "), enabled ? (btn2.addEventListener("click", onClick), btn2.addEventListener("mouseenter", () => {
+            btn2.disabled || btn2.classList.contains("active") || (btn2.style.borderColor = "var(--cl-primary)", btn2.style.color = "var(--cl-primary)");
+          }), btn2.addEventListener("mouseleave", () => {
+            btn2.disabled || btn2.classList.contains("active") || (btn2.style.borderColor = "var(--cl-border)", btn2.style.color = "var(--cl-text)");
+          })) : (btn2.style.cursor = "not-allowed", btn2.style.opacity = "0.5", btn2.style.background = "var(--cl-bg-secondary)"), btn2;
         }
         _getPageNumbers(current, total, visible) {
           if (total <= visible)
@@ -6299,10 +6508,10 @@ Please ensure the file is saved in UTF-8 format.`
           return this.options.type === "portrait" ? { w: 4, h: 3 } : { w: 3, h: 4 };
         }
         _createElement() {
-          let { type, src, alt, width, clickable } = this.options, ratio = this._getAspectRatio(), hasImage = !!src, container = document.createElement("div");
+          let { type, src, alt, width: width2, clickable } = this.options, ratio = this._getAspectRatio(), hasImage = !!src, container = document.createElement("div");
           if (container.className = `photo-card photo-card--${type}`, container.style.cssText = `
             position: relative;
-            width: ${width};
+            width: ${width2};
             aspect-ratio: ${ratio.w} / ${ratio.h};
             border-radius: var(--cl-radius-lg);
             overflow: hidden;
@@ -6449,7 +6658,7 @@ Please ensure the file is saved in UTF-8 format.`
         }
         /** @private Create linear bar DOM (no SVG — already compliant). */
         _createBar() {
-          let { variant, size: size3, showText, indeterminate, value, max } = this.options, height = BAR_SIZE[size3] || BAR_SIZE.medium, pct = this._pct(), wrapper = document.createElement("div");
+          let { variant, size: size3, showText, indeterminate, value, max } = this.options, height2 = BAR_SIZE[size3] || BAR_SIZE.medium, pct = this._pct(), wrapper = document.createElement("div");
           wrapper.className = "cl-progress-wrapper", wrapper.style.cssText = "display: inline-flex; align-items: center; gap: 8px; width: 100%;";
           let track2 = document.createElement("div");
           track2.className = "cl-progress-bar-track", track2.style.cssText = [
@@ -6458,7 +6667,7 @@ Please ensure the file is saved in UTF-8 format.`
             "border-radius: var(--cl-radius-pill);",
             "overflow: hidden;",
             "position: relative;",
-            `height: ${height}px;`
+            `height: ${height2}px;`
           ].join(" "), track2.setAttribute("role", "progressbar"), track2.setAttribute("aria-valuemin", "0"), track2.setAttribute("aria-valuemax", String(max));
           let fill = document.createElement("div");
           fill.className = "cl-progress-bar-fill", fill.style.cssText = [
@@ -6516,9 +6725,9 @@ Please ensure the file is saved in UTF-8 format.`
           if (this._destroyed || !this._canvas) return;
           let { size: size3, variant, indeterminate } = this.options, diameter = CIRCLE_SIZE[size3] || CIRCLE_SIZE.medium, stroke = CIRCLE_STROKE[size3] || CIRCLE_STROKE.medium, radius = (diameter - stroke) / 2, dpr = window.devicePixelRatio || 1, canvas = this._canvas, ctx = this._ctx, bw = Math.round(diameter * dpr), bh = Math.round(diameter * dpr);
           (canvas.width !== bw || canvas.height !== bh) && (canvas.width = bw, canvas.height = bh), ctx.setTransform(dpr, 0, 0, dpr, 0, 0), ctx.clearRect(0, 0, diameter, diameter);
-          let cx = diameter / 2, cy = diameter / 2, varName = VARIANT_MAP[variant] || VARIANT_MAP.primary, segments = this._segments, names = [varName, "--cl-bg-subtle"];
-          segments && segments.forEach((segment2) => names.push(segment2.token));
-          let tok = resolveTokens(names, this.element), trackColor = tok["--cl-bg-subtle"] || FALLBACK_PAINT, fillColor = tok[varName] || FALLBACK_PAINT;
+          let cx = diameter / 2, cy = diameter / 2, varName = VARIANT_MAP[variant] || VARIANT_MAP.primary, segments = this._segments, names2 = [varName, "--cl-bg-subtle"];
+          segments && segments.forEach((segment2) => names2.push(segment2.token));
+          let tok = resolveTokens(names2, this.element), trackColor = tok["--cl-bg-subtle"] || FALLBACK_PAINT, fillColor = tok[varName] || FALLBACK_PAINT;
           if (ctx.beginPath(), ctx.arc(cx, cy, radius, 0, Math.PI * 2), ctx.strokeStyle = trackColor, ctx.lineWidth = stroke, ctx.lineCap = "butt", ctx.stroke(), segments) {
             let start = -Math.PI / 2;
             for (let segment2 of segments) {
@@ -7736,15 +7945,15 @@ Please ensure the file is saved in UTF-8 format.`
           return childrenContainer && wrapper.appendChild(childrenContainer), this._nodeMeta.set(wrapper, { node: node3, level, posinset, setsize }), wrapper;
         }
         _createRowElement(node3, level, posinset = 1, setsize = 1) {
-          let iconStart = this._icons.length, theme3 = this._getTheme(), row = document.createElement("div");
-          row.className = "tree-node-row", row.dataset.nodeId = String(node3.id);
+          let iconStart = this._icons.length, theme3 = this._getTheme(), row2 = document.createElement("div");
+          row2.className = "tree-node-row", row2.dataset.nodeId = String(node3.id);
           let isActive = node3.id === this.activeId;
-          row.style.cssText = this._rowStyleText(level, isActive), row.setAttribute("role", "treeitem"), row.setAttribute("aria-level", String(level + 1)), row.setAttribute("aria-setsize", String(setsize)), row.setAttribute("aria-posinset", String(posinset)), row.setAttribute("aria-selected", isActive ? "true" : "false");
+          row2.style.cssText = this._rowStyleText(level, isActive), row2.setAttribute("role", "treeitem"), row2.setAttribute("aria-level", String(level + 1)), row2.setAttribute("aria-setsize", String(setsize)), row2.setAttribute("aria-posinset", String(posinset)), row2.setAttribute("aria-selected", isActive ? "true" : "false");
           let isTabStop = this._focusKey !== void 0 && node3.id === this._focusKey;
-          row.setAttribute("tabindex", isTabStop ? "0" : "-1"), isTabStop && (this._tabStopRow && this._tabStopRow !== row && this._tabStopRow.setAttribute("tabindex", "-1"), this._tabStopRow = row), theme3.showGuides && level > 0, row.onmouseenter = () => {
-            node3.id !== this.activeId && (this._hoverRow = row, row.style.background = theme3.hover);
-          }, row.onmouseleave = () => {
-            this._hoverRow === row && (this._hoverRow = null), node3.id !== this.activeId && (row.style.background = "transparent");
+          row2.setAttribute("tabindex", isTabStop ? "0" : "-1"), isTabStop && (this._tabStopRow && this._tabStopRow !== row2 && this._tabStopRow.setAttribute("tabindex", "-1"), this._tabStopRow = row2), theme3.showGuides && level > 0, row2.onmouseenter = () => {
+            node3.id !== this.activeId && (this._hoverRow = row2, row2.style.background = theme3.hover);
+          }, row2.onmouseleave = () => {
+            this._hoverRow === row2 && (this._hoverRow = null), node3.id !== this.activeId && (row2.style.background = "transparent");
           };
           let hasChildren = this._hasChildren(node3), isExpanded = this.expandedIds.has(node3.id), arrow = document.createElement("div");
           arrow.className = "tree-node-toggle", arrow.dataset.nodeId = String(node3.id), arrow.setAttribute("aria-hidden", "true"), arrow.style.cssText = this._toggleStyleText(hasChildren, isActive, isExpanded);
@@ -7756,29 +7965,29 @@ Please ensure the file is saved in UTF-8 format.`
           };
           this._mountIcon(arrow, { ...arrowIcons[theme3.arrowStyle] || arrowIcons.default, color: "currentColor" }), hasChildren && (arrow.onclick = (e) => {
             e.stopPropagation(), this._toggleExpand(node3.id);
-          }), row.appendChild(arrow);
-          let checkbox = this.options.checkable ? this._createCheckbox(row, node3) : null;
-          checkbox && row.appendChild(checkbox);
+          }), row2.appendChild(arrow);
+          let checkbox = this.options.checkable ? this._createCheckbox(row2, node3) : null;
+          checkbox && row2.appendChild(checkbox);
           let icon2 = document.createElement("div");
-          icon2.style.cssText = this._nodeIconStyleText(isActive), icon2.setAttribute("aria-hidden", "true"), node3.icon ? this._renderNodeIcon(icon2, node3.icon) : this.options.theme === "classic" || this.options.theme === "dark" ? hasChildren ? this._mountIcon(icon2, { name: "folder", size: 16, color: "var(--cl-warning)" }) : this._mountIcon(icon2, { name: "file", size: 16, color: "var(--cl-primary)" }) : hasChildren ? this._mountIcon(icon2, { name: "folder", size: 16, color: "currentColor" }) : this._mountIcon(icon2, { name: "file", size: 16, color: "currentColor" }), row.appendChild(icon2);
+          icon2.style.cssText = this._nodeIconStyleText(isActive), icon2.setAttribute("aria-hidden", "true"), node3.icon ? this._renderNodeIcon(icon2, node3.icon) : this.options.theme === "classic" || this.options.theme === "dark" ? hasChildren ? this._mountIcon(icon2, { name: "folder", size: 16, color: "var(--cl-warning)" }) : this._mountIcon(icon2, { name: "file", size: 16, color: "var(--cl-primary)" }) : hasChildren ? this._mountIcon(icon2, { name: "folder", size: 16, color: "currentColor" }) : this._mountIcon(icon2, { name: "file", size: 16, color: "currentColor" }), row2.appendChild(icon2);
           let label4 = document.createElement("span");
           return label4.textContent = node3.label, label4.style.cssText = `
             flex: 1;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-        `, row.appendChild(label4), row.onclick = () => {
+        `, row2.appendChild(label4), row2.onclick = () => {
             this._handleSelect(node3);
-          }, this._applyRowAria(row, node3), this._rowIcons.set(row, this._icons.slice(iconStart)), this._rowParts.set(row, {
+          }, this._applyRowAria(row2, node3), this._rowIcons.set(row2, this._icons.slice(iconStart)), this._rowParts.set(row2, {
             arrow,
             checkbox,
             iconBox: icon2,
             checkState: checkbox ? this._checkStateOf(node3) : null
-          }), this._nodeMeta.set(row, { node: node3, level, posinset, setsize }), row;
+          }), this._nodeMeta.set(row2, { node: node3, level, posinset, setsize }), row2;
         }
         /** aria-expanded 只放在可展開的節點;aria-busy 只在子節點載入中時出現。 */
-        _applyRowAria(row, node3) {
-          this._hasChildren(node3) ? row.setAttribute("aria-expanded", this.expandedIds.has(node3.id) ? "true" : "false") : this._removeAttr(row, "aria-expanded"), this._lazyStatus(node3) === "loading" ? row.setAttribute("aria-busy", "true") : this._removeAttr(row, "aria-busy");
+        _applyRowAria(row2, node3) {
+          this._hasChildren(node3) ? row2.setAttribute("aria-expanded", this.expandedIds.has(node3.id) ? "true" : "false") : this._removeAttr(row2, "aria-expanded"), this._lazyStatus(node3) === "loading" ? row2.setAttribute("aria-busy", "true") : this._removeAttr(row2, "aria-busy");
         }
         _removeAttr(element, name) {
           element.getAttribute(name) !== null && element.removeAttribute(name);
@@ -7787,7 +7996,7 @@ Please ensure the file is saved in UTF-8 format.`
          * 勾選框只負責視覺與滑鼠操作;勾選語意由 treeitem 的 aria-checked 提供(避免輔助科技重複朗讀),
          * 並以 tabindex=-1 + 阻止 mousedown 預設行為讓焦點留在 treeitem 上。
          */
-        _createCheckbox(row, node3) {
+        _createCheckbox(row2, node3) {
           let disabled = this._isCheckDisabled(node3), checkbox = document.createElement("input");
           return checkbox.type = "checkbox", checkbox.className = "tree-node-checkbox", checkbox.dataset.nodeId = String(node3.id), checkbox.tabIndex = -1, checkbox.disabled = disabled, checkbox.setAttribute("aria-hidden", "true"), checkbox.style.cssText = `
             width: 16px;
@@ -7796,16 +8005,16 @@ Please ensure the file is saved in UTF-8 format.`
             flex-shrink: 0;
             accent-color: var(--cl-primary);
             cursor: ${disabled ? "not-allowed" : "pointer"};
-        `, this._applyCheckState(row, checkbox, this._checkStateOf(node3)), checkbox.onmousedown = (event) => event.preventDefault(), checkbox.onclick = (event) => {
-            event.stopPropagation(), this._focusRow(row), this._toggleCheckFromUser(node3);
+        `, this._applyCheckState(row2, checkbox, this._checkStateOf(node3)), checkbox.onmousedown = (event) => event.preventDefault(), checkbox.onclick = (event) => {
+            event.stopPropagation(), this._focusRow(row2), this._toggleCheckFromUser(node3);
             let state3 = this._checkStateOf(node3);
-            this._applyCheckState(row, checkbox, state3);
-            let parts = this._rowParts.get(row);
+            this._applyCheckState(row2, checkbox, state3);
+            let parts = this._rowParts.get(row2);
             parts && (parts.checkState = state3);
           }, checkbox;
         }
-        _applyCheckState(row, checkbox, state3) {
-          row.setAttribute("aria-checked", state3), checkbox && (checkbox.checked = state3 === "true", checkbox.indeterminate = state3 === "mixed");
+        _applyCheckState(row2, checkbox, state3) {
+          row2.setAttribute("aria-checked", state3), checkbox && (checkbox.checked = state3 === "true", checkbox.indeterminate = state3 === "mixed");
         }
         _createChildrenElement(node3, level) {
           if (!this._hasChildren(node3) || !this.expandedIds.has(node3.id)) return null;
@@ -7818,8 +8027,8 @@ Please ensure the file is saved in UTF-8 format.`
         }
         /** 延遲載入的「載入中」或「載入失敗 + 重試」列;不是 treeitem,方向鍵不會停在這裡。 */
         _createStatusRow(node3, level, kind) {
-          let theme3 = this._getTheme(), isError = kind === "error", row = document.createElement("div");
-          row.className = isError ? "tree-node-error" : "tree-node-loading", isError && row.setAttribute("role", "alert"), row.style.cssText = `
+          let theme3 = this._getTheme(), isError = kind === "error", row2 = document.createElement("div");
+          row2.className = isError ? "tree-node-error" : "tree-node-loading", isError && row2.setAttribute("role", "alert"), row2.style.cssText = `
             display: flex;
             align-items: center;
             gap: 8px;
@@ -7829,7 +8038,7 @@ Please ensure the file is saved in UTF-8 format.`
             color: ${isError ? "var(--cl-danger)" : "inherit"};
         `;
           let text3 = document.createElement("span");
-          if (text3.textContent = i18n_default.t(isError ? "treeList.loadError" : "treeList.loading"), row.appendChild(text3), isError) {
+          if (text3.textContent = i18n_default.t(isError ? "treeList.loadError" : "treeList.loading"), row2.appendChild(text3), isError) {
             let retry = document.createElement("button");
             retry.type = "button", retry.className = "tree-node-retry", retry.textContent = i18n_default.t("treeList.retry"), retry.setAttribute("aria-label", i18n_default.t("treeList.retryLabel", { label: String(node3.label ?? "") })), retry.style.cssText = `
                 padding: 2px 10px;
@@ -7842,9 +8051,9 @@ Please ensure the file is saved in UTF-8 format.`
                 cursor: pointer;
             `, retry.onclick = (event) => {
               event.stopPropagation(), this._retryLoad(node3.id);
-            }, row.appendChild(retry);
+            }, row2.appendChild(retry);
           }
-          return row;
+          return row2;
         }
         _rowsWithin(element) {
           let rows = [...element.querySelectorAll(".tree-node-row")];
@@ -7853,10 +8062,10 @@ Please ensure the file is saved in UTF-8 format.`
         /** 移除子樹前先回收其 Icon,避免脫離 DOM 的實例殘留在 _icons 中造成洩漏。 */
         _releaseSubtree(element) {
           let released = /* @__PURE__ */ new Set();
-          this._rowsWithin(element).forEach((row) => {
-            this._hoverRow === row && (this._hoverRow = null), (this._rowIcons.get(row) || []).forEach((icon2) => {
+          this._rowsWithin(element).forEach((row2) => {
+            this._hoverRow === row2 && (this._hoverRow = null), (this._rowIcons.get(row2) || []).forEach((icon2) => {
               released.add(icon2), icon2.destroy();
-            }), this._rowIcons.delete(row);
+            }), this._rowIcons.delete(row2);
           }), released.size && (this._icons = this._icons.filter((icon2) => !released.has(icon2)));
         }
         /**
@@ -7864,24 +8073,24 @@ Please ensure the file is saved in UTF-8 format.`
          * canvas icon 會取到過期顏色;先關掉轉場強制套用新值,再還原原本的宣告字串
          * (整棵重建時 row 是全新元素、本來就不會跑轉場,如此兩條路徑結果一致)。
          */
-        _applyRowStyle(row, styleText) {
-          row.style.cssText = `${styleText} transition: none;`, typeof getComputedStyle == "function" && getComputedStyle(row).color, row.style.cssText = styleText;
+        _applyRowStyle(row2, styleText) {
+          row2.style.cssText = `${styleText} transition: none;`, typeof getComputedStyle == "function" && getComputedStyle(row2).color, row2.style.cssText = styleText;
         }
         /** 整棵重建會一併抹掉 hover 留下的 inline 底色,定點更新也要跟上,否則會殘留在無關的列上。 */
         _clearHoverResidue() {
-          let row = this._hoverRow;
-          if (this._hoverRow = null, !row || !this.element?.contains(row)) return;
-          let meta = this._nodeMeta.get(row);
-          meta && this._applyRowStyle(row, this._rowStyleText(meta.level, meta.node.id === this.activeId));
+          let row2 = this._hoverRow;
+          if (this._hoverRow = null, !row2 || !this.element?.contains(row2)) return;
+          let meta = this._nodeMeta.get(row2);
+          meta && this._applyRowStyle(row2, this._rowStyleText(meta.level, meta.node.id === this.activeId));
         }
         _updateSelection(previousId) {
-          this.element && previousId !== this.activeId && (this._clearHoverResidue(), this._rowsWithin(this.element).forEach((row) => {
-            let meta = this._nodeMeta.get(row);
+          this.element && previousId !== this.activeId && (this._clearHoverResidue(), this._rowsWithin(this.element).forEach((row2) => {
+            let meta = this._nodeMeta.get(row2);
             if (!meta) return;
             let id = meta.node.id;
             if (id !== previousId && id !== this.activeId) return;
-            let isActive = id === this.activeId, hasChildren = this._hasChildren(meta.node), parts = this._rowParts.get(row), arrow = parts?.arrow, iconBox = parts?.iconBox;
-            this._applyRowStyle(row, this._rowStyleText(meta.level, isActive)), row.setAttribute("aria-selected", isActive ? "true" : "false"), arrow && (arrow.style.cssText = this._toggleStyleText(hasChildren, isActive, this.expandedIds.has(id))), iconBox && (iconBox.style.cssText = this._nodeIconStyleText(isActive)), (this._rowIcons.get(row) || []).forEach((icon2) => icon2.redraw());
+            let isActive = id === this.activeId, hasChildren = this._hasChildren(meta.node), parts = this._rowParts.get(row2), arrow = parts?.arrow, iconBox = parts?.iconBox;
+            this._applyRowStyle(row2, this._rowStyleText(meta.level, isActive)), row2.setAttribute("aria-selected", isActive ? "true" : "false"), arrow && (arrow.style.cssText = this._toggleStyleText(hasChildren, isActive, this.expandedIds.has(id))), iconBox && (iconBox.style.cssText = this._nodeIconStyleText(isActive)), (this._rowIcons.get(row2) || []).forEach((icon2) => icon2.redraw());
           }));
         }
         _updateExpansion(id) {
@@ -7889,16 +8098,16 @@ Please ensure the file is saved in UTF-8 format.`
           let hadFocus = this._hasFocusWithin();
           [...this.element.querySelectorAll(".tree-node-wrapper")].filter((wrapper) => this._nodeMeta.get(wrapper)?.node.id === id).forEach((wrapper) => {
             if (!this.element.contains(wrapper)) return;
-            let meta = this._nodeMeta.get(wrapper), row = wrapper.children[0], childrenContainer = wrapper.children[1], node3 = meta.node;
+            let meta = this._nodeMeta.get(wrapper), row2 = wrapper.children[0], childrenContainer = wrapper.children[1], node3 = meta.node;
             this._maybeStartLoad(node3);
-            let hasChildren = this._hasChildren(node3), arrow = this._rowParts.get(row)?.arrow;
+            let hasChildren = this._hasChildren(node3), arrow = this._rowParts.get(row2)?.arrow;
             arrow && (arrow.style.cssText = this._toggleStyleText(
               hasChildren,
               node3.id === this.activeId,
               this.expandedIds.has(node3.id)
             )), childrenContainer && (this._tabStopRow && childrenContainer.contains(this._tabStopRow) && (this._focusKey = node3.id), this._releaseSubtree(childrenContainer), childrenContainer.remove());
             let next = this._createChildrenElement(node3, meta.level);
-            next && wrapper.appendChild(next), row && this._applyRowAria(row, node3);
+            next && wrapper.appendChild(next), row2 && this._applyRowAria(row2, node3);
           }), this._signature = this._visibleSignature(), this._ensureTabStop(hadFocus);
         }
         _toggleExpand(id) {
@@ -8078,11 +8287,11 @@ Please ensure the file is saved in UTF-8 format.`
         }
         /** 只更新狀態有變的可見列(aria-checked 與勾選框),不重建 DOM。 */
         _syncCheckDom() {
-          !this.options.checkable || !this.element || this._destroyed || this._rowsWithin(this.element).forEach((row) => {
-            let meta = this._nodeMeta.get(row), parts = this._rowParts.get(row);
+          !this.options.checkable || !this.element || this._destroyed || this._rowsWithin(this.element).forEach((row2) => {
+            let meta = this._nodeMeta.get(row2), parts = this._rowParts.get(row2);
             if (!meta || !parts?.checkbox) return;
             let state3 = this._checkStateOf(meta.node);
-            parts.checkState !== state3 && (this._applyCheckState(row, parts.checkbox, state3), parts.checkState = state3);
+            parts.checkState !== state3 && (this._applyCheckState(row2, parts.checkbox, state3), parts.checkState = state3);
           });
         }
         // ── 延遲載入 ───────────────────────────────────────────────
@@ -8140,8 +8349,8 @@ Please ensure the file is saved in UTF-8 format.`
             if (!this.element.contains(wrapper)) return;
             let meta = this._nodeMeta.get(wrapper);
             this._tabStopRow && wrapper.contains(this._tabStopRow) && (this._focusKey = key), this._releaseSubtree(wrapper), this._maybeStartLoad(meta.node);
-            let row = this._createRowElement(meta.node, meta.level, meta.posinset, meta.setsize), children = this._createChildrenElement(meta.node, meta.level);
-            children ? wrapper.replaceChildren(row, children) : wrapper.replaceChildren(row);
+            let row2 = this._createRowElement(meta.node, meta.level, meta.posinset, meta.setsize), children = this._createChildrenElement(meta.node, meta.level);
+            children ? wrapper.replaceChildren(row2, children) : wrapper.replaceChildren(row2);
           }), this._signature = this._visibleSignature(), this._ensureTabStop(hadFocus);
         }
         // ── 鍵盤與焦點 ─────────────────────────────────────────────
@@ -8153,49 +8362,49 @@ Please ensure the file is saved in UTF-8 format.`
           return this.element ? this._rowsWithin(this.element) : [];
         }
         _rowForKey(key) {
-          return key == null ? null : this._visibleRows().find((row) => this._nodeMeta.get(row)?.node.id === key) || null;
+          return key == null ? null : this._visibleRows().find((row2) => this._nodeMeta.get(row2)?.node.id === key) || null;
         }
         _rowFromTarget(target) {
           for (let current = target; current && current !== this.element; current = current.parentNode)
             if (current.classList?.contains?.("tree-node-row")) return current;
           return null;
         }
-        _setTabStop(row) {
-          this._tabStopRow && this._tabStopRow !== row && this._tabStopRow.setAttribute("tabindex", "-1"), row.setAttribute("tabindex", "0"), this._tabStopRow = row, this._focusKey = this._nodeMeta.get(row)?.node.id;
+        _setTabStop(row2) {
+          this._tabStopRow && this._tabStopRow !== row2 && this._tabStopRow.setAttribute("tabindex", "-1"), row2.setAttribute("tabindex", "0"), this._tabStopRow = row2, this._focusKey = this._nodeMeta.get(row2)?.node.id;
         }
         /** 確保恰好一列 tabindex="0":優先 _focusKey,其次目前選取的節點,最後是第一列。 */
         _ensureTabStop(restoreFocus2 = !1) {
           let element = this.element;
           if (!element || this._destroyed) return;
-          let row = this._tabStopRow;
-          row && element.contains(row) && this._nodeMeta.get(row)?.node.id === this._focusKey || (row = this._rowForKey(this._focusKey) || this._rowForKey(this.activeId) || element.querySelector(".tree-node-row"), row ? this._setTabStop(row) : this._tabStopRow = null), restoreFocus2 && row && !this._hasFocusWithin() && row.focus?.();
+          let row2 = this._tabStopRow;
+          row2 && element.contains(row2) && this._nodeMeta.get(row2)?.node.id === this._focusKey || (row2 = this._rowForKey(this._focusKey) || this._rowForKey(this.activeId) || element.querySelector(".tree-node-row"), row2 ? this._setTabStop(row2) : this._tabStopRow = null), restoreFocus2 && row2 && !this._hasFocusWithin() && row2.focus?.();
         }
-        _focusRow(row) {
-          row && (this._setTabStop(row), row.focus?.());
+        _focusRow(row2) {
+          row2 && (this._setTabStop(row2), row2.focus?.());
         }
-        _firstChildRow(row) {
-          return row.parentNode?.children?.[1]?.querySelector?.(".tree-node-row") ?? null;
+        _firstChildRow(row2) {
+          return row2.parentNode?.children?.[1]?.querySelector?.(".tree-node-row") ?? null;
         }
-        _parentRow(row) {
-          let group3 = row.parentNode?.parentNode;
+        _parentRow(row2) {
+          let group3 = row2.parentNode?.parentNode;
           if (!group3 || group3 === this.element) return null;
           let parentWrapper = group3.parentNode;
           return !parentWrapper || !this._nodeMeta.has(parentWrapper) ? null : parentWrapper.children[0] ?? null;
         }
         _handleFocusIn(event) {
-          let row = this._rowFromTarget(event.target);
-          row && this._nodeMeta.has(row) && this._setTabStop(row);
+          let row2 = this._rowFromTarget(event.target);
+          row2 && this._nodeMeta.has(row2) && this._setTabStop(row2);
         }
         _handleKeyDown(event) {
           if (this._destroyed || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
-          let row = this._rowFromTarget(event.target), meta = row ? this._nodeMeta.get(row) : null;
+          let row2 = this._rowFromTarget(event.target), meta = row2 ? this._nodeMeta.get(row2) : null;
           if (!meta) return;
           let { node: node3 } = meta, expandable = this._hasChildren(node3), expanded = expandable && this.expandedIds.has(node3.id);
           switch (event.key) {
             case "ArrowDown":
             case "ArrowUp": {
               let rows = this._visibleRows();
-              this._focusRow(rows[rows.indexOf(row) + (event.key === "ArrowDown" ? 1 : -1)]);
+              this._focusRow(rows[rows.indexOf(row2) + (event.key === "ArrowDown" ? 1 : -1)]);
               break;
             }
             case "Home":
@@ -8207,10 +8416,10 @@ Please ensure the file is saved in UTF-8 format.`
               break;
             }
             case "ArrowRight":
-              expanded ? this._focusRow(this._firstChildRow(row)) : expandable && this._toggleExpand(node3.id);
+              expanded ? this._focusRow(this._firstChildRow(row2)) : expandable && this._toggleExpand(node3.id);
               break;
             case "ArrowLeft":
-              expanded ? this._toggleExpand(node3.id) : this._focusRow(this._parentRow(row));
+              expanded ? this._toggleExpand(node3.id) : this._focusRow(this._parentRow(row2));
               break;
             case "Enter":
               this._handleSelect(node3);
@@ -8648,12 +8857,12 @@ Please ensure the file is saved in UTF-8 format.`
          * 更新收折圖示
          * Icon 以 Canvas 繪製；替換前先 destroy，避免殘留 ThemeBus 訂閱。
          */
-        _updateToggleIcon(btn = this.toggleBtn) {
-          btn && (this._toggleIcon?.destroy(), btn.replaceChildren(), this._toggleIcon = new Icon({
+        _updateToggleIcon(btn2 = this.toggleBtn) {
+          btn2 && (this._toggleIcon?.destroy(), btn2.replaceChildren(), this._toggleIcon = new Icon({
             name: "chevron-right",
             size: 16,
             color: "var(--cl-text-secondary)"
-          }), this._toggleIcon.element.style.transition = "transform 0.2s", this._toggleIcon.element.style.transform = this.expanded ? "rotate(90deg)" : "rotate(0deg)", this._toggleIcon.mount(btn));
+          }), this._toggleIcon.element.style.transition = "transform 0.2s", this._toggleIcon.element.style.transform = this.expanded ? "rotate(90deg)" : "rotate(0deg)", this._toggleIcon.mount(btn2));
         }
         _bindEvents() {
           this.options.focusMode && this.element.addEventListener("click", (e) => {
@@ -9211,7 +9420,7 @@ Please ensure the file is saved in UTF-8 format.`
           }, document.addEventListener("keydown", this._handleKeydown);
         }
         _wrapWithBackdrop() {
-          let { position: position2, width, height } = this.options;
+          let { position: position2, width: width2, height: height2 } = this.options;
           this.backdrop = document.createElement("div"), this.backdrop.className = "drawer-backdrop", this.backdrop.style.cssText = `
             position: fixed;
             top: 0;
@@ -9228,8 +9437,8 @@ Please ensure the file is saved in UTF-8 format.`
           this.element.style.cssText += `
             position: fixed;
             ${positionStyles.position}
-            width: ${position2 === "left" || position2 === "right" ? width : "100%"};
-            height: ${position2 === "top" || position2 === "bottom" ? height : "100%"};
+            width: ${position2 === "left" || position2 === "right" ? width2 : "100%"};
+            height: ${position2 === "top" || position2 === "bottom" ? height2 : "100%"};
             max-height: 100vh;
             overflow: auto;
             border-radius: 0;
@@ -9747,7 +9956,7 @@ Please ensure the file is saved in UTF-8 format.`
             }
             await this._validateMagicNumber(file, type) && ((type === "txt" || type === "csv") && !await this._validateUTF8(file) || validFiles.push(file));
           }
-          validFiles.length !== 0 && (onSelect && onSelect(validFiles, { type }), onUpload && (this._setLoading(!0), onUpload(validFiles, (progress2) => this._updateProgress(progress2)).then(() => {
+          validFiles.length !== 0 && (onSelect && onSelect(validFiles, { type }), onUpload && (this._setLoading(!0), onUpload(validFiles, (progress3) => this._updateProgress(progress3)).then(() => {
             this._setLoading(!1);
           }).catch((err) => {
             console.error("上傳失敗:", err), this._setLoading(!1);
@@ -9855,8 +10064,8 @@ Please ensure the file is saved in UTF-8 format.`
         _setLoading(loading) {
           loading ? (this.button.classList.add("upload-btn--loading"), this.button.disabled = !0) : (this.button.classList.remove("upload-btn--loading"), this.button.disabled = !1);
         }
-        _updateProgress(progress2) {
-          console.log(`上傳進度: ${progress2}%`);
+        _updateProgress(progress3) {
+          console.log(`上傳進度: ${progress3}%`);
         }
         /**
          * 掛載到指定容器
@@ -9881,8 +10090,8 @@ Please ensure the file is saved in UTF-8 format.`
             gap: ${groupOptions.gap || "8px"};
             align-items: flex-start;
         `, buttons2.forEach((btnOptions) => {
-            let btn = new _UploadButton({ ...groupOptions, ...btnOptions });
-            components.push(btn), group3.appendChild(btn.element);
+            let btn2 = new _UploadButton({ ...groupOptions, ...btnOptions });
+            components.push(btn2), group3.appendChild(btn2.element);
           }), Object.defineProperty(group3, "_components", {
             value: components,
             enumerable: !1
@@ -9947,16 +10156,16 @@ Please ensure the file is saved in UTF-8 format.`
             return;
           }
           items.forEach((item) => {
-            let row = document.createElement("div");
-            row.className = "cl-resultlist-item", row.style.cssText = `
+            let row2 = document.createElement("div");
+            row2.className = "cl-resultlist-item", row2.style.cssText = `
                 padding: 10px 12px;
                 border: 1px solid var(--cl-border);
                 border-radius: var(--cl-radius-md);
             `;
             let title = new Link({ text: String(item.title ?? ""), href: String(item.url ?? ""), scope: item.scope ?? "internal", onClick: this.options.onItemClick ? () => this.options.onItemClick(item) : null });
-            if (title.mount(row), title.element?.style.setProperty("font-weight", "600"), this._children.push(title), item.snippet) {
+            if (title.mount(row2), title.element?.style.setProperty("font-weight", "600"), this._children.push(title), item.snippet) {
               let sn = new Text({ text: String(item.snippet), variant: "body" });
-              sn.mount(row), this._children.push(sn);
+              sn.mount(row2), this._children.push(sn);
             }
             let meta = document.createElement("div");
             if (meta.className = "cl-resultlist-meta", meta.style.cssText = `
@@ -9971,7 +10180,7 @@ Please ensure the file is saved in UTF-8 format.`
             (Array.isArray(item.tags) ? item.tags : []).forEach((t2) => {
               let tag2 = new Tag({ text: String(t2) });
               tag2.mount ? tag2.mount(meta) : tag2.render?.(meta), this._children.push(tag2);
-            }), meta.childNodes.length && row.appendChild(meta), this.element.appendChild(row);
+            }), meta.childNodes.length && row2.appendChild(meta), this.element.appendChild(row2);
           });
         }
         _applyState() {
@@ -10331,11 +10540,11 @@ Please ensure the file is saved in UTF-8 format.`
           return sizes[this.options.size] || sizes.medium;
         }
         _createElement() {
-          let { variant, placeholder, disabled, width, menuMinWidth } = this.options, sizeStyles = this._getSizeStyles(), isSearchable = variant === _Dropdown.VARIANTS.SEARCHABLE, container = document.createElement("div");
+          let { variant, placeholder, disabled, width: width2, menuMinWidth } = this.options, sizeStyles = this._getSizeStyles(), isSearchable = variant === _Dropdown.VARIANTS.SEARCHABLE, container = document.createElement("div");
           container.className = `dropdown dropdown--${variant}`, container.style.cssText = `
             position: relative;
             display: inline-block;
-            width: ${width};
+            width: ${width2};
             max-width: 100%;
             min-width: 0;
             box-sizing: border-box;
@@ -10652,9 +10861,9 @@ Please ensure the file is saved in UTF-8 format.`
         _positionMenu() {
           let menu = this.menu, anchor = this.selector;
           if (!menu || !anchor || !this.snapshot().open) return;
-          let margin = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8), anchorRect = anchor.getBoundingClientRect();
+          let margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8), anchorRect = anchor.getBoundingClientRect();
           menu.style.position = "fixed", menu.style.right = "auto", menu.style.bottom = "auto", menu.style.marginTop = "0", menu.style.zIndex = "10050", menu.style.width = "max-content", menu.style.minWidth = `${Math.round(anchorRect.width)}px`, menu.style.maxWidth = `${Math.max(120, Math.min(560, viewportRight - 8))}px`;
-          let rect = menu.getBoundingClientRect(), height = rect.height || menu.scrollHeight || 0, width = rect.width || menu.scrollWidth || anchorRect.width, spaceBelow = viewportBottom - anchorRect.bottom - margin, spaceAbove = anchorRect.top - viewportTop - margin, placeAbove = height > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchorRect.top - margin - height) : anchorRect.bottom + margin, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width)), offset = this._fixedContainingBlockOffset();
+          let rect = menu.getBoundingClientRect(), height2 = rect.height || menu.scrollHeight || 0, width2 = rect.width || menu.scrollWidth || anchorRect.width, spaceBelow = viewportBottom - anchorRect.bottom - margin2, spaceAbove = anchorRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchorRect.top - margin2 - height2) : anchorRect.bottom + margin2, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
           menu.style.top = `${Math.round(top - offset.top)}px`, menu.style.left = `${Math.round(left - offset.left)}px`, menu.dataset.placement = placeAbove ? "top" : "bottom";
         }
       }, Dropdown_default = Dropdown;
@@ -11590,8 +11799,8 @@ Please ensure the file is saved in UTF-8 format.`
         /** 依錨點與視窗重新計算位置（開啟期間捲動、縮放與尺寸變化時會自動呼叫）。 */
         updatePosition() {
           if (this._destroyed || !this._open || !this.anchor) return this;
-          let panel = this.element, viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0, viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0, room = Math.max(0, viewportWidth - VIEWPORT_MARGIN * 2), { width } = this.options;
-          width != null && width !== "" ? (panel.style.width = typeof width == "number" ? `${width}px` : String(width), panel.style.maxWidth = `${room}px`) : (panel.style.width = "max-content", panel.style.maxWidth = `${Math.min(DEFAULT_MAX_WIDTH, room)}px`);
+          let panel = this.element, viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0, viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0, room = Math.max(0, viewportWidth - VIEWPORT_MARGIN * 2), { width: width2 } = this.options;
+          width2 != null && width2 !== "" ? (panel.style.width = typeof width2 == "number" ? `${width2}px` : String(width2), panel.style.maxWidth = `${room}px`) : (panel.style.width = "max-content", panel.style.maxWidth = `${Math.min(DEFAULT_MAX_WIDTH, room)}px`);
           let anchorRect = this.anchor.getBoundingClientRect(), panelRect = panel.getBoundingClientRect(), panelWidth = panelRect.width || 0, panelHeight = panelRect.height || 0, offset = Number(this.options.offset) || 0, [preferredSide, align2 = "center"] = this._placement().split("-"), space = {
             top: anchorRect.top - offset - VIEWPORT_MARGIN,
             bottom: viewportHeight - anchorRect.bottom - offset - VIEWPORT_MARGIN,
@@ -12076,8 +12285,8 @@ Please ensure the file is saved in UTF-8 format.`
               this._unit("minutes", pad2(minutes)),
               this._unit("seconds", pad2(seconds))
             ].join(separator);
-          let units = [["days", days], ["hours", hours], ["minutes", minutes], ["seconds", seconds]], first2 = units.findIndex(([, value]) => value > 0);
-          return first2 < 0 && (first2 = units.length - 1), units.slice(first2).map(([name, value], index) => this._unit(name, index === 0 ? value : pad2(value))).join(separator);
+          let units2 = [["days", days], ["hours", hours], ["minutes", minutes], ["seconds", seconds]], first2 = units2.findIndex(([, value]) => value > 0);
+          return first2 < 0 && (first2 = units2.length - 1), units2.slice(first2).map(([name, value], index) => this._unit(name, index === 0 ? value : pad2(value))).join(separator);
         }
         _spokenRemaining(parts) {
           let words3 = [["day", parts.days], ["hour", parts.hours], ["minute", parts.minutes], ["second", parts.seconds]].filter(([, value]) => value > 0).map(([unit, value]) => i18n_default.t(`countdown.long.${value === 1 ? unit : `${unit}s`}`, { value })), time = words3.length ? words3.join(i18n_default.t("countdown.separator")) : i18n_default.t("countdown.long.seconds", { value: 0 });
@@ -12396,8 +12605,8 @@ Please ensure the file is saved in UTF-8 format.`
         _createRow(record, index) {
           let { issue, severity, key } = record, titleText = textOf(issue.title), li = document.createElement("li");
           li.className = `cl-issue-list__item cl-issue-list__item--${severity}`, li.dataset.issueKey = key, li.dataset.severity = severity, li.style.cssText = ITEM_CSS, li.style.borderLeftColor = SEVERITY_COLOR[severity];
-          let row = document.createElement("div");
-          row.className = "cl-issue-list__row", row.setAttribute("role", "button"), row.tabIndex = -1, row.style.cssText = ROW_CSS;
+          let row2 = document.createElement("div");
+          row2.className = "cl-issue-list__row", row2.setAttribute("role", "button"), row2.tabIndex = -1, row2.style.cssText = ROW_CSS;
           let icon2 = document.createElement("span");
           icon2.className = "cl-issue-list__icon", icon2.setAttribute("aria-hidden", "true"), icon2.style.cssText = ICON_CSS, icon2.style.color = SEVERITY_COLOR[severity], icon2.textContent = SEVERITY_GLYPH[severity];
           let badge = document.createElement("span");
@@ -12411,20 +12620,20 @@ Please ensure the file is saved in UTF-8 format.`
             let message = document.createElement("span");
             message.className = "cl-issue-list__message", message.style.cssText = MESSAGE_CSS, message.textContent = messageText, text3.appendChild(message);
           }
-          row.append(icon2, badge, text3);
+          row2.append(icon2, badge, text3);
           let metaText = textOf(issue.meta);
           if (metaText) {
             let meta = document.createElement("span");
-            meta.className = "cl-issue-list__meta", meta.style.cssText = META_CSS, meta.textContent = metaText, row.appendChild(meta);
+            meta.className = "cl-issue-list__meta", meta.style.cssText = META_CSS, meta.textContent = metaText, row2.appendChild(meta);
           }
-          li.appendChild(row);
+          li.appendChild(row2);
           let dismiss = null;
           if (this.options.dismissible) {
             dismiss = document.createElement("button"), dismiss.type = "button", dismiss.className = "cl-issue-list__dismiss", dismiss.tabIndex = -1;
             let label4 = i18n_default.t("issueList.dismiss", { title: titleText });
             dismiss.setAttribute("aria-label", label4), dismiss.title = label4, dismiss.style.cssText = DISMISS_CSS, dismiss.textContent = "×", li.appendChild(dismiss);
           }
-          return { li, row, dismiss, record, index };
+          return { li, row: row2, dismiss, record, index };
         }
         // ── 焦點與互動 ────────────────────────────────────────
         _setActive(key) {
@@ -12528,8 +12737,8 @@ Please ensure the file is saved in UTF-8 format.`
           let entry = this._entryFromEvent(event, ".cl-issue-list__row");
           this._setHoverRow(entry ? entry.row : null);
         }
-        _setHoverRow(row) {
-          row !== this._hoverRow && (this._hoverRow && (this._hoverRow.style.background = "transparent"), this._hoverRow = row, row && (row.style.background = "var(--cl-bg-hover)"));
+        _setHoverRow(row2) {
+          row2 !== this._hoverRow && (this._hoverRow && (this._hoverRow.style.background = "transparent"), this._hoverRow = row2, row2 && (row2.style.background = "var(--cl-bg-hover)"));
         }
         _select(key) {
           let entry = this._entries.get(key);
@@ -13229,9 +13438,9 @@ Please ensure the file is saved in UTF-8 format.`
           if (!panel || !this._isOpen()) return;
           let viewportHeight = window.innerHeight || document.documentElement.clientHeight || 0, viewportWidth = window.innerWidth || document.documentElement.clientWidth || 0, viewportBottom = Math.max(VIEWPORT_EDGE, viewportHeight - VIEWPORT_EDGE), viewportRight = Math.max(0, viewportWidth - VIEWPORT_EDGE), anchor = this._trigger.getBoundingClientRect();
           panel.dataset.floating = "fixed", panel.style.position = "fixed", panel.style.right = "auto", panel.style.bottom = "auto", panel.style.marginTop = "0", panel.style.zIndex = "10050", panel.style.maxHeight = `${PANEL_MAX_HEIGHT}px`;
-          let rect = panel.getBoundingClientRect(), naturalHeight = rect.height || panel.scrollHeight || 0, width = rect.width || panel.offsetWidth || 0, spaceBelow = viewportBottom - anchor.bottom - PANEL_GAP, spaceAbove = anchor.top - VIEWPORT_EDGE - PANEL_GAP, placeAbove = naturalHeight > spaceBelow && spaceAbove > spaceBelow, maxHeight = Math.min(PANEL_MAX_HEIGHT, Math.max(PANEL_MIN_HEIGHT, Math.floor(placeAbove ? spaceAbove : spaceBelow)));
+          let rect = panel.getBoundingClientRect(), naturalHeight = rect.height || panel.scrollHeight || 0, width2 = rect.width || panel.offsetWidth || 0, spaceBelow = viewportBottom - anchor.bottom - PANEL_GAP, spaceAbove = anchor.top - VIEWPORT_EDGE - PANEL_GAP, placeAbove = naturalHeight > spaceBelow && spaceAbove > spaceBelow, maxHeight = Math.min(PANEL_MAX_HEIGHT, Math.max(PANEL_MIN_HEIGHT, Math.floor(placeAbove ? spaceAbove : spaceBelow)));
           panel.style.maxHeight = `${maxHeight}px`;
-          let height = Math.min(naturalHeight, maxHeight), top = placeAbove ? Math.max(VIEWPORT_EDGE, anchor.top - PANEL_GAP - height) : anchor.bottom + PANEL_GAP, left = Math.max(VIEWPORT_EDGE, Math.min(anchor.right - width, viewportRight - width)), offset = this._fixedContainingBlockOffset();
+          let height2 = Math.min(naturalHeight, maxHeight), top = placeAbove ? Math.max(VIEWPORT_EDGE, anchor.top - PANEL_GAP - height2) : anchor.bottom + PANEL_GAP, left = Math.max(VIEWPORT_EDGE, Math.min(anchor.right - width2, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
           panel.style.top = `${Math.round(top - offset.top)}px`, panel.style.left = `${Math.round(left - offset.left)}px`, panel.dataset.placement = placeAbove ? "top" : "bottom";
         }
         _resetPanelPosition() {
@@ -13675,8 +13884,8 @@ Please ensure the file is saved in UTF-8 format.`
           return `${this._uid}-${part}`;
         }
         _strings() {
-          let labels2 = this.options.labels && typeof this.options.labels == "object" ? this.options.labels : void 0;
-          return i18n_default.getComponentStrings("conflictNotice", labels2);
+          let labels3 = this.options.labels && typeof this.options.labels == "object" ? this.options.labels : void 0;
+          return i18n_default.getComponentStrings("conflictNotice", labels3);
         }
         _titleText(strings = this._strings()) {
           let { title } = this.options;
@@ -13732,14 +13941,14 @@ Please ensure the file is saved in UTF-8 format.`
           box3.className = "cl-conflict-notice__confirm", box3.setAttribute("role", "group"), box3.style.cssText = CONFIRM_STYLE, setShown(box3, !1);
           let text3 = document.createElement("p");
           text3.id = this._idFor("confirm"), text3.style.cssText = CONFIRM_MESSAGE_STYLE, text3.textContent = strings.confirmOverwriteMessage, box3.setAttribute("aria-labelledby", text3.id);
-          let row = document.createElement("div");
-          row.style.cssText = CONFIRM_BUTTONS_STYLE;
+          let row2 = document.createElement("div");
+          row2.style.cssText = CONFIRM_BUTTONS_STYLE;
           let back = this._createButton("back", strings.back, "secondary"), confirm2 = this._createButton(
             "confirm-overwrite",
             strings.confirmOverwrite,
             this.options.danger ? "danger" : "primary"
           );
-          return row.append(back, confirm2), box3.append(text3, row), this._confirmButtons = { back, confirm: confirm2 }, this._confirmElement = box3, box3;
+          return row2.append(back, confirm2), box3.append(text3, row2), this._confirmButtons = { back, confirm: confirm2 }, this._confirmElement = box3, box3;
         }
         _buildMeta(strings) {
           let { serverUpdatedBy } = this.options, user = serverUpdatedBy == null ? "" : String(serverUpdatedBy), time = this._formatTimestamp(this.options.serverUpdatedAt);
@@ -13769,8 +13978,8 @@ Please ensure the file is saved in UTF-8 format.`
           head.appendChild(headRow);
           let body = document.createElement("tbody"), rows = document.createDocumentFragment();
           for (let diff of diffs) {
-            let row = document.createElement("tr");
-            row.className = "cl-conflict-notice__row", diff.field !== null && diff.field !== void 0 && (row.dataset.field = String(diff.field));
+            let row2 = document.createElement("tr");
+            row2.className = "cl-conflict-notice__row", diff.field !== null && diff.field !== void 0 && (row2.dataset.field = String(diff.field));
             let label4 = document.createElement("th");
             label4.scope = "row", label4.style.cssText = ROW_HEAD_STYLE;
             let labelValue = diff.label ?? diff.field;
@@ -13778,7 +13987,7 @@ Please ensure the file is saved in UTF-8 format.`
             let local = document.createElement("td");
             local.className = "cl-conflict-notice__local", local.style.cssText = CELL_STYLE, local.textContent = this._formatValue(diff.local, diff, "local", strings);
             let server = document.createElement("td");
-            server.className = "cl-conflict-notice__server", server.style.cssText = CELL_STYLE, server.textContent = this._formatValue(diff.server, diff, "server", strings), row.append(label4, local, server), rows.appendChild(row);
+            server.className = "cl-conflict-notice__server", server.style.cssText = CELL_STYLE, server.textContent = this._formatValue(diff.server, diff, "server", strings), row2.append(label4, local, server), rows.appendChild(row2);
           }
           return body.appendChild(rows), table.append(caption, head, body), table;
         }
@@ -17146,7 +17355,7 @@ Please ensure the file is saved in UTF-8 format.`
             this.options.legacyAssetBaseUrl
           ), this.legacyImage.alt = `台灣行政區域圖－${this.options.legacyView}`;
           for (let marker of layout.markers) {
-            let row = this.options.data?.[marker.code] || {}, value = row.value ?? 0, label4 = row.label || marker.code, button6 = document.createElement("button");
+            let row2 = this.options.data?.[marker.code] || {}, value = row2.value ?? 0, label4 = row2.label || marker.code, button6 = document.createElement("button");
             button6.type = "button", button6.className = "region-map__legacy-marker", button6.dataset.regionCode = marker.code, button6.setAttribute("aria-label", `${label4} ${value}${this.options.unit || ""}`), button6.textContent = `${value}${this.options.unit || ""}`;
             let position2 = [
               "position:absolute;",
@@ -17478,8 +17687,8 @@ Please ensure the file is saved in UTF-8 format.`
           return sizes[this.options.size] || sizes.medium;
         }
         _create() {
-          let { label: label4, required, disabled, width, placeholder, showButtons, className } = this.options, sizeStyles = this._getSizeStyles(), container = document.createElement("div");
-          if (container.className = `number-input-container ${className}`, container.style.cssText = `display: flex; flex-direction: column; gap: 4px; width: ${width};`, label4) {
+          let { label: label4, required, disabled, width: width2, placeholder, showButtons, className } = this.options, sizeStyles = this._getSizeStyles(), container = document.createElement("div");
+          if (container.className = `number-input-container ${className}`, container.style.cssText = `display: flex; flex-direction: column; gap: 4px; width: ${width2};`, label4) {
             let labelEl = document.createElement("label");
             if (labelEl.innerHTML = escapeHtml(label4), required) {
               let requiredMark = document.createElement("span");
@@ -17526,8 +17735,8 @@ Please ensure the file is saved in UTF-8 format.`
           return this.wrapper = wrapper, container.appendChild(wrapper), container;
         }
         _createButton(text3, onClick) {
-          let sizeStyles = this._getSizeStyles(), btn = document.createElement("button");
-          return btn.type = "button", btn.textContent = text3, btn.disabled = this.options.disabled, btn.style.cssText = `
+          let sizeStyles = this._getSizeStyles(), btn2 = document.createElement("button");
+          return btn2.type = "button", btn2.textContent = text3, btn2.disabled = this.options.disabled, btn2.style.cssText = `
             width: ${sizeStyles.btnWidth};
             border: none;
             background: var(--cl-bg-secondary);
@@ -17541,15 +17750,15 @@ Please ensure the file is saved in UTF-8 format.`
             justify-content: center;
             padding: 0;
             margin: 0;
-        `, btn.addEventListener("mouseenter", () => {
-            this.snapshot().availability !== "disabled" && (btn.style.background = "var(--cl-border-light)");
-          }), btn.addEventListener("mouseleave", () => {
-            btn.style.background = "var(--cl-bg-secondary)";
-          }), btn.addEventListener("mousedown", (event) => {
+        `, btn2.addEventListener("mouseenter", () => {
+            this.snapshot().availability !== "disabled" && (btn2.style.background = "var(--cl-border-light)");
+          }), btn2.addEventListener("mouseleave", () => {
+            btn2.style.background = "var(--cl-bg-secondary)";
+          }), btn2.addEventListener("mousedown", (event) => {
             event.preventDefault?.();
-          }), btn.addEventListener("click", (event) => {
+          }), btn2.addEventListener("click", (event) => {
             event.preventDefault?.(), this.snapshot().availability !== "disabled" && onClick();
-          }), btn;
+          }), btn2;
         }
         _formatValue(value) {
           return value == null || isNaN(value) ? "" : this.options.precision > 0 ? Number(value).toFixed(this.options.precision) : String(Math.round(value));
@@ -17589,8 +17798,8 @@ Please ensure the file is saved in UTF-8 format.`
             let text3 = this._formatValue(state3.value);
             syncValue && (this.input.value = text3), this.input.disabled = state3.availability === "disabled", this.input.style.color = state3.availability === "disabled" ? "var(--cl-text-placeholder)" : "var(--cl-text)", this.input.style.cursor = state3.availability === "disabled" ? "not-allowed" : "text", this._adjustFontSize(syncValue ? text3 : this.input.value);
           }
-          this.wrapper && (this.wrapper.style.background = state3.availability === "disabled" ? "var(--cl-bg-secondary)" : "var(--cl-bg)", state3.availability === "disabled" ? (this.wrapper.style.borderColor = "var(--cl-border)", this.wrapper.style.boxShadow = "none") : state3.interaction === "focused" ? (this.wrapper.style.borderColor = "var(--cl-primary)", this.wrapper.style.boxShadow = "0 0 0 3px rgba(var(--cl-primary-rgb), 0.1)") : (this.wrapper.style.borderColor = "var(--cl-border)", this.wrapper.style.boxShadow = "none")), [this.decreaseBtn, this.increaseBtn].filter(Boolean).forEach((btn) => {
-            btn.disabled = state3.availability === "disabled", btn.style.cursor = state3.availability === "disabled" ? "not-allowed" : "pointer", btn.style.color = state3.availability === "disabled" ? "var(--cl-text-placeholder)" : "var(--cl-text-secondary)", btn.style.background = "var(--cl-bg-secondary)";
+          this.wrapper && (this.wrapper.style.background = state3.availability === "disabled" ? "var(--cl-bg-secondary)" : "var(--cl-bg)", state3.availability === "disabled" ? (this.wrapper.style.borderColor = "var(--cl-border)", this.wrapper.style.boxShadow = "none") : state3.interaction === "focused" ? (this.wrapper.style.borderColor = "var(--cl-primary)", this.wrapper.style.boxShadow = "0 0 0 3px rgba(var(--cl-primary-rgb), 0.1)") : (this.wrapper.style.borderColor = "var(--cl-border)", this.wrapper.style.boxShadow = "none")), [this.decreaseBtn, this.increaseBtn].filter(Boolean).forEach((btn2) => {
+            btn2.disabled = state3.availability === "disabled", btn2.style.cursor = state3.availability === "disabled" ? "not-allowed" : "pointer", btn2.style.color = state3.availability === "disabled" ? "var(--cl-text-placeholder)" : "var(--cl-text-secondary)", btn2.style.background = "var(--cl-bg-secondary)";
           });
         }
         snapshot() {
@@ -17862,7 +18071,7 @@ Please ensure the file is saved in UTF-8 format.`
             this.toolButtons = {}, this.editorToolButtons = {}, this._trackPainterComponent(new ButtonGroup({
               theme: "gradient",
               buttons: tools2.map(({ tool, type }) => {
-                let btn = new EditorButton({
+                let btn2 = new EditorButton({
                   type,
                   theme: "gradient",
                   active: tool === this.currentTool,
@@ -17870,7 +18079,7 @@ Please ensure the file is saved in UTF-8 format.`
                     this.currentTool = tool, this._updateToolButtons();
                   }
                 });
-                return this.toolButtons[tool] = btn.element, this.editorToolButtons[tool] = btn, btn;
+                return this.toolButtons[tool] = btn2.element, this.editorToolButtons[tool] = btn2, btn2;
               })
             })).mount(toolbar), this._addSeparator(toolbar);
           }
@@ -18037,13 +18246,13 @@ Please ensure the file is saved in UTF-8 format.`
         }
         _updateToolButtons() {
           this.editorToolButtons && Object.keys(this.editorToolButtons).forEach((tool) => {
-            let btn = this.editorToolButtons[tool];
-            btn && (btn.active = tool === this.currentTool);
+            let btn2 = this.editorToolButtons[tool];
+            btn2 && (btn2.active = tool === this.currentTool);
           });
         }
         _setupCanvas() {
-          let dpr = window.devicePixelRatio || 1, rect = this.canvas.getBoundingClientRect(), w2 = rect.width || this.width, h2 = rect.height || this.height;
-          this.canvas.width = w2 * dpr, this.canvas.height = h2 * dpr, this.ctx.scale(dpr, dpr), this.canvas.style.width = w2 + "px", this.canvas.style.height = "auto";
+          let dpr = window.devicePixelRatio || 1, rect = this.canvas.getBoundingClientRect(), w3 = rect.width || this.width, h2 = rect.height || this.height;
+          this.canvas.width = w3 * dpr, this.canvas.height = h2 * dpr, this.ctx.scale(dpr, dpr), this.canvas.style.width = w3 + "px", this.canvas.style.height = "auto";
         }
         _setupEventListeners() {
           this.canvas.addEventListener("mousedown", (e) => this._handleMouseDown(e)), this.canvas.addEventListener("mousemove", (e) => this._handleMouseMove(e)), this.canvas.addEventListener("mouseup", (e) => this._handleMouseUp(e)), this.canvas.addEventListener("dblclick", (e) => this._handleDoubleClick(e)), this._handleKeyDown = (e) => {
@@ -18202,8 +18411,8 @@ Please ensure the file is saved in UTF-8 format.`
         _isPointInElement(x, y, el4) {
           if (el4.type === "text") {
             this.ctx.font = `${el4.fontSize}px ${el4.fontFamily}`;
-            let width = this.ctx.measureText(el4.text).width, height = el4.fontSize;
-            return x >= el4.x && x <= el4.x + width && y >= el4.y - height && y <= el4.y;
+            let width2 = this.ctx.measureText(el4.text).width, height2 = el4.fontSize;
+            return x >= el4.x && x <= el4.x + width2 && y >= el4.y - height2 && y <= el4.y;
           } else if (el4.type === "rect") {
             let minX = Math.min(el4.x, el4.x2), maxX = Math.max(el4.x, el4.x2), minY = Math.min(el4.y, el4.y2), maxY = Math.max(el4.y, el4.y2);
             return x >= minX && x <= maxX && y >= minY && y <= maxY;
@@ -18246,8 +18455,8 @@ Please ensure the file is saved in UTF-8 format.`
             let scale = Math.min(
               this.canvas.width / this.backgroundImage.width,
               this.canvas.height / this.backgroundImage.height
-            ) / (window.devicePixelRatio || 1), w2 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) / this.zoom - w2) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) / this.zoom - h2) / 2;
-            ctx.drawImage(this.backgroundImage, x, y, w2, h2);
+            ) / (window.devicePixelRatio || 1), w3 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) / this.zoom - w3) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) / this.zoom - h2) / 2;
+            ctx.drawImage(this.backgroundImage, x, y, w3, h2);
           }
           let visibleLayerIds = new Set(
             this.layers.filter((l) => l.visible).map((l) => l.id)
@@ -18262,8 +18471,8 @@ Please ensure the file is saved in UTF-8 format.`
             ctx.font = `${el4.fontSize}px ${el4.fontFamily}`, ctx.fillStyle = el4.color, ctx.fillText(el4.text, el4.x, el4.y);
           else if (el4.type === "rect") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth;
-            let w2 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.fillRect(el4.x, el4.y, w2, h2), ctx.strokeRect(el4.x, el4.y, w2, h2);
+            let w3 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.fillRect(el4.x, el4.y, w3, h2), ctx.strokeRect(el4.x, el4.y, w3, h2);
           } else if (el4.type === "circle") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth, ctx.beginPath();
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
@@ -18283,7 +18492,7 @@ Please ensure the file is saved in UTF-8 format.`
             ctx.stroke();
           }
         }
-        _drawArrowHead(ctx, x1, y1, x2, y2, color2, width) {
+        _drawArrowHead(ctx, x1, y1, x2, y2, color2, width2) {
           let angle = Math.atan2(y2 - y1, x2 - x1), arrowLength = 15, arrowAngle = Math.PI / 6;
           ctx.fillStyle = color2, ctx.beginPath(), ctx.moveTo(x2, y2), ctx.lineTo(
             x2 - arrowLength * Math.cos(angle - arrowAngle),
@@ -18300,8 +18509,8 @@ Please ensure the file is saved in UTF-8 format.`
             let metrics = ctx.measureText(el4.text);
             ctx.strokeRect(el4.x - 2, el4.y - el4.fontSize - 2, metrics.width + 4, el4.fontSize + 4);
           } else if (el4.type === "rect") {
-            let w2 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.strokeRect(el4.x - 2, el4.y - 2, w2 + 4, h2 + 4);
+            let w3 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.strokeRect(el4.x - 2, el4.y - 2, w3 + 4, h2 + 4);
           } else if (el4.type === "circle") {
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
             ctx.beginPath(), ctx.ellipse(cx, cy, rx + 2, ry + 2, 0, 0, Math.PI * 2), ctx.stroke();
@@ -18574,12 +18783,12 @@ Please ensure the file is saved in UTF-8 format.`
         // --- 裁切功能 ---
         _enterCropMode() {
           this.cropMode = !0;
-          let margin = 0.1;
+          let margin2 = 0.1;
           this.cropRect = {
-            x: this.width * margin,
-            y: this.height * margin,
-            width: this.width * (1 - 2 * margin),
-            height: this.height * (1 - 2 * margin)
+            x: this.width * margin2,
+            y: this.height * margin2,
+            width: this.width * (1 - 2 * margin2),
+            height: this.height * (1 - 2 * margin2)
           }, this._showCropUI(), this._render();
         }
         _exitCropMode() {
@@ -18611,13 +18820,13 @@ Please ensure the file is saved in UTF-8 format.`
         }
         _applyCrop() {
           if (!this.cropRect) return;
-          let { x, y, width, height } = this.cropRect;
+          let { x, y, width: width2, height: height2 } = this.cropRect;
           if (this.elements = this.elements.map((el4) => {
             let newEl = { ...el4 };
             return "x" in newEl && (newEl.x -= x), "y" in newEl && (newEl.y -= y), "x2" in newEl && (newEl.x2 -= x), "y2" in newEl && (newEl.y2 -= y), Array.isArray(newEl.points) && (newEl.points = newEl.points.map((p) => ({ x: p.x - x, y: p.y - y }))), newEl;
           }), this.backgroundImage) {
             let tempCanvas = document.createElement("canvas");
-            tempCanvas.width = width, tempCanvas.height = height;
+            tempCanvas.width = width2, tempCanvas.height = height2;
             let tempCtx = tempCanvas.getContext("2d"), scale = Math.min(
               this.width / this.backgroundImage.width,
               this.height / this.backgroundImage.height
@@ -18626,54 +18835,54 @@ Please ensure the file is saved in UTF-8 format.`
               this.backgroundImage,
               (x - bgX) / scale,
               (y - bgY) / scale,
-              width / scale,
-              height / scale,
+              width2 / scale,
+              height2 / scale,
               0,
               0,
-              width,
-              height
+              width2,
+              height2
             );
             let newBgImg = new Image();
             newBgImg.src = tempCanvas.toDataURL("image/png"), newBgImg.onload = () => {
               this.backgroundImage = newBgImg, this._render();
             };
           }
-          this.width = Math.round(width), this.height = Math.round(height), this._setupCanvas(), this._exitCropMode(), this.currentTool = "select", this._updateToolButtons(), this._saveHistory(), this._render();
+          this.width = Math.round(width2), this.height = Math.round(height2), this._setupCanvas(), this._exitCropMode(), this.currentTool = "select", this._updateToolButtons(), this._saveHistory(), this._render();
         }
         _renderCropOverlay() {
           if (!this.cropMode || !this.cropRect) return;
-          let ctx = this.ctx, { x, y, width, height } = this.cropRect, cw = this.canvas.width / (window.devicePixelRatio || 1), ch2 = this.canvas.height / (window.devicePixelRatio || 1);
-          ctx.save(), ctx.fillStyle = "var(--cl-bg-overlay)", ctx.fillRect(0, 0, cw, y), ctx.fillRect(0, y + height, cw, ch2 - y - height), ctx.fillRect(0, y, x, height), ctx.fillRect(x + width, y, cw - x - width, height), ctx.strokeStyle = "var(--cl-text-inverse)", ctx.lineWidth = 2, ctx.setLineDash([5, 5]), ctx.strokeRect(x, y, width, height), ctx.strokeStyle = "var(--cl-bg-inverse-muted)", ctx.lineWidth = 1, ctx.beginPath(), ctx.moveTo(x + width / 3, y), ctx.lineTo(x + width / 3, y + height), ctx.moveTo(x + width * 2 / 3, y), ctx.lineTo(x + width * 2 / 3, y + height), ctx.moveTo(x, y + height / 3), ctx.lineTo(x + width, y + height / 3), ctx.moveTo(x, y + height * 2 / 3), ctx.lineTo(x + width, y + height * 2 / 3), ctx.stroke(), ctx.setLineDash([]);
+          let ctx = this.ctx, { x, y, width: width2, height: height2 } = this.cropRect, cw = this.canvas.width / (window.devicePixelRatio || 1), ch2 = this.canvas.height / (window.devicePixelRatio || 1);
+          ctx.save(), ctx.fillStyle = "var(--cl-bg-overlay)", ctx.fillRect(0, 0, cw, y), ctx.fillRect(0, y + height2, cw, ch2 - y - height2), ctx.fillRect(0, y, x, height2), ctx.fillRect(x + width2, y, cw - x - width2, height2), ctx.strokeStyle = "var(--cl-text-inverse)", ctx.lineWidth = 2, ctx.setLineDash([5, 5]), ctx.strokeRect(x, y, width2, height2), ctx.strokeStyle = "var(--cl-bg-inverse-muted)", ctx.lineWidth = 1, ctx.beginPath(), ctx.moveTo(x + width2 / 3, y), ctx.lineTo(x + width2 / 3, y + height2), ctx.moveTo(x + width2 * 2 / 3, y), ctx.lineTo(x + width2 * 2 / 3, y + height2), ctx.moveTo(x, y + height2 / 3), ctx.lineTo(x + width2, y + height2 / 3), ctx.moveTo(x, y + height2 * 2 / 3), ctx.lineTo(x + width2, y + height2 * 2 / 3), ctx.stroke(), ctx.setLineDash([]);
           let handleSize = 10;
           ctx.fillStyle = "var(--cl-primary)", [
             { pos: "nw", cx: x, cy: y },
-            { pos: "ne", cx: x + width, cy: y },
-            { pos: "sw", cx: x, cy: y + height },
-            { pos: "se", cx: x + width, cy: y + height },
-            { pos: "n", cx: x + width / 2, cy: y },
-            { pos: "s", cx: x + width / 2, cy: y + height },
-            { pos: "w", cx: x, cy: y + height / 2 },
-            { pos: "e", cx: x + width, cy: y + height / 2 }
+            { pos: "ne", cx: x + width2, cy: y },
+            { pos: "sw", cx: x, cy: y + height2 },
+            { pos: "se", cx: x + width2, cy: y + height2 },
+            { pos: "n", cx: x + width2 / 2, cy: y },
+            { pos: "s", cx: x + width2 / 2, cy: y + height2 },
+            { pos: "w", cx: x, cy: y + height2 / 2 },
+            { pos: "e", cx: x + width2, cy: y + height2 / 2 }
           ].forEach((h2) => {
             ctx.fillRect(h2.cx - handleSize / 2, h2.cy - handleSize / 2, handleSize, handleSize);
           }), ctx.restore();
         }
         _getCropHandleAtPoint(px9, py) {
           if (!this.cropRect) return null;
-          let { x, y, width, height } = this.cropRect, threshold = 12, handles = [
+          let { x, y, width: width2, height: height2 } = this.cropRect, threshold = 12, handles = [
             { pos: "nw", cx: x, cy: y },
-            { pos: "ne", cx: x + width, cy: y },
-            { pos: "sw", cx: x, cy: y + height },
-            { pos: "se", cx: x + width, cy: y + height },
-            { pos: "n", cx: x + width / 2, cy: y },
-            { pos: "s", cx: x + width / 2, cy: y + height },
-            { pos: "w", cx: x, cy: y + height / 2 },
-            { pos: "e", cx: x + width, cy: y + height / 2 }
+            { pos: "ne", cx: x + width2, cy: y },
+            { pos: "sw", cx: x, cy: y + height2 },
+            { pos: "se", cx: x + width2, cy: y + height2 },
+            { pos: "n", cx: x + width2 / 2, cy: y },
+            { pos: "s", cx: x + width2 / 2, cy: y + height2 },
+            { pos: "w", cx: x, cy: y + height2 / 2 },
+            { pos: "e", cx: x + width2, cy: y + height2 / 2 }
           ];
           for (let h2 of handles)
             if (Math.abs(px9 - h2.cx) < threshold && Math.abs(py - h2.cy) < threshold)
               return h2.pos;
-          return px9 > x && px9 < x + width && py > y && py < y + height ? "move" : null;
+          return px9 > x && px9 < x + width2 && py > y && py < y + height2 ? "move" : null;
         }
         _updateCropRect(handle, dx, dy) {
           if (!this.cropRect) return;
@@ -19071,8 +19280,8 @@ Please ensure the file is saved in UTF-8 format.`
                   }
                 };
                 def.type === "custom" && def.label && (btnOptions.label = def.label);
-                let btn = this._trackComponent(new EditorButton(btnOptions));
-                this.buttons[def.command] = { element: btn.element, value: def.value }, def.toggleable && (this.editorButtons[def.command] = btn), btn.mount(panel);
+                let btn2 = this._trackComponent(new EditorButton(btnOptions));
+                this.buttons[def.command] = { element: btn2.element, value: def.value }, def.toggleable && (this.editorButtons[def.command] = btn2), btn2.mount(panel);
               });
             }), tabBtn.onclick = () => {
               Object.values(this.tabPanels).forEach((p) => p.style.display = "none"), tabList.querySelectorAll("button").forEach((b) => {
@@ -19393,18 +19602,18 @@ Please ensure the file is saved in UTF-8 format.`
             ["INPUT", "SELECT", "OPTION"].includes(e.target.tagName) || e.preventDefault();
           };
           let createStyleBtn = (icon2, prop, valOn, valOff, title) => {
-            let btn = document.createElement("button");
-            return btn.innerHTML = icon2, btn.title = title || "", btn.style.cssText = `
+            let btn2 = document.createElement("button");
+            return btn2.innerHTML = icon2, btn2.title = title || "", btn2.style.cssText = `
                 background: transparent; border: none; color: var(--cl-border); font-size: var(--cl-font-size-lg); cursor: pointer;
                 padding: 4px; min-width: 26px; height: 26px; border-radius: var(--cl-radius-sm);
                 display: flex; align-items: center; justify-content: center; transition: background var(--cl-transition-fast);
-            `, btn.onmouseover = () => btn.style.background = "var(--cl-bg-inverse-soft-hover)", btn.onmouseout = () => btn.style.background = "transparent", btn.onmousedown = (e) => {
+            `, btn2.onmouseover = () => btn2.style.background = "var(--cl-bg-inverse-soft-hover)", btn2.onmouseout = () => btn2.style.background = "transparent", btn2.onmousedown = (e) => {
               e.preventDefault(), e.stopPropagation();
-            }, btn.onclick = (e) => {
+            }, btn2.onclick = (e) => {
               e.preventDefault(), e.stopPropagation();
               let el4 = this.editor.querySelector("#" + this.fixingId);
-              el4 && (el4.style[prop] === valOn ? (el4.style[prop] = valOff, btn.style.color = "var(--cl-border)") : (el4.style[prop] = valOn, btn.style.color = "var(--cl-success)"));
-            }, btn;
+              el4 && (el4.style[prop] === valOn ? (el4.style[prop] = valOff, btn2.style.color = "var(--cl-border)") : (el4.style[prop] = valOn, btn2.style.color = "var(--cl-success)"));
+            }, btn2;
           }, fontSelect = document.createElement("select");
           fontSelect.title = "字型", fontSelect.style.cssText = `
             background: var(--cl-bg-dark); color: var(--cl-bg); border: 1px solid var(--cl-text-secondary); border-radius: var(--cl-radius-sm);
@@ -19552,14 +19761,14 @@ Please ensure the file is saved in UTF-8 format.`
             h2.style.display = isImage ? "block" : "none";
           });
           let addBtn = (icon2, title, action3) => {
-            let btn = document.createElement("button");
-            return btn.innerHTML = icon2, btn.title = title, btn.style.cssText = `
+            let btn2 = document.createElement("button");
+            return btn2.innerHTML = icon2, btn2.title = title, btn2.style.cssText = `
                 background: transparent; border: none; color: var(--cl-bg); cursor: pointer;
                 padding: 4px 8px; display: flex; align-items: center; gap: 4px;
                 border-radius: var(--cl-radius-sm); font-size: var(--cl-font-size-sm); white-space: nowrap;
-            `, btn.onmouseover = () => btn.style.background = "var(--cl-bg-inverse-soft-hover)", btn.onmouseout = () => btn.style.background = "transparent", btn.onmousedown = (e) => e.stopPropagation(), btn.onclick = (e) => {
+            `, btn2.onmouseover = () => btn2.style.background = "var(--cl-bg-inverse-soft-hover)", btn2.onmouseout = () => btn2.style.background = "transparent", btn2.onmousedown = (e) => e.stopPropagation(), btn2.onclick = (e) => {
               e.preventDefault(), action3();
-            }, this.overlayToolbar.appendChild(btn), btn;
+            }, this.overlayToolbar.appendChild(btn2), btn2;
           }, addSep = () => {
             let sep = document.createElement("div");
             sep.style.cssText = "width:1px;background:var(--cl-text-secondary);margin:0 4px;", this.overlayToolbar.appendChild(sep);
@@ -19682,9 +19891,9 @@ Please ensure the file is saved in UTF-8 format.`
             let th = document.createElement("th");
             th.textContent = i18n_default.t("webTextEditor.newHeader"), thead.appendChild(th);
           }
-          table.querySelectorAll("tbody tr").forEach((row) => {
+          table.querySelectorAll("tbody tr").forEach((row2) => {
             let td = document.createElement("td");
-            td.textContent = i18n_default.t("webTextEditor.newCell"), row.appendChild(td);
+            td.textContent = i18n_default.t("webTextEditor.newCell"), row2.appendChild(td);
           }), this._updateOverlayPosition();
         }
         _deleteTableRow() {
@@ -19695,8 +19904,8 @@ Please ensure the file is saved in UTF-8 format.`
         _deleteTableColumn() {
           if (!this.selectedObject || this.selectedObject.tagName !== "TABLE") return;
           let table = this.selectedObject, thead = table.querySelector("thead tr");
-          thead && thead.children.length > 1 && thead.removeChild(thead.lastElementChild), table.querySelectorAll("tbody tr").forEach((row) => {
-            row.children.length > 1 && row.removeChild(row.lastElementChild);
+          thead && thead.children.length > 1 && thead.removeChild(thead.lastElementChild), table.querySelectorAll("tbody tr").forEach((row2) => {
+            row2.children.length > 1 && row2.removeChild(row2.lastElementChild);
           }), this._updateOverlayPosition();
         }
         // --- 表格調整欄寬邏輯 ---
@@ -19731,7 +19940,7 @@ Please ensure the file is saved in UTF-8 format.`
           this._normalizeStyles(), this._updateStats(), this._autoSaveTimer && clearTimeout(this._autoSaveTimer), this._autoSaveTimer = setTimeout(() => this._autoSave(), 5e3), this.options.onChange && this.options.onChange(this.getHTML());
         }
         _updateStats() {
-          let text3 = this.editor.innerText || "", chineseChars = (text3.match(/[\u4e00-\u9fa5]/g) || []).length, englishWords = text3.replace(/[\u4e00-\u9fa5]/g, " ").trim().split(/\s+/).filter((w2) => w2.length > 0).length, wordCount = chineseChars + englishWords, charCount = text3.length, charNoSpace = text3.replace(/\s/g, "").length, paragraphs = this.editor.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote"), paraCount = Array.from(paragraphs).filter((p) => p.textContent.trim().length > 0).length || (text3.trim() ? 1 : 0), wordEl = document.getElementById(`${this.instanceId}-word-count`), charEl = document.getElementById(`${this.instanceId}-char-count`), charNoSpaceEl = document.getElementById(`${this.instanceId}-char-no-space`), paraEl = document.getElementById(`${this.instanceId}-para-count`);
+          let text3 = this.editor.innerText || "", chineseChars = (text3.match(/[\u4e00-\u9fa5]/g) || []).length, englishWords = text3.replace(/[\u4e00-\u9fa5]/g, " ").trim().split(/\s+/).filter((w3) => w3.length > 0).length, wordCount = chineseChars + englishWords, charCount = text3.length, charNoSpace = text3.replace(/\s/g, "").length, paragraphs = this.editor.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote"), paraCount = Array.from(paragraphs).filter((p) => p.textContent.trim().length > 0).length || (text3.trim() ? 1 : 0), wordEl = document.getElementById(`${this.instanceId}-word-count`), charEl = document.getElementById(`${this.instanceId}-char-count`), charNoSpaceEl = document.getElementById(`${this.instanceId}-char-no-space`), paraEl = document.getElementById(`${this.instanceId}-para-count`);
           wordEl && (wordEl.textContent = wordCount), charEl && (charEl.textContent = charCount), charNoSpaceEl && (charNoSpaceEl.textContent = charNoSpace), paraEl && (paraEl.textContent = paraCount);
         }
         _onKeyUp(e) {
@@ -20248,10 +20457,10 @@ ${childContent.trim()}
           let rows = table.querySelectorAll("tr");
           if (rows.length === 0) return "";
           let md = "", isHeader = !0;
-          return rows.forEach((row, index) => {
-            let cells = row.querySelectorAll("th, td"), cellContents = Array.from(cells).map((cell) => cell.textContent.trim());
+          return rows.forEach((row2, index) => {
+            let cells = row2.querySelectorAll("th, td"), cellContents = Array.from(cells).map((cell) => cell.textContent.trim());
             md += "| " + cellContents.join(" | ") + ` |
-`, isHeader && (row.querySelector("th") || index === 0) && (md += "| " + cellContents.map(() => "---").join(" | ") + ` |
+`, isHeader && (row2.querySelector("th") || index === 0) && (md += "| " + cellContents.map(() => "---").join(" | ") + ` |
 `, isHeader = !1);
           }), md;
         }
@@ -20547,7 +20756,7 @@ ${childContent.trim()}
          * Create the main element structure
          */
         _createElement() {
-          let { labels: labels2, multiple } = this.options, wrapper = document.createElement("div");
+          let { labels: labels3, multiple } = this.options, wrapper = document.createElement("div");
           wrapper.className = "batch-uploader", this.options.selectionOnly && wrapper.classList.add("batch-uploader--selection-only"), this.options.compact && wrapper.classList.add("batch-uploader--compact"), wrapper.style.cssText = `
             font-family: var(--cl-font-family);
             width: 100%;
@@ -20569,9 +20778,9 @@ ${childContent.trim()}
             color: "var(--cl-text-placeholder)"
           }), this._dropzoneIcon.mount(dropzoneIconWrap);
           let dropzoneText = document.createElement("p");
-          dropzoneText.textContent = labels2.dropzone, dropzoneText.style.cssText = "margin: 0 0 12px 0; color: var(--cl-text-secondary); font-size: var(--cl-font-size-lg);";
+          dropzoneText.textContent = labels3.dropzone, dropzoneText.style.cssText = "margin: 0 0 12px 0; color: var(--cl-text-secondary); font-size: var(--cl-font-size-lg);";
           let browseButton = document.createElement("button");
-          browseButton.type = "button", browseButton.className = "batch-uploader__browse-btn", browseButton.textContent = labels2.browse, browseButton.style.cssText = `
+          browseButton.type = "button", browseButton.className = "batch-uploader__browse-btn", browseButton.textContent = labels3.browse, browseButton.style.cssText = `
             padding: 8px 20px;
             background: var(--cl-primary);
             color: var(--cl-text-inverse);
@@ -20595,7 +20804,7 @@ ${childContent.trim()}
             margin-top: 16px;
         `;
           let clearBtn = document.createElement("button");
-          clearBtn.type = "button", clearBtn.className = "batch-uploader__clear-btn", clearBtn.textContent = labels2.clear, clearBtn.style.cssText = `
+          clearBtn.type = "button", clearBtn.className = "batch-uploader__clear-btn", clearBtn.textContent = labels3.clear, clearBtn.style.cssText = `
             padding: 8px 16px;
             background: var(--cl-bg-secondary);
             color: var(--cl-text-secondary);
@@ -20605,7 +20814,7 @@ ${childContent.trim()}
             font-size: var(--cl-font-size-lg);
         `;
           let uploadBtn = document.createElement("button");
-          uploadBtn.type = "button", uploadBtn.className = "batch-uploader__upload-btn", uploadBtn.textContent = labels2.upload, uploadBtn.style.cssText = `
+          uploadBtn.type = "button", uploadBtn.className = "batch-uploader__upload-btn", uploadBtn.textContent = labels3.upload, uploadBtn.style.cssText = `
             padding: 8px 20px;
             background: var(--cl-success);
             color: var(--cl-text-inverse);
@@ -20656,10 +20865,10 @@ ${childContent.trim()}
          * Handle selected files
          */
         _handleFiles(fileList) {
-          let { maxFiles, labels: labels2 } = this.options;
+          let { maxFiles, labels: labels3 } = this.options;
           for (let file of fileList) {
             if (this.files.length >= maxFiles) {
-              this._showError(labels2.maxFilesError);
+              this._showError(labels3.maxFilesError);
               break;
             }
             let validation = this._validateFile(file);
@@ -20687,15 +20896,15 @@ ${childContent.trim()}
          * Validate a single file
          */
         _validateFile(file) {
-          let { maxFileSize, allowedExtensions, labels: labels2 } = this.options;
+          let { maxFileSize, allowedExtensions, labels: labels3 } = this.options;
           if (file.size > maxFileSize) {
             let maxMB = (maxFileSize / 1048576).toFixed(1);
-            return { valid: !1, error: `${labels2.fileSizeError} (max: ${maxMB}MB)` };
+            return { valid: !1, error: `${labels3.fileSizeError} (max: ${maxMB}MB)` };
           }
           if (allowedExtensions && allowedExtensions.length > 0) {
             let ext = "." + file.name.split(".").pop().toLowerCase();
             if (!allowedExtensions.map((e) => e.toLowerCase()).includes(ext))
-              return { valid: !1, error: labels2.fileTypeError };
+              return { valid: !1, error: labels3.fileTypeError };
           }
           return { valid: !0 };
         }
@@ -20703,7 +20912,7 @@ ${childContent.trim()}
          * Render a file item in the list
          */
         _renderFileItem(fileItem) {
-          let { labels: labels2 } = this.options, item = document.createElement("div");
+          let { labels: labels3 } = this.options, item = document.createElement("div");
           item.className = "batch-uploader__file-item", item.dataset.id = fileItem.id, item.style.cssText = `
             display: flex;
             align-items: center;
@@ -20765,7 +20974,7 @@ ${childContent.trim()}
             transition: width var(--cl-transition);
         `, progressBar.appendChild(progressFill), progressWrapper.appendChild(progressBar);
           let status2 = document.createElement("div");
-          status2.className = "batch-uploader__file-status", status2.textContent = labels2.pending, status2.style.cssText = `
+          status2.className = "batch-uploader__file-status", status2.textContent = labels3.pending, status2.style.cssText = `
             font-size: var(--cl-font-size-sm);
             color: var(--cl-text-placeholder);
             min-width: 70px;
@@ -20780,7 +20989,7 @@ ${childContent.trim()}
           let removeBtn = document.createElement("button");
           removeBtn.type = "button", removeBtn.className = "batch-uploader__remove-btn";
           let removeIcon = new Icon({ name: "close", size: 16, color: "var(--cl-text-placeholder)" });
-          removeIcon.mount(removeBtn), removeBtn.title = labels2.remove, removeBtn.style.cssText = `
+          removeIcon.mount(removeBtn), removeBtn.title = labels3.remove, removeBtn.style.cssText = `
             border: none;
             background: transparent;
             cursor: pointer;
@@ -20800,7 +21009,7 @@ ${childContent.trim()}
          * Update file item UI
          */
         _updateFileItem(fileItem) {
-          let { labels: labels2 } = this.options, item = this.fileList.querySelector(`[data-id="${fileItem.id}"]`);
+          let { labels: labels3 } = this.options, item = this.fileList.querySelector(`[data-id="${fileItem.id}"]`);
           if (!item) return;
           let progressWrapper = item.querySelector(".batch-uploader__progress-wrapper"), progressFill = item.querySelector(".batch-uploader__progress-fill"), status2 = item.querySelector(".batch-uploader__file-status"), removeBtn = item.querySelector(".batch-uploader__remove-btn");
           switch (fileItem.status) {
@@ -20808,14 +21017,14 @@ ${childContent.trim()}
               progressWrapper.style.display = "block", progressFill.style.width = `${fileItem.progress}%`, status2.textContent = `${fileItem.progress}%`, status2.style.color = "var(--cl-primary)", removeBtn.style.display = "none";
               break;
             case "success":
-              progressWrapper.style.display = "none", status2.textContent = labels2.success, status2.style.color = "var(--cl-success)", item.style.background = "var(--cl-bg-success-light)", removeBtn.style.display = "flex";
+              progressWrapper.style.display = "none", status2.textContent = labels3.success, status2.style.color = "var(--cl-success)", item.style.background = "var(--cl-bg-success-light)", removeBtn.style.display = "flex";
               break;
             case "error":
-              progressWrapper.style.display = "none", status2.textContent = labels2.error, status2.style.color = "var(--cl-danger)", item.style.background = "var(--cl-bg-danger-light)", removeBtn.style.display = "flex";
+              progressWrapper.style.display = "none", status2.textContent = labels3.error, status2.style.color = "var(--cl-danger)", item.style.background = "var(--cl-bg-danger-light)", removeBtn.style.display = "flex";
               let actions2 = item.querySelector(".batch-uploader__file-actions");
               if (!actions2.querySelector(".batch-uploader__retry-btn")) {
                 let retryBtn = document.createElement("button");
-                retryBtn.type = "button", retryBtn.className = "batch-uploader__retry-btn", retryBtn.textContent = labels2.retry, retryBtn.style.cssText = `
+                retryBtn.type = "button", retryBtn.className = "batch-uploader__retry-btn", retryBtn.textContent = labels3.retry, retryBtn.style.cssText = `
                         border: 1px solid var(--cl-danger);
                         background: transparent;
                         color: var(--cl-danger);
@@ -20827,7 +21036,7 @@ ${childContent.trim()}
               }
               break;
             default:
-              progressWrapper.style.display = "none", status2.textContent = labels2.pending, status2.style.color = "var(--cl-text-placeholder)", item.style.background = "var(--cl-bg)";
+              progressWrapper.style.display = "none", status2.textContent = labels3.pending, status2.style.color = "var(--cl-text-placeholder)", item.style.background = "var(--cl-bg)";
           }
         }
         /**
@@ -20858,8 +21067,8 @@ ${childContent.trim()}
           let formData = new FormData();
           formData.append("file", fileItem.file), this.options.ruleId && formData.append("ruleId", this.options.ruleId), this.options.tableName && formData.append("tableName", this.options.tableName), this.options.tablePk && formData.append("tablePk", this.options.tablePk), this.options.identify && formData.append("identify", this.options.identify);
           try {
-            let result = await this._sendRequest(formData, (progress2) => {
-              fileItem.progress = progress2, this._updateFileItem(fileItem), this.options.onProgress && this.options.onProgress(fileItem, progress2);
+            let result = await this._sendRequest(formData, (progress3) => {
+              fileItem.progress = progress3, this._updateFileItem(fileItem), this.options.onProgress && this.options.onProgress(fileItem, progress3);
             });
             fileItem.status = "success", fileItem.result = result, this.uploadedCount++, this.options.onFileComplete && this.options.onFileComplete(fileItem, result);
           } catch (error) {
@@ -20875,8 +21084,8 @@ ${childContent.trim()}
             let xhr = new XMLHttpRequest();
             xhr.upload.addEventListener("progress", (e) => {
               if (e.lengthComputable) {
-                let progress2 = Math.round(e.loaded / e.total * 100);
-                onProgress(progress2);
+                let progress3 = Math.round(e.loaded / e.total * 100);
+                onProgress(progress3);
               }
             }), xhr.addEventListener("load", () => {
               if (xhr.status >= 200 && xhr.status < 300)
@@ -21046,215 +21255,6 @@ ${childContent.trim()}
     "lib/ui_components/form/BatchUploader/index.js"() {
       init_BatchUploader();
       init_BatchUploader();
-    }
-  });
-
-  // lib/ui_components/form/TextArea/TextArea.js
-  function preferredTextAreaSizing() {
-    let saved = sizingStore.get();
-    return TEXTAREA_SIZING_MODES.includes(saved) ? saved : "fixed";
-  }
-  var TEXTAREA_SIZING_MODES, TEXTAREA_SIZING_STORAGE_KEY, SIZING_LABELS, sizingStore, TextArea, TextArea_default, init_TextArea = __esm({
-    "lib/ui_components/form/TextArea/TextArea.js"() {
-      init_component_state();
-      init_i18n();
-      init_field_error();
-      TEXTAREA_SIZING_MODES = Object.freeze(["fixed", "auto"]), TEXTAREA_SIZING_STORAGE_KEY = "b4a-textarea-sizing", SIZING_LABELS = Object.freeze({
-        fixed: { icon: "⇕", title: (rows) => i18n_default.t("textArea.sizingFixedTitle", { rows }) },
-        auto: { icon: "⇳", title: (rows) => i18n_default.t("textArea.sizingAutoTitle", { rows }) }
-      }), sizingStore = {
-        get() {
-          try {
-            return localStorage.getItem(TEXTAREA_SIZING_STORAGE_KEY);
-          } catch {
-            return null;
-          }
-        },
-        set(value) {
-          try {
-            localStorage.setItem(TEXTAREA_SIZING_STORAGE_KEY, value);
-          } catch {
-          }
-        }
-      };
-      TextArea = class {
-        constructor(options = {}) {
-          this.options = {
-            label: "",
-            value: "",
-            placeholder: "",
-            rows: 5,
-            disabled: !1,
-            readonly: !1,
-            maxLength: null,
-            width: "100%",
-            monospace: !1,
-            resize: "none",
-            // none | vertical | horizontal | both(高度由 sizing 管理,預設不可拖拉)
-            sizing: null,
-            // 'fixed' | 'auto';null = 使用者上次的選擇(預設 fixed)
-            sizingToggle: !0,
-            // 框內右下角的固定/自動切換鈕
-            autoResize: !1,
-            // 舊參數:true 等同 sizing:'auto'
-            required: !1,
-            // 0626 Textarea 相容(合併統一為單一 TextArea)
-            onChange: null,
-            onInput: null,
-            onBlur: null,
-            // 0626 Textarea 相容
-            onSizingChange: null,
-            ...options
-          };
-          let rows = Number(this.options.rows);
-          this.options.rows = Number.isInteger(rows) && rows > 0 ? rows : 5;
-          let requested = this.options.sizing || (this.options.autoResize ? "auto" : null);
-          this._sizing = TEXTAREA_SIZING_MODES.includes(requested) ? requested : preferredTextAreaSizing(), this.textarea = null, this.toggle = null, this.element = this._create(), this._state = createComponentState({
-            lifecycle: "created",
-            visibility: "visible",
-            availability: this.options.disabled ? "disabled" : "enabled",
-            readonly: !!this.options.readonly,
-            value: String(this.options.value ?? "")
-          }, {
-            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
-            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" }),
-            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
-            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
-            SET_VALUE: (s3, p) => ({ ...s3, value: String(p?.value ?? "") }),
-            CLEAR: (s3) => ({ ...s3, value: "" }),
-            SET_DISABLED: (s3, p) => ({ ...s3, availability: p?.disabled ? "disabled" : "enabled" }),
-            SET_READONLY: (s3, p) => ({ ...s3, readonly: !!p?.readonly })
-          }), this._apply();
-        }
-        // 依 maxLength 設定截斷輸入值(未設定或非法時原樣返回)
-        _limitInputValue(value) {
-          let text3 = String(value ?? ""), configured = this.options.maxLength;
-          if (configured == null || configured === "") return text3;
-          let limit = Number(configured);
-          return Number.isInteger(limit) && limit >= 0 && text3.length > limit ? text3.slice(0, limit) : text3;
-        }
-        _create() {
-          let { label: label4, placeholder, rows, maxLength, width, monospace, resize, sizingToggle } = this.options, container = document.createElement("div");
-          if (container.className = "cl-textarea", container.style.cssText = `display:flex; flex-direction:column; gap:4px; width:${width};`, label4) {
-            let l = document.createElement("label");
-            l.style.cssText = "font-size:var(--cl-font-size-md); color:var(--cl-text-secondary);", l.textContent = label4, container.appendChild(l);
-          }
-          let box3 = document.createElement("div");
-          box3.className = "cl-textarea__box", box3.style.cssText = "position:relative; display:block; width:100%; min-width:0;";
-          let ta = document.createElement("textarea");
-          ta.className = "cl-textarea__field", ta.rows = rows, placeholder && (ta.placeholder = placeholder), maxLength != null && (ta.maxLength = maxLength), this.options.required && (ta.required = !0);
-          let fontStack = monospace ? "var(--cl-font-family-mono)" : "var(--cl-font-family-cjk), var(--cl-font-family)";
-          if (ta.style.cssText = `
-            display:block; width:100%; box-sizing:border-box; padding:8px ${sizingToggle ? "30px" : "12px"} 8px 12px;
-            font-family:${fontStack};
-            font-size:var(--cl-font-size-md); line-height:1.5;
-            color:var(--cl-text); background:var(--cl-bg); border:1px solid var(--cl-border);
-            border-radius:var(--cl-radius-md); resize:${resize}; transition:border-color var(--cl-transition);
-        `, ta.addEventListener("focus", () => {
-            ta.style.borderColor = "var(--cl-primary)";
-          }), ta.addEventListener("blur", () => {
-            ta.style.borderColor = "var(--cl-border)", typeof this.options.onBlur == "function" && this.options.onBlur(ta.value);
-          }), ta.addEventListener("input", () => {
-            let limitedValue = this._limitInputValue(ta.value);
-            limitedValue !== ta.value && (ta.value = limitedValue), this._resizeToContent(), this._state.replace({ ...this._state.snapshot(), value: limitedValue }), typeof this.options.onInput == "function" && this.options.onInput(limitedValue);
-          }), ta.addEventListener("change", () => {
-            typeof this.options.onChange == "function" && this.options.onChange(ta.value);
-          }), this.textarea = ta, box3.appendChild(ta), sizingToggle) {
-            let toggle = document.createElement("button");
-            toggle.type = "button", toggle.className = "cl-textarea__sizing", toggle.tabIndex = -1, toggle.style.cssText = `
-                position:absolute; right:4px; bottom:4px; width:22px; height:22px; padding:0;
-                display:inline-flex; align-items:center; justify-content:center;
-                border:1px solid var(--cl-border); border-radius:var(--cl-radius-sm);
-                background:var(--cl-bg); color:var(--cl-primary); font-size:var(--cl-font-size-md); line-height:1;
-                cursor:pointer; opacity:0.75; z-index:1;
-            `, toggle.addEventListener("mousedown", (e) => e.preventDefault()), toggle.addEventListener("mouseenter", () => {
-              toggle.style.opacity = "1";
-            }), toggle.addEventListener("mouseleave", () => {
-              toggle.style.opacity = this._sizing === "auto" ? "1" : "0.75";
-            }), toggle.addEventListener("click", () => {
-              let next = this._sizing === "auto" ? "fixed" : "auto";
-              sizingStore.set(next), this.setSizing(next);
-            }), this.toggle = toggle, box3.appendChild(toggle);
-          }
-          return container.appendChild(box3), this._applySizing(), container;
-        }
-        _applySizing() {
-          let ta = this.textarea;
-          if (!ta) return;
-          let mode = this._sizing, rows = this.options.rows;
-          if (ta.rows = rows, ta.dataset.sizing = mode, mode === "fixed" ? (ta.style.height = "", ta.style.maxHeight = "", ta.style.overflowY = "auto") : (ta.style.maxHeight = "none", ta.style.overflowY = "hidden"), this.toggle) {
-            let label4 = SIZING_LABELS[mode];
-            this.toggle.textContent = label4.icon, this.toggle.title = label4.title(rows), this.toggle.setAttribute("aria-label", label4.title(rows)), this.toggle.setAttribute("aria-pressed", String(mode === "auto")), this.toggle.style.opacity = mode === "auto" ? "1" : "0.75";
-          }
-          this._resizeToContent();
-        }
-        /** 自動模式:高度跟著內容,但不小於 rows 行。 */
-        _resizeToContent() {
-          let ta = this.textarea;
-          if (!ta || this._sizing !== "auto") return;
-          ta.style.height = "";
-          let minHeight = ta.getBoundingClientRect().height, cs = getComputedStyle(ta), border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
-          ta.scrollHeight > 0 && (ta.style.height = `${Math.max(minHeight, ta.scrollHeight + border)}px`);
-        }
-        getSizing() {
-          return this._sizing;
-        }
-        setSizing(mode) {
-          return this._sizing = TEXTAREA_SIZING_MODES.includes(mode) ? mode : "fixed", this._applySizing(), typeof this.options.onSizingChange == "function" && this.options.onSizingChange(this._sizing), this;
-        }
-        _apply() {
-          let s3 = this._state.snapshot();
-          this.textarea && (this.textarea.value !== s3.value && (this.textarea.value = s3.value), this.textarea.disabled = s3.availability === "disabled", this.textarea.readOnly = s3.readonly, this.toggle && (this.toggle.style.display = s3.availability === "disabled" || s3.readonly ? "none" : ""), this._resizeToContent()), this.element.style.display = s3.visibility === "hidden" ? "none" : "flex";
-        }
-        getValue() {
-          return this._state.snapshot().value;
-        }
-        setValue(value) {
-          return this._state.send("SET_VALUE", { value }), this._apply(), this;
-        }
-        clear() {
-          return this._state.send("CLEAR"), this._apply(), this;
-        }
-        setDisabled(disabled) {
-          return this._state.send("SET_DISABLED", { disabled }), this._apply(), this;
-        }
-        /**
-         * 標示欄位錯誤；空訊息等同 clearError()。
-         * display:false 只標示錯誤狀態、不顯示文字，給自行顯示錯誤文字的外層（FormField、SearchForm）使用。
-         */
-        setError(message, { display = !0 } = {}) {
-          return setFieldError(this, message, { target: this.textarea, container: this.element, display }), this;
-        }
-        /** 清除 setError 的標示與文字。 */
-        clearError() {
-          return clearFieldError(this), this;
-        }
-        get [FIELD_ERROR_CONTRACT]() {
-          return !0;
-        }
-        setReadonly(readonly) {
-          return this._state.send("SET_READONLY", { readonly }), this._apply(), this;
-        }
-        focus() {
-          return this.textarea?.focus?.(), this;
-        }
-        show() {
-          return this._state.send("SHOW"), this._apply(), this;
-        }
-        hide() {
-          return this._state.send("HIDE"), this._apply(), this;
-        }
-        snapshot() {
-          return this._state.snapshot();
-        }
-        mount(container) {
-          let target = typeof container == "string" ? document.querySelector(container) : container;
-          return target && (target.appendChild(this.element), this._state.send("MOUNT"), this._resizeToContent()), this;
-        }
-        destroy() {
-          this._state.send("DESTROY"), this.element?.parentNode && this.element.remove();
-        }
-      }, TextArea_default = TextArea;
     }
   });
 
@@ -21797,9 +21797,9 @@ ${childContent.trim()}
         }
         _positionCalendar() {
           if (!this.calendar || !this.inputWrapper || !this.snapshot().open) return;
-          let calendar = this.calendar, margin = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8);
+          let calendar = this.calendar, margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8);
           calendar.style.position = "fixed", calendar.style.marginTop = "0", calendar.style.marginBottom = "0", calendar.style.bottom = "auto", calendar.style.zIndex = "10050";
-          let inputRect = this.inputWrapper.getBoundingClientRect(), calendarRect = calendar.getBoundingClientRect(), calendarHeight = calendarRect.height || calendar.scrollHeight || 0, calendarWidth = calendarRect.width || calendar.scrollWidth || 0, spaceBelow = viewportBottom - inputRect.bottom - margin, spaceAbove = inputRect.top - viewportTop - margin, placeAbove = calendarHeight > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, inputRect.top - margin - calendarHeight) : inputRect.bottom + margin, left = Math.max(8, Math.min(inputRect.left, viewportRight - calendarWidth));
+          let inputRect = this.inputWrapper.getBoundingClientRect(), calendarRect = calendar.getBoundingClientRect(), calendarHeight = calendarRect.height || calendar.scrollHeight || 0, calendarWidth = calendarRect.width || calendar.scrollWidth || 0, spaceBelow = viewportBottom - inputRect.bottom - margin2, spaceAbove = inputRect.top - viewportTop - margin2, placeAbove = calendarHeight > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, inputRect.top - margin2 - calendarHeight) : inputRect.bottom + margin2, left = Math.max(8, Math.min(inputRect.left, viewportRight - calendarWidth));
           calendar.style.top = `${Math.round(top)}px`, calendar.style.left = `${Math.round(left)}px`, calendar.dataset.placement = placeAbove ? "top" : "bottom";
         }
         _syncLegacyFields(state3) {
@@ -22328,14 +22328,14 @@ ${childContent.trim()}
             }
             let atMax = modalValues.size >= this.options.maxCount, atMin = modalValues.size <= this.options.minCount;
             all.forEach((item) => {
-              let isSelected = modalValues.has(item.value), isDisabled = !!item.disabled || !isSelected && atMax || isSelected && atMin, row = document.createElement("label");
-              row.style.cssText = `display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:${isDisabled ? "not-allowed" : "pointer"};font-size:var(--cl-font-size-lg);color:${isDisabled && !isSelected ? "var(--cl-text-light)" : "var(--cl-text)"};`;
+              let isSelected = modalValues.has(item.value), isDisabled = !!item.disabled || !isSelected && atMax || isSelected && atMin, row2 = document.createElement("label");
+              row2.style.cssText = `display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:${isDisabled ? "not-allowed" : "pointer"};font-size:var(--cl-font-size-lg);color:${isDisabled && !isSelected ? "var(--cl-text-light)" : "var(--cl-text)"};`;
               let checkbox = document.createElement("input");
               checkbox.type = "checkbox", checkbox.checked = isSelected, checkbox.disabled = isDisabled, checkbox.style.cssText = "width:16px;height:16px;accent-color:var(--cl-primary);cursor:inherit;", checkbox.addEventListener("change", () => {
                 checkbox.checked ? modalValues.size < this.options.maxCount ? modalValues.add(item.value) : checkbox.checked = !1 : modalValues.size > this.options.minCount ? modalValues.delete(item.value) : checkbox.checked = !0, updateCount(), renderList();
               });
               let label4 = document.createElement("span");
-              label4.textContent = item.label, label4.style.cssText = "flex:1;", row.appendChild(checkbox), row.appendChild(label4), listWrap.appendChild(row);
+              label4.textContent = item.label, label4.style.cssText = "flex:1;", row2.appendChild(checkbox), row2.appendChild(label4), listWrap.appendChild(row2);
             });
           };
           searchInput.addEventListener("input", () => {
@@ -22445,9 +22445,9 @@ ${childContent.trim()}
         _positionMenu() {
           let menu = this._menu, anchor = this._selector;
           if (!menu || !anchor || !this.snapshot().open) return;
-          let margin = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8), anchorRect = anchor.getBoundingClientRect();
+          let margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8), anchorRect = anchor.getBoundingClientRect();
           menu.style.position = "fixed", menu.style.right = "auto", menu.style.bottom = "auto", menu.style.marginTop = "0", menu.style.zIndex = "10050", menu.style.width = "max-content", menu.style.minWidth = `${Math.round(anchorRect.width)}px`, menu.style.maxWidth = `${Math.max(120, Math.min(560, viewportRight - 8))}px`;
-          let rect = menu.getBoundingClientRect(), height = rect.height || menu.scrollHeight || 0, width = rect.width || menu.scrollWidth || anchorRect.width, spaceBelow = viewportBottom - anchorRect.bottom - margin, spaceAbove = anchorRect.top - viewportTop - margin, placeAbove = height > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchorRect.top - margin - height) : anchorRect.bottom + margin, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width)), offset = this._fixedContainingBlockOffset();
+          let rect = menu.getBoundingClientRect(), height2 = rect.height || menu.scrollHeight || 0, width2 = rect.width || menu.scrollWidth || anchorRect.width, spaceBelow = viewportBottom - anchorRect.bottom - margin2, spaceAbove = anchorRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchorRect.top - margin2 - height2) : anchorRect.bottom + margin2, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
           menu.style.top = `${Math.round(top - offset.top)}px`, menu.style.left = `${Math.round(left - offset.left)}px`, menu.dataset.placement = placeAbove ? "top" : "bottom";
         }
       }, MultiSelectDropdown_default = MultiSelectDropdown;
@@ -22867,7 +22867,7 @@ ${childContent.trim()}
             error,
             hint,
             maxLength,
-            width,
+            width: width2,
             autocomplete
           } = this.options, sizeStyles = {
             small: { height: "32px", padding: "0 8px", fontSize: "var(--cl-font-size-md)" },
@@ -22878,7 +22878,7 @@ ${childContent.trim()}
             display: flex;
             flex-direction: column;
             gap: 4px;
-            width: ${width};
+            width: ${width2};
             max-width: 100%;
             min-width: 0;
         `, label4) {
@@ -23110,7 +23110,7 @@ ${childContent.trim()}
           });
         }
         _createFieldInput(container, field3) {
-          let { key, type, placeholder, options: fieldOptions, defaultValue, width } = field3, currentValue = this._values[key] ?? defaultValue ?? "";
+          let { key, type, placeholder, options: fieldOptions, defaultValue, width: width2 } = field3, currentValue = this._values[key] ?? defaultValue ?? "";
           switch (type) {
             case _SearchForm.FIELD_TYPES.SELECT:
               let dropdown = new Dropdown({
@@ -23118,7 +23118,7 @@ ${childContent.trim()}
                 items: fieldOptions || [],
                 placeholder: placeholder || i18n_default.t("searchForm.selectPlaceholder"),
                 value: currentValue,
-                width: width || "100%",
+                width: width2 || "100%",
                 onChange: (value) => this._handleChange(key, value)
               });
               dropdown.mount(container), this._fieldComponents.set(key, dropdown);
@@ -23128,7 +23128,7 @@ ${childContent.trim()}
                 items: fieldOptions || [],
                 placeholder: placeholder || i18n_default.t("searchForm.selectPlaceholder"),
                 values: Array.isArray(currentValue) ? currentValue : [],
-                width: width || "100%",
+                width: width2 || "100%",
                 onChange: (values) => this._handleChange(key, values)
               });
               multiSelect.mount(container), this._fieldComponents.set(key, multiSelect);
@@ -23186,7 +23186,7 @@ ${childContent.trim()}
                 type: "text",
                 value: currentValue,
                 placeholder: placeholder || "",
-                width: width || "100%",
+                width: width2 || "100%",
                 enableSecurity: !0,
                 onChange: (value) => this._handleChange(key, value)
               });
@@ -23334,23 +23334,23 @@ ${childContent.trim()}
           return Number.isFinite(v) ? Math.min(this.options.max, Math.max(this.options.min, v)) : this.options.min;
         }
         _create() {
-          let { label: label4, min, max, step, width, unit, showValue } = this.options, container = document.createElement("div");
-          if (container.className = "cl-slider", container.style.cssText = `display:flex; flex-direction:column; gap:4px; width:${width};`, label4) {
+          let { label: label4, min, max, step, width: width2, unit, showValue } = this.options, container = document.createElement("div");
+          if (container.className = "cl-slider", container.style.cssText = `display:flex; flex-direction:column; gap:4px; width:${width2};`, label4) {
             let l = document.createElement("label");
             l.className = "cl-slider__label", l.style.cssText = "font-size:var(--cl-font-size-md); color:var(--cl-text-secondary);", l.textContent = label4, container.appendChild(l);
           }
-          let row = document.createElement("div");
-          row.style.cssText = "display:flex; align-items:center; gap:10px;";
+          let row2 = document.createElement("div");
+          row2.style.cssText = "display:flex; align-items:center; gap:10px;";
           let input2 = document.createElement("input");
           if (input2.type = "range", input2.className = "cl-slider__input", input2.min = String(min), input2.max = String(max), input2.step = String(step), input2.style.cssText = "flex:1; accent-color:var(--cl-primary); cursor:pointer;", input2.addEventListener("input", () => {
             this._state.send("SET_VALUE", { value: input2.value }), this._syncLabel(), typeof this.options.onInput == "function" && this.options.onInput(this.getValue());
           }), input2.addEventListener("change", () => {
             typeof this.options.onChange == "function" && this.options.onChange(this.getValue());
-          }), this.input = input2, row.appendChild(input2), showValue) {
+          }), this.input = input2, row2.appendChild(input2), showValue) {
             let v = document.createElement("span");
-            v.className = "cl-slider__value", v.style.cssText = "min-width:48px; text-align:right; font-size:var(--cl-font-size-md); color:var(--cl-text); font-variant-numeric:tabular-nums;", this.valueLabel = v, row.appendChild(v);
+            v.className = "cl-slider__value", v.style.cssText = "min-width:48px; text-align:right; font-size:var(--cl-font-size-md); color:var(--cl-text); font-variant-numeric:tabular-nums;", this.valueLabel = v, row2.appendChild(v);
           }
-          return container.appendChild(row), container;
+          return container.appendChild(row2), container;
         }
         _syncLabel() {
           this.valueLabel && (this.valueLabel.textContent = `${this.getValue()}${escapeHtml(String(this.options.unit || ""))}`);
@@ -23807,9 +23807,9 @@ ${childContent.trim()}
         }
         _positionPanel() {
           if (!this.panel || !this.inputWrapper || !this.snapshot().open) return;
-          let panel = this.panel, margin = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8);
+          let panel = this.panel, margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8);
           panel.style.position = "fixed", panel.style.marginTop = "0", panel.style.bottom = "auto", panel.style.zIndex = "10050";
-          let inputRect = this.inputWrapper.getBoundingClientRect(), rect = panel.getBoundingClientRect(), height = rect.height || panel.scrollHeight || 0, width = rect.width || panel.scrollWidth || 0, spaceBelow = viewportBottom - inputRect.bottom - margin, spaceAbove = inputRect.top - viewportTop - margin, placeAbove = height > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, inputRect.top - margin - height) : inputRect.bottom + margin, left = Math.max(8, Math.min(inputRect.left, viewportRight - width));
+          let inputRect = this.inputWrapper.getBoundingClientRect(), rect = panel.getBoundingClientRect(), height2 = rect.height || panel.scrollHeight || 0, width2 = rect.width || panel.scrollWidth || 0, spaceBelow = viewportBottom - inputRect.bottom - margin2, spaceAbove = inputRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, inputRect.top - margin2 - height2) : inputRect.bottom + margin2, left = Math.max(8, Math.min(inputRect.left, viewportRight - width2));
           panel.style.top = `${Math.round(top)}px`, panel.style.left = `${Math.round(left)}px`, panel.dataset.placement = placeAbove ? "top" : "bottom";
         }
       }, TimePicker_default = TimePicker;
@@ -24407,8 +24407,8 @@ ${childContent.trim()}
         // DOM 建構
         // ------------------------------------------------------------------
         _createElement() {
-          let { multiple, placeholder, width, ariaLabel } = this.options, id = this._id, root = document.createElement("div");
-          root.className = `remote-select${multiple ? " remote-select--multiple" : ""}`, root.style.cssText = "position:relative;display:inline-block;max-width:100%;min-width:0;box-sizing:border-box;font-family:inherit;vertical-align:middle;", root.style.width = typeof width == "number" ? `${width}px` : String(width || "100%");
+          let { multiple, placeholder, width: width2, ariaLabel } = this.options, id = this._id, root = document.createElement("div");
+          root.className = `remote-select${multiple ? " remote-select--multiple" : ""}`, root.style.cssText = "position:relative;display:inline-block;max-width:100%;min-width:0;box-sizing:border-box;font-family:inherit;vertical-align:middle;", root.style.width = typeof width2 == "number" ? `${width2}px` : String(width2 || "100%");
           let control = document.createElement("div");
           control.className = "remote-select__control", control.style.cssText = `display:flex;align-items:center;flex-wrap:${multiple ? "wrap" : "nowrap"};gap:4px;min-height:36px;box-sizing:border-box;padding:3px 6px 3px 10px;background:var(--cl-bg);border:1px solid var(--cl-border);border-radius:var(--cl-radius-md);cursor:text;transition:border-color var(--cl-transition), box-shadow var(--cl-transition);`;
           let tags = null;
@@ -24744,13 +24744,13 @@ ${childContent.trim()}
           this._abort = controller, this._inFlight = { query, page: page2 }, this._failed = null;
           let append = page2 > 1 && this._results?.query === query;
           append || this._replaceResults(null), this._setStatus(append ? "ready" : "loading", { loadingMore: append });
-          let { fetchOptions, pageSize } = this.options, request;
+          let { fetchOptions, pageSize } = this.options, request2;
           try {
-            request = typeof fetchOptions == "function" ? Promise.resolve(fetchOptions(query, { page: page2, pageSize, signal: controller ? controller.signal : void 0 })) : Promise.resolve({ items: [], hasMore: !1 });
+            request2 = typeof fetchOptions == "function" ? Promise.resolve(fetchOptions(query, { page: page2, pageSize, signal: controller ? controller.signal : void 0 })) : Promise.resolve({ items: [], hasMore: !1 });
           } catch (error) {
-            request = Promise.reject(error);
+            request2 = Promise.reject(error);
           }
-          return request.then(
+          return request2.then(
             (response) => {
               seq2 !== this._seq || this._destroyed || (this._abort = null, this._inFlight = null, this._receive(query, page2, append, response));
             },
@@ -24904,16 +24904,16 @@ ${childContent.trim()}
           let missing = this._selected.filter((entry) => !this._itemsByKey.has(entry.key) && !this._pendingLabels.has(entry.key));
           if (!missing.length) return;
           missing.forEach((entry) => this._pendingLabels.add(entry.key)), this._refreshSelectionUI();
-          let request;
+          let request2;
           try {
-            request = Promise.resolve(resolver(missing.map((entry) => entry.value)));
+            request2 = Promise.resolve(resolver(missing.map((entry) => entry.value)));
           } catch (error) {
-            request = Promise.reject(error);
+            request2 = Promise.reject(error);
           }
           let settle = () => {
             missing.forEach((entry) => this._pendingLabels.delete(entry.key)), this._refreshSelectionUI();
           };
-          request.then(
+          request2.then(
             (items) => {
               this._destroyed || (this._registerItems(Array.isArray(items) ? items : []), settle());
             },
@@ -24955,9 +24955,9 @@ ${childContent.trim()}
         // 下方空間不足且上方較寬時翻到控制框上方；寬度至少 200px、不超出視窗
         _positionPanel() {
           if (this._destroyed) return;
-          let panel = this._panel, margin = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8), anchorRect = this._control.getBoundingClientRect(), width = Math.max(0, Math.min(Math.max(anchorRect.width, 200), viewportRight - 8));
-          panel.style.position = "fixed", panel.style.right = "auto", panel.style.bottom = "auto", panel.style.marginTop = "0", panel.style.zIndex = "10050", panel.style.width = `${Math.round(width)}px`, panel.style.maxWidth = `${Math.max(120, viewportRight - 8)}px`;
-          let height = panel.getBoundingClientRect().height || panel.scrollHeight || 0, spaceBelow = viewportBottom - anchorRect.bottom - margin, spaceAbove = anchorRect.top - viewportTop - margin, placeAbove = height > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchorRect.top - margin - height) : anchorRect.bottom + margin, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width)), offset = this._fixedContainingBlockOffset();
+          let panel = this._panel, margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, window.innerHeight - 8), viewportRight = Math.max(0, window.innerWidth - 8), anchorRect = this._control.getBoundingClientRect(), width2 = Math.max(0, Math.min(Math.max(anchorRect.width, 200), viewportRight - 8));
+          panel.style.position = "fixed", panel.style.right = "auto", panel.style.bottom = "auto", panel.style.marginTop = "0", panel.style.zIndex = "10050", panel.style.width = `${Math.round(width2)}px`, panel.style.maxWidth = `${Math.max(120, viewportRight - 8)}px`;
+          let height2 = panel.getBoundingClientRect().height || panel.scrollHeight || 0, spaceBelow = viewportBottom - anchorRect.bottom - margin2, spaceAbove = anchorRect.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchorRect.top - margin2 - height2) : anchorRect.bottom + margin2, left = Math.max(8, Math.min(anchorRect.left, viewportRight - width2)), offset = this._fixedContainingBlockOffset();
           panel.style.top = `${Math.round(top - offset.top)}px`, panel.style.left = `${Math.round(left - offset.left)}px`, panel.dataset.placement = placeAbove ? "top" : "bottom";
         }
       }, RemoteSelect_default = RemoteSelect;
@@ -25254,8 +25254,8 @@ ${childContent.trim()}
           target.addEventListener(type, handler), this._offs.push(() => target.removeEventListener(type, handler));
         }
         _createElement() {
-          let { label: label4, ariaLabel, required, separator, clearable, presets, width, format } = this.options, root = document.createElement("div");
-          if (root.className = "date-range-picker", root.setAttribute("role", "group"), root.style.cssText = "display:block;max-width:100%;box-sizing:border-box;font-family:var(--cl-font-family);", root.style.width = typeof width == "number" ? `${width}px` : String(width || ""), label4) {
+          let { label: label4, ariaLabel, required, separator, clearable, presets, width: width2, format } = this.options, root = document.createElement("div");
+          if (root.className = "date-range-picker", root.setAttribute("role", "group"), root.style.cssText = "display:block;max-width:100%;box-sizing:border-box;font-family:var(--cl-font-family);", root.style.width = typeof width2 == "number" ? `${width2}px` : String(width2 || ""), label4) {
             let labelEl = document.createElement("div");
             if (labelEl.className = "date-range-picker__label", labelEl.id = nextUid("date-range-picker-label"), labelEl.textContent = String(label4), labelEl.style.cssText = "display:block;margin-bottom:4px;font-size:var(--cl-font-size-md);font-weight:500;color:var(--cl-text);", required) {
               let mark2 = document.createElement("span");
@@ -25264,8 +25264,8 @@ ${childContent.trim()}
             root.appendChild(labelEl), root.setAttribute("aria-labelledby", labelEl.id);
           } else
             root.setAttribute("aria-label", String(ariaLabel || i18n_default.t("dateRangePicker.groupLabel")));
-          let row = document.createElement("div");
-          row.className = "date-range-picker__row", row.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;";
+          let row2 = document.createElement("div");
+          row2.className = "date-range-picker__row", row2.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;";
           let createEnd = (which, placeholder) => {
             let slot = document.createElement("div");
             slot.className = `date-range-picker__${which}`, slot.style.cssText = "flex:1 1 140px;min-width:0;";
@@ -25274,17 +25274,17 @@ ${childContent.trim()}
               format,
               onChange: () => this._handlePick(which)
             });
-            return picker.mount(slot), picker.element.style.width = "100%", row.appendChild(slot), picker;
+            return picker.mount(slot), picker.element.style.width = "100%", row2.appendChild(slot), picker;
           };
           this.startPicker = createEnd("start", this.options.startPlaceholder);
           let separatorEl = document.createElement("span");
-          if (separatorEl.className = "date-range-picker__separator", separatorEl.textContent = String(separator ?? ""), separatorEl.style.cssText = "flex:0 0 auto;font-size:var(--cl-font-size-md);color:var(--cl-text-secondary);", row.appendChild(separatorEl), this.endPicker = createEnd("end", this.options.endPlaceholder), this._startBridge = enhanceDatePicker(this.startPicker, { label: this.options.startPlaceholder }), this._endBridge = enhanceDatePicker(this.endPicker, { label: this.options.endPlaceholder }), this._startBridge.setRequired(required), this._endBridge.setRequired(required), this._clearButton = null, clearable) {
+          if (separatorEl.className = "date-range-picker__separator", separatorEl.textContent = String(separator ?? ""), separatorEl.style.cssText = "flex:0 0 auto;font-size:var(--cl-font-size-md);color:var(--cl-text-secondary);", row2.appendChild(separatorEl), this.endPicker = createEnd("end", this.options.endPlaceholder), this._startBridge = enhanceDatePicker(this.startPicker, { label: this.options.startPlaceholder }), this._endBridge = enhanceDatePicker(this.endPicker, { label: this.options.endPlaceholder }), this._startBridge.setRequired(required), this._endBridge.setRequired(required), this._clearButton = null, clearable) {
             let clearButton = document.createElement("button");
             clearButton.type = "button", clearButton.className = "date-range-picker__clear", clearButton.textContent = i18n_default.t("dateRangePicker.clear"), clearButton.style.cssText = "flex:0 0 auto;padding:4px 10px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-sm);background:var(--cl-bg);color:var(--cl-text-secondary);font-family:inherit;font-size:var(--cl-font-size-sm);cursor:pointer;", this._on(clearButton, "click", () => {
               this.clear(), this.startPicker.inputWrapper.focus();
-            }), row.appendChild(clearButton), this._clearButton = clearButton;
+            }), row2.appendChild(clearButton), this._clearButton = clearButton;
           }
-          root.appendChild(row), this._row = row;
+          root.appendChild(row2), this._row = row2;
           let presetList = Array.isArray(presets) ? presets.filter((preset) => preset && preset.label !== void 0) : [];
           if (this._presetsEl = null, presetList.length) {
             let presetsEl = document.createElement("div");
@@ -25731,8 +25731,8 @@ ${childContent.trim()}
           target.addEventListener(type, handler), this._offs.push(() => target.removeEventListener(type, handler));
         }
         _createElement() {
-          let { label: label4, ariaLabel, required, separator, clearable, width } = this.options, root = document.createElement("div");
-          if (root.className = "time-range-picker", root.setAttribute("role", "group"), root.style.cssText = "display:block;max-width:100%;box-sizing:border-box;font-family:var(--cl-font-family);", root.style.width = typeof width == "number" ? `${width}px` : String(width || ""), label4) {
+          let { label: label4, ariaLabel, required, separator, clearable, width: width2 } = this.options, root = document.createElement("div");
+          if (root.className = "time-range-picker", root.setAttribute("role", "group"), root.style.cssText = "display:block;max-width:100%;box-sizing:border-box;font-family:var(--cl-font-family);", root.style.width = typeof width2 == "number" ? `${width2}px` : String(width2 || ""), label4) {
             let labelEl = document.createElement("div");
             if (labelEl.className = "time-range-picker__label", labelEl.id = nextUid("time-range-picker-label"), labelEl.textContent = String(label4), labelEl.style.cssText = "display:block;margin-bottom:4px;font-size:var(--cl-font-size-md);font-weight:500;color:var(--cl-text);", required) {
               let mark2 = document.createElement("span");
@@ -25741,8 +25741,8 @@ ${childContent.trim()}
             root.appendChild(labelEl), root.setAttribute("aria-labelledby", labelEl.id);
           } else
             root.setAttribute("aria-label", String(ariaLabel || i18n_default.t("timeRangePicker.groupLabel")));
-          let row = document.createElement("div");
-          row.className = "time-range-picker__row", row.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;";
+          let row2 = document.createElement("div");
+          row2.className = "time-range-picker__row", row2.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;";
           let createEnd = (which, placeholder) => {
             let slot = document.createElement("div");
             slot.className = `time-range-picker__${which}`, slot.style.cssText = "flex:1 1 120px;min-width:0;";
@@ -25751,19 +25751,19 @@ ${childContent.trim()}
               minuteStep: this._minuteStep,
               onChange: () => this._handlePick(which)
             });
-            return picker.mount(slot), row.appendChild(slot), picker;
+            return picker.mount(slot), row2.appendChild(slot), picker;
           };
           this.startPicker = createEnd("start", this.options.startPlaceholder);
           let separatorEl = document.createElement("span");
-          separatorEl.className = "time-range-picker__separator", separatorEl.textContent = String(separator ?? ""), separatorEl.style.cssText = "flex:0 0 auto;font-size:var(--cl-font-size-md);color:var(--cl-text-secondary);", row.appendChild(separatorEl), this.endPicker = createEnd("end", this.options.endPlaceholder);
+          separatorEl.className = "time-range-picker__separator", separatorEl.textContent = String(separator ?? ""), separatorEl.style.cssText = "flex:0 0 auto;font-size:var(--cl-font-size-md);color:var(--cl-text-secondary);", row2.appendChild(separatorEl), this.endPicker = createEnd("end", this.options.endPlaceholder);
           let nextDay = document.createElement("span");
-          if (nextDay.className = "time-range-picker__next-day", nextDay.textContent = i18n_default.t("timeRangePicker.nextDay"), nextDay.style.cssText = "flex:0 0 auto;padding:1px 8px;border-radius:var(--cl-radius-pill);background:var(--cl-bg-secondary);color:var(--cl-text-secondary);font-size:var(--cl-font-size-sm);", nextDay.style.display = "none", row.appendChild(nextDay), this._nextDayEl = nextDay, this._startBridge = enhanceTimePicker(this.startPicker, { label: this.options.startPlaceholder }), this._endBridge = enhanceTimePicker(this.endPicker, { label: this.options.endPlaceholder }), this._startBridge.setRequired(required), this._endBridge.setRequired(required), this._clearButton = null, clearable) {
+          if (nextDay.className = "time-range-picker__next-day", nextDay.textContent = i18n_default.t("timeRangePicker.nextDay"), nextDay.style.cssText = "flex:0 0 auto;padding:1px 8px;border-radius:var(--cl-radius-pill);background:var(--cl-bg-secondary);color:var(--cl-text-secondary);font-size:var(--cl-font-size-sm);", nextDay.style.display = "none", row2.appendChild(nextDay), this._nextDayEl = nextDay, this._startBridge = enhanceTimePicker(this.startPicker, { label: this.options.startPlaceholder }), this._endBridge = enhanceTimePicker(this.endPicker, { label: this.options.endPlaceholder }), this._startBridge.setRequired(required), this._endBridge.setRequired(required), this._clearButton = null, clearable) {
             let clearButton = document.createElement("button");
             clearButton.type = "button", clearButton.className = "time-range-picker__clear", clearButton.textContent = i18n_default.t("timeRangePicker.clear"), clearButton.style.cssText = "flex:0 0 auto;padding:4px 10px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-sm);background:var(--cl-bg);color:var(--cl-text-secondary);font-family:inherit;font-size:var(--cl-font-size-sm);cursor:pointer;", this._on(clearButton, "click", () => {
               this.clear(), this.startPicker.inputWrapper.focus();
-            }), row.appendChild(clearButton), this._clearButton = clearButton;
+            }), row2.appendChild(clearButton), this._clearButton = clearButton;
           }
-          return root.appendChild(row), this._row = row, root;
+          return root.appendChild(row2), this._row = row2, root;
         }
         _parse(value) {
           if (value == null || value === "") return { ok: !0, value: { ...EMPTY_RANGE2 } };
@@ -26129,8 +26129,8 @@ ${description}` : label4)
           count.className = "cl-transfer__count", count.style.cssText = "flex:0 0 auto;font-size:var(--cl-font-size-sm);color:var(--cl-text-secondary);font-variant-numeric:tabular-nums;", header.appendChild(count), view.count = count, panel.appendChild(header);
           let listbox = document.createElement("div");
           listbox.className = "cl-transfer__list", listbox.id = `${this._uid}-${side}-list`, listbox.setAttribute("role", "listbox"), listbox.setAttribute("aria-multiselectable", "true"), listbox.setAttribute("aria-labelledby", title.id), listbox.setAttribute("aria-describedby", this._instructions.id), listbox.tabIndex = -1, listbox.style.cssText = "position:relative;flex:1 1 auto;overflow-y:auto;overflow-x:hidden;padding:4px 0;box-sizing:border-box;outline-offset:-2px;";
-          let height = this.options.height;
-          if (listbox.style.height = typeof height == "number" ? `${height}px` : String(height || "280px"), listbox.addEventListener("click", (event) => this._onListClick(side, event)), listbox.addEventListener("dblclick", (event) => this._onListDoubleClick(side, event)), listbox.addEventListener("keydown", (event) => this._onListKeydown(side, event)), listbox.addEventListener("focusin", (event) => this._onListFocusIn(side, event)), listbox.addEventListener("focusout", (event) => this._onListFocusOut(side, event)), listbox.addEventListener("scroll", () => this._onListScroll(side)), listbox.addEventListener("mouseover", (event) => this._onListHover(side, event, !0)), listbox.addEventListener("mouseout", (event) => this._onListHover(side, event, !1)), view.listbox = listbox, this.options.searchable) {
+          let height2 = this.options.height;
+          if (listbox.style.height = typeof height2 == "number" ? `${height2}px` : String(height2 || "280px"), listbox.addEventListener("click", (event) => this._onListClick(side, event)), listbox.addEventListener("dblclick", (event) => this._onListDoubleClick(side, event)), listbox.addEventListener("keydown", (event) => this._onListKeydown(side, event)), listbox.addEventListener("focusin", (event) => this._onListFocusIn(side, event)), listbox.addEventListener("focusout", (event) => this._onListFocusOut(side, event)), listbox.addEventListener("scroll", () => this._onListScroll(side)), listbox.addEventListener("mouseover", (event) => this._onListHover(side, event, !0)), listbox.addEventListener("mouseout", (event) => this._onListHover(side, event, !1)), view.listbox = listbox, this.options.searchable) {
             let searchWrap = document.createElement("div");
             searchWrap.className = "cl-transfer__search-wrap", searchWrap.style.cssText = "padding:8px 10px 4px;";
             let search = document.createElement("input");
@@ -26198,26 +26198,26 @@ ${description}` : label4)
           if (view.rendered >= needed) return;
           let end = Math.min(view.visible.length, Math.max(needed, view.rendered + CHUNK_SIZE)), checked = new Set(state3.checked[side]), disabledAll = state3.availability === "disabled", fragment = document.createDocumentFragment();
           for (let index = view.rendered; index < end; index += 1) {
-            let row = this._createRow(view, view.visible[index], index, checked.has(view.visible[index].value), disabledAll);
-            view.rows[index] = row, fragment.appendChild(row);
+            let row2 = this._createRow(view, view.visible[index], index, checked.has(view.visible[index].value), disabledAll);
+            view.rows[index] = row2, fragment.appendChild(row2);
           }
           view.listbox.appendChild(fragment), view.rendered = end, view.listbox.dataset.rendered = String(end);
         }
         _createRow(view, record, index, checked, disabledAll) {
-          let row = document.createElement("div");
-          row.className = "cl-transfer__item", row.id = `${this._uid}-${view.side}-option-${index}`, row.setAttribute("role", "option"), row.setAttribute("aria-posinset", String(index + 1)), row.setAttribute("aria-setsize", String(view.visible.length)), row.dataset.index = String(index), row.dataset.value = String(record.value), row.tabIndex = -1, row.style.cssText = "display:flex;align-items:flex-start;gap:8px;padding:6px 10px;font-size:var(--cl-font-size-md);line-height:1.4;outline-offset:-2px;user-select:none;";
+          let row2 = document.createElement("div");
+          row2.className = "cl-transfer__item", row2.id = `${this._uid}-${view.side}-option-${index}`, row2.setAttribute("role", "option"), row2.setAttribute("aria-posinset", String(index + 1)), row2.setAttribute("aria-setsize", String(view.visible.length)), row2.dataset.index = String(index), row2.dataset.value = String(record.value), row2.tabIndex = -1, row2.style.cssText = "display:flex;align-items:flex-start;gap:8px;padding:6px 10px;font-size:var(--cl-font-size-md);line-height:1.4;outline-offset:-2px;user-select:none;";
           let box3 = document.createElement("span");
           box3.className = "cl-transfer__check", box3.setAttribute("aria-hidden", "true"), box3.style.cssText = "flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;margin-top:2px;box-sizing:border-box;border:1px solid var(--cl-border-dark);border-radius:var(--cl-radius-sm);color:var(--cl-text-inverse);font-size:var(--cl-font-size-xs);line-height:1;";
           let content = document.createElement("span");
-          return content.className = "cl-transfer__content", content.style.cssText = "flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere;", this._fillContent(content, record, row), row.append(box3, content), this._paintRow(row, record, checked, disabledAll), row;
+          return content.className = "cl-transfer__content", content.style.cssText = "flex:1;min-width:0;display:flex;flex-direction:column;overflow-wrap:anywhere;", this._fillContent(content, record, row2), row2.append(box3, content), this._paintRow(row2, record, checked, disabledAll), row2;
         }
-        _fillContent(content, record, row) {
+        _fillContent(content, record, row2) {
           let { renderItem } = this.options;
           if (typeof renderItem == "function")
             try {
               let node3 = renderItem(record.item);
               if (isDomNode(node3)) {
-                content.appendChild(node3), row.setAttribute("aria-label", record.label);
+                content.appendChild(node3), row2.setAttribute("aria-label", record.label);
                 return;
               }
               if (node3 != null && typeof node3 != "object") {
@@ -26233,12 +26233,12 @@ ${description}` : label4)
             description.className = "cl-transfer__description", description.textContent = record.description, description.style.cssText = "font-size:var(--cl-font-size-sm);color:var(--cl-text-secondary);", content.appendChild(description);
           }
         }
-        _paintRow(row, record, checked, disabledAll) {
+        _paintRow(row2, record, checked, disabledAll) {
           let disabled = record.disabled || disabledAll;
-          row.setAttribute("aria-selected", checked ? "true" : "false"), disabled ? row.setAttribute("aria-disabled", "true") : row.removeAttribute("aria-disabled"), row.classList.toggle("cl-transfer__item--checked", checked), row.classList.toggle("cl-transfer__item--disabled", disabled);
-          let hovered = row.dataset.hover === "true" && !disabled;
-          row.style.background = checked ? "var(--cl-primary-light)" : hovered ? "var(--cl-bg-hover)" : "transparent", row.style.color = disabled ? "var(--cl-text-muted)" : "var(--cl-text)", row.style.cursor = disabled ? "not-allowed" : "pointer", row.style.opacity = disabled ? "0.6" : "1";
-          let box3 = row.firstChild;
+          row2.setAttribute("aria-selected", checked ? "true" : "false"), disabled ? row2.setAttribute("aria-disabled", "true") : row2.removeAttribute("aria-disabled"), row2.classList.toggle("cl-transfer__item--checked", checked), row2.classList.toggle("cl-transfer__item--disabled", disabled);
+          let hovered = row2.dataset.hover === "true" && !disabled;
+          row2.style.background = checked ? "var(--cl-primary-light)" : hovered ? "var(--cl-bg-hover)" : "transparent", row2.style.color = disabled ? "var(--cl-text-muted)" : "var(--cl-text)", row2.style.cursor = disabled ? "not-allowed" : "pointer", row2.style.opacity = disabled ? "0.6" : "1";
+          let box3 = row2.firstChild;
           box3.textContent = checked ? "✓" : "", box3.style.background = checked ? "var(--cl-primary)" : "var(--cl-bg)", box3.style.borderColor = checked ? "var(--cl-primary)" : "var(--cl-border-dark)";
         }
         _repaintValues(side, values, state3 = this._snap()) {
@@ -26251,8 +26251,8 @@ ${description}` : label4)
         _syncRoving(side, state3 = this._snap()) {
           let view = this._views[side];
           if (view.tabRow && (view.tabRow.tabIndex = -1), view.tabRow = null, !view.visible.length || state3.availability === "disabled") return;
-          let row = view.rows[view.active];
-          row && (row.tabIndex = 0, view.tabRow = row);
+          let row2 = view.rows[view.active];
+          row2 && (row2.tabIndex = 0, view.tabRow = row2);
         }
         _updateHeader(side, state3 = this._snap()) {
           let view = this._views[side], checked = state3.checked[side], total = side === "source" ? this._records.length - state3.value.length : state3.value.length;
@@ -26286,8 +26286,8 @@ ${description}` : label4)
           if (!view.visible.length) return;
           let next = Math.max(0, Math.min(index, view.visible.length - 1));
           this._ensureRendered(side, next + 1), view.active = next, this._syncRoving(side);
-          let row = view.rows[next];
-          focus && row && (row.focus(), row.scrollIntoView?.({ block: "nearest" }));
+          let row2 = view.rows[next];
+          focus && row2 && (row2.focus(), row2.scrollIntoView?.({ block: "nearest" }));
         }
         _setChecked(side, nextValues, changedValues) {
           let state3 = this._state.send("SET_CHECKED", { side, values: nextValues });
@@ -26330,14 +26330,14 @@ ${description}` : label4)
         }
         // ── 事件 ────────────────────────────────────────────────
         _rowFromEvent(side, event) {
-          let row = event.target?.closest?.(".cl-transfer__item");
-          return row && this._views[side].listbox.contains(row) ? row : null;
+          let row2 = event.target?.closest?.(".cl-transfer__item");
+          return row2 && this._views[side].listbox.contains(row2) ? row2 : null;
         }
         _onListClick(side, event) {
           if (this._snap().availability === "disabled") return;
-          let row = this._rowFromEvent(side, event);
-          if (!row) return;
-          let index = Number(row.dataset.index);
+          let row2 = this._rowFromEvent(side, event);
+          if (!row2) return;
+          let index = Number(row2.dataset.index);
           this._setActive(side, index, { focus: !0 });
           let record = this._views[side].visible[index];
           if (!(!record || record.disabled))
@@ -26349,9 +26349,9 @@ ${description}` : label4)
         }
         _onListDoubleClick(side, event) {
           if (this._snap().availability === "disabled") return;
-          let row = this._rowFromEvent(side, event);
-          if (!row) return;
-          let record = this._views[side].visible[Number(row.dataset.index)];
+          let row2 = this._rowFromEvent(side, event);
+          if (!row2) return;
+          let record = this._views[side].visible[Number(row2.dataset.index)];
           !record || record.disabled || this._move(side === "source" ? "right" : "left", { values: [record.value], via: "pointer" });
         }
         _onListKeydown(side, event) {
@@ -26399,14 +26399,14 @@ ${description}` : label4)
             view.visible.length && this._snap().availability !== "disabled" && this._setActive(side, view.active, { focus: !0 });
             return;
           }
-          let row = this._rowFromEvent(side, event);
-          if (!row) return;
-          let index = Number(row.dataset.index);
-          index !== view.active && (view.active = index, this._syncRoving(side)), row.style.outline = "2px solid var(--cl-primary)";
+          let row2 = this._rowFromEvent(side, event);
+          if (!row2) return;
+          let index = Number(row2.dataset.index);
+          index !== view.active && (view.active = index, this._syncRoving(side)), row2.style.outline = "2px solid var(--cl-primary)";
         }
         _onListFocusOut(side, event) {
-          let row = this._rowFromEvent(side, event);
-          row && (row.style.outline = "");
+          let row2 = this._rowFromEvent(side, event);
+          row2 && (row2.style.outline = "");
         }
         _onListScroll(side) {
           let view = this._views[side];
@@ -26415,8 +26415,8 @@ ${description}` : label4)
           listbox.scrollTop + listbox.clientHeight >= listbox.scrollHeight - 48 && (this._ensureRendered(side, view.rendered + CHUNK_SIZE), this._syncRoving(side));
         }
         _onListHover(side, event, entering) {
-          let row = this._rowFromEvent(side, event);
-          row && (!entering && row.contains(event.relatedTarget) || (entering ? row.dataset.hover = "true" : delete row.dataset.hover, !(row.getAttribute("aria-selected") === "true" || row.hasAttribute("aria-disabled")) && (row.style.background = entering ? "var(--cl-bg-hover)" : "transparent")));
+          let row2 = this._rowFromEvent(side, event);
+          row2 && (!entering && row2.contains(event.relatedTarget) || (entering ? row2.dataset.hover = "true" : delete row2.dataset.hover, !(row2.getAttribute("aria-selected") === "true" || row2.hasAttribute("aria-disabled")) && (row2.style.background = entering ? "var(--cl-bg-hover)" : "transparent")));
         }
         _onSearchInput(side) {
           let view = this._views[side], state3 = this._state.send("SET_QUERY", { side, query: view.search.value });
@@ -27063,16 +27063,16 @@ ${description}` : label4)
           element.dataset.focusNode = nodeId, element.dataset.focusRole = role, this._focusTargets.set(`${nodeId}:${role}`, element), this._focusTargets.has(`${nodeId}:first`) || this._focusTargets.set(`${nodeId}:first`, element);
         }
         _render({ focus = null } = {}) {
-          let request = focus, active2 = document.activeElement;
-          if (!request && active2 && this._tree.contains(active2)) {
+          let request2 = focus, active2 = document.activeElement;
+          if (!request2 && active2 && this._tree.contains(active2)) {
             let anchor = active2.closest("[data-focus-node]");
-            anchor && (request = { id: anchor.dataset.focusNode, role: anchor.dataset.focusRole });
+            anchor && (request2 = { id: anchor.dataset.focusNode, role: anchor.dataset.focusRole });
           }
           this._destroyAllEditors(), this._ruleRefs.clear(), this._groupRefs.clear(), this._focusTargets.clear();
           let state3 = this._state.snapshot();
           this.element.style.display = state3.visibility === "hidden" ? "none" : "flex", this.element.setAttribute("aria-label", i18n_default.t("conditionBuilder.label")), state3.availability === "disabled" ? this.element.setAttribute("aria-disabled", "true") : this.element.removeAttribute("aria-disabled");
           let context2 = { ruleIndex: 0, total: this._countRules(), disabled: state3.availability === "disabled" };
-          this._tree.replaceChildren(this._renderGroup(this._root, 1, "", context2)), request && this._focusNode(request);
+          this._tree.replaceChildren(this._renderGroup(this._root, 1, "", context2)), request2 && this._focusNode(request2);
         }
         _focusNode({ id, role }) {
           let element = this._focusTargets.get(`${id}:${role}`) || this._focusTargets.get(`${id}:first`);
@@ -27139,8 +27139,8 @@ ${description}` : label4)
         }
         _renderRule(rule, path, context2) {
           context2.ruleIndex += 1;
-          let index = context2.ruleIndex, field3 = this._fieldMap.get(rule.field), row = document.createElement("div");
-          row.className = "cl-condition-builder__rule", row.setAttribute("role", "group"), row.setAttribute("aria-label", i18n_default.t("conditionBuilder.ruleLabel", { index })), row.dataset.nodeId = rule.id, row.dataset.path = path, row.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:var(--cl-space-lg, 8px);min-width:0;box-sizing:border-box;padding:var(--cl-space-md, 6px) var(--cl-space-lg, 8px);border:1px solid var(--cl-border-light);border-radius:var(--cl-radius-md);background:var(--cl-bg);";
+          let index = context2.ruleIndex, field3 = this._fieldMap.get(rule.field), row2 = document.createElement("div");
+          row2.className = "cl-condition-builder__rule", row2.setAttribute("role", "group"), row2.setAttribute("aria-label", i18n_default.t("conditionBuilder.ruleLabel", { index })), row2.dataset.nodeId = rule.id, row2.dataset.path = path, row2.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:var(--cl-space-lg, 8px);min-width:0;box-sizing:border-box;padding:var(--cl-space-md, 6px) var(--cl-space-lg, 8px);border:1px solid var(--cl-border-light);border-radius:var(--cl-radius-md);background:var(--cl-bg);";
           let fieldSelect = document.createElement("select");
           fieldSelect.className = "cl-condition-builder__field", fieldSelect.setAttribute("aria-label", i18n_default.t("conditionBuilder.fieldLabel", { index })), fieldSelect.style.cssText = CONTROL_STYLE, fieldSelect.style.flex = "0 1 180px", fieldSelect.disabled = context2.disabled, fieldSelect.addEventListener("change", () => this._changeField(rule, fieldSelect.value)), this._registerFocus(rule.id, "field", fieldSelect);
           let operatorSelect = document.createElement("select");
@@ -27153,9 +27153,9 @@ ${description}` : label4)
           });
           this._setEnabled(remove, !context2.disabled), remove.addEventListener("click", () => this._removeNode(rule)), this._registerFocus(rule.id, "remove", remove);
           let notice2 = document.createElement("div");
-          notice2.className = "cl-condition-builder__notice", notice2.id = `${this._uid}-notice-${rule.id}`, notice2.style.cssText = "flex:1 1 100%;font-size:var(--cl-font-size-sm);color:var(--cl-warning-dark);", row.append(fieldSelect, operatorSelect, valueArea, remove, notice2);
-          let refs = { row, fieldSelect, operatorSelect, valueArea, notice: notice2, index };
-          return this._ruleRefs.set(rule.id, refs), this._fillFieldOptions(rule, refs), this._fillOperatorOptions(rule, refs, field3), this._renderValueEditor(rule, refs), this._updateRuleFlags(rule, refs), row;
+          notice2.className = "cl-condition-builder__notice", notice2.id = `${this._uid}-notice-${rule.id}`, notice2.style.cssText = "flex:1 1 100%;font-size:var(--cl-font-size-sm);color:var(--cl-warning-dark);", row2.append(fieldSelect, operatorSelect, valueArea, remove, notice2);
+          let refs = { row: row2, fieldSelect, operatorSelect, valueArea, notice: notice2, index };
+          return this._ruleRefs.set(rule.id, refs), this._fillFieldOptions(rule, refs), this._fillOperatorOptions(rule, refs, field3), this._renderValueEditor(rule, refs), this._updateRuleFlags(rule, refs), row2;
         }
         _addOption(select3, value, label4) {
           let option = document.createElement("option");
@@ -27736,7 +27736,7 @@ ${description}` : label4)
                 label: col.title || col.key,
                 options: Object.keys(opts).length > 0 ? opts : void 0
               };
-            }), newData = Array.isArray(data) ? data.map((row) => Array.isArray(row) ? row : keys2.map((k) => row[k] !== void 0 ? row[k] : "")) : [];
+            }), newData = Array.isArray(data) ? data.map((row2) => Array.isArray(row2) ? row2 : keys2.map((k) => row2[k] !== void 0 ? row2[k] : "")) : [];
             return { columns: newCols, data: newData };
           }
           return first2.title !== void 0 ? { columns: columns.map((col, i) => {
@@ -27919,7 +27919,7 @@ ${description}` : label4)
               serverSide && (this._loadError || this._loading) ? html += this._renderServerPlaceholderRow(colspan) : html += `<tr><td colspan="${colspan}" class="b4a-dt__td b4a-dt__td--empty">${escapeHtml(this._textLabels.body.noMatch)}</td></tr>`;
             else {
               let selectedSet = keyed ? new Set(this._selectedRows) : null;
-              paginated.forEach(({ row, dataIndex }, viewIndex) => {
+              paginated.forEach(({ row: row2, dataIndex }, viewIndex) => {
                 let isEven = viewIndex % 2 === 1, isSelected = selectedSet ? selectedSet.has(dataIndex) : this._selectedRows.includes(dataIndex);
                 html += `<tr class="b4a-dt__tr${isSelected ? " b4a-dt__tr--selected" : isEven ? " b4a-dt__tr--even" : ""}" data-row-index="${dataIndex}">`;
                 let detailId = null;
@@ -27928,7 +27928,7 @@ ${description}` : label4)
                   detailId = expandCell.detailId, html += expandCell.html;
                 }
                 isSelectable && (html += '<td class="b4a-dt__td b4a-dt__td--select">', html += `<input type="checkbox" class="b4a-dt__checkbox" data-action="select-row" data-index="${dataIndex}" ${isSelected ? "checked" : ""}>`, html += "</td>"), visibleCols.forEach((colIdx) => {
-                  let cellContent = this._renderCell(row, colIdx, dataIndex, viewIndex);
+                  let cellContent = this._renderCell(row2, colIdx, dataIndex, viewIndex);
                   html += `<td class="b4a-dt__td" data-col="${colIdx}">${cellContent}</td>`;
                 }), html += "</tr>", detailId && (html += `<tr class="b4a-dt__detail-row" id="${detailId}" data-detail-for="${dataIndex}"><td class="b4a-dt__td b4a-dt__detail-cell" colspan="${colspan}"></td></tr>`);
               });
@@ -27986,29 +27986,29 @@ ${description}` : label4)
             (colIdx) => this.columns[colIdx]?.options?.searchable !== !1
           );
         }
-        _getSearchCellText(row, colIdx, dataIndex) {
-          let col = this.columns[colIdx], rendered = row[colIdx];
+        _getSearchCellText(row2, colIdx, dataIndex) {
+          let col = this.columns[colIdx], rendered = row2[colIdx];
           try {
-            col.options?.customBodyRenderLite ? rendered = col.options.customBodyRenderLite(dataIndex, dataIndex) : col.options?.customBodyRender && (rendered = col.options.customBodyRender(row[colIdx], {
-              rowData: row,
+            col.options?.customBodyRenderLite ? rendered = col.options.customBodyRenderLite(dataIndex, dataIndex) : col.options?.customBodyRender && (rendered = col.options.customBodyRender(row2[colIdx], {
+              rowData: row2,
               rowIndex: dataIndex,
               columnIndex: colIdx,
               dataIndex
             }));
           } catch {
-            rendered = row[colIdx];
+            rendered = row2[colIdx];
           }
           return renderedSearchText(rendered);
         }
         _getSearchIndex() {
           if (this._searchIndex) return this._searchIndex;
           let searchableColumns = this._getSearchableColumnIndices();
-          return this._searchIndex = this.data.map((row, dataIndex) => searchableColumns.map(
-            (colIdx) => normalizeSearchText2(this._getSearchCellText(row, colIdx, dataIndex))
+          return this._searchIndex = this.data.map((row2, dataIndex) => searchableColumns.map(
+            (colIdx) => normalizeSearchText2(this._getSearchCellText(row2, colIdx, dataIndex))
           )), this._searchIndex;
         }
         _getFilteredData() {
-          let indexed = this.data.map((row, dataIndex) => ({ row, dataIndex }));
+          let indexed = this.data.map((row2, dataIndex) => ({ row: row2, dataIndex }));
           if (this.options.search !== !0 || this._isServerSide()) return indexed;
           let query = normalizeSearchText2(this._searchText);
           if (!query) return indexed;
@@ -28055,20 +28055,20 @@ ${description}` : label4)
         _getCellSortValue(cell) {
           return cell == null ? "" : typeof cell == "string" || typeof cell == "number" ? cell : String(cell);
         }
-        _renderCell(row, colIdx, dataIndex, rowIndex) {
+        _renderCell(row2, colIdx, dataIndex, rowIndex) {
           let col = this.columns[colIdx];
           if (col.options?.customBodyRenderLite)
             return col.options.customBodyRenderLite(dataIndex, rowIndex);
           if (col.options?.customBodyRender) {
-            let result = col.options.customBodyRender(row[colIdx], {
-              rowData: row,
+            let result = col.options.customBodyRender(row2[colIdx], {
+              rowData: row2,
               rowIndex,
               columnIndex: colIdx,
               dataIndex
             });
             return isRawHtml(result) ? result.__html : result == null ? "" : escapeHtml(String(result));
           }
-          let val = row[colIdx];
+          let val = row2[colIdx];
           return val == null ? "" : escapeHtml(String(val));
         }
         _renderToolbar(isAnySelected, filteredCount = this.data.length) {
@@ -28495,7 +28495,7 @@ ${description}` : label4)
         _assignData(data) {
           if (data && data.length > 0 && !Array.isArray(data[0]) && typeof data[0] == "object") {
             let keys2 = this.columns.map((c) => c.name);
-            this.data = data.map((row) => keys2.map((k) => row[k] !== void 0 ? row[k] : ""));
+            this.data = data.map((row2) => keys2.map((k) => row2[k] !== void 0 ? row2[k] : ""));
           } else
             this.data = data || [];
           this._sourceRows = Array.isArray(data) ? data : this.data, this._rebuildRowKeys();
@@ -28727,9 +28727,9 @@ ${description}` : label4)
         _positionColumnMenu() {
           let menu = this._columnMenu, trigger = this._columnMenuTrigger;
           if (!menu || !trigger || trigger.isConnected === !1) return;
-          let margin = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, (window.innerHeight || 0) - 8), viewportRight = Math.max(0, (window.innerWidth || 0) - 8), anchor = trigger.getBoundingClientRect();
+          let margin2 = 4, viewportTop = 8, viewportBottom = Math.max(viewportTop, (window.innerHeight || 0) - 8), viewportRight = Math.max(0, (window.innerWidth || 0) - 8), anchor = trigger.getBoundingClientRect();
           menu.style.position = "fixed", menu.style.zIndex = "10050", menu.style.maxHeight = "";
-          let rect = menu.getBoundingClientRect(), width = rect.width || menu.scrollWidth || 0, height = rect.height || menu.scrollHeight || 0, spaceBelow = viewportBottom - anchor.bottom - margin, spaceAbove = anchor.top - viewportTop - margin, placeAbove = height > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchor.top - margin - height) : anchor.bottom + margin, left = Math.max(8, Math.min(anchor.right - width, viewportRight - width));
+          let rect = menu.getBoundingClientRect(), width2 = rect.width || menu.scrollWidth || 0, height2 = rect.height || menu.scrollHeight || 0, spaceBelow = viewportBottom - anchor.bottom - margin2, spaceAbove = anchor.top - viewportTop - margin2, placeAbove = height2 > spaceBelow && spaceAbove > spaceBelow, top = placeAbove ? Math.max(viewportTop, anchor.top - margin2 - height2) : anchor.bottom + margin2, left = Math.max(8, Math.min(anchor.right - width2, viewportRight - width2));
           menu.style.top = `${Math.round(top)}px`, menu.style.left = `${Math.round(left)}px`, menu.style.maxHeight = `${Math.max(120, Math.round(placeAbove ? spaceAbove : spaceBelow))}px`, menu.dataset.placement = placeAbove ? "top" : "bottom";
         }
         // ══════════════════════════════════════════════════════════════
@@ -28815,7 +28815,7 @@ ${description}` : label4)
         _syncExpandedRowDom(dataIndex, expanded, expandable) {
           let tbody = this._ownTbody();
           if (!tbody) return;
-          let tr2 = [...tbody.rows].find((row) => row.getAttribute("data-row-index") === String(dataIndex));
+          let tr2 = [...tbody.rows].find((row2) => row2.getAttribute("data-row-index") === String(dataIndex));
           if (!tr2) return;
           let next = tr2.nextElementSibling, existing = next && next.classList.contains("b4a-dt__detail-row") ? next : null, button6 = tr2.querySelector(':scope > .b4a-dt__td--expand > [data-action="toggle-expand"]'), icon2 = button6?.querySelector(".b4a-dt__expand-icon");
           if (expanded) {
@@ -28886,12 +28886,12 @@ ${description}` : label4)
             this._stickyLayout = null, this._disconnectStickyObserver();
             return;
           }
-          let leading = [];
-          expandable && leading.push(EXPAND_COLUMN_FALLBACK_WIDTH), isSelectable && leading.push(SELECT_COLUMN_FALLBACK_WIDTH);
+          let leading2 = [];
+          expandable && leading2.push(EXPAND_COLUMN_FALLBACK_WIDTH), isSelectable && leading2.push(SELECT_COLUMN_FALLBACK_WIDTH);
           let leftCells = left.length === 0 ? [] : [
-            ...leading.map((declared, pos) => ({ pos, declared })),
-            ...left.map((colIdx, i) => ({ pos: leading.length + i, declared: this._declaredColumnWidth(colIdx) }))
-          ], firstRight = leading.length + visibleCols.length - right.length, rightCells = right.map((colIdx, i) => ({ pos: firstRight + i, declared: this._declaredColumnWidth(colIdx) }));
+            ...leading2.map((declared, pos) => ({ pos, declared })),
+            ...left.map((colIdx, i) => ({ pos: leading2.length + i, declared: this._declaredColumnWidth(colIdx) }))
+          ], firstRight = leading2.length + visibleCols.length - right.length, rightCells = right.map((colIdx, i) => ({ pos: firstRight + i, declared: this._declaredColumnWidth(colIdx) }));
           this._stickyLayout = { left: leftCells, right: rightCells }, this._measureAndApplySticky(), this._observeStickyTable();
         }
         _measureAndApplySticky() {
@@ -29005,10 +29005,10 @@ ${description}` : label4)
           }, this._icons = [], this._selectIcon = null, this.element = this._createElement();
         }
         _createElement() {
-          let { title, type, src, width, selected: selected2 } = this.options, iconColor = _DocumentCard.ICONS[type] || _DocumentCard.ICONS.other, container = document.createElement("div");
+          let { title, type, src, width: width2, selected: selected2 } = this.options, iconColor = _DocumentCard.ICONS[type] || _DocumentCard.ICONS.other, container = document.createElement("div");
           container.className = "document-card", container.style.cssText = `
             position: relative;
-            width: ${width};
+            width: ${width2};
             background: var(--cl-bg);
             border: 1px solid var(--cl-border-light);
             border-radius: var(--cl-radius-lg);
@@ -29082,8 +29082,8 @@ ${description}` : label4)
             border-top: 1px solid var(--cl-border-light);
         `;
           let createBtn = (text3, color2, onClick) => {
-            let btn = document.createElement("button");
-            return btn.textContent = text3, btn.style.cssText = `
+            let btn2 = document.createElement("button");
+            return btn2.textContent = text3, btn2.style.cssText = `
                 flex: 1;
                 border: none;
                 background: transparent;
@@ -29093,9 +29093,9 @@ ${description}` : label4)
                 cursor: pointer;
                 border-right: 1px solid var(--cl-border-light);
                 transition: background var(--cl-transition);
-            `, btn.onmouseenter = () => btn.style.background = "var(--cl-bg-secondary)", btn.onmouseleave = () => btn.style.background = "transparent", btn.onclick = (e) => {
+            `, btn2.onmouseenter = () => btn2.style.background = "var(--cl-bg-secondary)", btn2.onmouseleave = () => btn2.style.background = "transparent", btn2.onclick = (e) => {
               e.stopPropagation(), onClick && onClick();
-            }, btn;
+            }, btn2;
           }, editBtn = createBtn(i18n_default.t("documentWall.editBtn"), "var(--cl-success)", this.options.onEdit), descBtn = createBtn(i18n_default.t("documentWall.descBtn"), "var(--cl-text-secondary)", this.options.onDescription), downloadBtn = createBtn(i18n_default.t("documentWall.downloadBtn"), "var(--cl-primary)", this.options.onDownload);
           downloadBtn.style.borderRight = "none", actions2.appendChild(editBtn), actions2.appendChild(descBtn), actions2.appendChild(downloadBtn), container.appendChild(actions2);
           let selectBox = document.createElement("div");
@@ -30298,8 +30298,8 @@ ${description}` : label4)
           link.id = "side-menu-styles", link.rel = "stylesheet", link.href = new URL("./SideMenu.css", new URL("lib/ui_components/layout/SideMenu/SideMenu.js", document.baseURI).href).href, document.head.appendChild(link);
         }
         _create() {
-          let { width, collapsed } = this.options, container = document.createElement("nav");
-          container.className = `side-menu${collapsed ? " collapsed" : ""}`, container.style.width = collapsed ? this.options.collapsedWidth : width;
+          let { width: width2, collapsed } = this.options, container = document.createElement("nav");
+          container.className = `side-menu${collapsed ? " collapsed" : ""}`, container.style.width = collapsed ? this.options.collapsedWidth : width2;
           let header = document.createElement("div");
           header.className = "side-menu-header";
           let toggle = document.createElement("button");
@@ -30911,9 +30911,9 @@ ${description}` : label4)
          */
         _observeResize() {
           typeof ResizeObserver > "u" || (this._resizeObserver = new ResizeObserver((entries) => {
-            let width = entries[0]?.contentRect?.width || 0;
-            if (width <= 0) return;
-            let n2 = this._computeItemsPerRow(width);
+            let width2 = entries[0]?.contentRect?.width || 0;
+            if (width2 <= 0) return;
+            let n2 = this._computeItemsPerRow(width2);
             n2 !== this._effectiveItemsPerRow && (this._effectiveItemsPerRow = n2, this._rafId && cancelAnimationFrame(this._rafId), this._rafId = requestAnimationFrame(() => {
               this._rafId = null, this._rerender();
             }));
@@ -30922,8 +30922,8 @@ ${description}` : label4)
         /**
          * 依內容寬計算每列節點數：floor((寬+線min) / (節點min+線min))，上限 itemsPerRow，下限 1
          */
-        _computeItemsPerRow(width) {
-          let unit = _WorkflowPanel.NODE_MIN_WIDTH + _WorkflowPanel.CONNECTOR_MIN_TOTAL, n2 = Math.floor((width + _WorkflowPanel.CONNECTOR_MIN_TOTAL) / unit);
+        _computeItemsPerRow(width2) {
+          let unit = _WorkflowPanel.NODE_MIN_WIDTH + _WorkflowPanel.CONNECTOR_MIN_TOTAL, n2 = Math.floor((width2 + _WorkflowPanel.CONNECTOR_MIN_TOTAL) / unit);
           return Math.max(1, Math.min(this.options.itemsPerRow, n2));
         }
         /**
@@ -31018,7 +31018,7 @@ ${description}` : label4)
           for (let i = 0; i < displayData.length; i += itemsPerRow)
             rows.push(displayData.slice(i, i + itemsPerRow));
           let maxRowWidth = _WorkflowPanel.NODE_MAX_WIDTH * itemsPerRow + _WorkflowPanel.CONNECTOR_MAX_TOTAL * (itemsPerRow - 1);
-          rows.forEach((row, rowIndex) => {
+          rows.forEach((row2, rowIndex) => {
             let isReversed = rowIndex % 2 === 1, rowContainer = document.createElement("div");
             rowContainer.className = "workflow-row", rowContainer.style.cssText = `
                 display: flex;
@@ -31029,9 +31029,9 @@ ${description}` : label4)
                 width: 100%;
                 max-width: ${maxRowWidth}px;
             `;
-            let displayRow = isReversed ? [...row].reverse() : row, nodes = [];
+            let displayRow = isReversed ? [...row2].reverse() : row2, nodes = [];
             if (displayRow.forEach((item, idx) => {
-              let actualIndex = isReversed ? row.length - 1 - idx : idx, isLast = rowIndex * itemsPerRow + actualIndex === sortedData.length - 1 && !item.isNext, isNextStage = item.isNext, node3 = this._createNode(item, isLast, isNextStage);
+              let actualIndex = isReversed ? row2.length - 1 - idx : idx, isLast = rowIndex * itemsPerRow + actualIndex === sortedData.length - 1 && !item.isNext, isNextStage = item.isNext, node3 = this._createNode(item, isLast, isNextStage);
               if (rowContainer.appendChild(node3), nodes.push(node3), idx < displayRow.length - 1) {
                 let connector = this._createConnector(isReversed);
                 rowContainer.appendChild(connector);
@@ -31088,7 +31088,7 @@ ${description}` : label4)
          * @param {Object} item - _toRecord() 產生的紀錄（stageName/dateTime/unitName/userName/isNext/source）
          */
         _createNode(item, isCurrent, isNext) {
-          let stage = this._resolveStage(item.stageName), node3 = document.createElement("div");
+          let stage2 = this._resolveStage(item.stageName), node3 = document.createElement("div");
           node3.className = "workflow-node", node3.style.cssText = `
             display: flex;
             flex-direction: column;
@@ -31105,22 +31105,22 @@ ${description}` : label4)
             width: 48px;
             height: 48px;
             border-radius: var(--cl-radius-round);
-            background: ${isCurrent ? stage.color : isNext ? "var(--cl-border-light)" : "var(--cl-bg)"};
-            border: 3px solid ${stage.color};
+            background: ${isCurrent ? stage2.color : isNext ? "var(--cl-border-light)" : "var(--cl-bg)"};
+            border: 3px solid ${stage2.color};
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: var(--cl-font-size-2xl);
-            box-shadow: ${isCurrent ? `0 0 0 4px ${stage.color}40` : "none"};
+            box-shadow: ${isCurrent ? `0 0 0 4px ${stage2.color}40` : "none"};
             transition: all var(--cl-transition-slow);
-        `, circle.textContent = stage.icon;
+        `, circle.textContent = stage2.icon;
           let label4 = document.createElement("div");
           if (label4.style.cssText = `
             margin-top: 8px;
             font-size: var(--cl-font-size-md);
             font-weight: ${isCurrent ? "600" : "400"};
-            color: ${isCurrent ? stage.color : "var(--cl-text)"};
-        `, label4.textContent = stage.name, item.dateTime) {
+            color: ${isCurrent ? stage2.color : "var(--cl-text)"};
+        `, label4.textContent = stage2.name, item.dateTime) {
             let dateTime = document.createElement("div");
             dateTime.style.cssText = `
                 margin-top: 4px;
@@ -31152,7 +31152,7 @@ ${description}` : label4)
             item.unitName && parts.push(item.unitName), item.userName && parts.push(item.userName), info.textContent = parts.join(" / "), info.title = parts.join(" / "), node3.appendChild(info);
           }
           if (this.options.onNodeClick && !isNext && (node3.addEventListener("click", () => {
-            this.options.onNodeClick(item.source, stage);
+            this.options.onNodeClick(item.source, stage2);
           }), node3.addEventListener("mouseenter", () => {
             circle.style.transform = "scale(1.1)";
           }), node3.addEventListener("mouseleave", () => {
@@ -31162,7 +31162,7 @@ ${description}` : label4)
             badge.style.cssText = `
                 position: absolute;
                 top: -8px;
-                background: ${stage.color};
+                background: ${stage2.color};
                 color: var(--cl-text-inverse);
                 font-size: var(--cl-font-size-2xs);
                 padding: 2px 6px;
@@ -31315,7 +31315,7 @@ ${description}` : label4)
           cols.forEach((col) => {
             let th = document.createElement("th");
             th.style.cssText = _EditableTable._CELL_CSS + " background: var(--cl-bg-secondary);", th.textContent = String(col.label ?? col.key), col.sortable && (th.className = "cl-edtable--sortable", th.style.cursor = "pointer", th.style.userSelect = "none", s3.sortKey === col.key && (th.textContent += s3.sortDir === "asc" ? " ▲" : " ▼"), th.addEventListener("click", () => this.send("SORT", { key: col.key }))), htr.appendChild(th);
-          }), this._thead.replaceChildren(htr), this._tbody.replaceChildren(), s3.rows.forEach((row, index) => {
+          }), this._thead.replaceChildren(htr), this._tbody.replaceChildren(), s3.rows.forEach((row2, index) => {
             let tr2 = document.createElement("tr");
             tr2.addEventListener("mouseenter", () => {
               tr2.style.background = "var(--cl-bg-hover)";
@@ -31324,13 +31324,13 @@ ${description}` : label4)
             }), cols.forEach((col, colIndex) => {
               let td = document.createElement("td");
               if (td.style.cssText = _EditableTable._CELL_CSS, col.editable) {
-                let input2 = new TextInput({ value: String(row[col.key] ?? "") });
+                let input2 = new TextInput({ value: String(row2[col.key] ?? "") });
                 input2.mount(td), input2.input && (input2.input.style.width = "100%", input2.input.style.boxSizing = "border-box"), input2.input?.addEventListener("change", () => {
                   let value = input2.getValue();
                   this.send("EDIT", { index, key: col.key, value }), typeof this.options.onCellEdit == "function" && this.options.onCellEdit(index, col.key, value);
                 }), this._inputs.push(input2), this._cellInputs.set(`${index}:${colIndex}`, input2);
               } else
-                td.textContent = String(row[col.key] ?? "");
+                td.textContent = String(row2[col.key] ?? "");
               tr2.appendChild(td);
             }), this._tbody.appendChild(tr2);
           }), this._renderedKey = this._columnsKey(cols), this._renderedRows = s3.rows.length, this.element && (this.element.style.display = s3.visibility === "hidden" ? "none" : "");
@@ -31352,10 +31352,10 @@ ${description}` : label4)
          * 把剛送出的安全性警告靜靜吃掉並非正確行為);但值被換掉時,舊值的錯誤已不成立,必須解除。
          */
         _patchCell(cols, payload, state3) {
-          let index = payload?.index, tr2 = this._tbody.children[index], row = state3.rows[index];
-          !tr2 || !row || cols.forEach((col, colIndex) => {
+          let index = payload?.index, tr2 = this._tbody.children[index], row2 = state3.rows[index];
+          !tr2 || !row2 || cols.forEach((col, colIndex) => {
             if (col.key !== payload.key) return;
-            let value = String(row[col.key] ?? "");
+            let value = String(row2[col.key] ?? "");
             if (col.editable) {
               let input2 = this._cellInputs.get(`${index}:${colIndex}`);
               if (!input2 || input2.getValue() === value) return;
@@ -31477,9 +31477,9 @@ ${description}` : label4)
   function firstAvailableLayout(fields2, requested, columns, excludeId = null) {
     let desired = clampLayout(requested, columns), occupied = fields2.filter((field3) => field3.field_id !== excludeId), fits = (layout) => !occupied.some((field3) => layoutsOverlap(layout, field3.layout));
     if (fits(desired)) return desired;
-    for (let row = 1; row <= 1e3; row += 1)
+    for (let row2 = 1; row2 <= 1e3; row2 += 1)
       for (let column = 1; column <= columns - desired.column_span + 1; column += 1) {
-        let candidate = { ...desired, row, column };
+        let candidate = { ...desired, row: row2, column };
         if (fits(candidate)) return candidate;
       }
     throw new RangeError("FormDesigner could not place the field within the layout limit.");
@@ -31701,14 +31701,14 @@ ${description}` : label4)
           })).mount(header), header;
         }
         _createFieldRow(field3) {
-          let row = this._document.createElement("li");
-          row.className = "form-designer__field-row", row.dataset.fieldId = field3.field_id, this._rowById.set(field3.field_id, row), this._listen(row, "click", () => this.setSelectedId(field3.field_id));
+          let row2 = this._document.createElement("li");
+          row2.className = "form-designer__field-row", row2.dataset.fieldId = field3.field_id, this._rowById.set(field3.field_id, row2), this._listen(row2, "click", () => this.setSelectedId(field3.field_id));
           let dragHost = this._document.createElement("span");
           dragHost.className = "form-designer__drag-handle", dragHost.draggable = !0, dragHost.title = "拖曳至表單畫布", dragHost.setAttribute("aria-label", `拖曳 ${field3.display_name}`), this._track(new Icon({ name: "touch-app", size: 18, color: "currentColor" })).mount(dragHost), this._listen(dragHost, "dragstart", (event) => {
             this._dragFieldId = field3.field_id, event.dataTransfer?.setData("text/plain", field3.field_id), event.dataTransfer && (event.dataTransfer.effectAllowed = "move");
           }), this._listen(dragHost, "dragend", () => {
             this._dragFieldId = null;
-          }), row.appendChild(dragHost);
+          }), row2.appendChild(dragHost);
           let editors = this._document.createElement("div");
           editors.className = "form-designer__field-editors", this._track(new TextInput({
             label: "欄位名稱",
@@ -31732,7 +31732,7 @@ ${description}` : label4)
             onChange: (value) => this._setFieldComponent(field3.field_id, value)
           })).mount(pickerHost), editors.appendChild(pickerHost);
           let meta = this._document.createElement("span");
-          meta.className = "form-designer__field-meta", meta.textContent = `${field3.db_type} · ${field3.layout.column_span}/${this.columns} 欄`, editors.appendChild(meta), row.appendChild(editors);
+          meta.className = "form-designer__field-meta", meta.textContent = `${field3.db_type} · ${field3.layout.column_span}/${this.columns} 欄`, editors.appendChild(meta), row2.appendChild(editors);
           let iconHost = this._document.createElement("span");
           return iconHost.className = "form-designer__field-icon", iconHost.title = "切換下一個輸入元件", this._track(new Icon({
             name: Icon.has(field3.icon) ? field3.icon : FORM_DESIGNER_COMPONENT_ICONS[field3.input.component],
@@ -31740,7 +31740,7 @@ ${description}` : label4)
             color: "currentColor",
             title: `切換 ${field3.display_name} 的輸入元件`,
             onClick: () => this._cycleFieldComponent(field3.field_id)
-          })).mount(iconHost), row.appendChild(iconHost), row;
+          })).mount(iconHost), row2.appendChild(iconHost), row2;
         }
         _createCanvas() {
           let canvas = this._document.createElement("div");
@@ -31835,8 +31835,8 @@ ${description}` : label4)
             tile.style.setProperty("transform", `translate(${moveEvent.clientX - startX}px, ${moveEvent.clientY - startY}px)`);
           }, finish = (finishEvent) => {
             cleanup();
-            let column = original.column + Math.round((finishEvent.clientX - startX) / columnWidth), row = original.row + Math.round((finishEvent.clientY - startY) / rowHeight);
-            this._commitLayout(tryMoveFormDesignerField(this._fields, fieldId, { column, row }, this.columns), fieldId);
+            let column = original.column + Math.round((finishEvent.clientX - startX) / columnWidth), row2 = original.row + Math.round((finishEvent.clientY - startY) / rowHeight);
+            this._commitLayout(tryMoveFormDesignerField(this._fields, fieldId, { column, row: row2 }, this.columns), fieldId);
           }, cleanup = () => {
             pointerTarget.removeEventListener("pointermove", move), pointerTarget.removeEventListener("pointerup", finish), pointerTarget.removeEventListener("pointercancel", cancel), tile.classList.remove("form-designer__tile--pointer-active"), tile.style.removeProperty("transform"), this._pointerCleanup = null;
           }, cancel = () => cleanup();
@@ -31929,8 +31929,8 @@ ${description}` : label4)
           }
         }
         _applySelection() {
-          for (let [fieldId, row] of this._rowById)
-            row.classList.toggle("form-designer__field-row--selected", fieldId === this._selectedId);
+          for (let [fieldId, row2] of this._rowById)
+            row2.classList.toggle("form-designer__field-row--selected", fieldId === this._selectedId);
           for (let [fieldId, tile] of this._tileById) {
             let active2 = fieldId === this._selectedId;
             tile.classList.toggle("form-designer__tile--selected", active2), tile.setAttribute("aria-selected", active2 ? "true" : "false");
@@ -32192,17 +32192,17 @@ ${description}` : label4)
         }
         focusCell(column, slot) {
           if (this._destroyed) return this;
-          let col = this._colIndex.get(String(column)), row = this._slotIndex.get(String(slot));
-          return col === void 0 || row === void 0 ? this : (this._focusCellAt(row, col), this);
+          let col = this._colIndex.get(String(column)), row2 = this._slotIndex.get(String(slot));
+          return col === void 0 || row2 === void 0 ? this : (this._focusCellAt(row2, col), this);
         }
         scrollToSlot(slotKey) {
           if (this._destroyed) return this;
-          let row = this._slotIndex.get(String(slotKey));
-          if (row === void 0 || !this._scroller) return this;
+          let row2 = this._slotIndex.get(String(slotKey));
+          if (row2 === void 0 || !this._scroller) return this;
           if (this._hasFixedHeight())
-            this._scroller.scrollTop = row * this._slotHeight;
+            this._scroller.scrollTop = row2 * this._slotHeight;
           else {
-            let rowEl = this._rowEls[row];
+            let rowEl = this._rowEls[row2];
             rowEl && typeof rowEl.scrollIntoView == "function" && rowEl.scrollIntoView({ block: "start" });
           }
           return this;
@@ -32404,8 +32404,8 @@ ${description}` : label4)
           this._restoreFocus(focusInfo), this._mounted && this._startNowTimer();
         }
         _applySizing() {
-          let scroller = this._scroller, height = this.options.height;
-          this._hasFixedHeight() ? (scroller.style.height = typeof height == "number" ? `${height}px` : String(height), scroller.style.overflow = "auto") : (scroller.style.height = "", scroller.style.overflow = "", scroller.style.overflowX = "auto");
+          let scroller = this._scroller, height2 = this.options.height;
+          this._hasFixedHeight() ? (scroller.style.height = typeof height2 == "number" ? `${height2}px` : String(height2), scroller.style.overflow = "auto") : (scroller.style.height = "", scroller.style.overflow = "", scroller.style.overflowX = "auto");
         }
         _buildGrid() {
           let grid = this._grid, columns = this._columns, slots = this._slots, nCols = columns.length, labelWidth = _TimeGrid._positive(this.options.slotLabelWidth, 72, 24), minWidth = _TimeGrid._positive(this.options.columnMinWidth, 120, 20), template = nCols ? `${labelWidth}px repeat(${nCols}, minmax(${minWidth}px, 1fr))` : `${labelWidth}px`, selectable = this._canSelect();
@@ -32425,15 +32425,15 @@ ${description}` : label4)
           }), this._headerRow = header, fragment.appendChild(header);
           let rowCss = `display:grid; grid-template-columns:${template}; height:${this._slotHeight}px;`;
           return this._cells = new Array(slots.length * nCols), this._cover = new Array(slots.length * nCols).fill(null), this._rowEls = slots.map((slot, r) => {
-            let row = document.createElement("div");
-            row.className = "b4a-timegrid__row", row.setAttribute("role", "row"), row.setAttribute("aria-rowindex", String(r + 2)), row.dataset.slot = slot.lookup, row.style.cssText = rowCss;
+            let row2 = document.createElement("div");
+            row2.className = "b4a-timegrid__row", row2.setAttribute("role", "row"), row2.setAttribute("aria-rowindex", String(r + 2)), row2.dataset.slot = slot.lookup, row2.style.cssText = rowCss;
             let rowHeader = document.createElement("div");
-            rowHeader.className = "b4a-timegrid__slot", rowHeader.setAttribute("role", "rowheader"), rowHeader.setAttribute("aria-colindex", "1"), rowHeader.style.cssText = ROW_HEADER_CSS, rowHeader.textContent = this._slotLabel(slot), row.appendChild(rowHeader);
+            rowHeader.className = "b4a-timegrid__slot", rowHeader.setAttribute("role", "rowheader"), rowHeader.setAttribute("aria-colindex", "1"), rowHeader.style.cssText = ROW_HEADER_CSS, rowHeader.textContent = this._slotLabel(slot), row2.appendChild(rowHeader);
             for (let c = 0; c < nCols; c++) {
               let cell = document.createElement("div");
-              cell.className = "b4a-timegrid__cell", cell.setAttribute("role", "gridcell"), cell.setAttribute("aria-colindex", String(c + 2)), cell.tabIndex = -1, cell.dataset.row = String(r), cell.dataset.col = String(c), cell.dataset.column = columns[c].lookup, cell.dataset.slot = slot.lookup, selectable && cell.setAttribute("aria-selected", "false"), cell.style.cssText = CELL_CSS, row.appendChild(cell), this._cells[r * nCols + c] = cell;
+              cell.className = "b4a-timegrid__cell", cell.setAttribute("role", "gridcell"), cell.setAttribute("aria-colindex", String(c + 2)), cell.tabIndex = -1, cell.dataset.row = String(r), cell.dataset.col = String(c), cell.dataset.column = columns[c].lookup, cell.dataset.slot = slot.lookup, selectable && cell.setAttribute("aria-selected", "false"), cell.style.cssText = CELL_CSS, row2.appendChild(cell), this._cells[r * nCols + c] = cell;
             }
-            return fragment.appendChild(row), row;
+            return fragment.appendChild(row2), row2;
           }), this._itemEls = /* @__PURE__ */ new Map(), this._placements = /* @__PURE__ */ new Map(), this._colPlaced = columns.map(() => []), this._nowEls = [], fragment;
         }
         _layoutColumns(cols) {
@@ -32491,13 +32491,13 @@ ${description}` : label4)
           cell && el4.parentNode !== cell && cell.appendChild(el4);
         }
         _itemCss(rec, placement) {
-          let tokens = VARIANT_TOKENS[rec.variant] || VARIANT_TOKENS.primary, width = 100 / Math.max(1, placement.lanes), left = placement.lane * width, height = Math.max(4, (placement.e - placement.s) * this._slotHeight - 3), ghost = !!rec.ghost, movable = this._isMovable(rec);
+          let tokens = VARIANT_TOKENS[rec.variant] || VARIANT_TOKENS.primary, width2 = 100 / Math.max(1, placement.lanes), left = placement.lane * width2, height2 = Math.max(4, (placement.e - placement.s) * this._slotHeight - 3), ghost = !!rec.ghost, movable = this._isMovable(rec);
           return [
             "position:absolute",
             "top:1px",
             `left:calc(${left.toFixed(4)}% + 2px)`,
-            `width:calc(${width.toFixed(4)}% - 4px)`,
-            `height:${height}px`,
+            `width:calc(${width2.toFixed(4)}% - 4px)`,
+            `height:${height2}px`,
             `z-index:${ghost ? Z.ghost : Z.item}`,
             "box-sizing:border-box",
             "margin:0",
@@ -32578,8 +32578,8 @@ ${description}` : label4)
         _isMovable(rec) {
           return !!rec && !!this.options.editable && !this.options.readonly && rec.draggable !== !1;
         }
-        _isOccupied(row, col) {
-          let list = this._cover[row * this._columns.length + col];
+        _isOccupied(row2, col) {
+          let list = this._cover[row2 * this._columns.length + col];
           if (!list) return !1;
           for (let key of list) {
             let rec = this._items.get(key);
@@ -32587,8 +32587,8 @@ ${description}` : label4)
           }
           return !1;
         }
-        _itemsAt(row, col) {
-          let list = this._cover[row * this._columns.length + col];
+        _itemsAt(row2, col) {
+          let list = this._cover[row2 * this._columns.length + col];
           if (!list) return [];
           let rank2 = (key) => this._items.get(key)?.ghost ? 1 : 0;
           return list.slice().sort((a, b) => rank2(a) - rank2(b) || (this._placements.get(a)?.lane || 0) - (this._placements.get(b)?.lane || 0));
@@ -32616,22 +32616,22 @@ ${description}` : label4)
           paint2(previous, !1), paint2(next, !0);
         }
         _clampToFree(col, anchor, target) {
-          let step = target >= anchor ? 1 : -1, row = anchor;
-          for (; row !== target; ) {
-            let next = row + step;
+          let step = target >= anchor ? 1 : -1, row2 = anchor;
+          for (; row2 !== target; ) {
+            let next = row2 + step;
             if (this._isOccupied(next, col)) break;
-            row = next;
+            row2 = next;
           }
-          return row;
+          return row2;
         }
-        _startKeyboardSelection(row, col) {
-          this._isOccupied(row, col) || (this._setSelection({ col, anchor: row, focus: row, confirmed: !1, via: "keyboard" }), this._announce(i18n_default.t("timeGrid.selectionStarted", this._rangeParams(col, row, row + 1))));
+        _startKeyboardSelection(row2, col) {
+          this._isOccupied(row2, col) || (this._setSelection({ col, anchor: row2, focus: row2, confirmed: !1, via: "keyboard" }), this._announce(i18n_default.t("timeGrid.selectionStarted", this._rangeParams(col, row2, row2 + 1))));
         }
-        _extendKeyboardSelection(row, col, key) {
+        _extendKeyboardSelection(row2, col, key) {
           let sel = this._state.snapshot().selection;
           if (!sel || sel.confirmed || sel.via !== "keyboard" || sel.col !== col) {
-            if (this._isOccupied(row, col)) return !1;
-            sel = { col, anchor: row, focus: row, confirmed: !1, via: "keyboard" };
+            if (this._isOccupied(row2, col)) return !1;
+            sel = { col, anchor: row2, focus: row2, confirmed: !1, via: "keyboard" };
           }
           let delta = { ArrowUp: -1, ArrowDown: 1, PageUp: -PAGE_STEP2, PageDown: PAGE_STEP2 }[key] || 0, wanted = _TimeGrid._clamp(sel.focus + delta, 0, this._slots.length - 1), focus = this._clampToFree(col, sel.anchor, wanted);
           this._setSelection({ ...sel, focus }), this._focusCellAt(focus, col);
@@ -32822,10 +32822,10 @@ ${description}` : label4)
           itemEl && this._isMovable(this._items.get(itemEl.dataset.itemId)) && event.preventDefault();
         }
         _handleCellKey(event, cell) {
-          let row = Number(cell.dataset.row), col = Number(cell.dataset.col), key = event.key, sel = this._state.snapshot().selection, pendingKeyboardSelection = !!sel && !sel.confirmed && sel.via === "keyboard";
-          if (!(event.shiftKey && this._canSelect() && (key === "ArrowUp" || key === "ArrowDown" || key === "PageUp" || key === "PageDown") && (event.preventDefault(), this._extendKeyboardSelection(row, col, key)))) {
+          let row2 = Number(cell.dataset.row), col = Number(cell.dataset.col), key = event.key, sel = this._state.snapshot().selection, pendingKeyboardSelection = !!sel && !sel.confirmed && sel.via === "keyboard";
+          if (!(event.shiftKey && this._canSelect() && (key === "ArrowUp" || key === "ArrowDown" || key === "PageUp" || key === "PageDown") && (event.preventDefault(), this._extendKeyboardSelection(row2, col, key)))) {
             if (NAV_KEYS.has(key)) {
-              pendingKeyboardSelection && this._cancelSelection(!1), this._navigate(event, { row, col });
+              pendingKeyboardSelection && this._cancelSelection(!1), this._navigate(event, { row: row2, col });
               return;
             }
             if (key === "Enter") {
@@ -32833,12 +32833,12 @@ ${description}` : label4)
                 this._confirmSelection();
                 return;
               }
-              let covering = this._itemsAt(row, col);
+              let covering = this._itemsAt(row2, col);
               if (covering.length) {
-                this._enterItem(covering[0], { row, col });
+                this._enterItem(covering[0], { row: row2, col });
                 return;
               }
-              this._emitCellClick(row, col, event), !this._destroyed && this._canSelect() && this._startKeyboardSelection(row, col);
+              this._emitCellClick(row2, col, event), !this._destroyed && this._canSelect() && this._startKeyboardSelection(row2, col);
               return;
             }
             if (key === " " || key === "Spacebar") {
@@ -32931,13 +32931,13 @@ ${description}` : label4)
         _navigate(event, origin) {
           let nRows = this._slots.length, nCols = this._columns.length;
           if (!nRows || !nCols) return;
-          let { row, col } = origin;
+          let { row: row2, col } = origin;
           switch (event.key) {
             case "ArrowUp":
-              row -= 1;
+              row2 -= 1;
               break;
             case "ArrowDown":
-              row += 1;
+              row2 += 1;
               break;
             case "ArrowLeft":
               col -= 1;
@@ -32946,21 +32946,21 @@ ${description}` : label4)
               col += 1;
               break;
             case "Home":
-              col = 0, (event.ctrlKey || event.metaKey) && (row = 0);
+              col = 0, (event.ctrlKey || event.metaKey) && (row2 = 0);
               break;
             case "End":
-              col = nCols - 1, (event.ctrlKey || event.metaKey) && (row = nRows - 1);
+              col = nCols - 1, (event.ctrlKey || event.metaKey) && (row2 = nRows - 1);
               break;
             case "PageUp":
-              row -= PAGE_STEP2;
+              row2 -= PAGE_STEP2;
               break;
             case "PageDown":
-              row += PAGE_STEP2;
+              row2 += PAGE_STEP2;
               break;
             default:
               return;
           }
-          event.preventDefault(), this._focusCellAt(_TimeGrid._clamp(row, 0, nRows - 1), _TimeGrid._clamp(col, 0, nCols - 1));
+          event.preventDefault(), this._focusCellAt(_TimeGrid._clamp(row2, 0, nRows - 1), _TimeGrid._clamp(col, 0, nCols - 1));
         }
         _anchorFor(key) {
           if (this._itemAnchor && this._itemAnchor.key === key) return this._itemAnchor;
@@ -32975,17 +32975,17 @@ ${description}` : label4)
           cell && this._revealCell(anchor.row, cell);
         }
         // ── 焦點與捲動 ────────────────────────────────────────────
-        _setActive(row, col, { focus = !0 } = {}) {
+        _setActive(row2, col, { focus = !0 } = {}) {
           let nCols = this._columns.length, nRows = this._slots.length;
           if (!nCols || !nRows) return;
-          row = _TimeGrid._clamp(row, 0, nRows - 1), col = _TimeGrid._clamp(col, 0, nCols - 1);
+          row2 = _TimeGrid._clamp(row2, 0, nRows - 1), col = _TimeGrid._clamp(col, 0, nCols - 1);
           let previous = this._cells[this._active.row * nCols + this._active.col];
-          previous && (this._active.row !== row || this._active.col !== col) && (previous.tabIndex = -1), this._active = { row, col };
-          let cell = this._cells[row * nCols + col];
-          cell && (cell.tabIndex = 0, focus && (cell.focus({ preventScroll: !0 }), this._revealCell(row, cell)));
+          previous && (this._active.row !== row2 || this._active.col !== col) && (previous.tabIndex = -1), this._active = { row: row2, col };
+          let cell = this._cells[row2 * nCols + col];
+          cell && (cell.tabIndex = 0, focus && (cell.focus({ preventScroll: !0 }), this._revealCell(row2, cell)));
         }
-        _focusCellAt(row, col) {
-          this._itemAnchor = null, this._setActive(row, col, { focus: !0 });
+        _focusCellAt(row2, col) {
+          this._itemAnchor = null, this._setActive(row2, col, { focus: !0 });
         }
         _restoreActive(keys2) {
           let nCols = this._columns.length, nRows = this._slots.length;
@@ -32993,33 +32993,33 @@ ${description}` : label4)
             this._active = { row: 0, col: 0 };
             return;
           }
-          let col = keys2 ? this._colIndex.get(keys2.column) : void 0, row = keys2 ? this._slotIndex.get(keys2.slot) : void 0, next = {
-            row: row !== void 0 ? row : _TimeGrid._clamp(this._active.row, 0, nRows - 1),
+          let col = keys2 ? this._colIndex.get(keys2.column) : void 0, row2 = keys2 ? this._slotIndex.get(keys2.slot) : void 0, next = {
+            row: row2 !== void 0 ? row2 : _TimeGrid._clamp(this._active.row, 0, nRows - 1),
             col: col !== void 0 ? col : _TimeGrid._clamp(this._active.col, 0, nCols - 1)
           };
           this._active = next;
           let cell = this._cells[next.row * nCols + next.col];
           cell && (cell.tabIndex = 0);
         }
-        _keysAt(row, col) {
-          let column = this._columns[col], slot = this._slots[row];
+        _keysAt(row2, col) {
+          let column = this._columns[col], slot = this._slots[row2];
           return column && slot ? { column: column.lookup, slot: slot.lookup } : null;
         }
-        _revealCell(row, cell) {
+        _revealCell(row2, cell) {
           let scroller = this._scroller;
           if (!scroller) return;
           !this._hasFixedHeight() && typeof cell.scrollIntoView == "function" && cell.scrollIntoView({ block: "nearest", inline: "nearest" });
           let headerHeight = this._headerRow ? this._headerRow.offsetHeight : 0;
           if (this._hasFixedHeight()) {
-            let top = row * this._slotHeight, viewHeight = scroller.clientHeight - headerHeight;
+            let top = row2 * this._slotHeight, viewHeight = scroller.clientHeight - headerHeight;
             top < scroller.scrollTop ? scroller.scrollTop = top : viewHeight > 0 && top + this._slotHeight > scroller.scrollTop + viewHeight && (scroller.scrollTop = top + this._slotHeight - viewHeight);
           }
           let labelWidth = _TimeGrid._positive(this.options.slotLabelWidth, 72, 24), left = cell.offsetLeft, right = left + cell.offsetWidth;
           left - labelWidth < scroller.scrollLeft ? scroller.scrollLeft = Math.max(0, left - labelWidth) : scroller.clientWidth > 0 && right > scroller.scrollLeft + scroller.clientWidth && (scroller.scrollLeft = right - scroller.clientWidth);
         }
         _hasFixedHeight() {
-          let height = this.options.height;
-          return !(height == null || height === "");
+          let height2 = this.options.height;
+          return !(height2 == null || height2 === "");
         }
         _captureFocus() {
           if (typeof document > "u" || !this._grid) return null;
@@ -33093,8 +33093,8 @@ ${description}` : label4)
           }
           let cell = target.closest('[role="gridcell"]');
           if (!cell || !this._grid.contains(cell) || !this._canSelect()) return;
-          let row = Number(cell.dataset.row), col = Number(cell.dataset.col);
-          this._isOccupied(row, col) || (this._press = { kind: "select", pointerId: event.pointerId, col, anchor: row }, this._setSelection({ col, anchor: row, focus: row, confirmed: !1, via: "pointer" }), this._listenDocument(!0));
+          let row2 = Number(cell.dataset.row), col = Number(cell.dataset.col);
+          this._isOccupied(row2, col) || (this._press = { kind: "select", pointerId: event.pointerId, col, anchor: row2 }, this._setSelection({ col, anchor: row2, focus: row2, confirmed: !1, via: "pointer" }), this._listenDocument(!0));
         }
         _handleDocPointerMove(event) {
           let press = this._press;
@@ -33214,9 +33214,9 @@ ${description}` : label4)
         _emitItemClick(rec, event) {
           typeof this.options.onItemClick == "function" && this.options.onItemClick({ ...rec }, event);
         }
-        _emitCellClick(row, col, event) {
+        _emitCellClick(row2, col, event) {
           if (typeof this.options.onCellClick != "function") return;
-          let slot = this._slots[row], column = this._columns[col];
+          let slot = this._slots[row2], column = this._columns[col];
           !slot || !column || this.options.onCellClick({
             column: column.id,
             slot: slot.id,
@@ -33267,21 +33267,21 @@ ${description}` : label4)
             let isToday = !!column.date && column.date === today, header = this._headerCells[c];
             header && (isToday ? (header.setAttribute("aria-current", "date"), header.style.color = "var(--cl-primary)", header.style.boxShadow = "inset 0 -2px 0 var(--cl-primary)") : header.hasAttribute("aria-current") && (header.removeAttribute("aria-current"), header.style.color = "", header.style.boxShadow = "")), isToday && todayColumns.push(c);
           }), !todayColumns.length) return;
-          let minutes = now.getHours() * 60 + now.getMinutes(), slots = this._slots, row = -1, fraction = 0;
+          let minutes = now.getHours() * 60 + now.getMinutes(), slots = this._slots, row2 = -1, fraction = 0;
           for (let i = 0; i < slots.length; i++) {
             if (minutes < slots[i].start) {
-              i > 0 && (row = i);
+              i > 0 && (row2 = i);
               break;
             }
             if (minutes < slots[i].end) {
-              row = i, fraction = (minutes - slots[i].start) / (slots[i].end - slots[i].start);
+              row2 = i, fraction = (minutes - slots[i].start) / (slots[i].end - slots[i].start);
               break;
             }
           }
-          if (row < 0) return;
+          if (row2 < 0) return;
           let nCols = this._columns.length;
           for (let c of todayColumns) {
-            let cell = this._cells[row * nCols + c];
+            let cell = this._cells[row2 * nCols + c];
             if (!cell) continue;
             let line = document.createElement("div");
             line.className = "b4a-timegrid__now", line.setAttribute("aria-hidden", "true"), line.dataset.time = _TimeGrid._formatTime(minutes), line.style.cssText = `position:absolute; left:0; right:0; top:${(fraction * 100).toFixed(4)}%; height:2px; margin-top:-1px; background:var(--cl-danger); pointer-events:none; z-index:${Z.now};`;
@@ -33332,13 +33332,13 @@ ${description}` : label4)
             for (; active2.length && active2[0].e <= entry.s; )
               _TimeGrid._heapPush(free, _TimeGrid._heapPop(active2, byEnd).lane, byNumber);
             if (!active2.length && cluster.length) {
-              for (let member of cluster) member.lanes = clusterLanes;
+              for (let member2 of cluster) member2.lanes = clusterLanes;
               cluster = [], clusterLanes = 0, free.length = 0;
             }
             let lane = free.length ? _TimeGrid._heapPop(free, byNumber) : clusterLanes++;
             entry.lane = lane, _TimeGrid._heapPush(active2, { e: entry.e, lane }, byEnd), cluster.push(entry);
           }
-          for (let member of cluster) member.lanes = clusterLanes;
+          for (let member2 of cluster) member2.lanes = clusterLanes;
         }
         static _heapPush(heap, value, compare) {
           heap.push(value);
@@ -33507,18 +33507,18 @@ ${description}` : label4)
     let needle = normalizeText(text3);
     return findOption(column, text3) || column.options.find((option) => normalizeText(option.label) === needle || normalizeText(option.value) === needle) || null;
   }
-  function isValidWidth(width) {
-    let text3 = String(width).trim();
+  function isValidWidth(width2) {
+    let text3 = String(width2).trim();
     return /^\d+(?:\.\d+)?$/.test(text3) || WIDTH_PATTERN.test(text3);
   }
   function trackFor(column) {
-    let width = column.width, text3 = typeof width == "string" ? width.trim() : "";
-    return typeof width == "number" && Number.isFinite(width) && width > 0 ? `${width}px` : /^\d+(?:\.\d+)?$/.test(text3) ? `${text3}px` : WIDTH_PATTERN.test(text3) ? text3 : `minmax(${DEFAULT_TRACK_MIN[column.type]}px, 1fr)`;
+    let width2 = column.width, text3 = typeof width2 == "string" ? width2.trim() : "";
+    return typeof width2 == "number" && Number.isFinite(width2) && width2 > 0 ? `${width2}px` : /^\d+(?:\.\d+)?$/.test(text3) ? `${text3}px` : WIDTH_PATTERN.test(text3) ? text3 : `minmax(${DEFAULT_TRACK_MIN[column.type]}px, 1fr)`;
   }
   function trackMinPx(column) {
-    let width = column.width;
-    if (typeof width == "number" && Number.isFinite(width) && width > 0) return width;
-    let match = typeof width == "string" ? /^(\d+(?:\.\d+)?)(?:px)?$/.exec(width.trim()) : null;
+    let width2 = column.width;
+    if (typeof width2 == "number" && Number.isFinite(width2) && width2 > 0) return width2;
+    let match = typeof width2 == "string" ? /^(\d+(?:\.\d+)?)(?:px)?$/.exec(width2.trim()) : null;
     return match ? Number(match[1]) : DEFAULT_TRACK_MIN[column.type];
   }
   function parsePx(value) {
@@ -33549,7 +33549,7 @@ ${description}` : label4)
         shadow: "",
         color: "",
         cursor: ""
-      }), isEmpty = (value) => value == null || typeof value == "string" && value.trim() === "", clamp3 = (value, min, max) => Math.min(Math.max(value, min), max), pad22 = (value) => String(value).padStart(2, "0"), normalizeText = (value) => String(value ?? "").normalize("NFKC").trim().toLocaleLowerCase(), inRect = (rect, row, col) => !!rect && row >= rect.top && row <= rect.bottom && col >= rect.left && col <= rect.right;
+      }), isEmpty = (value) => value == null || typeof value == "string" && value.trim() === "", clamp3 = (value, min, max) => Math.min(Math.max(value, min), max), pad22 = (value) => String(value).padStart(2, "0"), normalizeText = (value) => String(value ?? "").normalize("NFKC").trim().toLocaleLowerCase(), inRect = (rect, row2, col) => !!rect && row2 >= rect.top && row2 <= rect.bottom && col >= rect.left && col <= rect.right;
       isBlankCell = (column, value) => column.type === "checkbox" ? parseBoolean(value) === !1 : isEmpty(value);
       DataGrid = class _DataGrid {
         static COLUMN_TYPES = COLUMN_TYPES;
@@ -33632,8 +33632,8 @@ ${description}` : label4)
           return !record || !patch || typeof patch != "object" ? !1 : (this._applyPatches([{ record, patch: { ...patch } }], { user: !1 }), !0);
         }
         /** 新增一列（預設加在最後）；回傳該列的列鍵（缺少列鍵時為內部產生的鍵）。 */
-        addRow(row = {}, { index } = {}) {
-          let record = this._makeRecord(row);
+        addRow(row2 = {}, { index } = {}) {
+          let record = this._makeRecord(row2);
           this._recompute(record);
           let at = Number.isInteger(index) ? clamp3(index, 0, this._records.length) : this._records.length;
           return this._insertRecords([record], at), record.key;
@@ -33755,29 +33755,29 @@ ${description}` : label4)
           let source = String(text3 ?? "").replace(/\r\n?/g, `
 `), rows = [];
           if (source === "") return rows;
-          let length = source.length, row = [], index = 0;
+          let length = source.length, row2 = [], index = 0;
           for (; index <= length; ) {
             let closing = source[index] === '"' ? _DataGrid._closingQuote(source, index + 1) : -1;
             if (closing >= 0)
-              row.push(source.slice(index + 1, closing).replace(/""/g, '"')), index = closing + 1;
+              row2.push(source.slice(index + 1, closing).replace(/""/g, '"')), index = closing + 1;
             else {
               let end = _DataGrid._delimiterAt(source, index);
-              row.push(source.slice(index, end)), index = end;
+              row2.push(source.slice(index, end)), index = end;
             }
             if (index >= length) {
-              rows.push(row);
+              rows.push(row2);
               break;
             }
             let delimiter = source[index];
             if (index += 1, delimiter === `
-` && (rows.push(row), row = [], index >= length))
+` && (rows.push(row2), row2 = [], index >= length))
               break;
           }
           return rows;
         }
         /** 將二維陣列轉成 TSV；含 tab、換行或雙引號的值以雙引號包住。 */
         static toTSV(matrix2) {
-          return (Array.isArray(matrix2) ? matrix2 : []).map((row) => (Array.isArray(row) ? row : [row]).map((cell) => {
+          return (Array.isArray(matrix2) ? matrix2 : []).map((row2) => (Array.isArray(row2) ? row2 : [row2]).map((cell) => {
             let text3 = cell == null ? "" : String(cell);
             return /[\t\n\r"]/.test(text3) ? `"${text3.replace(/"/g, '""')}"` : text3;
           }).join("	")).join(`
@@ -33882,12 +33882,12 @@ ${description}` : label4)
           ], this._gridEvents.forEach(([type, handler]) => grid.addEventListener(type, handler)), this._virtual && (frame2.addEventListener("scroll", this._onScroll, { passive: !0 }), typeof ResizeObserver == "function" && (this._resizeObserver = new ResizeObserver(this._onScroll), this._resizeObserver.observe(frame2)));
         }
         _buildHeader(template) {
-          let row = document.createElement("div");
-          if (row.className = "b4a-datagrid__header-row", row.setAttribute("role", "row"), row.setAttribute("aria-rowindex", "1"), row.style.cssText = HEADER_ROW_CSS, row.style.setProperty("grid-template-columns", template), row.style.height = `${this._rowHeight}px`, this.options.showRowNumbers) {
+          let row2 = document.createElement("div");
+          if (row2.className = "b4a-datagrid__header-row", row2.setAttribute("role", "row"), row2.setAttribute("aria-rowindex", "1"), row2.style.cssText = HEADER_ROW_CSS, row2.style.setProperty("grid-template-columns", template), row2.style.height = `${this._rowHeight}px`, this.options.showRowNumbers) {
             let corner = document.createElement("div");
             corner.className = "b4a-datagrid__corner", corner.setAttribute("role", "columnheader"), corner.setAttribute("aria-colindex", "1"), corner.style.cssText = HEADER_CELL_CSS + CORNER_CSS2;
             let label4 = document.createElement("span");
-            label4.style.cssText = SR_ONLY_CSS6, label4.textContent = i18n_default.t("dataGrid.rowNumber"), corner.appendChild(label4), row.appendChild(corner);
+            label4.style.cssText = SR_ONLY_CSS6, label4.textContent = i18n_default.t("dataGrid.rowNumber"), corner.appendChild(label4), row2.appendChild(corner);
           }
           return this._columns.forEach((column, index) => {
             let cell = document.createElement("div");
@@ -33899,13 +33899,13 @@ ${description}` : label4)
               let hint = document.createElement("span");
               hint.style.cssText = SR_ONLY_CSS6, hint.textContent = i18n_default.t("dataGrid.requiredHint"), cell.append(mark2, hint);
             }
-            row.appendChild(cell);
-          }), row;
+            row2.appendChild(cell);
+          }), row2;
         }
         /** 列、列號與每一欄儲存格的樣板；渲染時 cloneNode，比逐一設定樣式快。 */
         _buildTemplates(template) {
-          let row = document.createElement("div");
-          row.className = "b4a-datagrid__row", row.setAttribute("role", "row"), row.style.cssText = ROW_CSS2, row.style.setProperty("grid-template-columns", template), row.style.height = `${this._rowHeight}px`, this._virtual && (row.style.position = "absolute", row.style.left = "0", row.style.right = "0"), this._rowTemplate = row;
+          let row2 = document.createElement("div");
+          row2.className = "b4a-datagrid__row", row2.setAttribute("role", "row"), row2.style.cssText = ROW_CSS2, row2.style.setProperty("grid-template-columns", template), row2.style.height = `${this._rowHeight}px`, this._virtual && (row2.style.position = "absolute", row2.style.left = "0", row2.style.right = "0"), this._rowTemplate = row2;
           let number4 = document.createElement("div");
           number4.className = "b4a-datagrid__rownum", number4.setAttribute("role", "rowheader"), number4.setAttribute("aria-colindex", "1"), number4.style.cssText = ROWNUM_CSS, this._rowNumTemplate = number4, this._cellTemplates = this._columns.map((column, index) => {
             let cell = document.createElement("div");
@@ -33941,14 +33941,14 @@ ${description}` : label4)
           while (this._byKey.has(key) || this._baseline.has(key));
           return key;
         }
-        _makeRecord(row) {
-          let data = row && typeof row == "object" ? { ...row } : {}, key = this._resolveKey(data);
+        _makeRecord(row2) {
+          let data = row2 && typeof row2 == "object" ? { ...row2 } : {}, key = this._resolveKey(data);
           return key !== null && this._byKey.has(String(key)) && (console.warn(`[DataGrid] duplicate row key "${String(key)}"; a generated key is used`), key = null), key === null && (key = this._generateKey()), this._recordSeq += 1, { uid: this._recordSeq, key, keyStr: String(key), data, touched: /* @__PURE__ */ new Set() };
         }
         _ingest(rows) {
-          this._records = [], this._byKey = /* @__PURE__ */ new Map(), (Array.isArray(rows) ? rows : []).forEach((row) => {
-            if (!row || typeof row != "object") return;
-            let record = this._makeRecord(row);
+          this._records = [], this._byKey = /* @__PURE__ */ new Map(), (Array.isArray(rows) ? rows : []).forEach((row2) => {
+            if (!row2 || typeof row2 != "object") return;
+            let record = this._makeRecord(row2);
             this._recompute(record), this._records.push(record), this._byKey.set(record.keyStr, record);
           }), this._reindex();
         }
@@ -34042,8 +34042,8 @@ ${description}` : label4)
           return [...patches].map(([record, patch]) => ({ record, patch }));
         }
         _eachCell(rect, callback) {
-          for (let row = rect.top; row <= rect.bottom; row += 1) {
-            let record = this._records[row];
+          for (let row2 = rect.top; row2 <= rect.bottom; row2 += 1) {
+            let record = this._records[row2];
             if (!record) continue;
             let rowCopy = this._rowCopy(record);
             for (let col = rect.left; col <= rect.right; col += 1) callback(record, this._columns[col], rowCopy);
@@ -34160,21 +34160,21 @@ ${description}` : label4)
           this._frameRequest = typeof requestAnimationFrame == "function" ? { raf: requestAnimationFrame(run2) } : { timer: setTimeout(run2, 16) };
         }
         _cancelScheduled() {
-          let request = this._frameRequest;
-          request && (request.raf !== void 0 && typeof cancelAnimationFrame == "function" && cancelAnimationFrame(request.raf), request.timer !== void 0 && clearTimeout(request.timer), this._frameRequest = null);
+          let request2 = this._frameRequest;
+          request2 && (request2.raf !== void 0 && typeof cancelAnimationFrame == "function" && cancelAnimationFrame(request2.raf), request2.timer !== void 0 && clearTimeout(request2.timer), this._frameRequest = null);
         }
         _createRow(record, index, context2) {
-          let row = this._rowTemplate.cloneNode(!1);
-          row.setAttribute("aria-rowindex", String(index + 2)), row.dataset.rowKey = record.keyStr, this._virtual && (row.style.top = `${index * this._rowHeight}px`);
-          let entry = { el: row, record, index, rowNum: null, cells: [], parts: [], added: !1 };
+          let row2 = this._rowTemplate.cloneNode(!1);
+          row2.setAttribute("aria-rowindex", String(index + 2)), row2.dataset.rowKey = record.keyStr, this._virtual && (row2.style.top = `${index * this._rowHeight}px`);
+          let entry = { el: row2, record, index, rowNum: null, cells: [], parts: [], added: !1 };
           if (this.options.showRowNumbers) {
             let number4 = this._rowNumTemplate.cloneNode(!1);
-            number4.textContent = String(index + 1), row.appendChild(number4), entry.rowNum = number4;
+            number4.textContent = String(index + 1), row2.appendChild(number4), entry.rowNum = number4;
           }
           let rowCopy = this._rowCopy(record);
           return this._columns.forEach((column, col) => {
             let cell = this._cellTemplates[col].cloneNode(!0);
-            row.appendChild(cell), entry.cells.push(cell), entry.parts.push({ value: cell.firstChild, box: null, mark: null, sr: null, err: null, state: INITIAL_CELL_STATE }), this._syncCell(entry, col, index, context2, rowCopy);
+            row2.appendChild(cell), entry.cells.push(cell), entry.parts.push({ value: cell.firstChild, box: null, mark: null, sr: null, err: null, state: INITIAL_CELL_STATE }), this._syncCell(entry, col, index, context2, rowCopy);
           }), this._syncRowState(entry), entry;
         }
         _syncRowMeta(entry, index) {
@@ -34346,13 +34346,13 @@ ${description}` : label4)
             this._ui.send("SET_ACTIVE", { active: null, anchor: null });
             return;
           }
-          let row = previous ? Math.min(previous.rowIndex, this._records.length - 1) : 0, col = previous ? Math.min(previous.colIndex, this._columns.length - 1) : 0, active2 = { key: this._records[row].keyStr, col };
+          let row2 = previous ? Math.min(previous.rowIndex, this._records.length - 1) : 0, col = previous ? Math.min(previous.colIndex, this._columns.length - 1) : 0, active2 = { key: this._records[row2].keyStr, col };
           this._ui.send("SET_ACTIVE", { active: active2, anchor: active2 });
         }
         _setActive(rowIndex, colIndex, { extend = !1, focus = !0 } = {}) {
           if (this._destroyed || !this._records.length || !this._columns.length) return;
-          let row = clamp3(rowIndex, 0, this._records.length - 1), col = clamp3(colIndex, 0, this._columns.length - 1), before = this._syncContext(), state3 = this._ui.snapshot(), active2 = { key: this._records[row].keyStr, col }, anchor = extend && (state3.anchor || state3.active) || active2;
-          this._selectAll = !1, this._ui.send("SET_ACTIVE", { active: active2, anchor }), (focus || this._virtual) && this._revealRow(row), this._virtual && this._renderWindow(), this._syncSelectionChange(before, this._syncContext()), focus && this._focusActive(), this._updateStatus();
+          let row2 = clamp3(rowIndex, 0, this._records.length - 1), col = clamp3(colIndex, 0, this._columns.length - 1), before = this._syncContext(), state3 = this._ui.snapshot(), active2 = { key: this._records[row2].keyStr, col }, anchor = extend && (state3.anchor || state3.active) || active2;
+          this._selectAll = !1, this._ui.send("SET_ACTIVE", { active: active2, anchor }), (focus || this._virtual) && this._revealRow(row2), this._virtual && this._renderWindow(), this._syncSelectionChange(before, this._syncContext()), focus && this._focusActive(), this._updateStatus();
         }
         /** 選取範圍設為 active 與 anchor 圍成的矩形（焦點留在 active）。 */
         _setSelection(active2, anchor) {
@@ -34388,10 +34388,10 @@ ${description}` : label4)
           top < scrollTop ? frame2.scrollTop = top : top + rowHeight > scrollTop + visible && (frame2.scrollTop = top + rowHeight - visible);
         }
         _revealColumn(cell) {
-          let frame2 = this._frame, width = cell.offsetWidth;
-          if (!width) return;
+          let frame2 = this._frame, width2 = cell.offsetWidth;
+          if (!width2) return;
           let left = cell.offsetLeft, sticky = this.options.showRowNumbers ? ROW_NUMBER_WIDTH : 0;
-          left < frame2.scrollLeft + sticky ? frame2.scrollLeft = Math.max(0, left - sticky) : left + width > frame2.scrollLeft + frame2.clientWidth && (frame2.scrollLeft = left + width - frame2.clientWidth);
+          left < frame2.scrollLeft + sticky ? frame2.scrollLeft = Math.max(0, left - sticky) : left + width2 > frame2.scrollLeft + frame2.clientWidth && (frame2.scrollLeft = left + width2 - frame2.clientWidth);
         }
         _pageSize() {
           let visible = this._scrollsInternally ? this._viewportHeight() - this._headerHeight() : 0, rows = Math.floor(visible / this._rowHeight);
@@ -34432,8 +34432,8 @@ ${description}` : label4)
           if (event.isComposing || typeof event.key != "string") return;
           let position2 = this._activePosition();
           if (!position2) return;
-          let ctrl = event.ctrlKey || event.metaKey, { rowIndex, colIndex } = position2, lastRow = this._records.length - 1, lastCol = this._columns.length - 1, go = (row, col) => {
-            event.preventDefault(), this._setActive(row, col, { extend: event.shiftKey, focus: !0 });
+          let ctrl = event.ctrlKey || event.metaKey, { rowIndex, colIndex } = position2, lastRow = this._records.length - 1, lastCol = this._columns.length - 1, go = (row2, col) => {
+            event.preventDefault(), this._setActive(row2, col, { extend: event.shiftKey, focus: !0 });
           };
           switch (event.key) {
             case "ArrowUp":
@@ -34659,8 +34659,8 @@ ${description}` : label4)
           let record = this._records[context2.activeIndex], column = this._columns[context2.activeCol];
           if (this._isReadonly(record, column)) return;
           let next = parseBoolean(record.data[column.key]) !== !0, patches = /* @__PURE__ */ new Map();
-          this._eachCell(context2.rect, (row, col, rowCopy) => {
-            col.type === "checkbox" && !this._isReadonly(row, col, rowCopy) && (this._patchFor(patches, row)[col.key] = next);
+          this._eachCell(context2.rect, (row2, col, rowCopy) => {
+            col.type === "checkbox" && !this._isReadonly(row2, col, rowCopy) && (this._patchFor(patches, row2)[col.key] = next);
           }), this._applyPatches(this._patchList(patches), { user: !0 });
         }
         /** Delete / Backspace / 剪下：清除選取範圍內可編輯儲存格（checkbox 設為 false，其餘設為 null）。 */
@@ -34766,13 +34766,13 @@ ${description}` : label4)
             if (!allowAdd) return;
             rect = { top: 0, left: 0, bottom: 0, right: 0 };
           }
-          let width = data.reduce((max, row) => Math.max(max, row.length), 0), fill = data.length === 1 && width === 1 && (rect.top !== rect.bottom || rect.left !== rect.right), existing = this._records.length, created = [], patches = /* @__PURE__ */ new Map(), recordAt = (index) => index < existing ? this._records[index] : created[index - existing], put = (record, column, raw2) => {
+          let width2 = data.reduce((max, row2) => Math.max(max, row2.length), 0), fill = data.length === 1 && width2 === 1 && (rect.top !== rect.bottom || rect.left !== rect.right), existing = this._records.length, created = [], patches = /* @__PURE__ */ new Map(), recordAt = (index) => index < existing ? this._records[index] : created[index - existing], put2 = (record, column, raw2) => {
             this._isReadonly(record, column) || (this._patchFor(patches, record)[column.key] = this._coercePaste(column, raw2));
           }, appliedRows = 0, appliedCols = 0, truncatedRows = 0;
           if (fill)
-            this._eachCell(rect, (record, column) => put(record, column, data[0][0])), appliedRows = rect.bottom - rect.top + 1, appliedCols = rect.right - rect.left + 1;
+            this._eachCell(rect, (record, column) => put2(record, column, data[0][0])), appliedRows = rect.bottom - rect.top + 1, appliedCols = rect.right - rect.left + 1;
           else {
-            appliedCols = Math.min(width, colCount - rect.left);
+            appliedCols = Math.min(width2, colCount - rect.left);
             for (let offset = 0; offset < data.length; offset += 1) {
               let rowIndex = rect.top + offset;
               if (rowIndex >= existing + created.length) {
@@ -34786,7 +34786,7 @@ ${description}` : label4)
               let record = recordAt(rowIndex);
               appliedRows += 1, data[offset].forEach((raw2, index) => {
                 let colIndex = rect.left + index;
-                colIndex < colCount && put(record, this._columns[colIndex], raw2);
+                colIndex < colCount && put2(record, this._columns[colIndex], raw2);
               });
             }
           }
@@ -34800,7 +34800,7 @@ ${description}` : label4)
             startRowKey: startRecord ? startRecord.key : null,
             startKey: this._columns[rect.left].key,
             rows: data.length,
-            cols: width,
+            cols: width2,
             appliedRows,
             appliedCols,
             addedRows: created.length,
@@ -34900,10 +34900,10 @@ ${description}` : label4)
       let { rows } = parsed;
       if (partial && !parsed.truncated && rows.length > 1 && (rows = rows.slice(0, -1)), !rows.length) continue;
       let widths = /* @__PURE__ */ new Map();
-      rows.forEach((row) => widths.set(row.length, (widths.get(row.length) || 0) + 1));
+      rows.forEach((row2) => widths.set(row2.length, (widths.get(row2.length) || 0) + 1));
       let mode = 0, modeCount = 0;
-      for (let [width, count] of widths)
-        (count > modeCount || count === modeCount && width > mode) && (mode = width, modeCount = count);
+      for (let [width2, count] of widths)
+        (count > modeCount || count === modeCount && width2 > mode) && (mode = width2, modeCount = count);
       if (mode < 2) continue;
       let score = modeCount / rows.length * 1e3 + Math.min(mode, 999);
       score > bestScore && (best = delimiter, bestScore = score);
@@ -35444,14 +35444,14 @@ ${description}` : label4)
           let result = { valid: [], rowNumbers: [], invalid: [], byIndex: /* @__PURE__ */ new Map() };
           if (!this._data) return result;
           let { mapping } = this._snap(), { rows, lines, rowErrors, columnCount } = this._data;
-          return rows.forEach((row, index) => {
+          return rows.forEach((row2, index) => {
             let rowNumber = lines[index], errors2 = [], raw2 = {};
             for (let field3 of this._fields) {
               let column = mapping[field3.key];
-              raw2[field3.key] = column == null ? "" : String(row[column] ?? "").trim();
+              raw2[field3.key] = column == null ? "" : String(row2[column] ?? "").trim();
             }
             let parseError = rowErrors.get(index);
-            if (parseError && errors2.push({ field: null, message: i18n_default.t(`importWizard.errors.${parseError.code}`) }), row.length !== columnCount && errors2.push({ field: null, message: i18n_default.t("importWizard.errors.columnCount", { expected: columnCount, actual: row.length }) }), errors2.length) {
+            if (parseError && errors2.push({ field: null, message: i18n_default.t(`importWizard.errors.${parseError.code}`) }), row2.length !== columnCount && errors2.push({ field: null, message: i18n_default.t("importWizard.errors.columnCount", { expected: columnCount, actual: row2.length }) }), errors2.length) {
               result.invalid.push({ row: rowNumber, values: raw2, errors: errors2 }), result.byIndex.set(index, { rowLevel: !0, fields: /* @__PURE__ */ new Map() });
               return;
             }
@@ -35496,14 +35496,14 @@ ${description}` : label4)
         _createElement() {
           let root = document.createElement("div");
           root.className = "cl-import-wizard", root.setAttribute("role", "group"), root.style.cssText = "position:relative;display:flex;flex-direction:column;gap:16px;width:100%;max-width:100%;min-width:0;box-sizing:border-box;padding:16px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-lg);background:var(--cl-bg);color:var(--cl-text);font-family:var(--cl-font-family);font-size:var(--cl-font-size-md);";
-          let progress2 = document.createElement("div");
-          progress2.className = "cl-import-wizard__progress", this._stepper = new Stepper({ steps: this._stepDefs(), current: 0, size: "small" }), this._stepper.mount(progress2);
+          let progress3 = document.createElement("div");
+          progress3.className = "cl-import-wizard__progress", this._stepper = new Stepper({ steps: this._stepDefs(), current: 0, size: "small" }), this._stepper.mount(progress3);
           let panel = document.createElement("div");
           panel.className = "cl-import-wizard__panel", panel.style.cssText = "display:flex;flex-direction:column;gap:12px;min-width:0;", this._panel = panel;
           let footer = document.createElement("div");
           footer.className = "cl-import-wizard__footer", footer.style.cssText = "display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:center;gap:8px;padding-top:12px;border-top:1px solid var(--cl-border-light);", this._footer = footer;
           let live = document.createElement("div");
-          return live.className = "cl-import-wizard__live", live.setAttribute("role", "status"), live.setAttribute("aria-live", "polite"), live.setAttribute("aria-atomic", "true"), live.style.cssText = VISUALLY_HIDDEN4, this._live = live, root.append(progress2, panel, footer, live), root;
+          return live.className = "cl-import-wizard__live", live.setAttribute("role", "status"), live.setAttribute("aria-live", "polite"), live.setAttribute("aria-atomic", "true"), live.style.cssText = VISUALLY_HIDDEN4, this._live = live, root.append(progress3, panel, footer, live), root;
         }
         _announce(message) {
           this._live.textContent = "", this._live.textContent = message;
@@ -35632,8 +35632,8 @@ ${description}` : label4)
             this._paragraph(i18n_default.t("importWizard.mapping.hint"), "cl-import-wizard__hint", "muted")
           ], columns = (this._data?.headers ?? []).map((_, index) => ({ value: index, label: this._columnLabel(index) })), missing = new Set(state3.mappingError ? this._missingRequired(state3).map((field3) => field3.key) : []), list = document.createElement("div");
           return list.className = "cl-import-wizard__mapping", list.style.cssText = "display:flex;flex-direction:column;gap:10px;min-width:0;", this._fields.forEach((field3, index) => {
-            let row = document.createElement("div");
-            row.className = "cl-import-wizard__mapping-row", row.dataset.field = field3.key, row.style.cssText = "display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;min-width:0;";
+            let row2 = document.createElement("div");
+            row2.className = "cl-import-wizard__mapping-row", row2.dataset.field = field3.key, row2.style.cssText = "display:flex;flex-wrap:wrap;align-items:flex-start;gap:8px 12px;min-width:0;";
             let label4 = document.createElement("span");
             if (label4.className = "cl-import-wizard__field-label", label4.style.cssText = "flex:0 0 160px;max-width:100%;padding-top:6px;font-weight:600;overflow-wrap:anywhere;", label4.textContent = field3.label, field3.required) {
               let mark2 = document.createElement("span");
@@ -35651,7 +35651,7 @@ ${description}` : label4)
             });
             dropdown.mount(host), dropdown.input && (dropdown.input.setAttribute("aria-label", i18n_default.t("importWizard.mapping.fieldLabel", { field: field3.label })), dropdown.input.dataset.focusKey = `map-${index}`, field3.required && dropdown.input.setAttribute("aria-required", "true")), missing.has(field3.key) && dropdown.setError(i18n_default.t("importWizard.mapping.required"));
             let sample = document.createElement("span");
-            sample.className = "cl-import-wizard__sample", sample.style.cssText = "flex:1 1 160px;min-width:0;padding-top:6px;font-size:var(--cl-font-size-sm);color:var(--cl-text-muted);overflow-wrap:anywhere;", row.append(label4, host, sample), list.appendChild(row), this._children.push(dropdown), this._mappingViews.set(field3.key, { dropdown, sample }), this._updateSample(field3.key, state3.mapping[field3.key]);
+            sample.className = "cl-import-wizard__sample", sample.style.cssText = "flex:1 1 160px;min-width:0;padding-top:6px;font-size:var(--cl-font-size-sm);color:var(--cl-text-muted);overflow-wrap:anywhere;", row2.append(label4, host, sample), list.appendChild(row2), this._children.push(dropdown), this._mappingViews.set(field3.key, { dropdown, sample }), this._updateSample(field3.key, state3.mapping[field3.key]);
           }), content.push(list), state3.mappingError && missing.size && content.push(this._alert(this._missingText(state3), "cl-import-wizard__mapping-error")), {
             content,
             buttons: [
@@ -35666,8 +35666,8 @@ ${description}` : label4)
           };
         }
         _missingText(state3 = this._snap()) {
-          let labels2 = this._missingRequired(state3).map((field3) => field3.label);
-          return i18n_default.t("importWizard.mapping.missingRequired", { fields: labels2.join(i18n_default.t("importWizard.mapping.fieldSeparator")) });
+          let labels3 = this._missingRequired(state3).map((field3) => field3.label);
+          return i18n_default.t("importWizard.mapping.missingRequired", { fields: labels3.join(i18n_default.t("importWizard.mapping.fieldSeparator")) });
         }
         _updateSample(key, column) {
           let view = this._mappingViews.get(key);
@@ -35692,14 +35692,14 @@ ${description}` : label4)
             title.setAttribute("role", "heading"), title.setAttribute("aria-level", "4"), title.textContent = i18n_default.t("importWizard.preview.errorsHeading"), title.style.cssText = "font-weight:600;font-size:var(--cl-font-size-md);";
             let list = document.createElement("ul");
             list.className = "cl-import-wizard__error-list", list.style.cssText = "margin:0;padding-left:20px;max-height:180px;overflow:auto;font-size:var(--cl-font-size-sm);color:var(--cl-danger);";
-            let labels2 = new Map(this._fields.map((field3) => [field3.key, field3.label])), total = 0;
+            let labels3 = new Map(this._fields.map((field3) => [field3.key, field3.label])), total = 0;
             for (let entry of invalid)
               for (let error of entry.errors) {
                 if (total += 1, total > MAX_LISTED_ERRORS) continue;
                 let item = document.createElement("li");
                 item.textContent = i18n_default.t("importWizard.preview.errorItem", {
                   row: entry.row,
-                  field: error.field === null ? i18n_default.t("importWizard.preview.rowLevel") : labels2.get(error.field),
+                  field: error.field === null ? i18n_default.t("importWizard.preview.rowLevel") : labels3.get(error.field),
                   message: error.message
                 }), list.appendChild(item);
               }
@@ -35735,13 +35735,13 @@ ${description}` : label4)
           }), thead.appendChild(headRow), table.appendChild(thead);
           let tbody = document.createElement("tbody"), { mapping } = state3, fragment = document.createDocumentFragment();
           for (let index = 0; index < count; index += 1) {
-            let row = rows[index], status2 = byIndex.get(index), tr2 = document.createElement("tr");
+            let row2 = rows[index], status2 = byIndex.get(index), tr2 = document.createElement("tr");
             status2 && (tr2.dataset.invalid = "true");
             let th = document.createElement("th");
             th.scope = "row", th.textContent = String(this._data.lines[index]), th.style.cssText = `${cellStyle}font-weight:400;color:${status2?.rowLevel ? "var(--cl-danger)" : "var(--cl-text-muted)"};`, tr2.appendChild(th);
             for (let field3 of this._fields) {
               let td = document.createElement("td"), column = mapping[field3.key];
-              td.textContent = column == null ? "" : String(row[column] ?? "").trim(), td.style.cssText = cellStyle;
+              td.textContent = column == null ? "" : String(row2[column] ?? "").trim(), td.style.cssText = cellStyle;
               let message = status2?.fields.get(field3.key);
               message && (td.dataset.invalid = "true", td.title = message, td.style.color = "var(--cl-danger)", td.style.fontWeight = "600", td.style.background = "var(--cl-bg-danger-light)"), tr2.appendChild(td);
             }
@@ -35817,7 +35817,7 @@ ${description}` : label4)
           this._send("IMPORTING"), this._render({ keepFocus: !0 }), this._announce(i18n_default.t("importWizard.confirm.busy"));
           let result;
           try {
-            result = typeof this.options.onImport == "function" ? await this.options.onImport(valid.map((row) => ({ ...row })), {
+            result = typeof this.options.onImport == "function" ? await this.options.onImport(valid.map((row2) => ({ ...row2 })), {
               invalidRows: invalid.map((entry) => ({ row: entry.row, values: { ...entry.values }, errors: entry.errors.map((error) => ({ ...error })) })),
               mapping: this.getMapping(),
               headers: [...this._data?.headers ?? []],
@@ -35870,7 +35870,7 @@ ${description}` : label4)
         getRows() {
           let { valid, invalid } = this._validate();
           return {
-            valid: valid.map((row) => ({ ...row })),
+            valid: valid.map((row2) => ({ ...row2 })),
             invalid: invalid.map((entry) => ({ row: entry.row, values: { ...entry.values }, errors: entry.errors.map((error) => ({ ...error })) }))
           };
         }
@@ -36019,19 +36019,19 @@ ${description}` : label4)
         }
         // ── 設定正規化 ────────────────────────────────────────
         _resolvePage() {
-          let size3 = normalizePageSize(this.options.pageSize), orientation = normalizeOrientation(this.options.orientation), margin = normalizeMargin(this.options.margin);
-          size3 || console.warn(`[PrintLayout] 不支援的 pageSize "${this.options.pageSize}"，改用 A4`), orientation || console.warn(`[PrintLayout] 不支援的 orientation "${this.options.orientation}"，改用 portrait`), margin || console.warn(`[PrintLayout] 不支援的 margin "${this.options.margin}"，改用 15mm（可用值：${MARGINS.join(", ")}）`);
+          let size3 = normalizePageSize(this.options.pageSize), orientation = normalizeOrientation(this.options.orientation), margin2 = normalizeMargin(this.options.margin);
+          size3 || console.warn(`[PrintLayout] 不支援的 pageSize "${this.options.pageSize}"，改用 A4`), orientation || console.warn(`[PrintLayout] 不支援的 orientation "${this.options.orientation}"，改用 portrait`), margin2 || console.warn(`[PrintLayout] 不支援的 margin "${this.options.margin}"，改用 15mm（可用值：${MARGINS.join(", ")}）`);
           let page2 = {
             size: size3 || "A4",
             orientation: orientation || "portrait",
-            margin: margin || "15mm"
+            margin: margin2 || "15mm"
           };
           return page2.key = `${page2.size.toLowerCase()}-${page2.orientation}-${page2.margin}`, page2;
         }
         // ── 建構與渲染 ────────────────────────────────────────
         _createElement() {
-          let { size: size3, orientation, margin, key } = this._page, root = document.createElement("div");
-          if (root.className = "b4a-print-layout", root.dataset.pageSize = size3, root.dataset.orientation = orientation, root.dataset.margin = margin, root.setAttribute("data-b4a-page", key), root.style.cssText = ROOT_CSS5, this._printButton = null, this._printLabel = null, this.options.printButton) {
+          let { size: size3, orientation, margin: margin2, key } = this._page, root = document.createElement("div");
+          if (root.className = "b4a-print-layout", root.dataset.pageSize = size3, root.dataset.orientation = orientation, root.dataset.margin = margin2, root.setAttribute("data-b4a-page", key), root.style.cssText = ROOT_CSS5, this._printButton = null, this._printLabel = null, this.options.printButton) {
             let toolbar = document.createElement("div");
             toolbar.className = "b4a-print-layout__toolbar", toolbar.style.cssText = TOOLBAR_CSS;
             let button6 = document.createElement("button");
@@ -36053,8 +36053,8 @@ ${description}` : label4)
         _applyPreview(root, sheet2) {
           let preview = !!this.options.preview;
           if (root.dataset.preview = String(preview), !preview) return;
-          let { size: size3, orientation, margin } = this._page, [shortSide, longSide] = PAGE_SIZES[size3], width = orientation === "landscape" ? longSide : shortSide, height = orientation === "landscape" ? shortSide : longSide;
-          root.style.background = "var(--cl-bg-secondary)", root.style.padding = "16px", root.style.overflowX = "auto", sheet2.style.width = `${width}mm`, sheet2.style.minHeight = `${height}mm`, sheet2.style.padding = margin === "0" ? "0" : margin, sheet2.style.margin = "0 auto", sheet2.style.background = "var(--cl-bg)", sheet2.style.boxShadow = "var(--cl-shadow-md)";
+          let { size: size3, orientation, margin: margin2 } = this._page, [shortSide, longSide] = PAGE_SIZES[size3], width2 = orientation === "landscape" ? longSide : shortSide, height2 = orientation === "landscape" ? shortSide : longSide;
+          root.style.background = "var(--cl-bg-secondary)", root.style.padding = "16px", root.style.overflowX = "auto", sheet2.style.width = `${width2}mm`, sheet2.style.minHeight = `${height2}mm`, sheet2.style.padding = margin2 === "0" ? "0" : margin2, sheet2.style.margin = "0 auto", sheet2.style.background = "var(--cl-bg)", sheet2.style.boxShadow = "var(--cl-shadow-md)";
         }
         _renderHeader() {
           let header = this._header;
@@ -37628,8 +37628,8 @@ ${description}` : label4)
           target.addEventListener(type, handler), this._offs.push(() => target.removeEventListener(type, handler));
         }
         _createElement() {
-          let { label: label4, ariaLabel, required, separator, clearable, width, format } = this.options, t2 = (key) => i18n_default.t(`dateTimeRangePicker.${key}`), root = document.createElement("div");
-          if (root.className = "datetime-range-picker", root.setAttribute("role", "group"), root.style.cssText = "display:block;max-width:100%;box-sizing:border-box;font-family:var(--cl-font-family);", root.style.width = typeof width == "number" ? `${width}px` : String(width || ""), label4) {
+          let { label: label4, ariaLabel, required, separator, clearable, width: width2, format } = this.options, t2 = (key) => i18n_default.t(`dateTimeRangePicker.${key}`), root = document.createElement("div");
+          if (root.className = "datetime-range-picker", root.setAttribute("role", "group"), root.style.cssText = "display:block;max-width:100%;box-sizing:border-box;font-family:var(--cl-font-family);", root.style.width = typeof width2 == "number" ? `${width2}px` : String(width2 || ""), label4) {
             let labelEl = document.createElement("div");
             if (labelEl.className = "datetime-range-picker__label", labelEl.id = nextUid("datetime-range-picker-label"), labelEl.textContent = String(label4), labelEl.style.cssText = "display:block;margin-bottom:4px;font-size:var(--cl-font-size-md);font-weight:500;color:var(--cl-text);", required) {
               let mark2 = document.createElement("span");
@@ -37638,8 +37638,8 @@ ${description}` : label4)
             root.appendChild(labelEl), root.setAttribute("aria-labelledby", labelEl.id);
           } else
             root.setAttribute("aria-label", String(ariaLabel || t2("groupLabel")));
-          let row = document.createElement("div");
-          row.className = "datetime-range-picker__row", row.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;", this._pickers = {}, this._bridges = {};
+          let row2 = document.createElement("div");
+          row2.className = "datetime-range-picker__row", row2.style.cssText = "display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;", this._pickers = {}, this._bridges = {};
           let createEnd = (which) => {
             let group3 = document.createElement("div");
             group3.className = `datetime-range-picker__${which}`, group3.style.cssText = "flex:1 1 260px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0;";
@@ -37658,17 +37658,17 @@ ${description}` : label4)
               minuteStep: this._minuteStep,
               onChange: () => this._handlePick(which, "Time")
             });
-            timePicker.mount(timeSlot), group3.append(dateSlot, timeSlot), row.appendChild(group3), this._pickers[`${which}Date`] = datePicker, this._pickers[`${which}Time`] = timePicker, this._bridges[`${which}Date`] = enhanceDatePicker(datePicker, { label: t2(`${which}Date`) }), this._bridges[`${which}Time`] = enhanceTimePicker(timePicker, { label: t2(`${which}Time`) });
+            timePicker.mount(timeSlot), group3.append(dateSlot, timeSlot), row2.appendChild(group3), this._pickers[`${which}Date`] = datePicker, this._pickers[`${which}Time`] = timePicker, this._bridges[`${which}Date`] = enhanceDatePicker(datePicker, { label: t2(`${which}Date`) }), this._bridges[`${which}Time`] = enhanceTimePicker(timePicker, { label: t2(`${which}Time`) });
           };
           createEnd("start");
           let separatorEl = document.createElement("span");
-          if (separatorEl.className = "datetime-range-picker__separator", separatorEl.textContent = String(separator ?? ""), separatorEl.style.cssText = "flex:0 0 auto;font-size:var(--cl-font-size-md);color:var(--cl-text-secondary);", row.appendChild(separatorEl), createEnd("end"), this.startDatePicker = this._pickers.startDate, this.startTimePicker = this._pickers.startTime, this.endDatePicker = this._pickers.endDate, this.endTimePicker = this._pickers.endTime, Object.values(this._bridges).forEach((bridge) => bridge.setRequired(required)), this._clearButton = null, clearable) {
+          if (separatorEl.className = "datetime-range-picker__separator", separatorEl.textContent = String(separator ?? ""), separatorEl.style.cssText = "flex:0 0 auto;font-size:var(--cl-font-size-md);color:var(--cl-text-secondary);", row2.appendChild(separatorEl), createEnd("end"), this.startDatePicker = this._pickers.startDate, this.startTimePicker = this._pickers.startTime, this.endDatePicker = this._pickers.endDate, this.endTimePicker = this._pickers.endTime, Object.values(this._bridges).forEach((bridge) => bridge.setRequired(required)), this._clearButton = null, clearable) {
             let clearButton = document.createElement("button");
             clearButton.type = "button", clearButton.className = "datetime-range-picker__clear", clearButton.textContent = t2("clear"), clearButton.style.cssText = "flex:0 0 auto;padding:4px 10px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-sm);background:var(--cl-bg);color:var(--cl-text-secondary);font-family:inherit;font-size:var(--cl-font-size-sm);cursor:pointer;", this._on(clearButton, "click", () => {
               this.clear(), this.startDatePicker.inputWrapper.focus();
-            }), row.appendChild(clearButton), this._clearButton = clearButton;
+            }), row2.appendChild(clearButton), this._clearButton = clearButton;
           }
-          return root.appendChild(row), this._row = row, root;
+          return root.appendChild(row2), this._row = row2, root;
         }
         _parse(value) {
           if (value == null || value === "") return { ok: !0, parts: { ...EMPTY_PARTS } };
@@ -38973,14 +38973,14 @@ ${description}` : label4)
           let tip = this._tooltip;
           tip.textContent = "";
           let rows = typeof content == "string" ? [{ label: "", value: content }] : content;
-          for (let row of rows) {
+          for (let row2 of rows) {
             let line = document.createElement("div");
-            if (line.style.cssText = "display: flex; gap: 8px; justify-content: space-between; align-items: baseline;", row.label) {
+            if (line.style.cssText = "display: flex; gap: 8px; justify-content: space-between; align-items: baseline;", row2.label) {
               let l = document.createElement("span");
-              l.textContent = row.label, l.style.cssText = "color: var(--cl-text-secondary); flex: 0 0 auto;", line.appendChild(l);
+              l.textContent = row2.label, l.style.cssText = "color: var(--cl-text-secondary); flex: 0 0 auto;", line.appendChild(l);
             }
             let v = document.createElement("span");
-            v.textContent = row.value != null ? String(row.value) : "", v.style.cssText = "font-weight: 600; color: var(--cl-text); overflow-wrap: anywhere;", line.appendChild(v), tip.appendChild(line);
+            v.textContent = row2.value != null ? String(row2.value) : "", v.style.cssText = "font-weight: 600; color: var(--cl-text); overflow-wrap: anywhere;", line.appendChild(v), tip.appendChild(line);
           }
         }
         _positionTooltip(x, y) {
@@ -38995,8 +38995,8 @@ ${description}` : label4)
         }
         /* ── 排版/繪圖輔助(子類共用)── */
         /** 解析 token 目前實際值(每次 draw 時呼叫,吃到最新主題)。 */
-        tokens(names) {
-          return resolveTokens(names, this.element);
+        tokens(names2) {
+          return resolveTokens(names2, this.element);
         }
         /** 取字型字串(canvas ctx.font 用;吃 --cl-font-family 系 token)。 */
         font(sizePx = 12, weight = 400) {
@@ -39099,7 +39099,7 @@ ${description}` : label4)
         }
         /** { labels, series } → 類別欄 + 每系列一欄(子類共用)。 */
         _a11ySeriesTable(data, { unit = "" } = {}) {
-          let labels2 = data && Array.isArray(data.labels) ? data.labels : [], series = (data && Array.isArray(data.series) ? data.series : []).filter((s3) => s3 && Array.isArray(s3.data)), columns = [
+          let labels3 = data && Array.isArray(data.labels) ? data.labels : [], series = (data && Array.isArray(data.series) ? data.series : []).filter((s3) => s3 && Array.isArray(s3.data)), columns = [
             { key: "category", label: i18n_default.t("canvasChart.category"), rowHeader: !0 },
             ...series.map((s3, i) => ({
               key: `s${i}`,
@@ -39109,11 +39109,11 @@ ${description}` : label4)
             }))
           ];
           if (!series.length) return { columns, rows: [] };
-          let rows = labels2.map((category, li) => {
-            let row = { category };
+          let rows = labels3.map((category, li) => {
+            let row2 = { category };
             return series.forEach((s3, i) => {
-              row[`s${i}`] = s3.data[li];
-            }), row;
+              row2[`s${i}`] = s3.data[li];
+            }), row2;
           });
           return { columns, rows };
         }
@@ -39179,8 +39179,8 @@ ${description}` : label4)
           }
           if (a.mode === mode) return;
           a.mode === "visible" && this._a11yUnpin(a), a.mode = mode;
-          let w2 = a.wrap;
-          w2.dataset.mode = mode, mode === "visible" ? (w2.style.cssText = A11Y_VISIBLE_CSS, w2.setAttribute("role", "region"), w2.setAttribute("tabindex", "0"), w2.setAttribute("aria-labelledby", a.captionId), a.table.style.cssText = A11Y_TABLE_CSS) : (w2.style.cssText = A11Y_HIDDEN_CSS, w2.removeAttribute("role"), w2.removeAttribute("tabindex"), w2.removeAttribute("aria-labelledby"), a.table.style.cssText = ""), this._a11yMarkDirty();
+          let w3 = a.wrap;
+          w3.dataset.mode = mode, mode === "visible" ? (w3.style.cssText = A11Y_VISIBLE_CSS, w3.setAttribute("role", "region"), w3.setAttribute("tabindex", "0"), w3.setAttribute("aria-labelledby", a.captionId), a.table.style.cssText = A11Y_TABLE_CSS) : (w3.style.cssText = A11Y_HIDDEN_CSS, w3.removeAttribute("role"), w3.removeAttribute("tabindex"), w3.removeAttribute("aria-labelledby"), a.table.style.cssText = ""), this._a11yMarkDirty();
         }
         /** 移除資料表、語系監聽、可見模式的高度固定,並還原 canvas ARIA(destroy / 關閉時)。 */
         _a11yTeardown() {
@@ -39239,9 +39239,9 @@ ${description}` : label4)
             tbody.appendChild(note2(i18n_default.t("canvasChart.empty")));
           else {
             for (let i = 0; i < shown; i++) {
-              let row = rows[i] && typeof rows[i] == "object" ? rows[i] : {}, tr2 = document.createElement("tr");
+              let row2 = rows[i] && typeof rows[i] == "object" ? rows[i] : {}, tr2 = document.createElement("tr");
               for (let col of columns) {
-                let value = row[col.key], cell = document.createElement(col.rowHeader ? "th" : "td");
+                let value = row2[col.key], cell = document.createElement(col.rowHeader ? "th" : "td");
                 if (col.rowHeader && cell.setAttribute("scope", "row"), cell.textContent = a11yCellText(value, col, lang), visible) {
                   let numeric = a11yNumericColumn(col) || typeof value == "number";
                   cell.style.cssText = (col.rowHeader ? A11Y_TH_ROW_CSS : A11Y_TD_CSS) + (numeric ? A11Y_NUM_CSS : "");
@@ -39281,16 +39281,16 @@ ${description}` : label4)
          */
         exportPNG(scale = 2) {
           (this._released || !this.canvas.width || !this.canvas.height) && this._renderNow();
-          let w2 = this._lastSize ? this._lastSize.w : this._canvasWrap.clientWidth, h2 = this._lastSize ? this._lastSize.h : this._canvasWrap.clientHeight, off = document.createElement("canvas");
-          off.width = Math.round(w2 * scale), off.height = Math.round(h2 * scale);
+          let w3 = this._lastSize ? this._lastSize.w : this._canvasWrap.clientWidth, h2 = this._lastSize ? this._lastSize.h : this._canvasWrap.clientHeight, off = document.createElement("canvas");
+          off.width = Math.round(w3 * scale), off.height = Math.round(h2 * scale);
           let ctx = off.getContext("2d");
           ctx.setTransform(scale, 0, 0, scale, 0, 0);
           let { "--cl-bg": bg } = this.tokens(["--cl-bg"]);
-          ctx.fillStyle = bg || FALLBACK_PAINT, ctx.fillRect(0, 0, w2, h2);
+          ctx.fillStyle = bg || FALLBACK_PAINT, ctx.fillRect(0, 0, w3, h2);
           let savedRegions = this._regions;
           this._regions = [];
           try {
-            this.draw(ctx, w2, h2);
+            this.draw(ctx, w3, h2);
           } finally {
             this._regions = savedRegions;
           }
@@ -39413,14 +39413,14 @@ ${description}` : label4)
           let c = this.options.colors;
           return c && c[si] || categoricalColor(si);
         }
-        draw(ctx, w2, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border-light", "--cl-text-dim"]), labels2 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w2 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
-          if (!labels2.length || !series.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+        draw(ctx, w3, h2) {
+          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border-light", "--cl-text-dim"]), labels3 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w3 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
+          if (!labels3.length || !series.length) {
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
           let maxV = 0, minV = 0;
-          for (let li = 0; li < labels2.length; li++)
+          for (let li = 0; li < labels3.length; li++)
             if (o.stacked) {
               let pos = 0, neg = 0;
               for (let s3 of series) {
@@ -39439,8 +39439,8 @@ ${description}` : label4)
             let y = Math.round(Y(v)) + 0.5;
             ctx.beginPath(), ctx.moveTo(gx, y), ctx.lineTo(gx + gw, y), ctx.stroke(), ctx.fillText(this.fmt(v), gx - 6, y);
           }
-          let slot = gw / labels2.length, groupW = slot * o.barWidth, y0 = Y(0);
-          for (let li = 0; li < labels2.length; li++) {
+          let slot = gw / labels3.length, groupW = slot * o.barWidth, y0 = Y(0);
+          for (let li = 0; li < labels3.length; li++) {
             let cx0 = gx + li * slot + (slot - groupW) / 2;
             if (o.stacked) {
               let accPos = 0, accNeg = 0;
@@ -39448,29 +39448,29 @@ ${description}` : label4)
                 let v = Number(series[si].data[li]) || 0;
                 if (!v) continue;
                 let from = v >= 0 ? accPos : accNeg, to = from + v, yA = Y(from), yB = Y(to), by = Math.min(yA, yB), bh2 = Math.max(1, Math.abs(yA - yB));
-                ctx.fillStyle = this._color(si), ctx.fillRect(cx0, by, groupW, bh2), this.addRegion({ shape: "rect", x: cx0, y: by, w: groupW, h: bh2, data: { label: labels2[li], series: series[si].name, value: v } }), v >= 0 ? accPos = to : accNeg = to;
+                ctx.fillStyle = this._color(si), ctx.fillRect(cx0, by, groupW, bh2), this.addRegion({ shape: "rect", x: cx0, y: by, w: groupW, h: bh2, data: { label: labels3[li], series: series[si].name, value: v } }), v >= 0 ? accPos = to : accNeg = to;
               }
             } else {
               let bw = groupW / series.length;
               for (let si = 0; si < series.length; si++) {
                 let v = Number(series[si].data[li]) || 0, yV = Y(v), by = Math.min(y0, yV), bh2 = Math.max(1, Math.abs(y0 - yV));
-                ctx.fillStyle = this._color(si), ctx.fillRect(cx0 + si * bw, by, Math.max(1, bw - 1), bh2), this.addRegion({ shape: "rect", x: cx0 + si * bw, y: by, w: Math.max(1, bw - 1), h: bh2, data: { label: labels2[li], series: series[si].name, value: v } });
+                ctx.fillStyle = this._color(si), ctx.fillRect(cx0 + si * bw, by, Math.max(1, bw - 1), bh2), this.addRegion({ shape: "rect", x: cx0 + si * bw, y: by, w: Math.max(1, bw - 1), h: bh2, data: { label: labels3[li], series: series[si].name, value: v } });
               }
             }
           }
           ctx.fillStyle = t2["--cl-text-secondary"], ctx.textAlign = "center", ctx.textBaseline = "top";
-          let thin = Math.max(1, Math.ceil(labels2.length * 52 / gw));
-          for (let li = 0; li < labels2.length; li += thin)
-            ctx.fillText(this.ellipsis(ctx, String(labels2[li]), slot * thin - 4), gx + li * slot + slot / 2, gy + gh + 6);
+          let thin = Math.max(1, Math.ceil(labels3.length * 52 / gw));
+          for (let li = 0; li < labels3.length; li += thin)
+            ctx.fillText(this.ellipsis(ctx, String(labels3[li]), slot * thin - 4), gx + li * slot + slot / 2, gy + gh + 6);
           multi && this._drawLegend(ctx, series.map((s3) => s3.name), gx, p.top + 4, gw, t2);
         }
-        _drawLegend(ctx, names, x, y, maxW, t2) {
+        _drawLegend(ctx, names2, x, y, maxW, t2) {
           ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
           let cx = x;
-          for (let i = 0; i < names.length; i++) {
-            let label4 = String(names[i] ?? ""), w2 = 14 + ctx.measureText(label4).width + 14;
-            if (cx + w2 > x + maxW) break;
-            ctx.fillStyle = this._color(i), ctx.fillRect(cx, y - 4, 9, 9), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, cx + 13, y), cx += w2;
+          for (let i = 0; i < names2.length; i++) {
+            let label4 = String(names2[i] ?? ""), w3 = 14 + ctx.measureText(label4).width + 14;
+            if (cx + w3 > x + maxW) break;
+            ctx.fillStyle = this._color(i), ctx.fillRect(cx, y - 4, 9, 9), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, cx + 13, y), cx += w3;
           }
         }
         getTooltip(d) {
@@ -39516,15 +39516,15 @@ ${description}` : label4)
           let c = this.options.colors;
           return c && c[si] || categoricalColor(si);
         }
-        draw(ctx, w2, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-border-light", "--cl-text-dim", "--cl-bg"]), labels2 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w2 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
-          if (!labels2.length || !series.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+        draw(ctx, w3, h2) {
+          let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-border-light", "--cl-text-dim", "--cl-bg"]), labels3 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w3 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
+          if (!labels3.length || !series.length) {
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
           let all = [];
           for (let s3 of series) for (let v of s3.data) v != null && !Number.isNaN(Number(v)) && all.push(Number(v));
-          let yT = this.niceTicks(Math.min(0, ...all), Math.max(1, ...all), 5), Y = (v) => gy + gh - (v - yT.lo) / (yT.hi - yT.lo || 1) * gh, X = (li) => labels2.length === 1 ? gx + gw / 2 : gx + li / (labels2.length - 1) * gw;
+          let yT = this.niceTicks(Math.min(0, ...all), Math.max(1, ...all), 5), Y = (v) => gy + gh - (v - yT.lo) / (yT.hi - yT.lo || 1) * gh, X = (li) => labels3.length === 1 ? gx + gw / 2 : gx + li / (labels3.length - 1) * gw;
           ctx.strokeStyle = t2["--cl-border-light"], ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(10), ctx.lineWidth = 1, ctx.textAlign = "right", ctx.textBaseline = "middle";
           for (let v of yT.ticks) {
             let y = Math.round(Y(v)) + 0.5;
@@ -39534,7 +39534,7 @@ ${description}` : label4)
             let color2 = this._color(si);
             ctx.strokeStyle = color2, ctx.lineWidth = 2, ctx.lineJoin = "round", ctx.beginPath();
             let pen = !1;
-            for (let li = 0; li < labels2.length; li++) {
+            for (let li = 0; li < labels3.length; li++) {
               let raw2 = series[si].data[li];
               if (raw2 == null || Number.isNaN(Number(raw2))) {
                 pen = !1;
@@ -39544,17 +39544,17 @@ ${description}` : label4)
               pen ? ctx.lineTo(x, y) : (ctx.moveTo(x, y), pen = !0);
             }
             if (ctx.stroke(), o.showPoints)
-              for (let li = 0; li < labels2.length; li++) {
+              for (let li = 0; li < labels3.length; li++) {
                 let raw2 = series[si].data[li];
                 if (raw2 == null || Number.isNaN(Number(raw2))) continue;
                 let x = X(li), y = Y(Number(raw2));
-                ctx.fillStyle = color2, ctx.beginPath(), ctx.arc(x, y, 3, 0, Math.PI * 2), ctx.fill(), ctx.strokeStyle = t2["--cl-bg"], ctx.lineWidth = 1, ctx.stroke(), this.addRegion({ shape: "circle", cx: x, cy: y, r: 7, data: { label: labels2[li], series: series[si].name, value: Number(raw2) } });
+                ctx.fillStyle = color2, ctx.beginPath(), ctx.arc(x, y, 3, 0, Math.PI * 2), ctx.fill(), ctx.strokeStyle = t2["--cl-bg"], ctx.lineWidth = 1, ctx.stroke(), this.addRegion({ shape: "circle", cx: x, cy: y, r: 7, data: { label: labels3[li], series: series[si].name, value: Number(raw2) } });
               }
           }
           ctx.fillStyle = t2["--cl-text-secondary"], ctx.textAlign = "center", ctx.textBaseline = "top";
-          let thin = Math.max(1, Math.ceil(labels2.length * 52 / gw));
-          for (let li = 0; li < labels2.length; li += thin)
-            ctx.fillText(this.ellipsis(ctx, String(labels2[li]), Math.max(40, gw / labels2.length * thin)), X(li), gy + gh + 6);
+          let thin = Math.max(1, Math.ceil(labels3.length * 52 / gw));
+          for (let li = 0; li < labels3.length; li += thin)
+            ctx.fillText(this.ellipsis(ctx, String(labels3[li]), Math.max(40, gw / labels3.length * thin)), X(li), gy + gh + 6);
           if (multi) {
             ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
             let cx = gx;
@@ -39609,13 +39609,13 @@ ${description}` : label4)
           let c = this.options.colors;
           return c && c[i] || categoricalColor(i);
         }
-        draw(ctx, w2, h2) {
+        draw(ctx, w3, h2) {
           let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-text-dim", "--cl-bg", "--cl-text"]), data = (o.data || []).filter((d) => d && Number(d.value) > 0), total = data.reduce((s3, d) => s3 + Number(d.value), 0);
           if (!data.length || total <= 0) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
-          let legendW = w2 >= 220 ? Math.min(120, w2 * 0.38) : 0, cw = w2 - legendW, R = Math.max(20, Math.min(cw, h2) / 2 - Math.max(o.padding.top, 8)), cx = cw / 2, cy = h2 / 2, r0 = o.donut ? R * 0.55 : 0, angle = -Math.PI / 2;
+          let legendW = w3 >= 220 ? Math.min(120, w3 * 0.38) : 0, cw = w3 - legendW, R = Math.max(20, Math.min(cw, h2) / 2 - Math.max(o.padding.top, 8)), cx = cw / 2, cy = h2 / 2, r0 = o.donut ? R * 0.55 : 0, angle = -Math.PI / 2;
           if (data.forEach((d, i) => {
             let frac = Number(d.value) / total, a2 = angle + frac * Math.PI * 2, path = new Path2D();
             if (path.moveTo(cx + Math.cos(angle) * r0, cy + Math.sin(angle) * r0), path.arc(cx, cy, R, angle, a2), path.lineTo(cx + Math.cos(a2) * r0, cy + Math.sin(a2) * r0), r0 && path.arc(cx, cy, r0, a2, angle, !0), path.closePath(), ctx.fillStyle = this._color(i), ctx.fill(path), ctx.strokeStyle = t2["--cl-bg"], ctx.lineWidth = 1.5, ctx.stroke(path), this.addRegion({
@@ -39697,20 +39697,20 @@ ${description}` : label4)
           let c = this.options.colors;
           return c && c[i] || categoricalColor(i);
         }
-        draw(ctx, w2, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-text-dim", "--cl-bg"]), labels2 = o.data && o.data.labels || [], series = o.data && o.data.series || [];
-          if (!labels2.length || !series.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+        draw(ctx, w3, h2) {
+          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-text-dim", "--cl-bg"]), labels3 = o.data && o.data.labels || [], series = o.data && o.data.series || [];
+          if (!labels3.length || !series.length) {
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
-          let multi = series.length > 1, legendH = multi ? 18 : 0, cx = w2 / 2, cy = (h2 + legendH) / 2, maxRadius = Math.min(cx, cy - legendH) * 0.88, totalValues = new Array(labels2.length).fill(0);
+          let multi = series.length > 1, legendH = multi ? 18 : 0, cx = w3 / 2, cy = (h2 + legendH) / 2, maxRadius = Math.min(cx, cy - legendH) * 0.88, totalValues = new Array(labels3.length).fill(0);
           series.forEach((s3) => {
             s3.data.forEach((val, i) => {
               totalValues[i] += Number(val) || 0;
             });
           });
-          let maxTotalVal = Math.max(...totalValues, 1), angleStep = 2 * Math.PI / labels2.length, strokeColor = t2["--cl-bg"] || FALLBACK_PAINT;
-          if (labels2.forEach((label4, i) => {
+          let maxTotalVal = Math.max(...totalValues, 1), angleStep = 2 * Math.PI / labels3.length, strokeColor = t2["--cl-bg"] || FALLBACK_PAINT;
+          if (labels3.forEach((label4, i) => {
             let currentRadius = 0, startAngle = i * angleStep - Math.PI / 2, endAngle = (i + 1) * angleStep - Math.PI / 2;
             series.forEach((s3, sIndex) => {
               let val = Number(s3.data[i]) || 0;
@@ -39730,7 +39730,7 @@ ${description}` : label4)
             });
           }), multi) {
             ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
-            let lh = 16, totalLegendW = series.reduce((acc, s3) => acc + 14 + ctx.measureText(String(s3.name ?? "")).width + 14, 0), lx = Math.max(8, (w2 - totalLegendW) / 2), ly = legendH / 2 + 2;
+            let lh = 16, totalLegendW = series.reduce((acc, s3) => acc + 14 + ctx.measureText(String(s3.name ?? "")).width + 14, 0), lx = Math.max(8, (w3 - totalLegendW) / 2), ly = legendH / 2 + 2;
             for (let i = 0; i < series.length; i++) {
               let label4 = String(series[i].name ?? "");
               ctx.fillStyle = this._color(i), ctx.fillRect(lx, ly - 4, 9, 9), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, lx + 13, ly), lx += 14 + ctx.measureText(label4).width + 14;
@@ -39810,10 +39810,10 @@ ${description}` : label4)
           let data = this.options.data, minOpt = this.options.min, maxOpt = this.options.max, min = minOpt !== void 0 ? minOpt : Math.min(...data), span = (maxOpt !== void 0 ? maxOpt : Math.max(...data)) - min || 1;
           return { min, span };
         }
-        draw(ctx, w2, h2) {
+        draw(ctx, w3, h2) {
           let { data, type, fill, showLast } = this.options, color2 = this._resolveColor();
           if (!Array.isArray(data) || data.length === 0) return;
-          let pad3 = 2, iw = w2 - pad3 * 2, ih = h2 - pad3 * 2, { min, span } = this._scale(), yPx = (v) => pad3 + ih - (v - min) / span * ih;
+          let pad3 = 2, iw = w3 - pad3 * 2, ih = h2 - pad3 * 2, { min, span } = this._scale(), yPx = (v) => pad3 + ih - (v - min) / span * ih;
           if (type === "bar") {
             let barW = Math.max(1, iw / data.length - 1);
             data.forEach((v, i) => {
@@ -39889,7 +39889,7 @@ ${description}` : label4)
         }
         _flat() {
           let out2 = [];
-          for (let row of this.options.matrix) for (let v of row) v != null && !Number.isNaN(v) && out2.push(v);
+          for (let row2 of this.options.matrix) for (let v of row2) v != null && !Number.isNaN(v) && out2.push(v);
           return out2;
         }
         _makeScale() {
@@ -39905,10 +39905,10 @@ ${description}` : label4)
           let d = o.colorDomain || [Math.min(...vals), Math.max(...vals)];
           return sequentialScale(o.hue, d);
         }
-        draw(ctx, w2, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border", "--cl-bg-secondary", "--cl-text-dim"]), legendH = o.legend ? 30 : 0, p = o.padding, gx = p.left, gy = p.top, gw = Math.max(10, w2 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom - legendH), nx = o.xLabels.length, ny = o.yLabels.length;
+        draw(ctx, w3, h2) {
+          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border", "--cl-bg-secondary", "--cl-text-dim"]), legendH = o.legend ? 30 : 0, p = o.padding, gx = p.left, gy = p.top, gw = Math.max(10, w3 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom - legendH), nx = o.xLabels.length, ny = o.yLabels.length;
           if (!nx || !ny || !this._flat().length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
           let scale = this._makeScale(), cw = gw / nx, ch2 = gh / ny, gap = Math.min(2, cw * 0.06, ch2 * 0.06);
@@ -39950,12 +39950,12 @@ ${description}` : label4)
           let h2 = hex.replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2.slice(0, 6), n2 = parseInt(v, 16);
           return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
         }
-        _drawLegend(ctx, scale, x, y, w2, barH, t2) {
-          let stops = scale.legendStops(24), grad = ctx.createLinearGradient(x, 0, x + w2, 0);
+        _drawLegend(ctx, scale, x, y, w3, barH, t2) {
+          let stops = scale.legendStops(24), grad = ctx.createLinearGradient(x, 0, x + w3, 0);
           for (let s3 of stops) grad.addColorStop(s3.t, s3.color);
-          ctx.fillStyle = grad, ctx.fillRect(x, y, w2, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w2 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(10);
+          ctx.fillStyle = grad, ctx.fillRect(x, y, w3, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w3 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(10);
           let unit = this.options.unit ? ` ${this.options.unit}` : "";
-          ctx.textBaseline = "top", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value) + unit, x, y + barH + 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value) + unit, x + w2, y + barH + 2);
+          ctx.textBaseline = "top", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value) + unit, x, y + barH + 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value) + unit, x + w3, y + barH + 2);
         }
         getTooltip(d) {
           let u = this.options.unit || "";
@@ -40043,10 +40043,10 @@ ${description}` : label4)
           }
           return { pts, colorMode, cats, cScale, rOf };
         }
-        draw(ctx, w2, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border", "--cl-border-light", "--cl-text-dim", "--cl-primary"]), { pts, colorMode, cats, cScale, rOf } = this._prep(), p = o.padding, legendH = o.legend && colorMode !== "none" ? 24 : 0, gx = p.left, gy = p.top, gw = Math.max(10, w2 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom - legendH);
+        draw(ctx, w3, h2) {
+          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border", "--cl-border-light", "--cl-text-dim", "--cl-primary"]), { pts, colorMode, cats, cScale, rOf } = this._prep(), p = o.padding, legendH = o.legend && colorMode !== "none" ? 24 : 0, gx = p.left, gy = p.top, gw = Math.max(10, w3 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom - legendH);
           if (!pts.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
           let xs = pts.map((pt) => Number(pt.x)), ys = pts.map((pt) => Number(pt.y)), xT = this.niceTicks(Math.min(...xs), Math.max(...xs), 6), yT = this.niceTicks(Math.min(...ys), Math.max(...ys), 5), X = (v) => gx + (v - xT.lo) / (xT.hi - xT.lo || 1) * gw, Y = (v) => gy + gh - (v - yT.lo) / (yT.hi - yT.lo || 1) * gh;
@@ -40072,15 +40072,15 @@ ${description}` : label4)
           ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
           let cx = x;
           for (let i = 0; i < cats.length; i++) {
-            let label4 = cats[i], w2 = 12 + ctx.measureText(label4).width + 14;
-            if (cx + w2 > x + maxW) break;
-            ctx.fillStyle = categoricalColor(i), ctx.beginPath(), ctx.arc(cx + 4, y + 4, 4, 0, Math.PI * 2), ctx.fill(), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, cx + 12, y + 4), cx += w2;
+            let label4 = cats[i], w3 = 12 + ctx.measureText(label4).width + 14;
+            if (cx + w3 > x + maxW) break;
+            ctx.fillStyle = categoricalColor(i), ctx.beginPath(), ctx.arc(cx + 4, y + 4, 4, 0, Math.PI * 2), ctx.fill(), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, cx + 12, y + 4), cx += w3;
           }
         }
-        _drawSeqLegend(ctx, scale, x, y, w2, barH, t2) {
-          let stops = scale.legendStops(16), grad = ctx.createLinearGradient(x, 0, x + w2, 0);
+        _drawSeqLegend(ctx, scale, x, y, w3, barH, t2) {
+          let stops = scale.legendStops(16), grad = ctx.createLinearGradient(x, 0, x + w3, 0);
           for (let s3 of stops) grad.addColorStop(s3.t, s3.color);
-          ctx.fillStyle = grad, ctx.fillRect(x, y, w2, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w2 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(9), ctx.textBaseline = "middle", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value), x + w2 + 6, y + barH / 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value), x - 6, y + barH / 2);
+          ctx.fillStyle = grad, ctx.fillRect(x, y, w3, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w3 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(9), ctx.textBaseline = "middle", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value), x + w3 + 6, y + barH / 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value), x - 6, y + barH / 2);
         }
         getTooltip(d) {
           let o = this.options, rows = [];
@@ -40163,8 +40163,8 @@ ${description}` : label4)
     for (; stack2.length; ) {
       let node3 = stack2.pop();
       if (!node3 || node3.mass === 0) continue;
-      let isLeaf = node3.kids === null, dx = node3.mx - x, dy = node3.my - y, d2 = dx * dx + dy * dy, w2 = node3.x1 - node3.x0;
-      if (isLeaf || w2 * w2 / d2 < theta * theta) {
+      let isLeaf = node3.kids === null, dx = node3.mx - x, dy = node3.my - y, d2 = dx * dx + dy * dy, w3 = node3.x1 - node3.x0;
+      if (isLeaf || w3 * w3 / d2 < theta * theta) {
         let mass = node3.mass;
         if (isLeaf) {
           let bodies = [];
@@ -40473,11 +40473,11 @@ ${description}` : label4)
         _startLoop() {
           if (this._running) return;
           this._running = !0;
-          let tick2 = () => {
+          let tick3 = () => {
             if (this._destroyed) return;
-            this._sim && (this._sim.alpha() > 0.011 || this._drag?.node) ? (this._sim.step(), this._simTree = null, this._renderNow(), this._loopRaf = requestAnimationFrame(tick2)) : (this._running = !1, this._simTree = null, this._renderNow());
+            this._sim && (this._sim.alpha() > 0.011 || this._drag?.node) ? (this._sim.step(), this._simTree = null, this._renderNow(), this._loopRaf = requestAnimationFrame(tick3)) : (this._running = !1, this._simTree = null, this._renderNow());
           };
-          this._loopRaf = requestAnimationFrame(tick2);
+          this._loopRaf = requestAnimationFrame(tick3);
         }
         /* ── 座標/命中(世界座標系;覆寫基底)── */
         _toWorld(sx, sy) {
@@ -40506,8 +40506,8 @@ ${description}` : label4)
             n2 ? (n2.fixed = !0, this._drag = { node: n2, moved: !1 }, this._sim.reheat(0.25), this._startLoop()) : this._drag = { pan: { sx: e.offsetX, sy: e.offsetY, tx: this._view.tx, ty: this._view.ty }, moved: !1 };
           }), c.addEventListener("mousemove", (e) => {
             if (this._drag?.node) {
-              let w2 = this._toWorld(e.offsetX, e.offsetY);
-              this._drag.node.x = w2.x, this._drag.node.y = w2.y, this._drag.moved = !0;
+              let w3 = this._toWorld(e.offsetX, e.offsetY);
+              this._drag.node.x = w3.x, this._drag.node.y = w3.y, this._drag.moved = !0;
             } else if (this._drag?.pan)
               this._view.tx = this._drag.pan.tx + (e.offsetX - this._drag.pan.sx), this._view.ty = this._drag.pan.ty + (e.offsetY - this._drag.pan.sy), this._drag.moved = !0, this._simTree = null, this._renderNow();
             else {
@@ -40578,13 +40578,13 @@ ${description}` : label4)
           ];
         }
         /* ── 繪製 ── */
-        draw(ctx, w2, h2) {
+        draw(ctx, w3, h2) {
           let t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border-medium", "--cl-bg", "--cl-text-dim"]), v = this._view;
           if (!this._simNodes.length) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
-          this._centered || (v.tx = w2 / 2, v.ty = h2 / 2, this._centered = !0), ctx.save(), ctx.translate(v.tx, v.ty), ctx.scale(v.scale, v.scale), this.options.mode === "overview" && this._drawHulls(ctx), ctx.strokeStyle = t2["--cl-border-medium"];
+          this._centered || (v.tx = w3 / 2, v.ty = h2 / 2, this._centered = !0), ctx.save(), ctx.translate(v.tx, v.ty), ctx.scale(v.scale, v.scale), this.options.mode === "overview" && this._drawHulls(ctx), ctx.strokeStyle = t2["--cl-border-medium"];
           for (let l of this._simLinks)
             ctx.globalAlpha = Math.min(0.75, 0.18 + l.weight * 0.08), ctx.lineWidth = Math.min(4, 0.6 + l.weight * 0.3) / v.scale, ctx.beginPath(), ctx.moveTo(l.source.x, l.source.y), ctx.lineTo(l.target.x, l.target.y), ctx.stroke();
           ctx.globalAlpha = 1;
@@ -40823,10 +40823,10 @@ ${description}` : label4)
             if (!this.expandedNodes.has(node3.id) && node3 !== this.root) return 0;
             if (!node3.children || node3.children.length === 0 || !this.expandedNodes.has(node3.id))
               return this.nodeWidth;
-            let w2 = 0;
+            let w3 = 0;
             return node3.children.forEach((c) => {
-              w2 += measure(c);
-            }), w2 += (node3.children.length - 1) * 20, Math.max(this.nodeWidth, w2);
+              w3 += measure(c);
+            }), w3 += (node3.children.length - 1) * 20, Math.max(this.nodeWidth, w3);
           }, maxDepth = 0, layout = (node3, x, depth) => {
             maxDepth = Math.max(maxDepth, depth);
             let mySubtreeWidth = measure(node3), myX = x + mySubtreeWidth / 2, n2 = {
@@ -40851,7 +40851,7 @@ ${description}` : label4)
           layout(this.root, 0, 0), this.contentWidth = totalWidth, this.contentHeight = (maxDepth + 1) * 150;
         }
         /* ── Canvas 渲染(佈局 content 座標 → 等比縮放置中;命中區以螢幕座標註冊)── */
-        draw(ctx, w2, h2) {
+        draw(ctx, w3, h2) {
           if (!this.root || (this._computeLayout(), !this.nodes.length)) return;
           let t2 = this.tokens([
             "--cl-bg",
@@ -40865,7 +40865,7 @@ ${description}` : label4)
           this.nodes.forEach((n2) => {
             minX = Math.min(minX, n2.x - n2.w / 2), maxX = Math.max(maxX, n2.x + n2.w / 2), minY = Math.min(minY, n2.y - n2.h / 2), maxY = Math.max(maxY, n2.y + n2.h / 2);
           }), minX -= pad3, maxX += pad3, minY -= pad3, maxY += pad3;
-          let vw = Math.max(1, maxX - minX), vh = Math.max(1, maxY - minY), k = Math.min(w2 / vw, h2 / vh), ox = (w2 - vw * k) / 2 - minX * k, oy = (h2 - vh * k) / 2 - minY * k, sx = (x) => ox + x * k, sy = (y) => oy + y * k;
+          let vw = Math.max(1, maxX - minX), vh = Math.max(1, maxY - minY), k = Math.min(w3 / vw, h2 / vh), ox = (w3 - vw * k) / 2 - minX * k, oy = (h2 - vh * k) / 2 - minY * k, sx = (x) => ox + x * k, sy = (y) => oy + y * k;
           ctx.save(), ctx.translate(ox, oy), ctx.scale(k, k), ctx.strokeStyle = t2["--cl-border-medium"], ctx.lineWidth = 2, this.links.forEach((l) => {
             let midY = (l.source.y + this.nodeHeight / 2 + l.target.y - this.nodeHeight / 2) / 2;
             ctx.beginPath(), ctx.moveTo(l.source.x, l.source.y + this.nodeHeight / 2), ctx.lineTo(l.source.x, midY), ctx.lineTo(l.target.x, midY), ctx.lineTo(l.target.x, l.target.y - this.nodeHeight / 2), ctx.stroke();
@@ -40894,13 +40894,13 @@ ${description}` : label4)
           }), ctx.restore();
         }
         /** 圓角矩形路徑(ctx.roundRect 有就用,否則 arcTo 退化)。 */
-        _roundRectPath(ctx, x, y, w2, h2, r) {
+        _roundRectPath(ctx, x, y, w3, h2, r) {
           if (ctx.beginPath(), typeof ctx.roundRect == "function") {
-            ctx.roundRect(x, y, w2, h2, r);
+            ctx.roundRect(x, y, w3, h2, r);
             return;
           }
-          let rr = Math.min(r, w2 / 2, h2 / 2);
-          ctx.moveTo(x + rr, y), ctx.arcTo(x + w2, y, x + w2, y + h2, rr), ctx.arcTo(x + w2, y + h2, x, y + h2, rr), ctx.arcTo(x, y + h2, x, y, rr), ctx.arcTo(x, y, x + w2, y, rr), ctx.closePath();
+          let rr = Math.min(r, w3 / 2, h2 / 2);
+          ctx.moveTo(x + rr, y), ctx.arcTo(x + w3, y, x + w3, y + h2, rr), ctx.arcTo(x + w3, y + h2, x, y + h2, rr), ctx.arcTo(x, y + h2, x, y, rr), ctx.arcTo(x, y, x + w3, y, rr), ctx.closePath();
         }
         /* ── 互動(region 分派;語意同舊 DOM 版)── */
         _handleRegionClick(data) {
@@ -40946,8 +40946,8 @@ ${description}` : label4)
             actionBtn && (actionBtn.style.cssText = "padding:8px 16px; background:var(--cl-primary); color:var(--cl-text-inverse); border:none; border-radius:var(--cl-radius-sm); cursor:pointer");
           }
           setTimeout(() => {
-            let btn = document.getElementById(btnId);
-            btn && (btn.onclick = () => action3.onClick(node3));
+            let btn2 = document.getElementById(btnId);
+            btn2 && (btn2.onclick = () => action3.onClick(node3));
           }, 0);
         }
         _findNode(node3, id) {
@@ -41108,8 +41108,8 @@ ${description}` : label4)
             hash ^= seed.charCodeAt(i), hash = Math.imul(hash, 16777619);
           return (hash >>> 0) / 4294967295;
         }
-        _ensurePositions(w2, h2) {
-          let cx = w2 / 2, cy = h2 / 2;
+        _ensurePositions(w3, h2) {
+          let cx = w3 / 2, cy = h2 / 2;
           this.nodes.forEach((node3, index) => {
             if (node3.x === void 0) {
               let key = this._nodeSeed(node3, index);
@@ -41140,16 +41140,16 @@ ${description}` : label4)
         }
         /* ── 模擬迴圈(tick → 重繪;destroy 停 rAF)── */
         _startLoop() {
-          let tick2 = () => {
-            this._destroyed || (this._tickPhysics(), this._renderNow(), this.simulation = requestAnimationFrame(tick2));
+          let tick3 = () => {
+            this._destroyed || (this._tickPhysics(), this._renderNow(), this.simulation = requestAnimationFrame(tick3));
           };
-          this.simulation = requestAnimationFrame(tick2);
+          this.simulation = requestAnimationFrame(tick3);
         }
         _tickPhysics() {
-          let w2 = this.width, h2 = this.height;
-          if (!w2 || !h2 || !this.nodes.length) return;
-          this._prepFrame(), this._ensurePositions(w2, h2);
-          let repulsion = 1e3, linkDist = 120, centerStrength = 5e-3, cx = w2 / 2, cy = h2 / 2;
+          let w3 = this.width, h2 = this.height;
+          if (!w3 || !h2 || !this.nodes.length) return;
+          this._prepFrame(), this._ensurePositions(w3, h2);
+          let repulsion = 1e3, linkDist = 120, centerStrength = 5e-3, cx = w3 / 2, cy = h2 / 2;
           this.nodes.forEach((node3) => {
             node3 !== this.draggingNode && (node3.vx += (cx - node3.x) * centerStrength, node3.vy += (cy - node3.y) * centerStrength, this.nodes.forEach((other) => {
               if (node3 === other) return;
@@ -41165,16 +41165,16 @@ ${description}` : label4)
             source !== this.draggingNode && (source.vx += fx, source.vy += fy), target !== this.draggingNode && (target.vx -= fx, target.vy -= fy);
           }
           this.nodes.forEach((node3) => {
-            node3 !== this.draggingNode && (node3.vx *= 0.85, node3.vy *= 0.85, node3.x += node3.vx, node3.y += node3.vy, node3.x = Math.max(BOUND_R, Math.min(w2 - BOUND_R, node3.x)), node3.y = Math.max(BOUND_R, Math.min(h2 - BOUND_R, node3.y)));
+            node3 !== this.draggingNode && (node3.vx *= 0.85, node3.vy *= 0.85, node3.x += node3.vx, node3.y += node3.vy, node3.x = Math.max(BOUND_R, Math.min(w3 - BOUND_R, node3.x)), node3.y = Math.max(BOUND_R, Math.min(h2 - BOUND_R, node3.y)));
           });
         }
         /* ── 繪製(CanvasChart 子類契約)── */
-        draw(ctx, w2, h2) {
-          this.width = w2, this.height = h2;
+        draw(ctx, w3, h2) {
+          this.width = w3, this.height = h2;
           let nodes = this.nodes || [];
           if (!nodes.length) return;
           let nodeRadius = this._nodeRadius();
-          this._ensureControls(), this._prepFrame(), this._ensurePositions(w2, h2);
+          this._ensureControls(), this._prepFrame(), this._ensurePositions(w3, h2);
           let t2 = this.tokens([
             "--cl-text-placeholder",
             "--cl-bg",
@@ -41202,14 +41202,14 @@ ${description}` : label4)
             let value = link?.value;
             value != null && value !== "" && ctx.fillText(String(value), (source.x + target.x) / 2, (source.y + target.y) / 2);
           }
-          ctx.restore(), this.options.showLegend && this._drawLegend(ctx, w2, h2, t2);
+          ctx.restore(), this.options.showLegend && this._drawLegend(ctx, w3, h2, t2);
         }
-        _drawLegend(ctx, w2, h2, t2) {
+        _drawLegend(ctx, w3, h2, t2) {
           let items = [...this._groupOrder.entries()].map(([label4, idx]) => ({ label: String(label4), color: categoricalColor(idx) }));
           if (!items.length) return;
           let iconSize = 10, gap = 6, itemSpacing = 20;
           ctx.font = this.font(12);
-          let widths = items.map((it) => iconSize + gap + ctx.measureText(it.label).width), total = widths.reduce((a, b) => a + b, 0) + itemSpacing * (items.length - 1), x = Math.max(20, (w2 - total) / 2), y = h2 - 15;
+          let widths = items.map((it) => iconSize + gap + ctx.measureText(it.label).width), total = widths.reduce((a, b) => a + b, 0) + itemSpacing * (items.length - 1), x = Math.max(20, (w3 - total) / 2), y = h2 - 15;
           ctx.textAlign = "left", ctx.textBaseline = "middle", items.forEach((it, i) => {
             ctx.fillStyle = it.color, ctx.fillRect(x, y - iconSize / 2 - 2, iconSize, iconSize), ctx.fillStyle = t2["--cl-text-heading"], ctx.fillText(it.label, x + iconSize + gap, y), x += widths[i] + itemSpacing;
           });
@@ -41319,13 +41319,13 @@ ${description}` : label4)
           badge.className = "rc-tip-badge", badge.textContent = groupText, badge.style.cssText = "display:inline-block; background:var(--cl-bg-info-light); color:var(--cl-primary-dark); padding:2px 8px; border-radius:var(--cl-radius-xl); font-size:var(--cl-font-size-sm); margin-bottom:15px", wrap.appendChild(badge);
           let info = document.createElement("div");
           info.className = "rc-tip-info", info.style.cssText = "background:var(--cl-bg); padding:12px; border-radius:var(--cl-radius-lg); font-size:var(--cl-font-size-md); line-height:1.5; color:var(--cl-text);";
-          let row = (k, v) => {
+          let row2 = (k, v) => {
             let p = document.createElement("p");
             p.style.cssText = "margin:4px 0;";
             let strong = document.createElement("strong");
             strong.textContent = k + ":", p.appendChild(strong), p.appendChild(document.createTextNode(" " + v)), info.appendChild(p);
           };
-          (Array.isArray(detail) ? detail : detail && typeof detail == "object" ? Object.entries(detail) : [["ID", idText]]).forEach(([key, value]) => row(String(key), value == null || value === "" ? "-" : String(value))), wrap.appendChild(info), tip.appendChild(wrap), tip.style.display = "block", tip.style.pointerEvents = "auto", this._positionTooltip(ex, ey);
+          (Array.isArray(detail) ? detail : detail && typeof detail == "object" ? Object.entries(detail) : [["ID", idText]]).forEach(([key, value]) => row2(String(key), value == null || value === "" ? "-" : String(value))), wrap.appendChild(info), tip.appendChild(wrap), tip.style.display = "block", tip.style.pointerEvents = "auto", this._positionTooltip(ex, ey);
         }
         /* ── 公開 API ── */
         /** 更新資料/選項後重繪(新節點自動確定性散佈並入模擬)。 */
@@ -41393,10 +41393,10 @@ ${description}` : label4)
           });
         }
         /* ── 佈局計算 ── */
-        _buildLayout(w2, h2) {
+        _buildLayout(w3, h2) {
           let raw2 = this.options.data || { nodes: [], links: [] };
           if (!raw2.nodes || raw2.nodes.length === 0) return null;
-          let p = this.options.padding, gw = Math.max(10, w2 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom), nodes = raw2.nodes.map((n2, i) => ({
+          let p = this.options.padding, gw = Math.max(10, w3 - p.left - p.right), gh = Math.max(10, h2 - p.top - p.bottom), nodes = raw2.nodes.map((n2, i) => ({
             ...n2,
             id: i,
             sourceLinks: [],
@@ -41440,13 +41440,13 @@ ${description}` : label4)
           }), { nodes, links, nodeW, numCols, colSpan };
         }
         /* ── 繪製 ── */
-        draw(ctx, w2, h2) {
+        draw(ctx, w3, h2) {
           let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-text-dim", "--cl-bg"]), raw2 = o.data || { nodes: [], links: [] };
           if (!raw2.nodes || raw2.nodes.length === 0) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
-          let layout = this._buildLayout(w2, h2);
+          let layout = this._buildLayout(w3, h2);
           if (!layout) return;
           let { nodes, links, nodeW } = layout;
           links.forEach((l, li) => {
@@ -41593,13 +41593,13 @@ ${description}` : label4)
           return traverse(root, 0, 0, 1, 0), out2;
         }
         /* ── 繪製 ── */
-        draw(ctx, w2, h2) {
+        draw(ctx, w3, h2) {
           let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-text-dim", "--cl-bg"]), data = o.data;
           if (!data || !data.name) {
-            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
-          let p = o.padding, cw = w2 - p.left - p.right, ch2 = h2 - p.top - p.bottom, cx = p.left + cw / 2, cy = p.top + ch2 / 2, maxDepth = this._maxDepth(data), ringW = Math.max(10, Math.min(cw, ch2) / 2) / Math.max(maxDepth, 1);
+          let p = o.padding, cw = w3 - p.left - p.right, ch2 = h2 - p.top - p.bottom, cx = p.left + cw / 2, cy = p.top + ch2 / 2, maxDepth = this._maxDepth(data), ringW = Math.max(10, Math.min(cw, ch2) / 2) / Math.max(maxDepth, 1);
           this._partition(data, cx, cy, ringW).forEach((n2, ni) => {
             let color2;
             if (n2.depth === 0 ? color2 = t2["--cl-text-dim"] || FALLBACK_PAINT : color2 = hierarchicalColor(n2.topIndex, n2.depth - 1), ctx.fillStyle = color2, ctx.fill(n2.path), ctx.strokeStyle = t2["--cl-bg"], ctx.lineWidth = 1, ctx.stroke(n2.path), this.addRegion({
@@ -41731,25 +41731,25 @@ ${description}` : label4)
           return [this.data];
         }
         /** 展平樹狀資料為帶位置的節點陣列。 */
-        _flatten(w2) {
+        _flatten(w3) {
           let totalValue = this.data.value || 1, nodes = [], traverse = (node3, level, x, nodeW) => {
             if (nodes.push({ ...node3, level, x, width: nodeW }), node3.children && node3.children.length) {
               let cx = x;
               for (let child of node3.children) {
-                let cw = child.value / totalValue * w2;
+                let cw = child.value / totalValue * w3;
                 traverse(child, level + 1, cx, cw), cx += cw;
               }
             }
           };
-          return traverse(this.data, 0, 0, w2), nodes;
+          return traverse(this.data, 0, 0, w3), nodes;
         }
-        draw(ctx, w2, h2) {
+        draw(ctx, w3, h2) {
           let data = this.data, tok = this.tokens(["--cl-text-dim", "--cl-text-secondary"]);
           if (!data || !data.name) {
-            ctx.font = this.font(13), ctx.fillStyle = tok["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = tok["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
-          let p = this.options.padding, drawW = Math.max(10, w2 - p.left - p.right), drawH = Math.max(10, h2 - p.top - p.bottom), BAR_H = 24, STEP = BAR_H + 2, nodes = this._flatten(drawW), maxLevel = Math.max(...nodes.map((n2) => n2.level)), startY = p.top + drawH - BAR_H;
+          let p = this.options.padding, drawW = Math.max(10, w3 - p.left - p.right), drawH = Math.max(10, h2 - p.top - p.bottom), BAR_H = 24, STEP = BAR_H + 2, nodes = this._flatten(drawW), maxLevel = Math.max(...nodes.map((n2) => n2.level)), startY = p.top + drawH - BAR_H;
           ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
           for (let n2 of nodes) {
             let bx = p.left + n2.x, bw = Math.max(0, n2.width - 1);
@@ -41801,10 +41801,10 @@ ${description}` : label4)
           body.appendChild(makeRow("Value", node3.value + " ms")), body.appendChild(makeRow("% of Total", pct + "%")), root.appendChild(body);
           let actions2 = document.createElement("div");
           actions2.style.cssText = "margin-top:8px; text-align:right;";
-          let btn = document.createElement("button");
-          btn.textContent = "View Stack", btn.style.cssText = "padding:2px 8px; font-size:var(--cl-font-size-xs);", btn.addEventListener("click", () => {
+          let btn2 = document.createElement("button");
+          btn2.textContent = "View Stack", btn2.style.cssText = "padding:2px 8px; font-size:var(--cl-font-size-xs);", btn2.addEventListener("click", () => {
             ModalPanel.alert({ message: "Stack Trace: " + node3.name });
-          }), actions2.appendChild(btn), root.appendChild(actions2);
+          }), actions2.appendChild(btn2), root.appendChild(actions2);
           let modal2 = ModalPanel.alert({ message: "" }), msgEl = modal2.content && modal2.content.querySelector("p");
           msgEl ? msgEl.replaceWith(root) : modal2.setContent(root);
         }
@@ -41859,7 +41859,7 @@ ${description}` : label4)
         _a11ySources() {
           return [this.data];
         }
-        draw(ctx, w2, h2) {
+        draw(ctx, w3, h2) {
           let data = this.data, tok = this.tokens([
             "--cl-text",
             "--cl-text-secondary",
@@ -41868,21 +41868,21 @@ ${description}` : label4)
             "--cl-bg-secondary"
           ]);
           if (!data || !data.length) {
-            ctx.font = this.font(13), ctx.fillStyle = tok["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
+            ctx.font = this.font(13), ctx.fillStyle = tok["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w3 / 2, h2 / 2);
             return;
           }
-          let p = this.options.padding, marginTop = p.top, marginBottom = p.bottom, marginLeft = p.left, marginRight = p.right, groups2 = [...new Set(data.map((d) => d.group))], laneH = Math.max(10, h2 - marginTop - marginBottom) / groups2.length, BAR_H = Math.min(20, laneH * 0.55), times = data.flatMap((d) => [d.start, d.end]), minTime = Math.min(...times), maxTime = Math.max(...times), timeRange = Math.max(1, maxTime - minTime), drawW = Math.max(10, w2 - marginLeft - marginRight), xOf = (t2) => marginLeft + (t2 - minTime) / timeRange * drawW;
+          let p = this.options.padding, marginTop = p.top, marginBottom = p.bottom, marginLeft = p.left, marginRight = p.right, groups2 = [...new Set(data.map((d) => d.group))], laneH = Math.max(10, h2 - marginTop - marginBottom) / groups2.length, BAR_H = Math.min(20, laneH * 0.55), times = data.flatMap((d) => [d.start, d.end]), minTime = Math.min(...times), maxTime = Math.max(...times), timeRange = Math.max(1, maxTime - minTime), drawW = Math.max(10, w3 - marginLeft - marginRight), xOf = (t2) => marginLeft + (t2 - minTime) / timeRange * drawW;
           ctx.lineWidth = 1, ctx.strokeStyle = tok["--cl-border-light"], ctx.fillStyle = tok["--cl-text"], ctx.font = this.font(12, 600), ctx.textAlign = "right", ctx.textBaseline = "middle";
           for (let i = 0; i < groups2.length; i++) {
             let laneY = marginTop + i * laneH;
-            ctx.beginPath(), ctx.moveTo(0, laneY), ctx.lineTo(w2, laneY), ctx.stroke(), ctx.fillText(
+            ctx.beginPath(), ctx.moveTo(0, laneY), ctx.lineTo(w3, laneY), ctx.stroke(), ctx.fillText(
               this.ellipsis(ctx, groups2[i], marginLeft - 12),
               marginLeft - 8,
               laneY + laneH / 2
             );
           }
           let bottomY = marginTop + groups2.length * laneH;
-          ctx.beginPath(), ctx.moveTo(0, bottomY), ctx.lineTo(w2, bottomY), ctx.stroke(), ctx.font = this.font(10), ctx.textBaseline = "middle";
+          ctx.beginPath(), ctx.moveTo(0, bottomY), ctx.lineTo(w3, bottomY), ctx.stroke(), ctx.font = this.font(10), ctx.textBaseline = "middle";
           for (let i = 0; i < data.length; i++) {
             let d = data[i], gi = groups2.indexOf(d.group), bx = xOf(d.start), bw = Math.max(2, xOf(d.end) - bx), by = marginTop + gi * laneH + (laneH - BAR_H) / 2, fillHex = categoricalColor(gi);
             ctx.fillStyle = fillHex;
@@ -41927,8 +41927,8 @@ ${description}` : label4)
           let body = document.createElement("div");
           body.style.cssText = "font-size:var(--cl-font-size-sm); color:var(--cl-text-heading); line-height:1.6;";
           let makeRow = (label4, val) => {
-            let row = document.createElement("div"), strong = document.createElement("strong");
-            return strong.textContent = label4 + ": ", row.appendChild(strong), row.appendChild(document.createTextNode(val)), row;
+            let row2 = document.createElement("div"), strong = document.createElement("strong");
+            return strong.textContent = label4 + ": ", row2.appendChild(strong), row2.appendChild(document.createTextNode(val)), row2;
           };
           if (body.appendChild(makeRow("Start", new Date(d.start).toLocaleTimeString())), body.appendChild(makeRow("End", new Date(d.end).toLocaleTimeString())), body.appendChild(makeRow("Duration", duration)), d.details) {
             let det = document.createElement("div");
@@ -41937,10 +41937,10 @@ ${description}` : label4)
           root.appendChild(body);
           let actions2 = document.createElement("div");
           actions2.style.cssText = "margin-top:8px; text-align:right;";
-          let btn = document.createElement("button");
-          btn.textContent = "Analyze", btn.style.cssText = "padding:2px 8px; font-size:var(--cl-font-size-xs); cursor:pointer;", btn.addEventListener("click", () => {
+          let btn2 = document.createElement("button");
+          btn2.textContent = "Analyze", btn2.style.cssText = "padding:2px 8px; font-size:var(--cl-font-size-xs); cursor:pointer;", btn2.addEventListener("click", () => {
             ModalPanel.alert({ message: "Drilldown: " + (d.id ?? d.label) });
-          }), actions2.appendChild(btn), root.appendChild(actions2);
+          }), actions2.appendChild(btn2), root.appendChild(actions2);
           let modal2 = ModalPanel.alert({ message: "" }), msgEl = modal2.content && modal2.content.querySelector("p");
           msgEl ? msgEl.replaceWith(root) : modal2.setContent(root);
         }
@@ -42341,8 +42341,8 @@ ${description}` : label4)
         `, this.canvas = canvas, this.ctx = canvas.getContext("2d"), canvasContainer.appendChild(canvas), wrapper.appendChild(toolbar), wrapper.appendChild(settings), wrapper.appendChild(canvasContainer), wrapper;
         }
         _createButton(text3, onClick) {
-          let btn = document.createElement("button");
-          return btn.textContent = text3, btn.style.cssText = `
+          let btn2 = document.createElement("button");
+          return btn2.textContent = text3, btn2.style.cssText = `
             padding: 8px 12px;
             border: 1px solid var(--cl-border-dark);
             border-radius: var(--cl-radius-sm);
@@ -42350,11 +42350,11 @@ ${description}` : label4)
             cursor: pointer;
             font-size: var(--cl-font-size-lg);
             transition: all var(--cl-transition);
-        `, btn.onmouseover = () => {
-            btn.style.background = "var(--cl-bg-subtle)", btn.style.transform = "translateY(-1px)";
-          }, btn.onmouseout = () => {
-            btn.style.background = "var(--cl-bg)", btn.style.transform = "translateY(0)";
-          }, btn.onclick = onClick, btn;
+        `, btn2.onmouseover = () => {
+            btn2.style.background = "var(--cl-bg-subtle)", btn2.style.transform = "translateY(-1px)";
+          }, btn2.onmouseout = () => {
+            btn2.style.background = "var(--cl-bg)", btn2.style.transform = "translateY(0)";
+          }, btn2.onclick = onClick, btn2;
         }
         _createToolButton(text3, tool) {
           return this._createButton(text3, () => {
@@ -42448,8 +42448,8 @@ ${description}` : label4)
         }
         _updateToolButtons() {
           Object.keys(this.toolButtons).forEach((tool) => {
-            let btn = this.toolButtons[tool];
-            tool === this.currentTool ? (btn.style.background = "var(--cl-success)", btn.style.color = "var(--cl-text-inverse)", btn.style.borderColor = "var(--cl-success)") : (btn.style.background = "var(--cl-bg)", btn.style.color = "var(--cl-text-dark)", btn.style.borderColor = "var(--cl-border-dark)");
+            let btn2 = this.toolButtons[tool];
+            tool === this.currentTool ? (btn2.style.background = "var(--cl-success)", btn2.style.color = "var(--cl-text-inverse)", btn2.style.borderColor = "var(--cl-success)") : (btn2.style.background = "var(--cl-bg)", btn2.style.color = "var(--cl-text-dark)", btn2.style.borderColor = "var(--cl-border-dark)");
           });
         }
         _setupCanvas() {
@@ -42542,8 +42542,8 @@ ${description}` : label4)
         _isPointInElement(x, y, el4) {
           if (el4.type === "text") {
             this.ctx.font = `${el4.fontSize}px ${el4.fontFamily}`;
-            let width = this.ctx.measureText(el4.text).width, height = el4.fontSize;
-            return x >= el4.x && x <= el4.x + width && y >= el4.y - height && y <= el4.y;
+            let width2 = this.ctx.measureText(el4.text).width, height2 = el4.fontSize;
+            return x >= el4.x && x <= el4.x + width2 && y >= el4.y - height2 && y <= el4.y;
           } else if (el4.type === "rect") {
             let minX = Math.min(el4.x, el4.x2), maxX = Math.max(el4.x, el4.x2), minY = Math.min(el4.y, el4.y2), maxY = Math.max(el4.y, el4.y2);
             return x >= minX && x <= maxX && y >= minY && y <= maxY;
@@ -42564,8 +42564,8 @@ ${description}` : label4)
             let scale = Math.min(
               this.canvas.width / this.backgroundImage.width,
               this.canvas.height / this.backgroundImage.height
-            ), w2 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) - w2) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) - h2) / 2;
-            ctx.drawImage(this.backgroundImage, x, y, w2, h2);
+            ), w3 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) - w3) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) - h2) / 2;
+            ctx.drawImage(this.backgroundImage, x, y, w3, h2);
           }
           this.elements.forEach((el4) => this._drawElement(el4)), this.tempShape && this._drawElement(this.tempShape, !0), this.selectedElement && this._drawSelection(this.selectedElement);
         }
@@ -42575,15 +42575,15 @@ ${description}` : label4)
             ctx.font = `${el4.fontSize}px ${el4.fontFamily}`, ctx.fillStyle = el4.color, ctx.fillText(el4.text, el4.x, el4.y);
           else if (el4.type === "rect") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth;
-            let w2 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.fillRect(el4.x, el4.y, w2, h2), ctx.strokeRect(el4.x, el4.y, w2, h2);
+            let w3 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.fillRect(el4.x, el4.y, w3, h2), ctx.strokeRect(el4.x, el4.y, w3, h2);
           } else if (el4.type === "circle") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth, ctx.beginPath();
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
             ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2), ctx.fill(), ctx.stroke();
           } else (el4.type === "line" || el4.type === "arrow") && (ctx.strokeStyle = el4.strokeColor, ctx.lineWidth = el4.lineWidth, ctx.beginPath(), ctx.moveTo(el4.x, el4.y), ctx.lineTo(el4.x2, el4.y2), ctx.stroke(), el4.type === "arrow" && this._drawArrowHead(ctx, el4.x, el4.y, el4.x2, el4.y2, el4.strokeColor, el4.lineWidth));
         }
-        _drawArrowHead(ctx, x1, y1, x2, y2, color2, width) {
+        _drawArrowHead(ctx, x1, y1, x2, y2, color2, width2) {
           let angle = Math.atan2(y2 - y1, x2 - x1), arrowLength = 15, arrowAngle = Math.PI / 6;
           ctx.fillStyle = color2, ctx.beginPath(), ctx.moveTo(x2, y2), ctx.lineTo(
             x2 - arrowLength * Math.cos(angle - arrowAngle),
@@ -42600,8 +42600,8 @@ ${description}` : label4)
             let metrics = ctx.measureText(el4.text);
             ctx.strokeRect(el4.x - 2, el4.y - el4.fontSize - 2, metrics.width + 4, el4.fontSize + 4);
           } else if (el4.type === "rect") {
-            let w2 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.strokeRect(el4.x - 2, el4.y - 2, w2 + 4, h2 + 4);
+            let w3 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.strokeRect(el4.x - 2, el4.y - 2, w3 + 4, h2 + 4);
           } else if (el4.type === "circle") {
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
             ctx.beginPath(), ctx.ellipse(cx, cy, rx + 2, ry + 2, 0, 0, Math.PI * 2), ctx.stroke();
@@ -42921,7 +42921,7 @@ ${description}` : label4)
             { tool: "arrow", icon: "➡️", label: i18n_default.t("webPainter.arrowTool") }
           ];
           this.toolButtons = {}, tools2.forEach(({ tool, icon: icon2, label: label4 }) => {
-            let btn = this._trackComponent(new BasicButton({
+            let btn2 = this._trackComponent(new BasicButton({
               type: "custom",
               variant: "plain",
               // 無底色樣式
@@ -42932,7 +42932,7 @@ ${description}` : label4)
                 this.currentTool = tool, this._updateToolButtons();
               }
             }));
-            btn.mount(toolbar), this.toolButtons[tool] = btn.element;
+            btn2.mount(toolbar), this.toolButtons[tool] = btn2.element;
           }), toolbar.appendChild(this._createSeparator()), this._trackComponent(new BasicButton({
             type: "no",
             customLabel: i18n_default.t("webPainter.deleteBtn"),
@@ -43091,13 +43091,13 @@ ${description}` : label4)
         }
         _updateToolButtons() {
           Object.keys(this.toolButtons).forEach((tool) => {
-            let btn = this.toolButtons[tool];
-            tool === this.currentTool ? (btn.style.background = "var(--cl-success)", btn.style.color = "var(--cl-text-inverse)", btn.style.borderColor = "var(--cl-success)") : (btn.style.background = "var(--cl-bg)", btn.style.color = "var(--cl-text)", btn.style.borderColor = "var(--cl-border)");
+            let btn2 = this.toolButtons[tool];
+            tool === this.currentTool ? (btn2.style.background = "var(--cl-success)", btn2.style.color = "var(--cl-text-inverse)", btn2.style.borderColor = "var(--cl-success)") : (btn2.style.background = "var(--cl-bg)", btn2.style.color = "var(--cl-text)", btn2.style.borderColor = "var(--cl-border)");
           });
         }
         _setupCanvas() {
-          let dpr = window.devicePixelRatio || 1, rect = this.canvas.getBoundingClientRect(), w2 = rect.width || this.width, h2 = rect.height || this.height;
-          this.canvas.width = w2 * dpr, this.canvas.height = h2 * dpr, this.ctx.scale(dpr, dpr), this.canvas.style.width = w2 + "px", this.canvas.style.height = "auto";
+          let dpr = window.devicePixelRatio || 1, rect = this.canvas.getBoundingClientRect(), w3 = rect.width || this.width, h2 = rect.height || this.height;
+          this.canvas.width = w3 * dpr, this.canvas.height = h2 * dpr, this.ctx.scale(dpr, dpr), this.canvas.style.width = w3 + "px", this.canvas.style.height = "auto";
         }
         _setupEventListeners() {
           this.canvas.addEventListener("mousedown", (e) => this._handleMouseDown(e)), this.canvas.addEventListener("mousemove", (e) => this._handleMouseMove(e)), this.canvas.addEventListener("mouseup", (e) => this._handleMouseUp(e)), this.canvas.addEventListener("dblclick", (e) => this._handleDoubleClick(e)), this._handleKeyDown = (e) => {
@@ -43210,8 +43210,8 @@ ${description}` : label4)
         _isPointInElement(x, y, el4) {
           if (el4.type === "text") {
             this.ctx.font = `${el4.fontSize}px ${el4.fontFamily}`;
-            let width = this.ctx.measureText(el4.text).width, height = el4.fontSize;
-            return x >= el4.x && x <= el4.x + width && y >= el4.y - height && y <= el4.y;
+            let width2 = this.ctx.measureText(el4.text).width, height2 = el4.fontSize;
+            return x >= el4.x && x <= el4.x + width2 && y >= el4.y - height2 && y <= el4.y;
           } else if (el4.type === "rect") {
             let minX = Math.min(el4.x, el4.x2), maxX = Math.max(el4.x, el4.x2), minY = Math.min(el4.y, el4.y2), maxY = Math.max(el4.y, el4.y2);
             return x >= minX && x <= maxX && y >= minY && y <= maxY;
@@ -43255,8 +43255,8 @@ ${description}` : label4)
             let scale = Math.min(
               this.canvas.width / this.backgroundImage.width,
               this.canvas.height / this.backgroundImage.height
-            ) / (window.devicePixelRatio || 1), w2 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) / this.zoom - w2) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) / this.zoom - h2) / 2;
-            ctx.drawImage(this.backgroundImage, x, y, w2, h2);
+            ) / (window.devicePixelRatio || 1), w3 = this.backgroundImage.width * scale, h2 = this.backgroundImage.height * scale, x = (this.canvas.width / (window.devicePixelRatio || 1) / this.zoom - w3) / 2, y = (this.canvas.height / (window.devicePixelRatio || 1) / this.zoom - h2) / 2;
+            ctx.drawImage(this.backgroundImage, x, y, w3, h2);
           }
           let visibleLayerIds = new Set(
             this.layers.filter((l) => l.visible).map((l) => l.id)
@@ -43271,8 +43271,8 @@ ${description}` : label4)
             ctx.font = `${el4.fontSize}px ${el4.fontFamily}`, ctx.fillStyle = el4.color, ctx.fillText(el4.text, el4.x, el4.y);
           else if (el4.type === "rect") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth;
-            let w2 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.fillRect(el4.x, el4.y, w2, h2), ctx.strokeRect(el4.x, el4.y, w2, h2);
+            let w3 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.fillRect(el4.x, el4.y, w3, h2), ctx.strokeRect(el4.x, el4.y, w3, h2);
           } else if (el4.type === "circle") {
             ctx.strokeStyle = el4.strokeColor, ctx.fillStyle = el4.fillColor, ctx.lineWidth = el4.lineWidth, ctx.beginPath();
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
@@ -43292,7 +43292,7 @@ ${description}` : label4)
             ctx.stroke();
           }
         }
-        _drawArrowHead(ctx, x1, y1, x2, y2, color2, width) {
+        _drawArrowHead(ctx, x1, y1, x2, y2, color2, width2) {
           let angle = Math.atan2(y2 - y1, x2 - x1), arrowLength = 15, arrowAngle = Math.PI / 6;
           ctx.fillStyle = color2, ctx.beginPath(), ctx.moveTo(x2, y2), ctx.lineTo(
             x2 - arrowLength * Math.cos(angle - arrowAngle),
@@ -43309,8 +43309,8 @@ ${description}` : label4)
             let metrics = ctx.measureText(el4.text);
             ctx.strokeRect(el4.x - 2, el4.y - el4.fontSize - 2, metrics.width + 4, el4.fontSize + 4);
           } else if (el4.type === "rect") {
-            let w2 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
-            ctx.strokeRect(el4.x - 2, el4.y - 2, w2 + 4, h2 + 4);
+            let w3 = el4.x2 - el4.x, h2 = el4.y2 - el4.y;
+            ctx.strokeRect(el4.x - 2, el4.y - 2, w3 + 4, h2 + 4);
           } else if (el4.type === "circle") {
             let cx = (el4.x + el4.x2) / 2, cy = (el4.y + el4.y2) / 2, rx = Math.abs(el4.x2 - el4.x) / 2, ry = Math.abs(el4.y2 - el4.y) / 2;
             ctx.beginPath(), ctx.ellipse(cx, cy, rx + 2, ry + 2, 0, 0, Math.PI * 2), ctx.stroke();
@@ -43818,9 +43818,9 @@ ${description}` : label4)
                 <span>${strings.longitude || "Lng"}:</span>
                 <span class="coord-lng">--</span>
             </div>
-        `, coordDisplay.querySelectorAll(":scope > div").forEach((row, i) => {
-            row.style.cssText = i === 0 ? "color: var(--cl-text-secondary); margin-bottom: 4px;" : "color: var(--cl-text-secondary);";
-            let [labelSpan, valueSpan] = row.children;
+        `, coordDisplay.querySelectorAll(":scope > div").forEach((row2, i) => {
+            row2.style.cssText = i === 0 ? "color: var(--cl-text-secondary); margin-bottom: 4px;" : "color: var(--cl-text-secondary);";
+            let [labelSpan, valueSpan] = row2.children;
             labelSpan.style.cssText = "display: inline-block; width: 50px;", valueSpan.style.cssText = "color: var(--cl-text); font-weight: bold;";
           }), panel.appendChild(coordDisplay);
           let formatToggle = document.createElement("div");
@@ -44011,9 +44011,9 @@ ${description}` : label4)
                 fillOpacity: 0.2,
                 dashArray: "10, 5"
               }).addTo(map), this.measurePoints.length >= 3) {
-                let area = this._calculatePolygonArea(this.measurePoints);
+                let area2 = this._calculatePolygonArea(this.measurePoints);
                 this._showMeasureTooltip(
-                  `${strings.area || "Area"}: ${this._formatArea(area)}`
+                  `${strings.area || "Area"}: ${this._formatArea(area2)}`
                 );
               } else
                 this._showMeasureTooltip(strings.needMorePoints || "Need at least 3 points");
@@ -44040,11 +44040,11 @@ ${strings.pointCount || "Points"}: ${this.measurePoints.length}`
             ModalPanel.alert({ message: strings.needThreePoints || "Need at least 3 points" });
             return;
           }
-          let area = this._calculatePolygonArea(this.measurePoints);
+          let area2 = this._calculatePolygonArea(this.measurePoints);
           ModalPanel.alert({
             message: `📐 ${strings.areaResult || "Area"}
 
-${strings.area || "Area"}: ${this._formatArea(area)}
+${strings.area || "Area"}: ${this._formatArea(area2)}
 ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           }), this._exitMeasureMode();
         }
@@ -44550,8 +44550,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
         _updateColorButtons() {
           let colors = ["var(--cl-text)", "var(--cl-canvas-red)", "var(--cl-canvas-blue)", "var(--cl-success)", "var(--cl-warning)", "var(--cl-purple)"];
-          this.colorButtons.forEach((btn, i) => {
-            btn.style.borderColor = colors[i] === this.settings.strokeColor ? "var(--cl-text)" : "transparent";
+          this.colorButtons.forEach((btn2, i) => {
+            btn2.style.borderColor = colors[i] === this.settings.strokeColor ? "var(--cl-text)" : "transparent";
           }), this.customColorInput.value = this.settings.strokeColor;
         }
         _setupEventListeners() {
@@ -44648,9 +44648,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           return this.canvas.toDataURL("image/png");
         }
         // 取得/設定畫布尺寸
-        resize(width, height) {
+        resize(width2, height2) {
           let imageData = this.ctx.getImageData(0, 0, this.width, this.height);
-          this.width = width, this.height = height, this.canvas.width = width, this.canvas.height = height, this.ctx.putImageData(imageData, 0, 0), this.ctx.lineCap = "round", this.ctx.lineJoin = "round";
+          this.width = width2, this.height = height2, this.canvas.width = width2, this.canvas.height = height2, this.ctx.putImageData(imageData, 0, 0), this.ctx.lineCap = "round", this.ctx.lineJoin = "round";
         }
         destroy() {
           if (!this._destroyed) {
@@ -44741,21 +44741,21 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function groupBy(rows, keyFns) {
     let fns = (Array.isArray(keyFns) ? keyFns : [keyFns]).map((k) => typeof k == "function" ? k : (r) => r[k]), map = /* @__PURE__ */ new Map();
-    for (let row of rows) {
-      let keys2 = fns.map((f2) => keyOf2(f2(row))), key = keys2.join(""), g = map.get(key);
-      g || (g = { key: keys2.join(" / "), keys: keys2, rows: [] }, map.set(key, g)), g.rows.push(row);
+    for (let row2 of rows) {
+      let keys2 = fns.map((f2) => keyOf2(f2(row2))), key = keys2.join(""), g = map.get(key);
+      g || (g = { key: keys2.join(" / "), keys: keys2, rows: [] }, map.set(key, g)), g.rows.push(row2);
     }
     return [...map.values()];
   }
   function summarize(rows, { x, y }) {
-    let groups2 = groupBy(rows, x.key || x.field), labels2 = groups2.map((g) => g.key), values = groups2.map((g) => aggregate(g.rows, y.field, y.agg || "count"));
-    return { labels: labels2, values, groups: groups2 };
+    let groups2 = groupBy(rows, x.key || x.field), labels3 = groups2.map((g) => g.key), values = groups2.map((g) => aggregate(g.rows, y.field, y.agg || "count"));
+    return { labels: labels3, values, groups: groups2 };
   }
   function pivot(rows, { x, series, y }) {
     let xLabels = groupBy(rows, x.key || x.field).map((g) => g.key), xIndex = new Map(xLabels.map((l, i) => [l, i])), seriesLabels = groupBy(rows, series.key || series.field).map((g) => g.key), cell = /* @__PURE__ */ new Map();
-    for (let row of rows) {
-      let xk = keyOf2(typeof (x.key || x.field) == "function" ? (x.key || x.field)(row) : row[x.field]), sk = keyOf2(typeof (series.key || series.field) == "function" ? (series.key || series.field)(row) : row[series.field]), id = seriesLabels.indexOf(sk) + "|" + xIndex.get(xk);
-      cell.has(id) || cell.set(id, []), cell.get(id).push(row);
+    for (let row2 of rows) {
+      let xk = keyOf2(typeof (x.key || x.field) == "function" ? (x.key || x.field)(row2) : row2[x.field]), sk = keyOf2(typeof (series.key || series.field) == "function" ? (series.key || series.field)(row2) : row2[series.field]), id = seriesLabels.indexOf(sk) + "|" + xIndex.get(xk);
+      cell.has(id) || cell.set(id, []), cell.get(id).push(row2);
     }
     let matrix2 = seriesLabels.map((_, si) => xLabels.map((_2, xi) => {
       let rs = cell.get(si + "|" + xi);
@@ -44768,8 +44768,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (!v.length) return { edges: [], labels: [], indexOf: () => -1 };
     let min = Math.min(...v), max = Math.max(...v);
     min === max && (max = min + 1);
-    let step = (max - min) / binCount, edges = Array.from({ length: binCount + 1 }, (_, i) => min + step * i), fmtN = (n2) => Number(n2.toFixed(step >= 1 ? 0 : 2)), labels2 = Array.from({ length: binCount }, (_, i) => `${fmtN(edges[i])}–${fmtN(edges[i + 1])}`);
-    return { edges, labels: labels2, indexOf: (x) => {
+    let step = (max - min) / binCount, edges = Array.from({ length: binCount + 1 }, (_, i) => min + step * i), fmtN = (n2) => Number(n2.toFixed(step >= 1 ? 0 : 2)), labels3 = Array.from({ length: binCount }, (_, i) => `${fmtN(edges[i])}–${fmtN(edges[i + 1])}`);
+    return { edges, labels: labels3, indexOf: (x) => {
       let n2 = Number(x);
       return Number.isNaN(n2) || n2 < min || n2 > max ? -1 : Math.min(binCount - 1, Math.floor((n2 - min) / step));
     } };
@@ -44793,9 +44793,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         throw new Error(`[aggregation] 不允許的時間單位:${unit}`);
     }
   }
-  function topN({ labels: labels2, values }, n2, otherLabel = "(其他)") {
-    if (labels2.length <= n2) return { labels: [...labels2], values: [...values] };
-    let idx = labels2.map((_, i) => i).sort((a, b) => (values[b] ?? -1 / 0) - (values[a] ?? -1 / 0)), keep = idx.slice(0, n2).sort((a, b) => a - b), rest = idx.slice(n2), outL = keep.map((i) => labels2[i]), outV = keep.map((i) => values[i]);
+  function topN({ labels: labels3, values }, n2, otherLabel = "(其他)") {
+    if (labels3.length <= n2) return { labels: [...labels3], values: [...values] };
+    let idx = labels3.map((_, i) => i).sort((a, b) => (values[b] ?? -1 / 0) - (values[a] ?? -1 / 0)), keep = idx.slice(0, n2).sort((a, b) => a - b), rest = idx.slice(n2), outL = keep.map((i) => labels3[i]), outV = keep.map((i) => values[i]);
     return outL.push(otherLabel), outV.push(rest.reduce((s3, i) => s3 + (values[i] || 0), 0)), { labels: outL, values: outV };
   }
   var AGGS, keyOf2, nums, init_aggregation_engine = __esm({
@@ -44890,8 +44890,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         /* ══ Schema 推斷 ══ */
         _inferFields(rows) {
           if (!rows.length) return [];
-          let names = Object.keys(rows[0]), sample = rows.slice(0, 50);
-          return names.map((name) => {
+          let names2 = Object.keys(rows[0]), sample = rows.slice(0, 50);
+          return names2.map((name) => {
             let num = 0, time = 0, n2 = 0;
             for (let r of sample) {
               let v = r[name];
@@ -44988,8 +44988,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             wrap.style.cssText = "display: flex; flex-direction: column; gap: 2px; min-width: 110px;";
             let l = document.createElement("span");
             return l.textContent = label4, l.style.cssText = "font-size: var(--cl-font-size-xs); color: var(--cl-text-secondary);", wrap.appendChild(l), wrap.appendChild(node3), host.appendChild(wrap), wrap;
-          }, dd = (items, value, onChange, width = "130px") => {
-            let box3 = document.createElement("div"), d = new Dropdown({ items, value, width, onChange });
+          }, dd = (items, value, onChange, width2 = "130px") => {
+            let box3 = document.createElement("div"), d = new Dropdown({ items, value, width: width2, onChange });
             return d.mount(box3), this._controlInputs.push(d), box3;
           }, fieldItems = (types, withNone) => {
             let items = this._byType(...types).map((f2) => ({ label: f2.label || f2.name, value: f2.name }));
@@ -45449,8 +45449,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               let link = new Link({ text: this.options.actionLabel, href: this.options.actionUrl, scope: this.options.actionScope, onClick: this.options.onAction });
               link.mount(cta), this._children.push(link);
             } else {
-              let btn = new BasicButton({ type: "custom", customLabel: this.options.actionLabel, showIcon: !1, variant: "primary", onClick: this.options.onAction });
-              btn.mount ? btn.mount(cta) : btn.render?.(cta), this._children.push(btn);
+              let btn2 = new BasicButton({ type: "custom", customLabel: this.options.actionLabel, showIcon: !1, variant: "primary", onClick: this.options.onAction });
+              btn2.mount ? btn2.mount(cta) : btn2.render?.(cta), this._children.push(btn2);
             }
             body.appendChild(cta);
           }
@@ -45713,23 +45713,23 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       (item) => item.visualBounds && Math.abs(item.rotation % 180) > 0.01 ? { ...item, ...item.visualBounds } : item
     ).sort((a, b) => a.y + a.height - (b.y + b.height) || a.x - b.x), rows = [];
     for (let item of items) {
-      let row = rows.at(-1);
-      row && Math.abs(row.baseline - (item.y + item.height)) > Math.max(2, Math.min(row.height, item.height) * 0.35) && (row = null), row || (row = { y: item.y, height: item.height, baseline: item.y + item.height, items: [] }, rows.push(row)), row.items.push(item), row.y = Math.min(row.y, item.y), row.height = Math.max(row.height, item.height);
+      let row2 = rows.at(-1);
+      row2 && Math.abs(row2.baseline - (item.y + item.height)) > Math.max(2, Math.min(row2.height, item.height) * 0.35) && (row2 = null), row2 || (row2 = { y: item.y, height: item.height, baseline: item.y + item.height, items: [] }, rows.push(row2)), row2.items.push(item), row2.y = Math.min(row2.y, item.y), row2.height = Math.max(row2.height, item.height);
     }
     rows.sort((a, b) => a.y - b.y);
-    for (let row of rows) {
-      row.items.sort((a, b) => a.x - b.x), row.cells = [];
-      for (let item of row.items) {
-        let previous = row.cells.at(-1), gap = previous ? item.x - (previous.x + previous.width) : 1 / 0;
+    for (let row2 of rows) {
+      row2.items.sort((a, b) => a.x - b.x), row2.cells = [];
+      for (let item of row2.items) {
+        let previous = row2.cells.at(-1), gap = previous ? item.x - (previous.x + previous.width) : 1 / 0;
         if (previous && gap <= Math.max(5, item.fontSize * 0.7) && gap >= -Math.max(2, item.fontSize * 0.3)) {
           let separator = gap > Math.max(1, item.fontSize * 0.12) && !/[\s]$/.test(previous.text) && !/^\s/.test(item.text) ? " " : "";
           previous.text += separator + item.text, previous.width = Math.max(previous.width, item.x + item.width - previous.x), previous.items.push(item);
-        } else row.cells.push({ ...item, items: [item] });
+        } else row2.cells.push({ ...item, items: [item] });
       }
-      row.text = row.cells.map((cell) => cell.text).join("	"), row.x = row.items[0]?.x || 0, row.width = row.items.length ? Math.max(...row.items.map((item) => item.x + item.width)) - row.x : 0;
+      row2.text = row2.cells.map((cell) => cell.text).join("	"), row2.x = row2.items[0]?.x || 0, row2.width = row2.items.length ? Math.max(...row2.items.map((item) => item.x + item.width)) - row2.x : 0;
     }
     let all = rows.flatMap(
-      (row, rowIndex) => row.cells.map((cell, index) => ({ ...cell, row: rowIndex, firstInRow: index === 0 }))
+      (row2, rowIndex) => row2.cells.map((cell, index) => ({ ...cell, row: rowIndex, firstInRow: index === 0 }))
     ), clusters = [];
     for (let cell of [...all].sort((a, b) => a.x - b.x)) {
       let cluster = clusters.at(-1);
@@ -45748,9 +45748,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (a = root(a), b = root(b), a === b) return !0;
       let first2 = clusters[a], second = clusters[b];
       first2.rows.size < second.rows.size && ([first2, second] = [second, first2]);
-      for (let row of second.rows) if (first2.rows.has(row)) return !1;
+      for (let row2 of second.rows) if (first2.rows.has(row2)) return !1;
       second.parent = first2.id, first2.x = Math.min(first2.x, second.x);
-      for (let row of second.rows) first2.rows.add(row);
+      for (let row2 of second.rows) first2.rows.add(row2);
       return !0;
     }
     let firstColumns = /* @__PURE__ */ new Map(), anchor;
@@ -45810,7 +45810,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return {
       items,
       lines: rows,
-      paragraphs: rows.map((row) => ({ ...row, runs: row.items })),
+      paragraphs: rows.map((row2) => ({ ...row2, runs: row2.items })),
       rows,
       columns,
       columnWidths,
@@ -45819,16 +45819,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function normalizePages(pages) {
     return (!Array.isArray(pages) || !pages.length) && fail("PDF_OFFICE_NO_PAGES", "No selected pages to export."), pages.map((page2, index) => {
-      let width = number2(page2.width), height = number2(page2.height);
-      return (width <= 0 || height <= 0 || width > 72e3 || height > 72e3) && fail("PDF_OFFICE_PAGE_SIZE", "Invalid source page size."), {
+      let width2 = number2(page2.width), height2 = number2(page2.height);
+      return (width2 <= 0 || height2 <= 0 || width2 > 72e3 || height2 > 72e3) && fail("PDF_OFFICE_PAGE_SIZE", "Invalid source page size."), {
         ...page2,
         number: page2.number ?? index + 1,
-        width,
-        height,
+        width: width2,
+        height: height2,
         items: pageItems(page2),
         images: [
           ...page2.images || [],
-          ...page2.fallbackImage ? [{ ...page2.fallbackImage, x: 0, y: 0, width, height, isBackground: !0 }] : []
+          ...page2.fallbackImage ? [{ ...page2.fallbackImage, x: 0, y: 0, width: width2, height: height2, isBackground: !0 }] : []
         ]
       };
     });
@@ -45884,10 +45884,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ];
     return XML + '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' + defaults2.map(([extension, type]) => '<Default Extension="' + extension + '" ContentType="' + type + '"/>').join("") + state3.overrides.map((entry) => '<Override PartName="' + entry.part + '" ContentType="' + entry.type + '"/>').join("") + "</Types>";
   }
-  function progress(context2, current, total) {
+  function progress2(context2, current, total) {
     check2(context2.signal), context2.onProgress?.({ current, total, phase: "writing" }), check2(context2.signal);
   }
-  async function tick(context2) {
+  async function tick2(context2) {
     await new Promise((resolve) => setTimeout(resolve, 0)), check2(context2.signal);
   }
   function wordRun(item, text3) {
@@ -45935,7 +45935,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         body.push(
           "<w:p><w:pPr>" + (tabs ? "<w:tabs>" + tabs + "</w:tabs>" : "") + '<w:spacing w:before="' + integer2(before * 20) + '" w:after="0"/><w:ind w:left="' + integer2(indent * 20) + '"/>' + end + "</w:pPr>" + (block2.drawing || text3) + "</w:p>"
         ), bottom = Math.max(bottom, block2.y + block2.height);
-      }), progress(context2, index + 1, pages.length + 1), await tick(context2);
+      }), progress2(context2, index + 1, pages.length + 1), await tick2(context2);
     }
     zip.file(
       "word/document.xml",
@@ -45985,9 +45985,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (!page2.tables?.length) return inferPage(page2);
     let cells = [], rows = [], columns = [], offset = 0;
     for (let table of page2.tables) {
-      for (let [rowIndex, row] of (table.rows || []).entries()) {
-        let values = Array.isArray(row) ? row : row.cells || [];
-        rows.push({ y: number2(row.y, offset + rowIndex), height: number2(row.height, 16) }), values.forEach((value, column) => {
+      for (let [rowIndex, row2] of (table.rows || []).entries()) {
+        let values = Array.isArray(row2) ? row2 : row2.cells || [];
+        rows.push({ y: number2(row2.y, offset + rowIndex), height: number2(row2.height, 16) }), values.forEach((value, column) => {
           let cell = value && typeof value == "object" ? value : { value };
           cells.push({
             ...normalizeItem(cell),
@@ -46041,7 +46041,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         type: NS.r + "/worksheet",
         target: "worksheets/sheet" + sheetId + ".xml"
       });
-      let rows = Array.from({ length: grid.rows.length }, () => []), heights = grid.rows.map((row) => number2(row.height, 16) * 1.2);
+      let rows = Array.from({ length: grid.rows.length }, () => []), heights = grid.rows.map((row2) => number2(row2.height, 16) * 1.2);
       for (let cell of grid.cells) {
         let reference = columnName(cell.column) + (cell.row + 1), value = spreadsheetValue(Object.hasOwn(cell, "value") ? cell.value : cell.text);
         value.type === "inlineStr" && value.value.length > 32767 && fail("PDF_OFFICE_SHEET_LIMIT", "Excel cells cannot contain more than 32,767 characters.");
@@ -46049,15 +46049,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         rows[cell.row].push(
           '<c r="' + reference + '" s="' + style + '" t="' + value.type + '">' + (value.type === "inlineStr" ? '<is><t xml:space="preserve">' + spreadsheetText(value.value) + "</t></is>" : "<v>" + value.value + "</v>") + "</c>"
         );
-        let width = grid.columnWidths?.[cell.column] || 80;
+        let width2 = grid.columnWidths?.[cell.column] || 80;
         heights[cell.row] = Math.max(
           heights[cell.row],
           clamp5(number2(cell.fontSize, 11) * 1.3, 5, 409) * Math.max(String(value.value).split(`
-`).length, Math.ceil(number2(cell.width) / width))
+`).length, Math.ceil(number2(cell.width) / width2))
         );
       }
       let data = rows.map(
-        (cells, row) => '<row r="' + (row + 1) + '" ht="' + clamp5(heights[row], 5, 409) + '" customHeight="1">' + cells.join("") + "</row>"
+        (cells, row2) => '<row r="' + (row2 + 1) + '" ht="' + clamp5(heights[row2], 5, 409) + '" customHeight="1">' + cells.join("") + "</row>"
       ).join(""), cols = grid.columns.map((x, column) => {
         let span = grid.columnWidths?.[column] || (grid.columns[column + 1] ?? page2.width) - x;
         return '<col min="' + (column + 1) + '" max="' + (column + 1) + '" width="' + clamp5(span / 5.25, 4, 255).toFixed(3) + '" customWidth="1"/>';
@@ -46088,7 +46088,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       ), state3.overrides.push({
         part: "/xl/worksheets/sheet" + sheetId + ".xml",
         type: "application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"
-      }), progress(context2, index + 1, pages.length + 1), await tick(context2);
+      }), progress2(context2, index + 1, pages.length + 1), await tick2(context2);
     }
     workbookRels.push({ id: "rIdStyles", type: NS.r + "/styles", target: "styles.xml" }), zip.file(
       "xl/workbook.xml",
@@ -46141,16 +46141,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function theme() {
     let fills = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'.repeat(3), lines = [9525, 25400, 38100].map(
-      (width) => '<a:ln w="' + width + '"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln>'
+      (width2) => '<a:ln w="' + width2 + '"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:prstDash val="solid"/></a:ln>'
     ).join(""), fontSet = '<a:latin typeface="Arial"/><a:ea typeface="Noto Sans TC"/><a:cs typeface="Arial"/>';
     return XML + '<a:theme xmlns:a="' + NS.a + '" name="PDF export"><a:themeElements><a:clrScheme name="PDF"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1><a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1><a:dk2><a:srgbClr val="1F497D"/></a:dk2><a:lt2><a:srgbClr val="EEECE1"/></a:lt2>' + ["4F81BD", "C0504D", "9BBB59", "8064A2", "4BACC6", "F79646"].map(
       (value, index) => "<a:accent" + (index + 1) + '><a:srgbClr val="' + value + '"/></a:accent' + (index + 1) + ">"
     ).join("") + '<a:hlink><a:srgbClr val="0000FF"/></a:hlink><a:folHlink><a:srgbClr val="800080"/></a:folHlink></a:clrScheme><a:fontScheme name="PDF"><a:majorFont>' + fontSet + "</a:majorFont><a:minorFont>" + fontSet + '</a:minorFont></a:fontScheme><a:fmtScheme name="PDF"><a:fillStyleLst>' + fills + "</a:fillStyleLst><a:lnStyleLst>" + lines + "</a:lnStyleLst><a:effectStyleLst>" + "<a:effectStyle><a:effectLst/></a:effectStyle>".repeat(3) + "</a:effectStyleLst><a:bgFillStyleLst>" + fills + "</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>";
   }
   async function pptx(zip, pages, state3, context2) {
-    let width = clamp5(integer2(pages[0].width * EMU), 914400, 51206400), height = clamp5(integer2(pages[0].height * EMU), 914400, 51206400), slides = [], relations = [{ id: "rIdMaster", type: NS.r + "/slideMaster", target: "slideMasters/slideMaster1.xml" }];
+    let width2 = clamp5(integer2(pages[0].width * EMU), 914400, 51206400), height2 = clamp5(integer2(pages[0].height * EMU), 914400, 51206400), slides = [], relations = [{ id: "rIdMaster", type: NS.r + "/slideMaster", target: "slideMasters/slideMaster1.xml" }];
     for (let index = 0; index < pages.length; index++) {
-      let page2 = pages[index], scale = Math.min(width / (page2.width * EMU), height / (page2.height * EMU)), fit = { scale, x: (width - page2.width * scale * EMU) / 2, y: (height - page2.height * scale * EMU) / 2 }, objects = [], rels = [{ id: "rIdLayout", type: NS.r + "/slideLayout", target: "../slideLayouts/slideLayout1.xml" }], objectId = 2;
+      let page2 = pages[index], scale = Math.min(width2 / (page2.width * EMU), height2 / (page2.height * EMU)), fit = { scale, x: (width2 - page2.width * scale * EMU) / 2, y: (height2 - page2.height * scale * EMU) / 2 }, objects = [], rels = [{ id: "rIdLayout", type: NS.r + "/slideLayout", target: "../slideLayouts/slideLayout1.xml" }], objectId = 2;
       (Math.abs(page2.width - pages[0].width) > 0.01 || Math.abs(page2.height - pages[0].height) > 0.01 || Math.abs(scale - 1) > 1e-3) && state3.warningKeys.add("reverse.warnings.pptxPageSizeScaled");
       for (let input2 of [...page2.images].sort(
         (a, b) => +!!b.isBackground - +!!a.isBackground
@@ -46166,11 +46166,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       ), zip.file("ppt/slides/_rels/slide" + id + ".xml.rels", relationships(rels)), state3.overrides.push({
         part: "/ppt/slides/slide" + id + ".xml",
         type: "application/vnd.openxmlformats-officedocument.presentationml.slide+xml"
-      }), progress(context2, index + 1, pages.length + 1), await tick(context2);
+      }), progress2(context2, index + 1, pages.length + 1), await tick2(context2);
     }
     zip.file(
       "ppt/presentation.xml",
-      XML + '<p:presentation xmlns:p="' + NS.p + '" xmlns:a="' + NS.a + '" xmlns:r="' + NS.r + '"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rIdMaster"/></p:sldMasterIdLst><p:sldIdLst>' + slides.join("") + '</p:sldIdLst><p:sldSz cx="' + width + '" cy="' + height + '" type="custom"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>'
+      XML + '<p:presentation xmlns:p="' + NS.p + '" xmlns:a="' + NS.a + '" xmlns:r="' + NS.r + '"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rIdMaster"/></p:sldMasterIdLst><p:sldIdLst>' + slides.join("") + '</p:sldIdLst><p:sldSz cx="' + width2 + '" cy="' + height2 + '" type="custom"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>'
     ), zip.file("ppt/_rels/presentation.xml.rels", relationships(relations)), zip.file(
       "ppt/slideMasters/slideMaster1.xml",
       XML + '<p:sldMaster xmlns:p="' + NS.p + '" xmlns:a="' + NS.a + '" xmlns:r="' + NS.r + '"><p:cSld><p:spTree>' + group2 + '</p:spTree></p:cSld><p:clrMap accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" bg1="lt1" bg2="lt2" folHlink="folHlink" hlink="hlink" tx1="dk1" tx2="dk2"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rIdLayout"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>'
@@ -46231,8 +46231,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   async function write(format, model = {}, config = {}) {
     if (format && typeof format == "object") {
-      let request = format;
-      format = request.format, model = request, config = request;
+      let request2 = format;
+      format = request2.format, model = request2, config = request2;
     }
     MIME[format] || fail("PDF_OFFICE_FORMAT", "Unsupported editable Office format."), globalThis.JSZip || fail("PDF_OFFICE_ZIP_UNAVAILABLE", "The offline ZIP library has not loaded.");
     let context2 = { options: config.options || {}, signal: config.signal, onProgress: config.onProgress };
@@ -46243,7 +46243,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let image2 of state3.media) zip.file(directory + "/media/" + image2.name, image2.bytes);
     zip.file("[Content_Types].xml", contentTypes(state3)), check2(context2.signal);
     let bytes2 = await generate(zip, context2);
-    return check2(context2.signal), progress(context2, pages.length + 1, pages.length + 1), {
+    return check2(context2.signal), progress2(context2, pages.length + 1, pages.length + 1), {
       bytes: bytes2,
       mime: MIME[format],
       extension: format,
@@ -46273,8 +46273,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
 
   // js/release-archive.js
   async function sha256(bytes2) {
-    let digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2));
-    return Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
+    let digest2 = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2));
+    return Array.from(digest2, (byte) => byte.toString(16).padStart(2, "0")).join("");
   }
   async function readDescriptor(bytes2) {
     let info = JSON.parse(decoder.decode(bytes2));
@@ -46376,8 +46376,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (cache)
       try {
         await cache.put(key, new Response(blob)), await cache.put(manifestURL, new Response(bytes2));
-        for (let request of await cache.keys())
-          request.url !== key.href && request.url !== manifestURL.href && await cache.delete(request);
+        for (let request2 of await cache.keys())
+          request2.url !== key.href && request2.url !== manifestURL.href && await cache.delete(request2);
       } catch {
       }
     return blob;
@@ -46528,7 +46528,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let value = clean2(item.str);
       if (!value.trim() || (context2.itemCount++, context2.textCount += value.length, ensure(context2.itemCount <= 2e5 && context2.textCount <= 2e6, "PDF_OFFICE_LIMIT"), !Array.isArray(item.transform) || item.transform.length !== 6 || !item.transform.every(Number.isFinite)))
         continue;
-      let transform2 = matrix(viewport.transform, item.transform), height = Math.max(1, Math.hypot(transform2[2], transform2[3]) || Math.abs(item.height) || 10), style = content.styles[item.fontName] || {}, ascent = Number.isFinite(style.ascent) ? Math.max(0.4, Math.min(1.4, style.ascent)) : 0.8, viewportScale = Math.hypot(viewport.transform[0], viewport.transform[1]), width = Math.max(0.1, Math.abs(Number(item.width) || 0) * viewportScale), rotation = Math.atan2(transform2[1], transform2[0]) * 180 / Math.PI, family = String(style.fontFamily || "Arial"), top = [transform2[4] + transform2[2] * ascent, transform2[5] + transform2[3] * ascent], advance = [Math.cos(rotation * Math.PI / 180) * width, Math.sin(rotation * Math.PI / 180) * width], down = [-transform2[2], -transform2[3]], corners = [
+      let transform2 = matrix(viewport.transform, item.transform), height2 = Math.max(1, Math.hypot(transform2[2], transform2[3]) || Math.abs(item.height) || 10), style = content.styles[item.fontName] || {}, ascent = Number.isFinite(style.ascent) ? Math.max(0.4, Math.min(1.4, style.ascent)) : 0.8, viewportScale = Math.hypot(viewport.transform[0], viewport.transform[1]), width2 = Math.max(0.1, Math.abs(Number(item.width) || 0) * viewportScale), rotation = Math.atan2(transform2[1], transform2[0]) * 180 / Math.PI, family = String(style.fontFamily || "Arial"), top = [transform2[4] + transform2[2] * ascent, transform2[5] + transform2[3] * ascent], advance = [Math.cos(rotation * Math.PI / 180) * width2, Math.sin(rotation * Math.PI / 180) * width2], down = [-transform2[2], -transform2[3]], corners = [
         top,
         [top[0] + advance[0], top[1] + advance[1]],
         [top[0] + down[0], top[1] + down[1]],
@@ -46539,12 +46539,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let centerX = left + boxWidth / 2, centerY = y + boxHeight / 2;
       items.push({
         text: value,
-        x: centerX - width / 2,
-        y: centerY - height / 2,
-        width,
-        height,
+        x: centerX - width2 / 2,
+        y: centerY - height2 / 2,
+        width: width2,
+        height: height2,
         visualBounds: { x: left, y, width: boxWidth, height: boxHeight },
-        fontSize: Math.min(200, height),
+        fontSize: Math.min(200, height2),
         fontFamily: family.replace(/^[A-Z]{6}\+/, ""),
         bold: /bold|black|heavy/i.test(family + " " + item.fontName),
         italic: /italic|oblique/i.test(family + " " + item.fontName),
@@ -46553,8 +46553,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         hasEOL: !!item.hasEOL,
         dir: item.dir || "ltr",
         baseline: [transform2[4], transform2[5]],
-        naturalWidth: width,
-        fontHeight: height
+        naturalWidth: width2,
+        fontHeight: height2
       });
     }
     return page2.cleanup(), {
@@ -46594,8 +46594,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         OPS.paintImageMaskXObjectGroup,
         OPS.paintImageMaskXObjectRepeat
       ].includes(fn) ? ambiguousImages = !0 : fn === OPS.setTextRenderingMode && (Number(args[0]) >= 4 && (clipText = !0), Number(args[0]) === 3 && (invisibleText = !0)), images.has(fn)) {
-        let combined = matrix(viewport.transform, transform2), corners = [point(combined, 0, 0), point(combined, 1, 0), point(combined, 0, 1), point(combined, 1, 1)], xs = corners.map((value) => value[0]), ys = corners.map((value) => value[1]), width = Math.max(0, Math.min(viewport.width, Math.max(...xs)) - Math.max(0, Math.min(...xs))), height = Math.max(0, Math.min(viewport.height, Math.max(...ys)) - Math.max(0, Math.min(...ys)));
-        width * height / (viewport.width * viewport.height) >= 0.75 && (scan2 = !0);
+        let combined = matrix(viewport.transform, transform2), corners = [point(combined, 0, 0), point(combined, 1, 0), point(combined, 0, 1), point(combined, 1, 1)], xs = corners.map((value) => value[0]), ys = corners.map((value) => value[1]), width2 = Math.max(0, Math.min(viewport.width, Math.max(...xs)) - Math.max(0, Math.min(...xs))), height2 = Math.max(0, Math.min(viewport.height, Math.max(...ys)) - Math.max(0, Math.min(...ys)));
+        width2 * height2 / (viewport.width * viewport.height) >= 0.75 && (scan2 = !0);
       }
     }
     return { scan: scan2 || invisibleText && hasImages, clipText, ambiguousImages, hasGraphics };
@@ -46937,9 +46937,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             (p.textContent || p.querySelector("img,br")) && element.append(p);
           } else if (block2.localName === "tbl") {
             let table = tag("table");
-            for (let row of elements(block2, "tr")) {
+            for (let row2 of elements(block2, "tr")) {
               let tr2 = table.insertRow();
-              for (let cell of elements(row, "tc")) {
+              for (let cell of elements(row2, "tc")) {
                 let td = tr2.insertCell();
                 for (let line of elements(cell, "p")) td.append(await paragraph(line));
               }
@@ -46980,8 +46980,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let table = tag("table");
         table.setAttribute("aria-label", name);
         let rows = elements(first(doc, "sheetData"), "row"), lastCol = 0;
-        for (let row of rows)
-          for (let cell of elements(row, "c")) lastCol = Math.max(lastCol, cellColumn(cell.getAttribute("r")));
+        for (let row2 of rows)
+          for (let cell of elements(row2, "c")) lastCol = Math.max(lastCol, cellColumn(cell.getAttribute("r")));
         if (lastCol) {
           let tr2 = table.createTHead().insertRow();
           tr2.append(tag("th"));
@@ -46990,11 +46990,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             th.scope = "col", th.textContent = columnLabel(i), tr2.append(th);
           }
           let body = table.createTBody();
-          for (let row of rows) {
+          for (let row2 of rows) {
             let line = body.insertRow(), th = tag("th");
-            th.scope = "row", th.textContent = row.getAttribute("r"), line.append(th);
+            th.scope = "row", th.textContent = row2.getAttribute("r"), line.append(th);
             let next = 1;
-            for (let cell of elements(row, "c")) {
+            for (let cell of elements(row2, "c")) {
               let col = cellColumn(cell.getAttribute("r"));
               if (col > next) {
                 let gap = line.insertCell();
@@ -47022,24 +47022,24 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     };
   }
   async function readPresentation(parts) {
-    let path = "ppt/presentation.xml", doc = await parts.xml(path), rels = await parts.relationships(path), slides = elements(doc, "sldId"), size3 = first(doc, "sldSz"), width = number3(size3, "cx") / emuPerPoint, height = number3(size3, "cy") / emuPerPoint;
+    let path = "ppt/presentation.xml", doc = await parts.xml(path), rels = await parts.relationships(path), slides = elements(doc, "sldId"), size3 = first(doc, "sldSz"), width2 = number3(size3, "cx") / emuPerPoint, height2 = number3(size3, "cy") / emuPerPoint;
     return {
       count: slides.length,
       async render(index) {
         let path2 = rels.get(slides[index].getAttributeNS(relNS, "id")), slide = await parts.xml(path2), media = await parts.relationships(path2), element = svgTag("svg");
-        element.setAttribute("viewBox", `0 0 ${width} ${height}`), element.classList.add("office-slide");
+        element.setAttribute("viewBox", `0 0 ${width2} ${height2}`), element.classList.add("office-slide");
         for (let shape of first(slide, "spTree").children) {
           let xf = first(first(shape, "spPr"), "xfrm");
           if (!xf) continue;
-          let origin = first(xf, "off"), extent = first(xf, "ext"), x = number3(origin, "x") / emuPerPoint, y = number3(origin, "y") / emuPerPoint, w2 = number3(extent, "cx") / emuPerPoint, h2 = number3(extent, "cy") / emuPerPoint, group3 = svgTag("g"), angle = number3(xf, "rot") / 6e4;
-          if (angle && group3.setAttribute("transform", `rotate(${angle} ${x + w2 / 2} ${y + h2 / 2})`), shape.localName === "pic") {
+          let origin = first(xf, "off"), extent = first(xf, "ext"), x = number3(origin, "x") / emuPerPoint, y = number3(origin, "y") / emuPerPoint, w3 = number3(extent, "cx") / emuPerPoint, h2 = number3(extent, "cy") / emuPerPoint, group3 = svgTag("g"), angle = number3(xf, "rot") / 6e4;
+          if (angle && group3.setAttribute("transform", `rotate(${angle} ${x + w3 / 2} ${y + h2 / 2})`), shape.localName === "pic") {
             let url = await parts.image(shape, media);
             if (!url) continue;
             let img = svgTag("image");
             for (let [key, value] of Object.entries({
               x,
               y,
-              width: w2,
+              width: w3,
               height: h2,
               href: url,
               preserveAspectRatio: "none"
@@ -47085,6 +47085,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       cellColumn = (ref) => Array.from(ref.match(/^[A-Z]+/)[0]).reduce((n2, ch2) => n2 * 26 + ch2.charCodeAt(0) - 64, 0);
     }
   });
+
+  // js/bricks-ui.js
+  init_TextArea();
 
   // lib/ui_components/index.js
   init_common();
@@ -47854,7 +47857,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function track(instance, type, element = instance.element, extra = {}) {
     return type === "Dropdown" && connectListbox(instance), records.set(element, { element, instance, type, ...extra }), instance;
   }
-  var constructors = { BasicButton, FeatureCard, Notification, TextInput, NumberInput, Dropdown, Checkbox, Progress };
+  var constructors = { BasicButton, FeatureCard, Notification, TextInput, NumberInput, Dropdown, Checkbox, Progress, TextArea };
   function mountComponent(name, host, options = {}) {
     let Constructor = constructors[name];
     if (!Constructor || typeof Constructor.prototype.mount != "function") throw new Error("Unsupported mountable Bricks4Agent component: " + name);
@@ -47891,8 +47894,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function setButtonLabel(element, key, params) {
     return replaceButton(element, { key, params });
   }
-  function setHTML(root, markup2) {
-    destroyWithin(root), root.innerHTML = raw(markup2).__html, translateDOM(root), mountButtons(root), mountCheckboxes(root);
+  function setHTML(root, markup3) {
+    destroyWithin(root), root.innerHTML = raw(markup3).__html, translateDOM(root), mountButtons(root), mountCheckboxes(root);
   }
   function mountCheckboxes(root) {
     for (let original of Array.from(root.querySelectorAll('input[type="checkbox"]:not([data-bricks-mounted])'))) {
@@ -48321,7 +48324,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     output: ["合併為 PDF", "Combine into PDF", "PDF にまとめる"]
   };
   for (let [i, locale] of ["zh-TW", "en", "ja"].entries())
-    registerMessages(locale, "scan", Object.fromEntries(Object.entries(copy).map(([key, row]) => [key, row[i]])));
+    registerMessages(locale, "scan", Object.fromEntries(Object.entries(copy).map(([key, row2]) => [key, row2[i]])));
 
   // js/scan-boundary.js
   var $ = (id) => document.getElementById(id), s = (key, params) => t("scan." + key, params), action = (key) => '<button type="button" data-boundary="' + key + '" data-i18n="scan.' + key + '"></button>', actions = (keys2) => keys2.map(action).join(""), byKey = (key) => $("scanPage").querySelector('[data-boundary="' + key + '"]'), strengths = [0.5, 0.75, 1];
@@ -48554,9 +48557,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function check(signal) {
     if (signal?.aborted) throw signal.reason || new DOMException("Cancelled", "AbortError");
   }
-  function context(w2, h2) {
+  function context(w3, h2) {
     let canvas = document.createElement("canvas");
-    canvas.width = w2, canvas.height = h2;
+    canvas.width = w3, canvas.height = h2;
     let ctx = canvas.getContext("2d", { alpha: !1, willReadFrequently: !0 });
     if (!ctx) throw Error("video");
     return ctx.imageSmoothingQuality = "high", ctx;
@@ -48568,16 +48571,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return blob;
   }
   function dimensions(video) {
-    let w2 = video.videoWidth || video.width, h2 = video.videoHeight || video.height;
-    if (!(w2 && h2)) throw Error("video");
-    let k = Math.min(1, 2560 / Math.max(w2, h2), Math.sqrt(36e5 / (w2 * h2)));
-    return [Math.max(1, Math.round(w2 * k)), Math.max(1, Math.round(h2 * k))];
+    let w3 = video.videoWidth || video.width, h2 = video.videoHeight || video.height;
+    if (!(w3 && h2)) throw Error("video");
+    let k = Math.min(1, 2560 / Math.max(w3, h2), Math.sqrt(36e5 / (w3 * h2)));
+    return [Math.max(1, Math.round(w3 * k)), Math.max(1, Math.round(h2 * k))];
   }
   async function captureFrame(video, time, { signal } = {}) {
     check(signal);
-    let [w2, h2] = dimensions(video), ctx = context(w2, h2);
+    let [w3, h2] = dimensions(video), ctx = context(w3, h2);
     try {
-      return ctx.drawImage(video, 0, 0, w2, h2), await encode(ctx.canvas, signal);
+      return ctx.drawImage(video, 0, 0, w3, h2), await encode(ctx.canvas, signal);
     } finally {
       ctx.canvas.width = 0;
     }
@@ -48599,7 +48602,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return { mask, coverage: count / ((r - l + 1) * (b - t2 + 1)), bounds: [l, t2, r, b] };
   }
   function sampleFrame(video, time) {
-    let [w2, h2] = dimensions(video), ctx = context(256, 256);
+    let [w3, h2] = dimensions(video), ctx = context(256, 256);
     ctx.drawImage(video, 0, 0, 256, 256);
     let { data } = ctx.getImageData(0, 0, 256, 256);
     ctx.canvas.width = 0;
@@ -48611,7 +48614,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       lap += d * d, grad += dx * dx + dy * dy;
     }
     let sharpness = lap / signature.length;
-    return { time, w: w2, h: h2, signature, sharpness, blur: sharpness < 65 || lap < grad * 0.5, ...paperMask(signature, data) };
+    return { time, w: w3, h: h2, signature, sharpness, blur: sharpness < 65 || lap < grad * 0.5, ...paperMask(signature, data) };
   }
   function frameChange(a, b) {
     if (!a || !b) return "motion";
@@ -48661,15 +48664,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   }
   function align(reference, other, base2, peer) {
-    let { w: w2, h: h2, mask } = base2, radius = Math.min(8, Math.ceil(Math.min(w2, h2) / 160)), margin = radius + 2, step = Math.max(2, Math.round(Math.sqrt(w2 * h2 / 3e4))), features = [], minX = w2, maxX = 0, minY = h2, maxY = 0;
-    for (let y = margin; y < h2 - margin; y += step) for (let x = margin; x < w2 - margin; x += step) {
-      let m = Math.floor(y * 256 / h2) * 256 + Math.floor(x * 256 / w2), j = 4 * (y * w2 + x) + 1, v = reference[j];
-      mask[m] || peer.mask[m] || Math.max(Math.abs(v - reference[j + 4]), Math.abs(v - reference[j + w2 * 4])) < 55 || (features.push(j), minX = Math.min(minX, x), maxX = Math.max(maxX, x), minY = Math.min(minY, y), maxY = Math.max(maxY, y));
+    let { w: w3, h: h2, mask } = base2, radius = Math.min(8, Math.ceil(Math.min(w3, h2) / 160)), margin2 = radius + 2, step = Math.max(2, Math.round(Math.sqrt(w3 * h2 / 3e4))), features = [], minX = w3, maxX = 0, minY = h2, maxY = 0;
+    for (let y = margin2; y < h2 - margin2; y += step) for (let x = margin2; x < w3 - margin2; x += step) {
+      let m = Math.floor(y * 256 / h2) * 256 + Math.floor(x * 256 / w3), j = 4 * (y * w3 + x) + 1, v = reference[j];
+      mask[m] || peer.mask[m] || Math.max(Math.abs(v - reference[j + 4]), Math.abs(v - reference[j + w3 * 4])) < 55 || (features.push(j), minX = Math.min(minX, x), maxX = Math.max(maxX, x), minY = Math.min(minY, y), maxY = Math.max(maxY, y));
     }
-    if (features.length < 32 || maxX - minX < w2 * 0.2 || maxY - minY < h2 * 0.2) return;
+    if (features.length < 32 || maxX - minX < w3 * 0.2 || maxY - minY < h2 * 0.2) return;
     let best = 1 / 0, offset;
     for (let y = -radius; y <= radius; y++) for (let x = -radius; x <= radius; x++) {
-      let shift = (y * w2 + x) * 4, error = 0;
+      let shift = (y * w3 + x) * 4, error = 0;
       for (let i of features)
         if (error += Math.min(60, Math.abs(reference[i] - other[i + shift])), error > best) break;
       (error < best || error === best && !shift) && (best = error, offset = { x, y, shift });
@@ -48677,28 +48680,28 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     if (best / features.length < 9) return offset;
   }
   function repairMask(mask) {
-    let area = new Uint8Array(mask.length);
+    let area2 = new Uint8Array(mask.length);
     for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) if (mask[y * 256 + x])
       for (let dy = Math.max(y - 2, 0); dy <= Math.min(y + 2, 255); dy++)
-        area.fill(1, dy * 256 + Math.max(0, x - 2), dy * 256 + Math.min(256, x + 3));
-    return area;
+        area2.fill(1, dy * 256 + Math.max(0, x - 2), dy * 256 + Math.min(256, x + 3));
+    return area2;
   }
   function distance(a, i, b, j) {
     return Math.abs(a[i] - b[j]) + Math.abs(a[i + 1] - b[j + 1]) + Math.abs(a[i + 2] - b[j + 2]);
   }
   async function recover(reference, donors, base2, required, signal) {
-    let { w: w2, h: h2 } = base2, area = repairMask(base2.mask), count = 0, deadline = performance.now() + 16;
+    let { w: w3, h: h2 } = base2, area2 = repairMask(base2.mask), count = 0, deadline = performance.now() + 16;
     for (let y = 0; y < h2; y++) {
       performance.now() > deadline && (await new Promise((resolve) => setTimeout(resolve, 0)), check(signal), deadline = performance.now() + 16);
-      let row = Math.floor(y * 256 / h2) * 256;
-      for (let x = 0, i = y * w2 * 4; x < w2; x++, i += 4) {
-        if (!area[row + Math.floor(x * 256 / w2)]) continue;
+      let row2 = Math.floor(y * 256 / h2) * 256;
+      for (let x = 0, i = y * w3 * 4; x < w3; x++, i += 4) {
+        if (!area2[row2 + Math.floor(x * 256 / w3)]) continue;
         let best, loss = 1 / 0;
         for (let a of donors) {
-          if (x + a.x < 0 || x + a.x >= w2 || y + a.y < 0 || y + a.y >= h2 || distance(reference, i, a.data, i + a.shift) < 58) continue;
+          if (x + a.x < 0 || x + a.x >= w3 || y + a.y < 0 || y + a.y >= h2 || distance(reference, i, a.data, i + a.shift) < 58) continue;
           let votes = 0, total = 0;
           for (let b of donors) {
-            if (x + b.x < 0 || x + b.x >= w2 || y + b.y < 0 || y + b.y >= h2) continue;
+            if (x + b.x < 0 || x + b.x >= w3 || y + b.y < 0 || y + b.y >= h2) continue;
             let d = distance(a.data, i + a.shift, b.data, i + b.shift);
             d < 45 && (votes++, total += d);
           }
@@ -48714,22 +48717,22 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   async function buildPage(selection, { signal } = {}) {
     check(signal);
-    let sorted = rankSelection(selection), base2 = sorted[0], { w: w2, h: h2, time } = base2, warnings2 = [];
-    base2.blur && warnings2.push("blur"), (Math.min(w2, h2) < 480 || sorted.length < 3) && warnings2.push("low");
+    let sorted = rankSelection(selection), base2 = sorted[0], { w: w3, h: h2, time } = base2, warnings2 = [];
+    base2.blur && warnings2.push("blur"), (Math.min(w3, h2) < 480 || sorted.length < 3) && warnings2.push("low");
     let image2 = base2.image, covered = base2.coverage > 3e-3;
     if (covered && base2.coverage < 0.4 && sorted.length >= 3 && typeof createImageBitmap == "function") {
-      let ctx = context(w2, h2);
+      let ctx = context(w3, h2);
       try {
         let original = await decode(ctx, image2, signal), donors = [], required = Math.floor(sorted.length / 2) + 1;
         for (let peer of sorted.slice(1)) {
-          if (peer.w !== w2 || peer.h !== h2 || peer.blur) continue;
+          if (peer.w !== w3 || peer.h !== h2 || peer.blur) continue;
           let { data } = await decode(ctx, peer.image, signal), match = align(original.data, data, base2, peer);
           match && donors.push({ ...match, data });
         }
         if (donors.length < required) warnings2.push("motion");
         else {
           let changed = await recover(original.data, donors, base2, required, signal);
-          changed > w2 * h2 * 5e-4 && changed < w2 * h2 * 0.25 && (ctx.putImageData(original, 0, 0), image2 = await encode(ctx.canvas, signal), covered = sampleFrame(ctx.canvas, time).coverage > 3e-3, warnings2.push("recovered"));
+          changed > w3 * h2 * 5e-4 && changed < w3 * h2 * 0.25 && (ctx.putImageData(original, 0, 0), image2 = await encode(ctx.canvas, signal), covered = sampleFrame(ctx.canvas, time).coverage > 3e-3, warnings2.push("recovered"));
         }
       } finally {
         ctx.canvas.width = 0;
@@ -48828,8 +48831,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       async function verify(key, encoded) {
         let raw2 = Uint8Array.fromBase64 ? Uint8Array.fromBase64(encoded) : Uint8Array.from(atob(encoded), (c) => c.charCodeAt(0)), bytes2 = key === "palm" ? raw2.buffer : await new Response(
           new Blob([raw2]).stream().pipeThrough(new DecompressionStream("gzip"))
-        ).arrayBuffer(), digest = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2));
-        if (Array.from(digest, (b) => b.toString(16).padStart(2, "0")).join("") !== hashes[key])
+        ).arrayBuffer(), digest2 = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2));
+        if (Array.from(digest2, (b) => b.toString(16).padStart(2, "0")).join("") !== hashes[key])
           throw Error("Invalid palm asset");
         return bytes2;
       }
@@ -48912,8 +48915,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       signal.throwIfAborted(), canvas.width = canvas.height = 192;
       let ctx = canvas.getContext("2d", { alpha: !1 });
       ctx.fillStyle = "black", ctx.fillRect(0, 0, 192, 192);
-      let k = 192 / Math.max(image2.width, image2.height), w2 = Math.max(1, Math.floor(image2.width * k)), h2 = Math.max(1, Math.floor(image2.height * k));
-      return ctx.imageSmoothingQuality = "high", ctx.drawImage(image2, 192 - w2 >> 1, 192 - h2 >> 1, w2, h2), ctx.getImageData(0, 0, 192, 192).data;
+      let k = 192 / Math.max(image2.width, image2.height), w3 = Math.max(1, Math.floor(image2.width * k)), h2 = Math.max(1, Math.floor(image2.height * k));
+      return ctx.imageSmoothingQuality = "high", ctx.drawImage(image2, 192 - w3 >> 1, 192 - h2 >> 1, w3, h2), ctx.getImageData(0, 0, 192, 192).data;
     } finally {
       image2.close(), canvas.width = 0;
     }
@@ -49109,10 +49112,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   async function halves(image2, { spine, rtl }, signal) {
     let bitmap = await createImageBitmap(image2), c = document.createElement("canvas");
     try {
-      let w2 = bitmap.width, x = Math.round(w2 * spine / 100), chunks = [];
+      let w3 = bitmap.width, x = Math.round(w3 * spine / 100), chunks = [];
       c.height = bitmap.height;
-      for (let [start, width] of [[0, x], [x, w2 - x]]) {
-        signal.throwIfAborted(), c.width = width, c.getContext("2d").drawImage(bitmap, -start, 0);
+      for (let [start, width2] of [[0, x], [x, w3 - x]]) {
+        signal.throwIfAborted(), c.width = width2, c.getContext("2d").drawImage(bitmap, -start, 0);
         let blob = await new Promise((resolve) => c.toBlob(resolve, "image/jpeg", 0.96));
         if (!blob?.size) throw Error("failed");
         chunks.push(blob);
@@ -49125,21 +49128,21 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function mountBook(root, add, available, enabled) {
     let dialog = document.createElement("dialog");
     dialog.id = "scanBook", dialog.setAttribute("aria-labelledby", "bookTitle"), root.append(dialog), setHTML(dialog, markup());
-    let $4 = (id) => document.getElementById("book" + id), btn = (key) => root.querySelector('[data-book="' + key + '"]'), video = dialog.querySelector("video"), paper = $4("Paper"), image2 = $4("Frame"), privacy = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open", canSeek = () => video.readyState >= 1 && !!video.videoWidth && Number.isFinite(video.duration) && video.duration > 0, job, valid = (s3) => !!s3 && s3 === job && dialog.open && privacy(), active2 = () => job.pages[job.index], order = mountComponent("Checkbox", $4("Order"), { checked: !1, onChange: (checked) => {
+    let $5 = (id) => document.getElementById("book" + id), btn2 = (key) => root.querySelector('[data-book="' + key + '"]'), video = dialog.querySelector("video"), paper = $5("Paper"), image2 = $5("Frame"), privacy = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open", canSeek = () => video.readyState >= 1 && !!video.videoWidth && Number.isFinite(video.duration) && video.duration > 0, job, valid = (s3) => !!s3 && s3 === job && dialog.open && privacy(), active2 = () => job.pages[job.index], order = mountComponent("Checkbox", $5("Order"), { checked: !1, onChange: (checked) => {
       job && active2() && (active2().rtl = checked);
     } });
     order.input.id = "bookRtl";
     let status2 = (k, p) => {
       let text3 = msg(k, p);
-      $4("Status").textContent !== text3 && ($4("Status").textContent = text3);
+      $5("Status").textContent !== text3 && ($5("Status").textContent = text3);
     }, count = () => {
-      $4("Count").textContent = msg("total", { n: job.pages.length });
+      $5("Count").textContent = msg("total", { n: job.pages.length });
     }, errorKey = (e, otherwise) => e?.message === "limit" ? "limit" : otherwise;
     function close() {
       let s3 = job;
       if (s3) {
         job = null, s3.abort.abort(), s3.stream.abort(), s3.check?.abort(), disposePalm(), video.pause(), video.srcObject?.getTracks().forEach((track2) => track2.stop()), video.srcObject = null, video.removeAttribute("src"), video.load(), image2.removeAttribute("src");
-        for (let el4 of [$4("Choices"), $4("Strip")])
+        for (let el4 of [$5("Choices"), $5("Strip")])
           destroyWithin(el4), el4.replaceChildren();
         for (let url2 of s3.urls.values()) URL.revokeObjectURL(url2);
         s3.src && URL.revokeObjectURL(s3.src), s3.pages.length = 0, s3.urls.clear(), dialog.open && dialog.close();
@@ -49155,7 +49158,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function step(key) {
       dialog.dataset.step = key;
       let review2 = key === "review", live = key === "live", seeking = key === "seek", reading = key === "reading", checking = key === "checking", saving = key === "saving" || checking;
-      btn("palm").hidden = !review2, btn("stopCheck").hidden = !checking, $4("PalmResult").hidden = !review2, $4("PalmResult").textContent = "", $4("Title").textContent = msg(review2 || seeking || saving ? "review" : job.src ? "title" : "live"), $4("Progress").hidden = !reading && !saving, $4("Stage").hidden = !(live || review2 || reading || seeking), video.hidden = !(live || reading || seeking), video.muted = !0, paper.hidden = !review2, $4("Review").hidden = !review2, $4("Timeline").hidden = !seeking, $4("Strip").hidden = !review2, $4("Help").hidden = !live && !review2 && !reading, $4("Help").textContent = msg(live ? "liveHelp" : review2 ? "verify" : "intro"), btn("finish").hidden = btn("capture").hidden = !live, btn("apply").hidden = !review2, btn("all").hidden = job.pages.length < 2, btn("seek").hidden = !job.src || !canSeek(), btn("back").hidden = btn("replace").hidden = !job.pages.length, dialog.querySelector("footer").hidden = !live && !review2 && !checking, count();
+      btn2("palm").hidden = !review2, btn2("stopCheck").hidden = !checking, $5("PalmResult").hidden = !review2, $5("PalmResult").textContent = "", $5("Title").textContent = msg(review2 || seeking || saving ? "review" : job.src ? "title" : "live"), $5("Progress").hidden = !reading && !saving, $5("Stage").hidden = !(live || review2 || reading || seeking), video.hidden = !(live || reading || seeking), video.muted = !0, paper.hidden = !review2, $5("Review").hidden = !review2, $5("Timeline").hidden = !seeking, $5("Strip").hidden = !review2, $5("Help").hidden = !live && !review2 && !reading, $5("Help").textContent = msg(live ? "liveHelp" : review2 ? "verify" : "intro"), btn2("finish").hidden = btn2("capture").hidden = !live, btn2("apply").hidden = !review2, btn2("all").hidden = job.pages.length < 2, btn2("seek").hidden = !job.src || !canSeek(), btn2("back").hidden = btn2("replace").hidden = !job.pages.length, dialog.querySelector("footer").hidden = !live && !review2 && !checking, count();
     }
     function tile(host, label4, blob, pressed, action3) {
       let b = mountComponent("BasicButton", host, { type: "custom", variant: "plain", showIcon: !1, customLabel: label4, onClick: action3 }).element;
@@ -49168,30 +49171,30 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       b.classList.toggle("book-check", !!suspect), b.classList.toggle("book-palm", frame2.palm >= 0.55);
     }
     function strip() {
-      let host = $4("Strip");
+      let host = $5("Strip");
       destroyWithin(host), host.replaceChildren(), job.pages.forEach((p, i) => {
         let choice2 = selected(p), b = tile(host, String(i + 1), choice2.image, i === job.index, () => review(i));
         b.setAttribute("aria-label", msg("select", { n: i + 1, time: clock(choice2.time) })), mark2(p, b);
       });
     }
     function summary() {
-      $4("Count").textContent = msg("count", { n: job.pages.reduce((a, p2) => a + (p2.split ? 2 : 1), 0) });
+      $5("Count").textContent = msg("count", { n: job.pages.reduce((a, p2) => a + (p2.split ? 2 : 1), 0) });
       let p = active2();
-      for (let k of ["single", "both"]) btn(k).setAttribute("aria-pressed", String(p.split === (k === "both")));
-      $4("Split").hidden = $4("Line").hidden = !p.split, $4("Spine").value = p.spine, $4("Pos").textContent = p.spine + "%", $4("Line").style.left = p.spine + "%", order.setChecked(p.rtl);
+      for (let k of ["single", "both"]) btn2(k).setAttribute("aria-pressed", String(p.split === (k === "both")));
+      $5("Split").hidden = $5("Line").hidden = !p.split, $5("Spine").value = p.spine, $5("Pos").textContent = p.spine + "%", $5("Line").style.left = p.spine + "%", order.setChecked(p.rtl);
     }
     function fit() {
       if (!job || paper.hidden || !image2.naturalWidth) return;
-      let k = Math.min($4("Stage").clientWidth / image2.naturalWidth, $4("Stage").clientHeight / image2.naturalHeight);
+      let k = Math.min($5("Stage").clientWidth / image2.naturalWidth, $5("Stage").clientHeight / image2.naturalHeight);
       paper.style.width = image2.naturalWidth * k + "px", paper.style.height = image2.naturalHeight * k + "px";
     }
-    image2.onload = fit, new ResizeObserver(fit).observe($4("Stage"));
+    image2.onload = fit, new ResizeObserver(fit).observe($5("Stage"));
     function choose(i) {
       let p = active2();
       p.pick = i;
       let frame2 = selected(p);
       image2.src = url(frame2.image), image2.alt = msg("select", { n: job.index + 1, time: clock(frame2.time) });
-      let card = $4("Strip").children[job.index];
+      let card = $5("Strip").children[job.index];
       card.querySelector("img").src = image2.src, card.setAttribute("aria-label", image2.alt);
       let notices = p.warnings.filter((k) => i < 0 || k !== "recovered" && k !== "cover");
       if (i >= 0 && frame2.covered && notices.push("cover"), frame2.palm >= 0.55) {
@@ -49200,18 +49203,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       mark2(p, card);
       let done = job.pages.every((page2) => Number.isFinite(selected(page2).palm));
-      $4("PalmResult").textContent = done ? msg("checked", { n: job.pages.filter((page2) => selected(page2).palm >= 0.55).length }) : "", $4("Warning").textContent = notices.map((k) => msg(k)).join(" "), $4("Warning").hidden = !notices.length, $4("Warning").classList.toggle("book-info", notices.every((k) => k === "recovered"));
-      for (let b of $4("Choices").children) b.setAttribute("aria-pressed", String(+b.dataset.pick === i));
+      $5("PalmResult").textContent = done ? msg("checked", { n: job.pages.filter((page2) => selected(page2).palm >= 0.55).length }) : "", $5("Warning").textContent = notices.map((k) => msg(k)).join(" "), $5("Warning").hidden = !notices.length, $5("Warning").classList.toggle("book-info", notices.every((k) => k === "recovered"));
+      for (let b of $5("Choices").children) b.setAttribute("aria-pressed", String(+b.dataset.pick === i));
       status2("select", { n: job.index + 1, time: clock(frame2.time) });
     }
     function review(index = 0, notice2) {
       job.index = index, step("review");
-      let p = active2(), host = $4("Choices");
+      let p = active2(), host = $5("Choices");
       dialog.scrollTop && (dialog.scrollTop = 0), host.scrollLeft = 0, destroyWithin(host), host.replaceChildren(), [p, ...p.frames].forEach((f2, j) => {
         let b = tile(host, j ? clock(f2.time) : msg("best"), f2.image, j - 1 === p.pick, () => choose(j - 1));
         b.dataset.pick = j - 1;
       });
-      let list = $4("Strip");
+      let list = $5("Strip");
       list.childElementCount !== job.pages.length && strip(), Array.from(list.children).forEach((b, i) => b.setAttribute("aria-pressed", String(index === i)));
       let card = list.children[index];
       list.scrollLeft = card.offsetLeft + (card.offsetWidth - list.clientWidth) / 2, choose(p.pick), summary(), fit();
@@ -49220,23 +49223,23 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function seek2() {
       step("seek");
-      let range3 = $4("Time");
+      let range3 = $5("Time");
       range3.max = Math.max(0, video.duration - 0.02), range3.value = active2() ? selected(active2()).time : 0, selectTime(), job.pages.length || status2("empty");
     }
     function selectTime() {
-      let time = +$4("Time").value;
-      $4("Stamp").textContent = clock(time) + " / " + clock(video.duration), video.currentTime = time;
-      for (let key of ["insert", "replace"]) setDisabled(btn(key), !0);
+      let time = +$5("Time").value;
+      $5("Stamp").textContent = clock(time) + " / " + clock(video.duration), video.currentTime = time;
+      for (let key of ["insert", "replace"]) setDisabled(btn2(key), !0);
     }
     function seekReady() {
       if (job && dialog.dataset.step === "seek" && !video.seeking && video.readyState >= 2)
-        for (let key of ["insert", "replace"]) setDisabled(btn(key), !1);
+        for (let key of ["insert", "replace"]) setDisabled(btn2(key), !1);
     }
-    video.addEventListener("seeked", seekReady), video.addEventListener("loadeddata", seekReady), $4("Time").oninput = selectTime, $4("Spine").oninput = () => {
-      active2().spine = +$4("Spine").value, summary();
+    video.addEventListener("seeked", seekReady), video.addEventListener("loadeddata", seekReady), $5("Time").oninput = selectTime, $5("Spine").oninput = () => {
+      active2().spine = +$5("Spine").value, summary();
     };
     function received(s3, p) {
-      valid(s3) && (s3.pages.push(makePage(p, s3.settings)), count(), s3.src || setDisabled(btn("finish"), !1));
+      valid(s3) && (s3.pages.push(makePage(p, s3.settings)), count(), s3.src || setDisabled(btn2("finish"), !1));
     }
     async function manual(s3, key) {
       if (s3.manual || !video.videoWidth || video.seeking || video.readyState < 2) return;
@@ -49259,13 +49262,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     async function palms(s3) {
       let check6 = s3.check = new AbortController(), { signal } = check6;
-      step("checking"), status2("checkingModel"), $4("Progress").value = 0, $4("Help").hidden = !1, $4("Help").textContent = msg("palmInfo");
+      step("checking"), status2("checkingModel"), $5("Progress").value = 0, $5("Help").hidden = !1, $5("Help").textContent = msg("palmInfo");
       let failed = !1;
       try {
         let count2 = s3.pages.length;
         for (let i = 0; i < count2; i++) {
           let frame2 = selected(s3.pages[i]), score = await palmScore(frame2.image, { signal, onProgress: (value) => {
-            !valid(s3) || signal.aborted || ($4("Progress").value = (i + value) / count2, (i || value >= 0.8) && status2("checking", { n: i + 1, count: count2 }));
+            !valid(s3) || signal.aborted || ($5("Progress").value = (i + value) / count2, (i || value >= 0.8) && status2("checking", { n: i + 1, count: count2 }));
           } });
           if (signal.throwIfAborted(), !Number.isFinite(score)) throw Error("palm");
           frame2.palm = score;
@@ -49273,11 +49276,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       } catch {
         failed = !signal.aborted;
       } finally {
-        valid(s3) && (disposePalm(), s3.check = null, strip(), review(s3.index), failed && ($4("PalmResult").textContent = msg("palmFail")));
+        valid(s3) && (disposePalm(), s3.check = null, strip(), review(s3.index), failed && ($5("PalmResult").textContent = msg("palmFail")));
       }
     }
     async function commit(s3) {
-      step("saving"), $4("Progress").value = 0;
+      step("saving"), $5("Progress").value = 0;
       let files = [];
       try {
         let remaining = available();
@@ -49289,7 +49292,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             if (remaining -= blob.size, remaining < 0) throw Error("limit");
             files.push(new File([blob], "book-" + String(files.length + 1).padStart(3, "0") + ".jpg", { type: "image/jpeg" }));
           }
-          $4("Progress").value = (i + 1) / s3.pages.length;
+          $5("Progress").value = (i + 1) / s3.pages.length;
         }
         valid(s3) && files.length && (close(), await add(files));
       } catch (e) {
@@ -49299,18 +49302,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function start(file) {
       if (job || !enabled() || !privacy()) return;
       let s3 = job = { pages: [], index: 0, settings: initial(), urls: /* @__PURE__ */ new Map(), abort: new AbortController(), stream: new AbortController() };
-      file && (s3.src = URL.createObjectURL(file)), step(file ? "reading" : "live"), $4("Progress").value = 0, setDisabled(btn("finish"), !0), setDisabled(btn("capture"), !0), status2(file ? "loading" : "grant"), dialog.showModal(), dialog.scrollTop = 0;
+      file && (s3.src = URL.createObjectURL(file)), step(file ? "reading" : "live"), $5("Progress").value = 0, setDisabled(btn2("finish"), !0), setDisabled(btn2("capture"), !0), status2(file ? "loading" : "grant"), dialog.showModal(), dialog.scrollTop = 0;
       let notice2, options = { maxBytes: budget, onPage: (p) => received(s3, p), signal: s3.stream.signal };
       try {
         file ? (video.src = s3.src, await extractVideo(video, file, { ...options, onProgress: (value) => {
-          valid(s3) && ($4("Progress").value = value, status2("analyzing", { n: Math.floor(value * 100) }));
+          valid(s3) && ($5("Progress").value = value, status2("analyzing", { n: Math.floor(value * 100) }));
         } })) : await captureBook(video, {
           ...options,
           onState: (key) => {
             valid(s3) && status2(key);
           },
           onReady: (fn) => {
-            valid(s3) && (s3.capture = fn, setDisabled(btn("capture"), !fn));
+            valid(s3) && (s3.capture = fn, setDisabled(btn2("capture"), !fn));
           }
         });
       } catch (e) {
@@ -49345,13 +49348,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         } else k === "both" || k === "single" ? (p.split = k === "both", summary(), fit()) : k === "all" && (job.settings = { split: p.split, rtl: p.rtl, spine: p.spine }, job.pages.forEach((page2) => Object.assign(page2, job.settings)), summary(), status2("applied"));
     }), dialog.addEventListener("cancel", close), dialog.addEventListener("close", () => {
       dialog.open || close();
-    }), $4("File").onchange = (e) => {
+    }), $5("File").onchange = (e) => {
       let [file] = e.target.files;
       e.target.value = "", file && start(file);
     }, root.addEventListener("click", (event) => {
       let k = event.target.closest("[data-book]")?.dataset.book;
-      k === "import" && enabled() && $4("File").click(), k === "live" && start();
-    }), btn("live").hidden = !navigator.mediaDevices?.getUserMedia, window.addEventListener("pagehide", close), document.addEventListener("visibilitychange", () => {
+      k === "import" && enabled() && $5("File").click(), k === "live" && start();
+    }), btn2("live").hidden = !navigator.mediaDevices?.getUserMedia, window.addEventListener("pagehide", close), document.addEventListener("visibilitychange", () => {
       document.hidden && stopLive("stopped");
     }), globalThis.Pdf4AgentPrivacy?.sensitive) {
       let check6 = () => {
@@ -49466,15 +49469,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   async function photo(file, edge = 1200) {
     let image2 = new Image();
     image2.src = file.url, await image2.decode();
-    let w2 = image2.naturalWidth, h2 = image2.naturalHeight;
-    if (!w2 || !h2 || w2 * h2 > 48e6) throw Error(s2("failed"));
-    let canvas = document.createElement("canvas"), k = Math.min(1, edge / Math.max(w2, h2));
-    canvas.width = Math.max(1, Math.round(w2 * k)), canvas.height = Math.max(1, Math.round(h2 * k));
+    let w3 = image2.naturalWidth, h2 = image2.naturalHeight;
+    if (!w3 || !h2 || w3 * h2 > 48e6) throw Error(s2("failed"));
+    let canvas = document.createElement("canvas"), k = Math.min(1, edge / Math.max(w3, h2));
+    canvas.width = Math.max(1, Math.round(w3 * k)), canvas.height = Math.max(1, Math.round(h2 * k));
     let ctx = canvas.getContext("2d");
     return ctx.fillStyle = "white", ctx.fillRect(0, 0, canvas.width, canvas.height), ctx.drawImage(image2, 0, 0, canvas.width, canvas.height), canvas;
   }
   function initScanner({ state: state3, add, move, remove, changed, invalidate, refresh: refresh2, showPage }) {
-    let $4 = (id2) => document.getElementById(id2), root = $4("scanEditor"), command = (key) => root.querySelector('[data-scan="' + key + '"]'), active2 = () => state3.files.find((f2) => f2.id === id), id, source, renderJob, detectJob, drag, replaceId, loading, mode = "raw", automatic = !0;
+    let $5 = (id2) => document.getElementById(id2), root = $5("scanEditor"), command = (key) => root.querySelector('[data-scan="' + key + '"]'), active2 = () => state3.files.find((f2) => f2.id === id), id, source, renderJob, detectJob, drag, replaceId, loading, mode = "raw", automatic = !0;
     setHTML(root, `
     <div class="scan-inputs">${group(["camera", "series", "album"])}
       <input id="scanCamera" type="file" accept="image/jpeg,image/png" capture="environment" hidden>
@@ -49510,37 +49513,37 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     camera.id = "scanLive", camera.setAttribute("aria-labelledby", "cameraHeading"), root.append(camera);
     let begin = mountCamera(camera, add, () => 200 * 1048576 - state3.files.reduce((n2, f2) => n2 + f2.bytes.length, 0)), book = mountBook(root, add, () => 200 * 1048576 - state3.files.reduce((sum, f2) => sum + f2.bytes.length, 0), () => !root.hidden && !busy());
     command("series").hidden = !navigator.mediaDevices?.getUserMedia;
-    let toggle = mountComponent("Checkbox", $4("scanAuto"), { checked: !0, onChange: (value) => {
+    let toggle = mountComponent("Checkbox", $5("scanAuto"), { checked: !0, onChange: (value) => {
       automatic = value;
     } });
     toggle.input.id = "scanAutoInput";
-    let sheet2 = $4("scanSheet"), surface = $4("scanSurface"), stage = $4("scanStage"), strip = $4("scanStrip"), handles = () => Array.from(sheet2.querySelectorAll("[data-handle]")), busy = () => state3.busy || state3.loading || !!detectJob, boundary = initBoundary({ state: state3, active: active2, source: () => source, update, invalidate, refresh: refresh2, changed, setMode: (value) => {
+    let sheet2 = $5("scanSheet"), surface = $5("scanSurface"), stage2 = $5("scanStage"), strip = $5("scanStrip"), handles = () => Array.from(sheet2.querySelectorAll("[data-handle]")), busy = () => state3.busy || state3.loading || !!detectJob, boundary = initBoundary({ state: state3, active: active2, source: () => source, update, invalidate, refresh: refresh2, changed, setMode: (value) => {
       mode = value;
     } });
-    new ResizeObserver(fit).observe(stage);
+    new ResizeObserver(fit).observe(stage2);
     function sync() {
       if (root.hidden) return;
       let locked = busy(), current = active2(), index = state3.files.indexOf(current);
-      setDisabled(toggle.input, locked || boundary.fixed), $4("scanAuto").parentElement.hidden = boundary.fixed, $4("scanCamera").disabled = locked;
+      setDisabled(toggle.input, locked || boundary.fixed), $5("scanAuto").parentElement.hidden = boundary.fixed, $5("scanCamera").disabled = locked;
       for (let b of root.querySelectorAll("button")) {
         if (b.closest("dialog") || b.dataset.scan === "stop" || b.dataset.boundary === "uvCancel") continue;
         let limit = !!(current?.scanLocked && (b.hasAttribute("data-handle") || ["full", "detect"].includes(b.dataset.scan))) || b.dataset.scan === "earlier" && index <= 0 || b.dataset.scan === "later" && index === state3.files.length - 1;
         b.disabled !== (locked || limit) && setDisabled(b, locked || limit);
       }
-      if (root.dataset.filled = String(!!current), $4("scanPage").hidden = !current, $4("scanBusy").hidden = !detectJob, $4("workspace").classList.toggle("scan-filled", !!current), detectJob && showProgress(), !current) return;
-      $4("scanCount").textContent = s2("page", { n: index + 1, count: state3.files.length });
+      if (root.dataset.filled = String(!!current), $5("scanPage").hidden = !current, $5("scanBusy").hidden = !detectJob, $5("workspace").classList.toggle("scan-filled", !!current), detectJob && showProgress(), !current) return;
+      $5("scanCount").textContent = s2("page", { n: index + 1, count: state3.files.length });
       for (let key of ["raw", "processed", ...filters])
         command(key).setAttribute("aria-pressed", String(mode === key || current.scan.filter === key));
       command("all").hidden = state3.files.length < 2, boundary.sync(current);
       let label4 = mode === "raw" ? current.scanLocked ? "frozen" : current.scan.edges ? "curveHint" : "edge" : "hint", ai = current.scan.grid ? s2("uvEffect", { n: Math.round(current.scan.strength * 100) }) : "";
-      $4("scanHelp").textContent = [ai, mode === "raw" && current.scanLocked ? "" : s2(label4)].filter(Boolean).join(" · "), $4("scanHelp").hidden = mode === "raw" && current.scanLocked && !ai, $4("scanNotes").textContent = [current.scanNotice, ...current.scanWarnings || []].filter(Boolean).map((key) => s2(key)).join(" ");
+      $5("scanHelp").textContent = [ai, mode === "raw" && current.scanLocked ? "" : s2(label4)].filter(Boolean).join(" · "), $5("scanHelp").hidden = mode === "raw" && current.scanLocked && !ai, $5("scanNotes").textContent = [current.scanNotice, ...current.scanWarnings || []].filter(Boolean).map((key) => s2(key)).join(" ");
       for (let b of strip.querySelectorAll("[data-page-id]")) b.setAttribute("aria-pressed", String(b.dataset.pageId === id));
       for (let b of handles()) b.hidden = mode !== "raw" || Number(b.dataset.handle) >= 4 && !current.scan.edges;
       sheet2.dataset.locked = String(!!current.scanLocked);
     }
     function showProgress() {
-      let { n: n2, count, progress: progress2 } = loading;
-      $4("scanLoading").textContent = (progress2 < 0.8 && n2 === 1 ? s2("loading") : s2("prepare", { n: n2, count })) + " · " + Math.round((n2 - 1 + progress2) / count * 100) + "%", $4("scanProgress").value = (n2 - 1 + progress2) / count;
+      let { n: n2, count, progress: progress3 } = loading;
+      $5("scanLoading").textContent = (progress3 < 0.8 && n2 === 1 ? s2("loading") : s2("prepare", { n: n2, count })) + " · " + Math.round((n2 - 1 + progress3) / count * 100) + "%", $5("scanProgress").value = (n2 - 1 + progress3) / count;
     }
     async function detect(files, again = !1) {
       let job = detectJob = new AbortController(), { signal } = job;
@@ -49552,8 +49555,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           let img;
           try {
             img = await photo(f2, 800);
-            let points = await PdfScanDetector.detect(img, { signal, onProgress: (progress2) => {
-              signal.aborted || (loading.progress = progress2, showProgress());
+            let points = await PdfScanDetector.detect(img, { signal, onProgress: (progress3) => {
+              signal.aborted || (loading.progress = progress3, showProgress());
             } });
             if (signal.aborted) break;
             PdfScanImage.valid(points) ? setBoundary(f2, points) : f2.scanNotice = "missing";
@@ -49574,22 +49577,22 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
     }
     function fit() {
-      if (!surface.width || !stage.clientWidth || !stage.clientHeight) return;
-      let k = Math.min((stage.clientWidth - 48) / surface.width, (stage.clientHeight - 48) / surface.height);
+      if (!surface.width || !stage2.clientWidth || !stage2.clientHeight) return;
+      let k = Math.min((stage2.clientWidth - 48) / surface.width, (stage2.clientHeight - 48) / surface.height);
       sheet2.style.width = Math.max(1, Math.round(surface.width * k)) + "px", sheet2.style.height = Math.max(1, Math.round(surface.height * k)) + "px";
     }
     function renderCorners() {
-      let f2 = active2(), { points, edges } = f2.scan, ctx = surface.getContext("2d"), { width: w2, height: h2 } = surface;
+      let f2 = active2(), { points, edges } = f2.scan, ctx = surface.getContext("2d"), { width: w3, height: h2 } = surface;
       ctx.drawImage(source, 0, 0);
       let path = new Path2D();
-      path.moveTo(points[0][0] * w2, points[0][1] * h2);
+      path.moveTo(points[0][0] * w3, points[0][1] * h2);
       for (let i = 0; i < 4; i++) {
         let a = points[i], b = points[(i + 1) % 4];
-        edges ? path.quadraticCurveTo((2 * edges[i][0] - (a[0] + b[0]) / 2) * w2, (2 * edges[i][1] - (a[1] + b[1]) / 2) * h2, b[0] * w2, b[1] * h2) : path.lineTo(b[0] * w2, b[1] * h2);
+        edges ? path.quadraticCurveTo((2 * edges[i][0] - (a[0] + b[0]) / 2) * w3, (2 * edges[i][1] - (a[1] + b[1]) / 2) * h2, b[0] * w3, b[1] * h2) : path.lineTo(b[0] * w3, b[1] * h2);
       }
       path.closePath();
       let mask = new Path2D(path);
-      mask.rect(0, 0, w2, h2), ctx.fillStyle = "rgba(4,21,27,.58)", ctx.fill(mask, "evenodd"), ctx.lineWidth = 2.4 * w2 / Math.max(1, sheet2.clientWidth), ctx.strokeStyle = f2.scanLocked ? "#f4bd55" : "#00bda1", ctx.stroke(path);
+      mask.rect(0, 0, w3, h2), ctx.fillStyle = "rgba(4,21,27,.58)", ctx.fill(mask, "evenodd"), ctx.lineWidth = 2.4 * w3 / Math.max(1, sheet2.clientWidth), ctx.strokeStyle = f2.scanLocked ? "#f4bd55" : "#00bda1", ctx.stroke(path);
       let values = coords(f2);
       handles().forEach((b, i) => {
         if (!values[i]) return;
@@ -49616,7 +49619,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         if (signal.aborted) return;
         surface.width = img.width, surface.height = img.height, fit(), mode === "raw" ? renderCorners() : (surface.getContext("2d").drawImage(img, 0, 0), img.width = 0), sheet2.style.visibility = "visible";
       } catch {
-        signal.aborted || ($4("scanNotes").textContent = s2("failed"));
+        signal.aborted || ($5("scanNotes").textContent = s2("failed"));
       }
     }
     function select3(file) {
@@ -49644,7 +49647,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       strip.scrollLeft = selected2.offsetLeft + (selected2.offsetWidth - strip.clientWidth) / 2;
     }
     function reset2() {
-      book.close(), renderJob?.abort(), detectJob?.abort(), boundary.reset(), PdfScanDetector.dispose(), source && (source.width = 0), source = null, id = replaceId = drag = null, mode = "raw", surface.width = $4("scanLens").width = 0, $4("scanLens").hidden = !0, $4("scanCamera").value = "", destroyWithin(strip), strip.replaceChildren(), $4("workspace").classList.remove("scan-filled"), sync();
+      book.close(), renderJob?.abort(), detectJob?.abort(), boundary.reset(), PdfScanDetector.dispose(), source && (source.width = 0), source = null, id = replaceId = drag = null, mode = "raw", surface.width = $5("scanLens").width = 0, $5("scanLens").hidden = !0, $5("scanCamera").value = "", destroyWithin(strip), strip.replaceChildren(), $5("workspace").classList.remove("scan-filled"), sync();
     }
     function place2(i, x, y) {
       let file = active2();
@@ -49670,7 +49673,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let { i, x, y, startX, startY, rect } = drag, u = clamp4(x + (e.clientX - startX) / rect.width), v = clamp4(y + (e.clientY - startY) / rect.height);
       if (!place2(i, u, v)) return;
       drag.moved || (drag.moved = !0, invalidate());
-      let lens = $4("scanLens");
+      let lens = $5("scanLens");
       lens.hidden = !1, lens.width = 192, lens.style.left = u > 0.5 ? "10px" : "auto", lens.style.right = u > 0.5 ? "auto" : "10px";
       let ctx = lens.getContext("2d"), k = 3 * rect.width / source.width;
       ctx.fillStyle = "#163137", ctx.fillRect(0, 0, 192, 192), ctx.drawImage(source, 96 - u * source.width * k, 96 - v * source.height * k, source.width * k, source.height * k), ctx.fillStyle = "#00bda1", ctx.fillRect(95, 0, 2, 192), ctx.fillRect(0, 95, 192, 2);
@@ -49678,7 +49681,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function finish(e) {
       if (!drag || drag.pointer !== e.pointerId) return;
       let { moved } = drag;
-      drag = null, $4("scanLens").hidden = !0, moved && (sync(), changed());
+      drag = null, $5("scanLens").hidden = !0, moved && (sync(), changed());
     }
     for (let name of ["pointerup", "pointercancel", "lostpointercapture"]) sheet2.addEventListener(name, finish);
     return sheet2.addEventListener("keydown", (e) => {
@@ -49687,7 +49690,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       e.preventDefault();
       let i = Number(e.target.closest("[data-handle]").dataset.handle), [x, y] = coords(active2())[i], k = e.shiftKey ? 0.02 : 2e-3;
       place2(i, x + k * d[0], y + k * d[1]) && (sync(), changed());
-    }), $4("scanCamera").onchange = (e) => {
+    }), $5("scanCamera").onchange = (e) => {
       let files = Array.from(e.target.files), target = replaceId;
       e.target.value = "", replaceId = null, files.length && add(files, target);
     }, root.addEventListener("click", (e) => {
@@ -49700,12 +49703,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (busy()) return;
       let f2 = active2(), index = state3.files.indexOf(f2);
       if (key === "camera" || key === "retake") {
-        replaceId = key === "retake" ? id : null, $4("scanCamera").click();
+        replaceId = key === "retake" ? id : null, $5("scanCamera").click();
         return;
       }
       if (key === "series") return begin();
       if (key === "album") {
-        $4("fileInput").click();
+        $5("fileInput").click();
         return;
       }
       if (f2) {
@@ -49739,7 +49742,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       rebuild,
       importVideo: book.load,
       open(enabled) {
-        root.hidden = !enabled, $4("workspace").classList.toggle("scan-mode", enabled), sync();
+        root.hidden = !enabled, $5("workspace").classList.toggle("scan-mode", enabled), sync();
       },
       async prepare(files, replaceId2) {
         let previous = state3.files.find((file) => file.id === replaceId2);
@@ -49751,7 +49754,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/tool-icons.js
-  var box2 = (x, y, w2, h2, r = 1.5) => `M${x + r} ${y}h${w2 - 2 * r}q${r} 0 ${r} ${r}v${h2 - 2 * r}q0 ${r} -${r} ${r}h-${w2 - 2 * r}q-${r} 0 -${r} -${r}v-${h2 - 2 * r}q0 -${r} ${r} -${r}Z`, ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 -${r * 2} 0Z`, sheet = "M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2ZM14 2v5h5", stack = box2(7, 6, 13, 15, 2) + "M4 17V5q0-2 2-2h10", lock = box2(4.5, 10, 15, 11, 2) + "M12 14.5V17", guard = "M12 2 20 5v6c0 5-3.6 8.6-8 11-4.4-2.4-8-6-8-11V5Z", picture = "M3 15 8 10l5 5 3-3 5 5" + ring(15.5, 8, 1.2), brackets = "M3 8V5q0-2 2-2h3M16 3h3q2 0 2 2v3M21 16v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3", out = "M15 16h7m-3.3-3.3L22 16l-3.3 3.3", into = "M22 16h-7m3.3-3.3L15 16l3.3 3.3", page = "M16 10V7l-5-5H5q-2 0-2 2v16q0 2 2 2h10M11 2v5h5", documentMark = page + "M6.5 10.5h6M6.5 14h4M6.5 17.5h3", tableMark = page + "M6 10.5h6.2v7H6ZM6 14h6.2M9.1 10.5v7", slideMark = page + "M6 10h6.5v5H6ZM9.25 15v2.5M6.75 19l2.5-1.5 2.5 1.5", imageMark = "M20 10V6q0-2-2-2H5q-2 0-2 2v12q0 2 2 2h7M3 15l4-4 4 4M10 14l3-3 1 1" + ring(10.5, 8, 1.1), paths = Object.freeze({
+  var box2 = (x, y, w3, h2, r = 1.5) => `M${x + r} ${y}h${w3 - 2 * r}q${r} 0 ${r} ${r}v${h2 - 2 * r}q0 ${r} -${r} ${r}h-${w3 - 2 * r}q-${r} 0 -${r} -${r}v-${h2 - 2 * r}q0 -${r} ${r} -${r}Z`, ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 -${r * 2} 0Z`, sheet = "M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2ZM14 2v5h5", stack = box2(7, 6, 13, 15, 2) + "M4 17V5q0-2 2-2h10", lock = box2(4.5, 10, 15, 11, 2) + "M12 14.5V17", guard = "M12 2 20 5v6c0 5-3.6 8.6-8 11-4.4-2.4-8-6-8-11V5Z", picture = "M3 15 8 10l5 5 3-3 5 5" + ring(15.5, 8, 1.2), brackets = "M3 8V5q0-2 2-2h3M16 3h3q2 0 2 2v3M21 16v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3", out = "M15 16h7m-3.3-3.3L22 16l-3.3 3.3", into = "M22 16h-7m3.3-3.3L15 16l3.3 3.3", page = "M16 10V7l-5-5H5q-2 0-2 2v16q0 2 2 2h10M11 2v5h5", documentMark = page + "M6.5 10.5h6M6.5 14h4M6.5 17.5h3", tableMark = page + "M6 10.5h6.2v7H6ZM6 14h6.2M9.1 10.5v7", slideMark = page + "M6 10h6.5v5H6ZM9.25 15v2.5M6.75 19l2.5-1.5 2.5 1.5", imageMark = "M20 10V6q0-2-2-2H5q-2 0-2 2v12q0 2 2 2h7M3 15l4-4 4 4M10 14l3-3 1 1" + ring(10.5, 8, 1.1), paths = Object.freeze({
     merge: stack + "M10.5 13.5h6M13.5 10.5v6",
     split: ring(6, 6, 3) + ring(6, 18, 3) + "M8.2 8.2 20 20M8.2 15.8 20 4",
     images: imageMark + into,
@@ -49850,8 +49853,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let c = canvas.getContext("2d");
     if (!c) return canvas;
     c.scale(2.4, 2.4);
-    let round = (x, y, w2, h2, r, color2) => {
-      c.fillStyle = color2, c.beginPath(), c.roundRect(x, y, w2, h2, r), c.fill();
+    let round = (x, y, w3, h2, r, color2) => {
+      c.fillStyle = color2, c.beginPath(), c.roundRect(x, y, w3, h2, r), c.fill();
     }, shade = () => {
       c.shadowColor = "rgba(0,25,22,.28)", c.shadowBlur = 34, c.shadowOffsetY = 19;
     }, turn = (x, y, a, draw) => {
@@ -49863,7 +49866,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       shade(), round(-51, -60, 105, 128, 9, "#a1e3cc");
     }), turn(183, 94, -0.09, () => {
       c.save(), shade(), c.fillStyle = "#fff", c.beginPath(), c.moveTo(-46, -68), c.lineTo(30, -68), c.lineTo(55, -43), c.lineTo(55, 59), c.arcTo(55, 68, 46, 68, 9), c.lineTo(-46, 68), c.arcTo(-55, 68, -55, 59, 9), c.lineTo(-55, -59), c.arcTo(-55, -68, -46, -68, 9), c.fill(), c.restore(), c.beginPath(), c.moveTo(30, -68), c.lineTo(30, -51), c.quadraticCurveTo(30, -43, 38, -43), c.lineTo(55, -43), c.fillStyle = "#c9e2dc", c.fill(), round(-67, -48, 55, 27, 5, "#e76746"), c.fillStyle = "white", c.font = "bold 15px Arial", c.fillText("PDF", -55, -29), round(-39, -7, 48, 6, 3, "#417269");
-      for (let [i, w2] of [78, 77, 54].entries()) round(-39, 9 + i * 10, w2, 4, 2, "#c4d5d1");
+      for (let [i, w3] of [78, 77, 54].entries()) round(-39, 9 + i * 10, w3, 4, 2, "#c4d5d1");
       for (let [i, h2] of [10, 18, 14, 23, 32].entries()) round(-38 + i * 12, 55 - h2, 8, h2, 1.7, i === 4 ? "#008376" : "#7bcbb8");
     }), turn(259, 130, 0, () => {
       c.save(), shade(), round(-26, -26, 52, 52, 26, "#b8f4ca"), c.restore(), c.strokeStyle = "#085948", c.lineWidth = 4, c.beginPath(), c.moveTo(-10, 1), c.lineTo(-3, 8), c.lineTo(11, -8), c.stroke();
@@ -49927,6 +49930,991 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     renderShortcut(), window.addEventListener("app-language-changed", renderShortcut);
   }
 
+  // js/translation-copy.js
+  var copy3 = {
+    open: ["PDF 與文字翻譯", "Translate PDF or text", "PDF・テキスト翻訳"],
+    send: ["翻譯辨識結果", "Translate OCR text", "認識結果を翻訳"],
+    title: ["文件翻譯", "Document translation", "文書翻訳"],
+    close: ["關閉", "Close", "閉じる"],
+    intro: ["貼上文字或選擇 PDF，逐頁檢查原文與譯文。", "Paste text or open a PDF. Check the translation page by page.", "文章を貼り付けるか PDF を選び、ページごとに訳文を確認します。"],
+    pack: ["翻譯模型", "Translation models", "翻訳モデル"],
+    download: ["下載翻譯包（{n} MiB）", "Download pack ({n} MiB)", "モデルを取得（{n} MiB）"],
+    select: ["選取模型 ZIP", "Select model ZIP", "モデル ZIP を選択"],
+    locally: ["請選取原始 Pdf4Agent-translation.zip，無須解壓。模型較大，首次下載可能需要幾分鐘。", "Select the original Pdf4Agent-translation.zip without extracting it. Downloading the models can take several minutes.", "Pdf4Agent-translation.zip を解凍せずに選択します。取得には数分かかる場合があります。"],
+    offline: ["請先備妥 Pdf4Agent-translation.zip，保持 ZIP 原樣，在此選取即可離線使用。", "Select Pdf4Agent-translation.zip without extracting it. Prepare the pack before entering a sensitive session.", "事前に用意した Pdf4Agent-translation.zip を解凍せずに選んでください。"],
+    verified: ["模型包已驗證，可離線翻譯", "Pack verified. Ready offline.", "検証済み・オフラインで使用可能"],
+    verify: ["正在驗證翻譯包", "Verifying model pack", "モデルを検証中"],
+    invalid: ["無法驗證模型包，請重新選取完整的 Pdf4Agent-translation.zip。", "Verification failed. Select an intact Pdf4Agent-translation.zip.", "検証できません。完全な Pdf4Agent-translation.zip を選択してください。"],
+    source: ["原文", "Source", "原文"],
+    target: ["譯文", "Translation", "訳文"],
+    swap: ["交換翻譯方向", "Swap languages", "言語を入れ替える"],
+    via: ["經英文中介翻譯，請核對專有名詞和數字。", "Uses English as an intermediate language. Check names and numbers.", "英語を介して翻訳します。固有名詞と数字を確認してください。"],
+    english: ["英文中介文字", "Intermediate English", "中間訳（英語）"],
+    input: ["在這裡貼上或輸入文字…", "Paste or type text here…", "文章を入力または貼り付け…"],
+    result: ["翻譯後可直接修改譯文。", "The translation will appear here for editing.", "翻訳後、ここで訳文を編集できます。"],
+    upload: ["讀入 PDF", "Open PDF", "PDF を開く"],
+    ocr: ["無文字的頁面使用 OCR", "OCR pages without text", "文字のないページを OCR"],
+    reading: ["正在讀取 PDF 文字", "Reading PDF text", "PDF の文字を読み込み中"],
+    ocrRun: ["正在辨識掃描頁", "Recognizing scanned pages", "スキャンページを認識中"],
+    run: ["開始翻譯", "Translate", "翻訳する"],
+    reset: ["清除內容", "Clear text", "内容を消去"],
+    cancel: ["取消", "Cancel", "キャンセル"],
+    cancelled: ["已取消，原文保留。", "Cancelled. Source text retained.", "中止しました。原文は保持されます。"],
+    need: ["請先選取翻譯包。", "Select a translation pack first.", "翻訳モデルを選択してください。"],
+    loading: ["載入模型", "Loading model", "モデルを読み込み中"],
+    translating: ["翻譯中", "Translating", "翻訳中"],
+    done: ["翻譯完成，請核對譯文後再匯出。", "Translation ready. Review the text before exporting.", "翻訳が完了しました。内容を確認してから保存してください。"],
+    empty: ["沒有可翻譯的文字。掃描文件請開啟 OCR 後重新讀入。", "No text found. For scans, enable OCR and reopen the PDF.", "文字がありません。スキャン文書は OCR を有効にして再度開いてください。"],
+    missing: ["有 {n} 頁未取得文字。請核對空白頁或補上原文。", "No text on {n} page(s). Check blank pages or enter the missing text.", "{n} ページで文字を取得できませんでした。確認または追記してください。"],
+    limit: ["上限為 64 MiB、200 頁、50 萬字元，請分段處理。", "Split the input into parts of up to 64 MiB, 200 pages and 500,000 characters.", "64 MiB、200 ページ、50 万文字以内に分割してください。"],
+    failed: ["無法處理，請檢查文件或嘗試較短的段落。", "Could not process this input. Check the file or try a shorter passage.", "処理できません。ファイルを確認するか文章を短くしてください。"],
+    engine: ["翻譯失敗，請縮短段落並確認瀏覽器支援 WebAssembly。", "Translation failed. Shorten the passage and check WebAssembly support.", "翻訳できません。文章の長さと WebAssembly 対応をご確認ください。"],
+    page: ["第 {i} 頁，共 {n} 頁", "Page {i} of {n}", "{i} / {n} ページ"],
+    back: ["上一頁", "Previous", "前のページ"],
+    next: ["下一頁", "Next", "次のページ"],
+    count: ["{n} 字元", "{n} characters", "{n} 文字"],
+    copy: ["複製本頁譯文", "Copy this page", "このページの訳をコピー"],
+    copied: ["已複製本頁譯文。", "Translation copied.", "コピーしました。"],
+    selected: ["已選取譯文，請使用裝置的複製功能。", "Text selected. Use your device’s Copy command.", "訳文を選択しました。端末のコピー操作を使ってください。"],
+    parallel: ["PDF 和 TXT 附原文", "Include source in PDF and TXT", "PDF と TXT に原文を含める"],
+    preview: ["預覽 PDF", "Preview PDF", "PDF をプレビュー"],
+    save: ["下載 PDF", "Download PDF", "PDF を保存"],
+    editing: ["返回編輯", "Back to editing", "編集に戻る"],
+    export: ["正在建立 PDF", "Preparing PDF", "PDF を作成中"],
+    notice: ["PDF 會重新排版。JSON 包含原文、譯文與適用的英文中介文字。關閉後會清除內容。", "PDF text is reflowed. JSON includes source, translation and intermediate English when used. Closing clears this session.", "PDF は文字を再配置します。JSON は原文、訳文、該当する英語の中間訳を含みます。閉じると内容は消去されます。"],
+    blank: ["此頁未取得文字", "No text on this page", "このページには文字がありません"],
+    changed: ["原文或語言已變更，請重新翻譯。", "Text or language changed. Translate again.", "原文または言語が変わりました。再度翻訳してください。"]
+  };
+  for (let [i, locale] of ["zh-TW", "en", "ja"].entries())
+    registerMessages(locale, "trans", Object.fromEntries(Object.entries(copy3).map(([k, v]) => [k, v[i]])));
+
+  // js/translation-worker.js
+  (() => {
+    function runTranslationWorker() {
+      "use strict";
+      let engine, initializing = !1, failed = !1;
+      function fail5(message) {
+        failed || (failed = !0, self.postMessage({ type: "error", message }));
+      }
+      async function verify(buffer, expected) {
+        if (!(buffer instanceof ArrayBuffer)) throw Error();
+        let bytes2 = new Uint8Array(await crypto.subtle.digest("SHA-256", buffer));
+        if (Array.from(bytes2, (b) => b.toString(16).padStart(2, "0")).join("") !== expected) throw Error();
+      }
+      async function runtime({ js, wasm }) {
+        await verify(js, "faff1ef6285b0d26f01787776fd49299dfb756ecb9688aa990c250e66797b47d"), await verify(wasm, "a3a89d9ad0a4ed8f27bf3e403701b23f5709816f6376438503f2fa5b0182c2dc");
+        let url = URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
+        try {
+          self.importScripts(url);
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+        return new Promise((resolve, reject) => {
+          let api = self.loadBergamot({
+            wasmBinary: wasm,
+            INITIAL_MEMORY: 41943040,
+            print() {
+            },
+            printErr() {
+            },
+            onAbort() {
+              reject(Error());
+            },
+            onRuntimeInitialized() {
+              queueMicrotask(() => resolve(api));
+            }
+          });
+        });
+      }
+      async function initialize(assets, direction) {
+        let pair = (/* @__PURE__ */ new Map([
+          ["en-zh-Hant", ["en", "zh-Hant"]],
+          ["zh-Hant-en", ["zh-Hant", "en"]],
+          ["en-ja", ["en", "ja"]],
+          ["ja-en", ["ja", "en"]]
+        ])).get(direction);
+        if (!pair) throw Error();
+        let vocabulary = direction === "ja-en" ? ["vocab"] : ["srcvocab", "trgvocab"], api = await runtime(assets), vocab = new api.AlignedMemoryList(), allocated = [], copy8 = (key, alignment = 64) => {
+          let bytes2 = assets[key];
+          if (!(bytes2 instanceof ArrayBuffer) || !bytes2.byteLength) throw Error();
+          let block2 = new api.AlignedMemory(bytes2.byteLength, alignment);
+          return allocated.push(block2), block2.getByteArrayView().set(new Uint8Array(bytes2)), block2;
+        };
+        try {
+          for (let key of vocabulary) vocab.push_back(copy8(key));
+          let settings = [
+            "gemm-precision: int8shiftAlphaAll",
+            "cpu-threads: 0",
+            "workspace: 96",
+            "mini-batch-words: 512",
+            "max-length-break: 128",
+            "max-length-factor: 3.0",
+            "beam-size: 3",
+            "normalize: 1.0",
+            "alignment: soft",
+            "quiet: true",
+            "quiet-translation: true",
+            ""
+          ].join(`
+`), model = new api.TranslationModel(...pair, settings, copy8("model", 256), copy8("lex"), vocab, null), service = new api.BlockingService({ cacheSize: 0 });
+          return { api, model, service };
+        } finally {
+          vocab.delete();
+          for (let memory of allocated) memory.delete();
+        }
+      }
+      function translate2(sentences) {
+        if (!Array.isArray(sentences) || sentences.length > 64) throw Error();
+        let { api, model, service } = engine, input2 = new api.VectorString(), options = new api.VectorResponseOptions(), output = sentences.slice(), positions = [], responses, length = 0;
+        try {
+          for (let [i, text3] of sentences.entries()) {
+            if (typeof text3 != "string" || text3.includes("\0") || (length += text3.length) > 16384) throw Error();
+            text3.trim() && (positions.push(i), input2.push_back(text3), options.push_back({ html: !1, alignment: !1, qualityScores: !1 }));
+          }
+          if (!positions.length) return output;
+          if (responses = service.translate(model, input2, options), responses.size() !== positions.length) throw Error();
+          for (let [j, i] of positions.entries()) {
+            let response = responses.get(j);
+            try {
+              let value = response.getTranslatedText();
+              if (!response.size() || response.getOriginalText() !== sentences[i] || !value.trim() || value.includes("\0")) throw Error();
+              for (let k = 0; k < response.size(); k++) {
+                let source = response.getSourceSentence(k), target = response.getTranslatedSentence(k);
+                if (source.end > source.begin && target.end <= target.begin) throw Error();
+              }
+              output[i] = value;
+            } finally {
+              response.delete();
+            }
+          }
+          return output;
+        } finally {
+          responses?.delete(), options.delete(), input2.delete();
+        }
+      }
+      self.onmessage = async ({ data }) => {
+        if (!failed)
+          if (data?.type === "init" && !initializing && !engine) {
+            initializing = !0;
+            try {
+              engine = await initialize(data.assets, data.direction), failed || self.postMessage({ type: "ready" });
+            } catch {
+              fail5("init");
+            } finally {
+              initializing = !1;
+            }
+          } else if (data?.type === "translate" && engine)
+            try {
+              self.postMessage({ type: "result", translations: translate2(data.sentences) });
+            } catch {
+              fail5("translate");
+            }
+          else fail5("protocol");
+      };
+    }
+    typeof document > "u" ? runTranslationWorker() : location.protocol === "file:" && (globalThis.Pdf4AgentTranslationWorker = runTranslationWorker);
+  })();
+
+  // js/translation-pins.js
+  var translationPack = {
+    filename: "Pdf4Agent-translation.zip",
+    size: 154434082,
+    sha256: "34f58773ee4fc89c886fd32dd6e1eaeb87c6123ce2738a2c1680dc0be3dbcb82",
+    manifest: "6471321304edbb154b4ffb485158ed1e3e77c52be008acbe73236a6ee3445b59",
+    chunk: 4194304,
+    hashes: [
+      "5385fa5b0ff5c4841581d45a15bf7158ab47b45db2b869c5dad57b17da57fe46",
+      "0e9d9beb1b03f778ecfd95af61d09030f1db312bb8bb80f7f475f3f667667c7f",
+      "02be9477b4c64012419df31f475a91089f0817b700e69aeb5f99cd632a5d0a79",
+      "e3c502e8242c516a1ac071f9e296304dbbad408b3d52fb92f316f30af2fec9e6",
+      "40d2589ba903bcceecf3360b7e3b62ecb7c1424cd7fb3638488dc95adc96ba5b",
+      "518894005f39d6c810a0076e75428daf8441e23c9145e1dda7d7e8ab62ca2c01",
+      "804250ec40a2f78f44fb4e25b9a48002ee6ea8ef9d65b2b3f3ae4b47c5654ac7",
+      "cdc966be928d8a97a7b0605cf5796b4742288e2d80093a45615ea4764adf696d",
+      "72a0ed3e993a47c09a69ff77fee6e787d324989d07b252b507654764ab45008a",
+      "bc3668205ccda7fdf03e54e578c94e232c1e9102168de4ec4a1c0783558c65d5",
+      "a4614de45c5b9ae462b1d1a29a407693972471f3f80e59dae81d1d93ee474d04",
+      "9f6eb4b47cb2aabf963e221d254a2a9adedb99f5e9eb53dad7c3ce45cdbbfab7",
+      "61a8bf4b17cccac4efcd4c25c5c31bae9206c969066ea7fd9894b58a8811a9ef",
+      "427f145d7fe9ab9a76d901a7ee79f6244ec0667f1490563057a5d63819f41406",
+      "23ca959837f2a10166f15a1191e1537dbe4979d4992b4d516baa4fcfb1b7d22c",
+      "d2ac764b24d1c2a833967a5a2522215f546edd933933876d3cd558647de7ca43",
+      "2c6ef0b79ff8118566590c6ad0bf463bbc676b27fb9a9ec10c6389da4ab14bab",
+      "498872c8ef1bd74dcf9cfa1a8f0f636a143cecac83e7ebd29ce9a0d33dabb929",
+      "dedea0aa083b251568d7001154ed5848c0ba94472e5e157a9bb7f6e0f45ea9fc",
+      "f9d6b70cec32c19869b0f61e52fff6abc5af9be1c385b3a3867113b45cb69c42",
+      "5f3118520907481cb78ecb4165e6faf3ede358ccb624e82cbd6aca98624be449",
+      "99a80a8671403b731da3ff1f5cebb81e7ca1d5165faa20b76a1e4b58b619a2bf",
+      "d216f8811dda9e7fe88dd6c23b0d86c935d23c0b0f51af6c302c1aa65b543428",
+      "84171f1b965b6aa7ce020bb04c8b73f4a72704ad4f7361de3ffb770a039235d7",
+      "f80e25c03a78c9ae434c4a0c113b205332c25e96989bc80ca42174d7b86947d5",
+      "433a7e18f62c8a9097a2c977bf1957d0a09fc11f47f9cad004824a616dd9c86b",
+      "fcb6cb9cabe6643b6e0a8f3841986fe7fbdcf3515b7c42dbc5ef55e5134eb96e",
+      "66df78b5715876256f1649cfef520e2a48e5f50b1a97a76d81c292a10139ba4f",
+      "e96f86858fbae5af600c3804d7d3f8ad8387891225192c5e2f21f38d0ff7f827",
+      "00a820ad3b0814766bf00faf29872cc4affc3d82b48743a787eb8b1d01f0bd92",
+      "85a3dcd50a7a6135a981416ff4b45148c545ef1d2e7cfa558fe108708c884a70",
+      "0e24c76af88ed3650e9bf1f3357c5bd694c367b0094b47e67120a4eeb8695cfc",
+      "133cc23bf726e6e479b48885c224a8e509f5d69f0b934602a78ae429f6d89006",
+      "e49d500845bff8ad9747a8340303695549eefa1d4d6f7205527a0bf15073b4ce",
+      "921e6ce413ed96fd152807c4e7c5da5eaa6bb5eda0c7713af8c4f73b9abe545b",
+      "cd6d74181d2666c499d674141665e9f797ede093fcd2459c03413a8de9f0e0ca",
+      "ef79d06e586edef4ed5c0ca35d47fed5d63de917b57b6f226df1700710f535cb"
+    ],
+    entries: [
+      {
+        group: "zh-Hant-en",
+        type: "model",
+        offset: 70,
+        packed: 33647350,
+        compressedSha256: "f12a0b0df1e471fe8d75f6d885f83963b176e34147bb381bd7896acb48dcc2d0",
+        bytes: 43849787,
+        sha256: "0aee91790894458f5d367551f6edcd4c9cb97852c34f221bcbf9f4701ebcf0cd"
+      },
+      {
+        group: "zh-Hant-en",
+        type: "trgvocab",
+        offset: 33647478,
+        packed: 408362,
+        compressedSha256: "104a31a8f86ef6c6e9e30a9e9893917063ad1a6f4d7223f89e017e50f0186aa2",
+        bytes: 812572,
+        sha256: "7bf002db37c10d3b114cc5588d7fdcb16c57d0fd1e2c34354c22cc9f0b6c3c29"
+      },
+      {
+        group: "zh-Hant-en",
+        type: "lex",
+        offset: 34055903,
+        packed: 3267633,
+        compressedSha256: "dd25577be28d24979f345ba18202a6e71383625afc0d27c9a1c7d93b482651ac",
+        bytes: 6385944,
+        sha256: "aa7daf6cfc85c0cd2c10e2944d66f6da55497c9c6408789f3adfded4074c2fb1"
+      },
+      {
+        group: "zh-Hant-en",
+        type: "srcvocab",
+        offset: 37323594,
+        packed: 423296,
+        compressedSha256: "b28ea2abd8d0a17122c4ef43725ce3fe30f18e92e67a24e293650aa12afc2af8",
+        bytes: 769669,
+        sha256: "5cc6a76611dbf86219f109141533606b15ecb34eee83673bb86b2c16b14734db"
+      },
+      {
+        group: "en-zh-Hant",
+        type: "trgvocab",
+        offset: 37746948,
+        packed: 416564,
+        compressedSha256: "db19cb2c7afd3385c3bf276994d396543c33c45fb716d06f87cd793306ee7815",
+        bytes: 751671,
+        sha256: "22b91a4436d70b91ab8777c677252ab5fae2bc284d71f977df5206c110e3444c"
+      },
+      {
+        group: "en-zh-Hant",
+        type: "model",
+        offset: 38163582,
+        packed: 33286630,
+        compressedSha256: "a360922ba0e55d6bcfaa4502e55bd6f6807d381bdec67723f3f742b30359108d",
+        bytes: 43849787,
+        sha256: "559ab90d723a58c1f1e2ab7cc12137bc667af5ba3e325e3eb30b5cdc930db520"
+      },
+      {
+        group: "en-zh-Hant",
+        type: "srcvocab",
+        offset: 71450270,
+        packed: 405201,
+        compressedSha256: "6c3ebf9e0753d2b7cae7abec76ca7d2a442be5d5be8ce287f5b94e127cbffcda",
+        bytes: 803694,
+        sha256: "2266df70492162a249ab1c0154f929bd6098b246544c666c1a0d5a24dde7d2ea"
+      },
+      {
+        group: "en-zh-Hant",
+        type: "lex",
+        offset: 71855534,
+        packed: 2289743,
+        compressedSha256: "3b43c2d78cf68b666a1b0d0394f438a4d9fec8f9e4e14c6453c80f9870b88361",
+        bytes: 4057188,
+        sha256: "d891404d1436a7334df12539fe30a26f9e9f2b80bd42fdb8b5f8849e8a1e942b"
+      },
+      {
+        group: "en-ja",
+        type: "srcvocab",
+        offset: 74145330,
+        packed: 405230,
+        compressedSha256: "ed73e3378fff0b7ba01f0501f5f1c79dc5cf63c06a8781c8d012d76b4c9fbdbb",
+        bytes: 796275,
+        sha256: "970c98d174fc01e0339fbabbf45af36a4be3f26f819ec1a5ea1189f71e091889"
+      },
+      {
+        group: "en-ja",
+        type: "model",
+        offset: 74550625,
+        packed: 33049691,
+        compressedSha256: "4ce277fd7493e36ce89d63fbb0cfc957214f5e9fc4a9669abd90d96a6e4bdaab",
+        bytes: 43849787,
+        sha256: "59ae659f9bb63e4f81f474fe3c03d3f4499434b5f9e779fab7c12a45f31fd562"
+      },
+      {
+        group: "en-ja",
+        type: "trgvocab",
+        offset: 107600369,
+        packed: 431626,
+        compressedSha256: "68abee604b62758817370f80e9228347a8bbe4812b9e31a00dd285d92e83ea73",
+        bytes: 827144,
+        sha256: "3b3d9f8f3a034d98d0a476f1794fa79c01e4e98a967ceb6777a66ba2d03ec1e1"
+      },
+      {
+        group: "en-ja",
+        type: "lex",
+        offset: 108032053,
+        packed: 2340591,
+        compressedSha256: "53a8a26ef7e2460c0a91ced2058a6c4671856a67c34187ed83e9959c0f7cd1f2",
+        bytes: 4128360,
+        sha256: "edfb7eb47b98a2689b804ab3614c31b24f1257aa54b1154da3d85e1ae8152d9f"
+      },
+      {
+        group: "ja-en",
+        type: "lex",
+        offset: 110372702,
+        packed: 4817400,
+        compressedSha256: "7ac426ca25d923f156cb6955e0ad782c40614bb5f18171d5b327acb375f5477b",
+        bytes: 9348172,
+        sha256: "525f412f0d210536c2933c78ae395fa0bf2b5ee6cc5dda61ebc2e79410ebaee4"
+      },
+      {
+        group: "ja-en",
+        type: "model",
+        offset: 115190167,
+        packed: 32564310,
+        compressedSha256: "41d7c2257f5e9a341be26f29abf2d471aa0cdf8d9e6ba6f59b698d6c998f4e85",
+        bytes: 43977787,
+        sha256: "3a603e20bfe1be86071913f9e23ab5129075bc0a8490151020ac4821e4f17302"
+      },
+      {
+        group: "ja-en",
+        type: "vocab",
+        offset: 147754527,
+        packed: 746360,
+        compressedSha256: "84dca749b1e6de13243c8e69f2f5a8a545ddfd10b650d4b11ddd7a24f8e137b1",
+        bytes: 1443222,
+        sha256: "5cb217758bae05877bb3f0c2f612e4e7c1e4cb03c10db11f4a47098d7ae62919"
+      },
+      {
+        group: "runtime",
+        type: "wasm",
+        offset: 148500949,
+        packed: 1784682,
+        compressedSha256: "f46cd73ea5c8540b9c8ca2c201757073810f5330b5abdf804da3d2dc6edb2c7f",
+        bytes: 4960506,
+        sha256: "a3a89d9ad0a4ed8f27bf3e403701b23f5709816f6376438503f2fa5b0182c2dc"
+      },
+      {
+        group: "runtime",
+        type: "js",
+        offset: 150285691,
+        packed: 22322,
+        compressedSha256: "e976ee8c59639d7094659e529cbc279712b66792cf6c692aa598362418a125c2",
+        bytes: 100187,
+        sha256: "faff1ef6285b0d26f01787776fd49299dfb756ecb9688aa990c250e66797b47d"
+      },
+      {
+        group: "font",
+        type: "font",
+        offset: 150308070,
+        packed: 3884314,
+        compressedSha256: "0123025d69d0486b90d22ad4692c21e0fa789f574f3c7da72d9821fca39d10aa",
+        bytes: 4533028,
+        sha256: "dff723ba59d57d136764a04b9b2d03205544f7cd785a711442d6d2d085ac5073"
+      }
+    ]
+  };
+
+  // js/translation-document.js
+  var ocrCodes = Object.freeze({ "zh-Hant": "chi_tra", en: "eng", ja: "jpn" }), maxFile = 64 * 1024 * 1024, maxPages = 200, maxText = 5e5, tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+  function checkLanguage(lang) {
+    if (!Object.hasOwn(ocrCodes, lang)) throw Error("language");
+  }
+  function progress(signal, notify3, value, phase) {
+    signal?.throwIfAborted(), notify3(value, phase), signal?.throwIfAborted();
+  }
+  var eastAsian = /[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}ー]/u;
+  function reflow(text3, ocr) {
+    let lines = text3.replace(/\r\n?/g, `
+`).replace(/[\x00-\x08\x0b-\x1f\x7f\u200b\ufeff]/g, "").split(`
+`), result = [], last = "";
+    for (let row2 of lines) {
+      let line = row2.trim();
+      if (ocr && (line = line.replace(/([\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}])\s+(?=[\p{Script=Han}\p{Script=Katakana}\p{Script=Hiragana}])/gu, "$1")), !line) {
+        last && result.push(`
+`), last = "";
+        continue;
+      }
+      if (last) {
+        let join = !/[。！？.!?:：]$/u.test(last) && !/^([-•·*●▪]|\d+[.)、]\s*|[（(]\d+[）)])/u.test(line) && (last.length >= (eastAsian.test(last) ? 18 : 38) || /[,，、]$/u.test(last));
+        /[a-z]-$/i.test(last) && /^[a-z]/.test(line) ? result[result.length - 1] = last.slice(0, -1) : join ? !eastAsian.test(last.at(-1)) && !eastAsian.test(line[0]) && !/[，、]$/.test(last) && result.push(" ") : result.push(`
+`);
+      } else result.length && result.push(`
+`);
+      result.push(line), last = line;
+    }
+    return result.join("").trim();
+  }
+  function batches(blank, dimensions2) {
+    let jobs = [], job;
+    for (let index of blank) {
+      let { width: width2, height: height2 } = dimensions2[index], scale = Math.min(2, Math.sqrt(15e6 / (width2 * height2)), 14e3 / Math.max(width2, height2));
+      if (!Number.isFinite(scale) || scale < 0.5) throw Error("limit");
+      let pixels2 = Math.ceil(width2 * scale) * Math.ceil(height2 * scale);
+      (!job || job.scale !== scale || job.pixels + pixels2 > 64e6) && (job = { scale, indices: [], pixels: 0 }, jobs.push(job)), job.indices.push(index), job.pixels += pixels2;
+    }
+    return jobs;
+  }
+  async function readPages(file, { source, signal, onProgress = () => {
+  }, ocr = !0 } = {}) {
+    if (checkLanguage(source), progress(signal, onProgress, 0, "reading"), (file?.size ?? file?.bytes?.byteLength) > maxFile) throw Error("limit");
+    let bytes2 = file?.bytes instanceof Uint8Array ? file.bytes : new Uint8Array(await file.arrayBuffer());
+    if (bytes2.length > maxFile) throw Error("limit");
+    signal?.throwIfAborted();
+    let { pageCount, pages: dimensions2 } = await globalThis.PDFTools.inspectPDF(bytes2);
+    if (pageCount > maxPages) throw Error("limit");
+    let input2 = { name: file.name || "document.pdf", bytes: bytes2 }, readShare = ocr ? 0.45 : 1, locale = globalThis.document?.documentElement.lang || "zh-TW", [result] = await globalThis.PDFAdvanced.process({
+      tool: "extract-text",
+      files: [input2],
+      options: { locale },
+      signal,
+      onProgress: ({ current, total }) => progress(signal, onProgress, readShare * current / total, "reading")
+    });
+    signal?.throwIfAborted();
+    let sections = new TextDecoder().decode(result.bytes).split(`
+\f
+`);
+    if (sections.length !== pageCount) throw Error("pages");
+    let count = 0, blank = [], pages = sections.map((raw2, i) => {
+      let text3 = reflow(raw2, !1);
+      if (count += text3.length, count > maxText) throw Error("limit");
+      return !text3 && ocr && blank.push(i), { page: i + 1, source: text3, ocr: !1 };
+    });
+    if (!blank.length)
+      return progress(signal, onProgress, 1, "reading"), pages;
+    let jobs = batches(blank, dimensions2), whole = blank.length === pageCount && jobs.length === 1, { PDFDocument } = globalThis.PDFLib, original = whole ? null : await PDFDocument.load(bytes2, { updateMetadata: !1 }), done = 0;
+    for (let { indices, scale } of jobs) {
+      signal?.throwIfAborted();
+      let part = input2;
+      if (!whole) {
+        let subset = await PDFDocument.create();
+        for (let page2 of await subset.copyPages(original, indices)) subset.addPage(page2);
+        part = { name: "scans.pdf", bytes: await subset.save() };
+      }
+      let [recognized] = await globalThis.PDFOCR.process({
+        files: [part],
+        options: { locale, ocrMode: "print", language: ocrCodes[source], scale, layout: "auto" },
+        signal,
+        onProgress: ({ current, total }) => progress(
+          signal,
+          onProgress,
+          readShare + (1 - readShare) * (done + indices.length * current / total) / blank.length,
+          "ocr"
+        )
+      });
+      if (signal?.throwIfAborted(), recognized.ocrTextPages?.length !== indices.length) throw Error("pages");
+      indices.forEach((index, j) => {
+        let text3 = reflow(recognized.ocrTextPages[j], !0);
+        if (count += text3.length, count > maxText) throw Error("limit");
+        pages[index] = { page: index + 1, source: text3, ocr: !0 };
+      }), done += indices.length;
+    }
+    return progress(signal, onProgress, 1, "ocr"), pages;
+  }
+  var labels = {
+    "zh-Hant": {
+      title: "翻譯文件",
+      original: "原文",
+      translation: "譯文",
+      empty: "此頁沒有文字",
+      page: (n2) => "原稿第 " + n2 + " 頁",
+      "zh-Hant": "繁體中文",
+      ja: "日文",
+      en: "英文"
+    },
+    en: {
+      title: "Translation",
+      original: "Original",
+      translation: "Translation",
+      empty: "No text on this page",
+      page: (n2) => "Source page " + n2,
+      "zh-Hant": "Traditional Chinese",
+      ja: "Japanese",
+      en: "English"
+    },
+    ja: {
+      title: "翻訳文書",
+      original: "原文",
+      translation: "訳文",
+      empty: "このページには文字がありません",
+      page: (n2) => "原稿 " + n2 + " ページ",
+      "zh-Hant": "繁体字中国語",
+      ja: "日本語",
+      en: "英語"
+    }
+  }, width = 595.28, height = 841.89, margin = 46, area = width - margin * 2, bodySize = 11.5, leading = 18;
+  function typesetter(fonts) {
+    let cache = /* @__PURE__ */ new Map();
+    function glyph(char) {
+      let result = cache.get(char);
+      if (result) return result;
+      let cp = char.codePointAt(0), match = fonts.find((f2) => f2.codes.has(cp)), font2 = (match || fonts[0]).font, text3 = match ? char : "[U+" + cp.toString(16).toUpperCase().padStart(4, "0") + "]";
+      return result = { char, font: font2, text: text3, width: font2.widthOfTextAtSize(text3, 1) }, cache.set(char, result), result;
+    }
+    function* wrap(text3) {
+      let max = area / bodySize;
+      for (let raw2 of text3.normalize("NFC").replace(/\r\n?/g, `
+`).split(`
+`)) {
+        let row2 = [], total = 0;
+        for (let char of raw2.replace(/\t/g, "    ").trimEnd()) {
+          let item = glyph(char);
+          if (row2.length && total + item.width > max) {
+            let end = row2.length;
+            for (; end > 0; ) {
+              let l = row2[end - 1].char, r = row2[end]?.char ?? char;
+              if (!(/[A-Za-z0-9]/.test(l) && /[A-Za-z0-9]/.test(r)) && !/[“‘《〈（「『【[(]/u.test(l) && !/[、。，；：！？）》〉」』】.!?,;:)\]]/u.test(r)) break;
+              end--;
+            }
+            for (end || (end = row2.length), yield row2.splice(0, end); row2[0]?.char === " "; ) row2.shift();
+            if (total = row2.reduce((n2, g) => n2 + g.width, 0), !row2.length && char === " ") continue;
+          }
+          row2.push(item), total += item.width;
+        }
+        yield row2;
+      }
+    }
+    return { glyph, wrap };
+  }
+  function put(page2, row2, x, y, size3, color2) {
+    let i = 0;
+    for (; i < row2.length; ) {
+      let font2 = row2[i].font, text3 = "";
+      for (; i < row2.length && row2[i].font === font2; ) text3 += row2[i++].text;
+      page2.drawText(text3, { x, y, font: font2, size: size3, color: color2 }), x += font2.widthOfTextAtSize(text3, size3);
+    }
+  }
+  async function makeTranslationPdf(pages, { source, target, signal, onProgress = () => {
+  }, bilingual = !0, japaneseFont, loadJapaneseFont } = {}) {
+    if (checkLanguage(source), checkLanguage(target), !Array.isArray(pages) || !pages.length) throw Error("pages");
+    if (pages.length > maxPages || pages.reduce((n2, p) => n2 + (bilingual && p.source?.length || 0) + (p.translation?.length || 0), 0) > maxText * 3)
+      throw Error("limit");
+    progress(signal, onProgress, 0, "export");
+    let { PDFDocument, rgb } = globalThis.PDFLib, pdf = await PDFDocument.create(), copy8 = labels[target];
+    pdf.setTitle(copy8.title), pdf.setCreator("Pdf4Agent"), pdf.setLanguage(target);
+    let ink = rgb(0.09, 0.17, 0.19), teal = rgb(0.02, 0.37, 0.33), muted = rgb(0.32, 0.39, 0.42), rule = rgb(0.8, 0.86, 0.85), needJP = target === "ja" || bilingual && source === "ja", fonts = [], register = (font2) => {
+      font2.encodeText(" "), fonts.push({ font: font2, codes: new Set(font2.getCharacterSet()) });
+    };
+    register(await globalThis.PDFTools.fontFor(pdf, "漢"));
+    function missing(text3) {
+      for (let c of text3 || "") if (c > " " && !fonts[0].codes.has(c.codePointAt(0))) return !0;
+      return !1;
+    }
+    if (needJP || pages.some((p) => missing(p.translation) || bilingual && missing(p.source))) {
+      if (!japaneseFont && loadJapaneseFont && (japaneseFont = await loadJapaneseFont()), signal?.throwIfAborted(), !(japaneseFont instanceof Uint8Array) || !japaneseFont.length) throw Error("japaneseFont");
+      pdf.registerFontkit(globalThis.fontkit), register(await pdf.embedFont(japaneseFont, { subset: !0 }));
+    }
+    let normal = typesetter(fonts), jp = needJP ? typesetter([...fonts].reverse()) : normal, style = (lang) => lang === "ja" ? jp : normal, heading = style(target), sheet2, y, pageIndex;
+    function label4(text3, x, y2, size3, color2, right = !1) {
+      let row2 = Array.from(text3, heading.glyph);
+      right && (x -= size3 * row2.reduce((n2, g) => n2 + g.width, 0)), put(sheet2, row2, x, y2, size3, color2);
+    }
+    function line(yPos) {
+      sheet2.drawLine({ start: { x: margin, y: yPos }, end: { x: width - margin, y: yPos }, color: rule, thickness: 0.65 });
+    }
+    function next() {
+      if (signal?.throwIfAborted(), pdf.getPageCount() >= 1500) throw Error("limit");
+      sheet2 = pdf.addPage([width, height]), label4(copy8.title, margin, height - 50, 17, ink), label4(copy8.page(pageIndex), width - margin, height - 49, 10, muted, !0), line(height - 65), y = height - 92;
+    }
+    function section2(key, language2) {
+      label4(copy8[key] + "   /   " + copy8[language2], margin, y, 10, teal), y -= 24;
+    }
+    for (let i = 0; i < pages.length; i++) {
+      let p = pages[i];
+      pageIndex = Number.isSafeInteger(p.page) && p.page > 0 ? p.page : i + 1, next();
+      let entries = [["translation", target, p.translation]];
+      bilingual && entries.push(["original", source, p.source]);
+      for (let [key, language2, text3] of entries) {
+        if (y < 122 && next(), section2(key, language2), text3?.trim())
+          for (let row2 of style(language2).wrap(text3))
+            y < 62 && (next(), section2(key, language2)), put(sheet2, row2, margin, y, bodySize, ink), y -= leading;
+        else
+          label4(copy8.empty, margin, y, bodySize, muted), y -= leading;
+        y -= 20;
+      }
+      progress(signal, onProgress, 0.8 * (i + 1) / pages.length, "export"), await tick();
+    }
+    let total = pdf.getPageCount();
+    for (let [i, page2] of pdf.getPages().entries())
+      sheet2 = page2, line(46), label4("Pdf4Agent", margin, 28, 9, muted), label4(i + 1 + " / " + total, width - margin, 28, 9, muted, !0);
+    signal?.throwIfAborted();
+    let bytes2 = await pdf.save();
+    return progress(signal, onProgress, 1, "export"), bytes2;
+  }
+
+  // js/translation.js
+  var languages = ["zh-Hant", "en", "ja"], pivoted = (a, b) => a !== "en" && b !== "en" && a !== b;
+  async function digest(bytes2) {
+    let result = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2));
+    return Array.from(result, (b) => b.toString(16).padStart(2, "0")).join("");
+  }
+  var verified = /* @__PURE__ */ new WeakSet();
+  async function verifyPack(blob, { signal, onProgress = () => {
+  } } = {}) {
+    if (signal?.throwIfAborted(), !(blob instanceof Blob) || blob.size !== translationPack.size) throw Error("pack");
+    if (verified.has(blob)) {
+      onProgress(1);
+      return;
+    }
+    for (let i = 0; i < translationPack.hashes.length; i++) {
+      signal?.throwIfAborted();
+      let bytes2 = await blob.slice(i * translationPack.chunk, (i + 1) * translationPack.chunk).arrayBuffer();
+      if (await digest(bytes2) !== translationPack.hashes[i]) throw Error("pack");
+      onProgress((i + 1) / translationPack.hashes.length);
+    }
+    signal?.throwIfAborted(), verified.add(blob);
+  }
+  async function member(blob, entry, signal) {
+    signal?.throwIfAborted();
+    let part = await blob.slice(entry.offset, entry.offset + entry.packed).arrayBuffer();
+    if (await digest(part) !== entry.compressedSha256) throw Error("pack");
+    signal?.throwIfAborted();
+    let stream = new Blob([part]).stream().pipeThrough(new DecompressionStream("deflate-raw")), data = await new Response(stream).arrayBuffer();
+    if (data.byteLength !== entry.bytes || await digest(data) !== entry.sha256) throw Error("pack");
+    return signal?.throwIfAborted(), data;
+  }
+  function workerForTranslation() {
+    if (location.protocol !== "file:") return new Worker(new URL("./translation-worker.js", new URL("js/translation.js", document.baseURI).href));
+    let url = URL.createObjectURL(new Blob(["(", globalThis.Pdf4AgentTranslationWorker.toString(), ")()"], { type: "text/javascript" }));
+    try {
+      return new Worker(url);
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  }
+  function request(worker2, message, signal) {
+    return signal?.throwIfAborted(), new Promise((resolve, reject) => {
+      let finish = (error, result) => {
+        worker2.onmessage = worker2.onerror = worker2.onmessageerror = null, clearTimeout(timer), signal?.removeEventListener("abort", abort), error ? reject(error) : resolve(result);
+      }, failed = () => finish(Error("engine")), abort = () => finish(signal.reason), timer = setTimeout(failed, 18e4);
+      signal?.addEventListener("abort", abort, { once: !0 }), worker2.onerror = worker2.onmessageerror = failed, worker2.onmessage = ({ data }) => {
+        if (message.type === "init" && data?.type === "ready") return finish();
+        if (message.type === "translate" && data?.type === "result" && Array.isArray(data.translations) && data.translations.length === message.sentences.length && data.translations.every((x) => typeof x == "string" && x.trim()))
+          return finish(null, data.translations);
+        failed();
+      };
+      try {
+        worker2.postMessage(message, Object.values(message.assets || {}));
+      } catch {
+        failed();
+      }
+    });
+  }
+  function units(text3, locale) {
+    let parts = [], max = locale === "en" ? 450 : 136, segmenter = Intl.Segmenter ? new Intl.Segmenter(locale, { granularity: "sentence" }) : null;
+    function piece(str) {
+      let value = str.trim(), start = str.indexOf(value);
+      if (!value || !/\p{L}/u.test(value)) {
+        parts.push({ literal: str });
+        return;
+      }
+      start > 0 && parts.push({ literal: str.slice(0, start) }), parts.push({ text: value });
+      let rest = str.slice(start + value.length);
+      rest && parts.push({ literal: rest });
+    }
+    for (let line of text3.replace(/\r\n?/g, `
+`).split(/(\n+)/)) {
+      if (!line.trim()) {
+        parts.push({ literal: line });
+        continue;
+      }
+      for (let { segment: segment2 } of segmenter?.segment(line) || [{ segment: line }]) {
+        let rest = segment2;
+        for (; rest.length > max; ) {
+          let last = Math.max(rest.lastIndexOf(" ", max - 1), rest.lastIndexOf("，", max - 1), rest.lastIndexOf("、", max - 1)), cut = last > max / 2 ? last + 1 : max;
+          /[\uD800-\uDBFF]/.test(rest[cut - 1]) && cut--, piece(rest.slice(0, cut)), rest = rest.slice(cut);
+        }
+        piece(rest);
+      }
+    }
+    return parts;
+  }
+  async function stage(blob, input2, from, to, { signal, report }) {
+    let direction = from + "-" + to;
+    report(0, "loading");
+    let entries = translationPack.entries.filter((e) => e.group === direction || e.group === "runtime"), assets = {};
+    for (let [i, e] of entries.entries())
+      assets[e.type] = await member(blob, e, signal), report(0.12 * (i + 1) / entries.length, "loading");
+    let worker2 = workerForTranslation();
+    try {
+      await request(worker2, { type: "init", direction, assets }, signal);
+      let pages = input2.map((text3) => units(text3, from)), work = pages.flat().filter((s3) => s3.text);
+      report(0.18, "translating");
+      for (let i = 0; i < work.length; i += 6) {
+        let group3 = work.slice(i, i + 6), values = await request(worker2, { type: "translate", sentences: group3.map((u) => u.text) }, signal);
+        group3.forEach((s3, j) => s3.result = values[j].trim()), report(0.18 + 0.82 * (i + group3.length) / work.length, "translating");
+      }
+      return pages.map((parts) => parts.map((s3, i) => (to === "en" && s3.result && parts[i - 1]?.result ? " " : "") + (s3.result ?? s3.literal)).join(""));
+    } finally {
+      worker2.terminate();
+    }
+  }
+  async function translatePages(pages, { source, target, translationPack: translationPack2, signal, onProgress = () => {
+  } }) {
+    if (!languages.includes(source) || !languages.includes(target) || target === source) throw Error("language");
+    let input2 = pages.map((p) => p.source.replace(/\0/g, ""));
+    if (!input2.some((t2) => t2.trim())) throw Error("empty");
+    if (pages.length > 200 || input2.reduce((n2, t2) => n2 + t2.length, 0) > 5e5) throw Error("limit");
+    await verifyPack(translationPack2, { signal, onProgress: (f2) => onProgress(0.08 * f2, "verify") });
+    let route = pivoted(source, target) ? [source, "en", target] : [source, target], current = input2, pivot2;
+    for (let i = 0; i < route.length - 1; i++) {
+      let from = route[i], to = route[i + 1];
+      current = await stage(translationPack2, current, from, to, {
+        signal,
+        report: (f2, phase) => onProgress(0.08 + 0.92 * (i + f2) / (route.length - 1), phase, { from, to, step: i + 1, steps: route.length - 1 })
+      }), i === 0 && route.length === 3 && (pivot2 = current);
+    }
+    return signal?.throwIfAborted(), onProgress(1, "done"), pages.map(({ page: page2, source: source2, ocr }, i) => ({ page: page2, source: source2, ocr: !!ocr, ...pivot2 ? { pivot: pivot2[i] } : {}, translation: current[i] }));
+  }
+  function asText(pages, bilingual) {
+    return pages.map((p) => bilingual ? [p.source, p.translation].join(`
+
+`) : p.translation).join(`
+\f
+`);
+  }
+  async function exportTranslation(pages, { format, source, target, translationPack: translationPack2, signal, bilingual = !0, onProgress }) {
+    signal?.throwIfAborted();
+    let name = "translation-" + source + "-" + target + "." + format;
+    if (format === "pdf") {
+      let bytes2 = await makeTranslationPdf(pages, { source, target, bilingual, signal, loadJapaneseFont: async () => (await verifyPack(translationPack2, { signal }), new Uint8Array(await member(translationPack2, translationPack.entries.find((e) => e.type === "font"), signal))), onProgress });
+      return { name, mime: "application/pdf", bytes: bytes2 };
+    }
+    if (!["json", "txt"].includes(format)) throw Error("format");
+    let json = format === "json", value = json ? JSON.stringify({ source, target, pages }, null, 2) : asText(pages, bilingual);
+    return { name, mime: json ? "application/json" : "text/plain", bytes: new TextEncoder().encode(value) };
+  }
+
+  // js/translation-ui.js
+  var $2 = (id) => document.getElementById("mt" + id), w = (key, params) => t("trans." + key, params), names = { "zh-Hant": "繁體中文", en: "English", ja: "日本語" }, btn = (key) => '<button type="button" data-mt="' + key + '" data-i18n="trans.' + key + '"></button>', plain = (key, label4) => '<button type="button" data-mt="' + key + '">' + label4 + "</button>", row = () => ({ page: 1, source: "", ocr: !1 }), secure = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open";
+  function markup2() {
+    return `<header><h2 id="mtTitle" data-i18n="trans.title"></h2>${btn("close")}</header>
+    <div class="mt-body">
+      <section id="mtEdit">
+        <div class="mt-route">
+          <div id="mtFrom"></div><button type="button" data-mt="swap" data-i18n-aria-label="trans.swap">⇄</button>
+          <div id="mtTo"></div>
+        </div>
+        <div id="mtVia" data-i18n="trans.via" hidden></div>
+        <div id="mtPackRow">
+          <div class="mt-model-title"><strong id="mtPackLabel"></strong><a id="mtDownload" target="_blank" rel="noreferrer noopener" hidden></a></div>
+          <div class="mt-pack-controls"><small id="mtPackIntro"></small>${btn("select")}</div>
+          <input type="file" accept=".zip,application/zip" id="mtPack" hidden>
+        </div>
+        <div class="mt-row mt-inputs">
+          ${btn("upload")}<input type="file" accept=".pdf,application/pdf" id="mtFile" hidden>
+          <div id="mtOcr"></div>
+          ${btn("reset")}
+        </div>
+        <div class="mt-row mt-pages" id="mtNav" hidden>${btn("back")}<span id="mtPage"></span>${btn("next")}</div>
+        <div class="mt-pair">
+          <section><div class="mt-row"><label for="mtSource" data-i18n="trans.source"></label><small id="mtCount"></small></div><div id="mtInput"></div></section>
+          <section><div class="mt-row"><label for="mtTranslation" data-i18n="trans.target"></label>${btn("copy")}</div><div id="mtResult"></div></section>
+        </div>
+        <details id="mtIntermediate" hidden open><summary data-i18n="trans.english"></summary><pre id="mtEnglish" lang="en" data-user-content></pre></details>
+        <div class="mt-row" id="mtExports" hidden>
+          <div id="mtBilingual"></div>${plain("txt", "TXT")}${plain("json", "JSON")}${btn("preview")}
+        </div>
+        <small id="mtNote" data-i18n="trans.notice"></small>
+      </section>
+      <section id="mtPdf" hidden>
+        <div class="mt-row mt-pages">${btn("back")}<span id="mtSheet"></span>${btn("next")}</div>
+        <img id="mtPageImage" alt="">
+      </section>
+    </div>
+    <footer><div class="mt-message"><div role="status" id="mtStatus"></div><progress id="mtProgress" max="1" aria-labelledby="mtStatus" hidden></progress></div>
+      ${btn("cancel")}${btn("run")}${btn("editing")}${btn("save")}
+    </footer>`;
+  }
+  function createTranslator() {
+    let d = document.createElement("dialog");
+    d.id = "translationDialog", d.setAttribute("aria-labelledby", "mtTitle"), document.body.append(d);
+    let selectors = (key) => Array.from(d.querySelectorAll('[data-mt="' + key + '"]')), command = (key) => selectors(key)[0], session;
+    function dismiss() {
+      let s3 = session;
+      s3 && (session = null, s3.controller?.abort(), d.open && d.close(), destroyWithin(d), d.replaceChildren());
+    }
+    function status2(key, params, bad = !1) {
+      $2("Status").textContent = key ? w(key, params) : "", $2("Status").classList.toggle("mt-error", bad);
+    }
+    function meter(f2, phase, route2) {
+      let percent = Math.min(100, Math.max(0, Math.floor(f2 * 100))), info = route2 ? (route2.steps > 1 ? route2.step + "/" + route2.steps + " · " : "") + names[route2.from] + " → " + names[route2.to] + " · " : "";
+      $2("Status").textContent = info + w(phase === "ocr" ? "ocrRun" : phase) + " · " + percent + "%", $2("Progress").value = f2;
+    }
+    function update() {
+      let s3 = session, busy = !!s3.controller, pdf = !!s3.pdf, p = s3.pages[s3.index], n2 = pdf ? s3.pdf.total : s3.pages.length, i = pdf ? s3.pdf.index : s3.index;
+      $2("Edit").hidden = pdf, $2("Pdf").hidden = !pdf, $2("Nav").hidden = s3.pages.length === 1, $2("Via").hidden = !pivoted(s3.from, s3.to), $2("Page").textContent = w("page", { i: s3.index + 1, n: s3.pages.length }) + (p.ocr ? " · OCR" : ""), $2("Count").textContent = w("count", { n: p.source.length }), $2("PackLabel").textContent = w(s3.pack ? "verified" : "pack"), $2("PackIntro").hidden = !!s3.pack, $2("Download").hidden = !!s3.pack || globalThis.Pdf4AgentPrivacy?.sensitive === !0, $2("PackRow").classList.toggle("mt-ready", !!s3.pack), $2("Exports").hidden = !s3.translated, $2("Intermediate").hidden = p.pivot === void 0, $2("English").textContent = p.pivot || "", $2("Progress").hidden = !busy, command("cancel").hidden = !busy, command("run").hidden = pdf || busy, command("save").hidden = command("editing").hidden = !pdf || busy;
+      for (let b of d.querySelectorAll("button[data-mt]")) {
+        let k = b.dataset.mt;
+        setDisabled(b, busy && !["close", "cancel"].includes(k) || k === "back" && i === 0 || k === "next" && i >= n2 - 1 || k === "copy" && !p.translation || k === "run" && !s3.pages.some((q) => q.source.trim()));
+      }
+      for (let c of [s3.fromSelect, s3.toSelect, s3.ocr, s3.bilingual]) c.setDisabled(busy);
+      s3.input.setReadonly(busy), s3.result.setReadonly(busy || !s3.translated);
+    }
+    function page2() {
+      let s3 = session, p = s3.pages[s3.index];
+      s3.input.textarea.lang = s3.from, s3.result.textarea.lang = s3.to, s3.input.setValue(p.source), s3.result.setValue(p.translation || ""), s3.input.textarea.placeholder = w(s3.pages.length > 1 ? "blank" : "input");
+      for (let field3 of [s3.input, s3.result]) field3.textarea.scrollTop = 0;
+      update();
+    }
+    function clearTranslation(changedPage) {
+      let s3 = session;
+      for (let p of changedPage ? [changedPage] : s3.pages)
+        delete p.translation, delete p.pivot, delete p.edited;
+      s3.translated && (s3.translated = !1, status2("changed")), s3.result.setValue(s3.pages[s3.index].translation || "");
+    }
+    function route(from, to) {
+      let s3 = session;
+      s3.controller || s3.from === from && s3.to === to || (s3.from = from, s3.to = to, clearTranslation(), s3.fromSelect.setValue(from), s3.toSelect.setValue(to), page2());
+    }
+    function schema(id, key, value, onChange) {
+      let field3 = mountComponent("Dropdown", $2(id), {
+        width: "100%",
+        clearable: !1,
+        value,
+        items: languages.map((lang) => ({ value: lang, label: names[lang] })),
+        onChange
+      });
+      return field3.selector.setAttribute("aria-label", w(key)), field3.selector.id = "mt" + id + "Language", field3;
+    }
+    function open2(textPages, source = "zh-Hant") {
+      if (session || !secure()) return;
+      let pages = textPages?.length ? textPages.map((line, i) => ({ page: i + 1, source: line || "", ocr: !0 })) : [row()], s3 = session = { from: source, to: source === "en" ? "zh-Hant" : "en", pages, index: 0, translated: !1 };
+      setHTML(d, markup2()), s3.fromSelect = schema("From", "source", s3.from, (v) => {
+        names[v] && route(v, s3.to === v ? s3.from : s3.to);
+      }), s3.toSelect = schema("To", "target", s3.to, (v) => {
+        names[v] && route(s3.from === v ? s3.to : s3.from, v);
+      });
+      for (let [key, id] of [["ocr", "Ocr"], ["bilingual", "Bilingual"]])
+        s3[key] = mountComponent("Checkbox", $2(id), { label: w(key === "ocr" ? "ocr" : "parallel"), checked: !0 }), s3[key].input.id = "mt" + id + "Input";
+      function field3(id, label4, input2) {
+        let c = mountComponent("TextArea", $2(id), {
+          rows: 9,
+          sizing: "fixed",
+          sizingToggle: !1,
+          placeholder: w(input2 ? "input" : "result"),
+          onInput: (v) => {
+            if (session !== s3 || s3.controller) return;
+            let p = s3.pages[s3.index];
+            input2 ? v !== p.source && (p.source = v, clearTranslation(p)) : s3.translated && (p.translation = v, p.edited = !0), update();
+          }
+        });
+        return c.textarea.id = "mt" + label4, c.textarea.spellcheck = !1, c.textarea.setAttribute("autocomplete", "off"), c.textarea.setAttribute("translate", "no"), c.textarea.dataset.userContent = "", c;
+      }
+      s3.input = field3("Input", "Source", !0), s3.result = field3("Result", "Translation", !1), globalThis.Pdf4AgentPrivacy?.sensitive || ($2("Download").href = "https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/" + translationPack.filename, $2("Download").textContent = w("download", { n: Math.ceil(translationPack.size / 1048576) })), $2("PackIntro").textContent = w(globalThis.Pdf4AgentPrivacy?.sensitive ? "offline" : "locally"), $2("Pack").onchange = (e) => {
+        let file = e.target.files[0];
+        e.target.value = "", file && work(async (signal, onProgress) => {
+          await verifyPack(file, { signal, onProgress: (f2) => onProgress(f2, "verify") }), signal.throwIfAborted(), s3.pack = file, status2("verified");
+        });
+      }, $2("File").onchange = (e) => {
+        let file = e.target.files[0];
+        e.target.value = "", file && work(async (signal, onProgress) => {
+          let list = await readPages(file, { source: s3.from, signal, onProgress, ocr: s3.ocr.isChecked() });
+          signal.throwIfAborted(), s3.pages = list, s3.index = 0, s3.translated = !1;
+          let missing = list.filter((p) => !p.source.trim()).length;
+          status2(missing ? missing === list.length ? "empty" : "missing" : "", { n: missing }, !!missing), page2();
+        });
+      }, page2(), status2("intro"), d.showModal(), d.scrollTop = 0;
+    }
+    async function work(fn) {
+      let s3 = session;
+      if (!s3 || s3.controller || !secure()) return;
+      s3.controller = new AbortController();
+      let { signal } = s3.controller;
+      $2("Progress").value = 0, status2(""), update();
+      try {
+        await fn(signal, (...args) => {
+          session === s3 && !signal.aborted && meter(...args);
+        });
+      } catch (e) {
+        if (session !== s3) return;
+        let err = e.message === "pack" ? "invalid" : ["engine", "limit", "empty"].includes(e.message) ? e.message : "failed";
+        status2(signal.aborted ? "cancelled" : err, {}, !signal.aborted);
+      } finally {
+        session === s3 && (s3.controller = null, update());
+      }
+    }
+    let settings = (s3) => ({ source: s3.from, target: s3.to, translationPack: s3.pack, bilingual: s3.bilingual.isChecked() });
+    function translate2() {
+      let s3 = session;
+      if (!s3.pack) {
+        status2("need", {}, !0), command("select").focus();
+        return;
+      }
+      return work(async (signal, onProgress) => {
+        let pages = await translatePages(s3.pages, { ...settings(s3), signal, onProgress });
+        signal.throwIfAborted();
+        for (let [i, p] of s3.pages.entries()) p.edited && (pages[i] = { ...pages[i], translation: p.translation, edited: !0 });
+        s3.pages = pages, s3.translated = !0, status2("done"), page2(), innerWidth < 700 && s3.result.textarea.scrollIntoView({ block: "center" });
+      });
+    }
+    function download3(file) {
+      let link = document.createElement("a");
+      link.href = URL.createObjectURL(new Blob([file.bytes], { type: file.mime })), link.download = file.name, document.body.append(link), link.click(), link.remove(), setTimeout(() => URL.revokeObjectURL(link.href), 6e4);
+    }
+    function output(format) {
+      let s3 = session;
+      if (s3.translated)
+        return work(async (signal, onProgress) => {
+          let clean3 = s3.pages.map(({ edited, ...page3 }) => page3), file = await exportTranslation(clean3, { ...settings(s3), format, signal, onProgress });
+          if (signal.throwIfAborted(), format === "pdf") {
+            let { pageCount } = await PDFTools.inspectPDF(file.bytes);
+            signal.throwIfAborted(), await sheet2({ file, total: pageCount }, 0, signal);
+          } else download3(file);
+          status2("");
+        });
+    }
+    async function sheet2(pdf, i, signal) {
+      let preview = await PDFTools.thumbnail(pdf.file.bytes, i, 1.25);
+      signal.throwIfAborted(), session.pdf = { ...pdf, index: i }, $2("PageImage").src = preview.url, $2("Sheet").textContent = $2("PageImage").alt = w("page", { i: i + 1, n: pdf.total }), d.scrollTop = 0;
+    }
+    if (d.addEventListener("click", async (event) => {
+      let key = event.target.closest("[data-mt]")?.dataset.mt, s3 = session;
+      if (!(!key || !s3)) {
+        if (key === "cancel") return s3.controller?.abort();
+        if (key === "close") return dismiss();
+        if (!(s3.controller || !secure()))
+          if (key === "select") $2("Pack").click();
+          else if (key === "upload") $2("File").click();
+          else if (key === "swap") route(s3.to, s3.from);
+          else if (key === "reset")
+            s3.pages = [row()], s3.index = 0, s3.translated = !1, page2(), status2("intro"), s3.input.focus();
+          else if (key === "back" || key === "next") {
+            let offset = key === "back" ? -1 : 1;
+            if (s3.pdf) return work((signal) => sheet2(s3.pdf, s3.pdf.index + offset, signal));
+            s3.index += offset, page2();
+          } else if (key === "run") translate2();
+          else if (key === "copy")
+            try {
+              await navigator.clipboard.writeText(s3.pages[s3.index].translation), session === s3 && status2("copied");
+            } catch {
+              session === s3 && (s3.result.textarea.select(), status2("selected"));
+            }
+          else key === "preview" ? output("pdf") : key === "editing" ? (s3.pdf = null, $2("PageImage").removeAttribute("src"), d.scrollTop = 0, update()) : key === "save" ? download3(s3.pdf.file) : (key === "txt" || key === "json") && output(key);
+      }
+    }), d.addEventListener("cancel", dismiss), d.addEventListener("close", () => {
+      d.open || dismiss();
+    }), window.addEventListener("pagehide", dismiss), globalThis.Pdf4AgentPrivacy?.sensitive) {
+      let check6 = () => {
+        secure() || dismiss();
+      };
+      window.addEventListener("online", check6), new MutationObserver(check6).observe(document.documentElement, { attributes: !0, attributeFilter: ["data-privacy-gate"] });
+    }
+    return open2;
+  }
+
   // js/field-extraction.js
   init_office_export_writers();
   var messages2 = {
@@ -49949,19 +50937,19 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     template == null && (template = { version: 1, mode: "acroform" }), (!validKeys(template, ["version", "mode", "fields", "ocr"]) || template.version !== 1 || !["acroform", "regions"].includes(template.mode)) && fail2(locale, "template");
     let { mode, fields: fields2 = [], ocr = "off" } = template;
     (!fieldOcr.includes(ocr) || !Array.isArray(fields2) || fields2.length > 100 || mode === "acroform" && (fields2.length || ocr !== "off")) && fail2(locale, "template");
-    let names = /* @__PURE__ */ new Set(), normalized = fields2.map((field3) => {
+    let names2 = /* @__PURE__ */ new Set(), normalized = fields2.map((field3) => {
       validKeys(field3, ["name", "type", "page", "x", "y", "width", "height", "after"]) || fail2(locale, "template");
-      let { name, type = "text", page: page2 = 1, x, y, width, height, after = "" } = field3;
-      return (!isName(name) || names.has(name.trim())) && fail2(locale, "name"), names.add(name.trim()), (!fieldTypes.includes(type) || typeof after != "string" || after.length > 80 || /[\x00-\x1f\x7f]/.test(after)) && fail2(locale, "template"), (!Number.isInteger(page2) || page2 < 1 || page2 > 1e4 || ![x, y, width, height].every(Number.isFinite) || x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > 1.00000001 || y + height > 1.00000001) && fail2(locale, "region"), { name: name.trim(), type, page: page2, x, y, width, height, ...after.trim() ? { after: after.trim() } : {} };
+      let { name, type = "text", page: page2 = 1, x, y, width: width2, height: height2, after = "" } = field3;
+      return (!isName(name) || names2.has(name.trim())) && fail2(locale, "name"), names2.add(name.trim()), (!fieldTypes.includes(type) || typeof after != "string" || after.length > 80 || /[\x00-\x1f\x7f]/.test(after)) && fail2(locale, "template"), (!Number.isInteger(page2) || page2 < 1 || page2 > 1e4 || ![x, y, width2, height2].every(Number.isFinite) || x < 0 || y < 0 || width2 <= 0 || height2 <= 0 || x + width2 > 1.00000001 || y + height2 > 1.00000001) && fail2(locale, "region"), { name: name.trim(), type, page: page2, x, y, width: width2, height: height2, ...after.trim() ? { after: after.trim() } : {} };
     });
     return { version: 1, mode, fields: normalized, ocr };
   }
   function checkSize(rows, locale) {
     (!Array.isArray(rows) || !rows.length || rows.length > 1e4) && fail2(locale, "limit");
     let keys2 = /* @__PURE__ */ new Set(), total = 0;
-    for (let row of rows) {
-      (!row || typeof row != "object" || Array.isArray(row)) && fail2(locale, "format");
-      for (let [name, value] of Object.entries(row)) {
+    for (let row2 of rows) {
+      (!row2 || typeof row2 != "object" || Array.isArray(row2)) && fail2(locale, "format");
+      for (let [name, value] of Object.entries(row2)) {
         isName(name) || fail2(locale, "name"), value != null && !["string", "number", "boolean"].includes(typeof value) && fail2(locale, "format"), typeof value == "number" && !Number.isFinite(value) && fail2(locale, "format");
         let length = String(value ?? "").length;
         total += length + name.length, keys2.add(name), (keys2.size > 1e3 || length > 32767 || total > 16e6) && fail2(locale, "limit");
@@ -49977,25 +50965,25 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let keys2 = checkSize(rows, locale), utf8 = new TextEncoder();
     if (format === "json") return utf8.encode(JSON.stringify(rows, null, 2) + `
 `);
-    let matrix2 = [keys2, ...rows.map((row) => keys2.map((key) => Object.hasOwn(row, key) ? row[key] ?? "" : ""))];
-    if (format === "csv") return utf8.encode("\uFEFF" + matrix2.map((row) => row.map(csvCell).join(",")).join(`\r
+    let matrix2 = [keys2, ...rows.map((row2) => keys2.map((key) => Object.hasOwn(row2, key) ? row2[key] ?? "" : ""))];
+    if (format === "csv") return utf8.encode("\uFEFF" + matrix2.map((row2) => row2.map(csvCell).join(",")).join(`\r
 `) + `\r
 `);
     format !== "xlsx" && fail2(locale, "format");
-    let page2 = { number: 1, width: 600, height: 800, sheetName: "Fields", tables: [{ rows: matrix2.map((row, i) => row.map((value, j) => ({ value, bold: i === 0, x: j * 150 }))) }] };
+    let page2 = { number: 1, width: 600, height: 800, sheetName: "Fields", tables: [{ rows: matrix2.map((row2, i) => row2.map((value, j) => ({ value, bold: i === 0, x: j * 150 }))) }] };
     return (await write("xlsx", { pages: [page2] })).bytes;
   }
   async function extractRows(bytes2, template, context2 = {}) {
     let { signal, language: language2 = "en", onProgress, onWarning } = context2, spec = validateTemplate(template, language2);
     signal?.throwIfAborted(), onProgress?.(0, tr(language2, "reading"));
-    let row = /* @__PURE__ */ Object.create(null);
+    let row2 = /* @__PURE__ */ Object.create(null);
     if (spec.mode === "acroform") {
       let fields2 = await globalThis.PDFAdvanced.inspectForms(bytes2, { locale: language2 });
       signal?.throwIfAborted();
       for (let { name, type, value } of fields2)
-        type === "unsupported" || type === "signature" || ((!isName(name) || Object.hasOwn(row, name)) && fail2(language2, "name"), row[name] = Array.isArray(value) ? value.join(`
+        type === "unsupported" || type === "signature" || ((!isName(name) || Object.hasOwn(row2, name)) && fail2(language2, "name"), row2[name] = Array.isArray(value) ? value.join(`
 `) : value);
-      Object.keys(row).length || fail2(language2, "missing");
+      Object.keys(row2).length || fail2(language2, "missing");
     } else {
       spec.fields.length || fail2(language2, "fields");
       let text3 = await readRegions(bytes2, spec, context2);
@@ -50004,16 +50992,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         if (field3.after) {
           let line = raw2.split(/\r?\n/).find((candidate) => candidate.includes(field3.after));
           if (line === void 0) {
-            onWarning?.(tr(language2, "keyword") + " · " + field3.name), row[field3.name] = "";
+            onWarning?.(tr(language2, "keyword") + " · " + field3.name), row2[field3.name] = "";
             return;
           }
           raw2 = line.slice(line.indexOf(field3.after) + field3.after.length).replace(/^\s*[:：]?\s*/u, "").trim();
         }
         let parsed = parseField(raw2, field3.type);
-        (!raw2 || parsed == null) && onWarning?.(tr(language2, raw2 ? "invalid" : "blank") + " · " + field3.name), row[field3.name] = parsed ?? raw2;
+        (!raw2 || parsed == null) && onWarning?.(tr(language2, raw2 ? "invalid" : "blank") + " · " + field3.name), row2[field3.name] = parsed ?? raw2;
       });
     }
-    return checkSize([row], language2), onProgress?.(1, tr(language2, "reading")), [{ ...row }];
+    return checkSize([row2], language2), onProgress?.(1, tr(language2, "reading")), [{ ...row2 }];
   }
   function parseField(raw2, type) {
     if (!raw2 || type === "text") return raw2;
@@ -50059,8 +51047,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   async function paintFieldCanvas(page2, canvas, { scale, region, signal }) {
     signal?.throwIfAborted();
-    let viewport = page2.getViewport({ scale }), { width, height, x, y } = region || { width: 1, height: 1, x: 0, y: 0 };
-    canvas.width = Math.max(1, Math.ceil(viewport.width * width)), canvas.height = Math.max(1, Math.ceil(viewport.height * height));
+    let viewport = page2.getViewport({ scale }), { width: width2, height: height2, x, y } = region || { width: 1, height: 1, x: 0, y: 0 };
+    canvas.width = Math.max(1, Math.ceil(viewport.width * width2)), canvas.height = Math.max(1, Math.ceil(viewport.height * height2));
     let task = page2.render({
       canvasContext: canvas.getContext("2d", { alpha: !1 }),
       viewport,
@@ -50079,22 +51067,22 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let item of content.items) {
       if (!item.str?.trim() || !item.transform?.every(Number.isFinite)) continue;
       length += item.str.length, length > 25e4 && fail2(language2, "limit");
-      let [u, v, r, s3, x, y] = item.transform, angle = Math.atan2(b * u + d * v, a * u + c * v), advance = Math.max(0.1, Math.abs(item.width) * Math.hypot(a, b)), font2 = content.styles[item.fontName] || {}, height = Math.max(1, Math.hypot(a * r + c * s3, b * r + d * s3)), offset = Number.isFinite(font2.ascent) ? Math.max(0.1, Math.min(0.6, font2.ascent - 0.5)) : 0.32, px9 = a * x + c * y + e + offset * (a * r + c * s3), py = b * x + d * y + f2 + offset * (b * r + d * s3), family = /mono/i.test(font2.fontFamily) ? "monospace" : /sans/i.test(font2.fontFamily) ? "sans-serif" : "serif";
+      let [u, v, r, s3, x, y] = item.transform, angle = Math.atan2(b * u + d * v, a * u + c * v), advance = Math.max(0.1, Math.abs(item.width) * Math.hypot(a, b)), font2 = content.styles[item.fontName] || {}, height2 = Math.max(1, Math.hypot(a * r + c * s3, b * r + d * s3)), offset = Number.isFinite(font2.ascent) ? Math.max(0.1, Math.min(0.6, font2.ascent - 0.5)) : 0.32, px9 = a * x + c * y + e + offset * (a * r + c * s3), py = b * x + d * y + f2 + offset * (b * r + d * s3), family = /mono/i.test(font2.fontFamily) ? "monospace" : /sans/i.test(font2.fontFamily) ? "sans-serif" : "serif";
       ctx.font = "48px " + family;
       let chars = Array.from(item.str), weights = [], total = 0;
       for (let char of chars) {
         let key = family + char;
         measures.has(key) || measures.set(key, ctx.measureText(char).width || 1);
-        let width = measures.get(key);
-        weights.push(total + width / 2), total += width;
+        let width2 = measures.get(key);
+        weights.push(total + width2 / 2), total += width2;
       }
-      runs.push({ chars, weights, total, px: px9, py, height, angle, advance, rtl: item.dir === "rtl" });
+      runs.push({ chars, weights, total, px: px9, py, height: height2, angle, advance, rtl: item.dir === "rtl" });
     }
     return runs;
   }
   function regionText(runs, view, field3) {
     let x0 = field3.x * view.width, y0 = field3.y * view.height, x1 = x0 + field3.width * view.width, y1 = y0 + field3.height * view.height, selected2 = [];
-    for (let { chars, weights, total, px: px9, py, angle, advance, height, rtl } of runs) {
+    for (let { chars, weights, total, px: px9, py, angle, advance, height: height2, rtl } of runs) {
       let dx = Math.cos(angle) * advance, dy = Math.sin(angle) * advance;
       if (Math.max(px9, px9 + dx) < x0 || Math.min(px9, px9 + dx) > x1 || Math.max(py, py + dy) < y0 || Math.min(py, py + dy) > y1) continue;
       let text3 = "";
@@ -50102,7 +51090,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let ratio = rtl ? 1 - weights[index] / total : weights[index] / total, x = px9 + ratio * dx, y = py + ratio * dy;
         x >= x0 && x <= x1 && y >= y0 && y <= y1 && (text3 += chars[index]);
       }
-      text3.trim() && selected2.push({ text: text3, px: px9, py, angle, advance, height });
+      text3.trim() && selected2.push({ text: text3, px: px9, py, angle, advance, height: height2 });
     }
     if (!selected2.length) return "";
     let axis = selected2.reduce((a, b) => a.advance >= b.advance ? a : b).angle, c = Math.cos(axis), s3 = Math.sin(axis);
@@ -50124,7 +51112,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
 `);
   }
   async function readRegions(bytes2, { fields: fields2, ocr }, { signal, language: language2 = "en", onProgress }) {
-    let doc = await openFieldPdf(bytes2, signal, language2), texts = fields2.map(() => ""), pending2 = [], crops, area = 0;
+    let doc = await openFieldPdf(bytes2, signal, language2), texts = fields2.map(() => ""), pending2 = [], crops, area2 = 0;
     try {
       let pages = Array.from(new Set(fields2.map((field3) => field3.page)));
       pages.some((n2) => n2 > doc.numPages) && fail2(language2, "region");
@@ -50137,15 +51125,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           let runs = textRuns(await page2.getTextContent(), view, language2);
           for (let [index, field3] of fields2.entries()) {
             if (field3.page !== n2 || (signal?.throwIfAborted(), texts[index] = regionText(runs, view, field3), texts[index] || ocr === "off")) continue;
-            let width = Math.ceil(view.width * field3.width * 3), height = Math.ceil(view.height * field3.height * 3);
-            area += width * height, (width > 16384 || height > 16384 || width * height > 16e6 || area > 64e6) && fail2(language2, "limit");
+            let width2 = Math.ceil(view.width * field3.width * 3), height2 = Math.ceil(view.height * field3.height * 3);
+            area2 += width2 * height2, (width2 > 16384 || height2 > 16384 || width2 * height2 > 16e6 || area2 > 64e6) && fail2(language2, "limit");
             let canvas = document.createElement("canvas");
             try {
               await paintFieldCanvas(page2, canvas, { scale: 3, region: field3, signal });
               let png = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
               png || fail2(language2, "limit"), crops ??= await globalThis.PDFLib.PDFDocument.create();
               let image2 = await crops.embedPng(await png.arrayBuffer());
-              crops.addPage([width, height]).drawImage(image2, { x: 0, y: 0, width, height }), pending2.push(index);
+              crops.addPage([width2, height2]).drawImage(image2, { x: 0, y: 0, width: width2, height: height2 }), pending2.push(index);
             } finally {
               canvas.width = canvas.height = 0;
             }
@@ -50274,14 +51262,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return count || fail3(t2("invalid"), "INVALID_PDF"), capacity(count <= workflowLimits.pages, t2), doc;
   }
   var pause = () => new Promise((resolve) => setTimeout(resolve, 0)), fold = (s3) => s3.normalize("NFKC").replace(/\s+/gu, "").toLowerCase();
-  async function readText(part, { signal, locale, t: t2 }, progress2) {
+  async function readText(part, { signal, locale, t: t2 }, progress3) {
     if (!part.text) {
       let [result] = await globalThis.PDFAdvanced.process({
         tool: "extract-text",
         files: [{ name: "part.pdf", bytes: part.bytes }],
         signal,
         options: { locale },
-        onProgress: ({ current, total, message }) => progress2(current / total, message)
+        onProgress: ({ current, total, message }) => progress3(current / total, message)
       });
       signal?.throwIfAborted(), capacity(result.bytes.length <= 16 * MiB, t2), part.text = new TextDecoder().decode(result.bytes).replace(/\n$/, "").split(`
 \f
@@ -50296,10 +51284,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return "";
   }
-  async function splitParts(part, step, env, progress2) {
+  async function splitParts(part, step, env, progress3) {
     let { signal, t: t2, available, resultBytes, warn } = env, starts = [0];
     if (step.keyword) {
-      let keyword = fold(step.keyword), pages = await readText(part, env, (value, msg2) => progress2(value * 0.4, msg2));
+      let keyword = fold(step.keyword), pages = await readText(part, env, (value, msg2) => progress3(value * 0.4, msg2));
       pages.some((text3) => text3.trim()) || fail3(t2("noText"));
       let found = !1;
       for (let [i, text3] of pages.entries())
@@ -50311,9 +51299,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let original = await loadDocument(part.bytes, t2), parts = [], total = resultBytes;
     for (let [i, start] of starts.entries()) {
       signal?.throwIfAborted();
-      let count = (starts[i + 1] ?? part.count) - start, copy7 = await globalThis.PDFLib.PDFDocument.create(), indices = Array.from({ length: count }, (_, j) => j + start);
-      for (let page2 of await copy7.copyPages(original, indices)) copy7.addPage(page2);
-      let bytes2 = await copy7.save({ updateFieldAppearances: !1 });
+      let count = (starts[i + 1] ?? part.count) - start, copy8 = await globalThis.PDFLib.PDFDocument.create(), indices = Array.from({ length: count }, (_, j) => j + start);
+      for (let page2 of await copy8.copyPages(original, indices)) copy8.addPage(page2);
+      let bytes2 = await copy8.save({ updateFieldAppearances: !1 });
       capacity((total += bytes2.length) <= workflowLimits.outputBytes, t2), parts.push({
         ...part,
         number: i + 1,
@@ -50323,26 +51311,26 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         text: part.text?.slice(start, start + count)
       });
       let fraction = (i + 1) / starts.length;
-      progress2(step.keyword ? 0.4 + fraction * 0.6 : fraction), await pause();
+      progress3(step.keyword ? 0.4 + fraction * 0.6 : fraction), await pause();
     }
     return parts;
   }
-  async function substitute(part, step, env, progress2) {
+  async function substitute(part, step, env, progress3) {
     let { base: base2, index, t: t2 } = env, spec = step.pattern;
     if (step.keyword) {
-      let pages = await readText(part, env, progress2), keyword = fold(step.keyword);
+      let pages = await readText(part, env, progress3), keyword = fold(step.keyword);
       pages.some((s3) => s3.trim()) || fail3(t2("noText")), pages.some((s3) => fold(s3).includes(keyword)) || (spec = step.otherwise);
     }
-    let line = spec.includes("{firstLine}") ? firstLine(await readText(part, env, progress2)) : "";
+    let line = spec.includes("{firstLine}") ? firstLine(await readText(part, env, progress3)) : "";
     spec.includes("{firstLine}") && !line && fail3(t2("noText"));
     let vars = { name: base2, part: part.number, index: index + 1, firstLine: line }, value = spec.replace(/\{([^{}]+)\}/gu, (_, key) => {
       if (Object.hasOwn(vars, key)) return vars[key];
-      let column = key.replace(/^field:/, ""), row = part.rows?.[0];
-      return (!row || !Object.hasOwn(row, column) || row[column] == null || !String(row[column]).trim()) && fail3(t2("field") + " · " + column), String(row[column]).slice(0, 256);
+      let column = key.replace(/^field:/, ""), row2 = part.rows?.[0];
+      return (!row2 || !Object.hasOwn(row2, column) || row2[column] == null || !String(row2[column]).trim()) && fail3(t2("field") + " · " + column), String(row2[column]).slice(0, 256);
     });
     step.type === "folder" ? part.folder = segment(value, 100) : part.stem = segment(value.replace(/\.pdf$/i, ""));
   }
-  async function recognize(part, step, env, progress2) {
+  async function recognize(part, step, env, progress3) {
     let { locale, signal, handwritingPack, glmPack, personalTerms } = env, { type, ...options } = step;
     options.locale = locale, step.ocrMode === "handwriting" ? (options.handwritingPack = handwritingPack, step.smartCorrection && personalTerms?.length && (options.personalTerms = personalTerms)) : step.ocrMode === "glm" && (options.glmPack = glmPack);
     let [result] = await globalThis.PDFOCR.process({
@@ -50350,16 +51338,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       signal,
       options,
       files: [{ name: "part.pdf", bytes: part.bytes }],
-      onProgress: ({ current, total, message, resource }) => progress2(current / total, message, resource)
+      onProgress: ({ current, total, message, resource }) => progress3(current / total, message, resource)
     });
     part.bytes = result.bytes, part.text = result.ocrTextPages;
   }
-  async function execute(parts, step, env, progress2) {
-    if (step.type === "split") return splitParts(parts[0], step, env, progress2);
+  async function execute(parts, step, env, progress3) {
+    if (step.type === "split") return splitParts(parts[0], step, env, progress3);
     let bytes2 = env.resultBytes;
     for (let [index, part] of parts.entries()) {
       env.signal?.throwIfAborted();
-      let update = (value, detail, resource) => progress2((index + value) / parts.length, detail, resource);
+      let update = (value, detail, resource) => progress3((index + value) / parts.length, detail, resource);
       step.type === "ocr" ? await recognize(part, step, env, update) : step.type === "extract" ? (part.rows = await extractRows(part.bytes, step.template, {
         signal: env.signal,
         language: env.locale,
@@ -50419,7 +51407,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let data = files.map((file) => file instanceof Blob ? file : file?.bytes), ppBytes = size2(handwritingPack);
     capacity(ppBytes <= workflowLimits.fileBytes && size2(glmPack) <= workflowLimits.glmBytes && data.reduce((sum, v) => sum + size2(v), ppBytes) <= workflowLimits.totalBytes, t2);
     let total = files.length * steps.length + 1, entries = [], errors2 = [], rows = [], warnings2 = [], outputs = [], zip = new globalThis.JSZip(), taken = /* @__PURE__ */ new Set(), resultBytes = 0, last = 0, fieldChars = 0, columns = /* @__PURE__ */ new Set();
-    function progress2(index, name, step, type) {
+    function progress3(index, name, step, type) {
       let previous = -1;
       return (fraction, message = "", resource) => {
         if (signal?.aborted) return;
@@ -50446,16 +51434,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           resultBytes,
           warn: (message) => stagedWarnings.push(name + " · " + message),
           record: (records2) => {
-            for (let row of records2) {
-              for (let [key, value] of Object.entries(row))
+            for (let row2 of records2) {
+              for (let [key, value] of Object.entries(row2))
                 columns.has(key) || stagedKeys.add(key), stagedChars += key.length + String(value ?? "").length;
-              capacity(columns.size + stagedKeys.size <= 1e3 && fieldChars + stagedChars <= 16e6, t2), staged.push(row);
+              capacity(columns.size + stagedKeys.size <= 1e3 && fieldChars + stagedChars <= 16e6, t2), staged.push(row2);
             }
           }
         }, paths2;
         for (let [i, action3] of steps.entries()) {
           step = i, signal?.throwIfAborted();
-          let update = progress2(index, name, step, action3.type);
+          let update = progress3(index, name, step, action3.type);
           update(0), parts = await execute(parts, action3, env, update), signal?.throwIfAborted(), paths2 = uniquePaths(parts, taken);
           let sample = parts[0], text3 = (action3.type === "extract" ? sample.textPreview : sample.text?.[0] || "").slice(0, 2048);
           onPreview && await onPreview({ index, name, step, type: action3.type, paths: paths2, text: text3, rows: staged.slice(), bytes: sample.bytes }), signal?.throwIfAborted(), update(1);
@@ -50468,12 +51456,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       } catch (error) {
         if (signal?.throwIfAborted(), error?.name === "AbortError") throw error;
         let message = String(error?.message || t2("invalid"));
-        errors2.push({ index, name, step, message }), progress2(index, name, step, steps[step].type)(1, message);
+        errors2.push({ index, name, step, message }), progress3(index, name, step, steps[step].type)(1, message);
       }
       await pause();
     }
     signal?.throwIfAborted();
-    let pack = progress2(files.length - 1, "Pdf4Agent.zip", steps.length, "zip");
+    let pack = progress3(files.length - 1, "Pdf4Agent.zip", steps.length, "zip");
     if (pack(0), rows.length) {
       let { format } = steps.find((step) => step.type === "extract");
       for (let ext of format === "all" ? extensions : [format]) {
@@ -50492,7 +51480,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/field-editor.js
-  var copy3 = {
+  var copy4 = {
     fitWidth: ["符合寬度", "Fit width", "幅に合わせる"],
     mode: ["擷取方式", "Field source", "抽出方法"],
     acroform: ["電子表單（AcroForm）", "Interactive form (AcroForm)", "電子フォーム（AcroForm）"],
@@ -50542,7 +51530,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   ["zh-TW", "en", "ja"].forEach((lang, index) => registerMessages(
     lang,
     "fieldEditor",
-    Object.fromEntries(Object.entries(copy3).map(([key, values]) => [key, values[index]]))
+    Object.fromEntries(Object.entries(copy4).map(([key, values]) => [key, values[index]]))
   ));
   var label = (key, params) => t("fieldEditor." + key, params);
   function node(parent, tag2, className = "", text3 = "") {
@@ -50585,8 +51573,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     anchor.href = url, anchor.download = "Pdf4Agent-fields.json", anchor.click(), setTimeout(() => URL.revokeObjectURL(url), 3e4);
   }
   var rounded = (value) => Math.round(value * 1e4) / 1e4;
-  function place(box3, { x, y, width, height }) {
-    box3.style.left = x * 100 + "%", box3.style.top = y * 100 + "%", box3.style.width = width * 100 + "%", box3.style.height = height * 100 + "%";
+  function place(box3, { x, y, width: width2, height: height2 }) {
+    box3.style.left = x * 100 + "%", box3.style.top = y * 100 + "%", box3.style.width = width2 * 100 + "%", box3.style.height = height2 * 100 + "%";
   }
   function createFieldEditor(host, options) {
     host.classList.add("field-editor");
@@ -50620,7 +51608,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       clear(results), status2.textContent = label("wait"), showSampleButton();
       let warnings2 = [];
       try {
-        let [row] = await extractRows(bytes2, spec, {
+        let [row2] = await extractRows(bytes2, spec, {
           language: getLanguage(),
           signal: controller.signal,
           onWarning: (line) => warnings2.push(line),
@@ -50630,7 +51618,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         });
         if (trial !== controller) return;
         let table = node(results, "dl", "field-results");
-        for (let [key, value] of Object.entries(row))
+        for (let [key, value] of Object.entries(row2))
           node(table, "dt", "", key), node(table, "dd", "", value === "" ? label("blank") : String(value));
         for (let warning of warnings2) node(results, "p", "field-error", warning);
         node(results, "p", "help", label("check")), resetMessage();
@@ -50685,10 +51673,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
       }
       updateChoices();
-      let row = node(details, "div", "field-pair"), name = input(row, "name", "TextInput", { value: field3.name, enableSecurity: !1, maxLength: 128, autocomplete: "off" });
+      let row2 = node(details, "div", "field-pair"), name = input(row2, "name", "TextInput", { value: field3.name, enableSecurity: !1, maxLength: 128, autocomplete: "off" });
       name.input.addEventListener("change", () => {
         edit2("name", name.input.value.trim(), name), name.setValue(spec.fields[selected2].name);
-      }), select(row, "type", field3.type, fieldTypes, (type) => edit2("type", type));
+      }), select(row2, "type", field3.type, fieldTypes, (type) => edit2("type", type));
       let after = input(details, "after", "TextInput", { value: field3.after || "", enableSecurity: !1, maxLength: 80, autocomplete: "off" });
       after.input.addEventListener("change", () => {
         edit2("after", after.input.value.trim(), after), after.setValue(spec.fields[selected2].after || "");
@@ -50839,7 +51827,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/personal-copy.js
-  var labels = {
+  var labels2 = {
     sensitive: ["敏感文件模式只使用內建校正規則，不讀取或記錄個人詞庫。", "Sensitive mode uses built-in corrections only. Your dictionary stays unread and unchanged.", "機密文書モードでは内蔵の補正規則のみを使用し、個人辞書の読み書きは行いません。"],
     title: ["個人校正詞庫", "Personal dictionary", "個人補正辞書"],
     enable: ["啟用個人詞庫", "Enable personal dictionary", "個人辞書を有効化"],
@@ -50884,7 +51872,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   ["zh-TW", "en", "ja"].forEach((lang, index) => registerMessages(
     lang,
     "personal",
-    Object.fromEntries(Object.entries(labels).map(([key, values]) => [key, values[index]]))
+    Object.fromEntries(Object.entries(labels2).map(([key, values]) => [key, values[index]]))
   ));
   var personalLabel = (key, params) => t("personal." + key, params);
 
@@ -50918,15 +51906,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   var empty = () => ({ enabled: !1, entries: [] }), fallback = empty(), storageFailed = !1, unavailable = () => new Error("Personal dictionary storage unavailable");
   function open() {
     return new Promise((resolve, reject) => {
-      let request;
+      let request2;
       try {
-        request = indexedDB.open("Pdf4Agent.personal", 1);
+        request2 = indexedDB.open("Pdf4Agent.personal", 1);
       } catch {
         reject(unavailable());
         return;
       }
-      request.onupgradeneeded = () => request.result.createObjectStore("profiles"), request.onerror = request.onblocked = () => reject(unavailable()), request.onsuccess = () => {
-        storageFailed && request.result.close(), resolve(request.result);
+      request2.onupgradeneeded = () => request2.result.createObjectStore("profiles"), request2.onerror = request2.onblocked = () => reject(unavailable()), request2.onsuccess = () => {
+        storageFailed && request2.result.close(), resolve(request2.result);
       };
     });
   }
@@ -51107,10 +52095,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       reset(list);
       let query = search.value.trim(), visible = entries.filter((item) => [item.from, item.to, item.left + item.from + item.right].some((word2) => word2.includes(query))), pages = Math.ceil(visible.length / perPage);
       page2 = Math.min(page2, Math.max(0, pages - 1));
-      let row = block(list, "personal-row");
-      el2("strong", row, "", personalLabel("entries", { count: entries.length })), pages > 1 && (setDisabled(button4(row, personalLabel("prev"), "personalPrev", () => {
+      let row2 = block(list, "personal-row");
+      el2("strong", row2, "", personalLabel("entries", { count: entries.length })), pages > 1 && (setDisabled(button4(row2, personalLabel("prev"), "personalPrev", () => {
         page2--, renderList();
-      }), page2 <= 0), el2("span", row, "", page2 + 1 + " / " + pages), setDisabled(button4(row, personalLabel("nextPage"), "personalNext", () => {
+      }), page2 <= 0), el2("span", row2, "", page2 + 1 + " / " + pages), setDisabled(button4(row2, personalLabel("nextPage"), "personalNext", () => {
         page2++, renderList();
       }), page2 + 1 >= pages));
       for (let entry of visible.slice(page2 * perPage, (page2 + 1) * perPage)) {
@@ -51156,9 +52144,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         selector.selector.id = "personalLine", selector.selector.setAttribute("aria-label", personalLabel("line", { n: "" }));
       }
       let letters = block(root, "personal-letters"), detail = block(root, "personal-detail");
-      function selectRow(row, initial2) {
+      function selectRow(row2, initial2) {
         reset(letters), reset(detail);
-        let source = Array.from(lines[row].originalText ?? lines[row].text), displayed = Array.from(rows[row]), context2 = (i) => isTermCharacter(source[i]) ? source[i] : "";
+        let source = Array.from(lines[row2].originalText ?? lines[row2].text), displayed = Array.from(rows[row2]), context2 = (i) => isTermCharacter(source[i]) ? source[i] : "";
         function select3(column) {
           reset(detail);
           for (let glyph of letters.children) glyph.setAttribute("aria-pressed", String(+glyph.dataset.column === column));
@@ -51176,7 +52164,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
                 left: limit && limit.input.checked ? left : "",
                 right: limit && limit.input.checked ? right : ""
               });
-              root.close(), notify(personalLabel(state3.persistent ? "saved" : "volatile")), onApply({ row, column, replacement });
+              root.close(), notify(personalLabel(state3.persistent ? "saved" : "volatile")), onApply({ row: row2, column, replacement });
             } catch (error) {
               status2(error instanceof RangeError ? "full" : error instanceof TypeError ? "invalidRule" : "error", !0);
             } finally {
@@ -51271,7 +52259,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     show: ["查看上次結果", "View last results", "前回の結果"],
     waiting: ["已就緒", "Ready", "準備完了"],
     list: ["共", "Total", "合計"]
-  }, copy4 = (key) => words2[key]?.[{ "zh-TW": 0, en: 1, ja: 2 }[getLanguage()]] ?? key;
+  }, copy5 = (key) => words2[key]?.[{ "zh-TW": 0, en: 1, ja: 2 }[getLanguage()]] ?? key;
 
   // js/studio.js
   function el3(parent, tag2, cls, text3) {
@@ -51303,7 +52291,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       width: "100%",
       clearable: !1,
       value: String(value),
-      items: items.map(([key, label4]) => ({ value: String(key), label: label4 ?? copy4(key) })),
+      items: items.map(([key, label4]) => ({ value: String(key), label: label4 ?? copy5(key) })),
       onChange: (next) => {
         next != null && next !== "" && change(next);
       }
@@ -51339,13 +52327,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function initStudio() {
     let sensitive2 = globalThis.Pdf4AgentPrivacy?.sensitive === !0, launch = document.getElementById("studioLaunch"), dialog = el3(document.body, "dialog", "flow-dialog");
     dialog.id = "flowDialog", dialog.setAttribute("aria-labelledby", "flowTitle");
-    let active2, editor, controller, dragged, area, detail, nav, inputs, log, status2, actions2, progress2, stale, attemptId = 0, sessions = /* @__PURE__ */ new Map();
+    let active2, editor, controller, dragged, area2, detail, nav, inputs, log, status2, actions2, progress3, stale, attemptId = 0, sessions = /* @__PURE__ */ new Map();
     function menu() {
       clear2(launch);
       let lead = el3(launch, "div", "flow-lead");
-      el3(lead, "strong", "", copy4("hub")), el3(lead, "p", "", copy4("intro"));
+      el3(lead, "strong", "", copy5("hub")), el3(lead, "p", "", copy5("intro"));
       let links = el3(launch, "div", "flow-actions");
-      button5(links, "new", copy4("create"), () => open2("batch"), { primary: !0 }), button5(links, "forms", copy4("forms"), () => open2("forms")), sensitive2 || button5(links, "terms", copy4("terms"), () => openPersonalDictionary());
+      button5(links, "new", copy5("create"), () => open2("batch"), { primary: !0 }), button5(links, "forms", copy5("forms"), () => open2("forms")), sensitive2 || button5(links, "terms", copy5("terms"), () => openPersonalDictionary());
     }
     function open2(mode) {
       sessions.has(mode) || sessions.set(mode, newSession(mode)), active2 = sessions.get(mode), dialog.showModal(), render(), dialog.querySelector('[data-flow="close"]').focus({ preventScroll: !0 });
@@ -51367,35 +52355,35 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function render() {
       editor?.destroy(), editor = null, clear2(dialog);
-      let head = el3(dialog, "div", "flow-head"), title = el3(head, "h2", "", copy4(active2.mode === "forms" ? "forms" : "hub"));
+      let head = el3(dialog, "div", "flow-head"), title = el3(head, "h2", "", copy5(active2.mode === "forms" ? "forms" : "hub"));
       title.id = "flowTitle";
       let lang = el3(head, "div", "flow-language");
-      select2(lang, "locale", t("common.language"), getLanguage(), localeItems, setLanguage), button5(head, "close", "×", () => dialog.close(), { aria: copy4("close") }), area = el3(dialog, "div", "flow-scroll");
-      let tools2 = el3(area, "div", "flow-actions flow-plans"), load = el3(tools2, "input");
+      select2(lang, "locale", t("common.language"), getLanguage(), localeItems, setLanguage), button5(head, "close", "×", () => dialog.close(), { aria: copy5("close") }), area2 = el3(dialog, "div", "flow-scroll");
+      let tools2 = el3(area2, "div", "flow-actions flow-plans"), load = el3(tools2, "input");
       load.type = "file", load.accept = ".json,application/json", load.hidden = !0, load.id = "planInput", load.onchange = () => {
         let file = load.files[0];
         load.value = "", file && readPlan(file);
-      }, button5(tools2, "load", copy4(sensitive2 ? "openPlan" : "open"), () => load.click()), button5(tools2, "save", copy4("save"), () => savePlan(!1)), sensitive2 || button5(tools2, "profile", copy4("profile"), () => savePlan(!0)), button5(tools2, "reset", copy4("reset"), () => {
-        active2.attempts.some((a) => a.output && !a.saved) && !confirm(copy4("discard")) || (active2 = newSession(active2.mode), sessions.set(active2.mode, active2), render());
-      }), el3(area, "p", "flow-tip", copy4("hint")), inputs = el3(area, "section", "flow-inputs");
-      let layout = el3(area, "div", "flow-layout");
-      nav = el3(layout, "section", "flow-panel flow-nav"), detail = el3(layout, "section", "flow-panel flow-detail"), log = el3(area, "section", "flow-log"), el3(area, "p", "flow-tip", copy4("saved"));
+      }, button5(tools2, "load", copy5(sensitive2 ? "openPlan" : "open"), () => load.click()), button5(tools2, "save", copy5("save"), () => savePlan(!1)), sensitive2 || button5(tools2, "profile", copy5("profile"), () => savePlan(!0)), button5(tools2, "reset", copy5("reset"), () => {
+        active2.attempts.some((a) => a.output && !a.saved) && !confirm(copy5("discard")) || (active2 = newSession(active2.mode), sessions.set(active2.mode, active2), render());
+      }), el3(area2, "p", "flow-tip", copy5("hint")), inputs = el3(area2, "section", "flow-inputs");
+      let layout = el3(area2, "div", "flow-layout");
+      nav = el3(layout, "section", "flow-panel flow-nav"), detail = el3(layout, "section", "flow-panel flow-detail"), log = el3(area2, "section", "flow-log"), el3(area2, "p", "flow-tip", copy5("saved"));
       let foot = el3(dialog, "div", "flow-foot"), notices = el3(foot, "div", "flow-notices");
-      status2 = el3(notices, "span", "", copy4("waiting")), status2.id = "flowStatus", status2.setAttribute("role", "status"), progress2 = el3(notices, "progress"), progress2.hidden = !0, progress2.max = 1, actions2 = el3(foot, "div", "flow-actions"), renderFiles2(), renderSteps(), renderResults2(), renderActions();
+      status2 = el3(notices, "span", "", copy5("waiting")), status2.id = "flowStatus", status2.setAttribute("role", "status"), progress3 = el3(notices, "progress"), progress3.hidden = !0, progress3.max = 1, actions2 = el3(foot, "div", "flow-actions"), renderFiles2(), renderSteps(), renderResults2(), renderActions();
     }
     function renderActions() {
       if (clear2(actions2), controller) {
-        button5(actions2, "cancel", copy4("cancel"), () => controller.abort());
+        button5(actions2, "cancel", copy5("cancel"), () => controller.abort());
         return;
       }
-      active2.attempts.length && button5(actions2, "results", copy4("show"), () => log.scrollIntoView({ block: "start" })), active2.failed.length && button5(actions2, "retry", copy4("retry"), () => execute2(!0)), button5(actions2, "run", copy4("go"), () => execute2(!1), { primary: !0 });
+      active2.attempts.length && button5(actions2, "results", copy5("show"), () => log.scrollIntoView({ block: "start" })), active2.failed.length && button5(actions2, "retry", copy5("retry"), () => execute2(!0)), button5(actions2, "run", copy5("go"), () => execute2(!1), { primary: !0 });
     }
     function renderFiles2() {
       clear2(inputs);
       let top = el3(inputs, "div", "flow-files"), label4 = el3(top, "label", "flow-drop"), picker = el3(label4, "input");
-      picker.type = "file", picker.multiple = !0, picker.accept = ".pdf,application/pdf", picker.id = "flowFiles", picker.setAttribute("aria-label", copy4("inputs")), el3(label4, "strong", "", "＋ " + copy4("pick"));
+      picker.type = "file", picker.multiple = !0, picker.accept = ".pdf,application/pdf", picker.id = "flowFiles", picker.setAttribute("aria-label", copy5("inputs")), el3(label4, "strong", "", "＋ " + copy5("pick"));
       let total = active2.files.reduce((sum, file) => sum + file.size, 0), size3 = total < MiB2 ? Math.ceil(total / 1024) + " KiB" : (total / MiB2).toFixed(2) + " MiB";
-      el3(top, "span", "flow-tip", active2.files.length ? active2.files.length + " PDF · " + size3 : copy4("limit"));
+      el3(top, "span", "flow-tip", active2.files.length ? active2.files.length + " PDF · " + size3 : copy5("limit"));
       function assign(files) {
         active2.files = files, active2.failed = [], changed(), renderFiles2(), editor?.refresh(), renderActions();
       }
@@ -51403,7 +52391,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let next = [...active2.files, ...items];
         if (items.length) {
           if (next.length > 100 || next.some((f2) => !f2.size || f2.size > 64 * MiB2 || !/[.]pdf$/i.test(f2.name)) || next.reduce((n2, f2) => n2 + f2.size, 0) > 128 * MiB2) {
-            tell(copy4("limit"), !0), picker.value = "";
+            tell(copy5("limit"), !0), picker.value = "";
             return;
           }
           tell(), assign(next);
@@ -51412,17 +52400,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (picker.onchange = () => add([...picker.files]), label4.ondragover = (e) => e.preventDefault(), label4.ondrop = (e) => {
         e.preventDefault(), add([...e.dataTransfer.files]);
       }, !active2.files.length) return;
-      button5(top, "clear", copy4("clear"), () => assign([]));
+      button5(top, "clear", copy5("clear"), () => assign([]));
       let list = el3(inputs, "div", "flow-file-list");
       active2.files.forEach((file, index) => {
         let chip = el3(list, "div", "flow-chip");
-        el3(chip, "span", "", index + 1 + ". " + file.name), button5(chip, "remove-file", "×", () => assign(active2.files.filter((_, i) => i !== index)), { aria: copy4("remove") + " " + file.name });
+        el3(chip, "span", "", index + 1 + ". " + file.name), button5(chip, "remove-file", "×", () => assign(active2.files.filter((_, i) => i !== index)), { aria: copy5("remove") + " " + file.name });
       });
     }
     function renderSteps() {
       editor?.destroy(), editor = null, clear2(nav), clear2(detail);
       let steps = active2.steps;
-      el3(nav, "h3", "", copy4("order")), el3(nav, "p", "flow-tip", copy4("drag"));
+      el3(nav, "h3", "", copy5("order")), el3(nav, "p", "flow-tip", copy5("drag"));
       function focusStep(index, dirty = !1, scroll = !1) {
         active2.selected = index, dirty && changed(), renderSteps(), scroll && matchMedia("(max-width:760px)").matches && detail.scrollIntoView({ block: "start" });
       }
@@ -51430,33 +52418,33 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         from === to || !Number.isInteger(from) || from < 0 || from >= steps.length || to < 0 || to >= steps.length || (steps.splice(to, 0, ...steps.splice(from, 1)), focusStep(to, !0));
       }
       steps.forEach(({ type }, i) => {
-        let row = el3(nav, "div", "flow-row" + (i === active2.selected ? " chosen" : ""));
-        row.dataset.step = type, row.draggable = !0, row.ondragstart = (e) => {
+        let row2 = el3(nav, "div", "flow-row" + (i === active2.selected ? " chosen" : ""));
+        row2.dataset.step = type, row2.draggable = !0, row2.ondragstart = (e) => {
           dragged = i, e.dataTransfer.setData("text/plain", type), e.dataTransfer.effectAllowed = "move";
-        }, row.ondragover = (e) => {
-          Number.isInteger(dragged) && (e.preventDefault(), row.classList.add("flow-target"));
-        }, row.ondragleave = () => row.classList.remove("flow-target"), row.ondrop = (e) => {
+        }, row2.ondragover = (e) => {
+          Number.isInteger(dragged) && (e.preventDefault(), row2.classList.add("flow-target"));
+        }, row2.ondragleave = () => row2.classList.remove("flow-target"), row2.ondrop = (e) => {
           e.preventDefault(), move(dragged, i), dragged = null;
-        }, row.ondragend = () => {
+        }, row2.ondragend = () => {
           dragged = null;
-        }, button5(row, "step", String(i + 1).padStart(2, "0") + "   " + copy4(type), () => focusStep(i, !1, !0)).setAttribute("aria-pressed", String(i === active2.selected));
+        }, button5(row2, "step", String(i + 1).padStart(2, "0") + "   " + copy5(type), () => focusStep(i, !1, !0)).setAttribute("aria-pressed", String(i === active2.selected));
         for (let [id, icon2, delta] of [["up", "↑", -1], ["down", "↓", 1]])
-          button5(row, id, icon2, () => move(i, i + delta), { aria: copy4(id) + " " + copy4(type), disabled: !steps[i + delta] });
+          button5(row2, id, icon2, () => move(i, i + delta), { aria: copy5(id) + " " + copy5(type), disabled: !steps[i + delta] });
         button5(
-          row,
+          row2,
           "remove",
           "×",
           () => {
             steps.splice(i, 1), focusStep(Math.min(active2.selected, steps.length - 1), !0);
           },
-          { aria: copy4("remove") + " " + copy4(type), disabled: steps.length === 1 }
+          { aria: copy5("remove") + " " + copy5(type), disabled: steps.length === 1 }
         );
-      }), el3(nav, "div", "flow-archive", "↳ " + copy4("zip"));
+      }), el3(nav, "div", "flow-archive", "↳ " + copy5("zip"));
       let available = Object.keys(defaults).filter((type) => steps.every((s3) => s3.type !== type));
       if (available.length) {
-        el3(nav, "div", "flow-title", copy4("add"));
+        el3(nav, "div", "flow-title", copy5("add"));
         let add = el3(nav, "div", "flow-actions");
-        for (let type of available) button5(add, "add-" + type, "＋ " + copy4(type), () => {
+        for (let type of available) button5(add, "add-" + type, "＋ " + copy5(type), () => {
           let index = type === "ocr" || type === "extract" ? 0 : steps.length;
           steps.splice(index, 0, defaults[type]()), focusStep(index, !0, !0);
         });
@@ -51464,33 +52452,33 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       function checkOrder() {
         nav.querySelector(".flow-caution")?.remove();
         let acro = steps.findIndex((s3) => s3.type === "extract" && s3.template.mode === "acroform");
-        acro > 0 && steps.slice(0, acro).some((s3) => ["ocr", "split"].includes(s3.type)) && el3(nav, "p", "flow-caution", copy4("acroFirst"));
+        acro > 0 && steps.slice(0, acro).some((s3) => ["ocr", "split"].includes(s3.type)) && el3(nav, "p", "flow-caution", copy5("acroFirst"));
       }
       checkOrder();
       let step = steps[active2.selected], heading = el3(detail, "div", "flow-heading");
-      el3(heading, "span", "flow-id", String(active2.selected + 1).padStart(2, "0")), el3(heading, "h3", "", copy4(step.type));
+      el3(heading, "span", "flow-id", String(active2.selected + 1).padStart(2, "0")), el3(heading, "h3", "", copy5(step.type));
       let update = (key, refresh2 = !1) => (value) => {
         step[key] = value, changed(), refresh2 && renderSteps();
       }, group3 = el3(detail, "div", "flow-settings");
       if (step.type === "ocr")
-        if (select2(group3, "mode", copy4("source"), step.ocrMode, [["print"], ["handwriting"], ["glm", "GLM-OCR"]], (mode) => {
+        if (select2(group3, "mode", copy5("source"), step.ocrMode, [["print"], ["handwriting"], ["glm", "GLM-OCR"]], (mode) => {
           delete step.scale, update("ocrMode", !0)(mode);
         }), select2(
           group3,
           "scale",
-          copy4("scale"),
+          copy5("scale"),
           step.scale ?? "auto",
           [["auto"], ...[1, 1.5, 2, 3].map((n2) => [n2, n2 * 72 + " dpi"])],
           (value) => {
             value === "auto" ? delete step.scale : step.scale = Number(value), changed();
           }
         ), step.ocrMode === "print")
-          select2(group3, "language", copy4("lang"), step.language, langItems, update("language")), select2(group3, "layout", copy4("layout"), step.layout, [["auto"], ["block"], ["line"]], update("layout"));
+          select2(group3, "language", copy5("lang"), step.language, langItems, update("language")), select2(group3, "layout", copy5("layout"), step.layout, [["auto"], ["block"], ["line"]], update("layout"));
         else {
           let glm = step.ocrMode === "glm", key = glm ? "glmPack" : "handwritingPack", config = additionalSchemas.ocr.find((item) => item.name === key);
           glm && el3(detail, "p", "flow-caution", t(config.warningKey));
           let picker = el3(detail, "label", "flow-drop");
-          el3(picker, "strong", "", copy4("pack"));
+          el3(picker, "strong", "", copy5("pack"));
           let file = el3(picker, "input");
           file.type = "file", file.accept = ".zip,application/zip", file.id = "flowPack";
           let packLabel = el3(detail, "p", "flow-tip", active2.packs[key]?.name || "");
@@ -51501,18 +52489,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             link.href = config.download.href, link.target = "_blank", link.rel = "noopener noreferrer";
           }
           glm || mountComponent("Checkbox", el3(detail, "div", "flow-field"), {
-            label: copy4("smart"),
+            label: copy5("smart"),
             checked: step.smartCorrection,
             onChange: update("smartCorrection")
           });
         }
       else if (step.type === "split") {
         let by = "pages" in step ? "pages" : "keyword";
-        select2(group3, "by", copy4("by"), by, [["pages"], ["keyword"]], (value) => {
+        select2(group3, "by", copy5("by"), by, [["pages"], ["keyword"]], (value) => {
           delete step[by], update(value, !0)(value === "pages" ? 1 : "");
-        }), edit(group3, by, copy4(by), step[by], update(by), by === "pages"), by === "keyword" && el3(detail, "p", "flow-tip", copy4("section"));
+        }), edit(group3, by, copy5(by), step[by], update(by), by === "pages"), by === "keyword" && el3(detail, "p", "flow-tip", copy5("section"));
       } else if (step.type === "extract") {
-        select2(group3, "format", copy4("format"), step.format, [["all"], ["json", "JSON"], ["csv", "CSV"], ["xlsx", "Excel (.xlsx)"]], update("format"));
+        select2(group3, "format", copy5("format"), step.format, [["all"], ["json", "JSON"], ["csv", "CSV"], ["xlsx", "Excel (.xlsx)"]], update("format"));
         let session = active2;
         editor = createFieldEditor(el3(detail, "div", "flow-fields"), {
           getFile: () => session.files[0],
@@ -51523,7 +52511,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         });
       } else {
         let folder = step.type === "folder";
-        edit(detail, "pattern", copy4(folder ? "folderName" : "name"), step.pattern, update("pattern")), el3(detail, "p", "flow-tip", copy4("tokens")), folder && (edit(detail, "keyword", copy4("match"), step.keyword, update("keyword")), edit(detail, "otherwise", copy4("other"), step.otherwise, update("otherwise")));
+        edit(detail, "pattern", copy5(folder ? "folderName" : "name"), step.pattern, update("pattern")), el3(detail, "p", "flow-tip", copy5("tokens")), folder && (edit(detail, "keyword", copy5("match"), step.keyword, update("keyword")), edit(detail, "otherwise", copy5("other"), step.otherwise, update("otherwise")));
       }
     }
     function currentPlan() {
@@ -51532,9 +52520,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function savePlan(withDictionary) {
       try {
         let plan = currentPlan();
-        if (withDictionary && !confirm(copy4("private"))) return;
+        if (withDictionary && !confirm(copy5("private"))) return;
         let data = withDictionary ? { version: 1, kind: "pdf4agent-profile", plan, dictionary: await exportPersonalDictionary() } : plan, json = JSON.stringify(data, null, 2);
-        if (new Blob([json]).size > 4 * MiB2) throw Error(copy4("invalid"));
+        if (new Blob([json]).size > 4 * MiB2) throw Error(copy5("invalid"));
         download2(withDictionary ? "Pdf4Agent-profile.json" : "Pdf4Agent-workflow.json", json), tell();
       } catch (error) {
         tell(error.message, !0);
@@ -51543,54 +52531,54 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function readPlan(file) {
       let session = active2;
       try {
-        if (file.size > 4 * MiB2) throw Error(copy4("invalid"));
+        if (file.size > 4 * MiB2) throw Error(copy5("invalid"));
         let data = JSON.parse(await file.text());
         if (session !== active2 || controller) return;
         let profile2 = data?.kind === "pdf4agent-profile";
-        if (profile2 && sensitive2) throw Error(copy4("planOnly"));
-        if (profile2 && (data.version !== 1 || !data.dictionary || Object.keys(data).some((k) => !["version", "kind", "plan", "dictionary"].includes(k)))) throw Error(copy4("invalid"));
+        if (profile2 && sensitive2) throw Error(copy5("planOnly"));
+        if (profile2 && (data.version !== 1 || !data.dictionary || Object.keys(data).some((k) => !["version", "kind", "plan", "dictionary"].includes(k)))) throw Error(copy5("invalid"));
         let plan = validatePlan(profile2 ? data.plan : data, getLanguage());
         if (profile2 && !await importPersonalDictionary(data.dictionary) || session !== active2 || controller) return;
-        active2.steps = plan.steps, active2.selected = 0, active2.packs = {}, changed(), renderSteps(), tell(copy4("ready"));
+        active2.steps = plan.steps, active2.selected = 0, active2.packs = {}, changed(), renderSteps(), tell(copy5("ready"));
       } catch (error) {
-        active2 === session && tell(error instanceof SyntaxError ? copy4("invalid") : error.message, !0);
+        active2 === session && tell(error instanceof SyntaxError ? copy5("invalid") : error.message, !0);
       }
     }
     function renderResults2() {
-      if (clear2(log), stale = el3(log, "p", "flow-caution", copy4("previous")), stale.hidden = !active2.dirty || !active2.attempts.length, !!active2.attempts.length)
+      if (clear2(log), stale = el3(log, "p", "flow-caution", copy5("previous")), stale.hidden = !active2.dirty || !active2.attempts.length, !!active2.attempts.length)
         for (let a of active2.attempts.slice().reverse()) {
           let panel = el3(log, "article", "flow-panel"), head = el3(panel, "div", "flow-heading");
-          el3(head, "h3", "", copy4("result") + " · " + copy4("done") + " " + (a.count - a.errors.length) + " / " + a.count), a.output && button5(head, "download", copy4("download"), () => {
+          el3(head, "h3", "", copy5("result") + " · " + copy5("done") + " " + (a.count - a.errors.length) + " / " + a.count), a.output && button5(head, "download", copy5("download"), () => {
             download2("Pdf4Agent-" + a.id + ".zip", a.output.bytes, "application/zip"), a.saved = !0;
           }, { primary: !0 });
           for (let error of a.errors) el3(panel, "p", "flow-error", error.name + " · " + error.message);
           for (let warning of a.warnings) el3(panel, "p", "flow-caution", warning);
           if (a.entries.length) {
             let summary = el3(panel, "details", "flow-info");
-            summary.open = !0, el3(summary, "summary", "", copy4("archive") + " · " + a.entries.length), el3(summary, "pre", "flow-entries", a.entries.join(`
+            summary.open = !0, el3(summary, "summary", "", copy5("archive") + " · " + a.entries.length), el3(summary, "pre", "flow-entries", a.entries.join(`
 `));
           }
           if (a.rows.length) {
             let box3 = el3(panel, "div", "flow-table"), table = el3(box3, "table"), columns = [...new Set(a.rows.flatMap(Object.keys))], header = el3(el3(table, "thead"), "tr");
             for (let key of columns) el3(header, "th", "", key);
             let body = el3(table, "tbody");
-            for (let row of a.rows.slice(0, 50)) {
+            for (let row2 of a.rows.slice(0, 50)) {
               let tr2 = el3(body, "tr");
-              for (let key of columns) el3(tr2, "td", "", Object.hasOwn(row, key) ? String(row[key] ?? "") : "").dataset.column = key;
+              for (let key of columns) el3(tr2, "td", "", Object.hasOwn(row2, key) ? String(row2[key] ?? "") : "").dataset.column = key;
             }
             a.rows.length > 50 && el3(panel, "p", "flow-tip", "1–50 / " + a.rows.length);
           }
           if (!a.previews.length) continue;
-          el3(panel, "h4", "", copy4("preview"));
+          el3(panel, "h4", "", copy5("preview"));
           let host = el3(panel, "div", "flow-preview");
           for (let p of a.previews) {
             let section2 = el3(host, "details", "flow-info");
-            section2.dataset.preview = p.type, el3(section2, "summary", "", p.name + " · " + (p.step + 1) + " " + copy4(p.type)), section2.ontoggle = async () => {
+            section2.dataset.preview = p.type, el3(section2, "summary", "", p.name + " · " + (p.step + 1) + " " + copy5(p.type)), section2.ontoggle = async () => {
               if (!(!section2.open || section2.childElementCount > 1) && (el3(section2, "pre", "flow-entries", [p.paths.join(`
 `), p.text, p.rows].filter(Boolean).join(`
 
 `)), !!p.bytes)) {
-                button5(section2, "step-download", copy4("stepFile"), () => download2("preview-" + (p.step + 1) + ".pdf", p.bytes, "application/pdf"));
+                button5(section2, "step-download", copy5("stepFile"), () => download2("preview-" + (p.step + 1) + ".pdf", p.bytes, "application/pdf"));
                 try {
                   let size3 = (await PDFTools.inspectPDF(p.bytes.slice())).pages?.[0], scale = size3 ? Math.min(1, 720 / Math.max(size3.width, size3.height)) : 0.45, { url } = await PDFTools.thumbnail(p.bytes.slice(), 0, scale);
                   if (section2.isConnected) {
@@ -51608,7 +52596,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (controller) return;
       let session = active2;
       if (!session.files.length) {
-        tell(copy4("missing"), !0);
+        tell(copy5("missing"), !0);
         return;
       }
       let plan;
@@ -51620,14 +52608,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       let ocr = plan.steps.find((s3) => s3.type === "ocr"), packKey = ocr?.ocrMode === "handwriting" ? "handwritingPack" : ocr?.ocrMode === "glm" ? "glmPack" : null;
       if (packKey && !session.packs[packKey]) {
-        session.selected = plan.steps.indexOf(ocr), renderSteps(), tell(copy4("pack"), !0), detail.scrollIntoView({ block: "start" });
+        session.selected = plan.steps.indexOf(ocr), renderSteps(), tell(copy5("pack"), !0), detail.scrollIntoView({ block: "start" });
         return;
       }
-      if (!retry && session.attempts.some((a) => a.output && !a.saved) && !confirm(copy4("rerun"))) return;
+      if (!retry && session.attempts.some((a) => a.output && !a.saved) && !confirm(copy5("rerun"))) return;
       let indices = retry ? session.failed.slice() : session.files.map((_, i) => i), previews2 = [], remaining = 48 * MiB2;
       controller = new AbortController();
       let signal = controller.signal;
-      area.inert = !0, dialog.firstElementChild.inert = !0, renderActions(), progress2.hidden = !1, progress2.value = 0, tell();
+      area2.inert = !0, dialog.firstElementChild.inert = !0, renderActions(), progress3.hidden = !1, progress3.value = 0, tell();
       try {
         let result = await runWorkflow({
           plan,
@@ -51638,7 +52626,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           ...packKey ? { [packKey]: session.packs[packKey] } : {},
           ...!sensitive2 && ocr?.ocrMode === "handwriting" && ocr.smartCorrection ? { personalTerms: await getPersonalTerms() } : {},
           onProgress: (item) => {
-            progress2.value = item.progress, tell([Math.floor(100 * item.progress) + "%", item.name, copy4(item.type), item.message].filter(Boolean).join(" · "));
+            progress3.value = item.progress, tell([Math.floor(100 * item.progress) + "%", item.name, copy5(item.type), item.message].filter(Boolean).join(" · "));
           },
           onPreview: ({ name, type, step, paths: paths2, text: text3, bytes: bytes2, rows: rows2 }) => {
             let keep = bytes2?.length <= remaining;
@@ -51655,11 +52643,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         });
         signal.throwIfAborted(), retry || (session.attempts = []);
         let { errors: errors2, entries, rows, warnings: warnings2, outputs } = result;
-        session.failed = errors2.map((e) => indices[e.index]), session.dirty = !1, session.attempts.push({ id: ++attemptId, count: indices.length, errors: errors2, entries, rows, warnings: warnings2, previews: previews2, output: outputs[0] }), renderResults2(), tell(copy4("done") + " · " + (indices.length - errors2.length) + " / " + indices.length, !!errors2.length), log.scrollIntoView({ block: "start" });
+        session.failed = errors2.map((e) => indices[e.index]), session.dirty = !1, session.attempts.push({ id: ++attemptId, count: indices.length, errors: errors2, entries, rows, warnings: warnings2, previews: previews2, output: outputs[0] }), renderResults2(), tell(copy5("done") + " · " + (indices.length - errors2.length) + " / " + indices.length, !!errors2.length), log.scrollIntoView({ block: "start" });
       } catch (error) {
-        tell(signal.aborted ? copy4("cancelled") : error.message, !signal.aborted);
+        tell(signal.aborted ? copy5("cancelled") : error.message, !signal.aborted);
       } finally {
-        area.inert = !1, dialog.firstElementChild.inert = !1, controller = null, progress2.hidden = !0, renderActions();
+        area2.inert = !1, dialog.firstElementChild.inert = !1, controller = null, progress3.hidden = !0, renderActions();
       }
     }
     menu();
@@ -51709,7 +52697,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     note: ["連線狀態由瀏覽器提供。檢查僅涵蓋本頁可見的活動，無法保證實際斷網、檢查系統軟體或證明程式來源可信。", "Network status is a browser hint. Checks cover only activity visible to this page. They cannot prove disconnection, inspect system software or authenticate the app.", "接続状態はブラウザーの推定です。検査はページから見える動作に限られ、実際の切断、端末ソフトの動作、配布元の真正性は保証できません。"]
   };
   for (let [i, locale] of ["zh-TW", "en", "ja"].entries())
-    registerMessages(locale, "privacy", Object.fromEntries(Object.entries(messages4).map(([key, row]) => [key, row[i]])));
+    registerMessages(locale, "privacy", Object.fromEntries(Object.entries(messages4).map(([key, row2]) => [key, row2[i]])));
 
   // js/progress-meter.js
   function createMeter(host, labelId, barId) {
@@ -51725,15 +52713,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/privacy-ui.js
-  var $2 = (id) => document.getElementById("privacy" + id), word = (key, params) => t("privacy." + key, params), text2 = (id, value) => {
-    $2(id).textContent !== value && ($2(id).textContent = value);
+  var $3 = (id) => document.getElementById("privacy" + id), word = (key, params) => t("privacy." + key, params), text2 = (id, value) => {
+    $3(id).textContent !== value && ($3(id).textContent = value);
   };
   function label2(id, key, disabled = !1) {
-    let button6 = $2(id);
-    button6.getAttribute("aria-label") !== word(key) && setButtonLabel(button6, "privacy." + key), setDisabled($2(id), disabled);
+    let button6 = $3(id);
+    button6.getAttribute("aria-label") !== word(key) && setButtonLabel(button6, "privacy." + key), setDisabled($3(id), disabled);
   }
   function initPrivacy() {
-    let { local, sensitive: sensitive2 } = globalThis.Pdf4AgentPrivacy || { local: location.protocol === "file:", sensitive: !1 }, dialog = $2("Dialog"), bar = $2("Bar"), root = document.documentElement, meter = createMeter($2("Meter"), "privacyResult"), controller, progress2, result, error, locked = !1, disposed = !1;
+    let { local, sensitive: sensitive2 } = globalThis.Pdf4AgentPrivacy || { local: location.protocol === "file:", sensitive: !1 }, dialog = $3("Dialog"), bar = $3("Bar"), root = document.documentElement, meter = createMeter($3("Meter"), "privacyResult"), controller, progress3, result, error, locked = !1, disposed = !1;
     window.addEventListener("pagehide", (event) => {
       event.persisted || (disposed = !0, controller?.abort());
     });
@@ -51742,8 +52730,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       return { stats, network, alert };
     }
     function details(stats) {
-      let list = $2("History").querySelector("ol");
-      $2("History").hidden = !stats?.events.length;
+      let list = $3("History").querySelector("ol");
+      $3("History").hidden = !stats?.events.length;
       let fragment = document.createDocumentFragment();
       for (let { time, type, kind } of (stats?.events || []).reverse()) {
         let item = document.createElement("li");
@@ -51753,16 +52741,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function verification() {
       if (disposed) return;
-      let pending2 = !!controller, issues = result && [...result.failed, ...result.missing], unsupported = !globalThis.Pdf4AgentIntegrity || !globalThis.crypto?.subtle || local && !("webkitdirectory" in $2("Folder"));
+      let pending2 = !!controller, issues = result && [...result.failed, ...result.missing], unsupported = !globalThis.Pdf4AgentIntegrity || !globalThis.crypto?.subtle || local && !("webkitdirectory" in $3("Folder"));
       label2("Check", pending2 ? "cancel" : local ? "pick" : "verify", unsupported || locked);
       let state3 = pending2 ? "checking" : error ? "error" : result ? issues.length ? "failed" : "verified" : "pending", description = word(state3, {
-        done: progress2?.checked || 0,
-        total: progress2?.total || 0,
+        done: progress3?.checked || 0,
+        total: progress3?.total || 0,
         n: result?.total,
         bad: result?.failed.length,
         missing: result?.missing.length
       });
-      text2("Result", description), $2("Result").dataset.state = state3, $2("Issues").hidden = !issues?.length, text2("Issues", issues?.length ? issues.slice(0, 5).join(" · ") + (issues.length > 5 ? " …" : "") : ""), pending2 ? meter.show(progress2?.total ? Math.floor(progress2.checked * 100 / progress2.total) : void 0, description) : meter.clear();
+      text2("Result", description), $3("Result").dataset.state = state3, $3("Issues").hidden = !issues?.length, text2("Issues", issues?.length ? issues.slice(0, 5).join(" · ") + (issues.length > 5 ? " …" : "") : ""), pending2 ? meter.show(progress3?.total ? Math.floor(progress3.checked * 100 / progress3.total) : void 0, description) : meter.clear();
     }
     function render() {
       if (disposed) return;
@@ -51774,35 +52762,35 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       alert && summary.push(word("warning")), text2("State", summary.join(" · ")), text2("Context", word(local ? "file" : "web")), text2("Network", word(network));
       for (let [id, n2] of [["Scripts", stats?.scripts], ["Connections", stats?.connections]])
         text2(id, n2 ? word("count", { n: n2 }) : stats?.supported ? word("none") : word("unknown"));
-      $2("Alert").hidden = !alert && !locked, text2("Alert", [alert && word(alert), locked && word(alert ? "stopped" : "locked")].filter(Boolean).join(" ")), $2("Close").hidden = locked, text2("Hint", word(local ? "hintFile" : "hintWeb")), text2("ModeText", word(sensitive2 ? "active" : local ? network === "offline" ? "ready" : "needOffline" : "needFile")), label2("Mode", sensitive2 ? "exit" : local ? "enter" : "get", !sensitive2 && (!!controller || local && (!!alert || network !== "offline"))), details(stats), verification(), locked && !dialog.open && (dialog.showModal(), dialog.scrollTop = 0), locked && !wasLocked && (dialog.scrollTop = 0, $2("Title").tabIndex = -1, $2("Title").focus({ preventScroll: !0 })), wasLocked && !locked && dialog.open && dialog.close();
+      $3("Alert").hidden = !alert && !locked, text2("Alert", [alert && word(alert), locked && word(alert ? "stopped" : "locked")].filter(Boolean).join(" ")), $3("Close").hidden = locked, text2("Hint", word(local ? "hintFile" : "hintWeb")), text2("ModeText", word(sensitive2 ? "active" : local ? network === "offline" ? "ready" : "needOffline" : "needFile")), label2("Mode", sensitive2 ? "exit" : local ? "enter" : "get", !sensitive2 && (!!controller || local && (!!alert || network !== "offline"))), details(stats), verification(), locked && !dialog.open && (dialog.showModal(), dialog.scrollTop = 0), locked && !wasLocked && (dialog.scrollTop = 0, $3("Title").tabIndex = -1, $3("Title").focus({ preventScroll: !0 })), wasLocked && !locked && dialog.open && dialog.close();
     }
     async function check6(files) {
       if (controller || locked) return;
       let task = controller = new AbortController();
-      !result?.failed.length && !result?.missing.length && (result = null), progress2 = null, error = !1, render();
+      !result?.failed.length && !result?.missing.length && (result = null), progress3 = null, error = !1, render();
       try {
         result = await globalThis.Pdf4AgentIntegrity.check({ files, signal: task.signal, onProgress: (value) => {
-          progress2 = value, verification();
+          progress3 = value, verification();
         } });
       } catch {
         task.signal.aborted || (error = !0);
       } finally {
-        controller = null, $2("Folder").value = "", render();
+        controller = null, $3("Folder").value = "", render();
       }
     }
-    $2("Open").onclick = () => {
+    $3("Open").onclick = () => {
       render(), dialog.open || dialog.showModal(), dialog.scrollTop = 0;
-    }, $2("Close").onclick = () => {
+    }, $3("Close").onclick = () => {
       locked || dialog.close();
-    }, $2("Check").onclick = () => {
+    }, $3("Check").onclick = () => {
       if (controller) {
         controller.abort();
         return;
       }
-      local ? $2("Folder").click() : check6();
-    }, $2("Folder").onchange = (event) => {
+      local ? $3("Folder").click() : check6();
+    }, $3("Folder").onchange = (event) => {
       event.target.files.length && check6(event.target.files);
-    }, $2("Mode").onclick = () => {
+    }, $3("Mode").onclick = () => {
       if (!local) {
         dialog.close(), document.getElementById("packageBtn").click();
         return;
@@ -51840,7 +52828,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ],
     en: [["Raster compress PDF", "Rebuild as JPEG pages; best for scans, removes the text layer."], ["Crop PDF", "Adjust visible page margins and preview the actual crop."], ["Edit PDF", "Overlay text, an image, or a rectangle on selected pages."], ["Sign PDF", "Place a signature image as a visual signature."], ["Permanent redaction", "Cover a region and rebuild image-only pages without original objects."], ["Repair PDF", "Use local QPDF to try recovering document structure."], ["Compare PDF", "Compare two documents side by side with visual differences."], ["PDF to text", "Extract the existing text layer to a TXT file."], ["PDF to Markdown", "Extract text and page breaks as simple Markdown."], ["Fill PDF forms", "Detect and fill existing form fields; optionally flatten."], ["OCR PDF", "Recognize scanned pages offline and create a searchable PDF."], ["HTML to PDF", "Convert safe content from a local HTML file to an image PDF."], ["Scan to PDF", "Capture photos or book pages, extract frames from video and flatten pages."]],
     ja: [["画像圧縮 PDF", "JPEG ページとして再構築します。文字レイヤーは失われます。"], ["PDF を切り抜く", "表示範囲を変更し、実際の結果を確認します。"], ["PDF を編集", "選択ページに文字、画像、長方形を重ねます。"], ["PDF に署名", "署名画像を配置する視覚的な署名です。"], ["永久墨消し", "領域を塗り、元のオブジェクトを含まない画像 PDF に再構築します。"], ["PDF を修復", "ローカル QPDF で構造の回復を試みます。"], ["PDF を比較", "文書を並べて表示し、視覚的な違いを示します。"], ["PDF をテキストに", "既存の文字レイヤーを TXT に抽出します。"], ["PDF を Markdown に", "文字と改ページを簡易 Markdown に変換します。"], ["PDF フォームに入力", "既存のフォームに入力し、必要ならフラット化します。"], ["OCR 文字認識", "スキャンをオフラインで認識し検索可能な PDF にします。"], ["HTML を PDF に", "ローカル HTML の安全な内容を画像 PDF にします。"], ["スキャンを PDF に", "写真・動画や本の連続撮影からページを選び、湾曲を補正してまとめます。"]]
-  }, ids2 = ["compress", "crop", "edit", "sign", "redact-raster", "repair", "compare", "extract-text", "pdf-markdown", "forms", "ocr", "html", "scan"], copy5 = {
+  }, ids2 = ["compress", "crop", "edit", "sign", "redact-raster", "repair", "compare", "extract-text", "pdf-markdown", "forms", "ocr", "html", "scan"], copy6 = {
     "zh-TW": { x: "左側位置（%）", y: "上側位置（%）", width: "區域寬度（%）", height: "區域高度（%）", boxHelp: "座標以顯示頁面的左上角為原點；輸出預覽就是儲存結果。", scale: "解析度", dpi72: "72 dpi", dpi108: "108 dpi", dpi144: "144 dpi", quality: "JPEG 品質", q50: "50%", q75: "75%", q90: "90%", left: "左邊裁切（pt）", right: "右邊裁切（pt）", top: "上邊裁切（pt）", bottom: "下邊裁切（pt）", kind: "加入內容", text: "文字", image: "PNG / JPG 圖片", rectangle: "實心色塊", fontSize: "文字大小（pt）", color: "顏色（#RRGGBB）", signatureImage: "簽名圖片（PNG 可透明）", flatten: "表單輸出", keepFields: "保留可填寫欄位", flattenYes: "平面化為頁面內容", ocrLanguage: "辨識語言", english: "英文", traditional: "繁體中文", japanese: "日文", compressHelp: "所有頁面轉為 JPEG，文字、表單、向量與連結會消失。輸出不保證比原檔小，請比較檔案大小。", cropHelp: "只改變 CropBox 顯示範圍；被裁掉的內容仍存在。移除敏感內容請使用「永久遮蔽」。", editHelp: "新增內容會覆蓋在原頁面上；此功能不會修改原有文字，也不是永久遮蔽。", signHelp: "這是簽名圖片，並非憑證數位簽章。調整座標與大小後檢查輸出預覽。", redactHelp: "以黑色覆蓋選定頁面的區域，再將全部頁面重建為 PNG 影像。原始文字、註解、附件與表單都不會保留；請逐頁檢查。", repairHelp: "嘗試重建損壞的交叉參照與文件結構；遺失的內容無法憑空恢復。請保留原檔。", compareHelp: "請選取兩份 PDF。結果是並排的視覺比較報告，不會判定文字語意或法律差異。", textHelp: "僅擷取既有文字層，掃描文件請先執行 OCR。閱讀順序由原始 PDF 決定。", markdownHelp: "輸出簡易文字與分頁標題，無 AI 推論；不重建複雜表格或版面。", formsHelp: "載入文件後會列出既有的文字、勾選與選項欄位。不建立新欄位，不簽署憑證。", ocrHelp: "首次請等待本機模型載入。逐頁辨識；手機建議 108 dpi。完成前可取消，辨識文字請自行校對。", htmlHelp: "選取本機 .html 檔。僅保留文字、標題、清單、表格及內嵌 PNG/JPG；不執行程式或讀取外部資源。外觀採本工具的列印樣式。", selectHtml: "選取 HTML 檔案", htmlHint: ".html / .htm · 本機檔案", explicitHint: "按「產生結果檔案」開始本機處理，完成後可檢查輸出預覽。", noForms: "未找到可支援的既有表單欄位。", field: "欄位", formTrue: "已勾選", formFalse: "未勾選", formUnsupported: "以下欄位只保留，不支援編輯：{names}", offlinePreparing: "正在準備離線資源…", offlineReady: "離線資源已就緒", offlineFailed: "離線快取未完成；仍可從本機伺服器離線使用。" },
     en: { x: "Left position (%)", y: "Top position (%)", width: "Region width (%)", height: "Region height (%)", boxHelp: "Coordinates start at the top left of the displayed page. The preview is the saved result.", scale: "Resolution", dpi72: "72 dpi", dpi108: "108 dpi", dpi144: "144 dpi", quality: "JPEG quality", q50: "50%", q75: "75%", q90: "90%", left: "Crop left (pt)", right: "Crop right (pt)", top: "Crop top (pt)", bottom: "Crop bottom (pt)", kind: "Content", text: "Text", image: "PNG / JPG image", rectangle: "Filled rectangle", fontSize: "Font size (pt)", color: "Color (#RRGGBB)", signatureImage: "Signature image (transparent PNG supported)", flatten: "Form output", keepFields: "Keep editable fields", flattenYes: "Flatten into page content", ocrLanguage: "Recognition language", english: "English", traditional: "Traditional Chinese", japanese: "Japanese", compressHelp: "Every page becomes JPEG. Text, forms, vectors and links are removed. The file may be larger; compare sizes.", cropHelp: "Changes the CropBox only; cropped content still exists. Use permanent redaction for sensitive data.", editHelp: "Adds overlays; it does not edit existing text or permanently redact content.", signHelp: "This is an image signature, not a certificate-based digital signature. Check the output preview.", redactHelp: "Paints black over the selected region, then rebuilds ALL pages as PNG images. Original text, annotations, attachments and forms are discarded. Check every page.", repairHelp: "Tries rebuilding damaged cross references and structure. Missing content cannot be recovered from nothing. Keep your original.", compareHelp: "Select two PDFs. The output is a visual comparison report; it does not judge semantic or legal differences.", textHelp: "Extracts existing text only. Run OCR first for scans. Reading order depends on the source PDF.", markdownHelp: "Simple text and page headings, without AI inference or complex table/layout reconstruction.", formsHelp: "Existing text, checkbox and choice fields appear after loading. Does not create new fields or certificate signatures.", ocrHelp: "Allow time for local models to load. Processes pages sequentially; 108 dpi is recommended on phones. Cancel any time and proofread recognized text.", htmlHelp: "Choose a local .html file. Keeps text, headings, lists, tables and embedded PNG/JPG only. Scripts and external resources are excluded. Uses the toolbox print style.", selectHtml: "Choose an HTML file", htmlHint: ".html / .htm · local file", explicitHint: "Select Generate results to start local processing, then inspect the output preview.", noForms: "No supported existing form fields were found.", field: "Field", formTrue: "Checked", formFalse: "Unchecked", formUnsupported: "These fields are preserved without editing: {names}", offlinePreparing: "Preparing offline resources…", offlineReady: "Offline resources ready", offlineFailed: "Offline cache incomplete; the local server still works without internet." },
     ja: { x: "左位置（%）", y: "上位置（%）", width: "領域の幅（%）", height: "領域の高さ（%）", boxHelp: "表示ページの左上を原点とします。プレビューと保存結果は同じです。", scale: "解像度", dpi72: "72 dpi", dpi108: "108 dpi", dpi144: "144 dpi", quality: "JPEG 品質", q50: "50%", q75: "75%", q90: "90%", left: "左を切り抜く（pt）", right: "右を切り抜く（pt）", top: "上を切り抜く（pt）", bottom: "下を切り抜く（pt）", kind: "追加する内容", text: "文字", image: "PNG / JPG 画像", rectangle: "塗りつぶし長方形", fontSize: "文字サイズ（pt）", color: "色（#RRGGBB）", signatureImage: "署名画像（透明 PNG 対応）", flatten: "フォームの出力", keepFields: "編集可能な欄を保持", flattenYes: "ページにフラット化", ocrLanguage: "認識言語", english: "英語", traditional: "繁体字中国語", japanese: "日本語", compressHelp: "全ページを JPEG にします。文字、フォーム、ベクトル、リンクは失われます。サイズが増える場合もあります。", cropHelp: "CropBox のみを変更します。切り抜いた内容は残ります。機密情報には永久墨消しを使用してください。", editHelp: "内容を重ねます。既存の文字の編集や永久墨消しではありません。", signHelp: "画像による署名で、証明書付きの電子署名ではありません。プレビューを確認してください。", redactHelp: "選択領域を黒で塗り、全ページを PNG として再構築します。元の文字、注釈、添付、フォームは保持しません。全ページを確認してください。", repairHelp: "壊れた相互参照と構造の再構築を試みます。失われた内容は復元できません。原本を保存してください。", compareHelp: "PDF を 2 つ選択します。視覚比較レポートを作成し、意味や法的な違いは判定しません。", textHelp: "既存の文字のみを抽出します。スキャンには先に OCR を実行してください。読み順は原本に依存します。", markdownHelp: "文字とページ見出しの簡易出力です。AI 推論や複雑な表・レイアウトの再現はしません。", formsHelp: "読込後に既存の文字、チェック、選択欄を表示します。新規欄や証明書署名は作成しません。", ocrHelp: "ローカルモデルの読込をお待ちください。順次認識します。スマートフォンでは 108 dpi を推奨します。結果を校正してください。", htmlHelp: "ローカル .html を選択します。文字、見出し、リスト、表、埋込 PNG/JPG のみ保持します。スクリプトや外部資源は読み込みません。独自の印刷スタイルを使います。", selectHtml: "HTML を選択", htmlHint: ".html / .htm · ローカルファイル", explicitHint: "「結果を作成」でローカル処理を開始します。完了後に出力を確認できます。", noForms: "対応する既存のフォーム欄がありません。", field: "欄", formTrue: "選択", formFalse: "未選択", formUnsupported: "これらの欄は編集せず保持します：{names}", offlinePreparing: "オフライン資源を準備中…", offlineReady: "オフライン資源の準備完了", offlineFailed: "キャッシュ未完了です。ローカルサーバーはインターネットなしで使用できます。" }
@@ -51874,10 +52862,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       smartCorrectionHint: "後続の文字を優先して候補を選び、繁体字に変換します。人名・地名や異体字はプレビューで確認し、1 文字ずつ元に戻せます。"
     }
   };
-  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy5[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...correctionCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
+  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy6[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...correctionCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
 
   // js/office-copy.js
-  var copy6 = {
+  var copy7 = {
     "zh-TW": { officeMode: "轉換模式", officeLight: "輕量模式 · 基本文字、表格與圖片", officeFull: "完整模式 · LibreOffice 排版引擎", officeHelp: "兩種模式在按確認後才載入。輕量模式適用簡單文件，複雜圖表、圖案或版面可能省略；完整模式首次需載入較大的 Office 引擎，仍可能與 Microsoft Office 的字型與排版不同。完成後請檢查實際 PDF 預覽。", selectOffice: "選取 {format} 文件", officeHint: "一份 {format} 檔案 · 選擇模式後再開始轉換", officeFailed: "Office 轉換失敗，請檢查文件或改用另一種模式。", officeUnavailable: "無法載入所選的本機轉換引擎。請確認離線資源完整。", officeIsolation: "完整模式首次啟用需要重新整理頁面，再重新選擇文件。本機使用請重新啟動隨附的伺服器。", tools: { "docx-pdf": { title: "Word 轉 PDF", description: "DOCX 文件轉 PDF，並列提供輕量及完整排版模式。" }, "xlsx-pdf": { title: "Excel 轉 PDF", description: "XLSX 工作表轉 PDF，依需求選擇輕量或完整模式。" }, "pptx-pdf": { title: "PowerPoint 轉 PDF", description: "PPTX 投影片轉 PDF，選擇模式後才載入轉換引擎。" } } },
     en: { officeMode: "Conversion mode", officeLight: "Light mode · basic text, tables and images", officeFull: "Full mode · LibreOffice layout engine", officeHelp: "Each engine loads only after you confirm. Light mode suits simple files; complex charts, drawings or layout may be omitted. Full mode requires a larger initial download and can still differ from Microsoft Office fonts and layout. Inspect the actual PDF preview.", selectOffice: "Choose a {format} document", officeHint: "One {format} file · select a mode before converting", officeFailed: "Office conversion failed. Check the file or try the other mode.", officeUnavailable: "The selected local engine could not be loaded. Check the offline resources.", officeIsolation: "Full mode needs a page refresh before its first use; select the document again afterwards. For local use, restart the included server.", tools: { "docx-pdf": { title: "Word to PDF", description: "Convert DOCX using light or full layout mode." }, "xlsx-pdf": { title: "Excel to PDF", description: "Convert XLSX sheets using light or full mode." }, "pptx-pdf": { title: "PowerPoint to PDF", description: "Convert PPTX slides; load the selected engine only when needed." } } },
     ja: { officeMode: "変換モード", officeLight: "軽量モード · 基本の文字、表、画像", officeFull: "完全モード · LibreOffice レイアウト", officeHelp: "確定後に選択したエンジンだけを読み込みます。軽量モードでは複雑な図表やレイアウトが省略される場合があります。完全モードは初回の読込が大きく、Microsoft Office のフォントや配置と異なることがあります。実際の PDF を確認してください。", selectOffice: "{format} 文書を選択", officeHint: "{format} 1 件 · モードを選択して変換", officeFailed: "Office 変換に失敗しました。ファイルを確認するか別のモードを試してください。", officeUnavailable: "選択したローカルエンジンを読み込めません。オフライン資源を確認してください。", officeIsolation: "完全モードの初回利用には再読込が必要です。その後に文書を再選択してください。ローカル利用では付属サーバーを再起動してください。", tools: { "docx-pdf": { title: "Word を PDF に", description: "DOCX を軽量または完全レイアウトで変換します。" }, "xlsx-pdf": { title: "Excel を PDF に", description: "XLSX のシートを軽量または完全モードで変換します。" }, "pptx-pdf": { title: "PowerPoint を PDF に", description: "PPTX を変換し、選んだエンジンだけを必要時に読み込みます。" } } }
@@ -51890,7 +52878,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     en: { description: "Convert to PDF with the offline light engine.", help: "The file edition uses the included light engine. Check the PDF preview for complex charts and layout. For the full LibreOffice engine, open the hosted site or use start.cmd. Its first run requires internet." },
     ja: { description: "オフラインの軽量エンジンで PDF に変換します。", help: "直接開いた場合は同梱の軽量エンジンを使用します。複雑な図表や配置はプレビューで確認してください。完全な LibreOffice エンジンはオンライン版または start.cmd から使用でき、初回はインターネット接続が必要です。" }
   };
-  for (let [lang, messages6] of Object.entries(copy6)) {
+  for (let [lang, messages6] of Object.entries(copy7)) {
     let local = globalThis.location?.protocol === "file:", tools2 = Object.fromEntries(Object.entries(messages6.tools).map(([id, tool]) => [id, local ? { ...tool, description: portable[lang].description } : tool]));
     registerMessages(lang, "office", {
       ...messages6,
@@ -52059,43 +53047,43 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   // js/app.js
   var sensitive = globalThis.Pdf4AgentPrivacy?.sensitive === !0;
   initializeUI();
-  var $3 = (id) => document.getElementById(id);
-  mountProgress($3("progressArea"));
-  var w = (key, params) => t(key.includes(".") ? key : "work." + key, params), resourceMeter = createMeter($3("resourceProgressTrack"), "resourceProgressLabel", "resourceProgressBar"), runningResource;
+  var $4 = (id) => document.getElementById(id);
+  mountProgress($4("progressArea"));
+  var w2 = (key, params) => t(key.includes(".") ? key : "work." + key, params), resourceMeter = createMeter($4("resourceProgressTrack"), "resourceProgressLabel", "resourceProgressBar"), runningResource;
   function showResource(item) {
-    let panel = $3("resourceProgress");
+    let panel = $4("resourceProgress");
     if (!item?.resource) {
       if (!runningResource) return;
-      runningResource = null, panel.classList.add("hidden"), delete panel.dataset.phase, delete panel.dataset.unit, resourceMeter.clear(), $3("resourceProgressValue").textContent = $3("resourceProgressLabel").textContent = "";
+      runningResource = null, panel.classList.add("hidden"), delete panel.dataset.phase, delete panel.dataset.unit, resourceMeter.clear(), $4("resourceProgressValue").textContent = $4("resourceProgressLabel").textContent = "";
       return;
     }
     runningResource = item;
-    let { resource } = item, { phase, loaded, total, unit } = resource, locale = getLanguage(), message = item.formatMessage?.(locale) || globalThis.PDFOCR?.resourceMessage?.(locale, resource) || item.message, labelNode = $3("resourceProgressLabel");
+    let { resource } = item, { phase, loaded, total, unit } = resource, locale = getLanguage(), message = item.formatMessage?.(locale) || globalThis.PDFOCR?.resourceMessage?.(locale, resource) || item.message, labelNode = $4("resourceProgressLabel");
     labelNode.textContent !== message && (labelNode.textContent = message);
     let hasCount = Number.isFinite(loaded) && loaded >= 0, measured = hasCount && Number.isFinite(total) && total > 0, percent = measured ? Math.min(100, Math.floor(100 * loaded / total)) : void 0, detail = "";
     if (unit === "bytes" && hasCount) {
       let size3 = measured ? total : loaded, bytesPerUnit = size3 >= 1048576 ? 1048576 : size3 >= 1024 ? 1024 : 1, format = (value) => (value / bytesPerUnit).toLocaleString(locale, { maximumFractionDigits: 1 });
       detail = (measured ? format(loaded) + " / " + format(total) : format(loaded)) + (bytesPerUnit === 1048576 ? " MiB" : bytesPerUnit === 1024 ? " KiB" : " B");
-    } else unit === "items" && measured && (detail = w("resourceCount", { loaded, total }));
-    measured && (detail += (detail ? " · " : "") + percent + "%"), $3("resourceProgressValue").textContent !== detail && ($3("resourceProgressValue").textContent = detail), panel.dataset.phase = phase, unit ? panel.dataset.unit = unit : delete panel.dataset.unit, panel.classList.remove("hidden"), resourceMeter.show(percent, detail);
+    } else unit === "items" && measured && (detail = w2("resourceCount", { loaded, total }));
+    measured && (detail += (detail ? " · " : "") + percent + "%"), $4("resourceProgressValue").textContent !== detail && ($4("resourceProgressValue").textContent = detail), panel.dataset.phase = phase, unit ? panel.dataset.unit = unit : delete panel.dataset.unit, panel.classList.remove("hidden"), resourceMeter.show(percent, detail);
   }
   var packaging = !1, packageMessage;
   function packageStatus(key, params) {
-    packageMessage = [key, params], $3("packageStatus").textContent = w(key, params);
+    packageMessage = [key, params], $4("packageStatus").textContent = w2(key, params);
   }
   window.addEventListener("app-language-changed", () => {
-    packageMessage && packageStatus(...packageMessage), setDisabled($3("packageBtn"), packaging);
+    packageMessage && packageStatus(...packageMessage), setDisabled($4("packageBtn"), packaging);
   });
-  $3("packageBtn").onclick = async () => {
+  $4("packageBtn").onclick = async () => {
     if (!packaging) {
-      packaging = !0, setDisabled($3("packageBtn"), !0), packageStatus(location.protocol === "file:" ? "packageFolder" : "packageStart");
+      packaging = !0, setDisabled($4("packageBtn"), !0), packageStatus(location.protocol === "file:" ? "packageFolder" : "packageStart");
       try {
         let { downloadOfflineBundle: downloadOfflineBundle2 } = await Promise.resolve().then(() => (init_self_package(), self_package_exports));
         await downloadOfflineBundle2((percent) => packageStatus("packageProgress", { percent })), packageStatus("packageDone");
       } catch (error) {
         error.name === "AbortError" ? packageStatus("packageCancelled") : (console.error("Unable to build the offline ZIP", error), packageStatus(location.protocol === "file:" ? "packageFolderError" : "packageError"));
       } finally {
-        packaging = !1, setDisabled($3("packageBtn"), !1);
+        packaging = !1, setDisabled($4("packageBtn"), !1);
       }
     }
   };
@@ -52146,66 +53134,68 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function label3(el4, key, params) {
     let values = params?.messageKey ? { ...params, message: t(params.messageKey, params.messageParams) } : params;
-    el4.textContent = w(key, values);
+    el4.textContent = w2(key, values);
   }
   function status(key, params = {}, error = !1) {
-    state2.status = { key, params, error }, label3($3("status"), key, params), $3("status").classList.toggle("error", error);
+    state2.status = { key, params, error }, label3($4("status"), key, params), $4("status").classList.toggle("error", error);
   }
   function previewStatus(key, params = {}) {
-    state2.previewStatus = { key, params }, label3($3("previewStatus"), key, params);
+    state2.previewStatus = { key, params }, label3($4("previewStatus"), key, params);
   }
   function action2(host, key, onClick, options = {}) {
     let control = mountComponent("BasicButton", host, {
       type: "custom",
       variant: "plain",
       showIcon: !1,
-      customLabel: options.symbol || actionSymbols[key] || w(key, options.params),
+      customLabel: options.symbol || actionSymbols[key] || w2(key, options.params),
       disabled: !!options.disabled,
       onClick
     });
-    control.element.classList.add(...(options.className || "secondary").split(/\s+/).filter(Boolean)), (options.symbol || actionSymbols[key]) && control.element.setAttribute("aria-label", w(key, options.params));
+    control.element.classList.add(...(options.className || "secondary").split(/\s+/).filter(Boolean)), (options.symbol || actionSymbols[key]) && control.element.setAttribute("aria-label", w2(key, options.params));
     for (let [name, value] of Object.entries(options.attributes || {})) control.element.setAttribute(name, value);
     return control;
   }
   function refresh() {
-    scanner.sync(), setDisabled($3("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($3("clearBtn"), state2.busy || state2.loading || !state2.files.length), $3("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $3("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $3("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($3("toolOptions"), state2.busy), setDisabled($3("reverseBtn"), state2.busy || state2.loading);
+    scanner.sync(), setDisabled($4("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($4("clearBtn"), state2.busy || state2.loading || !state2.files.length), $4("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $4("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $4("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($4("toolOptions"), state2.busy), setDisabled($4("reverseBtn"), state2.busy || state2.loading);
     let ocr = state2.tool === "ocr";
-    setDisabled($3("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $3("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $3("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $3("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController)), ocr && $3("personalOpen") && (setDisabled($3("personalOpen"), state2.busy || state2.loading), $3("personalRerun").classList.toggle("hidden", state2.busy || state2.loading || !state2.options.smartCorrection || state2.previewRevision !== state2.revision));
+    setDisabled($4("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $4("translateOcr").classList.toggle("hidden", !ocr || state2.busy || state2.loading || state2.previewRevision !== state2.revision || !state2.candidate[0]?.ocrTextPages?.length), $4("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $4("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $4("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController)), ocr && $4("personalOpen") && (setDisabled($4("personalOpen"), state2.busy || state2.loading), $4("personalRerun").classList.toggle("hidden", state2.busy || state2.loading || !state2.options.smartCorrection || state2.previewRevision !== state2.revision));
     for (let button6 of document.querySelectorAll("#ocrReview button, [data-save]"))
       setDisabled(button6, state2.busy || state2.loading || button6.hasAttribute("data-no-change"));
   }
   function clearResults() {
-    state2.results = [], destroyWithin($3("resultList")), $3("resultList").replaceChildren(), $3("resultPanel").classList.add("hidden");
+    state2.results = [], destroyWithin($4("resultList")), $4("resultList").replaceChildren(), $4("resultPanel").classList.add("hidden");
   }
   function invalidatePreview() {
-    showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $3("resultPreviewImg").removeAttribute("src"), $3("resultPreviewImg").classList.add("hidden"), $3("resultPreviewText").textContent = "", $3("resultPreviewText").classList.add("hidden"), clearOcrReview(), $3("resultPreviewOffice").replaceChildren(), $3("resultPreviewOffice").classList.add("hidden"), $3("resultPreviewOffice").removeAttribute("tabindex"), $3("resultWarnings").textContent = "";
+    showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $4("resultPreviewImg").removeAttribute("src"), $4("resultPreviewImg").classList.add("hidden"), $4("resultPreviewText").textContent = "", $4("resultPreviewText").classList.add("hidden"), clearOcrReview(), $4("resultPreviewOffice").replaceChildren(), $4("resultPreviewOffice").classList.add("hidden"), $4("resultPreviewOffice").removeAttribute("tabindex"), $4("resultWarnings").textContent = "";
     let emptyKey = state2.tool === "ocr" ? "ocrStartHint" : isSecurity() ? "securityPreview" : "previewEmpty";
-    $3("previewEmpty").classList.remove("hidden"), $3("previewEmpty").dataset.i18n = "work." + emptyKey, label3($3("previewEmpty"), emptyKey), $3("previewPageLabel").textContent = "", destroyWithin($3("previewOutputControl")), $3("previewOutputControl").replaceChildren(), setDisabled($3("previewPrevBtn"), !0), setDisabled($3("previewNextBtn"), !0), clearResults(), refresh();
+    $4("previewEmpty").classList.remove("hidden"), $4("previewEmpty").dataset.i18n = "work." + emptyKey, label3($4("previewEmpty"), emptyKey), $4("previewPageLabel").textContent = "", destroyWithin($4("previewOutputControl")), $4("previewOutputControl").replaceChildren(), setDisabled($4("previewPrevBtn"), !0), setDisabled($4("previewNextBtn"), !0), clearResults(), refresh();
   }
   function resetFiles() {
-    invalidatePreview(), state2.sourceToken++, state2.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)), state2.files = [], state2.order = [], state2.selection = null, state2.tool === "scan" && scanner.reset(), state2.previewLimit = 24, state2.formFields = [], $3("fileInput").value = "", destroyWithin($3("fileList")), $3("fileList").replaceChildren(), destroyWithin($3("pageGrid")), $3("pageGrid").replaceChildren(), $3("sourcePanel").classList.add("hidden"), $3("previewPanel").classList.add("hidden"), label3($3("fileSummary"), "noFiles"), refresh();
+    invalidatePreview(), state2.sourceToken++, state2.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)), state2.files = [], state2.order = [], state2.selection = null, state2.tool === "scan" && scanner.reset(), state2.previewLimit = 24, state2.formFields = [], $4("fileInput").value = "", destroyWithin($4("fileList")), $4("fileList").replaceChildren(), destroyWithin($4("pageGrid")), $4("pageGrid").replaceChildren(), $4("sourcePanel").classList.add("hidden"), $4("previewPanel").classList.add("hidden"), label3($4("fileSummary"), "noFiles"), refresh();
   }
   function renderTools() {
-    destroyWithin($3("toolGrid")), $3("toolGrid").replaceChildren();
+    destroyWithin($4("toolGrid")), $4("toolGrid").replaceChildren();
     let query = state2.query.trim().toLocaleLowerCase(), filtered = visibleTools.filter((tool) => (state2.category === "all" || tool.category === state2.category) && [t(tool.titleKey), t(tool.descriptionKey), tool.id, tool.id === "images" ? "PNG JPG JPEG" : ""].join(" ").toLocaleLowerCase().includes(query));
-    filtered.forEach((tool) => drawTool(featureCard($3("toolGrid"), tool, openTool), tool)), refreshDesk(state2.category, query, filtered.length), $3("emptySearch").classList.toggle("hidden", filtered.length > 0);
+    filtered.forEach((tool) => drawTool(featureCard($4("toolGrid"), tool, openTool), tool));
+    let translationHit = !!query && !filtered.length && ["翻譯", "翻訳", "translate", "translation", t("trans.open").toLowerCase()].some((k) => k.includes(query));
+    $4("translateOpen").classList.toggle("search-match", translationHit), refreshDesk(state2.category, query, filtered.length + Number(translationHit)), $4("emptySearch").classList.toggle("hidden", filtered.length > 0 || translationHit);
   }
   function updateHeadings() {
     if (state2.tool) {
       let tool = currentTool();
-      $3("workTitle").textContent = t(tool.titleKey), $3("workDescription").textContent = t(tool.descriptionKey), $3("breadcrumb").textContent = w("desk") + " / " + t(tool.titleKey);
+      $4("workTitle").textContent = t(tool.titleKey), $4("workDescription").textContent = t(tool.descriptionKey), $4("breadcrumb").textContent = w2("desk") + " / " + t(tool.titleKey);
     } else
-      label3($3("toolsTitle"), state2.category), $3("breadcrumb").textContent = w("desk") + " / " + w(state2.category);
-    label3($3("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "selectImages" : "selectPdf", { format: officeFormat()?.toUpperCase() }), label3($3("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label3($3("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp");
+      label3($4("toolsTitle"), state2.category), $4("breadcrumb").textContent = w2("desk") + " / " + w2(state2.category);
+    label3($4("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "selectImages" : "selectPdf", { format: officeFormat()?.toUpperCase() }), label3($4("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label3($4("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp");
     let previewHeading = state2.tool === "ocr" ? "ocrPreviewTitle" : currentTool()?.engine === "officeExport" ? "reverse.previewTitle" : "previewTitle";
-    label3($3("previewTitle"), previewHeading);
+    label3($4("previewTitle"), previewHeading);
   }
   function showHome(category = "all") {
     if (state2.busy || state2.loading) {
-      notify(w("busy"));
+      notify(w2("busy"));
       return;
     }
-    resetFiles(), state2.tool = null, state2.category = category, $3("homeView").classList.remove("hidden"), $3("workspace").classList.add("hidden"), category === "all" && !state2.query && ($3("deskNav").scrollLeft = 0), updateHeadings(), renderTools(), window.scrollTo(0, 0);
+    resetFiles(), state2.tool = null, state2.category = category, $4("homeView").classList.remove("hidden"), $4("workspace").classList.add("hidden"), category === "all" && !state2.query && ($4("deskNav").scrollLeft = 0), updateHeadings(), renderTools(), window.scrollTo(0, 0);
   }
   function renderSettings(values = {}) {
     let extraFields = state2.tool === "forms" ? editableFields().map((field3, index) => ({
@@ -52215,11 +53205,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       value: field3.type === "checkbox" ? String(field3.value) : field3.value || "",
       ...field3.type === "text" ? { maxLength: 1e4 } : { items: field3.type === "checkbox" ? [{ value: "true", labelKey: "advanced.formTrue" }, { value: "false", labelKey: "advanced.formFalse" }] : (field3.options || []).map((value) => ({ value, label: value })) }
     })) : [];
-    if (state2.tool === "forms" && state2.formFields.length > editableFields().length && extraFields.push({ component: "Text", text: t("advanced.formUnsupported", { names: state2.formFields.filter((field3) => !editableFields().includes(field3)).map((field3) => field3.name).join(", ") }) }), renderToolOptions($3("toolOptions"), state2.tool, { values, extraFields, onChange: (_values, event) => {
-      let next = readToolOptions($3("toolOptions"));
-      state2.tool === "ocr" && (event?.target?.name === "scale" && (explicitOcrScale = !0), !explicitOcrScale && ocrModeFor(next) !== ocrModeFor(state2.options) && (next.scale = String(defaultOcrScales[ocrModeFor(next)]), setControlValue("scale", next.scale, $3("toolOptions")))), !sameOptions(next, state2.options) && (state2.options = next, event?.target?.name === "range" && (state2.selection = null, renderSourcePages()), scheduleCandidate());
-    } }), state2.options = readToolOptions($3("toolOptions")), state2.tool === "ocr") {
-      let host = $3("toolOptions").querySelector('[data-field="smartCorrection"]');
+    if (state2.tool === "forms" && state2.formFields.length > editableFields().length && extraFields.push({ component: "Text", text: t("advanced.formUnsupported", { names: state2.formFields.filter((field3) => !editableFields().includes(field3)).map((field3) => field3.name).join(", ") }) }), renderToolOptions($4("toolOptions"), state2.tool, { values, extraFields, onChange: (_values, event) => {
+      let next = readToolOptions($4("toolOptions"));
+      state2.tool === "ocr" && (event?.target?.name === "scale" && (explicitOcrScale = !0), !explicitOcrScale && ocrModeFor(next) !== ocrModeFor(state2.options) && (next.scale = String(defaultOcrScales[ocrModeFor(next)]), setControlValue("scale", next.scale, $4("toolOptions")))), !sameOptions(next, state2.options) && (state2.options = next, event?.target?.name === "range" && (state2.selection = null, renderSourcePages()), scheduleCandidate());
+    } }), state2.options = readToolOptions($4("toolOptions")), state2.tool === "ocr") {
+      let host = $4("toolOptions").querySelector('[data-field="smartCorrection"]');
       if (sensitive) {
         host.append(node2("p", "help", t("personal.sensitive")));
         return;
@@ -52231,10 +53221,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function openTool(id) {
     if (state2.busy || state2.loading) {
-      notify(w("busy"));
+      notify(w2("busy"));
       return;
     }
-    resetFiles(), state2.tool = id, state2.options = {}, explicitOcrScale = !1, $3("homeView").classList.add("hidden"), $3("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $3("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", id === "scan" && ($3("fileInput").accept += ",video/*,.mp4,.webm,.mov"), $3("fileInput").multiple = !!currentTool().multiple, scanner.open(id === "scan"), setButtonLabel($3("runBtn"), id === "scan" ? "scan.output" : "work.generate"), $3("reverseBtn").classList.toggle("hidden", id !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
+    resetFiles(), state2.tool = id, state2.options = {}, explicitOcrScale = !1, $4("homeView").classList.add("hidden"), $4("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $4("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", id === "scan" && ($4("fileInput").accept += ",video/*,.mp4,.webm,.mov"), $4("fileInput").multiple = !!currentTool().multiple, scanner.open(id === "scan"), setButtonLabel($4("runBtn"), id === "scan" ? "scan.output" : "work.generate"), $4("reverseBtn").classList.toggle("hidden", id !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
   }
   async function addFiles(incoming, replaceId = null) {
     if (state2.busy || state2.loading || !state2.tool) return;
@@ -52247,11 +53237,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     let images = isImages(), html = currentTool().input === "html", format = officeFormat(), multiple = currentTool().multiple, valid = Array.from(incoming).filter((file) => format ? file.name.toLowerCase().endsWith("." + format) : html ? /\.html?$/i.test(file.name) || file.type === "text/html" : images ? /\.(png|jpe?g)$/i.test(file.name) || /^image\/(png|jpeg)$/.test(file.type) : /\.pdf$/i.test(file.name) || file.type === "application/pdf");
     if (!valid.length) {
-      notify(w(format ? "office.selectOffice" : images ? "selectImages" : "selectPdf", { format: format?.toUpperCase() }));
+      notify(w2(format ? "office.selectOffice" : images ? "selectImages" : "selectPdf", { format: format?.toUpperCase() }));
       return;
     }
     if (!multiple && valid.length > 1) {
-      notify(w("onePdf"));
+      notify(w2("onePdf"));
       return;
     }
     state2.loading = !0, refresh();
@@ -52261,12 +53251,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       for (let file of valid) {
         let existing = (multiple ? state2.files : []).concat(staged);
         if (state2.tool !== "compare" && state2.tool !== "scan" && existing.some((item) => item.name === file.name && item.bytes.length === file.size && item.modified === file.lastModified)) continue;
-        if (!file.size) throw new Error(w("emptyFile", { name: file.name }));
-        if (file.size > 100 * 1048576 || existing.reduce((sum, item) => sum + (item.id === replaceId ? 0 : item.bytes.length), 0) + file.size > 200 * 1048576) throw new Error(w("sizeLimit"));
+        if (!file.size) throw new Error(w2("emptyFile", { name: file.name }));
+        if (file.size > 100 * 1048576 || existing.reduce((sum, item) => sum + (item.id === replaceId ? 0 : item.bytes.length), 0) + file.size > 200 * 1048576) throw new Error(w2("sizeLimit"));
         status("reading", { name: file.name });
         let bytes2 = new Uint8Array(await file.arrayBuffer()), info;
         if (["decrypt", "repair"].includes(state2.tool)) {
-          if (!new TextDecoder("latin1").decode(bytes2.subarray(0, 1024)).includes("%PDF-")) throw new Error(w("invalidPdf"));
+          if (!new TextDecoder("latin1").decode(bytes2.subarray(0, 1024)).includes("%PDF-")) throw new Error(w2("invalidPdf"));
         } else !images && !html && !format && (info = await PDFTools.inspectPDF(bytes2));
         let type = format ? "application/vnd.openxmlformats-officedocument." + { docx: "wordprocessingml.document", xlsx: "spreadsheetml.sheet", pptx: "presentationml.presentation" }[format] : html ? "text/html" : images ? /\.png$/i.test(file.name) || file.type === "image/png" ? "image/png" : "image/jpeg" : "application/pdf";
         staged.push({ id: crypto.randomUUID(), name: file.name, bytes: bytes2, type, modified: file.lastModified, pageCount: info?.pageCount, range: "", url: null });
@@ -52279,7 +53269,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     } catch (error) {
       changed = !1, status("previewError", { message: localizedError(error) }, !0);
     } finally {
-      state2.loading = !1, $3("fileInput").value = "", refresh(), changed && scheduleCandidate();
+      state2.loading = !1, $4("fileInput").value = "", refresh(), changed && scheduleCandidate();
     }
   }
   function removeFile(index) {
@@ -52289,31 +53279,31 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function renderFiles() {
     state2.tool === "scan" && scanner.rebuild();
-    let root = $3("fileList");
+    let root = $4("fileList");
     destroyWithin(root), root.replaceChildren(), state2.files.forEach((file, index) => {
-      let row = node2("div", "file-row");
-      row.dataset.id = file.id, row.draggable = state2.files.length > 1, row.append(node2("span", "file-symbol", officeFormat()?.toUpperCase() || (isImages() ? "IMG" : currentTool().input === "html" ? "HTML" : "PDF")));
+      let row2 = node2("div", "file-row");
+      row2.dataset.id = file.id, row2.draggable = state2.files.length > 1, row2.append(node2("span", "file-symbol", officeFormat()?.toUpperCase() || (isImages() ? "IMG" : currentTool().input === "html" ? "HTML" : "PDF")));
       let meta = node2("div", "file-meta"), name = node2("div", "file-name", file.name);
-      if (name.dataset.userContent = "", meta.append(name), meta.append(node2("div", "file-detail", bytesLabel(file.bytes.length) + (file.pageCount ? " · " + w("pagesCount", { count: file.pageCount }) : ""))), state2.tool === "merge") {
+      if (name.dataset.userContent = "", meta.append(name), meta.append(node2("div", "file-detail", bytesLabel(file.bytes.length) + (file.pageCount ? " · " + w2("pagesCount", { count: file.pageCount }) : ""))), state2.tool === "merge") {
         let holder = node2("div", "file-range-control"), control = mountComponent("TextInput", holder, {
           value: file.range,
-          placeholder: w("rangePlaceholder"),
+          placeholder: w2("rangePlaceholder"),
           enableSecurity: !1,
           onChange: (value) => {
             file.range !== value && (file.range = value, scheduleCandidate());
           }
         });
-        control.input.setAttribute("aria-label", w("mergeRange", { name: file.name })), control.input.dataset.range = file.id, meta.append(holder);
+        control.input.setAttribute("aria-label", w2("mergeRange", { name: file.name })), control.input.dataset.range = file.id, meta.append(holder);
       }
-      row.append(meta);
+      row2.append(meta);
       let buttons2 = node2("div", "row-buttons");
-      state2.files.length > 1 && (action2(buttons2, "up", () => moveFile(index, -1), { disabled: index === 0 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "-1", "data-index": index, "aria-label": w("up", { name: file.name }) } }), action2(buttons2, "down", () => moveFile(index, 1), { disabled: index === state2.files.length - 1 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "1", "data-index": index, "aria-label": w("down", { name: file.name }) } })), action2(
+      state2.files.length > 1 && (action2(buttons2, "up", () => moveFile(index, -1), { disabled: index === 0 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "-1", "data-index": index, "aria-label": w2("up", { name: file.name }) } }), action2(buttons2, "down", () => moveFile(index, 1), { disabled: index === state2.files.length - 1 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "1", "data-index": index, "aria-label": w2("down", { name: file.name }) } })), action2(
         buttons2,
         "remove",
         () => removeFile(index),
-        { disabled: state2.busy, className: "icon-button remove", params: { name: file.name }, attributes: { "data-remove": index, "aria-label": w("remove", { name: file.name }) } }
-      ), row.append(buttons2), root.append(row);
-    }), label3($3("fileSummary"), state2.files.length ? "fileSummary" : "noFiles", { count: state2.files.length, size: bytesLabel(state2.files.reduce((sum, file) => sum + file.bytes.length, 0)) }), refresh();
+        { disabled: state2.busy, className: "icon-button remove", params: { name: file.name }, attributes: { "data-remove": index, "aria-label": w2("remove", { name: file.name }) } }
+      ), row2.append(buttons2), root.append(row2);
+    }), label3($4("fileSummary"), state2.files.length ? "fileSummary" : "noFiles", { count: state2.files.length, size: bytesLabel(state2.files.reduce((sum, file) => sum + file.bytes.length, 0)) }), refresh();
   }
   function moveFile(from, offset) {
     if (state2.busy || state2.loading) return;
@@ -52328,29 +53318,29 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return !value.trim() && state2.tool === "delete" ? [] : PDFTools.parseRange(value, state2.files[0].pageCount);
   }
   async function renderSourcePages() {
-    let token = ++state2.sourceToken, root = $3("pageGrid");
+    let token = ++state2.sourceToken, root = $4("pageGrid");
     destroyWithin(root), root.replaceChildren();
     let file = state2.files[0], visible = !!file && !officeFormat() && !["merge", "encrypt", "decrypt", "repair", "html", "compare", "scan"].includes(state2.tool);
-    if ($3("sourcePanel").classList.toggle("hidden", !visible), !visible) return;
+    if ($4("sourcePanel").classList.toggle("hidden", !visible), !visible) return;
     let images = isImages(), selected2 = [];
     try {
       images || (selected2 = selectedSourcePages());
     } catch {
     }
     let list = images ? state2.files.map((_, i) => i) : state2.tool === "reorder" ? state2.order : Array.from({ length: file.pageCount }, (_, i) => i);
-    $3("morePagesBtn").classList.toggle("hidden", list.length <= state2.previewLimit);
+    $4("morePagesBtn").classList.toggle("hidden", list.length <= state2.previewLimit);
     for (let [position2, page2] of list.slice(0, state2.previewLimit).entries()) {
       let card = node2("div", "page-card");
       card.dataset.page = page2;
       let image2 = new Image();
-      image2.alt = w("sourcePage", { page: page2 + 1 }), image2.loading = "lazy", card.append(image2), images && (image2.src = state2.files[page2].url);
+      image2.alt = w2("sourcePage", { page: page2 + 1 }), image2.loading = "lazy", card.append(image2), images && (image2.src = state2.files[page2].url);
       let pageLabel = node2("div", "page-label");
-      if (pageLabel.append(node2("span", "", w("sourcePage", { page: page2 + 1 }))), ["extract", "delete"].includes(state2.tool)) {
+      if (pageLabel.append(node2("span", "", w2("sourcePage", { page: page2 + 1 }))), ["extract", "delete"].includes(state2.tool)) {
         let host = node2("span", "page-select"), input2 = mountComponent("Checkbox", host, { checked: selected2.includes(page2), onChange: (checked) => {
           let set = new Set(selectedSourcePages());
-          checked ? set.add(page2) : set.delete(page2), state2.selection = Array.from(set).sort((a, b) => a - b), setControlValue("range", state2.selection.map((i) => i + 1).join(","), $3("toolOptions")), state2.options = readToolOptions($3("toolOptions")), scheduleCandidate();
+          checked ? set.add(page2) : set.delete(page2), state2.selection = Array.from(set).sort((a, b) => a - b), setControlValue("range", state2.selection.map((i) => i + 1).join(","), $4("toolOptions")), state2.options = readToolOptions($4("toolOptions")), scheduleCandidate();
         } }).element.querySelector("input");
-        input2.dataset.page = page2, input2.setAttribute("aria-label", w("selectPage", { page: page2 + 1 })), pageLabel.append(host);
+        input2.dataset.page = page2, input2.setAttribute("aria-label", w2("selectPage", { page: page2 + 1 })), pageLabel.append(host);
       }
       if (card.append(pageLabel), state2.tool === "reorder") {
         let actions2 = node2("div", "page-actions");
@@ -52371,13 +53361,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           if (token !== state2.sourceToken) return;
           card.querySelector("img").src = result.url;
         } catch {
-          token === state2.sourceToken && (card.querySelector("img").alt = w("previewUnsupported"));
+          token === state2.sourceToken && (card.querySelector("img").alt = w2("previewUnsupported"));
         }
       }
   }
   async function collectOptions() {
-    let values = readToolOptions($3("toolOptions"));
-    if (state2.options = values, !validateToolOptions($3("toolOptions"))) throw new Error(w("genericError"));
+    let values = readToolOptions($4("toolOptions"));
+    if (state2.options = values, !validateToolOptions($4("toolOptions"))) throw new Error(w2("genericError"));
     let options = { ...values, locale: getLanguage() };
     if (state2.tool === "ocr") {
       if (options.ocrMode = ocrModeFor(values), delete options.handwritingModel, options.ocrMode !== "glm" && delete options.glmPack, options.ocrMode !== "handwriting")
@@ -52392,28 +53382,28 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     if (["extract", "delete"].includes(state2.tool)) {
       let selected2 = selectedSourcePages();
-      if (!selected2.length) throw new Error(w("rangeError"));
+      if (!selected2.length) throw new Error(w2("rangeError"));
       options.indices = selected2;
     }
-    if (state2.tool === "reorder" && (options.indices = state2.order.slice()), state2.tool === "encrypt" && options.password !== options.confirmPassword) throw new Error(w("passwordMismatch"));
+    if (state2.tool === "reorder" && (options.indices = state2.order.slice()), state2.tool === "encrypt" && options.password !== options.confirmPassword) throw new Error(w2("passwordMismatch"));
     if (state2.tool === "watermark" && options.watermarkType === "image") {
       let image2 = values.watermarkImage || values.imageFile;
-      if (!(image2 instanceof File)) throw new Error(w("selectImages"));
-      if (image2.size > 20 * 1048576) throw new Error(w("watermarkSizeError"));
+      if (!(image2 instanceof File)) throw new Error(w2("selectImages"));
+      if (image2.size > 20 * 1048576) throw new Error(w2("watermarkSizeError"));
       options.imageBytes = new Uint8Array(await image2.arrayBuffer()), options.imageType = image2.type || (/\.png$/i.test(image2.name) ? "image/png" : "image/jpeg");
     }
     if (state2.tool === "edit" && options.kind === "image" || state2.tool === "sign") {
       let image2 = state2.tool === "sign" ? values.signatureImage : values.editImage;
-      if (!(image2 instanceof File)) throw new Error(w("selectImages"));
-      if (image2.size > 20 * 1048576) throw new Error(w("watermarkSizeError"));
+      if (!(image2 instanceof File)) throw new Error(w2("selectImages"));
+      if (image2.size > 20 * 1048576) throw new Error(w2("watermarkSizeError"));
       let key = state2.tool === "sign" ? "signature" : "image";
       options[key + "Bytes"] = new Uint8Array(await image2.arrayBuffer()), options[key + "Type"] = image2.type || (/\.png$/i.test(image2.name) ? "image/png" : "image/jpeg");
     }
     return state2.tool === "forms" && (options.formValues = Object.fromEntries(editableFields().map((field3, index) => [field3.name, field3.type === "checkbox" ? values["form-" + index] === "true" : values["form-" + index]])), options.flatten = values.flatten === "true"), options;
   }
   function scheduleCandidate() {
-    if (invalidatePreview(), $3("previewPanel").classList.toggle("hidden", !state2.files.length), !state2.files.length) {
-      $3("sourcePanel").classList.add("hidden");
+    if (invalidatePreview(), $4("previewPanel").classList.toggle("hidden", !state2.files.length), !state2.files.length) {
+      $4("sourcePanel").classList.add("hidden");
       return;
     }
     if (isExplicit()) {
@@ -52433,11 +53423,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (revision !== state2.revision || controller.signal.aborted) return !1;
       let engineName = currentTool().engine, engine;
       if (engineName === "officeExport") {
-        showResource({ resource: { phase: "office-export-library" }, formatMessage: () => w("exportLoading") });
+        showResource({ resource: { phase: "office-export-library" }, formatMessage: () => w2("exportLoading") });
         try {
           engine = await Promise.resolve().then(() => (init_pdf_office_export(), pdf_office_export_exports));
         } catch {
-          throw new Error(w("reverse.unavailable"));
+          throw new Error(w2("reverse.unavailable"));
         }
         if (revision !== state2.revision || controller.signal.aborted) return !1;
       } else
@@ -52448,7 +53438,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         options,
         signal: controller.signal,
         onProgress: (item) => {
-          revision !== state2.revision || controller.signal.aborted || (showResource(item.resource ? item : null), $3("progressArea").classList.toggle("hidden", !!item.resource), setProgress(item.total ? 100 * item.current / item.total : 0), !item.resource && (engineName === "ocr" && item.message ? previewStatus("ocrProgress", { message: item.message }) : ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message })));
+          revision !== state2.revision || controller.signal.aborted || (showResource(item.resource ? item : null), $4("progressArea").classList.toggle("hidden", !!item.resource), setProgress(item.total ? 100 * item.current / item.total : 0), !item.resource && (engineName === "ocr" && item.message ? previewStatus("ocrProgress", { message: item.message }) : ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message })));
         }
       });
       if (controller.signal.aborted || revision !== state2.revision) return !1;
@@ -52462,68 +53452,68 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       state2.candidate = results, state2.previewRevision = revision, state2.outputIndex = 0, state2.pageIndex = state2.tool === "scan" ? scanner.pageIndex() : 0, renderOutputSelector();
       let rendered = await renderCandidatePage();
       if (revision !== state2.revision) return !1;
-      if (rendered === !1 && ["ocr", "officeExport"].includes(engineName)) throw new Error(w(engineName === "ocr" ? "previewUnsupported" : "reverse.previewFailed"));
+      if (rendered === !1 && ["ocr", "officeExport"].includes(engineName)) throw new Error(w2(engineName === "ocr" ? "previewUnsupported" : "reverse.previewFailed"));
       return explicit || status("ready"), !0;
     } catch (error) {
       if (revision !== state2.revision || controller.signal.aborted) return !1;
       state2.candidate = [], state2.previewRevision = -1, state2.rendered = null;
-      let errorParams = currentTool().engine === "officeExport" && error.code?.startsWith("PDF_OFFICE_") ? { messageKey: `reverse.errors.${error.code.slice(11)}`, messageParams: error.params } : { message: error.code === "OFFICE_ENGINE_UNAVAILABLE" ? w("office.officeUnavailable") : error.code === "OFFICE_ISOLATION_REQUIRED" ? w("office.officeIsolation") : state2.tool === "repair" ? w("advanced.repairError") : ["advanced", "ocr", "office", "officeExport"].includes(currentTool().engine) ? error.message : localizedError(error) };
+      let errorParams = currentTool().engine === "officeExport" && error.code?.startsWith("PDF_OFFICE_") ? { messageKey: `reverse.errors.${error.code.slice(11)}`, messageParams: error.params } : { message: error.code === "OFFICE_ENGINE_UNAVAILABLE" ? w2("office.officeUnavailable") : error.code === "OFFICE_ISOLATION_REQUIRED" ? w2("office.officeIsolation") : state2.tool === "repair" ? w2("advanced.repairError") : ["advanced", "ocr", "office", "officeExport"].includes(currentTool().engine) ? error.message : localizedError(error) };
       return previewStatus("previewError", errorParams), status("previewError", errorParams, !0), !1;
     } finally {
       revision === state2.revision && (showResource(null), state2.preparing = !1, state2.candidateController = null, refresh());
     }
   }
   function renderOutputSelector() {
-    if (destroyWithin($3("previewOutputControl")), $3("previewOutputControl").replaceChildren(), state2.candidate.length < 2) return;
-    let control = mountComponent("Dropdown", $3("previewOutputControl"), {
+    if (destroyWithin($4("previewOutputControl")), $4("previewOutputControl").replaceChildren(), state2.candidate.length < 2) return;
+    let control = mountComponent("Dropdown", $4("previewOutputControl"), {
       items: state2.candidate.map((result, value) => ({ value: String(value), label: result.name })),
       value: String(state2.outputIndex),
       onChange: (value) => {
         state2.outputIndex = Number(value), state2.pageIndex = 0, renderCandidatePage();
       }
     });
-    control.element.id = "previewOutputSelect", control.element.setAttribute("aria-label", w("previewDocument"));
+    control.element.id = "previewOutputSelect", control.element.setAttribute("aria-label", w2("previewDocument"));
   }
   function showPageNumber(pageIndex, pageCount) {
-    label3($3("previewPageLabel"), "previewPage", { page: pageIndex + 1, total: pageCount }), setDisabled($3("previewPrevBtn"), pageIndex === 0), setDisabled($3("previewNextBtn"), pageIndex === pageCount - 1);
+    label3($4("previewPageLabel"), "previewPage", { page: pageIndex + 1, total: pageCount }), setDisabled($4("previewPrevBtn"), pageIndex === 0), setDisabled($4("previewNextBtn"), pageIndex === pageCount - 1);
   }
   function clearOcrReview() {
-    let root = $3("ocrReview");
+    let root = $4("ocrReview");
     destroyWithin(root), root.replaceChildren(), root.classList.add("hidden");
   }
   function renderOcrReview(review, pageIndex, textView) {
     if (clearOcrReview(), !review) return;
-    let root = $3("ocrReview"), changes = review.changes[pageIndex];
+    let root = $4("ocrReview"), changes = review.changes[pageIndex];
     if (review.allowLearning && showLesson(root, review, pageIndex, textView.textContent, (lesson) => {
       updateOcrReview("personalTeach", { ...lesson, pageIndex });
     }), !review.total) {
       root.classList.toggle("hidden", !root.childElementCount);
       return;
     }
-    let count = review.total - review.skipped.size, header = node2("div", "ocr-review-header"), title = node2("strong", "", w("ocrReviewTitle", { count, total: review.total }));
+    let count = review.total - review.skipped.size, header = node2("div", "ocr-review-header"), title = node2("strong", "", w2("ocrReviewTitle", { count, total: review.total }));
     title.id = "ocrReviewTitle", header.append(title);
     for (let [key, disabled] of [["ocrRevertAll", !count], ["ocrApplyAll", !review.skipped.size]]) {
       let button6 = action2(header, key, () => updateOcrReview(key), { attributes: { id: key }, disabled });
       disabled && (button6.element.dataset.noChange = "");
     }
-    if (root.append(header, node2("p", "help", w(changes.length ? "ocrReviewHint" : "ocrReviewEmpty"))), root.classList.remove("hidden"), !changes.length) return;
+    if (root.append(header, node2("p", "help", w2(changes.length ? "ocrReviewHint" : "ocrReviewEmpty"))), root.classList.remove("hidden"), !changes.length) return;
     let text3 = textView.textContent.split(`
 `), fragment = document.createDocumentFragment(), next = 0;
-    text3.forEach((line, row) => {
-      if (row && fragment.append(`
-`), changes[next]?.row !== row) {
+    text3.forEach((line, row2) => {
+      if (row2 && fragment.append(`
+`), changes[next]?.row !== row2) {
         fragment.append(line);
         return;
       }
       let group3 = node2("div", "ocr-review-line");
-      group3.append(node2("span", "", w("ocrReviewLine", { line: row + 1 }))), root.append(group3);
+      group3.append(node2("span", "", w2("ocrReviewLine", { line: row2 + 1 }))), root.append(group3);
       let chars = Array.from(line), start = 0;
-      for (; changes[next]?.row === row; ) {
-        let { id, column, original, corrected } = changes[next++], applied = !review.skipped.has(id), key = applied ? "ocrRevert" : "ocrApply", params = { line: row + 1, position: column + 1, original, corrected }, mark2 = node2("mark", applied ? "ocr-applied" : "ocr-reverted", chars[column]);
+      for (; changes[next]?.row === row2; ) {
+        let { id, column, original, corrected } = changes[next++], applied = !review.skipped.has(id), key = applied ? "ocrRevert" : "ocrApply", params = { line: row2 + 1, position: column + 1, original, corrected }, mark2 = node2("mark", applied ? "ocr-applied" : "ocr-reverted", chars[column]);
         mark2.title = original + " → " + corrected, fragment.append(chars.slice(start, column).join(""), mark2), start = column + 1, action2(group3, key, () => updateOcrReview(id), {
           params,
           symbol: (applied ? "✓ " : "") + mark2.title,
-          attributes: { "data-ocr-change": id, "aria-pressed": String(applied), title: w(key, params) }
+          attributes: { "data-ocr-change": id, "aria-pressed": String(applied), title: w2(key, params) }
         });
       }
       fragment.append(chars.slice(start).join(""));
@@ -52546,7 +53536,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let cancelled = error.name === "AbortError", key = cancelled ? "cancelled" : "ocrReviewFailed";
       status(key, {}, !cancelled), previewStatus(key);
     } finally {
-      state2.operationController = null, state2.busy = state2.preparing = !1, refresh(), $3("ocrReview").querySelector('[data-ocr-change="' + id + '"]')?.focus({ preventScroll: !0 });
+      state2.operationController = null, state2.busy = state2.preparing = !1, refresh(), $4("ocrReview").querySelector('[data-ocr-change="' + id + '"]')?.focus({ preventScroll: !0 });
     }
   }
   async function renderCandidatePage() {
@@ -52555,73 +53545,73 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let warningEngine = state2.options.officeMode === "full" ? window.PDFOfficeFull : window.PDFOfficeLite, officeExport = currentTool().engine === "officeExport";
     officeExport && (state2.rendered = null);
     let warnings2 = officeExport ? (result.warningKeys || []).filter((key) => key !== "reverse.warnings.layout" || state2.tool === "pdf-pptx").map((key) => t(key, { pages: (result.skippedPages || []).join(", ") })) : result.warningKeys && warningEngine?.translateWarnings ? warningEngine.translateWarnings(result.warningKeys, getLanguage()) : result.warnings || [];
-    $3("resultWarnings").textContent = warnings2.join(`
+    $4("resultWarnings").textContent = warnings2.join(`
 `);
-    let officeHost = $3("resultPreviewOffice");
+    let officeHost = $4("resultPreviewOffice");
     officeHost.classList.add("hidden"), officeExport && (officeHost.replaceChildren(), delete officeHost.dataset.pageIndex);
-    let img = $3("resultPreviewImg");
-    img.classList.add("hidden"), $3("resultPreviewText").classList.add("hidden"), $3("previewEmpty").classList.remove("hidden"), previewStatus("previewBuilding");
+    let img = $4("resultPreviewImg");
+    img.classList.add("hidden"), $4("resultPreviewText").classList.add("hidden"), $4("previewEmpty").classList.remove("hidden"), previewStatus("previewBuilding");
     try {
       if (state2.tool === "encrypt") {
-        label3($3("previewEmpty"), "protectedPreview"), previewStatus("protectedPreview"), $3("previewPageLabel").textContent = "", setDisabled($3("previewPrevBtn"), !0), setDisabled($3("previewNextBtn"), !0), state2.rendered = null;
+        label3($4("previewEmpty"), "protectedPreview"), previewStatus("protectedPreview"), $4("previewPageLabel").textContent = "", setDisabled($4("previewPrevBtn"), !0), setDisabled($4("previewNextBtn"), !0), state2.rendered = null;
         return;
       }
       let pdf = result.mime === "application/pdf";
       if (state2.tool === "ocr") {
-        let pageCount = result.ocrTextPages.length, pageIndex2 = Math.min(state2.pageIndex, pageCount - 1), text3 = result.ocrTextPages[pageIndex2], hasText = text3.trim().length > 0, textView = $3("resultPreviewText");
-        return textView.textContent = text3, renderOcrReview(result.ocrReview, pageIndex2, textView), textView.classList.toggle("hidden", !hasText), $3("previewEmpty").classList.toggle("hidden", hasText), hasText || label3($3("previewEmpty"), "ocrPreviewEmptyPage"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount, text: text3 }, showPageNumber(pageIndex2, pageCount), previewStatus(state2.operationController?.signal.aborted ? "cancelled" : "ocrPreviewHint"), !0;
+        let pageCount = result.ocrTextPages.length, pageIndex2 = Math.min(state2.pageIndex, pageCount - 1), text3 = result.ocrTextPages[pageIndex2], hasText = text3.trim().length > 0, textView = $4("resultPreviewText");
+        return textView.textContent = text3, renderOcrReview(result.ocrReview, pageIndex2, textView), textView.classList.toggle("hidden", !hasText), $4("previewEmpty").classList.toggle("hidden", hasText), hasText || label3($4("previewEmpty"), "ocrPreviewEmptyPage"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount, text: text3 }, showPageNumber(pageIndex2, pageCount), previewStatus(state2.operationController?.signal.aborted ? "cancelled" : "ocrPreviewHint"), !0;
       }
       if (officeExport) {
         let { readOfficePreview: readOfficePreview2 } = await Promise.resolve().then(() => (init_office_export_preview(), office_export_preview_exports)), format = state2.tool.slice(4), preview = await readOfficePreview2(result, format), pageIndex2 = Math.min(state2.pageIndex, preview.count - 1), { element, name } = await preview.render(pageIndex2);
-        return token !== state2.previewToken || revision !== state2.revision ? void 0 : (element.hasChildNodes() || (element.textContent = w("reverse.emptyPage")), officeHost.replaceChildren(element), officeHost.dataset.pageIndex = String(pageIndex2), officeHost.classList.remove("hidden"), $3("previewEmpty").classList.add("hidden"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount: preview.count, format, text: element.textContent }, label3($3("previewPageLabel"), "reverse." + format + "Page", { page: pageIndex2 + 1, total: preview.count, name }), setDisabled($3("previewPrevBtn"), pageIndex2 === 0), setDisabled($3("previewNextBtn"), pageIndex2 === preview.count - 1), format === "xlsx" ? updateSheetNavigation() : previewStatus("reverse.preview"), !0);
+        return token !== state2.previewToken || revision !== state2.revision ? void 0 : (element.hasChildNodes() || (element.textContent = w2("reverse.emptyPage")), officeHost.replaceChildren(element), officeHost.dataset.pageIndex = String(pageIndex2), officeHost.classList.remove("hidden"), $4("previewEmpty").classList.add("hidden"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount: preview.count, format, text: element.textContent }, label3($4("previewPageLabel"), "reverse." + format + "Page", { page: pageIndex2 + 1, total: preview.count, name }), setDisabled($4("previewPrevBtn"), pageIndex2 === 0), setDisabled($4("previewNextBtn"), pageIndex2 === preview.count - 1), format === "xlsx" ? updateSheetNavigation() : previewStatus("reverse.preview"), !0);
       }
       if (result.mime.startsWith("text/")) {
         let text3 = new TextDecoder().decode(result.bytes);
-        $3("resultPreviewText").textContent = text3, $3("resultPreviewText").classList.remove("hidden"), $3("previewEmpty").classList.add("hidden"), state2.rendered = { resultIndex: state2.outputIndex, pageIndex: 0, text: text3 }, $3("previewPageLabel").textContent = "", setDisabled($3("previewPrevBtn"), !0), setDisabled($3("previewNextBtn"), !0), previewStatus("previewReady");
+        $4("resultPreviewText").textContent = text3, $4("resultPreviewText").classList.remove("hidden"), $4("previewEmpty").classList.add("hidden"), state2.rendered = { resultIndex: state2.outputIndex, pageIndex: 0, text: text3 }, $4("previewPageLabel").textContent = "", setDisabled($4("previewPrevBtn"), !0), setDisabled($4("previewNextBtn"), !0), previewStatus("previewReady");
         return;
       }
       let info = pdf ? await PDFTools.inspectPDF(result.bytes) : { pageCount: 1 }, pageIndex = Math.min(state2.pageIndex, info.pageCount - 1), scale = 1, url;
       if (pdf ? url = (await PDFTools.thumbnail(result.bytes, pageIndex, scale)).url : url = await new Promise((resolve, reject) => {
         let reader = new FileReader();
         reader.onload = () => resolve(reader.result), reader.onerror = reject, reader.readAsDataURL(new Blob([result.bytes], { type: result.mime }));
-      }), token !== state2.previewToken || revision !== state2.revision || (img.src = url, img.alt = w("previewPage", { page: pageIndex + 1, total: info.pageCount }), await img.decode(), token !== state2.previewToken || revision !== state2.revision)) return;
-      state2.pageIndex = pageIndex, state2.rendered = { resultIndex: state2.outputIndex, pageIndex, scale, url }, img.classList.remove("hidden"), $3("previewEmpty").classList.add("hidden"), showPageNumber(pageIndex, info.pageCount), previewStatus("previewReady");
+      }), token !== state2.previewToken || revision !== state2.revision || (img.src = url, img.alt = w2("previewPage", { page: pageIndex + 1, total: info.pageCount }), await img.decode(), token !== state2.previewToken || revision !== state2.revision)) return;
+      state2.pageIndex = pageIndex, state2.rendered = { resultIndex: state2.outputIndex, pageIndex, scale, url }, img.classList.remove("hidden"), $4("previewEmpty").classList.add("hidden"), showPageNumber(pageIndex, info.pageCount), previewStatus("previewReady");
     } catch (error) {
       if (token === state2.previewToken && revision === state2.revision)
-        return state2.rendered = null, previewStatus("previewError", { message: officeExport ? w("reverse.previewFailed") : localizedError(error) }), !1;
+        return state2.rendered = null, previewStatus("previewError", { message: officeExport ? w2("reverse.previewFailed") : localizedError(error) }), !1;
     }
   }
   function updateSheetNavigation() {
-    let host = $3("resultPreviewOffice");
+    let host = $4("resultPreviewOffice");
     if (state2.tool !== "pdf-xlsx" || !host.clientWidth || !host.firstElementChild) return;
     let scrollable = host.scrollWidth > host.clientWidth + 1;
     host.tabIndex = scrollable ? 0 : -1, previewStatus(scrollable ? "reverse.sheetScroll" : "reverse.preview");
   }
-  "ResizeObserver" in window && new ResizeObserver(updateSheetNavigation).observe($3("resultPreviewOffice"));
+  "ResizeObserver" in window && new ResizeObserver(updateSheetNavigation).observe($4("resultPreviewOffice"));
   async function run() {
     if (!(state2.busy || state2.loading || !state2.files.length)) {
       state2.busy = !0, refresh();
       try {
-        if ((state2.tool === "ocr" || ["office", "officeExport"].includes(currentTool().engine) && state2.previewRevision !== state2.revision) && ($3("previewTitle").focus({ preventScroll: !0 }), $3("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
+        if ((state2.tool === "ocr" || ["office", "officeExport"].includes(currentTool().engine) && state2.previewRevision !== state2.revision) && ($4("previewTitle").focus({ preventScroll: !0 }), $4("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
         if (state2.results = state2.candidate.slice(), renderResults(), status("prepared", { count: state2.results.length }), isSecurity())
-          for (let name of ["password", "ownerPassword", "confirmPassword"]) setControlValue(name, "", $3("toolOptions"));
-        state2.tool !== "ocr" && $3("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          for (let name of ["password", "ownerPassword", "confirmPassword"]) setControlValue(name, "", $4("toolOptions"));
+        state2.tool !== "ocr" && $4("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       } finally {
         state2.busy = !1, refresh();
       }
     }
   }
   function renderResults() {
-    let root = $3("resultList");
-    destroyWithin(root), root.replaceChildren(), $3("resultPanel").classList.toggle("hidden", !state2.results.length), $3("zipBtn").classList.toggle("hidden", state2.results.length < 2), state2.results.forEach((result, index) => {
-      let row = node2("div", "file-row");
-      row.append(node2("span", "file-symbol", result.name.split(".").pop().toUpperCase()));
+    let root = $4("resultList");
+    destroyWithin(root), root.replaceChildren(), $4("resultPanel").classList.toggle("hidden", !state2.results.length), $4("zipBtn").classList.toggle("hidden", state2.results.length < 2), state2.results.forEach((result, index) => {
+      let row2 = node2("div", "file-row");
+      row2.append(node2("span", "file-symbol", result.name.split(".").pop().toUpperCase()));
       let meta = node2("div", "file-meta"), name = node2("div", "file-name", result.name);
-      name.dataset.userContent = "", meta.append(name, node2("div", "file-detail", bytesLabel(result.bytes.length))), row.append(meta), action2(row, "save", () => saveResult(result), { attributes: { "data-save": index } }), state2.tool === "scan" && action2(row, "scan.send", () => {
+      name.dataset.userContent = "", meta.append(name, node2("div", "file-detail", bytesLabel(result.bytes.length))), row2.append(meta), action2(row2, "save", () => saveResult(result), { attributes: { "data-save": index } }), state2.tool === "scan" && action2(row2, "scan.send", () => {
         if (state2.busy || state2.loading) return;
         let pdf = new File([result.bytes], result.name, { type: "application/pdf" });
         openTool("ocr"), addFiles([pdf]);
-      }, { attributes: { id: "scanToOcr" } }), root.append(row);
+      }, { attributes: { id: "scanToOcr" } }), root.append(row2);
     });
   }
   function safeFilename(name) {
@@ -52630,20 +53620,20 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function saveResult(result) {
     if (state2.busy || state2.loading) return;
     let url = URL.createObjectURL(new Blob([result.bytes], { type: result.mime })), anchor = document.createElement("a");
-    anchor.href = url, anchor.download = safeFilename(result.name), document.body.append(anchor), anchor.click(), anchor.remove(), setTimeout(() => URL.revokeObjectURL(url), 6e4), notify(w("downloading"));
+    anchor.href = url, anchor.download = safeFilename(result.name), document.body.append(anchor), anchor.click(), anchor.remove(), setTimeout(() => URL.revokeObjectURL(url), 6e4), notify(w2("downloading"));
   }
   async function saveZip() {
     if (!(state2.busy || state2.results.length < 2)) {
       state2.busy = !0, state2.operationController = new AbortController(), setProgress(0), refresh(), status("zipping");
       try {
-        let zip = new JSZip(), names = /* @__PURE__ */ new Set();
+        let zip = new JSZip(), names2 = /* @__PURE__ */ new Set();
         state2.results.forEach((result, index) => {
           let name = safeFilename(result.name);
-          names.has(name) && (name = index + 1 + "_" + name), names.add(name), zip.file(name, result.bytes);
+          names2.has(name) && (name = index + 1 + "_" + name), names2.add(name), zip.file(name, result.bytes);
         });
-        let bytes2 = await zip.generateAsync({ type: "uint8array", compression: "STORE" }, (progress2) => {
+        let bytes2 = await zip.generateAsync({ type: "uint8array", compression: "STORE" }, (progress3) => {
           if (state2.operationController.signal.aborted) throw new DOMException("", "AbortError");
-          setProgress(progress2.percent);
+          setProgress(progress3.percent);
         });
         state2.busy = !1, saveResult({ name: safeFilename((state2.options.outputName || "Paperdesk") + ".zip"), bytes: bytes2, mime: "application/zip" }), status("zipReady");
       } catch (error) {
@@ -52654,96 +53644,96 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   }
   function mountSearch() {
-    destroyWithin($3("searchControl")), $3("searchControl").replaceChildren(), searchControl = mountComponent("TextInput", $3("searchControl"), { type: "search", value: state2.query, placeholder: w("search"), enableSecurity: !1, onChange: (value) => {
+    destroyWithin($4("searchControl")), $4("searchControl").replaceChildren(), searchControl = mountComponent("TextInput", $4("searchControl"), { type: "search", value: state2.query, placeholder: w2("search"), enableSecurity: !1, onChange: (value) => {
       state2.query = value, renderTools();
-    } }), searchControl.input.id = "toolSearch", searchControl.input.setAttribute("aria-label", w("search"));
+    } }), searchControl.input.id = "toolSearch", searchControl.input.setAttribute("aria-label", w2("search"));
   }
   function applyTheme(theme3) {
-    document.documentElement.dataset.theme = theme3, setButtonLabel($3("themeBtn"), theme3 === "dark" ? "work.light" : "work.dark"), $3("themeBtn").setAttribute("aria-pressed", String(theme3 === "dark"));
+    document.documentElement.dataset.theme = theme3, setButtonLabel($4("themeBtn"), theme3 === "dark" ? "work.light" : "work.dark"), $4("themeBtn").setAttribute("aria-pressed", String(theme3 === "dark"));
   }
   function languageChanged() {
-    if (translateDOM(document.body), mountSearch(), updateHeadings(), renderTools(), state2.tool === "scan" && setButtonLabel($3("runBtn"), "scan.output"), state2.tool) {
-      let values = readToolOptions($3("toolOptions"));
+    if (translateDOM(document.body), mountSearch(), updateHeadings(), renderTools(), state2.tool === "scan" && setButtonLabel($4("runBtn"), "scan.output"), state2.tool) {
+      let values = readToolOptions($4("toolOptions"));
       renderSettings(values), renderFiles(), renderSourcePages(), renderResults(), renderOutputSelector(), state2.candidate.length && renderCandidatePage();
     }
     status(state2.status.key, state2.status.params, state2.status.error), previewStatus(state2.previewStatus.key, state2.previewStatus.params), runningResource && showResource(runningResource), applyTheme(document.documentElement.dataset.theme || "light"), refresh();
   }
-  $3("resetFilter").onclick = () => {
-    state2.query = "", mountSearch(), showHome(), $3("toolSearch").focus({ preventScroll: !0 });
+  $4("resetFilter").onclick = () => {
+    state2.query = "", mountSearch(), showHome(), $4("toolSearch").focus({ preventScroll: !0 });
   };
-  $3("homeBtn").onclick = () => {
+  $4("homeBtn").onclick = () => {
     !state2.busy && !state2.loading && (state2.query = "", mountSearch()), showHome();
   };
-  $3("backBtn").onclick = () => showHome();
+  $4("backBtn").onclick = () => showHome();
   document.querySelector(".brand").onclick = (event) => {
     event.preventDefault(), showHome();
   };
-  $3("categoryNav").onclick = (event) => {
+  $4("categoryNav").onclick = (event) => {
     let button6 = event.target.closest("[data-category]");
     button6 && showHome(button6.dataset.category);
   };
-  $3("fileInput").onchange = (event) => addFiles(event.target.files);
-  $3("clearBtn").onclick = () => {
+  $4("fileInput").onchange = (event) => addFiles(event.target.files);
+  $4("clearBtn").onclick = () => {
     state2.busy || state2.loading || (resetFiles(), status("noFiles"));
   };
-  $3("dropzone").onkeydown = (event) => {
-    (event.key === "Enter" || event.key === " ") && (event.preventDefault(), $3("fileInput").click());
+  $4("dropzone").onkeydown = (event) => {
+    (event.key === "Enter" || event.key === " ") && (event.preventDefault(), $4("fileInput").click());
   };
-  for (let type of ["dragenter", "dragover"]) $3("dropzone").addEventListener(type, (event) => {
-    event.preventDefault(), $3("dropzone").classList.add("dragover");
+  for (let type of ["dragenter", "dragover"]) $4("dropzone").addEventListener(type, (event) => {
+    event.preventDefault(), $4("dropzone").classList.add("dragover");
   });
-  for (let type of ["dragleave", "drop"]) $3("dropzone").addEventListener(type, (event) => {
-    event.preventDefault(), $3("dropzone").classList.remove("dragover"), type === "drop" && addFiles(event.dataTransfer.files);
+  for (let type of ["dragleave", "drop"]) $4("dropzone").addEventListener(type, (event) => {
+    event.preventDefault(), $4("dropzone").classList.remove("dragover"), type === "drop" && addFiles(event.dataTransfer.files);
   });
-  $3("fileList").ondragstart = (event) => {
+  $4("fileList").ondragstart = (event) => {
     if (state2.busy || state2.loading) {
       event.preventDefault();
       return;
     }
     draggedId = event.target.closest("[data-id]")?.dataset.id;
   };
-  $3("fileList").ondragover = (event) => event.preventDefault();
-  $3("fileList").ondrop = (event) => {
+  $4("fileList").ondragover = (event) => event.preventDefault();
+  $4("fileList").ondrop = (event) => {
     event.preventDefault();
     let target = event.target.closest("[data-id]")?.dataset.id, from = state2.files.findIndex((file) => file.id === draggedId), to = state2.files.findIndex((file) => file.id === target);
     from >= 0 && to >= 0 && moveFile(from, to - from), draggedId = null;
   };
-  $3("reverseBtn").onclick = () => {
+  $4("reverseBtn").onclick = () => {
     state2.busy || (state2.order.reverse(), renderSourcePages(), scheduleCandidate());
   };
-  $3("morePagesBtn").onclick = () => {
+  $4("morePagesBtn").onclick = () => {
     state2.previewLimit += 24, renderSourcePages();
   };
-  $3("settingsForm").onsubmit = (event) => event.preventDefault();
-  $3("runBtn").onclick = run;
-  $3("ocrStartBtn").onclick = run;
-  $3("showPreviewBtn").onclick = () => {
+  $4("settingsForm").onsubmit = (event) => event.preventDefault();
+  $4("runBtn").onclick = run;
+  $4("ocrStartBtn").onclick = run;
+  $4("showPreviewBtn").onclick = () => {
     if (state2.tool === "ocr") return run();
-    state2.tool === "scan" && !state2.preparing && state2.previewRevision !== state2.revision && scheduleCandidate(), $3("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    state2.tool === "scan" && !state2.preparing && state2.previewRevision !== state2.revision && scheduleCandidate(), $4("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  $3("cancelBtn").onclick = $3("resourceCancelBtn").onclick = () => {
+  $4("cancelBtn").onclick = $4("resourceCancelBtn").onclick = () => {
     if (state2.tool === "ocr" && state2.operationController) {
       state2.operationController.abort();
       return;
     }
     clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.operationController?.abort(), invalidatePreview(), status("cancelled"), previewStatus("cancelled");
   };
-  $3("previewPrevBtn").onclick = () => {
+  $4("previewPrevBtn").onclick = () => {
     state2.pageIndex > 0 && (state2.pageIndex--, renderCandidatePage());
   };
-  $3("previewNextBtn").onclick = () => {
+  $4("previewNextBtn").onclick = () => {
     state2.pageIndex++, renderCandidatePage();
   };
-  $3("helpBtn").onclick = () => $3("helpDialog").showModal();
-  $3("closeHelpBtn").onclick = () => $3("helpDialog").close();
-  $3("zipBtn").onclick = saveZip;
+  $4("helpBtn").onclick = () => $4("helpDialog").showModal();
+  $4("closeHelpBtn").onclick = () => $4("helpDialog").close();
+  $4("zipBtn").onclick = saveZip;
   var theme2 = "light";
   try {
     theme2 = localStorage.getItem("pdfToolbox.theme") === "dark" ? "dark" : "light";
   } catch {
   }
   applyTheme(theme2);
-  $3("themeBtn").onclick = () => {
+  $4("themeBtn").onclick = () => {
     let value = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     applyTheme(value);
     try {
@@ -52751,13 +53741,22 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     } catch {
     }
   };
-  mountLanguageSelector($3("languageControl"));
+  mountLanguageSelector($4("languageControl"));
   window.addEventListener("app-language-changed", languageChanged);
   mountSearch();
   updateHeadings();
   renderTools();
   refresh();
   initStudio();
+  var openTranslation = createTranslator();
+  $4("translateOpen").onclick = () => openTranslation();
+  $4("translateOcr").onclick = () => {
+    let result = state2.candidate[0];
+    if (state2.tool === "ocr" && result?.ocrTextPages && !state2.busy && !state2.loading && state2.previewRevision === state2.revision) {
+      let lang = state2.options.ocrMode === "handwriting" ? "chi_tra" : state2.options.language;
+      openTranslation(result.ocrTextPages, { eng: "en", jpn: "ja", chi_tra: "zh-Hant" }[lang] || "zh-Hant");
+    }
+  };
   initPrivacy();
   initWorkroom();
   initDesk();

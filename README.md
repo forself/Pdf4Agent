@@ -4,6 +4,17 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.15 離線翻譯 / Offline translation
+
+1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
+2. 用近期 Chrome 或 Edge 開啟 `index.html`，選「PDF 與文字翻譯」，設定原文與譯文語言，再選取翻譯包。可貼上文字或讀入一份 PDF。已有 OCR 預覽時，直接選「翻譯辨識結果」。先校閱原文，尤其是掃描頁。
+3. 按「開始翻譯」。繁中 ↔ 英文、日文 ↔ 英文直接翻譯。繁中 ↔ 日文先翻成英文，再翻到目標語言。兩段依序執行，時間較長，展開「英文中介文字」可逐頁核對。
+4. 校對譯文後可複製、下載 TXT 或 JSON，或預覽並下載 PDF。PDF 與 TXT 可選擇是否附原文。PDF 會重新排版，並依語言嵌入 Noto Sans TC、JP 的字形。JSON 固定收錄原文、譯文與適用的中介文字。關閉視窗會結束本次作業。
+
+Extract the main ZIP. Keep the [translation pack](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip) intact. Open `index.html` offline, choose **Translate PDF or text**, set the languages and select the model ZIP. Paste text, open a PDF or use **Translate OCR text**. English pairs use direct models. Traditional Chinese ↔ Japanese runs through English. Review the intermediate English and edit the result before exporting. PDF output reflows text, so it does not preserve the original images or layout. See [API](api/README.md), [MCP](mcp/README.md), [translation notices](licenses/translation/README.en.md) and [font notices](licenses/translation-font/README.en.md).
+
+開發者可將原始翻譯包放入 `dist/` 執行 `npm run test:translation`。重建時 `node scripts/translation-pack.mjs --build` 依[來源與雜湊清單](licenses/translation/SOURCES.json)下載上游檔案。一般使用者無須安裝 Node.js。詳見[翻譯授權](licenses/translation/README.zh-TW.md)與[字型授權](licenses/translation-font/README.zh-TW.md)。
+
 ## v1.14 即時翻書掃描與匯入影片
 
 解壓主程式，開啟 `index.html` →「掃描轉 PDF」。建議固定鏡頭，保持光線均勻，讓紙邊與桌面有明顯對比。每次翻頁後，手指移開正文，靜止約兩秒。

@@ -12,6 +12,28 @@
 
 Pass a version 1 plan object and workspace-relative PDF paths. Model ZIP descriptors go in `options.handwritingPack` or `options.glmPack`, alongside the plan. Only successful files are included in the output ZIP. Check warnings for individual failures. Local interactive dictionary settings are never read by MCP. To reuse rules exported from the dictionary dialog, pass `"dictionaryFile":{"path":"rules.json"}` inside the workflow options together with a PP model pack. Only smart PP handwriting accepts this optional 1 MiB attachment. It is read-only. [Guide / 操作說明](../WORKFLOWS.md) · [Plan / 範例](../api/examples/workflow.json)
 
+## 離線翻譯 / Offline translation
+
+將一份 PDF 與版本相符的 `Pdf4Agent-translation.zip` 放入工作目錄，再以以下參數呼叫 `pdf4agent.translate`。文件上限 64 MiB、200 頁及 50 萬字元。模型另有 256 MiB 額度，磁碟請預留一份模型暫存空間。
+
+```json
+{
+  "inputs": [{"path": "document.pdf"}],
+  "options": {
+    "source": "ja",
+    "target": "zh-Hant",
+    "translationPack": {"path": "Pdf4Agent-translation.zip"},
+    "format": "json"
+  }
+}
+```
+
+`source` 與 `target` 從 `zh-Hant`、`en`、`ja` 選兩個不同語言。中日互譯透過英文中轉，建議讀取 JSON 的 `pages[].pivot` 核對人名與數字。預設會在無文字頁面做 OCR，輸出重新排版的雙語 PDF。可傳入 `ocr: false` 跳過辨識，或用 `bilingual: false` 讓 PDF 或 TXT 僅輸出譯文。JSON 固定含原文。
+
+Call `pdf4agent.translate` with one PDF (64 MiB, 200 pages and 500,000 characters maximum) and the matching model ZIP (separate 256 MiB limit). Both paths must be relative to the workspace. Allow temporary space for one copy of the ZIP. Choose two different languages from `zh-Hant`, `en` and `ja`. Chinese ↔ Japanese uses English as an intermediate step. With `format: "json"`, each page includes the source, translation, OCR flag and any intermediate English text in `pivot`. The default is a reflowed bilingual PDF with OCR for pages without text. Set `ocr: false` to skip OCR and `bilingual: false` for translation-only `pdf` or `txt` output.
+
+Run `node tests/translation-agents.mjs` with the matching model ZIP in `dist/` to verify the cross-origin browser API and stdio MCP.
+
 ## 啟動
 
 需要 Node.js 22.15 或更新版本，以及已安裝的 Microsoft Edge、Google Chrome 或 Chromium。解壓完整專案即可執行，無須 `npm install`，也不會下載瀏覽器。

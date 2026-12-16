@@ -20,6 +20,29 @@ const {outputs, entries, warnings, errors} = await client.run({
 
 操作步驟、表單欄位與限制詳見[中英文指南](../WORKFLOWS.md)。部分失敗時仍會傳回成功項目的 ZIP，請檢查 `errors` 與 `warnings`。只傳入流程設定，另以本機檔案提供文件與模型。禁止在流程中嵌入程式碼或外部路徑。
 
+## Offline translation / 離線翻譯
+
+從 `(await client.getCatalog()).operations` 取得 `translate` 規格。請選一份 PDF 及此版本的獨立 `Pdf4Agent-translation.zip`，直接傳入瀏覽器的 File 或 Blob。模型上限 256 MiB，與文件額度分開計算。PDF 上限 64 MiB、200 頁、50 萬字元。
+
+Choose different `source` and `target` values from `zh-Hant`, `en` and `ja`. All six directions run locally. Chinese ↔ Japanese translates through English. Check the intermediate translation in JSON, especially for names and numbers. Supply one PDF (64 MiB, 200 pages and 500,000 characters maximum) and the matching model ZIP as a File or Blob (separate 256 MiB limit).
+
+```js
+// pdfFile and modelZip are from file inputs.
+const { outputs, warnings } = await client.run({
+  tool: 'translate',
+  files: [{ name: pdfFile.name, bytes: pdfFile }],
+  options: {
+    source: 'zh-Hant', target: 'ja', format: 'json',
+    translationPack: { name: modelZip.name, bytes: modelZip }
+  }
+}, { onProgress: ({phase, ratio}) => console.log(phase, ratio) });
+const { pages } = JSON.parse(new TextDecoder().decode(outputs[0].bytes));
+```
+
+預設 `ocr: true` 僅辨識沒有文字的頁面，`format: 'pdf'` 輸出重新排版的雙語文件。PDF 或 `txt` 可設 `bilingual: false` 只輸出譯文。中日互譯會先翻成英文，請核對人名與數字。`json` 固定保留每頁原文、譯文、OCR 狀態與中轉英文（若有）。
+
+By default, OCR runs on pages without text and the result is a bilingual, reflowed PDF. Set `ocr: false` to skip OCR or `bilingual: false` to omit the source from PDF and TXT. JSON always includes `page`, `source`, `ocr`, `translation` and, for Chinese ↔ Japanese, `pivot`. Check `warnings` for skipped pages or a two-stage translation.
+
 ## Same-origin or cross-origin client
 
 Serve the project over HTTP(S) to use the cross-origin JavaScript API. The standalone tool UI can open directly from `index.html` using its bundled file-mode engines. Keep `api/`, `js/`, `vendor/`, `fonts/`, `lib/` and `css/` at their original relative paths; copying only `api/` is insufficient.

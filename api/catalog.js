@@ -6,7 +6,7 @@ import { catalogs } from '../js/i18n/catalogs.js';
 
 export const PROTOCOL_VERSION = 1;
 export const API_VERSION = '1.0.0';
-export const LIMITS = Object.freeze({ maxFiles: 100, maxGlmPackBytes: 1024 * 1048576, maxFileBytes: 64 * 1048576, maxTotalBytes: 128 * 1048576, maxAttachmentBytes: 20 * 1048576, maxOutputBytes: 256 * 1048576, maxConcurrentJobs: 1 });
+export const LIMITS = Object.freeze({ maxFiles: 100, maxGlmPackBytes: 1024 * 1048576, maxTranslationPackBytes: 256 * 1048576, maxFileBytes: 64 * 1048576, maxTotalBytes: 128 * 1048576, maxAttachmentBytes: 20 * 1048576, maxOutputBytes: 256 * 1048576, maxConcurrentJobs: 1 });
 const copy = value => JSON.parse(JSON.stringify(value));
 const metadata = {
   merge: ['Merge PDF', 'Combine PDFs in input order; each input may specify its own 1-based page range.'],
@@ -109,12 +109,40 @@ function optionsFor(tool) {
   return schema;
 }
 function outputTypes(tool) { if (tool === 'pdf-images') return ['image/png', 'image/jpeg']; if (tool === 'extract-text') return ['text/plain']; if (tool === 'pdf-markdown') return ['text/markdown']; if (tool === 'pdf-docx') return [mimeByInput.docx[0]]; if (tool === 'pdf-xlsx') return [mimeByInput.xlsx[0]]; if (tool === 'pdf-pptx') return [mimeByInput.pptx[0]]; return ['application/pdf']; }
+function translationOperation() {
+  const languages = ['zh-Hant', 'en', 'ja'];
+  const optionsSchema = {
+    type: 'object', additionalProperties: false, required: ['source', 'target', 'translationPack'],
+    properties: {
+      source: { type: 'string', enum: languages },
+      target: { type: 'string', enum: languages },
+      translationPack: {
+        type: 'object', additionalProperties: false, required: ['name', 'bytes'],
+        properties: { name: copy(fileDefinition.properties.name), bytes: { type: 'object', description: 'A local File or Blob containing Pdf4Agent-translation.zip (maximum 256 MiB).' } }
+      },
+      ocr: { type: 'boolean', default: true, description: 'Use local OCR for pages without usable text.' },
+      bilingual: { type: 'boolean', default: true, description: 'Include the source in PDF or TXT. JSON always retains the source and any English intermediate text.' },
+      format: { type: 'string', enum: ['pdf', 'txt', 'json'], default: 'pdf' }
+    },
+    oneOf: languages.map(source => ({ properties: { source: { const: source }, target: { enum: languages.filter(target => target !== source) } } }))
+  };
+  const files = { type: 'array', minItems: 1, maxItems: 1, items: { $ref: '#/$defs/file' } };
+  return {
+    id: 'translate', title: 'Translate a PDF offline', engine: 'translate',
+    description: 'Translate one PDF (up to 200 pages and 500,000 characters) between Traditional Chinese, English and Japanese. Chinese to Japanese and Japanese to Chinese use English as an intermediate language. PDF output reflows text.',
+    inputTypes: ['application/pdf'], outputTypes: ['application/pdf', 'text/plain', 'application/json'],
+    fileConstraints: { minFiles: 1, maxFiles: 1, maxFileBytes: LIMITS.maxFileBytes, maxTotalBytes: LIMITS.maxTotalBytes },
+    optionsSchema,
+    inputSchema: { type: 'object', additionalProperties: false, required: ['tool', 'files', 'options'],
+      properties: { tool: { const: 'translate' }, files, options: optionsSchema }, $defs: { file: copy(fileDefinition) } }
+  };
+}
 export function getCatalog() {
   return {
     $schema: 'https://json-schema.org/draft/2020-12/schema', name: 'Pdf4Agent', apiVersion: API_VERSION, protocolVersion: PROTOCOL_VERSION, binaryTransport: 'transferable-arraybuffer', limits: LIMITS,
     methods: ['listTools', 'getCatalog', 'run', 'inspectPdf', 'capabilities', 'cancel'],
     source: { definitions: 'js/tool-config.js', options: ['js/tool-config.js', 'js/advanced-config.js', 'js/office-export-config.js'], generator: 'api/build-catalog.mjs' },
-    operations: [workflowSchema(LIMITS,copy(fileDefinition),optionsFor(toolDefinitions.find(t=>t.id==='ocr')))],
+    operations: [workflowSchema(LIMITS,copy(fileDefinition),optionsFor(toolDefinitions.find(t=>t.id==='ocr'))), translationOperation()],
     tools: toolDefinitions.map(tool => {
       const [title, description] = metadata[tool.id] || [tool.id, tool.id], optionsSchema = optionsFor(tool), maxFiles = tool.input === 'pdf-pair' ? 2 : tool.multiple ? LIMITS.maxFiles : 1, minFiles = tool.input === 'pdf-pair' ? 2 : 1;
       const files = { type: 'array', minItems: minFiles, maxItems: maxFiles, items: { $ref: '#/$defs/file' } };
@@ -166,6 +194,7 @@ export function normalizeOptions(id, input = {}) {
   }
   if (id === 'ocr' && !Object.hasOwn(input,'scale')) result.scale = defaultOcrScales[result.ocrMode];
   validate(result, tool.optionsSchema, 'options');
+  if (id === 'translate' && result.source === result.target) throw validationError('Choose different source and target languages.', 'options.target');
   if (id === 'encrypt' && input.confirmPassword !== undefined && result.password !== input.confirmPassword) throw validationError('Password confirmation does not match', 'options.confirmPassword');
   return result;
 }

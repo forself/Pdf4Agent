@@ -1,0 +1,472 @@
+{
+  "version": 1,
+  "hashAlgorithm": "SHA-256",
+  "originalFiles": {
+    "MPL-2.0.txt": {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/LICENSE",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    "MODEL-STATEMENT.txt": {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/69c16b73f5e907466799d79e14b8df2241479c41/README.md",
+      "bytes": 4533,
+      "sha256": "be23e8c6b368e8bda21ec6257b8027de1273f85bbca4886edc76bccf176d385a"
+    },
+    "firefox/moz.yaml": {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/48d55cf7ec80093903e2ef7f58b61a84a22ef716/toolkit/components/translations/bergamot-translator/moz.yaml",
+      "bytes": 1001,
+      "sha256": "42b4fcddfd421cfe4959c3a126f93aa2c5b26f5380b337a88be2fe336c2604c4"
+    },
+    "bergamot-translator.js": {
+      "url": "https://raw.githubusercontent.com/mozilla-firefox/firefox/48d55cf7ec80093903e2ef7f58b61a84a22ef716/toolkit/components/translations/bergamot-translator/bergamot-translator.js",
+      "bytes": 100187,
+      "sha256": "faff1ef6285b0d26f01787776fd49299dfb756ecb9688aa990c250e66797b47d"
+    }
+  },
+  "sourceTrees": {
+    "wasm": {
+      "revision": "1de4a085d3a7afb625c51a60aabb5ad298e4059f",
+      "fullSource": "https://github.com/mozilla/translations/tree/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference",
+      "localFileCount": 60,
+      "localSelection": "LICENSE, .gitmodules and inference/ excluding Marian, examples, tests, .gitignore, cleanup and test scripts. Submodules are external.",
+      "submodules": {
+        "inference/3rd_party/emsdk": "2346baa7bb44a4a0571cc75f1986ab9aaa35aa03",
+        "inference/3rd_party/ssplit-cpp": "a311f9865ade34db1e8e080e6cc146f55dafb067",
+        "inference/marian-fork/src/3rd_party/fbgemm": "0e33146d3e7f070c7de9494efef49147a9d20558",
+        "inference/marian-fork/src/3rd_party/intgemm": "f7401513da71758dacce52fed1c7855549abee59",
+        "inference/marian-fork/src/3rd_party/nccl": "7d3486128ebc865b9f2cad63a5cfd3a8f6abcb5a",
+        "inference/marian-fork/src/3rd_party/onnxjs": "924924b08e9596b41aeebada4a172f026be95f5a",
+        "inference/marian-fork/src/3rd_party/ruy": "2d950b3bfa7ebfbe7a97ecb44b1cc4da5ac1d6f0",
+        "inference/marian-fork/src/3rd_party/sentencepiece": "ae41b7740d7006596bb9257e83340b2620db9d00",
+        "inference/marian-fork/src/3rd_party/simd_utils": "d0793d86aea9036a5bc77b9ca7791dff024168ca",
+        "inference/marian-fork/src/3rd_party/simple-websocket-server": "417a2a9e9dbd720b8d2dfa1dafe57cf1b37ca0d7"
+      }
+    },
+    "loader": {
+      "revision": "eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d",
+      "fullSource": "https://github.com/mozilla/translations/tree/eea6e5a80aa4ddd86d9cc35ce9a65b79aa3ab96d/inference",
+      "localFileCount": 62,
+      "localSelection": "LICENSE, .gitmodules and inference/ excluding Marian, examples, tests, .gitignore, cleanup and test scripts. Submodules are external.",
+      "submodules": {
+        "inference/3rd_party/emsdk": "2346baa7bb44a4a0571cc75f1986ab9aaa35aa03",
+        "inference/3rd_party/ssplit-cpp": "a311f9865ade34db1e8e080e6cc146f55dafb067",
+        "inference/marian-fork/src/3rd_party/fbgemm": "0e33146d3e7f070c7de9494efef49147a9d20558",
+        "inference/marian-fork/src/3rd_party/intgemm": "f7401513da71758dacce52fed1c7855549abee59",
+        "inference/marian-fork/src/3rd_party/nccl": "7d3486128ebc865b9f2cad63a5cfd3a8f6abcb5a",
+        "inference/marian-fork/src/3rd_party/onnxjs": "924924b08e9596b41aeebada4a172f026be95f5a",
+        "inference/marian-fork/src/3rd_party/ruy": "2d950b3bfa7ebfbe7a97ecb44b1cc4da5ac1d6f0",
+        "inference/marian-fork/src/3rd_party/sentencepiece": "ae41b7740d7006596bb9257e83340b2620db9d00",
+        "inference/marian-fork/src/3rd_party/simd_utils": "d0793d86aea9036a5bc77b9ca7791dff024168ca",
+        "inference/marian-fork/src/3rd_party/simple-websocket-server": "417a2a9e9dbd720b8d2dfa1dafe57cf1b37ca0d7"
+      }
+    }
+  },
+  "notices": [
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/src/translator/xh_scanner.h",
+      "bytes": 5054,
+      "sha256": "27c23280ff2bf57d537606e5d403133810ad7919372c12400ac5ac25b704ddec",
+      "lines": [
+        1,
+        7
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/LICENSE.md",
+      "bytes": 1138,
+      "sha256": "fb3e48be2f3c9c85f3acf32d4ff115a803208e51ecab694000415c8bf1dd712b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/tensors/cpu/add.h",
+      "bytes": 4333,
+      "sha256": "627343e1dc3b02b22ecbf8974d887ca0e299afedcd1c0254e0a2a71619bbad23",
+      "lines": [
+        1,
+        4
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/CLI/LICENSE",
+      "bytes": 1587,
+      "sha256": "82b1de8bd2cbd894dc9ef05854e9d8c010d0ae9f6f2dc41370bac498f9bebc7d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/cnpy/LICENSE",
+      "bytes": 1073,
+      "sha256": "1ff6fa94ad29d941ceb3bdd5ebfb260ddba4c3e962c50fb7a66c899e769de1ff"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/mio/LICENSE",
+      "bytes": 1086,
+      "sha256": "1a0fe0714e5fc17741dd880bddf445c4b3c579868df1f198f652129a9fa7c3cc"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/pathie-cpp/LICENSE",
+      "bytes": 1289,
+      "sha256": "8515fc938185ff3edb2c38b60b3a2f4a92b93644502de2b73fc32d54077e2a61"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/phf/LICENSE",
+      "bytes": 1063,
+      "sha256": "3f9e948dcc51aab1299dc37a53f9218bf0414c7ea24ee38e310269f74e2eef72"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/spdlog/LICENSE",
+      "bytes": 1120,
+      "sha256": "9eb46fbd9cbdb0793e496ab744aa2e290b4e39825a2da5cba3ba6fa36bb25683"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/yaml-cpp/LICENSE",
+      "bytes": 1061,
+      "sha256": "aa6fcc27be034e41e21dd832f9175bfe694a48491d9e14ff0fa278e19ad14f1b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/zstr/LICENSE",
+      "bytes": 1118,
+      "sha256": "f2b4ae40b0311262960b46f697497994fe35706110ac04f04b3768d9ea7df460"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/sse_mathfun.h",
+      "bytes": 22160,
+      "sha256": "3edb75c4a7d11a6762a93536afc15d544edfa2f2eed6ec1e35e5fec69cf2afcd",
+      "lines": [
+        1,
+        30
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/avx_mathfun.h",
+      "bytes": 23573,
+      "sha256": "3717892579c6ea276c900f23cf6572df7fbea3337760f4d70eb63569ac03dad7",
+      "lines": [
+        1,
+        30
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/half_float/umHalf.inl",
+      "bytes": 15083,
+      "sha256": "81642166d06ef4fbb45a965aac3ef9fc8521ad680ab808ef863d37bf72a2313d",
+      "lines": [
+        1,
+        37
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/threadpool.h",
+      "bytes": 5886,
+      "sha256": "e3ef935a8288643a29b38633be470a77041463af3a0bc19626b8dac2359c499b",
+      "lines": [
+        1,
+        26
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/spdlog/details/format.h",
+      "bytes": 122488,
+      "sha256": "7c7cb84f3d8c028c3e6fecce5ff66be42528cc200d3b2b52dbb30a5a179b0b1c",
+      "lines": [
+        1,
+        26
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/spdlog/include/spdlog/fmt/bundled/format.h",
+      "bytes": 126600,
+      "sha256": "fd85a7e0f02ead692757ff89de16055cef55232f96f247a0802ff468acd5ef3a",
+      "lines": [
+        1,
+        26
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/spdlog/include/spdlog/details/mpmc_bounded_q.h",
+      "bytes": 5488,
+      "sha256": "a7da9e751d13120399b427a3bcfda4ea348f1d334f8defac2fe3d9c176f46282",
+      "lines": [
+        1,
+        42
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/zlib/zlib.h",
+      "bytes": 96239,
+      "sha256": "4ddc82b4af931ab55f44d977bde81bfbc4151b5dcdccc03142831a301b5ec3c8",
+      "lines": [
+        1,
+        29
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/spdlog/sinks/ansicolor_sink.h",
+      "bytes": 3298,
+      "sha256": "fc3c4d8cc369c8a3d1ad575c796620be8822e7cce4d01cc3ba8d60fb19183abb",
+      "lines": [
+        1,
+        4
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/spdlog/include/spdlog/sinks/ansicolor_sink.h",
+      "bytes": 3889,
+      "sha256": "d5ec9976f8cb4786b1220858b4ca191fca2cfa8e64bd3392dc7139ae029ff548",
+      "lines": [
+        1,
+        4
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/spdlog/sinks/msvc_sink.h",
+      "bytes": 780,
+      "sha256": "f2924c9c0db42481491a4cc85d964b1e759948c5e164a60605418d261bc1b62d",
+      "lines": [
+        1,
+        4
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/mozilla/translations/1de4a085d3a7afb625c51a60aabb5ad298e4059f/inference/marian-fork/src/3rd_party/onnx/protobuf/onnx-ml.proto",
+      "bytes": 18985,
+      "sha256": "fc6f195c53968db4b1f0ef7e9309af4205080a46651ce95dd34be0841a4602a4",
+      "lines": [
+        1,
+        7
+      ]
+    },
+    {
+      "url": "https://raw.githubusercontent.com/kpu/intgemm/f7401513da71758dacce52fed1c7855549abee59/LICENSE",
+      "bytes": 4015,
+      "sha256": "887bd367b44f548d743864cb4322d0895a36b1794c6ad5b5e3a0fac53ccd117b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/browsermt/onnxjs/924924b08e9596b41aeebada4a172f026be95f5a/LICENSE",
+      "bytes": 1106,
+      "sha256": "122382d4c97c158662034441cd2bd8ef8d0b7bd28c059bb4d716d54fcd4d7e3e"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/browsermt/sentencepiece/ae41b7740d7006596bb9257e83340b2620db9d00/LICENSE",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/browsermt/sentencepiece/ae41b7740d7006596bb9257e83340b2620db9d00/third_party/absl/LICENSE",
+      "bytes": 11365,
+      "sha256": "d3e2f59e1d71176dfdb555ece6a41f7a5aa0f52ff21211010ace314f57695f6b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/browsermt/sentencepiece/ae41b7740d7006596bb9257e83340b2620db9d00/third_party/darts_clone/LICENSE",
+      "bytes": 1481,
+      "sha256": "155f59997298ee336602c49f9c1110f268ac394ca2197eb02647a3555935ad52"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/browsermt/sentencepiece/ae41b7740d7006596bb9257e83340b2620db9d00/third_party/esaxx/LICENSE",
+      "bytes": 1112,
+      "sha256": "7c28553d1d3312d65fe309f76a22ebaf33a3d76c8c1e3b98a88ee4654ecb53db"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/browsermt/sentencepiece/ae41b7740d7006596bb9257e83340b2620db9d00/third_party/protobuf-lite/LICENSE",
+      "bytes": 1732,
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.8/LICENSE",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.8/system/lib/libcxx/LICENSE.TXT",
+      "bytes": 16703,
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.8/system/lib/libcxxabi/LICENSE.TXT",
+      "bytes": 16706,
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.8/system/lib/compiler-rt/LICENSE.TXT",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.8/system/lib/libc/musl/COPYRIGHT",
+      "bytes": 6204,
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/3.1.8/system/lib/dlmalloc.c",
+      "bytes": 235558,
+      "sha256": "89b5e52aff5b8a6572c174fa15ec172853c41fd0227bcc6223f0fb04387f021b",
+      "lines": [
+        46,
+        52
+      ]
+    }
+  ],
+  "wasm": {
+    "records": "https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-wasm/records",
+    "record": {
+      "name": "bergamot-translator",
+      "schema": 1749068911282,
+      "license": "MPL-2.0",
+      "release": "v0.6.0",
+      "version": "3.0",
+      "revision": "1de4a085d3a7afb625c51a60aabb5ad298e4059f",
+      "attachment": {
+        "hash": "a3a89d9ad0a4ed8f27bf3e403701b23f5709816f6376438503f2fa5b0182c2dc",
+        "size": 4960506,
+        "filename": "bergamot-translator.wasm",
+        "location": "main-workspace/translations-wasm/05082c31-aee8-4249-9e01-c1865afd7520.wasm",
+        "mimetype": "application/wasm"
+      },
+      "fx_release": "141.0a1",
+      "filter_expression": "",
+      "id": "4fd32605-9889-4dd9-9fc7-577ad1136746",
+      "last_modified": 1749069444811
+    }
+  },
+  "models": {
+    "registry": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/db/models.json",
+    "registryGenerated": "2026-12-16T01:18:57Z",
+    "registrySHA256": "7e3509dfbbbee977e57cb46c922ae6edfe10485ab07d7fcecbe0f6336caa4178",
+    "records": "https://firefox.settings.services.mozilla.com/v1/buckets/main/collections/translations-models/records",
+    "verification": "Each gzip artifact from the official registry was decompressed and matched by byte count and SHA-256 to its Firefox Remote Settings counterpart. Hashes below apply to decompressed files.",
+    "files": [
+      {
+        "pair": "zh_hant-en",
+        "artifact": "model",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh_hant-en/zh_hant_openlid_zh_tw_lr0002_WJi5Ozi7SZWC6hgfD5GhTA/exported/model.zh_hanten.intgemm.alphas.bin.gz",
+        "bytes": 43849787,
+        "sha256": "0aee91790894458f5d367551f6edcd4c9cb97852c34f221bcbf9f4701ebcf0cd",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/20260522194230--6ca6db97-6bce-4110-981f-350e15965675--8323efd2-43e9-4886-9f60-35870d1744ea.bin",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "zh_hant-en",
+        "artifact": "trgVocab",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh_hant-en/zh_hant_openlid_zh_tw_lr0002_WJi5Ozi7SZWC6hgfD5GhTA/exported/trgvocab.zh_hanten.spm.gz",
+        "bytes": 812572,
+        "sha256": "7bf002db37c10d3b114cc5588d7fdcb16c57d0fd1e2c34354c22cc9f0b6c3c29",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/20260522194217--5e1d7df1-80a8-4142-ae9d-0ff51b8c2fbc--5e39a274-9805-4d87-a950-39b3d95aac93.spm",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "zh_hant-en",
+        "artifact": "lexicalShortlist",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh_hant-en/zh_hant_openlid_zh_tw_lr0002_WJi5Ozi7SZWC6hgfD5GhTA/exported/lex.50.50.zh_hanten.s2t.bin.gz",
+        "bytes": 6385944,
+        "sha256": "aa7daf6cfc85c0cd2c10e2944d66f6da55497c9c6408789f3adfded4074c2fb1",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/20260522194215--6c386193-432a-422f-be5f-3cad0977e52b--a52e4a54-5f80-43ce-b873-1bc792ec1483.bin",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "zh_hant-en",
+        "artifact": "srcVocab",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/zh_hant-en/zh_hant_openlid_zh_tw_lr0002_WJi5Ozi7SZWC6hgfD5GhTA/exported/srcvocab.zh_hanten.spm.gz",
+        "bytes": 769669,
+        "sha256": "5cc6a76611dbf86219f109141533606b15ecb34eee83673bb86b2c16b14734db",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/20260522194213--ad6a9ed2-06ed-4c72-b6ba-aa4492bd582f--72fab356-41da-4bd6-a22c-aa5456ba3ea1.spm",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "en-zh_hant",
+        "artifact": "trgVocab",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh_hant/zh_hant_llmaat_finetune10M_qe8_f2_aQ8azdOMQOSBVjBDOVDIZQ/exported/trgvocab.enzh_hant.spm.gz",
+        "bytes": 751671,
+        "sha256": "22b91a4436d70b91ab8777c677252ab5fae2bc284d71f977df5206c110e3444c",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/20260522194157--52f509a0-ac8b-48bf-ba9f-0c61a064a00a--85418cc0-208e-440b-ac6f-c56d242ca430.spm",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "en-zh_hant",
+        "artifact": "model",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh_hant/zh_hant_llmaat_finetune10M_qe8_f2_aQ8azdOMQOSBVjBDOVDIZQ/exported/model.enzh_hant.intgemm.alphas.bin.gz",
+        "bytes": 43849787,
+        "sha256": "559ab90d723a58c1f1e2ab7cc12137bc667af5ba3e325e3eb30b5cdc930db520",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/20260522194155--76d2a34e-7ef2-4829-ac1a-a1319b852dc5--72be7771-db83-4218-bec5-44f021cbf00b.bin",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "en-zh_hant",
+        "artifact": "srcVocab",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh_hant/zh_hant_llmaat_finetune10M_qe8_f2_aQ8azdOMQOSBVjBDOVDIZQ/exported/srcvocab.enzh_hant.spm.gz",
+        "bytes": 803694,
+        "sha256": "2266df70492162a249ab1c0154f929bd6098b246544c666c1a0d5a24dde7d2ea",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/20260522194144--b93467f8-2c0b-43f4-a662-19cae5c7f899--ae44a945-6ed0-44d2-88ac-d4b9c25f6c3a.spm",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "en-zh_hant",
+        "artifact": "lexicalShortlist",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-zh_hant/zh_hant_llmaat_finetune10M_qe8_f2_aQ8azdOMQOSBVjBDOVDIZQ/exported/lex.50.50.enzh_hant.s2t.bin.gz",
+        "bytes": 4057188,
+        "sha256": "d891404d1436a7334df12539fe30a26f9e9f2b80bd42fdb8b5f8849e8a1e942b",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/20260522194159--13a8d548-8d6a-46f6-ab8d-ea19098b7fe8--6cf4bdcb-dbe5-4e2d-af40-a02b440fdcc9.bin",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "en-ja",
+        "artifact": "srcVocab",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ja/llmaat_finetune10M_qe8_f2_ApiGGQIwTKuF9i_k3n9Q2Q/exported/srcvocab.enja.spm.gz",
+        "bytes": 796275,
+        "sha256": "970c98d174fc01e0339fbabbf45af36a4be3f26f819ec1a5ea1189f71e091889",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/cdea5422-fe0d-4941-a653-ca090423e8f8.spm",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "en-ja",
+        "artifact": "model",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ja/llmaat_finetune10M_qe8_f2_ApiGGQIwTKuF9i_k3n9Q2Q/exported/model.enja.intgemm.alphas.bin.gz",
+        "bytes": 43849787,
+        "sha256": "59ae659f9bb63e4f81f474fe3c03d3f4499434b5f9e779fab7c12a45f31fd562",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/4e19636e-4644-4072-8a05-9ef695d4a3ae.bin",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "en-ja",
+        "artifact": "trgVocab",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ja/llmaat_finetune10M_qe8_f2_ApiGGQIwTKuF9i_k3n9Q2Q/exported/trgvocab.enja.spm.gz",
+        "bytes": 827144,
+        "sha256": "3b3d9f8f3a034d98d0a476f1794fa79c01e4e98a967ceb6777a66ba2d03ec1e1",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/5c1a663f-5736-4100-b681-c6737fe79cb5.spm",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "en-ja",
+        "artifact": "lexicalShortlist",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/en-ja/llmaat_finetune10M_qe8_f2_ApiGGQIwTKuF9i_k3n9Q2Q/exported/lex.50.50.enja.s2t.bin.gz",
+        "bytes": 4128360,
+        "sha256": "edfb7eb47b98a2689b804ab3614c31b24f1257aa54b1154da3d85e1ae8152d9f",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/87258444-8fac-4d3c-a175-9275e9d10ffa.bin",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "ja-en",
+        "artifact": "lexicalShortlist",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/ja-en/cjk_retrain_base-memory_NLRJLD_pQFyrvgKtbie2nA/exported/lex.50.50.jaen.s2t.bin.gz",
+        "bytes": 9348172,
+        "sha256": "525f412f0d210536c2933c78ae395fa0bf2b5ee6cc5dda61ebc2e79410ebaee4",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/4e6b3270-8a2f-491d-b717-f99749328622.bin",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "ja-en",
+        "artifact": "model",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/ja-en/cjk_retrain_base-memory_NLRJLD_pQFyrvgKtbie2nA/exported/model.jaen.intgemm.alphas.bin.gz",
+        "bytes": 43977787,
+        "sha256": "3a603e20bfe1be86071913f9e23ab5129075bc0a8490151020ac4821e4f17302",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/2b066368-11b5-4cee-92e8-e6156b334f80.bin",
+        "architecture": "base-memory"
+      },
+      {
+        "pair": "ja-en",
+        "artifact": "vocab",
+        "registryURL": "https://storage.googleapis.com/moz-fx-translations-data--303e-prod-translations-data/models/ja-en/cjk_retrain_base-memory_NLRJLD_pQFyrvgKtbie2nA/exported/vocab.jaen.spm.gz",
+        "bytes": 1443222,
+        "sha256": "5cb217758bae05877bb3f0c2f612e4e7c1e4cb03c10db11f4a47098d7ae62919",
+        "firefoxURL": "https://firefox-settings-attachments.cdn.mozilla.net/main-workspace/translations-models/6f4898e3-ebaa-4a79-a1af-93a4f65b96fa.spm",
+        "architecture": "base-memory"
+      }
+    ]
+  }
+}

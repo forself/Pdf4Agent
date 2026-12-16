@@ -8,6 +8,10 @@ Pdf4Agent runs document conversions in a browser. A hosted copy serves static fi
 2. Import [api/client.js](api/client.js) from that installation and follow the [client example](api/README.md). Supply file bytes, names and options. The selected PDF engine runs in the installation's browser frame.
 3. Read each output's name, MIME type and bytes. A split or image export can produce multiple outputs. Return all outputs the user requested. Surface conversion warnings, especially for scanned pages and reconstructed Office layouts.
 
+## Offline translation
+
+Read `translate` in `getCatalog().operations`. Pass one PDF and the matching original translation ZIP as `options.translationPack`. With MCP use `pdf4agent.translate` and workspace-relative paths. Set different `source` and `target` values from `zh-Hant`, `en` and `ja`. Request `format:"json"` when reviewing Chinese ↔ Japanese to see each page's English `pivot`. Check OCR and skipped-page warnings. Review names, amounts and dates against the original. The default output is a reflowed bilingual PDF. For a translation-only PDF or TXT set `bilingual:false`. JSON always contains the source.
+
 ## Local MCP client
 
 Configure the stdio command as `node` with the absolute path to `mcp/server.mjs`, followed by `--workspace` and the absolute path to an existing input/output directory. The bridge uses an installed Chrome, Edge or Chromium. The ZIP includes its JavaScript dependencies. See [MCP setup](mcp/README.md).

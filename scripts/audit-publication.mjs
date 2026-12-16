@@ -90,8 +90,14 @@ for (const relative of candidates) {
     const text = bytes.toString('utf8');
     for (const [rule, pattern] of rules) {
       pattern.lastIndex = 0;
-      for (const match of text.matchAll(pattern))
+      for (const match of text.matchAll(pattern)) {
+        // Vyukov's BSD attribution links to a public 1024cores article whose
+        // URL begins with /home/. Preserve the exact upstream license bytes.
+        if (rule === 'private-account-path' && relative === 'licenses/translation/THIRD-PARTY.txt' &&
+            text.slice(0,match.index).endsWith('http://www.1024cores.net') &&
+            sha(bytes) === '3cb46bbe25ee3a5bfda9eb4924ee538417ebbb3ef8c510e23c496e6cfa75269c') continue;
         findings.push({ path: relative, line: text.slice(0, match.index).split('\n').length, rule });
+      }
     }
   }
 }

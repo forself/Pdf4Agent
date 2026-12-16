@@ -166,6 +166,21 @@ export async function readDependencySources(read) {
 
 // Both the source tree and the archive verifier use this reader. The latter
 // supplies decompressed ZIP bytes, never the file of the same name on disk.
+async function verifyTranslationNotices(read) {
+  const manifest='licenses/translation/SOURCES.json';
+  const data=await read(manifest);
+  if (createHash('sha256').update(data).digest('hex')!=='6471321304edbb154b4ffb485158ed1e3e77c52be008acbe73236a6ee3445b59')
+    throw Error('Review translation source manifest');
+  const required=[manifest];
+  for(const {path,bytes,sha256} of JSON.parse(data).notices){
+    const content=await read(path);
+    if(content.length!==bytes||createHash('sha256').update(content).digest('hex')!==sha256)
+      throw Error('Translation notice differs: '+path);
+    required.push(path);
+  }
+  return required;
+}
+
 export async function verifyDependencyNotices(read) {
   const sources = await readDependencySources(read);
   for (const source of sources) {
@@ -199,7 +214,7 @@ export async function verifyDependencyNotices(read) {
   }
   return [standardFontsManifest, ...guides, ...sources.map(entry => entry.path),
     ...await verifyCorrectionNotices(read), ...await verifyScanNotices(read), ...(await verifyUvdocNotices(read)).required,
-    ...await verifyPalmNotices(read)];
+    ...await verifyPalmNotices(read), ...await verifyTranslationNotices(read)];
 }
 
 export async function verifyArchivedNotices(read, offlineFiles) {

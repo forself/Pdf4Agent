@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/dialogs.css">
   <link rel="stylesheet" href="css/workroom.css">
   <link rel="stylesheet" href="css/scan.css">
+  <link rel="stylesheet" href="css/translation.css">
   <script src="js/startup.js"></script>
   <script defer data-boot-resource src="vendor/pdf-lib.min.js"></script>
   <script defer data-boot-resource src="vendor/fontkit.umd.min.js"></script>
@@ -66,7 +67,7 @@
       <a class="agent-docs" href="api/README.md" data-i18n="work.agentAPI"></a>
       <button id="helpBtn" class="footer-link" data-i18n="work.help"></button>
       <div class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></div>
-      <div class="sidebar-bottom">Pdf4Agent · v1.14</div>
+      <div class="sidebar-bottom">Pdf4Agent · v1.15</div>
     </div>
   </aside>
   <main id="main" tabindex="-1">
@@ -87,6 +88,7 @@
         <h2 id="toolsTitle" data-i18n="work.all"></h2>
         <span id="toolCount" role="status"></span>
         <button class="text-button" id="resetFilter" data-i18n="work.resetFilter" hidden></button>
+        <button id="translateOpen" type="button" data-i18n="trans.open" aria-haspopup="dialog"></button>
       </div>
       <div id="toolGrid" class="tool-grid"></div>
       <p id="emptySearch" class="empty hidden" data-i18n="work.noTools"></p>
@@ -101,7 +103,7 @@
           <div id="fileList" class="file-list"></div><div class="file-summary" id="fileSummary" data-i18n="work.noFiles"></div>
         </div>
         <div id="previewPanel" class="panel hidden" aria-labelledby="previewTitle">
-          <div class="section-title"><h2 id="previewTitle" tabindex="-1" data-i18n="work.previewTitle"></h2><button id="ocrStartBtn" class="secondary hidden" data-i18n="work.startOcrPreview"></button></div><div id="resourceProgress" class="resource-progress hidden">
+          <div class="section-title"><h2 id="previewTitle" tabindex="-1" data-i18n="work.previewTitle"></h2><button id="ocrStartBtn" class="secondary hidden" data-i18n="work.startOcrPreview"></button><button id="translateOcr" type="button" data-i18n="trans.send" class="secondary hidden" aria-haspopup="dialog"></button></div><div id="resourceProgress" class="resource-progress hidden">
             <div class="resource-progress-heading"><span id="resourceProgressLabel" role="status"></span><span id="resourceProgressValue"></span></div>
             <div id="resourceProgressTrack"></div>
             <button id="resourceCancelBtn" class="text-button" data-i18n="work.cancel"></button>

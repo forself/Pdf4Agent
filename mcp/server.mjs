@@ -29,6 +29,7 @@ function adaptTool(tool){
   for(const key of ['watermarkImage','editImage','signatureImage'])if(options.properties?.[key])options.properties[key]={...fileSchema,description:'Local PNG/JPEG attachment inside the workspace (maximum 20 MiB).'};
   if(options.properties.dictionaryFile)options.properties.dictionaryFile={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Optional personal PP dictionary JSON in the workspace, 1 MiB maximum. For smart handwriting correction only.'};
   if(options.properties.glmPack)options.properties.glmPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Local GLM-OCR model ZIP in the workspace. Dedicated 1 GiB limit. Requires WebGPU; allow extra time for recognition.'};
+  if(options.properties.translationPack)options.properties.translationPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Local Pdf4Agent-translation.zip in the workspace. Dedicated 256 MiB limit.'};
   if(options.properties.uvdocPack)options.properties.uvdocPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Verified Pdf4Agent-uvdoc.zip inside the workspace. Enables curved-page flattening on every input.'};
   if(options.properties.handwritingPack)options.properties.handwritingPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Matching offline Pdf4Agent handwriting model ZIP inside the workspace (maximum 64 MiB).'};
   if(options.properties?.officeMode){options.properties.officeMode={...options.properties.officeMode,enum:['light'],description:'Offline light OOXML mode only. Full mode requires provider downloads and is intentionally unavailable through this offline MCP server.'};}
@@ -40,7 +41,7 @@ async function executeCall(params,signal,progress){
   if(!definition)throw Object.assign(new Error('Unknown tool name.'),{rpcCode:-32602});
   try{validate(params.arguments||{},definition.inputSchema);}catch(error){throw Object.assign(error,{rpcCode:-32602});}
   const input=params.arguments||{};
-  let directory,glm;
+  let directory,model;
   try{
     signal.throwIfAborted();
     const inspection=params.name===inspectTool.name;
@@ -59,8 +60,11 @@ async function executeCall(params,signal,progress){
     if(options.glmPack) {
       if(!(params.name==='pdf4agent.ocr' && options.ocrMode==='glm') &&
          !(params.name==='pdf4agent.workflow' && options.plan.steps.some(s=>s.type==='ocr' && s.ocrMode==='glm')))throw new PolicyError('VALIDATION_ERROR','glmPack requires GLM-OCR mode.');
-      glm=await workspace.openInput(options.glmPack.path,limits.glmPack,'The GLM-OCR pack exceeds 1 GiB.');
-      options.glmPack=glm;
+      model=await workspace.openInput(options.glmPack.path,limits.glmPack,'The GLM-OCR pack exceeds 1 GiB.');
+      options.glmPack=model;
+    }else if(options.translationPack){
+      model=await workspace.openInput(options.translationPack.path,catalog.limits.maxTranslationPackBytes,'The translation pack exceeds 256 MiB.');
+      options.translationPack=model;
     }
     const result=await engine.execute({tool:params.name.slice('pdf4agent.'.length),files,options,inspect:inspection},signal,progress);
     signal.throwIfAborted();
@@ -78,7 +82,7 @@ async function executeCall(params,signal,progress){
     // except filesystem errors, which are replaced by a workspace-scoped description.
     const filesystem=['ENOENT','EACCES','EPERM','ENOTDIR','EISDIR','ELOOP'].includes(error.code);
     return toolResult({ok:false,error:{code:filesystem?'FILE':String(error.code||'ENGINE'),message:filesystem?'Cannot read that regular file inside the configured workspace.':String(error.message||'Document processing failed.').slice(0,1500)}},true);
-  }finally{await glm?.fd.close();}
+  }finally{await model?.fd.close();}
 }
 function versionFor(request){
   const m=request.params?._meta;

@@ -2,6 +2,27 @@
 
 日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
 
+## 1.15.0 離線翻譯及 Unicode 向量字型（2026-12-16）
+
+Chrome、Edge 各驗證 1440 × 1000 的本機 HTTP 與 390 × 844 的斷網 `file://` 觸控模擬。離線 UI 用敏感文件模式。四環境共 24 次實際模型翻譯通過。未使用實體手機，這些樣本驗證功能、字型與讀回一致性，不能推估一般文件的準確率。
+
+| 方向 | 原文 | 實測譯文 |
+| --- | --- | --- |
+| 繁中 → 英 | 今天的天氣很好。 | The weather is good today. |
+| 英 → 繁中 | The weather is nice today. | 今天天氣很好。 |
+| 日 → 英 | 今日は天気がいいです。 | The weather is fine today. |
+| 英 → 日 | The weather is nice today. | 今日は天気がいいですね。 |
+| 繁中 → 英 → 日 | 今天的天氣很好。 | 今日は天気が良いです。 |
+| 日 → 英 → 繁中 | 今日は天気がいいです。 | 今天天氣很好。 |
+
+- [介面測試](tests/translation-ui.mjs)驗證兩個中介方向的英文與 JSON 一致、錯誤模型包拒絕、取消與重試、分頁、手動校正、跨頁保留、TXT、PDF 文字回讀及下載檔再次渲染與預覽相同。另以「我正在圖書館看書。」實測，英文中介為「I was reading in the library.」，日文亦改為過去式。請校對時態、專名和數字。
+- [PDF 測試](tests/translation-document.mjs)以已知對譯驗證六向排版、長文跨頁、掃描與文字混合文件、無字頁、取消及隱藏原文。四環境均逐一比對實際繪字指令、ToUnicode 和 CFF 向量輪廓。日文 19 字形、繁中 11 字形符合各自的原始 OTF。「骨直曜」三字各有兩套不同輪廓，「凪峠雫」亦能在中英文件按需補字。兩套都缺少的符號會顯示碼位，例如 `[U+1F680]`。
+- [OCR 預覽](tests/ocr-text-preview.mjs)用三頁純影像 PDF，將英文原文與空白中間頁帶入翻譯，關閉後原 OCR 預覽仍在。掃描品質會影響翻譯，日文掃描樣本曾出現辨識錯字。
+- [代理測試](tests/translation-agents.mjs)跨來源 API 和本機 MCP 的中介 JSON 相同，雙語 PDF 可回讀，另驗證單語文字、載入進度、工作區限制、超額與竄改模型。Chrome 和 Edge 原有 31 項工具的斷網 UI 均通過。
+- [模型包](scripts/translation-pack.mjs)共 154,434,082 bytes，SHA-256 為 `34f58773ee4fc89c886fd32dd6e1eaeb87c6123ce2738a2c1680dc0be3dbcb82`。校驗 18 項資源及 13 份授權、來源檔案。主程式與模型分開散布，兩者均附繁中與英文授權說明。
+
+將獨立模型 ZIP 放到 `dist/`，執行 `npm run test:translation`。另用 `node tests/translation-document.mjs msedge`、`node tests/translation-ui.mjs msedge`、`node tests/ocr-text-preview.mjs` 驗證 Edge 與 OCR 交接。測試需要開發依賴，使用網頁版無須安裝。
+
 ## 1.14.0 即時翻書掃描與匯入影片（2026-12-16）
 
 - [選幀與還原測試](tests/video-engine.mjs) 涵蓋亮度變化、去重、穩定度、小幅平移、固定遮擋、對齊失敗保留原圖及取消。另在 Chrome 以 H.264 MP4 與 VP8 WebM 的移動／固定遮擋樣本測試。四組均辨識三個頁面，每頁保留五個候選幀。時間軸可改選或插入單幀。

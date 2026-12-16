@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 15335,
-      "sha256": "8dc897f73adab268bc48e2b68d79781db85ea13a4495602fade316888b10568a"
+      "bytes": 16403,
+      "sha256": "c6ee7c2563f2f708fdb5680fb163f86e55ef043f38dbb9e34ecfd37a896b9a50"
     },
     {
       "path": "fonts/OFL.txt",
@@ -380,6 +380,66 @@
       "path": "licenses/standard-fonts.json",
       "bytes": 4230,
       "sha256": "8f6a62117fd79ef856d28e8b810614f9ab9c09af03e0f38cc2925653df2db0af"
+    },
+    {
+      "path": "licenses/translation-font/OFL.txt",
+      "bytes": 4301,
+      "sha256": "6a73f9541c2de74158c0e7cf6b0a58ef774f5a780bf191f2d7ec9cc53efe2bf2"
+    },
+    {
+      "path": "licenses/translation-font/README.en.md",
+      "bytes": 1012,
+      "sha256": "58eb35b8fb2b882c852c0e49e6008090285c0938e0782e368a95ce95f80b2efe"
+    },
+    {
+      "path": "licenses/translation-font/README.zh-TW.md",
+      "bytes": 884,
+      "sha256": "3188090fd790585a76c50624086b05a3a9fa9be76ef10f842b3f023e73d5ea2d"
+    },
+    {
+      "path": "licenses/translation-font/SOURCES.json",
+      "bytes": 896,
+      "sha256": "a0099a74131bc8966f88c18265531f53114be4d2cf3ac803d059e52d96cb65d0"
+    },
+    {
+      "path": "licenses/translation/INFERENCE-SOURCE.zip",
+      "bytes": 213525,
+      "sha256": "428706c53842e0bde68c828ec806a1c33f7a34c883c5e473853c24a3abb2a20d"
+    },
+    {
+      "path": "licenses/translation/MODEL-STATEMENT.txt",
+      "bytes": 4533,
+      "sha256": "be23e8c6b368e8bda21ec6257b8027de1273f85bbca4886edc76bccf176d385a"
+    },
+    {
+      "path": "licenses/translation/MPL-2.0.txt",
+      "bytes": 16725,
+      "sha256": "1f256ecad192880510e84ad60474eab7589218784b9a50bc7ceee34c2b91f1d5"
+    },
+    {
+      "path": "licenses/translation/README.en.md",
+      "bytes": 3168,
+      "sha256": "5e3310e7ad76d8f4ab2348be75921f9238ed358abd681d0f331d47533ded2093"
+    },
+    {
+      "path": "licenses/translation/README.zh-TW.md",
+      "bytes": 2903,
+      "sha256": "e5b4c40aa2e33c2675d6d0a01033e631a385c34a256527cff238fa0eec242b69"
+    },
+    {
+      "path": "licenses/translation/SOURCES.json",
+      "bytes": 9701,
+      "sha256": "6471321304edbb154b4ffb485158ed1e3e77c52be008acbe73236a6ee3445b59"
+    },
+    {
+      "path": "licenses/translation/THIRD-PARTY.txt",
+      "bytes": 126766,
+      "sha256": "3cb46bbe25ee3a5bfda9eb4924ee538417ebbb3ef8c510e23c496e6cfa75269c"
+    },
+    {
+      "path": "licenses/translation/UPSTREAM.json",
+      "bytes": 25292,
+      "sha256": "4d740db19e035638b82a934b18b0e41a82f4640a511e262c8ba01cff2ec1a81f"
     },
     {
       "path": "licenses/uvdoc/Model-Card.md",

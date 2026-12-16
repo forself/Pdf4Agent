@@ -12,6 +12,10 @@
 
 **Page flattening.** Boundary templates and UVDoc results live in memory. Clearing the scan or leaving the tool releases the local model and its worker. Prepare the optional pack before disconnecting. The browser verifies its digest and has no network fallback.
 
+### 翻譯
+
+一般模式的翻譯包下載連結會開啟 GitHub。敏感模式請先備妥翻譯 ZIP，再斷網開啟主程式。選檔後只在裝置上校驗模型、取得 PDF 文字、辨識和翻譯。關閉翻譯視窗會取消作業並清空欄位。剪貼簿、已下載的檔案及原先的 OCR 工具內容仍由使用者管理。JSON 含原文和可用的英文中介文字，分享前請檢查。檔案匯出到可能同步的目錄時，請留意系統的同步設定。
+
 ### 檢查程式
 
 - 網站版按「驗證核心檔案」，以 SHA-256 比對同站或瀏覽器快取中的核心程式、樣式、主頁和快取服務程式。可能下載靜態檔案。為保留按需載入，這項檢查略過選用 OCR、Office 引擎與本機專用檔案。
@@ -37,6 +41,10 @@
 ## English
 
 Open **Privacy check** in the website or extracted `index.html`. The panel distinguishes the app source, browser network hint, unexpected scripts and unexpected requests. It sends no connectivity probes. An installed offline cache indicates available assets only.
+
+### Translation
+
+The standard download link opens GitHub. Prepare the translation ZIP before entering sensitive mode. File verification, text extraction, OCR and translation run locally. Closing the dialog cancels the job and clears its fields. It does not clear an existing OCR preview, clipboard, exported files or operating system sync folders. JSON always includes the original text and any intermediate English. Check its contents before sharing.
 
 ### Verify the app
 
