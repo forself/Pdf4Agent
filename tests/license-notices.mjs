@@ -45,9 +45,15 @@ const scan = JSON.parse(await read(scanFile));
 const scanZh = scanDir + 'README.zh-TW.md';
 const scanEn = scanDir + 'README.en.md';
 const eigen = scanDir + 'sources/Eigen-source.zip';
+const uvDir = 'licenses/uvdoc/';
+const uvFile = uvDir + 'SOURCES.json';
+const uv = JSON.parse(await read(uvFile));
+const uvZh = uvDir + 'README.zh-TW.md';
+const uvEn = uvDir + 'README.en.md';
 const required = [zh, en, core, ...fonts.notices.map(entry => entry.path),
   correctionFile, correctionEn, correctionZh, ...correction.notices.map(entry => entry.path),
-  scanFile, scanEn, scanZh, ...scan.notices.map(entry => entry.local)];
+  scanFile, scanEn, scanZh, ...scan.notices.map(entry => entry.local),
+  uvFile, uvZh, uvEn, ...uv.notices.map(entry => uvDir + entry.path)];
 for (const file of required) {
   await rejectChange(file, null, {message: 'ZIP missing ' + file});
 }
@@ -77,9 +83,12 @@ await rejectChange(eigen, 'no source', /Scan notice or corresponding source diff
 const incomplete = JSON.parse(await read(inventoryFile));
 incomplete.entries = incomplete.entries.filter(entry => entry.path !== eigen);
 await rejectChange(inventoryFile, JSON.stringify(incomplete), {message: 'ZIP license inventory omits ' + eigen});
-for (const file of [scanZh, eigen, scan.dest]) {
+await rejectChange(uvFile, '{}', /Review changes to the UVDoc source manifest/);
+await rejectChange(uvZh, await read(uvEn), /Incomplete UVDoc guide/);
+await rejectChange(uvDir + 'Model-Card.md', 'license: unknown', /UVDoc notice differs/);
+for (const file of [scanZh, eigen, scan.dest, uvEn]) {
   await assert.rejects(verifyArchivedNotices(read, offline.filter(name => name !== file)),
     {message: 'Offline manifest omits ' + file});
 }
 console.log('PASS archived bilingual and upstream notices; rejected ' + required.length +
-  ' missing notices and 20 altered language, source, attribution, data or inventory cases.');
+  ' missing notices and 24 altered language, source, attribution, data or inventory cases.');

@@ -6307,6 +6307,56 @@
             },
             "description": "Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop."
           },
+          "edges": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "Fixed curved boundaries. Supply normalized x,y at the top, right, bottom and left edge midpoints, in that order. Requires corners."
+          },
+          "uvdocPack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              }
+            },
+            "description": "Optional verified Pdf4Agent-uvdoc.zip. Flatten each page inside the selected boundary locally."
+          },
+          "unwarpStrength": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "UVDoc strength from 0 to 1. Requires uvdocPack. Defaults to 1 when the model is supplied."
+          },
           "filter": {
             "type": "string",
             "enum": [
@@ -6427,6 +6477,56 @@
                   "maximum": 1
                 },
                 "description": "Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop."
+              },
+              "edges": {
+                "type": "array",
+                "minItems": 8,
+                "maxItems": 8,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "description": "Fixed curved boundaries. Supply normalized x,y at the top, right, bottom and left edge midpoints, in that order. Requires corners."
+              },
+              "uvdocPack": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "bytes"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "bytes": {
+                    "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "contentEncoding": "base64"
+                      },
+                      {
+                        "type": "object",
+                        "description": "Browser binary object (not a JSON object containing numeric keys)."
+                      }
+                    ]
+                  },
+                  "mime": {
+                    "type": "string",
+                    "maxLength": 150
+                  }
+                },
+                "description": "Optional verified Pdf4Agent-uvdoc.zip. Flatten each page inside the selected boundary locally."
+              },
+              "unwarpStrength": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 1,
+                "description": "UVDoc strength from 0 to 1. Requires uvdocPack. Defaults to 1 when the model is supplied."
               },
               "filter": {
                 "type": "string",

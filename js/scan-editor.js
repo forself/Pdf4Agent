@@ -1,11 +1,15 @@
 import './scan-copy.js';
+import {boundaryControls,lockControls,initBoundary,setBoundary} from './scan-boundary.js';
 import {mountCamera} from './scan-camera.js';
 import {t,setHTML,mountComponent,setDisabled,notify,destroyWithin} from './bricks-ui.js';
 
 const s=(key,values)=>t('scan.'+key,values);
 const frame=()=>[[0,0],[1,0],[1,1],[0,1]];
 const filters=['original','enhance','gray','bw'];
-const corners=['tl','tr','br','bl'];
+const handlesByName=['tl','tr','br','bl','top','right','bottom','left'];
+function coords(file) {
+  return file.scan.points.concat(file.scan.edges||[]);
+}
 const clamp=n=>Math.min(1,Math.max(0,n));
 const button=key=>'<button type="button" data-scan="'+key+'" data-i18n="scan.'+key+'"></button>';
 const group=keys=>keys.map(button).join('');
@@ -46,13 +50,15 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
         <strong id="scanCount" aria-live="polite"></strong>
         <div class="scan-choice">${group(['raw','processed'])}</div>
       </div>
+      ${boundaryControls()}
       <div id="scanStage">
         <div id="scanSheet"><canvas id="scanSurface"></canvas>
-          ${corners.map((key,i)=>'<button data-handle="'+i+'" type="button" data-i18n-aria-label="scan.'+key+'" aria-describedby="scanHelp"></button>').join('')}
+          ${handlesByName.map((key,i)=>'<button data-handle="'+i+'" type="button" data-i18n-aria-label="scan.'+key+'" aria-describedby="scanHelp"></button>').join('')}
         </div>
         <canvas id="scanLens" width="192" height="192" hidden aria-hidden="true"></canvas>
       </div>
       <div class="scan-commands">${group(['detect','full','rotate'])}</div>
+      ${lockControls()}
       <div class="scan-choice scan-filters">${group(filters)}</div>
       <div id="scanNotes" role="status"></div>
       <p id="scanHelp" class="help"></p>
@@ -70,17 +76,20 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
   const sheet=$('scanSheet'), surface=$('scanSurface'), stage=$('scanStage'), strip=$('scanStrip');
   const handles=()=>Array.from(sheet.querySelectorAll('[data-handle]'));
   const busy=()=>state.busy || state.loading || !!detectJob;
+  const boundary=initBoundary({state,active,source:()=>source,update,invalidate,refresh,changed,setMode:value=>{mode=value;}});
   const observer=new ResizeObserver(fit);
   observer.observe(stage);
 
   function sync() {
     if (root.hidden) return;
     const locked=busy(), current=active(), index=state.files.indexOf(current);
-    setDisabled(toggle.input,locked);
+    setDisabled(toggle.input,locked || boundary.fixed);
+    $('scanAuto').parentElement.hidden=boundary.fixed;
     $('scanCamera').disabled=locked;
     for (const b of root.querySelectorAll('button')) {
-      if (b.dataset.scan==='stop') continue;
-      const limit=(b.dataset.scan==='earlier' && index<=0) ||
+      if (b.dataset.scan==='stop' || b.dataset.boundary==='uvCancel') continue;
+      const pinned=current?.scanLocked && (b.hasAttribute('data-handle') || ['full','detect'].includes(b.dataset.scan));
+      const limit=!!pinned || (b.dataset.scan==='earlier' && index<=0) ||
         (b.dataset.scan==='later' && index===state.files.length-1);
       if (b.disabled!==(locked || limit)) setDisabled(b,locked || limit);
     }
@@ -94,10 +103,15 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     for (const key of ['raw','processed',...filters])
       command(key).setAttribute('aria-pressed',String(mode===key || current.scan.filter===key));
     command('all').hidden=state.files.length<2;
-    $('scanHelp').textContent=s(mode==='raw'?'edge':'hint');
+    boundary.sync(current);
+    const label=mode==='raw' ? current.scanLocked ? 'frozen' : current.scan.edges?'curveHint':'edge' : 'hint';
+    const ai=current.scan.grid ? s('uvEffect',{n:Math.round(current.scan.strength*100)}) : '';
+    $('scanHelp').textContent=[ai,mode==='raw' && current.scanLocked ? '' : s(label)].filter(Boolean).join(' · ');
+    $('scanHelp').hidden=mode==='raw' && current.scanLocked && !ai;
     $('scanNotes').textContent=[current.scanNotice,...(current.scanWarnings||[])].filter(Boolean).map(key=>s(key)).join(' ');
     for(const b of strip.querySelectorAll('[data-page-id]')) b.setAttribute('aria-pressed',String(b.dataset.pageId===id));
-    for(const b of handles()) b.hidden=mode!=='raw';
+    for(const b of handles()) b.hidden=mode!=='raw' || (Number(b.dataset.handle)>=4 && !current.scan.edges);
+    sheet.dataset.locked=String(!!current.scanLocked);
   }
 
   function showProgress() {
@@ -123,8 +137,7 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
           }});
           if (signal.aborted) break;
           if (PdfScanImage.valid(points)) {
-            f.scan.points=points;
-            f.scanNotice=null;
+            setBoundary(f,points);
           } else f.scanNotice='missing';
         } catch {
           if (signal.aborted) break;
@@ -146,19 +159,27 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     sheet.style.height=Math.max(1,Math.round(surface.height*k))+'px';
   }
   function renderCorners() {
-    const points=active().scan.points, ctx=surface.getContext('2d');
+    const f=active(), {points,edges}=f.scan, ctx=surface.getContext('2d');
     const {width:w,height:h}=surface;
     ctx.drawImage(source,0,0);
-    ctx.beginPath(); ctx.rect(0,0,w,h);
-    points.forEach(([x,y],i)=>i ? ctx.lineTo(x*w,y*h) : ctx.moveTo(x*w,y*h));
-    ctx.closePath(); ctx.fillStyle='rgba(4,21,27,.58)'; ctx.fill('evenodd');
-    ctx.beginPath();
-    for(const [x,y] of points)ctx.lineTo(x*w,y*h);
-    ctx.closePath(); ctx.lineWidth=2.4*w/Math.max(1,sheet.clientWidth); ctx.strokeStyle='#00bda1'; ctx.stroke();
+    const path=new Path2D();
+    path.moveTo(points[0][0]*w,points[0][1]*h);
+    for(let i=0;i<4;i++) {
+      const a=points[i],b=points[(i+1)%4];
+      if (edges) path.quadraticCurveTo((2*edges[i][0]-(a[0]+b[0])/2)*w,(2*edges[i][1]-(a[1]+b[1])/2)*h,b[0]*w,b[1]*h);
+      else path.lineTo(b[0]*w,b[1]*h);
+    }
+    path.closePath();
+    const mask=new Path2D(path); mask.rect(0,0,w,h);
+    ctx.fillStyle='rgba(4,21,27,.58)'; ctx.fill(mask,'evenodd');
+    ctx.lineWidth=2.4*w/Math.max(1,sheet.clientWidth);
+    ctx.strokeStyle=f.scanLocked?'#f4bd55':'#00bda1';ctx.stroke(path);
+    const values=coords(f);
     handles().forEach((b,i)=>{
-      const [x,y]=points[i];
+      if (!values[i]) return;
+      const [x,y]=values[i];
       b.style.left=(100*x)+'%'; b.style.top=(100*y)+'%';
-      b.setAttribute('aria-label',s(corners[i])+' '+(x*100).toFixed(1)+'%, '+(y*100).toFixed(1)+'%');
+      b.setAttribute('aria-label',s(handlesByName[i])+' '+(x*100).toFixed(1)+'%, '+(y*100).toFixed(1)+'%');
     });
   }
   async function update() {
@@ -209,7 +230,7 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     strip.scrollLeft=selected.offsetLeft+(selected.offsetWidth-strip.clientWidth)/2;
   }
   function reset() {
-    renderJob?.abort(); detectJob?.abort();
+    renderJob?.abort(); detectJob?.abort(); boundary.reset();
     PdfScanDetector.dispose();
     if (source) source.width=0;
     source=null; id=replaceId=drag=null; mode='raw';
@@ -223,18 +244,31 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
   // Pointer capture also keeps the handle active when a finger covers the
   // corner. A magnified crosshair stays on the opposite side of the stage.
   function place(i,x,y) {
-    const file=active(), next=file.scan.points.slice();
-    next[i]=[clamp(x),clamp(y)];
-    if (!PdfScanImage.valid(next)) return false;
-    file.scan.points=next; file.scanNotice=null;
+    const file=active();
+    if(!file || file.scanLocked || mode!=='raw') return false;
+    const {points,edges}=file.scan;
+    const next=points.slice();
+    let adjusted=edges?.slice();
+    const target=[clamp(x),clamp(y)];
+    if(i<4) {
+      next[i]=target;
+      // Moving a corner preserves how far the two curved edges bow.
+      if (edges) {
+        const base=PdfScanImage.midpoints(points), moved=PdfScanImage.midpoints(next);
+        adjusted=edges.map((p,k)=>p.map((v,j)=>clamp(v+(moved[k][j]-base[k][j]))));
+      }
+    } else if(edges) adjusted[i-4]=target;
+    else return false;
+    if (!PdfScanImage.valid(next,adjusted)) return false;
+    setBoundary(file,next,adjusted);
     renderCorners();
     return true;
   }
   sheet.addEventListener('pointerdown',e=>{
     const handle=e.target.closest('[data-handle]');
-    if (!handle || busy() || drag || !e.isPrimary || e.button!==0 || !source) return;
+    if (!handle || active()?.scanLocked || busy() || drag || !e.isPrimary || e.button!==0 || !source) return;
     e.preventDefault(); handle.focus({preventScroll:true});
-    const i=Number(handle.dataset.handle),[x,y]=active().scan.points[i];
+    const i=Number(handle.dataset.handle),[x,y]=coords(active())[i];
     drag={i,pointer:e.pointerId,x,y,startX:e.clientX,startY:e.clientY,rect:sheet.getBoundingClientRect()};
     handle.setPointerCapture(e.pointerId);
   });
@@ -262,7 +296,7 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
     if(!d || busy() || !e.target.closest('[data-handle]')) return;
     e.preventDefault();
-    const i=Number(e.target.closest('[data-handle]').dataset.handle), [x,y]=active().scan.points[i];
+    const i=Number(e.target.closest('[data-handle]').dataset.handle), [x,y]=coords(active())[i];
     const k=e.shiftKey ? .02 : .002;
     if(place(i,x+k*d[0],y+k*d[1])) { sync(); changed(); }
   });
@@ -287,11 +321,12 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     if (!f) return;
     if (key==='remove') { id=(state.files[index+1] || state.files[index-1])?.id; remove(index); return; }
     if (key==='earlier'||key==='later') { move(index,key==='earlier'?-1:1); return; }
+    if (f.scanLocked && ['detect','full'].includes(key)) return;
     if (key==='detect') {
       state.loading=true; invalidate(); refresh(); detect([f],true); return;
     }
     if (key==='raw' || key==='processed') { mode=key; update(); return; }
-    if (key==='full') { f.scan.points=frame(); f.scanNotice=null; mode='raw'; }
+    if (key==='full') { setBoundary(f,frame()); mode='raw'; }
     if (key==='rotate') { f.scan.rotation=(f.scan.rotation+90)%360; mode='processed'; }
     if (filters.includes(key)) { f.scan.filter=key; mode='processed'; }
     if (key==='all') { for(const file of state.files)file.scan.filter=f.scan.filter; notify(s('applied')); }
@@ -304,9 +339,10 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
       $('workspace').classList.toggle('scan-mode',enabled);
       sync();
     },
-    async prepare(files) {
-      for(const f of files) f.scan={points:frame(),rotation:0,filter:'original'};
-      if(automatic) await detect(files);
+    async prepare(files,replaceId) {
+      const previous=state.files.find(file=>file.id===replaceId);
+      for(const f of files) f.scan={points:frame(),rotation:previous?.scan.rotation||0,filter:previous?.scan.filter||'original'};
+      if(!boundary.prepare(files,previous) && automatic) await detect(files);
       id=files[0].id; mode='raw';
     },
     pageIndex:()=>Math.max(0,state.files.indexOf(active()))

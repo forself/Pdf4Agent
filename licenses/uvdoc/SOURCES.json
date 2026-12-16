@@ -1,0 +1,38 @@
+{
+  "name": "UVDoc_onnx",
+  "license": "Apache-2.0",
+  "publisher": "PaddlePaddle",
+  "revision": "3bcf535371727d11e783101f79a504c68848aae3",
+  "model": {
+    "path": "inference.onnx",
+    "url": "https://huggingface.co/PaddlePaddle/UVDoc_onnx/resolve/3bcf535371727d11e783101f79a504c68848aae3/inference.onnx",
+    "bytes": 31684150,
+    "sha256": "54cab30dc2cf347b4f3d6971c833b1c3d84f5ef17280f1f6d15796bff20e63d6"
+  },
+  "notices": [
+    {
+      "path": "Model-Card.md",
+      "url": "https://huggingface.co/PaddlePaddle/UVDoc_onnx/resolve/3bcf535371727d11e783101f79a504c68848aae3/README.md",
+      "bytes": 1066,
+      "sha256": "c348241424903bb3dbc978a394654cda1b444de2318de9f93919a665f627b382"
+    },
+    {
+      "path": "inference.yml.txt",
+      "url": "https://huggingface.co/PaddlePaddle/UVDoc_onnx/resolve/3bcf535371727d11e783101f79a504c68848aae3/inference.yml",
+      "bytes": 330,
+      "sha256": "be83d537b358f3ff87740e77e14a83ee9e9a7bb215c33d091b69e8bd5904fe39"
+    },
+    {
+      "path": "UVDoc-MIT.txt",
+      "url": "https://raw.githubusercontent.com/tanguymagne/UVDoc/4c9b82b537057aff2526e6dd118a847cdd072e82/LICENSE",
+      "bytes": 1069,
+      "sha256": "cf80bdbde76b47756c7fa62b56854ae54902979016bb08a6ba2edbebf93e9b90"
+    },
+    {
+      "path": "PaddleOCR-LICENSE.txt",
+      "url": "https://raw.githubusercontent.com/PaddlePaddle/PaddleOCR/5cf92330404ea5860077b488557bdce2268e980e/LICENSE",
+      "bytes": 11376,
+      "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e"
+    }
+  ]
+}

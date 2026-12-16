@@ -119,3 +119,53 @@
   #workspace.scan-filled .upload-panel>.section-title h2 {display:block!important}
   #workspace #scanEditor .scan-inputs button {flex:1 1 auto}
 }
+
+/* Square controls mark the midpoints of bowed edges. Round controls remain
+   the corners. The gold outline shows a frozen camera boundary. */
+#workspace #scanSheet button:is([data-handle="4"],[data-handle="5"],[data-handle="6"],[data-handle="7"])::before {
+  border-radius:5px;background:#11638c;inset:13px
+}
+#workspace #scanSheet[data-locked=true] button[data-handle] {
+  opacity:1!important;cursor:default;pointer-events:none
+}
+#workspace #scanSheet[data-locked=true] button[data-handle]::before {
+  inset:15px;background:#8b5310;border:2px solid #ffdc93
+}
+#scanBoundary {margin-bottom:10px}
+#workspace #scanEditor :is([data-boundary],[data-level]) {
+  font-size:.86rem!important;padding:7px 10px!important;line-height:1.35;white-space:normal
+}
+#workspace #scanBoundary button {flex:1 1 0}
+#scanLocks {margin-bottom:10px}
+#scanEditor :is(.scan-lock-actions,#uvLevels,.scan-uv-heading) {
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0
+}
+#scanEditor .scan-lock-actions button {flex:1 1 auto}
+#workspace #scanEditor :is([data-boundary=restore],[data-boundary=unlock]) {
+  background:var(--soft)!important;color:var(--accent)!important;border-color:var(--accent)!important
+}
+#lockSummary,#uvPanel p {font-size:.83rem;color:var(--hint);line-height:1.55;margin:7px 0 0;overflow-wrap:anywhere}
+#scanLocks[data-locked=true] #lockSummary {color:var(--ink)}
+#workspace #scanStrip .scan-pinned {position:relative}
+#scanStrip .scan-pinned::after {
+  content:"";width:10px;height:10px;position:absolute;right:5px;top:5px;
+  border:2px solid #fff;box-shadow:0 1px 4px #0005;background:#af6b1d;border-radius:50%
+}
+#uvPanel {margin-bottom:10px;background:var(--wash);border:1px solid var(--line);border-radius:12px;padding:12px}
+#uvPanel .scan-uv-heading {justify-content:space-between;font-size:.91rem}
+#uvDownload {display:inline-flex;align-items:center;color:var(--accent);min-height:44px;font-size:.85rem;text-underline-offset:3px}
+#uvPanel .scan-lock-actions {margin-top:8px}
+#uvLevels {font-size:.85rem;margin-top:8px}
+#uvLevels span {margin-right:auto}
+#uvLevels button {flex:1;min-width:48px}
+#uvProgress {display:block;width:100%;height:9px;accent-color:var(--accent);margin:10px 0}
+#workspace #scanEditor :is([data-level][aria-pressed=true],[data-boundary=loadUV],[data-boundary=uvRun]) {
+  background:var(--accent)!important;color:var(--paper)!important;border-color:var(--accent)!important
+}
+#uvStatus:empty {display:none}
+#uvStatus:not(:empty) {color:var(--ink)}
+@media(max-width:580px) {
+  #workspace #scanEditor :is([data-boundary],[data-level]) {font-size:.81rem!important;padding:5px 6px!important}
+  #workspace #scanBoundary button {flex:1 1 auto}
+  #scanEditor .scan-auto {min-height:40px}
+}

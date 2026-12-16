@@ -2,6 +2,26 @@
 
 日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
 
+## 1.13.0 固定邊界與彎曲書頁攤平（2026-12-16）
+
+- [掃描編輯器](tests/scan-boundary.mjs) 在 Chrome、Edge 以 390 像素寬的離線敏感模式與 1440 像素寬的 HTTP 網站測試。範圍包括八點手動曲邊、本頁鎖定、重拍、整批固定、新照片、換序及還原。另測模型包拒絕、取消、重新載入、50% 強度、暫停、恢復、移除及輸出回讀。HTTP 版另核對預覽和下載的 SHA-256。測試使用桌面瀏覽器觸控模擬及合成圖，未做實體手機或實拍書籍驗證。
+- [API 與 MCP](tests/scan-agents.mjs) 在 1000 × 1450 的合成頁上加入 84 像素正弦彎曲，以 PDF.js 回讀 PDF 中標線的垂直標準差。兩種介面的原始值均為 13.91 像素。以已知邊界手動指定四角及中點後為 1.67 像素，UVDoc 100% 強度為 4.68 像素，0% 校正與原圖像素一致。兩種方式的輸入資訊不同，結果不代表實拍準確率或 OCR 錯字率。每個介面另拒絕 12 組錯誤輸入。
+- [UVDoc 模型實測](tests/scan-unwarp.mjs) 使用本機選取的原始 ZIP、ONNX Runtime Web 及實際 31 × 45 網格。兩個方向的合成彎曲頁上，網格內部各列還原座標的平均垂直標準差從 18.91 和 14.40 像素降為 4.06 和 6.34 像素。原有平面頁則從 0 升至 2.16 像素，建議按頁選用。這個量測取樣位置與 PDF 標線測試不同。測試也涵蓋執行中取消、重試、釋放工作執行緒及同大小的模型遭修改。
+- [手動曲邊](tests/scan-image.mjs) 驗證四角、曲邊、限制超界及交錯、旋轉、濾鏡、預覽和反向網格。影像取樣只用一次全尺寸插值，預覽和匯出共用已選的邊界與推論網格。
+- 網站及解壓版完整性檢查分別涵蓋 475 與 496 個核心檔案。主包的授權清單驗證 213 項。UVDoc 另附模型授權、來源、修改說明、繁中及英文通知。主 ZIP 不含 UVDoc 權重。既有 Bricks4Agent 介面依 Taste Skill 檢視，整站產生器狀態為 `GATE: OFF (no build active)`。
+
+**Test scope.** Chrome and Edge ran manual curve and lock tests in the local offline sensitive session and on HTTP. Measurements use synthetic geometry. A rendered rule had vertical standard deviation of 13.91 pixels before correction, 1.67 with known manual boundaries and 4.68 with UVDoc. The neural test also showed slight distortion on an initially flat page. Check margins and text on each page. These tests do not assess OCR accuracy on real books or physical phones.
+
+```sh
+npm run test:scan
+npm run test:unwarp
+node tests/scan-boundary.mjs msedge
+node tests/scan-unwarp.mjs msedge
+node scripts/uvdoc-pack.mjs --verify
+```
+
+執行選用模型測試前，將原始 `Pdf4Agent-uvdoc.zip` 放入 `dist/`。一般掃描、手動攤平及主程式建置無須此模型。
+
 ## 1.12.0 文件掃描（2026-12-16）
 
 - 在 Chrome 與 Edge 實測本機 `index.html`（瀏覽器離線）及 HTTP 入口。掃描編輯器以繁中、英文及日文檢查 320、390、768、1024、1440 像素視窗。涵蓋觸控按鈕、滑鼠拖曳、放大鏡、方向鍵、還原全圖、重新偵測、旋轉、重拍、排序、刪頁、逐頁濾鏡、整批濾鏡與送交 OCR。核對合併後的頁數和預覽、下載兩份位元組的 SHA-256。

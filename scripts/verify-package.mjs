@@ -35,7 +35,7 @@ if (privacy.version!==release.version || !privacy.pass ||
       privacyChecks.every(name=>row.checks.includes(name))))) throw Error('Missing privacy checks for this build');
 for(const file of ['PRIVACY.md','js/privacy-ui.js','js/privacy-copy.js','js/privacy-integrity.js',
   'js/privacy-monitor.js','css/privacy.css','tests/desk.mjs','css/desk.css','css/dialogs.css','css/workroom.css','js/desk.js','js/tool-icons.js','js/workroom.js','tests/privacy-processing.mjs','tests/integrity.mjs','tests/privacy-monitor.mjs']) await bytes(file);
-for (const file of ['js/scan-image.js','js/scan-editor.js','js/scan-camera.js','js/scan-copy.js','js/scan-detector.js','css/scan.css','vendor/scan/docaligner.js','scripts/vendor-scan.mjs','tests/scan-image.mjs','tests/scan-ui.mjs','tests/scan-detector.mjs','tests/scan-agents.mjs','tests/scan-fixture.mjs']) await bytes(file);
+for (const file of ['js/scan-unwarp.js','js/uvdoc-pack.js','js/scan-boundary.js','scripts/uvdoc-pack.mjs','tests/scan-unwarp.mjs','tests/scan-boundary.mjs','js/scan-image.js','js/scan-editor.js','js/scan-camera.js','js/scan-copy.js','js/scan-detector.js','css/scan.css','vendor/scan/docaligner.js','scripts/vendor-scan.mjs','tests/scan-image.mjs','tests/scan-ui.mjs','tests/scan-detector.mjs','tests/scan-agents.mjs','tests/scan-fixture.mjs']) await bytes(file);
 const reports=['verification','advanced-verification','ocr-verification','offline-verification','office-verification','office-independent','advanced-engine-verification','advanced-native-verification','forms-verification','forms-independent','reverse-office-verification','reverse-office-independent','reverse-office-desktop','pdf-office-export-engine','office-export-writers-verification'];
 for(const name of reports){
  const file='tests/'+name+'-report.json';
@@ -64,8 +64,8 @@ if(handwriting.version!==release.version || handwriting.pass!==true || !packPin 
      ['synthetic','real-zh','real-en'].every(id=>c.scans.some(s=>s.scan===id && s.preview?.length && s.downloadSHA256))))) {
   throw Error('Missing handwriting pack, offline UI or searchable-text verification for this release');
 }
-if(release.files.some(entry=>/\.(?:onnx(?:_data)?|safetensors)$|(?:^|\/)Pdf4Agent-(?:handwriting|glm-ocr)\.zip$/i.test(entry.path))) {
-  throw Error('The optional OCR weights must be distributed separately');
+if(release.files.some(entry=>/\.(?:onnx(?:_data)?|safetensors)$|(?:^|\/)Pdf4Agent-(?:handwriting|glm-ocr|uvdoc)\.zip$/i.test(entry.path))) {
+  throw Error('Optional OCR and UVDoc weights must be distributed separately');
 }
 const glm=await json('tests/glm-ocr-report.json');
 const glmPin=(await bytes('js/glm-pack-info.js')).toString().match(/"sha256"\s*:\s*"([0-9a-f]{64})"/);

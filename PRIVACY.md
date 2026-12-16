@@ -8,6 +8,10 @@
 
 **Camera privacy.** Multi-shot requests video only on user action. Finishing, cancelling, hiding the tab or locking sensitive mode stops the camera and clears unconfirmed captures. Native camera and photo gallery software can keep or sync their own copies. Edge detection uses the bundled model locally.
 
+掃描邊界、手動曲邊與 UVDoc 攤平結果保留於工作階段的記憶體，不會寫入個人詞庫或將照片附加到模型 ZIP。清空掃描頁面或離開工具會釋放模型參照與工作執行緒。敏感模式請在斷網前備妥選用模型包。載入本機 ZIP 會先比對 SHA-256，沒有網路備援。
+
+**Page flattening.** Boundary templates and UVDoc results live in memory. Clearing the scan or leaving the tool releases the local model and its worker. Prepare the optional pack before disconnecting. The browser verifies its digest and has no network fallback.
+
 ### 檢查程式
 
 - 網站版按「驗證核心檔案」，以 SHA-256 比對同站或瀏覽器快取中的核心程式、樣式、主頁和快取服務程式。可能下載靜態檔案。為保留按需載入，這項檢查略過選用 OCR、Office 引擎與本機專用檔案。

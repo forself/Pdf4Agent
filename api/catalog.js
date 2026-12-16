@@ -98,6 +98,9 @@ function optionsFor(tool) {
   if (tool.id === 'scan') {
     properties.autoCrop = {type:'boolean',default:false,description:'Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning.'};
     properties.corners = {type:'array',minItems:8,maxItems:8,items:{type:'number',minimum:0,maximum:1},description:'Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop.'};
+    properties.edges = {type:'array',minItems:8,maxItems:8,items:{type:'number',minimum:0,maximum:1},description:'Fixed curved boundaries. Supply normalized x,y at the top, right, bottom and left edge midpoints, in that order. Requires corners.'};
+    properties.uvdocPack = {type:'object',additionalProperties:false,required:['name','bytes'],properties:{name:copy(fileDefinition.properties.name),bytes:copy(binary),mime:copy(fileDefinition.properties.mime)},description:'Optional verified Pdf4Agent-uvdoc.zip. Flatten each page inside the selected boundary locally.'};
+    properties.unwarpStrength = {type:'number',minimum:0,maximum:1,description:'UVDoc strength from 0 to 1. Requires uvdocPack. Defaults to 1 when the model is supplied.'};
     properties.filter = {type:'string',enum:['original','enhance','gray','bw'],default:'original',description:'Image filter. Enhance brightens the paper and reduces shadows.'};
     properties.rotation = {type:'integer',enum:[0,90,180,270],default:0,description:'Clockwise degrees after perspective correction.'};
   }
@@ -156,6 +159,11 @@ export function normalizeOptions(id, input = {}) {
   if (!plain(input)) throw validationError('options must be an object', 'options');
   const result = Object.fromEntries(Object.entries(tool.optionsSchema.properties).filter(([, value]) => 'default' in value).map(([key, value]) => [key, copy(value.default)]));
   for (const [key, value] of Object.entries(input)) Object.defineProperty(result, key, { value, enumerable: true, configurable: true, writable: true });
+  if (id==='scan') {
+    if (input.autoCrop && input.corners) throw validationError('Choose fixed corners or autoCrop.', 'options.corners');
+    if (input.edges && !input.corners) throw validationError('Curved edges require fixed corners.', 'options.edges');
+    if (input.unwarpStrength!==undefined && !input.uvdocPack) throw validationError('UVDoc strength requires uvdocPack.', 'options.unwarpStrength');
+  }
   if (id === 'ocr' && !Object.hasOwn(input,'scale')) result.scale = defaultOcrScales[result.ocrMode];
   validate(result, tool.optionsSchema, 'options');
   if (id === 'encrypt' && input.confirmPassword !== undefined && result.password !== input.confirmPassword) throw validationError('Password confirmation does not match', 'options.confirmPassword');

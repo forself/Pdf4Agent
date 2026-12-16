@@ -4,6 +4,21 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.13 手動固定邊界與書頁攤平
+
+在「掃描轉 PDF」選擇照片或連拍。每張照片以一頁為宜。攤平會保留相片內的圖文，不會補寫拍攝時已被遮住的部分。
+
+- **手動攤平**。在「調整邊界」下選「手動攤平」，用四個圓點對齊紙角，拖曳四個方點到上、右、下、左邊緣的中間。選「校正效果」檢查文字和表格。方向鍵微調，Shift 加方向鍵可大幅移動。選「四角」可移除曲邊設定。手動模式直接使用主程式。
+- **鎖定本頁**。保護這一頁的四角和曲邊，重拍時保留同一範圍。解鎖後才能重新偵測或修改。
+- **固定整批邊界**。固定相機後調好一張，按此鍵套用至現有、重拍與新增的照片。座標按照片寬高比例換算，新增照片會略過紙邊偵測。請保持頁面位置、相機方向、焦距及長寬比一致。「還原整批邊界」會取回原有頁面固定前的範圍，新增及重拍照片則保留當前框線並解除鎖定。濾鏡和旋轉各頁獨立。設定只保留至清空、離開工具或關閉分頁。
+- **AI 攤平**。另下載 [Pdf4Agent-uvdoc.zip（約 28 MiB）](https://github.com/forself/Pdf4Agent/releases/download/v1.13.0/Pdf4Agent-uvdoc.zip) 及[校驗碼](https://github.com/forself/Pdf4Agent/releases/download/v1.13.0/Pdf4Agent-uvdoc.zip.sha256)。只解壓主程式，斷網開啟 `index.html`，按「AI 攤平」→「選取模型包」選擇原始模型 ZIP。會驗證、載入模型並處理當前頁面。後續頁面按「攤平這一頁」，不需要重新選檔。敏感文件模式不顯示下載連結，請先備妥 ZIP。
+
+UVDoc 在圈選範圍內估算頁面形狀，每頁有獨立的校正結果。可選 50%、75% 或 100%，「暫停攤平」及「顯示攤平」可切換檢視。暫停時匯出會保留手動設定並略過 AI。改動邊界後需重新計算。請特別核對書脊、頁碼、表格和頁緣。模型可能縮掉邊緣或使平整頁面變形，因此預設關閉。AI 計算還會增加記憶體及處理時間。
+
+**Curved pages and fixed boundaries.** Under Scan to PDF, choose **Bend edges**. Position the round corners, then the square edge midpoints. Lock one page for retakes or lock the entire batch to reuse relative coordinates on current and future shots. Keep the camera position and image orientation fixed. Restoring a batch returns pre-existing photos to their earlier crops and unlocks new ones. Clear the photos or leave the tool to discard the template. To try UVDoc offline, select the intact optional ZIP under **AI flatten**. It runs per page inside the selected bounds. Check the margins and use Before AI or Remove AI correction when needed. Export follows the preview.
+
+[模型授權與來源](licenses/uvdoc/README.zh-TW.md) · [Model attribution and terms](licenses/uvdoc/README.en.md) · [驗證方式](VALIDATION.md)
+
 ## v1.12 拍照掃描與多頁 PDF
 
 開啟「掃描轉 PDF」，用「拍照加頁」叫出裝置的選檔器，或按「選擇照片」一次加入多張 JPG、PNG。瀏覽器支援相機時，也可以按「連拍」→「拍一頁」→「加入照片」。只有開啟連拍時才會向瀏覽器要求相機權限，完成或取消後停止串流。切換到其他分頁會結束連拍並捨棄尚未加入的照片。
@@ -12,7 +27,7 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 2. 點選「校正效果」，可向右旋轉、去陰影、轉灰階或黑白。套用到全部只會共用濾鏡，各頁仍有自己的四角及旋轉角度。縮圖保留原照，選取後可以重拍、前後移動及刪除。檢查下方實際 PDF 預覽再按「合併為 PDF」及「儲存」。
 3. 如需搜尋文字，先儲存掃描結果，再按「接著辨識文字」。程式會將合併後的 PDF 直接交給既有 OCR 工具。請先確認掃描內容，OCR 無法復原被裁掉的文字。
 
-本機下載包已包含 DocAligner LCNet100 及瀏覽器推論引擎，無須另選模型包。介面到偵測時才啟動模型。網站首次準備離線快取時會一併儲存資源。所有影像處理均在本機執行。適用單頁平面文件，書脊彎曲或缺角時請攤平重拍。掃描會將透明背景轉為白色，長邊限制為 3,200 像素。保留透明度或原尺寸可用「圖片轉 PDF」。
+本機下載包已包含 DocAligner LCNet100 及瀏覽器推論引擎，無須另選模型包。介面到偵測時才啟動模型。網站首次準備離線快取時會一併儲存資源。所有影像處理均在本機執行。平面文件只需四角校正。彎曲書頁可使用手動或 AI 攤平。紙角缺失或書脊擋住文字時請重拍。掃描會將透明背景轉為白色，長邊限制為 3,200 像素。保留透明度或原尺寸可用「圖片轉 PDF」。
 
 **Scan to PDF.** Add PNG and JPEG photos from the native picker or use Multi-shot on a supported device. Leaving the tab ends the camera session and discards unconfirmed captures. Inspect the detected paper corners, drag or fine-tune with the arrow keys, and review the result before exporting. A failed detection keeps the full photo. Rotation and filters are per page. **Apply filter to all** preserves individual crops and rotations. Check the PDF preview, combine and save, then optionally continue to OCR. Scanning uses local resources, a white background and a maximum long edge of 3,200 pixels. Perspective correction is for flat pages. The unmodified source photo stays on the device.
 
@@ -136,7 +151,7 @@ Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其
 | 填寫 PDF 表單 | 讀取既有 AcroForm 的文字、勾選與單選選項；可平面化，唯讀與不支援欄位保留 |
 | OCR 文字辨識 | 主包支援英文、繁中或日文印刷文字，可選 PP-OCRv6 或 GLM-OCR 獨立離線包辨識橫排手稿。可逐頁預覽、選取及複製辨識出的文字，並下載含可搜尋文字層的 PDF |
 | HTML 轉 PDF | 本機安全 HTML 內容，使用固定列印樣式，轉為影像 PDF；不執行腳本或讀取外部資源 |
-| 掃描轉 PDF | 連拍、相簿多選、自動偵測紙邊、手動四角校正、去陰影、灰階及黑白濾鏡、多頁合併與轉交 OCR |
+| 掃描轉 PDF | 連拍、相簿多選、紙邊偵測、固定邊界、曲邊攤平、UVDoc、去陰影、灰階及黑白濾鏡、多頁合併與轉交 OCR |
 | Word 轉 PDF | DOCX；選擇輕量重排或 LibreOffice 完整引擎 |
 | Excel 轉 PDF | XLSX 多工作表；選擇輕量儲存值表格或完整試算表引擎 |
 | PowerPoint 轉 PDF | PPTX 投影片；選擇輕量基本物件或完整簡報引擎 |

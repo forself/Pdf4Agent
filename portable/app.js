@@ -2027,7 +2027,7 @@ Please ensure the file is saved in UTF-8 format.`
         _parseStyles(styleString) {
           let styles = {};
           return styleString.split(";").forEach((rule) => {
-            let [prop, value] = rule.split(":").map((s2) => s2.trim());
+            let [prop, value] = rule.split(":").map((s3) => s3.trim());
             if (prop && value) {
               let camelProp = prop.replaceAll(/-([a-z])/g, (g) => g[1].toUpperCase());
               styles[camelProp] = value;
@@ -2194,11 +2194,11 @@ Please ensure the file is saved in UTF-8 format.`
             truncate: !1,
             ...options
           }, this.element = null, this._state = createComponentState(this._buildInitialState(), {
-            MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-            SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-            HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-            SET_TEXT: (s2, p) => ({ ...s2, content: { ...s2.content, text: String(p?.text ?? "") } }),
-            DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+            SET_TEXT: (s3, p) => ({ ...s3, content: { ...s3.content, text: String(p?.text ?? "") } }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
           }), this._create(), this._applyState();
         }
         _buildInitialState() {
@@ -2315,10 +2315,10 @@ Please ensure the file is saved in UTF-8 format.`
           }, this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -3629,11 +3629,11 @@ Please ensure the file is saved in UTF-8 format.`
           this.options = { code: "", language: "", ...options }, this.element = null, this.codeEl = null, this._state = createComponentState(
             { lifecycle: "created", visibility: "visible", content: { code: String(this.options.code) } },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              SET_CODE: (s2, p) => ({ ...s2, content: { ...s2.content, code: String(p?.code ?? "") } }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              SET_CODE: (s3, p) => ({ ...s3, content: { ...s3.content, code: String(p?.code ?? "") } }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -3666,8 +3666,8 @@ Please ensure the file is saved in UTF-8 format.`
         }
         _applyState() {
           if (!this.codeEl) return;
-          let s2 = this.snapshot();
-          this.codeEl.textContent = s2.content.code, this.element.style.display = s2.visibility === "hidden" ? "none" : "";
+          let s3 = this.snapshot();
+          this.codeEl.textContent = s3.content.code, this.element.style.display = s3.visibility === "hidden" ? "none" : "";
         }
         snapshot() {
           return this._state.snapshot();
@@ -4826,11 +4826,11 @@ Please ensure the file is saved in UTF-8 format.`
         static ALIGNS = { LEFT: "left", CENTER: "center", RIGHT: "right" };
         constructor(options = {}) {
           this.options = { text: "", level: 2, align: _Heading.ALIGNS.LEFT, ...options }, this.element = null, this._state = createComponentState(this._buildInitialState(), {
-            MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-            SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-            HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-            SET_TEXT: (s2, p) => ({ ...s2, content: { ...s2.content, text: String(p?.text ?? "") } }),
-            DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+            SET_TEXT: (s3, p) => ({ ...s3, content: { ...s3.content, text: String(p?.text ?? "") } }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
           }), this._create(), this._applyState();
         }
         _buildInitialState() {
@@ -4924,10 +4924,10 @@ Please ensure the file is saved in UTF-8 format.`
           }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -5642,11 +5642,11 @@ Please ensure the file is saved in UTF-8 format.`
           }, this._onMouseLeave = () => {
             this._hovered = !1, this.element && (this.element.style.textDecoration = "none");
           }, this._state = createComponentState(this._buildInitialState(), {
-            MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-            SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-            HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-            SET_DISABLED: (s2, p) => ({ ...s2, content: { ...s2.content, disabled: !!p?.disabled } }),
-            DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+            SET_DISABLED: (s3, p) => ({ ...s3, content: { ...s3.content, disabled: !!p?.disabled } }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
           }), this._create(), this._applyState();
         }
         _buildInitialState() {
@@ -5755,10 +5755,10 @@ Please ensure the file is saved in UTF-8 format.`
           }, this.element = null, this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -6789,10 +6789,10 @@ Please ensure the file is saved in UTF-8 format.`
           }, this.element = null, this._animations = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -7417,19 +7417,19 @@ Please ensure the file is saved in UTF-8 format.`
         _applyArrowStyles(pos) {
           let arrow = this._el?.querySelector(".cl-tooltip__arrow");
           if (!arrow) return;
-          let s2 = _Tooltip.ARROW_SIZE;
+          let s3 = _Tooltip.ARROW_SIZE;
           switch (arrow.style.cssText = "position: absolute; width: 0; height: 0; border-style: solid; border-color: transparent;", pos) {
             case "top":
-              arrow.style.bottom = `-${s2}px`, arrow.style.left = "50%", arrow.style.transform = "translateX(-50%)", arrow.style.borderWidth = `${s2}px ${s2}px 0 ${s2}px`, arrow.style.borderTopColor = "var(--cl-bg-dark)";
+              arrow.style.bottom = `-${s3}px`, arrow.style.left = "50%", arrow.style.transform = "translateX(-50%)", arrow.style.borderWidth = `${s3}px ${s3}px 0 ${s3}px`, arrow.style.borderTopColor = "var(--cl-bg-dark)";
               break;
             case "bottom":
-              arrow.style.top = `-${s2}px`, arrow.style.left = "50%", arrow.style.transform = "translateX(-50%)", arrow.style.borderWidth = `0 ${s2}px ${s2}px ${s2}px`, arrow.style.borderBottomColor = "var(--cl-bg-dark)";
+              arrow.style.top = `-${s3}px`, arrow.style.left = "50%", arrow.style.transform = "translateX(-50%)", arrow.style.borderWidth = `0 ${s3}px ${s3}px ${s3}px`, arrow.style.borderBottomColor = "var(--cl-bg-dark)";
               break;
             case "left":
-              arrow.style.right = `-${s2}px`, arrow.style.top = "50%", arrow.style.transform = "translateY(-50%)", arrow.style.borderWidth = `${s2}px 0 ${s2}px ${s2}px`, arrow.style.borderLeftColor = "var(--cl-bg-dark)";
+              arrow.style.right = `-${s3}px`, arrow.style.top = "50%", arrow.style.transform = "translateY(-50%)", arrow.style.borderWidth = `${s3}px 0 ${s3}px ${s3}px`, arrow.style.borderLeftColor = "var(--cl-bg-dark)";
               break;
             case "right":
-              arrow.style.left = `-${s2}px`, arrow.style.top = "50%", arrow.style.transform = "translateY(-50%)", arrow.style.borderWidth = `${s2}px ${s2}px ${s2}px 0`, arrow.style.borderRightColor = "var(--cl-bg-dark)";
+              arrow.style.left = `-${s3}px`, arrow.style.top = "50%", arrow.style.transform = "translateY(-50%)", arrow.style.borderWidth = `${s3}px ${s3}px ${s3}px 0`, arrow.style.borderRightColor = "var(--cl-bg-dark)";
               break;
           }
         }
@@ -9923,10 +9923,10 @@ Please ensure the file is saved in UTF-8 format.`
           this.options = { items: [], onItemClick: null, emptyText: "無結果", ...options }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -10026,10 +10026,10 @@ Please ensure the file is saved in UTF-8 format.`
           this.options = { items: [], onItemClick: null, activeId: null, ...options }, this.activeId = this.options.activeId, this.element = null, this._children = [], this._listeners = [], this._itemEntries = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -10156,10 +10156,10 @@ Please ensure the file is saved in UTF-8 format.`
           this.options = { items: [], ...options }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -10909,10 +10909,10 @@ Please ensure the file is saved in UTF-8 format.`
           this.options = { filters: [], onChange: null, ...options }, this.element = null, this._items = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -11124,10 +11124,10 @@ Please ensure the file is saved in UTF-8 format.`
           this.options = { stats: [], columns: 4, ...options }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -11194,10 +11194,10 @@ Please ensure the file is saved in UTF-8 format.`
           this.options = { cards: [], columns: 3, ...options }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -11262,10 +11262,10 @@ Please ensure the file is saved in UTF-8 format.`
           this.options = { steps: [], current: 1, ...options }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -11368,9 +11368,9 @@ Please ensure the file is saved in UTF-8 format.`
           }, this._docClickAttached = !1, this._state = createComponentState(
             { lifecycle: "created", visibility: "visible", open: !1 },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SET_OPEN: (s2, p) => ({ ...s2, open: !!p?.open }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SET_OPEN: (s3, p) => ({ ...s3, open: !!p?.open }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -11429,8 +11429,8 @@ Please ensure the file is saved in UTF-8 format.`
         }
         _applyState() {
           if (!this.element) return;
-          let s2 = this.snapshot();
-          this.element.classList.toggle("cl-dropdownmenu--open", !!s2.open), this._menu && (this._menu.style.display = s2.open ? "block" : "none"), this.element.style.display = s2.visibility === "hidden" ? "none" : "inline-block", this._syncDocClick(!!s2.open && s2.lifecycle !== "destroyed");
+          let s3 = this.snapshot();
+          this.element.classList.toggle("cl-dropdownmenu--open", !!s3.open), this._menu && (this._menu.style.display = s3.open ? "block" : "none"), this.element.style.display = s3.visibility === "hidden" ? "none" : "inline-block", this._syncDocClick(!!s3.open && s3.lifecycle !== "destroyed");
         }
         snapshot() {
           return this._state.snapshot();
@@ -13580,13 +13580,13 @@ Please ensure the file is saved in UTF-8 format.`
         static show(options = {}) {
           let opts = options && typeof options == "object" ? options : {};
           return new Promise((resolve) => {
-            let previousFocus = document.activeElement, userOnResolve = opts.onResolve, settled = !1, modal2 = null, notice2 = null, finish = (action2) => {
+            let previousFocus = document.activeElement, userOnResolve = opts.onResolve, settled = !1, modal2 = null, notice2 = null, finish = (action3) => {
               if (settled) return;
               settled = !0, modal2 && modal2.close();
               let finished = notice2;
-              if (queueMicrotask(() => finished?.destroy()), restoreFocus(previousFocus), resolve(action2), typeof userOnResolve == "function")
+              if (queueMicrotask(() => finished?.destroy()), restoreFocus(previousFocus), resolve(action3), typeof userOnResolve == "function")
                 try {
-                  userOnResolve(action2);
+                  userOnResolve(action3);
                 } catch (error) {
                   console.error("[ConflictNotice] onResolve failed", error);
                 }
@@ -13663,7 +13663,7 @@ Please ensure the file is saved in UTF-8 format.`
           if (step === "confirm")
             this._confirmButtons.back?.focus();
           else if (step === "choose") {
-            let safe = this._actionList.find((action2) => action2 !== "overwrite") || this._actionList[0];
+            let safe = this._actionList.find((action3) => action3 !== "overwrite") || this._actionList[0];
             this._buttons[safe]?.focus();
           }
           return this;
@@ -13682,14 +13682,14 @@ Please ensure the file is saved in UTF-8 format.`
           let { title } = this.options;
           return title == null ? strings.title : String(title);
         }
-        _normalizeActions(actions) {
-          let source = Array.isArray(actions) ? actions : ACTION_KEYS, result = [];
-          for (let action2 of source) {
-            if (!ACTION_KEYS.includes(action2)) {
-              console.warn(`[ConflictNotice] unknown action "${String(action2)}" ignored`);
+        _normalizeActions(actions2) {
+          let source = Array.isArray(actions2) ? actions2 : ACTION_KEYS, result = [];
+          for (let action3 of source) {
+            if (!ACTION_KEYS.includes(action3)) {
+              console.warn(`[ConflictNotice] unknown action "${String(action3)}" ignored`);
               continue;
             }
-            result.includes(action2) || result.push(action2);
+            result.includes(action3) || result.push(action3);
           }
           return result.length ? result : [...ACTION_KEYS];
         }
@@ -13712,20 +13712,20 @@ Please ensure the file is saved in UTF-8 format.`
           meta && root.appendChild(meta);
           let table = this._buildDiffTable(strings);
           table && root.appendChild(table);
-          let actions = document.createElement("div");
-          actions.className = "cl-conflict-notice__actions", actions.setAttribute("role", "group"), actions.setAttribute("aria-label", strings.actionsLabel), actions.style.cssText = ACTIONS_STYLE, setShown(actions, !0);
-          for (let action2 of this._actionList) {
-            let button5 = this._createButton(action2, strings[action2], this._variantFor(action2));
-            this._buttons[action2] = button5, actions.appendChild(button5);
+          let actions2 = document.createElement("div");
+          actions2.className = "cl-conflict-notice__actions", actions2.setAttribute("role", "group"), actions2.setAttribute("aria-label", strings.actionsLabel), actions2.style.cssText = ACTIONS_STYLE, setShown(actions2, !0);
+          for (let action3 of this._actionList) {
+            let button5 = this._createButton(action3, strings[action3], this._variantFor(action3));
+            this._buttons[action3] = button5, actions2.appendChild(button5);
           }
-          root.appendChild(actions), this._actionsElement = actions, this._actionList.includes("overwrite") && this.options.confirmOverwrite && root.appendChild(this._buildConfirm(strings)), root.addEventListener("click", this._rootClickHandler), root.addEventListener("keydown", this._onKeydown), this.element = root;
+          root.appendChild(actions2), this._actionsElement = actions2, this._actionList.includes("overwrite") && this.options.confirmOverwrite && root.appendChild(this._buildConfirm(strings)), root.addEventListener("click", this._rootClickHandler), root.addEventListener("keydown", this._onKeydown), this.element = root;
         }
-        _variantFor(action2) {
-          return action2 === "reload" ? "primary" : action2 === "overwrite" && this.options.danger ? "danger" : "secondary";
+        _variantFor(action3) {
+          return action3 === "reload" ? "primary" : action3 === "overwrite" && this.options.danger ? "danger" : "secondary";
         }
-        _createButton(action2, label4, variant) {
+        _createButton(action3, label4, variant) {
           let button5 = document.createElement("button");
-          return button5.type = "button", button5.className = `cl-conflict-notice__button cl-conflict-notice__button--${action2}`, button5.dataset.action = action2, button5.style.cssText = `${BUTTON_BASE_STYLE} ${BUTTON_VARIANT_STYLE[variant] || BUTTON_VARIANT_STYLE.secondary}`, button5.textContent = label4, button5;
+          return button5.type = "button", button5.className = `cl-conflict-notice__button cl-conflict-notice__button--${action3}`, button5.dataset.action = action3, button5.style.cssText = `${BUTTON_BASE_STYLE} ${BUTTON_VARIANT_STYLE[variant] || BUTTON_VARIANT_STYLE.secondary}`, button5.textContent = label4, button5;
         }
         _buildConfirm(strings) {
           let box3 = document.createElement("div");
@@ -13798,8 +13798,8 @@ Please ensure the file is saved in UTF-8 format.`
         _handleClick(event) {
           let button5 = event.target && typeof event.target.closest == "function" ? event.target.closest("button[data-action]") : null;
           if (!button5 || !this.element || !this.element.contains(button5) || button5.disabled) return;
-          let action2 = button5.dataset.action;
-          action2 === "overwrite" ? this._confirmElement ? this._enterConfirm() : this._resolve("overwrite") : action2 === "confirm-overwrite" ? this._resolve("overwrite") : action2 === "back" ? this._leaveConfirm() : ACTION_KEYS.includes(action2) && this._resolve(action2);
+          let action3 = button5.dataset.action;
+          action3 === "overwrite" ? this._confirmElement ? this._enterConfirm() : this._resolve("overwrite") : action3 === "confirm-overwrite" ? this._resolve("overwrite") : action3 === "back" ? this._leaveConfirm() : ACTION_KEYS.includes(action3) && this._resolve(action3);
         }
         _handleKeydown(event) {
           event.key !== "Escape" || this.snapshot().step !== "confirm" || (event.preventDefault(), event.stopPropagation(), this._leaveConfirm());
@@ -13810,12 +13810,12 @@ Please ensure the file is saved in UTF-8 format.`
         _leaveConfirm() {
           this._destroyed || this.snapshot().step !== "confirm" || (this._state.send("BACK"), setShown(this._confirmElement, !1), setShown(this._actionsElement, !0), this._buttons.overwrite?.focus());
         }
-        _resolve(action2) {
-          if (!(this._destroyed || this.snapshot().resolved) && (this._state.send("RESOLVE", { action: action2 }), this.element.querySelectorAll("button").forEach((button5) => {
+        _resolve(action3) {
+          if (!(this._destroyed || this.snapshot().resolved) && (this._state.send("RESOLVE", { action: action3 }), this.element.querySelectorAll("button").forEach((button5) => {
             button5.disabled = !0, button5.style.opacity = "0.6", button5.style.cursor = "not-allowed";
-          }), this._settleResult(action2), typeof this.options.onResolve == "function"))
+          }), this._settleResult(action3), typeof this.options.onResolve == "function"))
             try {
-              this.options.onResolve(action2);
+              this.options.onResolve(action3);
             } catch (error) {
               console.error("[ConflictNotice] onResolve failed", error);
             }
@@ -18736,12 +18736,12 @@ Please ensure the file is saved in UTF-8 format.`
   // lib/ui_components/editor/richtext-palette.js
   function parseColor(input2) {
     if (!input2) return null;
-    let s2 = String(input2).trim().toLowerCase(), m = /^#([0-9a-f]{3})$/.exec(s2);
+    let s3 = String(input2).trim().toLowerCase(), m = /^#([0-9a-f]{3})$/.exec(s3);
     if (m) {
       let h2 = m[1];
       return [parseInt(h2[0] + h2[0], 16), parseInt(h2[1] + h2[1], 16), parseInt(h2[2] + h2[2], 16)];
     }
-    return m = /^#([0-9a-f]{6})$/.exec(s2), m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : (m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(s2), m ? [Math.round(+m[1]), Math.round(+m[2]), Math.round(+m[3])] : null);
+    return m = /^#([0-9a-f]{6})$/.exec(s3), m ? [parseInt(m[1].slice(0, 2), 16), parseInt(m[1].slice(2, 4), 16), parseInt(m[1].slice(4, 6), 16)] : (m = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)/.exec(s3), m ? [Math.round(+m[1]), Math.round(+m[2]), Math.round(+m[3])] : null);
   }
   function nearestColorClass(input2) {
     let rgb = parseColor(input2);
@@ -18758,9 +18758,9 @@ Please ensure the file is saved in UTF-8 format.`
     let n2 = parseFloat(px9);
     if (!Number.isFinite(n2)) return null;
     let best = SIZE_SCALE[0].cls, bestD = 1 / 0;
-    for (let s2 of SIZE_SCALE) {
-      let d = Math.abs(s2.px - n2);
-      d < bestD && (bestD = d, best = s2.cls);
+    for (let s3 of SIZE_SCALE) {
+      let d = Math.abs(s3.px - n2);
+      d < bestD && (bestD = d, best = s3.cls);
     }
     return best;
   }
@@ -19425,8 +19425,8 @@ Please ensure the file is saved in UTF-8 format.`
             el4 && (el4.style.fontSize = e.target.value + "px");
           }, toolbar.appendChild(sizeInput), this.floatingSizeInput = sizeInput;
           let sep = () => {
-            let s2 = document.createElement("div");
-            return s2.style.cssText = "width:1px;height:18px;background:var(--cl-text-secondary);margin:0 2px;", s2;
+            let s3 = document.createElement("div");
+            return s3.style.cssText = "width:1px;height:18px;background:var(--cl-text-secondary);margin:0 2px;", s3;
           };
           toolbar.appendChild(sep()), toolbar.appendChild(createStyleBtn("<b>B</b>", "fontWeight", "bold", "normal", i18n_default.t("webTextEditor.bold"))), toolbar.appendChild(createStyleBtn("<i>I</i>", "fontStyle", "italic", "normal", i18n_default.t("webTextEditor.italic"))), toolbar.appendChild(createStyleBtn("<u>U</u>", "textDecoration", "underline", "none", i18n_default.t("webTextEditor.underline")));
           let strikeBtn = document.createElement("button");
@@ -19551,14 +19551,14 @@ Please ensure the file is saved in UTF-8 format.`
           this.overlayHandles && this.overlayHandles.forEach((h2) => {
             h2.style.display = isImage ? "block" : "none";
           });
-          let addBtn = (icon2, title, action2) => {
+          let addBtn = (icon2, title, action3) => {
             let btn = document.createElement("button");
             return btn.innerHTML = icon2, btn.title = title, btn.style.cssText = `
                 background: transparent; border: none; color: var(--cl-bg); cursor: pointer;
                 padding: 4px 8px; display: flex; align-items: center; gap: 4px;
                 border-radius: var(--cl-radius-sm); font-size: var(--cl-font-size-sm); white-space: nowrap;
             `, btn.onmouseover = () => btn.style.background = "var(--cl-bg-inverse-soft-hover)", btn.onmouseout = () => btn.style.background = "transparent", btn.onmousedown = (e) => e.stopPropagation(), btn.onclick = (e) => {
-              e.preventDefault(), action2();
+              e.preventDefault(), action3();
             }, this.overlayToolbar.appendChild(btn), btn;
           }, addSep = () => {
             let sep = document.createElement("div");
@@ -20587,8 +20587,8 @@ ${childContent.trim()}
           fileList.className = "batch-uploader__file-list", fileList.style.cssText = `
             margin-top: 16px;
         `;
-          let actions = document.createElement("div");
-          actions.className = "batch-uploader__actions", actions.style.cssText = `
+          let actions2 = document.createElement("div");
+          actions2.className = "batch-uploader__actions", actions2.style.cssText = `
             display: none;
             justify-content: flex-end;
             gap: 8px;
@@ -20613,7 +20613,7 @@ ${childContent.trim()}
             border-radius: var(--cl-radius-sm);
             cursor: pointer;
             font-size: var(--cl-font-size-lg);
-        `, actions.appendChild(clearBtn), actions.appendChild(uploadBtn);
+        `, actions2.appendChild(clearBtn), actions2.appendChild(uploadBtn);
           let summary = document.createElement("div");
           return summary.className = "batch-uploader__summary", summary.style.cssText = `
             display: none;
@@ -20623,7 +20623,7 @@ ${childContent.trim()}
             margin-top: 16px;
             font-size: var(--cl-font-size-lg);
             color: var(--cl-text-secondary);
-        `, wrapper.appendChild(dropzone), wrapper.appendChild(fileInput), wrapper.appendChild(fileList), wrapper.appendChild(actions), wrapper.appendChild(summary), this.dropzone = dropzone, this.fileInput = fileInput, this.fileList = fileList, this.actionsBar = actions, this.clearBtn = clearBtn, this.uploadBtn = uploadBtn, this.summaryBar = summary, wrapper;
+        `, wrapper.appendChild(dropzone), wrapper.appendChild(fileInput), wrapper.appendChild(fileList), wrapper.appendChild(actions2), wrapper.appendChild(summary), this.dropzone = dropzone, this.fileInput = fileInput, this.fileList = fileList, this.actionsBar = actions2, this.clearBtn = clearBtn, this.uploadBtn = uploadBtn, this.summaryBar = summary, wrapper;
         }
         /**
          * Bind event handlers
@@ -20771,8 +20771,8 @@ ${childContent.trim()}
             min-width: 70px;
             text-align: center;
         `;
-          let actions = document.createElement("div");
-          actions.className = "batch-uploader__file-actions", actions.style.cssText = `
+          let actions2 = document.createElement("div");
+          actions2.className = "batch-uploader__file-actions", actions2.style.cssText = `
             display: flex;
             gap: 8px;
             margin-left: 12px;
@@ -20794,7 +20794,7 @@ ${childContent.trim()}
             removeBtn.style.background = "var(--cl-bg-danger-light)";
           }), removeBtn.addEventListener("mouseleave", () => {
             removeBtn.style.background = "transparent";
-          }), actions.appendChild(removeBtn), item.appendChild(icon2), item.appendChild(info), item.appendChild(progressWrapper), item.appendChild(status2), item.appendChild(actions), this.fileList.appendChild(item);
+          }), actions2.appendChild(removeBtn), item.appendChild(icon2), item.appendChild(info), item.appendChild(progressWrapper), item.appendChild(status2), item.appendChild(actions2), this.fileList.appendChild(item);
         }
         /**
          * Update file item UI
@@ -20812,8 +20812,8 @@ ${childContent.trim()}
               break;
             case "error":
               progressWrapper.style.display = "none", status2.textContent = labels2.error, status2.style.color = "var(--cl-danger)", item.style.background = "var(--cl-bg-danger-light)", removeBtn.style.display = "flex";
-              let actions = item.querySelector(".batch-uploader__file-actions");
-              if (!actions.querySelector(".batch-uploader__retry-btn")) {
+              let actions2 = item.querySelector(".batch-uploader__file-actions");
+              if (!actions2.querySelector(".batch-uploader__retry-btn")) {
                 let retryBtn = document.createElement("button");
                 retryBtn.type = "button", retryBtn.className = "batch-uploader__retry-btn", retryBtn.textContent = labels2.retry, retryBtn.style.cssText = `
                         border: 1px solid var(--cl-danger);
@@ -20823,7 +20823,7 @@ ${childContent.trim()}
                         padding: 2px 8px;
                         border-radius: var(--cl-radius-sm);
                         font-size: var(--cl-font-size-sm);
-                    `, retryBtn.addEventListener("click", () => this._retryFile(fileItem)), actions.insertBefore(retryBtn, actions.firstChild);
+                    `, retryBtn.addEventListener("click", () => this._retryFile(fileItem)), actions2.insertBefore(retryBtn, actions2.firstChild);
               }
               break;
             default:
@@ -21116,14 +21116,14 @@ ${childContent.trim()}
             readonly: !!this.options.readonly,
             value: String(this.options.value ?? "")
           }, {
-            MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-            DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" }),
-            SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-            HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-            SET_VALUE: (s2, p) => ({ ...s2, value: String(p?.value ?? "") }),
-            CLEAR: (s2) => ({ ...s2, value: "" }),
-            SET_DISABLED: (s2, p) => ({ ...s2, availability: p?.disabled ? "disabled" : "enabled" }),
-            SET_READONLY: (s2, p) => ({ ...s2, readonly: !!p?.readonly })
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" }),
+            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+            SET_VALUE: (s3, p) => ({ ...s3, value: String(p?.value ?? "") }),
+            CLEAR: (s3) => ({ ...s3, value: "" }),
+            SET_DISABLED: (s3, p) => ({ ...s3, availability: p?.disabled ? "disabled" : "enabled" }),
+            SET_READONLY: (s3, p) => ({ ...s3, readonly: !!p?.readonly })
           }), this._apply();
         }
         // 依 maxLength 設定截斷輸入值(未設定或非法時原樣返回)
@@ -21203,8 +21203,8 @@ ${childContent.trim()}
           return this._sizing = TEXTAREA_SIZING_MODES.includes(mode) ? mode : "fixed", this._applySizing(), typeof this.options.onSizingChange == "function" && this.options.onSizingChange(this._sizing), this;
         }
         _apply() {
-          let s2 = this._state.snapshot();
-          this.textarea && (this.textarea.value !== s2.value && (this.textarea.value = s2.value), this.textarea.disabled = s2.availability === "disabled", this.textarea.readOnly = s2.readonly, this.toggle && (this.toggle.style.display = s2.availability === "disabled" || s2.readonly ? "none" : ""), this._resizeToContent()), this.element.style.display = s2.visibility === "hidden" ? "none" : "flex";
+          let s3 = this._state.snapshot();
+          this.textarea && (this.textarea.value !== s3.value && (this.textarea.value = s3.value), this.textarea.disabled = s3.availability === "disabled", this.textarea.readOnly = s3.readonly, this.toggle && (this.toggle.style.display = s3.availability === "disabled" || s3.readonly ? "none" : ""), this._resizeToContent()), this.element.style.display = s3.visibility === "hidden" ? "none" : "flex";
         }
         getValue() {
           return this._state.snapshot().value;
@@ -21298,13 +21298,13 @@ ${childContent.trim()}
           }, this.element = null, this.textarea = null, this.submitButton = null, this._onKeyDown = (event) => {
             event.key === "Enter" && (event.ctrlKey || event.metaKey) && (event.preventDefault(), this.submit());
           }, this._state = createComponentState(this._buildInitialState(), {
-            MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-            SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-            HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-            SET_VALUE: (s2, p) => ({ ...s2, content: { ...s2.content, value: String(p?.value ?? "") } }),
-            SET_DISABLED: (s2, p) => ({ ...s2, availability: p?.disabled ? "disabled" : "enabled" }),
-            SET_LOADING: (s2, p) => ({ ...s2, operation: p?.loading ? "loading" : "idle" }),
-            DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+            SET_VALUE: (s3, p) => ({ ...s3, content: { ...s3.content, value: String(p?.value ?? "") } }),
+            SET_DISABLED: (s3, p) => ({ ...s3, availability: p?.disabled ? "disabled" : "enabled" }),
+            SET_LOADING: (s3, p) => ({ ...s3, operation: p?.loading ? "loading" : "idle" }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
           }), this._create(), this._applyState();
         }
         _buildInitialState() {
@@ -22128,12 +22128,12 @@ ${childContent.trim()}
           tagsWrap.className = "msd__tags", tagsWrap.style.cssText = "display:flex;flex-wrap:wrap;gap:4px;flex:1;align-items:center;min-width:0;";
           let input2 = document.createElement("input");
           input2.className = "msd__input", input2.type = "text", input2.placeholder = this.options.placeholder, input2.style.cssText = `border:none;outline:none;background:transparent;color:var(--cl-text);font-size:${ss.fontSize};min-width:60px;flex:1;cursor:text;`, tagsWrap.appendChild(input2);
-          let actions = document.createElement("div");
-          actions.className = "msd__actions", actions.style.cssText = "position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;gap:2px;align-items:center;";
+          let actions2 = document.createElement("div");
+          actions2.className = "msd__actions", actions2.style.cssText = "position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;gap:2px;align-items:center;";
           let expandBtn = document.createElement("button");
           expandBtn.className = "msd__expand-btn", expandBtn.type = "button", expandBtn.title = i18n_default.t("multiSelect.expandAll"), this._expandIcon = new Icon({ name: "fullscreen", size: 16, color: "var(--cl-text-secondary)" }), this._expandIcon.mount(expandBtn), expandBtn.style.cssText = "display:flex;align-items:center;justify-content:center;width:26px;height:26px;border:none;background:transparent;border-radius:var(--cl-radius-sm);cursor:pointer;transition:background var(--cl-transition-fast);padding:0;";
           let arrow = document.createElement("span");
-          arrow.className = "msd__arrow", this._arrowIcon = new Icon({ name: "chevron-down", size: 12, color: "var(--cl-text-secondary)" }), this._arrowIcon.mount(arrow), arrow.style.cssText = "display:flex;transition:transform 0.2s;", actions.appendChild(expandBtn), actions.appendChild(arrow), selector.appendChild(tagsWrap), selector.appendChild(actions);
+          arrow.className = "msd__arrow", this._arrowIcon = new Icon({ name: "chevron-down", size: 12, color: "var(--cl-text-secondary)" }), this._arrowIcon.mount(arrow), arrow.style.cssText = "display:flex;transition:transform 0.2s;", actions2.appendChild(expandBtn), actions2.appendChild(arrow), selector.appendChild(tagsWrap), selector.appendChild(actions2);
           let menu = document.createElement("div");
           return menu.className = "msd__menu", menu.style.cssText = "position:absolute;top:100%;left:0;right:0;margin-top:4px;background:var(--cl-bg);border:1px solid var(--cl-border);border-radius:var(--cl-radius-md);box-shadow:var(--cl-shadow-md);max-height:240px;overflow-y:auto;z-index:1000;display:none;", container.appendChild(selector), container.appendChild(menu), this._container = container, this._selector = selector, this._tagsWrap = tagsWrap, this._input = input2, this._expandBtn = expandBtn, this._arrow = arrow, this._menu = menu, container;
         }
@@ -22659,11 +22659,11 @@ ${childContent.trim()}
       Rating = class {
         constructor(options = {}) {
           this.options = { value: 0, max: 5, readonly: !1, onChange: null, ...options }, this.element = null, this._stars = [], this._canvas = null, this._ctx = null, this._hoverValue = -1, this._offTheme = null, this._destroyed = !1, this._state = createComponentState(this._buildInitialState(), {
-            MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-            SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-            HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-            SET_VALUE: (s2, p) => ({ ...s2, content: { ...s2.content, value: this._clamp(Number(p?.value)) } }),
-            DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+            SET_VALUE: (s3, p) => ({ ...s3, content: { ...s3.content, value: this._clamp(Number(p?.value)) } }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
           }), this._create(), this._applyState();
         }
         /* ── helpers ──────────────────────────────────────────────────────── */
@@ -23064,20 +23064,20 @@ ${childContent.trim()}
           });
           let fieldsContainer = document.createElement("div");
           fieldsContainer.className = "search-form-fields", fieldsContainer.style.cssText = "display: grid; gap: 16px; margin-bottom: 16px;", fieldsContainer.style.gridTemplateColumns = `repeat(${this.options.columns}, 1fr)`, this._renderFields(fieldsContainer), form.appendChild(fieldsContainer);
-          let actions = document.createElement("div");
-          actions.className = "search-form-actions", actions.style.cssText = "display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--cl-border-light);";
+          let actions2 = document.createElement("div");
+          actions2.className = "search-form-actions", actions2.style.cssText = "display: flex; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--cl-border-light);";
           let searchBtn = document.createElement("button");
           if (searchBtn.type = "submit", searchBtn.className = "search-form-btn search-form-btn-primary", searchBtn.style.cssText = "padding: 8px 24px; border: 1px solid var(--cl-primary); border-radius: var(--cl-radius-sm); font-size: var(--cl-font-size-lg); cursor: pointer; transition: all var(--cl-transition); background: var(--cl-primary); color: var(--cl-bg);", searchBtn.textContent = this.options.searchText, searchBtn.addEventListener("mouseenter", () => {
             searchBtn.style.background = "var(--cl-primary-dark)", searchBtn.style.borderColor = "var(--cl-primary-dark)";
           }), searchBtn.addEventListener("mouseleave", () => {
             searchBtn.style.background = "var(--cl-primary)", searchBtn.style.borderColor = "var(--cl-primary)";
-          }), actions.appendChild(searchBtn), this.options.showReset) {
+          }), actions2.appendChild(searchBtn), this.options.showReset) {
             let resetBtn = document.createElement("button");
             resetBtn.type = "button", resetBtn.className = "search-form-btn search-form-btn-default", resetBtn.style.cssText = "padding: 8px 24px; border: 1px solid var(--cl-border); border-radius: var(--cl-radius-sm); font-size: var(--cl-font-size-lg); cursor: pointer; transition: all var(--cl-transition); background: var(--cl-bg); color: var(--cl-text);", resetBtn.textContent = this.options.resetText, resetBtn.addEventListener("mouseenter", () => {
               resetBtn.style.borderColor = "var(--cl-primary)", resetBtn.style.color = "var(--cl-primary)";
             }), resetBtn.addEventListener("mouseleave", () => {
               resetBtn.style.borderColor = "var(--cl-border)", resetBtn.style.color = "var(--cl-text)";
-            }), resetBtn.addEventListener("click", () => this._handleReset()), actions.appendChild(resetBtn);
+            }), resetBtn.addEventListener("click", () => this._handleReset()), actions2.appendChild(resetBtn);
           }
           if (this.options.collapsible && this._shouldShowExpand()) {
             let expandBtn = document.createElement("button");
@@ -23087,9 +23087,9 @@ ${childContent.trim()}
               expandBtn.style.textDecoration = "none";
             }), expandBtn.addEventListener("click", () => {
               this._expanded = !this._expanded, expandBtn.innerHTML = this._expanded ? i18n_default.t("searchForm.collapse") : i18n_default.t("searchForm.expand"), this._updateVisibility();
-            }), actions.appendChild(expandBtn), this._expandBtn = expandBtn;
+            }), actions2.appendChild(expandBtn), this._expandBtn = expandBtn;
           }
-          form.appendChild(actions), this.element = form, this._fieldsContainer = fieldsContainer, this._updateVisibility();
+          form.appendChild(actions2), this.element = form, this._fieldsContainer = fieldsContainer, this._updateVisibility();
         }
         _renderFields(container) {
           let { fields: fields2, columns, visibleRows } = this.options;
@@ -23322,12 +23322,12 @@ ${childContent.trim()}
             availability: this.options.disabled ? "disabled" : "enabled",
             value: this._clamp(Number(this.options.value))
           }, {
-            MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-            DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" }),
-            SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-            HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-            SET_VALUE: (s2, p) => ({ ...s2, value: this._clamp(Number(p?.value)) }),
-            SET_DISABLED: (s2, p) => ({ ...s2, availability: p?.disabled ? "disabled" : "enabled" })
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" }),
+            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+            SET_VALUE: (s3, p) => ({ ...s3, value: this._clamp(Number(p?.value)) }),
+            SET_DISABLED: (s3, p) => ({ ...s3, availability: p?.disabled ? "disabled" : "enabled" })
           }), this._apply();
         }
         _clamp(v) {
@@ -23356,8 +23356,8 @@ ${childContent.trim()}
           this.valueLabel && (this.valueLabel.textContent = `${this.getValue()}${escapeHtml(String(this.options.unit || ""))}`);
         }
         _apply() {
-          let s2 = this._state.snapshot();
-          this.input && (this.input.value = String(s2.value), this.input.disabled = s2.availability === "disabled"), this.element.style.display = s2.visibility === "hidden" ? "none" : "flex", this.element.style.opacity = s2.availability === "disabled" ? "0.6" : "1", this._syncLabel();
+          let s3 = this._state.snapshot();
+          this.input && (this.input.value = String(s3.value), this.input.disabled = s3.availability === "disabled"), this.element.style.display = s3.visibility === "hidden" ? "none" : "flex", this.element.style.opacity = s3.availability === "disabled" ? "0.6" : "1", this._syncLabel();
         }
         getValue() {
           return this._state.snapshot().value;
@@ -23860,40 +23860,40 @@ ${childContent.trim()}
           return sizes[this.options.size] || sizes.medium;
         }
         _createElement() {
-          let { label: label4, disabled } = this.options, s2 = this._getSizeConfig(), container = document.createElement("label");
+          let { label: label4, disabled } = this.options, s3 = this._getSizeConfig(), container = document.createElement("label");
           container.className = "toggle-switch", container.style.cssText = `
-            display:inline-flex;align-items:center;gap:${s2.gap};
+            display:inline-flex;align-items:center;gap:${s3.gap};
             cursor:${disabled ? "not-allowed" : "pointer"};
             user-select:none;opacity:${disabled ? "0.5" : "1"};
         `;
           let track2 = document.createElement("span");
           track2.className = "toggle-switch__track", track2.style.cssText = `
             position:relative;display:inline-block;
-            width:${s2.trackW}px;height:${s2.trackH}px;
-            border-radius:${s2.trackH}px;
+            width:${s3.trackW}px;height:${s3.trackH}px;
+            border-radius:${s3.trackH}px;
             background:${this.checked ? "var(--cl-primary)" : "var(--cl-border-dark)"};
             transition:background var(--cl-transition);flex-shrink:0;
         `;
           let thumb = document.createElement("span");
           thumb.className = "toggle-switch__thumb";
-          let offset = this.checked ? s2.trackW - s2.thumb - 2 : 2;
+          let offset = this.checked ? s3.trackW - s3.thumb - 2 : 2;
           if (thumb.style.cssText = `
-            position:absolute;top:${(s2.trackH - s2.thumb) / 2}px;left:${offset}px;
-            width:${s2.thumb}px;height:${s2.thumb}px;
+            position:absolute;top:${(s3.trackH - s3.thumb) / 2}px;left:${offset}px;
+            width:${s3.thumb}px;height:${s3.thumb}px;
             border-radius:var(--cl-radius-round);background: var(--cl-bg);
             box-shadow:var(--cl-shadow-sm);
             transition:left var(--cl-transition);
         `, track2.appendChild(thumb), container.appendChild(track2), this._track = track2, this._thumb = thumb, label4) {
             let labelEl = document.createElement("span");
-            labelEl.className = "toggle-switch__label", labelEl.textContent = label4, labelEl.style.cssText = `font-size:${s2.font};color:var(--cl-text);`, container.appendChild(labelEl);
+            labelEl.className = "toggle-switch__label", labelEl.textContent = label4, labelEl.style.cssText = `font-size:${s3.font};color:var(--cl-text);`, container.appendChild(labelEl);
           }
           return disabled || container.addEventListener("click", (e) => {
             e.preventDefault(), this.toggle();
           }), container;
         }
         _updateVisual() {
-          let s2 = this._getSizeConfig();
-          this._track.style.background = this.checked ? "var(--cl-primary)" : "var(--cl-border-dark)", this._thumb.style.left = `${this.checked ? s2.trackW - s2.thumb - 2 : 2}px`;
+          let s3 = this._getSizeConfig();
+          this._track.style.background = this.checked ? "var(--cl-primary)" : "var(--cl-border-dark)", this._thumb.style.left = `${this.checked ? s3.trackW - s3.thumb - 2 : 2}px`;
         }
         // ─── 公開 API ───
         toggle() {
@@ -23974,10 +23974,10 @@ ${childContent.trim()}
           }, this.element = null, this._fields = [], this._buttons = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -24012,10 +24012,10 @@ ${childContent.trim()}
             let errorText = new Text({ text: "", variant: "caption" });
             errorText.mount(errWrap), this.element.appendChild(wrap), this._fields.push({ def, input: input2, errorText });
           });
-          let actions = document.createElement("div");
-          actions.className = "cl-form-actions", actions.style.cssText = "display: flex; gap: 8px;";
+          let actions2 = document.createElement("div");
+          actions2.className = "cl-form-actions", actions2.style.cssText = "display: flex; gap: 8px;";
           let submit = new BasicButton({ type: "custom", customLabel: this.options.submitLabel, showIcon: !1, variant: "primary", onClick: () => this._submit() }), reset2 = new BasicButton({ type: "custom", customLabel: this.options.resetLabel, showIcon: !1, variant: "secondary", onClick: () => this.reset() });
-          submit.mount ? submit.mount(actions) : submit.render?.(actions), reset2.mount ? reset2.mount(actions) : reset2.render?.(actions), this.element.appendChild(actions), this._buttons.push(submit, reset2);
+          submit.mount ? submit.mount(actions2) : submit.render?.(actions2), reset2.mount ? reset2.mount(actions2) : reset2.render?.(actions2), this.element.appendChild(actions2), this._buttons.push(submit, reset2);
         }
         _fieldValue(input2) {
           return typeof input2.getValue == "function" ? input2.getValue() : typeof input2.getChecked == "function" ? input2.getChecked() : null;
@@ -24099,10 +24099,10 @@ ${childContent.trim()}
           this.options = { tags: [], placeholder: "輸入後按 Enter", onChange: null, ...options }, this.element = null, this.input = null, this._tagsWrap = null, this._tagChildren = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible", tags: [...this.options.tags || []].map(String) },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              ADD_TAG: (s2, p) => s2.tags.includes(p.tag) ? s2 : { ...s2, tags: [...s2.tags, p.tag] },
-              REMOVE_TAG: (s2, p) => ({ ...s2, tags: s2.tags.filter((t2) => t2 !== p.tag) }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              ADD_TAG: (s3, p) => s3.tags.includes(p.tag) ? s3 : { ...s3, tags: [...s3.tags, p.tag] },
+              REMOVE_TAG: (s3, p) => ({ ...s3, tags: s3.tags.filter((t2) => t2 !== p.tag) }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._renderTags();
         }
@@ -24290,26 +24290,26 @@ ${childContent.trim()}
             loadingMore: !1,
             highlightIndex: -1
           }, {
-            MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-            DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed", open: !1 }),
-            SET_DISABLED: (s2, p) => ({
-              ...s2,
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed", open: !1 }),
+            SET_DISABLED: (s3, p) => ({
+              ...s3,
               availability: p?.disabled ? "disabled" : "enabled",
-              open: p?.disabled ? !1 : s2.open,
-              highlightIndex: p?.disabled ? -1 : s2.highlightIndex
+              open: p?.disabled ? !1 : s3.open,
+              highlightIndex: p?.disabled ? -1 : s3.highlightIndex
             }),
-            OPEN: (s2) => s2.availability === "disabled" ? s2 : { ...s2, open: !0 },
-            CLOSE: (s2) => ({ ...s2, open: !1, highlightIndex: -1 }),
-            INPUT: (s2, p) => ({
-              ...s2,
+            OPEN: (s3) => s3.availability === "disabled" ? s3 : { ...s3, open: !0 },
+            CLOSE: (s3) => ({ ...s3, open: !1, highlightIndex: -1 }),
+            INPUT: (s3, p) => ({
+              ...s3,
               query: String(p?.query ?? ""),
               searching: !0,
-              open: s2.availability !== "disabled",
+              open: s3.availability !== "disabled",
               highlightIndex: -1
             }),
-            RESET_QUERY: (s2) => ({ ...s2, query: "", searching: !1, status: "idle", loadingMore: !1, highlightIndex: -1 }),
-            STATUS: (s2, p) => ({ ...s2, status: p?.status ?? s2.status, loadingMore: !!p?.loadingMore }),
-            HIGHLIGHT: (s2, p) => ({ ...s2, highlightIndex: Number.isInteger(p?.index) ? p.index : -1 })
+            RESET_QUERY: (s3) => ({ ...s3, query: "", searching: !1, status: "idle", loadingMore: !1, highlightIndex: -1 }),
+            STATUS: (s3, p) => ({ ...s3, status: p?.status ?? s3.status, loadingMore: !!p?.loadingMore }),
+            HIGHLIGHT: (s3, p) => ({ ...s3, highlightIndex: Number.isInteger(p?.index) ? p.index : -1 })
           }), this._bindEvents(), this._renderTags(), this._apply(), this._resolveMissingLabels();
         }
         // ------------------------------------------------------------------
@@ -24338,8 +24338,8 @@ ${childContent.trim()}
             let empty2 = isNil(value) || value === "";
             !empty2 && item && typeof item == "object" && this._itemsByKey.set(keyOf(value), isNil(item.value) ? { ...item, value } : item), this._setSelection(empty2 ? [] : this._toSelection([value]));
           }
-          let s2 = this._state.snapshot();
-          return (s2.open || s2.searching) && this._closeList({ resetQuery: !0 }), this._refreshSelectionUI(), this._resolveMissingLabels(), this;
+          let s3 = this._state.snapshot();
+          return (s3.open || s3.searching) && this._closeList({ resetQuery: !0 }), this._refreshSelectionUI(), this._resolveMissingLabels(), this;
         }
         /** 已選項目陣列（單選也回傳陣列）；查不到的項目以 { value, label: String(value) } 代替。 */
         getSelectedItems() {
@@ -24349,8 +24349,8 @@ ${childContent.trim()}
           if (this._destroyed) return this;
           let flag = !!disabled;
           if (flag) {
-            let s2 = this._state.snapshot();
-            (s2.open || s2.searching || this._inFlight || this._debounceTimer) && this._closeList({ resetQuery: !0 }), this._focused = !1;
+            let s3 = this._state.snapshot();
+            (s3.open || s3.searching || this._inFlight || this._debounceTimer) && this._closeList({ resetQuery: !0 }), this._focused = !1;
           }
           return this.options.disabled = flag, this._send("SET_DISABLED", { disabled: flag }), this._renderTags(), this;
         }
@@ -24358,8 +24358,8 @@ ${childContent.trim()}
         clear() {
           if (this._destroyed) return this;
           this._setSelection([]);
-          let s2 = this._state.snapshot();
-          return (s2.open || s2.searching) && this._closeList({ resetQuery: !0 }), this._refreshSelectionUI(), this;
+          let s3 = this._state.snapshot();
+          return (s3.open || s3.searching) && this._closeList({ resetQuery: !0 }), this._refreshSelectionUI(), this;
         }
         /**
          * 標示欄位錯誤；空訊息等同 clearError()。
@@ -24379,7 +24379,7 @@ ${childContent.trim()}
         refresh() {
           if (this._destroyed) return Promise.resolve();
           this._cache.clear(), this._clearDebounce();
-          let s2 = this._state.snapshot(), query = (s2.searching ? s2.query : "").trim();
+          let s3 = this._state.snapshot(), query = (s3.searching ? s3.query : "").trim();
           return query.length < this._minQueryLength() ? Promise.resolve() : this._fetchPage(query, 1);
         }
         focus() {
@@ -24388,10 +24388,10 @@ ${childContent.trim()}
         /** 展開清單；需要時立即查詢目前的字串（不等防抖）。 */
         open() {
           if (this._destroyed || this._isDisabled()) return this;
-          let s2 = this._state.snapshot();
-          s2.open || (this._syncStaticLabels(), this._send("OPEN"));
-          let raw2 = s2.searching ? s2.query : "", query = raw2.trim(), hasCurrent = this._results && this._results.query === query && (s2.status === "ready" || s2.status === "empty"), inFlight = this._inFlight && this._inFlight.query === query;
-          return hasCurrent || inFlight || s2.status === "error" ? this : (this._requestQuery(raw2, { immediate: !0 }), this);
+          let s3 = this._state.snapshot();
+          s3.open || (this._syncStaticLabels(), this._send("OPEN"));
+          let raw2 = s3.searching ? s3.query : "", query = raw2.trim(), hasCurrent = this._results && this._results.query === query && (s3.status === "ready" || s3.status === "empty"), inFlight = this._inFlight && this._inFlight.query === query;
+          return hasCurrent || inFlight || s3.status === "error" ? this : (this._requestQuery(raw2, { immediate: !0 }), this);
         }
         /** 收合清單，保留查詢字串（同第一次 Escape）。 */
         close() {
@@ -24446,8 +24446,8 @@ ${childContent.trim()}
             if (this._destroyed) return;
             let next = event.relatedTarget;
             if (next && this.element.contains(next)) return;
-            let s2 = this._state.snapshot();
-            (s2.open || s2.searching) && this._closeList({ resetQuery: !0 });
+            let s3 = this._state.snapshot();
+            (s3.open || s3.searching) && this._closeList({ resetQuery: !0 });
           }), this._control.addEventListener("mousedown", (event) => {
             event.target !== input2 && event.preventDefault();
           }), this._control.addEventListener("click", (event) => {
@@ -24486,30 +24486,30 @@ ${childContent.trim()}
         _isDisabled() {
           return this._state ? this._state.snapshot().availability === "disabled" : !!this.options.disabled;
         }
-        _apply(s2 = this._state.snapshot()) {
+        _apply(s3 = this._state.snapshot()) {
           if (this._destroyed) return;
-          let disabled = s2.availability === "disabled", open2 = s2.open, input2 = this._input;
+          let disabled = s3.availability === "disabled", open2 = s3.open, input2 = this._input;
           input2.disabled = disabled, input2.setAttribute("aria-expanded", open2 ? "true" : "false"), this._toggleButton.setAttribute("aria-expanded", open2 ? "true" : "false"), this._toggleButton.disabled = disabled;
-          let activeId = open2 ? this._optionIdAt(s2.highlightIndex) : null;
-          if (activeId ? input2.setAttribute("aria-activedescendant", activeId) : input2.removeAttribute("aria-activedescendant"), !s2.searching) {
+          let activeId = open2 ? this._optionIdAt(s3.highlightIndex) : null;
+          if (activeId ? input2.setAttribute("aria-activedescendant", activeId) : input2.removeAttribute("aria-activedescendant"), !s3.searching) {
             let text3 = this.options.multiple ? "" : this._selectedLabel();
             input2.value !== text3 && (input2.value = text3);
           }
-          input2.placeholder = this.options.multiple && this._selected.length ? "" : String(this.options.placeholder ?? ""), this._applyControlStyle(s2);
-          let busy = s2.status === "loading" || s2.loadingMore;
-          this._listbox.setAttribute("aria-busy", busy ? "true" : "false"), this._spinner.style.display = busy ? "inline-flex" : "none", busy !== this._spinning && (this._spinning = busy, this._spinnerIcon.setSpin(busy)), this._clearButton.style.display = this.options.clearable && !disabled && this._selected.length ? "inline-flex" : "none", this._arrowIcon.element.style.transform = open2 ? "rotate(180deg)" : "", this._portalPanel(open2), this._panel.style.display = open2 ? "block" : "none", this._syncLoadMore(s2), this._renderStatus(s2), this._syncGlobalListeners(open2), open2 && this._positionPanel();
+          input2.placeholder = this.options.multiple && this._selected.length ? "" : String(this.options.placeholder ?? ""), this._applyControlStyle(s3);
+          let busy = s3.status === "loading" || s3.loadingMore;
+          this._listbox.setAttribute("aria-busy", busy ? "true" : "false"), this._spinner.style.display = busy ? "inline-flex" : "none", busy !== this._spinning && (this._spinning = busy, this._spinnerIcon.setSpin(busy)), this._clearButton.style.display = this.options.clearable && !disabled && this._selected.length ? "inline-flex" : "none", this._arrowIcon.element.style.transform = open2 ? "rotate(180deg)" : "", this._portalPanel(open2), this._panel.style.display = open2 ? "block" : "none", this._syncLoadMore(s3), this._renderStatus(s3), this._syncGlobalListeners(open2), open2 && this._positionPanel();
         }
-        _applyControlStyle(s2 = this._state.snapshot()) {
-          let disabled = s2.availability === "disabled", style = this._control.style;
-          style.background = disabled ? "var(--cl-bg-secondary)" : "var(--cl-bg)", style.opacity = disabled ? "0.6" : "1", style.cursor = disabled ? "not-allowed" : "text", style.borderColor = !disabled && (s2.open || this._focused) ? "var(--cl-primary)" : "var(--cl-border)", style.boxShadow = !disabled && this._focused ? "0 0 0 3px rgba(var(--cl-primary-rgb), 0.12)" : "none";
+        _applyControlStyle(s3 = this._state.snapshot()) {
+          let disabled = s3.availability === "disabled", style = this._control.style;
+          style.background = disabled ? "var(--cl-bg-secondary)" : "var(--cl-bg)", style.opacity = disabled ? "0.6" : "1", style.cursor = disabled ? "not-allowed" : "text", style.borderColor = !disabled && (s3.open || this._focused) ? "var(--cl-primary)" : "var(--cl-border)", style.boxShadow = !disabled && this._focused ? "0 0 0 3px rgba(var(--cl-primary-rgb), 0.12)" : "none";
         }
         _syncStaticLabels() {
           let clearLabel = i18n_default.t("remoteSelect.clear");
           this._clearButton.setAttribute("aria-label", clearLabel), this._clearButton.title = clearLabel, this._toggleButton.setAttribute("aria-label", i18n_default.t("remoteSelect.toggle")), this._tagsWrap?.setAttribute("aria-label", i18n_default.t("remoteSelect.selectedItems"));
         }
-        _renderStatus(s2) {
+        _renderStatus(s3) {
           let t2 = (key, params) => i18n_default.t(`remoteSelect.${key}`, params), count = this._results ? this._results.items.length : 0, message = "", visible = !0, color2 = "var(--cl-text-secondary)";
-          switch (s2.status) {
+          switch (s3.status) {
             case "hint": {
               let min = this._minQueryLength();
               message = min > 1 ? t2("minQuery", { count: min }) : t2("typeToSearch");
@@ -24530,10 +24530,10 @@ ${childContent.trim()}
             default:
               visible = !1;
           }
-          this._status.textContent !== message && (this._status.textContent = message), this._status.style.color = color2, this._statusRow.dataset.status = s2.status;
+          this._status.textContent !== message && (this._status.textContent = message), this._status.style.color = color2, this._statusRow.dataset.status = s3.status;
           let mode = visible && message ? "visible" : "hidden";
           this._statusRow.dataset.mode !== mode && (this._statusRow.dataset.mode = mode, this._statusRow.style.cssText = mode === "visible" ? STATUS_ROW_CSS : SR_ONLY_CSS5);
-          let showRetry = s2.status === "error";
+          let showRetry = s3.status === "error";
           this._retryButton.style.display = showRetry ? "inline-flex" : "none", showRetry && (this._retryButton.textContent = t2("retry"));
         }
         _renderTags() {
@@ -24558,21 +24558,21 @@ ${childContent.trim()}
           this._results = entry, this._hoverIndex = -1, this._state.snapshot().highlightIndex !== -1 && this._state.send("HIGHLIGHT", { index: -1 }), this._renderList();
         }
         _renderList() {
-          let s2 = this._state.snapshot(), items = this._results ? this._results.items : [], fragment = document.createDocumentFragment();
+          let s3 = this._state.snapshot(), items = this._results ? this._results.items : [], fragment = document.createDocumentFragment();
           this._optionEls = items.map((item, index) => {
-            let el4 = this._createOption(item, index, s2);
+            let el4 = this._createOption(item, index, s3);
             return fragment.appendChild(el4), el4;
-          }), this._listbox.replaceChildren(fragment), this._syncLoadMore(s2);
+          }), this._listbox.replaceChildren(fragment), this._syncLoadMore(s3);
         }
         _appendOptions(start) {
-          let s2 = this._state.snapshot(), items = this._results.items, fragment = document.createDocumentFragment();
+          let s3 = this._state.snapshot(), items = this._results.items, fragment = document.createDocumentFragment();
           for (let index = start; index < items.length; index += 1) {
-            let el4 = this._createOption(items[index], index, s2);
+            let el4 = this._createOption(items[index], index, s3);
             this._optionEls.push(el4), fragment.appendChild(el4);
           }
           this._loadMoreEl && this._loadMoreEl.parentNode === this._listbox ? this._listbox.insertBefore(fragment, this._loadMoreEl) : this._listbox.appendChild(fragment);
         }
-        _createOption(item, index, s2) {
+        _createOption(item, index, s3) {
           let el4 = document.createElement("div");
           el4.className = "remote-select__option", el4.id = `${this._id}-option-${index}`, el4.setAttribute("role", "option"), el4.dataset.index = String(index), el4.dataset.value = keyOf(item.value), el4.style.cssText = "display:flex;align-items:flex-start;gap:6px;padding:8px 12px;font-size:var(--cl-font-size-md);line-height:1.4;";
           let check5 = document.createElement("span");
@@ -24584,15 +24584,15 @@ ${childContent.trim()}
             let description = document.createElement("span");
             description.className = "remote-select__option-description", description.textContent = String(item.description), description.style.cssText = "font-size:var(--cl-font-size-sm);color:var(--cl-text-secondary);font-weight:400;overflow-wrap:anywhere;", body.appendChild(description);
           }
-          return el4.append(check5, body), this._paintOption(el4, index, s2), el4;
+          return el4.append(check5, body), this._paintOption(el4, index, s3), el4;
         }
-        _paintOption(el4, index, s2) {
+        _paintOption(el4, index, s3) {
           let item = this._results?.items[index];
           if (!el4 || !item) return;
-          let selected = this._selectedKeys.has(keyOf(item.value)), disabled = this._isOptionDisabled(item, selected), highlighted = s2.highlightIndex === index;
+          let selected = this._selectedKeys.has(keyOf(item.value)), disabled = this._isOptionDisabled(item, selected), highlighted = s3.highlightIndex === index;
           el4.setAttribute("aria-selected", selected ? "true" : "false"), disabled ? el4.setAttribute("aria-disabled", "true") : el4.removeAttribute("aria-disabled"), el4.style.background = highlighted ? "var(--cl-bg-hover)" : selected ? "var(--cl-primary-light)" : "transparent", el4.style.boxShadow = highlighted ? "inset 3px 0 0 var(--cl-primary)" : "none", el4.style.color = disabled ? "var(--cl-text-light)" : "var(--cl-text)", el4.style.cursor = disabled ? "not-allowed" : "pointer", el4.style.fontWeight = selected ? "600" : "400", el4.firstChild.textContent = selected ? "✓" : "";
         }
-        _syncLoadMore(s2) {
+        _syncLoadMore(s3) {
           let entry = this._results;
           if (!entry || !entry.items.length || !entry.hasMore) {
             this._loadMoreEl?.remove();
@@ -24600,9 +24600,9 @@ ${childContent.trim()}
           }
           let el4 = this._loadMoreEl;
           el4 || (el4 = document.createElement("div"), el4.className = "remote-select__option remote-select__load-more", el4.id = `${this._id}-load-more`, el4.setAttribute("role", "option"), el4.setAttribute("aria-selected", "false"), el4.dataset.action = "load-more", el4.style.cssText = "padding:8px 12px;text-align:center;font-size:var(--cl-font-size-md);line-height:1.4;color:var(--cl-primary);border-top:1px solid var(--cl-border-light);", this._loadMoreEl = el4), this._listbox.lastChild !== el4 && this._listbox.appendChild(el4);
-          let loading = s2.loadingMore, text3 = i18n_default.t(loading ? "remoteSelect.loadingMore" : "remoteSelect.loadMore");
+          let loading = s3.loadingMore, text3 = i18n_default.t(loading ? "remoteSelect.loadingMore" : "remoteSelect.loadMore");
           el4.textContent !== text3 && (el4.textContent = text3), loading ? el4.setAttribute("aria-disabled", "true") : el4.removeAttribute("aria-disabled");
-          let highlighted = s2.highlightIndex === entry.items.length;
+          let highlighted = s3.highlightIndex === entry.items.length;
           el4.style.background = highlighted ? "var(--cl-bg-hover)" : "transparent", el4.style.boxShadow = highlighted ? "inset 3px 0 0 var(--cl-primary)" : "none", el4.style.cursor = loading ? "progress" : "pointer";
         }
         _loadMoreVisible() {
@@ -24626,24 +24626,24 @@ ${childContent.trim()}
         // ------------------------------------------------------------------
         _handleKeydown(event) {
           if (this._destroyed || this._isDisabled()) return;
-          let s2 = this._state.snapshot();
+          let s3 = this._state.snapshot();
           switch (event.key) {
             case "ArrowDown":
-              event.preventDefault(), s2.open ? this._moveHighlight(1) : (this.open(), event.altKey || this._highlightEdge("first"));
+              event.preventDefault(), s3.open ? this._moveHighlight(1) : (this.open(), event.altKey || this._highlightEdge("first"));
               break;
             case "ArrowUp":
-              event.preventDefault(), s2.open ? this._moveHighlight(-1) : (this.open(), this._highlightEdge("last"));
+              event.preventDefault(), s3.open ? this._moveHighlight(-1) : (this.open(), this._highlightEdge("last"));
               break;
             case "Home":
             case "End":
-              s2.open && this._navCount() && (event.preventDefault(), this._highlightEdge(event.key === "Home" ? "first" : "last"));
+              s3.open && this._navCount() && (event.preventDefault(), this._highlightEdge(event.key === "Home" ? "first" : "last"));
               break;
             case "Enter":
-              if (!s2.open) break;
-              event.preventDefault(), s2.highlightIndex >= 0 ? this._activate(s2.highlightIndex, { keyboard: !0 }) : s2.status === "error" && this._retry();
+              if (!s3.open) break;
+              event.preventDefault(), s3.highlightIndex >= 0 ? this._activate(s3.highlightIndex, { keyboard: !0 }) : s3.status === "error" && this._retry();
               break;
             case "Escape":
-              s2.open ? (event.preventDefault(), event.stopPropagation(), this._closeList({ resetQuery: !1 })) : s2.searching && (event.preventDefault(), event.stopPropagation(), this._resetQuery());
+              s3.open ? (event.preventDefault(), event.stopPropagation(), this._closeList({ resetQuery: !1 })) : s3.searching && (event.preventDefault(), event.stopPropagation(), this._resetQuery());
               break;
             case "Backspace":
               this.options.multiple && this._input.value === "" && this._selected.length && (event.preventDefault(), this._removeKey(this._selected[this._selected.length - 1].key));
@@ -24781,13 +24781,13 @@ ${childContent.trim()}
         _loadMore({ keyboard = !1 } = {}) {
           let entry = this._results;
           if (!entry || !entry.hasMore || this._destroyed || this._isDisabled()) return;
-          let s2 = this._state.snapshot();
-          s2.loadingMore || s2.status === "loading" || (this._highlightAfterLoad = keyboard ? entry.items.length : -1, this._fetchPage(entry.query, entry.page + 1));
+          let s3 = this._state.snapshot();
+          s3.loadingMore || s3.status === "loading" || (this._highlightAfterLoad = keyboard ? entry.items.length : -1, this._fetchPage(entry.query, entry.page + 1));
         }
         _handleListScroll() {
           if (!this._results?.hasMore) return;
-          let s2 = this._state.snapshot();
-          if (!s2.open || s2.status === "error") return;
+          let s3 = this._state.snapshot();
+          if (!s3.open || s3.status === "error") return;
           let list = this._listbox;
           list.scrollTop + list.clientHeight >= list.scrollHeight - SCROLL_LOAD_THRESHOLD && this._loadMore();
         }
@@ -24879,8 +24879,8 @@ ${childContent.trim()}
         _refreshSelectionUI() {
           if (this._destroyed) return;
           this._renderTags();
-          let s2 = this._state.snapshot();
-          this._optionEls.forEach((el4, index) => this._paintOption(el4, index, s2)), this._apply(s2);
+          let s3 = this._state.snapshot();
+          this._optionEls.forEach((el4, index) => this._paintOption(el4, index, s3)), this._apply(s3);
         }
         _emitChange() {
           let handler = this.options.onChange;
@@ -24892,8 +24892,8 @@ ${childContent.trim()}
           if (this._destroyed) return;
           let hadPendingQuery = !!this._debounceTimer;
           this._clearDebounce();
-          let s2 = this._state.snapshot();
-          s2.open && this._send("CLOSE"), resetQuery ? this._resetQuery() : hadPendingQuery && s2.status === "loading" && !this._inFlight && this._setStatus("idle");
+          let s3 = this._state.snapshot();
+          s3.open && this._send("CLOSE"), resetQuery ? this._resetQuery() : hadPendingQuery && s3.status === "loading" && !this._inFlight && this._setStatus("idle");
         }
         _resetQuery() {
           this._clearDebounce(), this._cancelRequest(), this._failed = null, this._highlightAfterLoad = -1, this._replaceResults(null), this._send("RESET_QUERY");
@@ -28326,15 +28326,15 @@ ${description}` : label4)
             return this._pendingFocus = null, pending2 && (!active || active === document.body) ? pending2 : null;
           }
           this._pendingFocus = null;
-          let action2 = active.getAttribute?.("data-action");
-          if (!FOCUS_RESTORABLE_ACTIONS.has(action2)) return null;
+          let action3 = active.getAttribute?.("data-action");
+          if (!FOCUS_RESTORABLE_ACTIONS.has(action3)) return null;
           let index = active.getAttribute("data-index"), selectionStart = null, selectionEnd = null;
           try {
             typeof active.selectionStart == "number" && (selectionStart = active.selectionStart, selectionEnd = active.selectionEnd);
           } catch {
           }
           return {
-            action: action2,
+            action: action3,
             index: index !== null && /^\d+$/.test(index) ? index : null,
             selectionStart,
             selectionEnd
@@ -28342,7 +28342,7 @@ ${description}` : label4)
         }
         _restoreAsyncFocus(state3) {
           if (!state3 || this._destroyed) return;
-          let find = (action2) => this.element?.querySelector?.(state3.index !== null ? `[data-action="${action2}"][data-index="${state3.index}"]` : `[data-action="${action2}"]`), target = find(state3.action);
+          let find = (action3) => this.element?.querySelector?.(state3.index !== null ? `[data-action="${action3}"][data-index="${state3.index}"]` : `[data-action="${action3}"]`), target = find(state3.action);
           if (target?.disabled && PAGE_FOCUS_FALLBACK[state3.action] && (target = find(PAGE_FOCUS_FALLBACK[state3.action])), !target || target.disabled) {
             this._pendingFocus = state3.deferred ? null : { ...state3, deferred: !0 };
             return;
@@ -29076,8 +29076,8 @@ ${description}` : label4)
             border-top: 1px solid var(--cl-bg-subtle);
             background: var(--cl-bg);
         `, container.appendChild(titleEl);
-          let actions = document.createElement("div");
-          actions.style.cssText = `
+          let actions2 = document.createElement("div");
+          actions2.style.cssText = `
             display: flex;
             border-top: 1px solid var(--cl-border-light);
         `;
@@ -29097,7 +29097,7 @@ ${description}` : label4)
               e.stopPropagation(), onClick && onClick();
             }, btn;
           }, editBtn = createBtn(i18n_default.t("documentWall.editBtn"), "var(--cl-success)", this.options.onEdit), descBtn = createBtn(i18n_default.t("documentWall.descBtn"), "var(--cl-text-secondary)", this.options.onDescription), downloadBtn = createBtn(i18n_default.t("documentWall.downloadBtn"), "var(--cl-primary)", this.options.onDownload);
-          downloadBtn.style.borderRight = "none", actions.appendChild(editBtn), actions.appendChild(descBtn), actions.appendChild(downloadBtn), container.appendChild(actions);
+          downloadBtn.style.borderRight = "none", actions2.appendChild(editBtn), actions2.appendChild(descBtn), actions2.appendChild(downloadBtn), container.appendChild(actions2);
           let selectBox = document.createElement("div");
           selectBox.style.cssText = `
             position: absolute;
@@ -29778,12 +29778,12 @@ ${description}` : label4)
           }
           let title = document.createElement("h3");
           title.className = "info-panel-title", title.textContent = panel.title || i18n_default.t("infoPanel.untitledPanel"), titleArea.appendChild(title), header.appendChild(titleArea);
-          let actions = document.createElement("div");
-          if (actions.className = "info-panel-actions", panel.collapsible !== void 0 ? panel.collapsible : this.collapsible) {
+          let actions2 = document.createElement("div");
+          if (actions2.className = "info-panel-actions", panel.collapsible !== void 0 ? panel.collapsible : this.collapsible) {
             let collapseBtn = document.createElement("button");
-            collapseBtn.className = "info-panel-collapse-btn", collapseBtn.innerHTML = '<i class="fas fa-chevron-up"></i>', collapseBtn.onclick = () => this.toggleCollapse(panel.id), actions.appendChild(collapseBtn);
+            collapseBtn.className = "info-panel-collapse-btn", collapseBtn.innerHTML = '<i class="fas fa-chevron-up"></i>', collapseBtn.onclick = () => this.toggleCollapse(panel.id), actions2.appendChild(collapseBtn);
           }
-          header.appendChild(actions), panelEl.appendChild(header);
+          header.appendChild(actions2), panelEl.appendChild(header);
           let content = document.createElement("div");
           switch (content.className = "info-panel-content", panel.type) {
             case "stat":
@@ -31281,16 +31281,16 @@ ${description}` : label4)
               rows: (Array.isArray(this.options.rows) ? this.options.rows : []).map((r) => ({ ...r }))
             },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SORT: (s2, p) => {
-                let dir = s2.sortKey === p.key && s2.sortDir === "asc" ? "desc" : "asc", rows = [...s2.rows].sort((a, b) => _EditableTable._cmp(a[p.key], b[p.key]) * (dir === "asc" ? 1 : -1));
-                return { ...s2, sortKey: p.key, sortDir: dir, rows };
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SORT: (s3, p) => {
+                let dir = s3.sortKey === p.key && s3.sortDir === "asc" ? "desc" : "asc", rows = [...s3.rows].sort((a, b) => _EditableTable._cmp(a[p.key], b[p.key]) * (dir === "asc" ? 1 : -1));
+                return { ...s3, sortKey: p.key, sortDir: dir, rows };
               },
-              EDIT: (s2, p) => {
-                let rows = s2.rows.map((r, i) => i === p.index ? { ...r, [p.key]: p.value } : r);
-                return { ...s2, rows };
+              EDIT: (s3, p) => {
+                let rows = s3.rows.map((r, i) => i === p.index ? { ...r, [p.key]: p.value } : r);
+                return { ...s3, rows };
               },
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._render();
         }
@@ -31311,11 +31311,11 @@ ${description}` : label4)
         }
         _render(state3 = null) {
           this._releaseInputs();
-          let cols = Array.isArray(this.options.columns) ? this.options.columns : [], s2 = state3 || this.snapshot(), htr = document.createElement("tr");
+          let cols = Array.isArray(this.options.columns) ? this.options.columns : [], s3 = state3 || this.snapshot(), htr = document.createElement("tr");
           cols.forEach((col) => {
             let th = document.createElement("th");
-            th.style.cssText = _EditableTable._CELL_CSS + " background: var(--cl-bg-secondary);", th.textContent = String(col.label ?? col.key), col.sortable && (th.className = "cl-edtable--sortable", th.style.cursor = "pointer", th.style.userSelect = "none", s2.sortKey === col.key && (th.textContent += s2.sortDir === "asc" ? " ▲" : " ▼"), th.addEventListener("click", () => this.send("SORT", { key: col.key }))), htr.appendChild(th);
-          }), this._thead.replaceChildren(htr), this._tbody.replaceChildren(), s2.rows.forEach((row, index) => {
+            th.style.cssText = _EditableTable._CELL_CSS + " background: var(--cl-bg-secondary);", th.textContent = String(col.label ?? col.key), col.sortable && (th.className = "cl-edtable--sortable", th.style.cursor = "pointer", th.style.userSelect = "none", s3.sortKey === col.key && (th.textContent += s3.sortDir === "asc" ? " ▲" : " ▼"), th.addEventListener("click", () => this.send("SORT", { key: col.key }))), htr.appendChild(th);
+          }), this._thead.replaceChildren(htr), this._tbody.replaceChildren(), s3.rows.forEach((row, index) => {
             let tr2 = document.createElement("tr");
             tr2.addEventListener("mouseenter", () => {
               tr2.style.background = "var(--cl-bg-hover)";
@@ -31333,7 +31333,7 @@ ${description}` : label4)
                 td.textContent = String(row[col.key] ?? "");
               tr2.appendChild(td);
             }), this._tbody.appendChild(tr2);
-          }), this._renderedKey = this._columnsKey(cols), this._renderedRows = s2.rows.length, this.element && (this.element.style.display = s2.visibility === "hidden" ? "none" : "");
+          }), this._renderedKey = this._columnsKey(cols), this._renderedRows = s3.rows.length, this.element && (this.element.style.display = s3.visibility === "hidden" ? "none" : "");
         }
         /** 只改到單格的事件走定點更新;欄位定義在建構後被改寫時,layout key 不符會退回整表重繪。 */
         _applyEvent(event, payload, state3) {
@@ -32121,13 +32121,13 @@ ${description}` : label4)
             move: null
             // { key, via, source: { col, s, e }, target: { col, s }, pending }
           }, {
-            MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-            DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed", mode: "idle", selection: null, move: null }),
-            SELECT: (s2, p) => ({ ...s2, selection: p?.selection ?? null }),
-            MOVE_BEGIN: (s2, p) => ({ ...s2, mode: p.via === "keyboard" ? "grabbed" : "dragging", move: p.move }),
-            MOVE_SYNC: (s2, p) => s2.move ? { ...s2, move: { ...s2.move, ...p } } : s2,
-            MOVE_PENDING: (s2) => s2.move ? { ...s2, mode: "pending", move: { ...s2.move, pending: !0 } } : s2,
-            MOVE_END: (s2) => ({ ...s2, mode: "idle", move: null })
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed", mode: "idle", selection: null, move: null }),
+            SELECT: (s3, p) => ({ ...s3, selection: p?.selection ?? null }),
+            MOVE_BEGIN: (s3, p) => ({ ...s3, mode: p.via === "keyboard" ? "grabbed" : "dragging", move: p.move }),
+            MOVE_SYNC: (s3, p) => s3.move ? { ...s3, move: { ...s3.move, ...p } } : s3,
+            MOVE_PENDING: (s3) => s3.move ? { ...s3, mode: "pending", move: { ...s3.move, pending: !0 } } : s3,
+            MOVE_END: (s3) => ({ ...s3, mode: "idle", move: null })
           }), this._onKeyDown = this._handleKeyDown.bind(this), this._onKeyUp = this._handleKeyUp.bind(this), this._onPointerDown = this._handlePointerDown.bind(this), this._onGridClick = this._handleClick.bind(this), this._onFocusIn = this._handleFocusIn.bind(this), this._onFocusOut = this._handleFocusOut.bind(this), this._onDocPointerMove = this._handleDocPointerMove.bind(this), this._onDocPointerUp = this._handleDocPointerUp.bind(this), this._onDocPointerCancel = this._handleDocPointerCancel.bind(this), this._onDocKeyDown = this._handleDocKeyDown.bind(this), this._onEdgeFrame = this._edgeFrame.bind(this), this._onNowTick = () => this._updateNow(), this._onLocaleChanged = () => {
             this._destroyed || this._render();
           }, this._buildShell(), this._report(this._loadItems(this.options.items)), this._render();
@@ -32331,23 +32331,23 @@ ${description}` : label4)
           if (!total) return { error: { key: "no-slots", text: "沒有任何時段可放置項目", item: id } };
           let start = this._boundary(rec.start, "start");
           if (start.error) return { error: { key: `${start.error}:${String(rec.start)}`, text: _TimeGrid._boundaryText(start.error, rec.start), item: id } };
-          let s2 = start.index, e = s2 + 1;
+          let s3 = start.index, e = s3 + 1;
           if (!(rec.end === void 0 || rec.end === null || rec.end === "")) {
             let end = this._boundary(rec.end, "end");
             if (end.error) return { error: { key: `${end.error}:${String(rec.end)}`, text: _TimeGrid._boundaryText(end.error, rec.end), item: id } };
-            if (e = end.index, e <= s2) {
+            if (e = end.index, e <= s3) {
               let startTime = _TimeGrid._parseTime(rec.start), endTime = _TimeGrid._parseTime(rec.end), slots = this._slots;
-              if (e === s2 && (String(rec.end) === String(rec.start) || startTime !== null && startTime === endTime))
-                e = s2 + 1;
+              if (e === s3 && (String(rec.end) === String(rec.start) || startTime !== null && startTime === endTime))
+                e = s3 + 1;
               else return startTime !== null && endTime !== null && endTime > startTime ? endTime <= slots[0].start || startTime >= slots[slots.length - 1].end ? { error: { key: `outside:${String(rec.end)}`, text: _TimeGrid._boundaryText("outside", `${rec.start}–${rec.end}`), item: id } } : { error: { key: `gap:${id}`, text: `項目 "${id}" 的 ${rec.start}–${rec.end} 落在時段之間的空檔`, item: id } } : { error: { key: `range:${id}`, text: `項目 "${id}" 的結束（${rec.end}）不晚於開始（${rec.start}）`, item: id } };
             }
           }
-          return { col, s: s2, e: Math.min(e, total) };
+          return { col, s: s3, e: Math.min(e, total) };
         }
         _boundary(value, kind) {
           if (value == null || value === "") return { error: "slot" };
-          let byKey = this._slotIndex.get(String(value));
-          if (byKey !== void 0) return { index: byKey };
+          let byKey2 = this._slotIndex.get(String(value));
+          if (byKey2 !== void 0) return { index: byKey2 };
           let t2 = _TimeGrid._parseTime(value);
           if (t2 === null) return { error: "slot" };
           let slots = this._slots, lo = 0, hi = slots.length;
@@ -32551,24 +32551,24 @@ ${description}` : label4)
           let slots = this._slots, startTime = this._slotIndex.has(String(rec.start)) ? null : _TimeGrid._parseTime(rec.start), endTime = !(rec.end === void 0 || rec.end === null || rec.end === "") && !this._slotIndex.has(String(rec.end)) ? _TimeGrid._parseTime(rec.end) : null, start = startTime !== null ? startTime : slots[placement.s].start, end = endTime !== null && endTime > start ? endTime : slots[placement.e - 1].end;
           return i18n_default.t("timeGrid.timeRange", { start: _TimeGrid._formatTime(start), end: _TimeGrid._formatTime(end) });
         }
-        _rangeParams(col, s2, e) {
+        _rangeParams(col, s3, e) {
           return {
             column: this._columns[col] ? this._columns[col].label : "",
             time: i18n_default.t("timeGrid.timeRange", {
-              start: _TimeGrid._formatTime(this._slots[s2].start),
+              start: _TimeGrid._formatTime(this._slots[s3].start),
               end: _TimeGrid._formatTime(this._slots[e - 1].end)
             })
           };
         }
-        _describe(col, s2, e) {
+        _describe(col, s3, e) {
           let slots = this._slots;
           return {
             column: this._columns[col].id,
-            start: slots[s2].id,
+            start: slots[s3].id,
             end: e < slots.length ? slots[e].id : _TimeGrid._formatTime(slots[e - 1].end),
-            startTime: _TimeGrid._formatTime(slots[s2].start),
+            startTime: _TimeGrid._formatTime(slots[s3].start),
             endTime: _TimeGrid._formatTime(slots[e - 1].end),
-            slots: slots.slice(s2, e).map((slot) => slot.id)
+            slots: slots.slice(s3, e).map((slot) => slot.id)
           };
         }
         // ── 選取 ──────────────────────────────────────────────────
@@ -32676,12 +32676,12 @@ ${description}` : label4)
           };
           return this._state.send("MOVE_BEGIN", { via, move }), this._restyleItem(key, move), this._showDrop(move), !0;
         }
-        _setMoveTarget(col, s2) {
+        _setMoveTarget(col, s3) {
           let move = this._state.snapshot().move;
           if (!move || move.pending) return !1;
           let span = move.source.e - move.source.s, target = {
             col: _TimeGrid._clamp(col, 0, this._columns.length - 1),
-            s: _TimeGrid._clamp(s2, 0, Math.max(0, this._slots.length - span))
+            s: _TimeGrid._clamp(s3, 0, Math.max(0, this._slots.length - span))
           };
           return target.col === move.target.col && target.s === move.target.s ? !1 : (this._state.send("MOVE_SYNC", { target }), this._showDrop({ ...move, target }), !0);
         }
@@ -32881,31 +32881,31 @@ ${description}` : label4)
         _handleGrabKey(event) {
           let move = this._state.snapshot().move;
           if (!move) return;
-          let { col, s: s2 } = move.target;
+          let { col, s: s3 } = move.target;
           switch (event.key) {
             case "ArrowUp":
-              event.preventDefault(), this._keyboardTarget(col, s2 - 1);
+              event.preventDefault(), this._keyboardTarget(col, s3 - 1);
               return;
             case "ArrowDown":
-              event.preventDefault(), this._keyboardTarget(col, s2 + 1);
+              event.preventDefault(), this._keyboardTarget(col, s3 + 1);
               return;
             case "ArrowLeft":
-              event.preventDefault(), this._keyboardTarget(col - 1, s2);
+              event.preventDefault(), this._keyboardTarget(col - 1, s3);
               return;
             case "ArrowRight":
-              event.preventDefault(), this._keyboardTarget(col + 1, s2);
+              event.preventDefault(), this._keyboardTarget(col + 1, s3);
               return;
             case "PageUp":
-              event.preventDefault(), this._keyboardTarget(col, s2 - PAGE_STEP2);
+              event.preventDefault(), this._keyboardTarget(col, s3 - PAGE_STEP2);
               return;
             case "PageDown":
-              event.preventDefault(), this._keyboardTarget(col, s2 + PAGE_STEP2);
+              event.preventDefault(), this._keyboardTarget(col, s3 + PAGE_STEP2);
               return;
             case "Home":
-              event.preventDefault(), this._keyboardTarget(0, s2);
+              event.preventDefault(), this._keyboardTarget(0, s3);
               return;
             case "End":
-              event.preventDefault(), this._keyboardTarget(this._columns.length - 1, s2);
+              event.preventDefault(), this._keyboardTarget(this._columns.length - 1, s3);
               return;
             case "Enter":
               event.preventDefault(), this._commitMove();
@@ -32923,8 +32923,8 @@ ${description}` : label4)
             default:
           }
         }
-        _keyboardTarget(col, s2) {
-          if (!this._setMoveTarget(col, s2)) return;
+        _keyboardTarget(col, s3) {
+          if (!this._setMoveTarget(col, s3)) return;
           let move = this._state.snapshot().move, span = move.source.e - move.source.s, cell = this._cells[move.target.s * this._columns.length + move.target.col];
           cell && this._revealCell(move.target.s, cell), this._announce(i18n_default.t("timeGrid.moveTarget", this._rangeParams(move.target.col, move.target.s, move.target.s + span)));
         }
@@ -38554,9 +38554,9 @@ ${description}` : label4)
         }
         _bindEvents() {
           this.element && this.element.addEventListener("click", (e) => {
-            let action2 = e.target.closest("[data-feed-action]");
-            if (!action2) return;
-            switch (action2.dataset.feedAction) {
+            let action3 = e.target.closest("[data-feed-action]");
+            if (!action3) return;
+            switch (action3.dataset.feedAction) {
               case "author":
                 this.options.onClickAuthor?.();
                 break;
@@ -39006,9 +39006,9 @@ ${description}` : label4)
         /** 文字截斷(measureText;超寬加 …)。 */
         ellipsis(ctx, text3, maxWidth) {
           if (ctx.measureText(text3).width <= maxWidth) return text3;
-          let s2 = String(text3);
-          for (; s2.length > 1 && ctx.measureText(s2 + "…").width > maxWidth; ) s2 = s2.slice(0, -1);
-          return s2 + "…";
+          let s3 = String(text3);
+          for (; s3.length > 1 && ctx.measureText(s3 + "…").width > maxWidth; ) s3 = s3.slice(0, -1);
+          return s3 + "…";
         }
         /** 文字換行(回傳行陣列)。 */
         wrapText(ctx, text3, maxWidth) {
@@ -39099,11 +39099,11 @@ ${description}` : label4)
         }
         /** { labels, series } → 類別欄 + 每系列一欄(子類共用)。 */
         _a11ySeriesTable(data, { unit = "" } = {}) {
-          let labels2 = data && Array.isArray(data.labels) ? data.labels : [], series = (data && Array.isArray(data.series) ? data.series : []).filter((s2) => s2 && Array.isArray(s2.data)), columns = [
+          let labels2 = data && Array.isArray(data.labels) ? data.labels : [], series = (data && Array.isArray(data.series) ? data.series : []).filter((s3) => s3 && Array.isArray(s3.data)), columns = [
             { key: "category", label: i18n_default.t("canvasChart.category"), rowHeader: !0 },
-            ...series.map((s2, i) => ({
+            ...series.map((s3, i) => ({
               key: `s${i}`,
-              label: s2.name != null && s2.name !== "" ? String(s2.name) : i18n_default.t("canvasChart.series", { index: i + 1 }),
+              label: s3.name != null && s3.name !== "" ? String(s3.name) : i18n_default.t("canvasChart.series", { index: i + 1 }),
               format: "number",
               unit
             }))
@@ -39111,8 +39111,8 @@ ${description}` : label4)
           if (!series.length) return { columns, rows: [] };
           let rows = labels2.map((category, li) => {
             let row = { category };
-            return series.forEach((s2, i) => {
-              row[`s${i}`] = s2.data[li];
+            return series.forEach((s3, i) => {
+              row[`s${i}`] = s3.data[li];
             }), row;
           });
           return { columns, rows };
@@ -39361,7 +39361,7 @@ ${description}` : label4)
       hueRamp = (hue) => {
         let m = MATERIAL[hue];
         if (!m) throw new Error(`[color-scale] 未知色相:${hue}(可用:${HUE_ORDER.join(",")})`);
-        return STEPS.map((s2) => m[String(s2)]);
+        return STEPS.map((s3) => m[String(s3)]);
       };
       CATEGORICAL_HUES = [
         "blue",
@@ -39414,7 +39414,7 @@ ${description}` : label4)
           return c && c[si] || categoricalColor(si);
         }
         draw(ctx, w2, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border-light", "--cl-text-dim"]), labels2 = o.data.labels || [], series = (o.data.series || []).filter((s2) => Array.isArray(s2.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w2 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
+          let o = this.options, t2 = this.tokens(["--cl-text", "--cl-text-secondary", "--cl-border-light", "--cl-text-dim"]), labels2 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w2 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
           if (!labels2.length || !series.length) {
             ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
             return;
@@ -39423,14 +39423,14 @@ ${description}` : label4)
           for (let li = 0; li < labels2.length; li++)
             if (o.stacked) {
               let pos = 0, neg = 0;
-              for (let s2 of series) {
-                let v = Number(s2.data[li]) || 0;
+              for (let s3 of series) {
+                let v = Number(s3.data[li]) || 0;
                 v >= 0 ? pos += v : neg += v;
               }
               maxV = Math.max(maxV, pos), minV = Math.min(minV, neg);
             } else
-              for (let s2 of series) {
-                let v = Number(s2.data[li]) || 0;
+              for (let s3 of series) {
+                let v = Number(s3.data[li]) || 0;
                 maxV = Math.max(maxV, v), minV = Math.min(minV, v);
               }
           let yT = this.niceTicks(Math.min(0, minV), Math.max(1, maxV), 5), Y = (v) => gy + gh - (v - yT.lo) / (yT.hi - yT.lo || 1) * gh;
@@ -39462,7 +39462,7 @@ ${description}` : label4)
           let thin = Math.max(1, Math.ceil(labels2.length * 52 / gw));
           for (let li = 0; li < labels2.length; li += thin)
             ctx.fillText(this.ellipsis(ctx, String(labels2[li]), slot * thin - 4), gx + li * slot + slot / 2, gy + gh + 6);
-          multi && this._drawLegend(ctx, series.map((s2) => s2.name), gx, p.top + 4, gw, t2);
+          multi && this._drawLegend(ctx, series.map((s3) => s3.name), gx, p.top + 4, gw, t2);
         }
         _drawLegend(ctx, names, x, y, maxW, t2) {
           ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
@@ -39517,13 +39517,13 @@ ${description}` : label4)
           return c && c[si] || categoricalColor(si);
         }
         draw(ctx, w2, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-border-light", "--cl-text-dim", "--cl-bg"]), labels2 = o.data.labels || [], series = (o.data.series || []).filter((s2) => Array.isArray(s2.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w2 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
+          let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-border-light", "--cl-text-dim", "--cl-bg"]), labels2 = o.data.labels || [], series = (o.data.series || []).filter((s3) => Array.isArray(s3.data)), p = o.padding, multi = series.length > 1, legendH = multi ? 18 : 0, gx = p.left, gy = p.top + legendH, gw = Math.max(10, w2 - p.left - p.right), gh = Math.max(10, h2 - gy - p.bottom);
           if (!labels2.length || !series.length) {
             ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
             return;
           }
           let all = [];
-          for (let s2 of series) for (let v of s2.data) v != null && !Number.isNaN(Number(v)) && all.push(Number(v));
+          for (let s3 of series) for (let v of s3.data) v != null && !Number.isNaN(Number(v)) && all.push(Number(v));
           let yT = this.niceTicks(Math.min(0, ...all), Math.max(1, ...all), 5), Y = (v) => gy + gh - (v - yT.lo) / (yT.hi - yT.lo || 1) * gh, X = (li) => labels2.length === 1 ? gx + gw / 2 : gx + li / (labels2.length - 1) * gw;
           ctx.strokeStyle = t2["--cl-border-light"], ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(10), ctx.lineWidth = 1, ctx.textAlign = "right", ctx.textBaseline = "middle";
           for (let v of yT.ticks) {
@@ -39610,7 +39610,7 @@ ${description}` : label4)
           return c && c[i] || categoricalColor(i);
         }
         draw(ctx, w2, h2) {
-          let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-text-dim", "--cl-bg", "--cl-text"]), data = (o.data || []).filter((d) => d && Number(d.value) > 0), total = data.reduce((s2, d) => s2 + Number(d.value), 0);
+          let o = this.options, t2 = this.tokens(["--cl-text-secondary", "--cl-text-dim", "--cl-bg", "--cl-text"]), data = (o.data || []).filter((d) => d && Number(d.value) > 0), total = data.reduce((s3, d) => s3 + Number(d.value), 0);
           if (!data.length || total <= 0) {
             ctx.font = this.font(13), ctx.fillStyle = t2["--cl-text-dim"], ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillText("無資料", w2 / 2, h2 / 2);
             return;
@@ -39636,7 +39636,7 @@ ${description}` : label4)
           }
         }
         _rgbOf(hex) {
-          let s2 = hex.replace("#", ""), v = s2.length === 3 ? s2.split("").map((c) => c + c).join("") : s2.slice(0, 6), n2 = parseInt(v, 16);
+          let s3 = hex.replace("#", ""), v = s3.length === 3 ? s3.split("").map((c) => c + c).join("") : s3.slice(0, 6), n2 = parseInt(v, 16);
           return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
         }
         getTooltip(d) {
@@ -39649,7 +39649,7 @@ ${description}` : label4)
         }
         /** 無障礙資料表(accessibleTable):名稱 / 數值 / 占比(與圖相同,只列 value > 0 的扇區)。 */
         getDataTable() {
-          let items = (Array.isArray(this.options.data) ? this.options.data : []).filter((d) => d && Number(d.value) > 0), total = items.reduce((s2, d) => s2 + Number(d.value), 0);
+          let items = (Array.isArray(this.options.data) ? this.options.data : []).filter((d) => d && Number(d.value) > 0), total = items.reduce((s3, d) => s3 + Number(d.value), 0);
           return {
             columns: [
               { key: "name", label: i18n_default.t("canvasChart.name"), rowHeader: !0 },
@@ -39704,16 +39704,16 @@ ${description}` : label4)
             return;
           }
           let multi = series.length > 1, legendH = multi ? 18 : 0, cx = w2 / 2, cy = (h2 + legendH) / 2, maxRadius = Math.min(cx, cy - legendH) * 0.88, totalValues = new Array(labels2.length).fill(0);
-          series.forEach((s2) => {
-            s2.data.forEach((val, i) => {
+          series.forEach((s3) => {
+            s3.data.forEach((val, i) => {
               totalValues[i] += Number(val) || 0;
             });
           });
           let maxTotalVal = Math.max(...totalValues, 1), angleStep = 2 * Math.PI / labels2.length, strokeColor = t2["--cl-bg"] || FALLBACK_PAINT;
           if (labels2.forEach((label4, i) => {
             let currentRadius = 0, startAngle = i * angleStep - Math.PI / 2, endAngle = (i + 1) * angleStep - Math.PI / 2;
-            series.forEach((s2, sIndex) => {
-              let val = Number(s2.data[i]) || 0;
+            series.forEach((s3, sIndex) => {
+              let val = Number(s3.data[i]) || 0;
               if (val === 0) return;
               let radiusIncrement = val / maxTotalVal * maxRadius, innerRadius = currentRadius, outerRadius = currentRadius + radiusIncrement, path = new Path2D();
               innerRadius === 0 ? (path.moveTo(cx, cy), path.arc(cx, cy, outerRadius, startAngle, endAngle), path.closePath()) : (path.arc(cx, cy, outerRadius, startAngle, endAngle), path.arc(cx, cy, innerRadius, endAngle, startAngle, !0), path.closePath()), ctx.globalAlpha = 0.9, ctx.fillStyle = this._color(sIndex), ctx.fill(path), ctx.globalAlpha = 1, ctx.strokeStyle = strokeColor, ctx.lineWidth = 1, ctx.stroke(path), this.addRegion({
@@ -39725,12 +39725,12 @@ ${description}` : label4)
                   w: outerRadius * 2,
                   h: outerRadius * 2
                 },
-                data: { label: label4, seriesName: s2.name, value: val, sIndex }
+                data: { label: label4, seriesName: s3.name, value: val, sIndex }
               }), currentRadius = outerRadius;
             });
           }), multi) {
             ctx.font = this.font(10), ctx.textBaseline = "middle", ctx.textAlign = "left";
-            let lh = 16, totalLegendW = series.reduce((acc, s2) => acc + 14 + ctx.measureText(String(s2.name ?? "")).width + 14, 0), lx = Math.max(8, (w2 - totalLegendW) / 2), ly = legendH / 2 + 2;
+            let lh = 16, totalLegendW = series.reduce((acc, s3) => acc + 14 + ctx.measureText(String(s3.name ?? "")).width + 14, 0), lx = Math.max(8, (w2 - totalLegendW) / 2), ly = legendH / 2 + 2;
             for (let i = 0; i < series.length; i++) {
               let label4 = String(series[i].name ?? "");
               ctx.fillStyle = this._color(i), ctx.fillRect(lx, ly - 4, 9, 9), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(label4, lx + 13, ly), lx += 14 + ctx.measureText(label4).width + 14;
@@ -39952,7 +39952,7 @@ ${description}` : label4)
         }
         _drawLegend(ctx, scale, x, y, w2, barH, t2) {
           let stops = scale.legendStops(24), grad = ctx.createLinearGradient(x, 0, x + w2, 0);
-          for (let s2 of stops) grad.addColorStop(s2.t, s2.color);
+          for (let s3 of stops) grad.addColorStop(s3.t, s3.color);
           ctx.fillStyle = grad, ctx.fillRect(x, y, w2, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w2 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(10);
           let unit = this.options.unit ? ` ${this.options.unit}` : "";
           ctx.textBaseline = "top", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value) + unit, x, y + barH + 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value) + unit, x + w2, y + barH + 2);
@@ -40037,8 +40037,8 @@ ${description}` : label4)
           if (sVals.length) {
             let [r0, r1] = this.options.rRange, smin = Math.min(...sVals), span = Math.max(...sVals) - smin || 1;
             rOf = (p) => {
-              let s2 = Number(p.s);
-              return Number.isFinite(s2) ? r0 + Math.sqrt((s2 - smin) / span) * (r1 - r0) : r0;
+              let s3 = Number(p.s);
+              return Number.isFinite(s3) ? r0 + Math.sqrt((s3 - smin) / span) * (r1 - r0) : r0;
             };
           }
           return { pts, colorMode, cats, cScale, rOf };
@@ -40079,7 +40079,7 @@ ${description}` : label4)
         }
         _drawSeqLegend(ctx, scale, x, y, w2, barH, t2) {
           let stops = scale.legendStops(16), grad = ctx.createLinearGradient(x, 0, x + w2, 0);
-          for (let s2 of stops) grad.addColorStop(s2.t, s2.color);
+          for (let s3 of stops) grad.addColorStop(s3.t, s3.color);
           ctx.fillStyle = grad, ctx.fillRect(x, y, w2, barH), ctx.strokeStyle = t2["--cl-border"], ctx.strokeRect(x + 0.5, y + 0.5, w2 - 1, barH - 1), ctx.fillStyle = t2["--cl-text-secondary"], ctx.font = this.font(9), ctx.textBaseline = "middle", ctx.textAlign = "left", ctx.fillText(this.fmt(stops[0].value), x + w2 + 6, y + barH / 2), ctx.textAlign = "right", ctx.fillText(this.fmt(stops[stops.length - 1].value), x - 6, y + barH / 2);
         }
         getTooltip(d) {
@@ -40208,8 +40208,8 @@ ${description}` : label4)
 
   // lib/ui_components/utils/force-engine.js
   function createRng(seed = 1) {
-    let s2 = seed >>> 0 || 1;
-    return () => (s2 = s2 * 1664525 + 1013904223 >>> 0) / 4294967296;
+    let s3 = seed >>> 0 || 1;
+    return () => (s3 = s3 * 1664525 + 1013904223 >>> 0) / 4294967296;
   }
   function createSimulation(nodes, links = [], opts = {}) {
     let o = {
@@ -40914,7 +40914,7 @@ ${description}` : label4)
           node3 && this._showNodeDetail(node3);
         }
         _showNodeDetail(node3) {
-          let btnId = nextUid("org-action-btn"), action2 = this.options.actionButton || {
+          let btnId = nextUid("org-action-btn"), action3 = this.options.actionButton || {
             label: "Send Email",
             onClick: (n2) => ModalPanel.alert({ message: `Sending email to ${n2.title}...` })
           }, safeTitle = this.escapeHtml(node3.title), safeLabel = this.escapeHtml(node3.label), safeId = this.escapeHtml(node3.id);
@@ -40929,7 +40929,7 @@ ${description}` : label4)
                 <p><strong>Location:</strong> Taipei HQ, 4F</p>
             </div>
             <div class="org-detail-actions">
-                 <button id="${btnId}">${this.escapeHtml(action2.label)}</button>
+                 <button id="${btnId}">${this.escapeHtml(action3.label)}</button>
             </div>
         `, `Details - ${safeTitle}`);
           let body = this._getDetailCardBody();
@@ -40940,14 +40940,14 @@ ${description}` : label4)
             badge && (badge.style.cssText = "display:inline-block; background:var(--cl-bg-info-light); color:var(--cl-primary-dark); padding:2px 8px; border-radius:var(--cl-radius-xl); font-size:var(--cl-font-size-sm); margin-bottom:15px");
             let info = body.querySelector(".org-detail-info");
             info && (info.style.cssText = "background:var(--cl-bg); padding:15px; border-radius:var(--cl-radius-lg); font-size:var(--cl-font-size-lg); line-height:1.6");
-            let actions = body.querySelector(".org-detail-actions");
-            actions && (actions.style.cssText = "margin-top:20px; text-align:right");
+            let actions2 = body.querySelector(".org-detail-actions");
+            actions2 && (actions2.style.cssText = "margin-top:20px; text-align:right");
             let actionBtn = document.getElementById(btnId);
             actionBtn && (actionBtn.style.cssText = "padding:8px 16px; background:var(--cl-primary); color:var(--cl-text-inverse); border:none; border-radius:var(--cl-radius-sm); cursor:pointer");
           }
           setTimeout(() => {
             let btn = document.getElementById(btnId);
-            btn && (btn.onclick = () => action2.onClick(node3));
+            btn && (btn.onclick = () => action3.onClick(node3));
           }, 0);
         }
         _findNode(node3, id) {
@@ -41127,8 +41127,8 @@ ${description}` : label4)
           let byId = new Map(this.nodes.map((n2) => [n2.id, n2]));
           this._linkRefs = [];
           for (let l of this.links) {
-            let s2 = byId.get(l.source), t2 = byId.get(l.target);
-            s2 && t2 && s2 !== t2 && this._linkRefs.push([s2, t2, l]);
+            let s3 = byId.get(l.source), t2 = byId.get(l.target);
+            s3 && t2 && s3 !== t2 && this._linkRefs.push([s3, t2, l]);
           }
         }
         _nodeColor(node3, index) {
@@ -41183,8 +41183,8 @@ ${description}` : label4)
             "--cl-text-heading"
           ]);
           ctx.save(), ctx.translate(this.viewport.x, this.viewport.y), ctx.scale(this.viewport.scale, this.viewport.scale), ctx.save(), ctx.strokeStyle = t2["--cl-text-placeholder"], ctx.lineWidth = 1.5, ctx.globalAlpha = 0.6, ctx.beginPath();
-          for (let [s2, tg] of this._linkRefs)
-            ctx.moveTo(s2.x, s2.y), ctx.lineTo(tg.x, tg.y);
+          for (let [s3, tg] of this._linkRefs)
+            ctx.moveTo(s3.x, s3.y), ctx.lineTo(tg.x, tg.y);
           ctx.stroke(), ctx.restore(), ctx.save(), ctx.shadowColor = t2["--cl-bg-overlay-soft"], ctx.shadowBlur = 2, ctx.shadowOffsetY = 1, nodes.forEach((node3, i) => {
             ctx.beginPath(), ctx.arc(node3.x, node3.y, nodeRadius, 0, Math.PI * 2), ctx.fillStyle = this._nodeColor(node3, i), ctx.fill(), ctx.lineWidth = 2, ctx.strokeStyle = node3 === this.draggingNode ? t2["--cl-primary"] : t2["--cl-bg"], ctx.stroke();
           }), ctx.restore(), ctx.font = this.font(Number(this.options.labelFontSize) || 11, 700), ctx.textAlign = "center", ctx.textBaseline = "middle", ctx.fillStyle = t2["--cl-bg"];
@@ -41230,9 +41230,9 @@ ${description}` : label4)
           checkbox.type = "checkbox", checkbox.checked = !0, checkbox.style.marginRight = "5px", checkbox.addEventListener("change", (e) => {
             this.detailsEnabled = e.target.checked;
           }), label4.appendChild(checkbox), label4.appendChild(document.createTextNode(i18n_default.t("relationChart.hoverTooltip"))), controls.appendChild(label4);
-          let makeButton = (text3, title, action2) => {
+          let makeButton = (text3, title, action3) => {
             let button5 = document.createElement("button");
-            button5.type = "button", button5.textContent = text3, button5.title = title, button5.setAttribute("aria-label", title), button5.style.cssText = "margin-left:6px;padding:2px 7px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-sm);background:var(--cl-bg);color:var(--cl-text);cursor:pointer;", button5.addEventListener("click", action2), controls.appendChild(button5);
+            button5.type = "button", button5.textContent = text3, button5.title = title, button5.setAttribute("aria-label", title), button5.style.cssText = "margin-left:6px;padding:2px 7px;border:1px solid var(--cl-border);border-radius:var(--cl-radius-sm);background:var(--cl-bg);color:var(--cl-text);cursor:pointer;", button5.addEventListener("click", action3), controls.appendChild(button5);
           };
           makeButton("＋", "放大", () => this.zoomBy(1.2)), makeButton("－", "縮小", () => this.zoomBy(1 / 1.2)), makeButton("重設", "重設檢視", () => this.resetViewport()), this._canvasWrap.appendChild(controls), this._controls = controls, this.detailsEnabled = !0;
         }
@@ -41340,8 +41340,8 @@ ${description}` : label4)
           let nodes = (Array.isArray(this.nodes) ? this.nodes : []).filter((n2) => n2 && typeof n2 == "object"), byId = new Map(nodes.map((n2) => [n2.id, n2])), labelOf2 = (n2) => String(n2.label || n2.id || ""), rows = [];
           for (let link of Array.isArray(this.links) ? this.links : []) {
             if (!link || typeof link != "object") continue;
-            let s2 = byId.get(link.source), t2 = byId.get(link.target);
-            !s2 || !t2 || s2 === t2 || rows.push({ from: labelOf2(s2), to: labelOf2(t2), weight: link.value });
+            let s3 = byId.get(link.source), t2 = byId.get(link.target);
+            !s3 || !t2 || s3 === t2 || rows.push({ from: labelOf2(s3), to: labelOf2(t2), weight: link.value });
           }
           return {
             columns: [
@@ -41423,20 +41423,20 @@ ${description}` : label4)
           let PAD_NODE = 6;
           return columns.forEach((colNodes) => {
             colNodes.forEach((n2) => {
-              let inV = n2.targetLinks.reduce((s2, l) => s2 + l.value, 0), outV = n2.sourceLinks.reduce((s2, l) => s2 + l.value, 0);
+              let inV = n2.targetLinks.reduce((s3, l) => s3 + l.value, 0), outV = n2.sourceLinks.reduce((s3, l) => s3 + l.value, 0);
               n2._rawH = Math.max(inV, outV, 10);
             });
-            let totalRaw = colNodes.reduce((s2, n2) => s2 + n2._rawH, 0), scale = (gh - PAD_NODE * (colNodes.length - 1)) / (totalRaw || 1), curY = p.top;
+            let totalRaw = colNodes.reduce((s3, n2) => s3 + n2._rawH, 0), scale = (gh - PAD_NODE * (colNodes.length - 1)) / (totalRaw || 1), curY = p.top;
             colNodes.forEach((n2) => {
               n2.height = Math.max(8, n2._rawH * scale), n2.x = p.left + n2.col * colSpan + (colSpan - nodeW) / 2, n2.y = curY, curY += n2.height + PAD_NODE;
             });
           }), nodes.forEach((n2) => {
             n2._srcY = n2.y, n2._tgtY = n2.y;
           }), links.forEach((l) => {
-            let s2 = nodes[l.source], t2 = nodes[l.target];
-            if (!s2 || !t2) return;
-            let sH = s2.height, tH = t2.height, sTotal = s2.sourceLinks.reduce((a, x) => a + x.value, 0) || 1, tTotal = t2.targetLinks.reduce((a, x) => a + x.value, 0) || 1;
-            l._lh = l.value / sTotal * sH, l._rh = l.value / tTotal * tH, l._sy = s2._srcY, l._ty = t2._tgtY, s2._srcY += l._lh, t2._tgtY += l._rh;
+            let s3 = nodes[l.source], t2 = nodes[l.target];
+            if (!s3 || !t2) return;
+            let sH = s3.height, tH = t2.height, sTotal = s3.sourceLinks.reduce((a, x) => a + x.value, 0) || 1, tTotal = t2.targetLinks.reduce((a, x) => a + x.value, 0) || 1;
+            l._lh = l.value / sTotal * sH, l._rh = l.value / tTotal * tH, l._sy = s3._srcY, l._ty = t2._tgtY, s3._srcY += l._lh, t2._tgtY += l._rh;
           }), { nodes, links, nodeW, numCols, colSpan };
         }
         /* ── 繪製 ── */
@@ -41450,11 +41450,11 @@ ${description}` : label4)
           if (!layout) return;
           let { nodes, links, nodeW } = layout;
           links.forEach((l, li) => {
-            let s2 = nodes[l.source], tg = nodes[l.target];
-            if (!s2 || !tg) return;
-            let sx = s2.x + nodeW, tx2 = tg.x, sy0 = l._sy, sy1 = l._sy + l._lh, ty0 = l._ty, ty1 = l._ty + l._rh, mx = (sx + tx2) / 2, path = new Path2D();
+            let s3 = nodes[l.source], tg = nodes[l.target];
+            if (!s3 || !tg) return;
+            let sx = s3.x + nodeW, tx2 = tg.x, sy0 = l._sy, sy1 = l._sy + l._lh, ty0 = l._ty, ty1 = l._ty + l._rh, mx = (sx + tx2) / 2, path = new Path2D();
             path.moveTo(sx, sy0), path.bezierCurveTo(mx, sy0, mx, ty0, tx2, ty0), path.lineTo(tx2, ty1), path.bezierCurveTo(mx, ty1, mx, sy1, sx, sy1), path.closePath();
-            let baseColor = categoricalColor(s2.col);
+            let baseColor = categoricalColor(s3.col);
             ctx.fillStyle = baseColor + "66", ctx.fill(path);
             let bx = Math.min(sx, tx2), bw2 = Math.max(sx, tx2) - bx, by = Math.min(sy0, ty0), bh = Math.max(sy1, ty1) - by;
             this.addRegion({
@@ -41463,7 +41463,7 @@ ${description}` : label4)
               bounds: { x: bx, y: by, w: bw2, h: bh },
               data: {
                 type: "link",
-                source: s2.name,
+                source: s3.name,
                 target: tg.name,
                 value: l.value
               }
@@ -41479,8 +41479,8 @@ ${description}` : label4)
                 name: n2.name,
                 col: n2.col,
                 value: Math.max(
-                  n2.sourceLinks.reduce((s2, l) => s2 + l.value, 0),
-                  n2.targetLinks.reduce((s2, l) => s2 + l.value, 0)
+                  n2.sourceLinks.reduce((s3, l) => s3 + l.value, 0),
+                  n2.targetLinks.reduce((s3, l) => s3 + l.value, 0)
                 )
               },
               clickable: !0
@@ -41661,7 +41661,7 @@ ${description}` : label4)
               if (memo.has(node3)) return memo.get(node3);
               if (inProgress.has(node3)) return 0;
               inProgress.add(node3);
-              let kids = Array.isArray(node3.children) ? node3.children : [], v = kids.length ? kids.reduce((s2, k) => s2 + (k && typeof k == "object" ? total(k) : 0), 0) : node3.value != null ? Number(node3.value) : 1;
+              let kids = Array.isArray(node3.children) ? node3.children : [], v = kids.length ? kids.reduce((s3, k) => s3 + (k && typeof k == "object" ? total(k) : 0), 0) : node3.value != null ? Number(node3.value) : 1;
               return inProgress.delete(node3), memo.set(node3, v), v;
             };
             this._a11yWalkTree(root, (n2) => n2.name, (node3, path) => rows.push({ path, value: total(node3) }));
@@ -41795,16 +41795,16 @@ ${description}` : label4)
           let body = document.createElement("div");
           body.style.cssText = "font-size:var(--cl-font-size-sm); color:var(--cl-text-secondary);";
           let makeRow = (label4, val) => {
-            let div = document.createElement("div"), s2 = document.createElement("strong");
-            return s2.textContent = label4 + ": ", div.appendChild(s2), div.appendChild(document.createTextNode(val)), div;
+            let div = document.createElement("div"), s3 = document.createElement("strong");
+            return s3.textContent = label4 + ": ", div.appendChild(s3), div.appendChild(document.createTextNode(val)), div;
           };
           body.appendChild(makeRow("Value", node3.value + " ms")), body.appendChild(makeRow("% of Total", pct + "%")), root.appendChild(body);
-          let actions = document.createElement("div");
-          actions.style.cssText = "margin-top:8px; text-align:right;";
+          let actions2 = document.createElement("div");
+          actions2.style.cssText = "margin-top:8px; text-align:right;";
           let btn = document.createElement("button");
           btn.textContent = "View Stack", btn.style.cssText = "padding:2px 8px; font-size:var(--cl-font-size-xs);", btn.addEventListener("click", () => {
             ModalPanel.alert({ message: "Stack Trace: " + node3.name });
-          }), actions.appendChild(btn), root.appendChild(actions);
+          }), actions2.appendChild(btn), root.appendChild(actions2);
           let modal2 = ModalPanel.alert({ message: "" }), msgEl = modal2.content && modal2.content.querySelector("p");
           msgEl ? msgEl.replaceWith(root) : modal2.setContent(root);
         }
@@ -41935,12 +41935,12 @@ ${description}` : label4)
             det.style.cssText = "margin-top:8px; padding:6px; background:var(--cl-bg-secondary); border-radius:var(--cl-radius-sm);", det.textContent = d.details, body.appendChild(det);
           }
           root.appendChild(body);
-          let actions = document.createElement("div");
-          actions.style.cssText = "margin-top:8px; text-align:right;";
+          let actions2 = document.createElement("div");
+          actions2.style.cssText = "margin-top:8px; text-align:right;";
           let btn = document.createElement("button");
           btn.textContent = "Analyze", btn.style.cssText = "padding:2px 8px; font-size:var(--cl-font-size-xs); cursor:pointer;", btn.addEventListener("click", () => {
             ModalPanel.alert({ message: "Drilldown: " + (d.id ?? d.label) });
-          }), actions.appendChild(btn), root.appendChild(actions);
+          }), actions2.appendChild(btn), root.appendChild(actions2);
           let modal2 = ModalPanel.alert({ message: "" }), msgEl = modal2.content && modal2.content.querySelector("p");
           msgEl ? msgEl.replaceWith(root) : modal2.setContent(root);
         }
@@ -44131,7 +44131,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
         _elementToGeoJSON(el4) {
           if (!el4) return null;
-          let geometry = null, properties = {
+          let geometry2 = null, properties = {
             type: el4.type,
             color: el4.color || el4.strokeColor,
             fillColor: el4.fillColor,
@@ -44139,11 +44139,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           };
           switch (el4.type) {
             case "marker":
-              geometry = { type: "Point", coordinates: [el4.lng || el4.x, el4.lat || el4.y] }, properties.text = el4.text;
+              geometry2 = { type: "Point", coordinates: [el4.lng || el4.x, el4.lat || el4.y] }, properties.text = el4.text;
               break;
             case "line":
             case "arrow":
-              geometry = {
+              geometry2 = {
                 type: "LineString",
                 coordinates: [
                   [el4.lng || el4.x, el4.lat || el4.y],
@@ -44152,14 +44152,14 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               };
               break;
             case "path":
-              el4.points && el4.points.length > 1 && (geometry = {
+              el4.points && el4.points.length > 1 && (geometry2 = {
                 type: "LineString",
                 coordinates: el4.points.map((p) => [p.lng || p.x, p.lat || p.y])
               });
               break;
             case "rect": {
               let x1 = Math.min(el4.x, el4.x2), x2 = Math.max(el4.x, el4.x2), y1 = Math.min(el4.y, el4.y2), y2 = Math.max(el4.y, el4.y2);
-              geometry = {
+              geometry2 = {
                 type: "Polygon",
                 coordinates: [[[x1, y1], [x2, y1], [x2, y2], [x1, y2], [x1, y1]]]
               };
@@ -44171,13 +44171,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
                 let angle = i * 10 * Math.PI / 180;
                 pts.push([cx + rx * Math.cos(angle), cy + ry * Math.sin(angle)]);
               }
-              geometry = { type: "Polygon", coordinates: [pts] };
+              geometry2 = { type: "Polygon", coordinates: [pts] };
               break;
             }
             default:
               return null;
           }
-          return geometry ? { type: "Feature", geometry, properties } : null;
+          return geometry2 ? { type: "Feature", geometry: geometry2, properties } : null;
         }
         async _importGeoJSON(file) {
           if (file) {
@@ -44796,7 +44796,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function topN({ labels: labels2, values }, n2, otherLabel = "(其他)") {
     if (labels2.length <= n2) return { labels: [...labels2], values: [...values] };
     let idx = labels2.map((_, i) => i).sort((a, b) => (values[b] ?? -1 / 0) - (values[a] ?? -1 / 0)), keep = idx.slice(0, n2).sort((a, b) => a - b), rest = idx.slice(n2), outL = keep.map((i) => labels2[i]), outV = keep.map((i) => values[i]);
-    return outL.push(otherLabel), outV.push(rest.reduce((s2, i) => s2 + (values[i] || 0), 0)), { labels: outL, values: outV };
+    return outL.push(otherLabel), outV.push(rest.reduce((s3, i) => s3 + (values[i] || 0), 0)), { labels: outL, values: outV };
   }
   var AGGS, keyOf2, nums, init_aggregation_engine = __esm({
     "lib/ui_components/utils/aggregation-engine.js"() {
@@ -44928,13 +44928,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
         /** 白名單驗證(spec 可能來自 URL/儲存,一律不可信)。非法即修正或擲錯。 */
         _validateSpec(spec) {
-          let s2 = JSON.parse(JSON.stringify(spec || {}));
-          CHART_TYPES.some((c) => c.value === s2.chartType) || (s2.chartType = "bar");
+          let s3 = JSON.parse(JSON.stringify(spec || {}));
+          CHART_TYPES.some((c) => c.value === s3.chartType) || (s3.chartType = "bar");
           let okField = (ax) => ax && ax.field && this._f(ax.field);
-          if (okField(s2.x) || (s2.x = this._defaultSpec().x), s2.y && s2.y.agg && !AGGS.includes(s2.y.agg)) throw new Error(`[DataExplorer] 不允許的聚合:${s2.y.agg}`);
-          (!s2.y || !okField(s2.y) && s2.y.agg !== "count") && (s2.y = { field: null, agg: "count", unit: "筆" });
-          for (let k of ["series", "color", "size"]) s2[k] && !okField(s2[k]) && (s2[k] = null);
-          return s2.x.bin && s2.x.bin.type && !TIME_UNITS.some((u) => u.value === s2.x.bin.type) && s2.x.bin.type !== "numeric" && (s2.x.bin = null), s2;
+          if (okField(s3.x) || (s3.x = this._defaultSpec().x), s3.y && s3.y.agg && !AGGS.includes(s3.y.agg)) throw new Error(`[DataExplorer] 不允許的聚合:${s3.y.agg}`);
+          (!s3.y || !okField(s3.y) && s3.y.agg !== "count") && (s3.y = { field: null, agg: "count", unit: "筆" });
+          for (let k of ["series", "color", "size"]) s3[k] && !okField(s3[k]) && (s3[k] = null);
+          return s3.x.bin && s3.x.bin.type && !TIME_UNITS.some((u) => u.value === s3.x.bin.type) && s3.x.bin.type !== "numeric" && (s3.x.bin = null), s3;
         }
         getSpec() {
           return JSON.parse(JSON.stringify(this._spec));
@@ -44977,7 +44977,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           let host = this._controls;
           for (let c of this._controlInputs) c.destroy();
           this._controlInputs = [], host.textContent = "";
-          let s2 = this._spec;
+          let s3 = this._spec;
           if (!this._fields || !this._fields.length) {
             let hint = document.createElement("span");
             hint.textContent = "尚無資料——setData(rows) 或提供 dataSource", hint.style.cssText = "color: var(--cl-text-dim); font-size: var(--cl-font-size-sm);", host.appendChild(hint);
@@ -44997,64 +44997,64 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           }, patch = (fn) => (v) => {
             fn(v), this.setSpec(this._spec);
           };
-          mk("圖表類型", dd(CHART_TYPES, s2.chartType, patch((v) => {
+          mk("圖表類型", dd(CHART_TYPES, s3.chartType, patch((v) => {
             this._spec.chartType = v;
           })));
-          let ct = s2.chartType;
+          let ct = s3.chartType;
           if (ct === "scatter")
-            mk("X 軸(數值)", dd(fieldItems(["number"]), s2.x.field, patch((v) => {
+            mk("X 軸(數值)", dd(fieldItems(["number"]), s3.x.field, patch((v) => {
               this._spec.x = { field: v };
-            }))), mk("Y 軸(數值)", dd(fieldItems(["number"]), s2.y.field, patch((v) => {
+            }))), mk("Y 軸(數值)", dd(fieldItems(["number"]), s3.y.field, patch((v) => {
               this._spec.y = { field: v, agg: "sum" };
             }))), mk("顏色維", dd(
               fieldItems(["number", "category"], !0),
-              s2.color ? s2.color.field : NONE,
+              s3.color ? s3.color.field : NONE,
               patch((v) => {
                 this._spec.color = v === NONE ? null : { field: v };
               })
             )), mk("尺寸維(氣泡)", dd(
               fieldItems(["number"], !0),
-              s2.size ? s2.size.field : NONE,
+              s3.size ? s3.size.field : NONE,
               patch((v) => {
                 this._spec.size = v === NONE ? null : { field: v };
               })
             ));
           else if (ct === "histogram")
-            mk("欄位(數值)", dd(fieldItems(["number"]), s2.x.field, patch((v) => {
-              this._spec.x = { field: v, bin: { type: "numeric", count: s2.x.bin && s2.x.bin.count || 10 } };
+            mk("欄位(數值)", dd(fieldItems(["number"]), s3.x.field, patch((v) => {
+              this._spec.x = { field: v, bin: { type: "numeric", count: s3.x.bin && s3.x.bin.count || 10 } };
             }))), mk("分箱數", dd(
               [5, 10, 15, 20].map((n2) => ({ label: String(n2), value: n2 })),
-              s2.x.bin && s2.x.bin.count || 10,
+              s3.x.bin && s3.x.bin.count || 10,
               patch((v) => {
                 this._spec.x.bin = { type: "numeric", count: v };
               }),
               "80px"
             ));
           else {
-            let xf = this._f(s2.x.field);
+            let xf = this._f(s3.x.field);
             mk("X 軸(維度)", dd(
               fieldItems(["category", "time", "number"]),
-              s2.x.field,
+              s3.x.field,
               patch((v) => {
                 this._spec.x = { field: v, bin: this._f(v) && this._f(v).type === "time" ? { type: "month" } : null };
               })
             )), xf && xf.type === "time" && mk("時間桶", dd(
               TIME_UNITS,
-              s2.x.bin && s2.x.bin.type || "month",
+              s3.x.bin && s3.x.bin.type || "month",
               patch((v) => {
                 this._spec.x.bin = { type: v };
               }),
               "80px"
             )), mk("Y 聚合", dd(
               AGGS.map((a) => ({ label: AGG_LABELS[a] || a, value: a })),
-              s2.y.agg,
+              s3.y.agg,
               patch((v) => {
                 this._spec.y.agg = v, v === "count" && (this._spec.y.unit = "筆");
               }),
               "96px"
-            )), s2.y.agg !== "count" && mk("Y 欄位(數值)", dd(
+            )), s3.y.agg !== "count" && mk("Y 欄位(數值)", dd(
               fieldItems(["number"]),
-              s2.y.field || (this._byType("number")[0] || {}).name,
+              s3.y.field || (this._byType("number")[0] || {}).name,
               patch((v) => {
                 this._spec.y.field = v, this._spec.y.unit = this._f(v) && this._f(v).unit || "";
               })
@@ -45062,7 +45062,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               ct === "heatmap" ? "Y 軸維度(必選)" : "系列(第三維)",
               dd(
                 fieldItems(["category"], ct !== "heatmap"),
-                s2.series ? s2.series.field : NONE,
+                s3.series ? s3.series.field : NONE,
                 patch((v) => {
                   this._spec.series = v === NONE ? null : { field: v };
                 })
@@ -45070,7 +45070,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             );
           }
           let unitBox = document.createElement("div"), ti = new TextInput({
-            value: s2.y.unit || "",
+            value: s3.y.unit || "",
             placeholder: "如:件/萬",
             width: "84px",
             onChange: (v) => {
@@ -45083,11 +45083,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
         /* ══ 聚合 + 圖表轉接 ══ */
         _xKeyFn() {
-          let s2 = this._spec, f2 = this._f(s2.x.field);
+          let s3 = this._spec, f2 = this._f(s3.x.field);
           if (f2 && f2.type === "time") {
-            let unit = s2.x.bin && s2.x.bin.type || "month", cache = /* @__PURE__ */ new Map();
+            let unit = s3.x.bin && s3.x.bin.type || "month", cache = /* @__PURE__ */ new Map();
             return (r) => {
-              let v = r[s2.x.field];
+              let v = r[s3.x.field];
               if (!cache.has(v)) {
                 let b = bucketTime(v, unit, { roc: this.options.roc });
                 cache.set(v, b ? b.label : null);
@@ -45095,13 +45095,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               return cache.get(v);
             };
           }
-          return s2.x.field;
+          return s3.x.field;
         }
         _compute() {
-          let s2 = this._spec, xf = this._f(s2.x.field), rows = xf && xf.type === "time" ? this._rows.map((r) => [new Date(r[s2.x.field]).getTime(), r]).sort((a, b) => a[0] - b[0]).map((p) => p[1]) : this._rows, yDef = { field: s2.y.field, agg: s2.y.agg || "count" };
-          switch (s2.chartType) {
+          let s3 = this._spec, xf = this._f(s3.x.field), rows = xf && xf.type === "time" ? this._rows.map((r) => [new Date(r[s3.x.field]).getTime(), r]).sort((a, b) => a[0] - b[0]).map((p) => p[1]) : this._rows, yDef = { field: s3.y.field, agg: s3.y.agg || "count" };
+          switch (s3.chartType) {
             case "histogram": {
-              let vals = rows.map((r) => r[s2.x.field]), bins = binNumeric(vals, s2.x.bin && s2.x.bin.count || 10), counts = bins.labels.map(() => 0);
+              let vals = rows.map((r) => r[s3.x.field]), bins = binNumeric(vals, s3.x.bin && s3.x.bin.count || 10), counts = bins.labels.map(() => 0);
               for (let v of vals) {
                 let i = bins.indexOf(v);
                 i >= 0 && counts[i]++;
@@ -45110,26 +45110,26 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             }
             case "scatter":
               return { kind: "points", points: rows.map((r) => ({
-                x: Number(r[s2.x.field]),
-                y: Number(r[s2.y.field]),
-                c: s2.color ? r[s2.color.field] : null,
-                s: s2.size ? Number(r[s2.size.field]) : null,
+                x: Number(r[s3.x.field]),
+                y: Number(r[s3.y.field]),
+                c: s3.color ? r[s3.color.field] : null,
+                s: s3.size ? Number(r[s3.size.field]) : null,
                 label: r[(this._fields.find((f2) => f2.type === "category") || {}).name]
               })) };
             case "heatmap":
             case "groupedBar":
             case "stackedBar": {
-              if (!s2.series) {
-                let r1 = summarize(rows, { x: { key: this._xKeyFn(), field: s2.x.field }, y: yDef });
-                return { kind: "1d", ...topN(r1, s2.topN || 30) };
+              if (!s3.series) {
+                let r1 = summarize(rows, { x: { key: this._xKeyFn(), field: s3.x.field }, y: yDef });
+                return { kind: "1d", ...topN(r1, s3.topN || 30) };
               }
-              return { kind: "2d", ...pivot(rows, { x: { key: this._xKeyFn(), field: s2.x.field }, series: { field: s2.series.field }, y: yDef }) };
+              return { kind: "2d", ...pivot(rows, { x: { key: this._xKeyFn(), field: s3.x.field }, series: { field: s3.series.field }, y: yDef }) };
             }
             case "line":
-              return s2.series ? { kind: "2d", ...pivot(rows, { x: { key: this._xKeyFn(), field: s2.x.field }, series: { field: s2.series.field }, y: yDef }) } : { kind: "1d", ...summarize(rows, { x: { key: this._xKeyFn(), field: s2.x.field }, y: yDef }) };
+              return s3.series ? { kind: "2d", ...pivot(rows, { x: { key: this._xKeyFn(), field: s3.x.field }, series: { field: s3.series.field }, y: yDef }) } : { kind: "1d", ...summarize(rows, { x: { key: this._xKeyFn(), field: s3.x.field }, y: yDef }) };
             default: {
-              let r1 = summarize(rows, { x: { key: this._xKeyFn(), field: s2.x.field }, y: yDef });
-              return { kind: "1d", ...topN(r1, s2.topN || 30) };
+              let r1 = summarize(rows, { x: { key: this._xKeyFn(), field: s3.x.field }, y: yDef });
+              return { kind: "1d", ...topN(r1, s3.topN || 30) };
             }
           }
         }
@@ -45145,10 +45145,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           this._agg = agg, this._renderChart(agg), this._renderAggTable(agg), this._renderRawTable();
         }
         _renderChart(agg) {
-          let s2 = this._spec;
+          let s3 = this._spec;
           this._chart && (this._chart.destroy(), this._chart = null), this._chartHost.textContent = "";
-          let unit = agg.unitOverride || s2.y.unit || "", common3 = { container: this._chartHost, width: "100%", height: "100%", unit }, xL = (this._f(s2.x.field) || {}).label || s2.x.field, yL = s2.y.agg === "count" ? "筆數" : `${(this._f(s2.y.field) || {}).label || s2.y.field}(${AGG_LABELS[s2.y.agg]})`;
-          switch (s2.chartType) {
+          let unit = agg.unitOverride || s3.y.unit || "", common3 = { container: this._chartHost, width: "100%", height: "100%", unit }, xL = (this._f(s3.x.field) || {}).label || s3.x.field, yL = s3.y.agg === "count" ? "筆數" : `${(this._f(s3.y.field) || {}).label || s3.y.field}(${AGG_LABELS[s3.y.agg]})`;
+          switch (s3.chartType) {
             case "line":
               this._chart = new LineChart({
                 ...common3,
@@ -45163,11 +45163,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
                 ...common3,
                 points: agg.points || [],
                 xLabel: xL,
-                yLabel: (this._f(s2.y.field) || {}).label || s2.y.field,
-                xUnit: (this._f(s2.x.field) || {}).unit || "",
+                yLabel: (this._f(s3.y.field) || {}).label || s3.y.field,
+                xUnit: (this._f(s3.x.field) || {}).unit || "",
                 yUnit: unit,
-                colorLabel: s2.color ? (this._f(s2.color.field) || {}).label || s2.color.field : "",
-                sizeLabel: s2.size ? (this._f(s2.size.field) || {}).label || s2.size.field : ""
+                colorLabel: s3.color ? (this._f(s3.color.field) || {}).label || s3.color.field : "",
+                sizeLabel: s3.size ? (this._f(s3.size.field) || {}).label || s3.size.field : ""
               });
               break;
             case "heatmap": {
@@ -45181,7 +45181,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               break;
             }
             default: {
-              let stacked = s2.chartType === "stackedBar";
+              let stacked = s3.chartType === "stackedBar";
               this._chart = new BarChart({
                 ...common3,
                 stacked,
@@ -45191,7 +45191,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           }
         }
         _aggAsRows(agg) {
-          let s2 = this._spec, xL = (this._f(s2.x.field) || {}).label || s2.x.field || "x";
+          let s3 = this._spec, xL = (this._f(s3.x.field) || {}).label || s3.x.field || "x";
           if (agg.kind === "2d") {
             let cols = [xL, ...agg.seriesLabels.map(String)], rows = agg.xLabels.map((l, xi) => [l, ...agg.seriesLabels.map((_, si) => agg.matrix[si][xi])]);
             return { cols, rows };
@@ -45224,8 +45224,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
         exportCSV() {
           let { cols, rows } = this._aggAsRows(this._agg || { kind: "1d", labels: [], values: [] }), esc = (v) => {
-            let s2 = v == null ? "" : String(v);
-            return /[",\n]/.test(s2) ? '"' + s2.replace(/"/g, '""') + '"' : s2;
+            let s3 = v == null ? "" : String(v);
+            return /[",\n]/.test(s3) ? '"' + s3.replace(/"/g, '""') + '"' : s3;
           };
           return "\uFEFF" + [cols.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))].join(`\r
 `);
@@ -45266,10 +45266,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           this.options = { brand: "", navLinks: [], ...options }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -45343,10 +45343,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           this.options = { links: [], copyright: "", ...options }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -45413,10 +45413,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           this.options = { title: "", body: "", mediaUrl: "", mediaAlt: "", actionLabel: "", actionUrl: "", actionScope: "internal", onAction: null, ...options }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -45511,10 +45511,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           this.options = { title: "", body: "", mediaUrl: "", mediaAlt: "", level: 2, ...options }, this.element = null, this._children = [], this._state = createComponentState(
             { lifecycle: "created", visibility: "visible" },
             {
-              MOUNT: (s2) => ({ ...s2, lifecycle: "mounted" }),
-              SHOW: (s2) => ({ ...s2, visibility: "visible" }),
-              HIDE: (s2) => ({ ...s2, visibility: "hidden" }),
-              DESTROY: (s2) => ({ ...s2, lifecycle: "destroyed" })
+              MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+              SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+              HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+              DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" })
             }
           ), this._create(), this._applyState();
         }
@@ -46528,12 +46528,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let value = clean2(item.str);
       if (!value.trim() || (context.itemCount++, context.textCount += value.length, ensure(context.itemCount <= 2e5 && context.textCount <= 2e6, "PDF_OFFICE_LIMIT"), !Array.isArray(item.transform) || item.transform.length !== 6 || !item.transform.every(Number.isFinite)))
         continue;
-      let transform2 = matrix(viewport.transform, item.transform), height = Math.max(1, Math.hypot(transform2[2], transform2[3]) || Math.abs(item.height) || 10), style = content.styles[item.fontName] || {}, ascent = Number.isFinite(style.ascent) ? Math.max(0.4, Math.min(1.4, style.ascent)) : 0.8, viewportScale = Math.hypot(viewport.transform[0], viewport.transform[1]), width = Math.max(0.1, Math.abs(Number(item.width) || 0) * viewportScale), rotation = Math.atan2(transform2[1], transform2[0]) * 180 / Math.PI, family = String(style.fontFamily || "Arial"), top = [transform2[4] + transform2[2] * ascent, transform2[5] + transform2[3] * ascent], advance = [Math.cos(rotation * Math.PI / 180) * width, Math.sin(rotation * Math.PI / 180) * width], down = [-transform2[2], -transform2[3]], corners2 = [
+      let transform2 = matrix(viewport.transform, item.transform), height = Math.max(1, Math.hypot(transform2[2], transform2[3]) || Math.abs(item.height) || 10), style = content.styles[item.fontName] || {}, ascent = Number.isFinite(style.ascent) ? Math.max(0.4, Math.min(1.4, style.ascent)) : 0.8, viewportScale = Math.hypot(viewport.transform[0], viewport.transform[1]), width = Math.max(0.1, Math.abs(Number(item.width) || 0) * viewportScale), rotation = Math.atan2(transform2[1], transform2[0]) * 180 / Math.PI, family = String(style.fontFamily || "Arial"), top = [transform2[4] + transform2[2] * ascent, transform2[5] + transform2[3] * ascent], advance = [Math.cos(rotation * Math.PI / 180) * width, Math.sin(rotation * Math.PI / 180) * width], down = [-transform2[2], -transform2[3]], corners = [
         top,
         [top[0] + advance[0], top[1] + advance[1]],
         [top[0] + down[0], top[1] + down[1]],
         [top[0] + advance[0] + down[0], top[1] + advance[1] + down[1]]
-      ], xs = corners2.map((value2) => value2[0]), ys = corners2.map((value2) => value2[1]), left = Math.min(...xs), y = Math.min(...ys), boxWidth = Math.max(0.1, Math.max(...xs) - left), boxHeight = Math.max(1, Math.max(...ys) - y);
+      ], xs = corners.map((value2) => value2[0]), ys = corners.map((value2) => value2[1]), left = Math.min(...xs), y = Math.min(...ys), boxWidth = Math.max(0.1, Math.max(...xs) - left), boxHeight = Math.max(1, Math.max(...ys) - y);
       if (![left, y, boxWidth, boxHeight].every(Number.isFinite)) continue;
       Math.abs(rotation) > 1 && context.warningKeys.add("reverse.warnings.rotatedText");
       let centerX = left + boxWidth / 2, centerY = y + boxHeight / 2;
@@ -46594,7 +46594,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         OPS.paintImageMaskXObjectGroup,
         OPS.paintImageMaskXObjectRepeat
       ].includes(fn) ? ambiguousImages = !0 : fn === OPS.setTextRenderingMode && (Number(args[0]) >= 4 && (clipText = !0), Number(args[0]) === 3 && (invisibleText = !0)), images.has(fn)) {
-        let combined = matrix(viewport.transform, transform2), corners2 = [point(combined, 0, 0), point(combined, 1, 0), point(combined, 0, 1), point(combined, 1, 1)], xs = corners2.map((value) => value[0]), ys = corners2.map((value) => value[1]), width = Math.max(0, Math.min(viewport.width, Math.max(...xs)) - Math.max(0, Math.min(...xs))), height = Math.max(0, Math.min(viewport.height, Math.max(...ys)) - Math.max(0, Math.min(...ys)));
+        let combined = matrix(viewport.transform, transform2), corners = [point(combined, 0, 0), point(combined, 1, 0), point(combined, 0, 1), point(combined, 1, 1)], xs = corners.map((value) => value[0]), ys = corners.map((value) => value[1]), width = Math.max(0, Math.min(viewport.width, Math.max(...xs)) - Math.max(0, Math.min(...xs))), height = Math.max(0, Math.min(viewport.height, Math.max(...ys)) - Math.max(0, Math.min(...ys)));
         width * height / (viewport.width * viewport.height) >= 0.75 && (scan = !0);
       }
     }
@@ -48254,7 +48254,40 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     loading: ["正在載入四角偵測模型", "Loading edge detector", "検出モデルを読み込み中"],
     prepare: ["處理第 {n} 張，共 {count} 張", "Processing {n} of {count}", "{count} 枚中 {n} 枚目を処理中"],
     stop: ["停止偵測，保留照片", "Stop and keep photos", "検出を中止して写真を保持"],
-    raw: ["調整四角", "Corners", "四隅を調整"],
+    raw: ["調整邊界", "Boundary", "境界調整"],
+    straight: ["四角", "Corners", "四隅"],
+    bend: ["手動攤平", "Bend edges", "手動補正"],
+    ai: ["AI 攤平", "AI flatten", "AI 補正"],
+    lock: ["鎖定本頁", "Lock page", "このページを固定"],
+    unlock: ["解除本頁鎖定", "Unlock page", "固定を解除"],
+    batch: ["固定整批邊界", "Lock for batch", "一括固定"],
+    restore: ["還原整批邊界", "Restore boundaries", "一括固定を解除"],
+    frozen: ["本頁邊界已鎖定。重拍時會沿用，解除鎖定後可調整。", "Boundary locked for this page and retakes. Unlock to adjust.", "再撮影にもこの境界を使用します。調整するには固定を解除します。"],
+    batched: ["所有頁面及新照片都沿用這組邊界。還原可取回原有頁面的設定。", "All pages and new photos use this boundary. Restore to recover earlier settings.", "新しい写真を含む全ページにこの境界を適用中です。解除すると元の設定に戻ります。"],
+    batchHelp: ["固定整批會依照片寬高比例套用到現有及新增頁面。", "Use the same relative boundary for existing and new photos.", "一括固定すると現在の境界を各写真の大きさに合わせて新しいページにも適用します。"],
+    curveHint: ["拖曳圓點對齊四角，再把四個方點移到彎曲紙邊的中間。", "Place the round handles at the corners. Drag each square to the middle of the curved edge.", "丸を四隅に合わせ、四角い点を湾曲した各辺の中央に移動します。"],
+    top: ["上緣中點", "Top midpoint", "上辺中央"],
+    right: ["右緣中點", "Right midpoint", "右辺中央"],
+    bottom: ["下緣中點", "Bottom midpoint", "下辺中央"],
+    left: ["左緣中點", "Left midpoint", "左辺中央"],
+    needPack: ["選取未解壓的 Pdf4Agent-uvdoc.zip 即可在本機攤平此頁。也可直接使用手動攤平。", "Select the unopened Pdf4Agent-uvdoc.zip to flatten this page locally. Manual controls work without it.", "未解凍の Pdf4Agent-uvdoc.zip を選択すると、このページを端末内で補正できます。手動補正も利用できます。"],
+    download: ["下載模型包（28 MiB）", "Download model (28 MiB)", "モデルを取得（28 MiB）"],
+    loadUV: ["選取模型包", "Select model ZIP", "モデルを選択"],
+    uvRun: ["攤平這一頁", "Flatten this page", "このページを補正"],
+    uvUndo: ["移除 AI 攤平", "Remove AI correction", "AI 補正を解除"],
+    uvCompare: ["暫停攤平", "Before AI", "補正前"],
+    uvResume: ["顯示攤平", "After AI", "補正後"],
+    uvNeed: ["模型已載入。會針對選定的邊界逐頁計算。", "Model ready. Flatten the area inside this page’s boundary.", "モデルを読み込みました。選択した境界内をページごとに補正します。"],
+    uvActive: ["請核對頁緣和小字。調整邊界後需重新攤平。", "Check margins and fine print. Repeat AI flattening after changing the boundary.", "余白と細かい文字を確認してください。境界を変更した後は再度 AI 補正が必要です。"],
+    uvOld: ["邊界已改變，請重新執行 AI 攤平。", "Boundary changed. Repeat AI flattening.", "境界が変更されました。もう一度 AI 補正を実行してください。"],
+    uvInvalid: ["模型包驗證失敗，請選取原始的 Pdf4Agent-uvdoc.zip。", "Verification failed. Select the original Pdf4Agent-uvdoc.zip.", "検証に失敗しました。元の Pdf4Agent-uvdoc.zip を選択してください。"],
+    uvFail: ["無法攤平這一頁，已保留原有設定。可改用手動攤平。", "Could not flatten this page. Settings kept. Try manual correction.", "補正できませんでした。元の設定のまま手動補正を利用できます。"],
+    uvCancel: ["取消攤平", "Cancel", "キャンセル"],
+    uvCancelled: ["已取消，保留原有邊界。", "Cancelled. Original boundary kept.", "中止しました。境界はそのままです。"],
+    uvVerify: ["讀取與驗證 UVDoc", "Checking UVDoc", "UVDoc を検証中"],
+    uvWork: ["正在攤平書頁", "Flattening page", "ページを補正中"],
+    uvStrength: ["攤平強度", "Strength", "補正の強さ"],
+    uvEffect: ["AI 攤平 {n}%", "AI flattening {n}%", "AI 補正 {n}%"],
     processed: ["校正效果", "Result", "補正結果"],
     edge: ["拖曳四個圓點對齊紙張，或選取圓點後按方向鍵微調。", "Drag the handles to the paper corners or use the arrow keys for fine adjustments.", "四隅の丸をドラッグするか、選択して矢印キーで微調整します。"],
     full: ["保留全圖", "Full photo", "写真全体"],
@@ -48289,6 +48322,170 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   };
   for (let [i, locale] of ["zh-TW", "en", "ja"].entries())
     registerMessages(locale, "scan", Object.fromEntries(Object.entries(copy).map(([key, row]) => [key, row[i]])));
+
+  // js/scan-boundary.js
+  var $ = (id) => document.getElementById(id), s = (key, params) => t("scan." + key, params), action = (key) => '<button type="button" data-boundary="' + key + '" data-i18n="scan.' + key + '"></button>', actions = (keys2) => keys2.map(action).join(""), byKey = (key) => $("scanPage").querySelector('[data-boundary="' + key + '"]'), strengths = [0.5, 0.75, 1];
+  function boundaryControls() {
+    return `
+  <div id="scanBoundary" class="scan-choice">${actions(["straight", "bend", "ai"])}</div>
+  <div id="uvPanel" hidden>
+    <div class="scan-uv-heading"><strong>UVDoc</strong>
+      <a id="uvDownload" rel="noopener noreferrer" target="_blank" data-i18n="scan.download" hidden></a>
+    </div>
+    <p id="uvSummary"></p>
+    <input id="uvPack" hidden type="file" accept=".zip,application/zip">
+    <p role="status" id="uvStatus"></p>
+    <progress id="uvProgress" aria-labelledby="uvStatus" max="1" hidden></progress>
+    <div id="uvLevels" role="group" data-i18n-aria-label="scan.uvStrength" hidden>
+      <span data-i18n="scan.uvStrength"></span>
+      ${strengths.map((k) => '<button type="button" data-level="' + k + '">' + Math.round(k * 100) + "%</button>").join("")}
+    </div>
+    <div class="scan-lock-actions">${actions(["loadUV", "uvRun", "uvCompare", "uvResume", "uvUndo", "uvCancel"])}</div>
+  </div>`;
+  }
+  function lockControls() {
+    return `<div id="scanLocks">
+    <div class="scan-lock-actions">${actions(["lock", "unlock", "batch", "restore"])}</div>
+    <div id="lockSummary" role="status"></div>
+  </div>`;
+  }
+  var copy2 = (points) => points?.map((pair) => pair.slice());
+  function geometry(file) {
+    let { points, edges } = file.scan;
+    return { points: copy2(points), edges: copy2(edges) };
+  }
+  function lockTo(file, shape) {
+    setBoundary(file, copy2(shape.points), copy2(shape.edges)), file.scanLocked = !0;
+  }
+  function setBoundary(file, points, edges) {
+    file.scan.grid && (file.uvStatus = "uvOld"), Object.assign(file.scan, { points, edges, grid: void 0, strength: void 0 }), file.scanNotice = null;
+  }
+  function initBoundary({ state: state3, active, source, update, invalidate, refresh: refresh2, changed, setMode }) {
+    let fixed, model, job, expanded = !1, snapshots = /* @__PURE__ */ new WeakMap(), picker = $("uvPack"), link = $("uvDownload");
+    globalThis.Pdf4AgentPrivacy?.sensitive || (link.href = "https://github.com/forself/Pdf4Agent/releases/download/v1.13.0/Pdf4Agent-uvdoc.zip", link.hidden = !1);
+    function lockBatch(f2) {
+      fixed = geometry(f2);
+      for (let other of state3.files)
+        snapshots.set(other, {
+          ...geometry(other),
+          grid: other.scan.grid,
+          strength: other.scan.strength,
+          locked: other.scanLocked,
+          notice: other.scanNotice,
+          status: other.uvStatus
+        }), other === f2 ? other.scanLocked = !0 : lockTo(other, fixed);
+    }
+    function restore2() {
+      fixed = null;
+      for (let file of state3.files) {
+        let old = snapshots.get(file);
+        if (file.scanLocked = old?.locked || !1, !old) continue;
+        let { points, edges, grid, strength, notice: notice2, status: status2 } = old;
+        Object.assign(file.scan, { points, edges, grid, strength }), file.scanNotice = notice2, file.uvStatus = status2, snapshots.delete(file);
+      }
+    }
+    function sync(f2) {
+      let locked = !!f2.scanLocked, curved = !!f2.scan.edges, applied = !!f2.scan.grid, loading = !!job;
+      $("scanLocks").dataset.locked = String(locked), byKey("lock").hidden = locked, byKey("unlock").hidden = !locked || !!fixed, byKey("batch").hidden = !!fixed, byKey("restore").hidden = !fixed, $("lockSummary").textContent = s(fixed ? "batched" : locked ? "frozen" : "batchHelp"), $("scanBoundary").querySelectorAll("button").forEach((b) => {
+        let key = b.dataset.boundary;
+        b.setAttribute("aria-pressed", String(expanded ? key === "ai" : key === (curved ? "bend" : "straight")));
+      }), byKey("ai").setAttribute("aria-expanded", String(expanded)), byKey("ai").setAttribute("aria-controls", "uvPanel"), $("uvPanel").hidden = !expanded, link.hidden = !!globalThis.Pdf4AgentPrivacy?.sensitive || !!model || loading, $("uvSummary").textContent = s(applied ? "uvActive" : model ? "uvNeed" : "needPack"), byKey("uvRun").hidden = loading || !model || applied, byKey("uvUndo").hidden = loading || !applied, byKey("uvCompare").hidden = loading || !applied || !f2.scan.strength, byKey("uvResume").hidden = loading || !applied || !!f2.scan.strength;
+      for (let k of ["straight", "bend"])
+        setDisabled(byKey(k), !!(loading || state3.loading || state3.busy || locked && k === "bend" !== curved));
+      byKey("loadUV").hidden = loading || !!model, byKey("uvCancel").hidden = !loading, $("uvProgress").hidden = !loading, $("uvLevels").hidden = !applied || loading, picker.disabled = loading || !!state3.loading || !!state3.busy, loading || ($("uvStatus").textContent = f2.uvStatus ? s(f2.uvStatus) : "");
+      for (let b of $("uvLevels").querySelectorAll("button"))
+        b.setAttribute("aria-pressed", String(Number(b.dataset.level) === f2.scan.strength));
+      let pages = $("scanStrip").children;
+      state3.files.forEach((file, i) => pages[i]?.classList.toggle("scan-pinned", !!file.scanLocked));
+    }
+    function showProgress(name, value) {
+      $("uvProgress").value = value, $("uvStatus").textContent = s(name) + " · " + Math.floor(value * 100) + "%";
+    }
+    async function flatten(f2, pack) {
+      if (state3.loading || state3.busy || job || !f2 || !source() || source().dataset.id !== f2.id) return;
+      let { signal } = job = new AbortController();
+      state3.loading = !0, f2.uvStatus = null, invalidate(), refresh2();
+      try {
+        model || (showProgress("uvVerify", 0), model = await PdfUVPack.load(pack, { signal, onProgress: (v) => showProgress("uvVerify", 0.4 * v) })), signal.throwIfAborted();
+        let start = pack ? 0.4 : 0;
+        showProgress("uvWork", start);
+        let grid = await PDFTools.unwarpScan(source(), {
+          ...geometry(f2),
+          model,
+          signal,
+          onProgress: (v) => showProgress("uvWork", start + (1 - start) * v)
+        });
+        if (signal.throwIfAborted(), active() !== f2) return;
+        if (!PdfScanImage.validGrid(grid)) throw Error("Invalid scan grid");
+        f2.scan.grid = grid, f2.scan.strength = 1, f2.lastStrength = 1, setMode("processed");
+      } catch (error) {
+        f2.uvStatus = signal.aborted ? "uvCancelled" : error.code === "UV_PACK_INVALID" ? "uvInvalid" : "uvFail";
+      } finally {
+        state3.loading = !1, job = null, refresh2(), update(), changed();
+      }
+    }
+    return picker.onchange = () => {
+      let pack = picker.files[0];
+      picker.value = "", pack && flatten(active(), pack);
+    }, $("scanPage").addEventListener("click", (event) => {
+      let b = event.target.closest("[data-boundary],[data-level]");
+      if (!b) return;
+      let f2 = active(), key = b.dataset.boundary;
+      if (key === "uvCancel") {
+        job?.abort();
+        return;
+      }
+      if (!(state3.busy || state3.loading || !f2 || job)) {
+        if (key === "loadUV") {
+          picker.click();
+          return;
+        }
+        if (key === "uvRun") {
+          flatten(f2);
+          return;
+        }
+        if (key === "ai") {
+          expanded = !expanded, expanded && f2.scan.grid && setMode("processed"), update();
+          return;
+        }
+        if (key === "uvCompare" || key === "uvResume") {
+          if (!f2.scan.grid) return;
+          key === "uvCompare" && (f2.lastStrength = f2.scan.strength), f2.scan.strength = key === "uvResume" ? f2.lastStrength || 1 : 0, setMode("processed");
+        } else if (key === "uvUndo")
+          f2.scan.grid = f2.scan.strength = void 0, f2.uvStatus = null, setMode("processed");
+        else if (b.dataset.level) {
+          if (!f2.scan.grid) return;
+          f2.scan.strength = Number(b.dataset.level), setMode("processed");
+        } else if (key === "straight" || key === "bend") {
+          if (expanded = !1, setMode("raw"), f2.scanLocked || !!f2.scan.edges == (key === "bend")) {
+            update();
+            return;
+          }
+          let pts = f2.scan.points;
+          key === "bend" ? f2.scan.edges = PdfScanImage.midpoints(pts) : setBoundary(f2, pts);
+        } else if (key === "lock" || key === "unlock") {
+          fixed || (f2.scanLocked = key === "lock"), sync(f2), update();
+          return;
+        } else if (key === "batch" && !fixed) lockBatch(f2);
+        else if (key === "restore" && fixed) restore2();
+        else return;
+        update(), changed();
+      }
+    }), {
+      sync,
+      get fixed() {
+        return !!fixed;
+      },
+      prepare(files, previous) {
+        let shape = fixed || previous?.scanLocked && geometry(previous);
+        if (shape) for (let file of files) lockTo(file, shape);
+        return !!shape;
+      },
+      reset() {
+        job?.abort(), model = fixed = null, expanded = !1, PdfScanUnwarp.dispose(), picker.value = "";
+      }
+    };
+  }
 
   // js/scan-camera.js
   function mountCamera(dialog, add, remainingBytes) {
@@ -48352,12 +48549,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
     }
     return dialog.addEventListener("click", (event) => {
-      let action2 = event.target.closest("[data-action]")?.dataset.action;
+      let action3 = event.target.closest("[data-action]")?.dataset.action;
       if (!(!session || !ready(session))) {
-        if (action2 === "close") return dismiss();
+        if (action3 === "close") return dismiss();
         if (!session.saving) {
-          if (action2 === "snap") return capture(session);
-          if (action2 === "undo" && (session.files.pop(), update()), action2 === "done" && session.files.length) {
+          if (action3 === "snap") return capture(session);
+          if (action3 === "undo" && (session.files.pop(), update()), action3 === "done" && session.files.length) {
             let files = session.files;
             dismiss(), add(files);
           }
@@ -48386,19 +48583,23 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/scan-editor.js
-  var s = (key, values) => t("scan." + key, values), frame = () => [[0, 0], [1, 0], [1, 1], [0, 1]], filters = ["original", "enhance", "gray", "bw"], corners = ["tl", "tr", "br", "bl"], clamp4 = (n2) => Math.min(1, Math.max(0, n2)), button = (key) => '<button type="button" data-scan="' + key + '" data-i18n="scan.' + key + '"></button>', group = (keys2) => keys2.map(button).join("");
+  var s2 = (key, values) => t("scan." + key, values), frame = () => [[0, 0], [1, 0], [1, 1], [0, 1]], filters = ["original", "enhance", "gray", "bw"], handlesByName = ["tl", "tr", "br", "bl", "top", "right", "bottom", "left"];
+  function coords(file) {
+    return file.scan.points.concat(file.scan.edges || []);
+  }
+  var clamp4 = (n2) => Math.min(1, Math.max(0, n2)), button = (key) => '<button type="button" data-scan="' + key + '" data-i18n="scan.' + key + '"></button>', group = (keys2) => keys2.map(button).join("");
   async function photo(file, edge = 1200) {
     let image2 = new Image();
     image2.src = file.url, await image2.decode();
     let w2 = image2.naturalWidth, h2 = image2.naturalHeight;
-    if (!w2 || !h2 || w2 * h2 > 48e6) throw Error(s("failed"));
+    if (!w2 || !h2 || w2 * h2 > 48e6) throw Error(s2("failed"));
     let canvas = document.createElement("canvas"), k = Math.min(1, edge / Math.max(w2, h2));
     canvas.width = Math.max(1, Math.round(w2 * k)), canvas.height = Math.max(1, Math.round(h2 * k));
     let ctx = canvas.getContext("2d");
     return ctx.fillStyle = "white", ctx.fillRect(0, 0, canvas.width, canvas.height), ctx.drawImage(image2, 0, 0, canvas.width, canvas.height), canvas;
   }
   function initScanner({ state: state3, add, move, remove, changed, invalidate, refresh: refresh2, showPage }) {
-    let $3 = (id2) => document.getElementById(id2), root = $3("scanEditor"), command = (key) => root.querySelector('[data-scan="' + key + '"]'), active = () => state3.files.find((f2) => f2.id === id), id, source, renderJob, detectJob, drag, replaceId, loading, mode = "raw", automatic = !0;
+    let $4 = (id2) => document.getElementById(id2), root = $4("scanEditor"), command = (key) => root.querySelector('[data-scan="' + key + '"]'), active = () => state3.files.find((f2) => f2.id === id), id, source, renderJob, detectJob, drag, replaceId, loading, mode = "raw", automatic = !0;
     setHTML(root, `
     <div class="scan-inputs">${group(["camera", "series", "album"])}
       <input id="scanCamera" type="file" accept="image/jpeg,image/png" capture="environment" hidden>
@@ -48413,13 +48614,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         <strong id="scanCount" aria-live="polite"></strong>
         <div class="scan-choice">${group(["raw", "processed"])}</div>
       </div>
+      ${boundaryControls()}
       <div id="scanStage">
         <div id="scanSheet"><canvas id="scanSurface"></canvas>
-          ${corners.map((key, i) => '<button data-handle="' + i + '" type="button" data-i18n-aria-label="scan.' + key + '" aria-describedby="scanHelp"></button>').join("")}
+          ${handlesByName.map((key, i) => '<button data-handle="' + i + '" type="button" data-i18n-aria-label="scan.' + key + '" aria-describedby="scanHelp"></button>').join("")}
         </div>
         <canvas id="scanLens" width="192" height="192" hidden aria-hidden="true"></canvas>
       </div>
       <div class="scan-commands">${group(["detect", "full", "rotate"])}</div>
+      ${lockControls()}
       <div class="scan-choice scan-filters">${group(filters)}</div>
       <div id="scanNotes" role="status"></div>
       <p id="scanHelp" class="help"></p>
@@ -48431,33 +48634,37 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     camera.id = "scanLive", camera.setAttribute("aria-labelledby", "cameraHeading"), root.append(camera);
     let begin = mountCamera(camera, add, () => 200 * 1048576 - state3.files.reduce((n2, f2) => n2 + f2.bytes.length, 0));
     command("series").hidden = !navigator.mediaDevices?.getUserMedia;
-    let toggle = mountComponent("Checkbox", $3("scanAuto"), { checked: !0, onChange: (value) => {
+    let toggle = mountComponent("Checkbox", $4("scanAuto"), { checked: !0, onChange: (value) => {
       automatic = value;
     } });
     toggle.input.id = "scanAutoInput";
-    let sheet2 = $3("scanSheet"), surface = $3("scanSurface"), stage = $3("scanStage"), strip = $3("scanStrip"), handles = () => Array.from(sheet2.querySelectorAll("[data-handle]")), busy = () => state3.busy || state3.loading || !!detectJob;
+    let sheet2 = $4("scanSheet"), surface = $4("scanSurface"), stage = $4("scanStage"), strip = $4("scanStrip"), handles = () => Array.from(sheet2.querySelectorAll("[data-handle]")), busy = () => state3.busy || state3.loading || !!detectJob, boundary = initBoundary({ state: state3, active, source: () => source, update, invalidate, refresh: refresh2, changed, setMode: (value) => {
+      mode = value;
+    } });
     new ResizeObserver(fit).observe(stage);
     function sync() {
       if (root.hidden) return;
       let locked = busy(), current = active(), index = state3.files.indexOf(current);
-      setDisabled(toggle.input, locked), $3("scanCamera").disabled = locked;
+      setDisabled(toggle.input, locked || boundary.fixed), $4("scanAuto").parentElement.hidden = boundary.fixed, $4("scanCamera").disabled = locked;
       for (let b of root.querySelectorAll("button")) {
-        if (b.dataset.scan === "stop") continue;
-        let limit = b.dataset.scan === "earlier" && index <= 0 || b.dataset.scan === "later" && index === state3.files.length - 1;
+        if (b.dataset.scan === "stop" || b.dataset.boundary === "uvCancel") continue;
+        let limit = !!(current?.scanLocked && (b.hasAttribute("data-handle") || ["full", "detect"].includes(b.dataset.scan))) || b.dataset.scan === "earlier" && index <= 0 || b.dataset.scan === "later" && index === state3.files.length - 1;
         b.disabled !== (locked || limit) && setDisabled(b, locked || limit);
       }
-      if (root.dataset.filled = String(!!current), $3("scanPage").hidden = !current, $3("scanBusy").hidden = !detectJob, $3("workspace").classList.toggle("scan-filled", !!current), detectJob && showProgress(), !!current) {
-        $3("scanCount").textContent = s("page", { n: index + 1, count: state3.files.length });
-        for (let key of ["raw", "processed", ...filters])
-          command(key).setAttribute("aria-pressed", String(mode === key || current.scan.filter === key));
-        command("all").hidden = state3.files.length < 2, $3("scanHelp").textContent = s(mode === "raw" ? "edge" : "hint"), $3("scanNotes").textContent = [current.scanNotice, ...current.scanWarnings || []].filter(Boolean).map((key) => s(key)).join(" ");
-        for (let b of strip.querySelectorAll("[data-page-id]")) b.setAttribute("aria-pressed", String(b.dataset.pageId === id));
-        for (let b of handles()) b.hidden = mode !== "raw";
-      }
+      if (root.dataset.filled = String(!!current), $4("scanPage").hidden = !current, $4("scanBusy").hidden = !detectJob, $4("workspace").classList.toggle("scan-filled", !!current), detectJob && showProgress(), !current) return;
+      $4("scanCount").textContent = s2("page", { n: index + 1, count: state3.files.length });
+      for (let key of ["raw", "processed", ...filters])
+        command(key).setAttribute("aria-pressed", String(mode === key || current.scan.filter === key));
+      command("all").hidden = state3.files.length < 2, boundary.sync(current);
+      let label4 = mode === "raw" ? current.scanLocked ? "frozen" : current.scan.edges ? "curveHint" : "edge" : "hint", ai = current.scan.grid ? s2("uvEffect", { n: Math.round(current.scan.strength * 100) }) : "";
+      $4("scanHelp").textContent = [ai, mode === "raw" && current.scanLocked ? "" : s2(label4)].filter(Boolean).join(" · "), $4("scanHelp").hidden = mode === "raw" && current.scanLocked && !ai, $4("scanNotes").textContent = [current.scanNotice, ...current.scanWarnings || []].filter(Boolean).map((key) => s2(key)).join(" ");
+      for (let b of strip.querySelectorAll("[data-page-id]")) b.setAttribute("aria-pressed", String(b.dataset.pageId === id));
+      for (let b of handles()) b.hidden = mode !== "raw" || Number(b.dataset.handle) >= 4 && !current.scan.edges;
+      sheet2.dataset.locked = String(!!current.scanLocked);
     }
     function showProgress() {
       let { n: n2, count, progress: progress2 } = loading;
-      $3("scanLoading").textContent = (progress2 < 0.8 && n2 === 1 ? s("loading") : s("prepare", { n: n2, count })) + " · " + Math.round((n2 - 1 + progress2) / count * 100) + "%", $3("scanProgress").value = (n2 - 1 + progress2) / count;
+      $4("scanLoading").textContent = (progress2 < 0.8 && n2 === 1 ? s2("loading") : s2("prepare", { n: n2, count })) + " · " + Math.round((n2 - 1 + progress2) / count * 100) + "%", $4("scanProgress").value = (n2 - 1 + progress2) / count;
     }
     async function detect(files, again = !1) {
       let job = detectJob = new AbortController(), { signal } = job;
@@ -48473,7 +48680,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               signal.aborted || (loading.progress = progress2, showProgress());
             } });
             if (signal.aborted) break;
-            PdfScanImage.valid(points) ? (f2.scan.points = points, f2.scanNotice = null) : f2.scanNotice = "missing";
+            PdfScanImage.valid(points) ? setBoundary(f2, points) : f2.scanNotice = "missing";
           } catch {
             if (signal.aborted) break;
             if (!img) {
@@ -48496,12 +48703,22 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       sheet2.style.width = Math.max(1, Math.round(surface.width * k)) + "px", sheet2.style.height = Math.max(1, Math.round(surface.height * k)) + "px";
     }
     function renderCorners() {
-      let points = active().scan.points, ctx = surface.getContext("2d"), { width: w2, height: h2 } = surface;
-      ctx.drawImage(source, 0, 0), ctx.beginPath(), ctx.rect(0, 0, w2, h2), points.forEach(([x, y], i) => i ? ctx.lineTo(x * w2, y * h2) : ctx.moveTo(x * w2, y * h2)), ctx.closePath(), ctx.fillStyle = "rgba(4,21,27,.58)", ctx.fill("evenodd"), ctx.beginPath();
-      for (let [x, y] of points) ctx.lineTo(x * w2, y * h2);
-      ctx.closePath(), ctx.lineWidth = 2.4 * w2 / Math.max(1, sheet2.clientWidth), ctx.strokeStyle = "#00bda1", ctx.stroke(), handles().forEach((b, i) => {
-        let [x, y] = points[i];
-        b.style.left = 100 * x + "%", b.style.top = 100 * y + "%", b.setAttribute("aria-label", s(corners[i]) + " " + (x * 100).toFixed(1) + "%, " + (y * 100).toFixed(1) + "%");
+      let f2 = active(), { points, edges } = f2.scan, ctx = surface.getContext("2d"), { width: w2, height: h2 } = surface;
+      ctx.drawImage(source, 0, 0);
+      let path = new Path2D();
+      path.moveTo(points[0][0] * w2, points[0][1] * h2);
+      for (let i = 0; i < 4; i++) {
+        let a = points[i], b = points[(i + 1) % 4];
+        edges ? path.quadraticCurveTo((2 * edges[i][0] - (a[0] + b[0]) / 2) * w2, (2 * edges[i][1] - (a[1] + b[1]) / 2) * h2, b[0] * w2, b[1] * h2) : path.lineTo(b[0] * w2, b[1] * h2);
+      }
+      path.closePath();
+      let mask = new Path2D(path);
+      mask.rect(0, 0, w2, h2), ctx.fillStyle = "rgba(4,21,27,.58)", ctx.fill(mask, "evenodd"), ctx.lineWidth = 2.4 * w2 / Math.max(1, sheet2.clientWidth), ctx.strokeStyle = f2.scanLocked ? "#f4bd55" : "#00bda1", ctx.stroke(path);
+      let values = coords(f2);
+      handles().forEach((b, i) => {
+        if (!values[i]) return;
+        let [x, y] = values[i];
+        b.style.left = 100 * x + "%", b.style.top = 100 * y + "%", b.setAttribute("aria-label", s2(handlesByName[i]) + " " + (x * 100).toFixed(1) + "%, " + (y * 100).toFixed(1) + "%");
       });
     }
     async function update() {
@@ -48523,7 +48740,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         if (signal.aborted) return;
         surface.width = img.width, surface.height = img.height, fit(), mode === "raw" ? renderCorners() : (surface.getContext("2d").drawImage(img, 0, 0), img.width = 0), sheet2.style.visibility = "visible";
       } catch {
-        signal.aborted || ($3("scanNotes").textContent = s("failed"));
+        signal.aborted || ($4("scanNotes").textContent = s2("failed"));
       }
     }
     function select3(file) {
@@ -48536,7 +48753,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         return;
       }
       active() || (id = state3.files[0].id), destroyWithin(strip), strip.replaceChildren(), state3.files.forEach((f2, i) => {
-        let label4 = s("select", { n: i + 1 }), b = mountComponent("BasicButton", strip, {
+        let label4 = s2("select", { n: i + 1 }), b = mountComponent("BasicButton", strip, {
           type: "custom",
           variant: "plain",
           showIcon: !1,
@@ -48551,24 +48768,33 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       strip.scrollLeft = selected.offsetLeft + (selected.offsetWidth - strip.clientWidth) / 2;
     }
     function reset2() {
-      renderJob?.abort(), detectJob?.abort(), PdfScanDetector.dispose(), source && (source.width = 0), source = null, id = replaceId = drag = null, mode = "raw", surface.width = $3("scanLens").width = 0, $3("scanLens").hidden = !0, $3("scanCamera").value = "", destroyWithin(strip), strip.replaceChildren(), $3("workspace").classList.remove("scan-filled"), sync();
+      renderJob?.abort(), detectJob?.abort(), boundary.reset(), PdfScanDetector.dispose(), source && (source.width = 0), source = null, id = replaceId = drag = null, mode = "raw", surface.width = $4("scanLens").width = 0, $4("scanLens").hidden = !0, $4("scanCamera").value = "", destroyWithin(strip), strip.replaceChildren(), $4("workspace").classList.remove("scan-filled"), sync();
     }
     function place2(i, x, y) {
-      let file = active(), next = file.scan.points.slice();
-      return next[i] = [clamp4(x), clamp4(y)], PdfScanImage.valid(next) ? (file.scan.points = next, file.scanNotice = null, renderCorners(), !0) : !1;
+      let file = active();
+      if (!file || file.scanLocked || mode !== "raw") return !1;
+      let { points, edges } = file.scan, next = points.slice(), adjusted = edges?.slice(), target = [clamp4(x), clamp4(y)];
+      if (i < 4) {
+        if (next[i] = target, edges) {
+          let base2 = PdfScanImage.midpoints(points), moved = PdfScanImage.midpoints(next);
+          adjusted = edges.map((p, k) => p.map((v, j) => clamp4(v + (moved[k][j] - base2[k][j]))));
+        }
+      } else if (edges) adjusted[i - 4] = target;
+      else return !1;
+      return PdfScanImage.valid(next, adjusted) ? (setBoundary(file, next, adjusted), renderCorners(), !0) : !1;
     }
     sheet2.addEventListener("pointerdown", (e) => {
       let handle = e.target.closest("[data-handle]");
-      if (!handle || busy() || drag || !e.isPrimary || e.button !== 0 || !source) return;
+      if (!handle || active()?.scanLocked || busy() || drag || !e.isPrimary || e.button !== 0 || !source) return;
       e.preventDefault(), handle.focus({ preventScroll: !0 });
-      let i = Number(handle.dataset.handle), [x, y] = active().scan.points[i];
+      let i = Number(handle.dataset.handle), [x, y] = coords(active())[i];
       drag = { i, pointer: e.pointerId, x, y, startX: e.clientX, startY: e.clientY, rect: sheet2.getBoundingClientRect() }, handle.setPointerCapture(e.pointerId);
     }), sheet2.addEventListener("pointermove", (e) => {
       if (!drag || e.pointerId !== drag.pointer || busy()) return;
       let { i, x, y, startX, startY, rect } = drag, u = clamp4(x + (e.clientX - startX) / rect.width), v = clamp4(y + (e.clientY - startY) / rect.height);
       if (!place2(i, u, v)) return;
       drag.moved || (drag.moved = !0, invalidate());
-      let lens = $3("scanLens");
+      let lens = $4("scanLens");
       lens.hidden = !1, lens.width = 192, lens.style.left = u > 0.5 ? "10px" : "auto", lens.style.right = u > 0.5 ? "auto" : "10px";
       let ctx = lens.getContext("2d"), k = 3 * rect.width / source.width;
       ctx.fillStyle = "#163137", ctx.fillRect(0, 0, 192, 192), ctx.drawImage(source, 96 - u * source.width * k, 96 - v * source.height * k, source.width * k, source.height * k), ctx.fillStyle = "#00bda1", ctx.fillRect(95, 0, 2, 192), ctx.fillRect(0, 95, 192, 2);
@@ -48576,16 +48802,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function finish(e) {
       if (!drag || drag.pointer !== e.pointerId) return;
       let { moved } = drag;
-      drag = null, $3("scanLens").hidden = !0, moved && (sync(), changed());
+      drag = null, $4("scanLens").hidden = !0, moved && (sync(), changed());
     }
     for (let name of ["pointerup", "pointercancel", "lostpointercapture"]) sheet2.addEventListener(name, finish);
     return sheet2.addEventListener("keydown", (e) => {
       let d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (!d || busy() || !e.target.closest("[data-handle]")) return;
       e.preventDefault();
-      let i = Number(e.target.closest("[data-handle]").dataset.handle), [x, y] = active().scan.points[i], k = e.shiftKey ? 0.02 : 2e-3;
+      let i = Number(e.target.closest("[data-handle]").dataset.handle), [x, y] = coords(active())[i], k = e.shiftKey ? 0.02 : 2e-3;
       place2(i, x + k * d[0], y + k * d[1]) && (sync(), changed());
-    }), $3("scanCamera").onchange = (e) => {
+    }), $4("scanCamera").onchange = (e) => {
       let files = Array.from(e.target.files), target = replaceId;
       e.target.value = "", replaceId = null, files.length && add(files, target);
     }, root.addEventListener("click", (e) => {
@@ -48598,12 +48824,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (busy()) return;
       let f2 = active(), index = state3.files.indexOf(f2);
       if (key === "camera" || key === "retake") {
-        replaceId = key === "retake" ? id : null, $3("scanCamera").click();
+        replaceId = key === "retake" ? id : null, $4("scanCamera").click();
         return;
       }
       if (key === "series") return begin();
       if (key === "album") {
-        $3("fileInput").click();
+        $4("fileInput").click();
         return;
       }
       if (f2) {
@@ -48615,30 +48841,33 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           move(index, key === "earlier" ? -1 : 1);
           return;
         }
-        if (key === "detect") {
-          state3.loading = !0, invalidate(), refresh2(), detect([f2], !0);
-          return;
+        if (!(f2.scanLocked && ["detect", "full"].includes(key))) {
+          if (key === "detect") {
+            state3.loading = !0, invalidate(), refresh2(), detect([f2], !0);
+            return;
+          }
+          if (key === "raw" || key === "processed") {
+            mode = key, update();
+            return;
+          }
+          if (key === "full" && (setBoundary(f2, frame()), mode = "raw"), key === "rotate" && (f2.scan.rotation = (f2.scan.rotation + 90) % 360, mode = "processed"), filters.includes(key) && (f2.scan.filter = key, mode = "processed"), key === "all") {
+            for (let file of state3.files) file.scan.filter = f2.scan.filter;
+            notify(s2("applied"));
+          }
+          update(), changed();
         }
-        if (key === "raw" || key === "processed") {
-          mode = key, update();
-          return;
-        }
-        if (key === "full" && (f2.scan.points = frame(), f2.scanNotice = null, mode = "raw"), key === "rotate" && (f2.scan.rotation = (f2.scan.rotation + 90) % 360, mode = "processed"), filters.includes(key) && (f2.scan.filter = key, mode = "processed"), key === "all") {
-          for (let file of state3.files) file.scan.filter = f2.scan.filter;
-          notify(s("applied"));
-        }
-        update(), changed();
       }
     }), {
       reset: reset2,
       sync,
       rebuild,
       open(enabled) {
-        root.hidden = !enabled, $3("workspace").classList.toggle("scan-mode", enabled), sync();
+        root.hidden = !enabled, $4("workspace").classList.toggle("scan-mode", enabled), sync();
       },
-      async prepare(files) {
-        for (let f2 of files) f2.scan = { points: frame(), rotation: 0, filter: "original" };
-        automatic && await detect(files), id = files[0].id, mode = "raw";
+      async prepare(files, replaceId2) {
+        let previous = state3.files.find((file) => file.id === replaceId2);
+        for (let f2 of files) f2.scan = { points: frame(), rotation: previous?.scan.rotation || 0, filter: previous?.scan.filter || "original" };
+        !boundary.prepare(files, previous) && automatic && await detect(files), id = files[0].id, mode = "raw";
       },
       pageIndex: () => Math.max(0, state3.files.indexOf(active()))
     };
@@ -48769,9 +48998,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return canvas;
   }
   function addGraphics() {
-    let action2 = el("themeBtn"), theme3 = document.documentElement.dataset.theme;
+    let action3 = el("themeBtn"), theme3 = document.documentElement.dataset.theme;
     for (let [node3, name] of [
-      [action2, theme3 === "dark" ? "theme-light" : "theme-dark"],
+      [action3, theme3 === "dark" ? "theme-light" : "theme-dark"],
       [el("helpBtn"), "help"],
       [el("packageBtn"), "download"],
       [document.querySelector(".agent-docs"), "code"],
@@ -48838,7 +49067,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     reading: ["正在讀取欄位…", "Reading fields…", "項目を読み込み中…"]
   }, tr = (locale, key) => messages2[key][locale === "zh-TW" ? 0 : locale === "ja" ? 2 : 1], fail2 = (locale, key) => {
     throw Object.assign(new Error(tr(locale, key)), { code: "VALIDATION_ERROR" });
-  }, validKeys = (value, keys2) => value && typeof value == "object" && !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value)) && Object.keys(value).every((k) => keys2.includes(k)), isName = (s2) => typeof s2 == "string" && s2.length <= 128 && s2.trim() && !/[\x00-\x1f\x7f]/.test(s2) && !["__proto__", "constructor", "prototype"].includes(s2.trim()), fieldTypes = Object.freeze(["text", "number", "date", "phone"]), fieldOcr = Object.freeze(["off", "chi_tra", "eng", "jpn"]);
+  }, validKeys = (value, keys2) => value && typeof value == "object" && !Array.isArray(value) && [Object.prototype, null].includes(Object.getPrototypeOf(value)) && Object.keys(value).every((k) => keys2.includes(k)), isName = (s3) => typeof s3 == "string" && s3.length <= 128 && s3.trim() && !/[\x00-\x1f\x7f]/.test(s3) && !["__proto__", "constructor", "prototype"].includes(s3.trim()), fieldTypes = Object.freeze(["text", "number", "date", "phone"]), fieldOcr = Object.freeze(["off", "chi_tra", "eng", "jpn"]);
   function validateTemplate(template, locale = "en") {
     template == null && (template = { version: 1, mode: "acroform" }), (!validKeys(template, ["version", "mode", "fields", "ocr"]) || template.version !== 1 || !["acroform", "regions"].includes(template.mode)) && fail2(locale, "template");
     let { mode, fields: fields2 = [], ocr = "off" } = template;
@@ -48973,7 +49202,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let item of content.items) {
       if (!item.str?.trim() || !item.transform?.every(Number.isFinite)) continue;
       length += item.str.length, length > 25e4 && fail2(language2, "limit");
-      let [u, v, r, s2, x, y] = item.transform, angle = Math.atan2(b * u + d * v, a * u + c * v), advance = Math.max(0.1, Math.abs(item.width) * Math.hypot(a, b)), font2 = content.styles[item.fontName] || {}, height = Math.max(1, Math.hypot(a * r + c * s2, b * r + d * s2)), offset = Number.isFinite(font2.ascent) ? Math.max(0.1, Math.min(0.6, font2.ascent - 0.5)) : 0.32, px9 = a * x + c * y + e + offset * (a * r + c * s2), py = b * x + d * y + f2 + offset * (b * r + d * s2), family = /mono/i.test(font2.fontFamily) ? "monospace" : /sans/i.test(font2.fontFamily) ? "sans-serif" : "serif";
+      let [u, v, r, s3, x, y] = item.transform, angle = Math.atan2(b * u + d * v, a * u + c * v), advance = Math.max(0.1, Math.abs(item.width) * Math.hypot(a, b)), font2 = content.styles[item.fontName] || {}, height = Math.max(1, Math.hypot(a * r + c * s3, b * r + d * s3)), offset = Number.isFinite(font2.ascent) ? Math.max(0.1, Math.min(0.6, font2.ascent - 0.5)) : 0.32, px9 = a * x + c * y + e + offset * (a * r + c * s3), py = b * x + d * y + f2 + offset * (b * r + d * s3), family = /mono/i.test(font2.fontFamily) ? "monospace" : /sans/i.test(font2.fontFamily) ? "sans-serif" : "serif";
       ctx.font = "48px " + family;
       let chars = Array.from(item.str), weights = [], total = 0;
       for (let char of chars) {
@@ -48999,9 +49228,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       text3.trim() && selected.push({ text: text3, px: px9, py, angle, advance, height });
     }
     if (!selected.length) return "";
-    let axis = selected.reduce((a, b) => a.advance >= b.advance ? a : b).angle, c = Math.cos(axis), s2 = Math.sin(axis);
+    let axis = selected.reduce((a, b) => a.advance >= b.advance ? a : b).angle, c = Math.cos(axis), s3 = Math.sin(axis);
     for (let item of selected)
-      item.x = c * item.px + s2 * item.py, item.y = c * item.py - s2 * item.px;
+      item.x = c * item.px + s3 * item.py, item.y = c * item.py - s3 * item.px;
     selected.sort((a, b) => a.y - b.y);
     let lines = [];
     for (let item of selected) {
@@ -49167,7 +49396,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return count || fail3(t2("invalid"), "INVALID_PDF"), capacity(count <= workflowLimits.pages, t2), doc;
   }
-  var pause = () => new Promise((resolve) => setTimeout(resolve, 0)), fold = (s2) => s2.normalize("NFKC").replace(/\s+/gu, "").toLowerCase();
+  var pause = () => new Promise((resolve) => setTimeout(resolve, 0)), fold = (s3) => s3.normalize("NFKC").replace(/\s+/gu, "").toLowerCase();
   async function readText(part, { signal, locale, t: t2 }, progress2) {
     if (!part.text) {
       let [result] = await globalThis.PDFAdvanced.process({
@@ -49205,9 +49434,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let original = await loadDocument(part.bytes, t2), parts = [], total = resultBytes;
     for (let [i, start] of starts.entries()) {
       signal?.throwIfAborted();
-      let count = (starts[i + 1] ?? part.count) - start, copy6 = await globalThis.PDFLib.PDFDocument.create(), indices = Array.from({ length: count }, (_, j) => j + start);
-      for (let page2 of await copy6.copyPages(original, indices)) copy6.addPage(page2);
-      let bytes2 = await copy6.save({ updateFieldAppearances: !1 });
+      let count = (starts[i + 1] ?? part.count) - start, copy7 = await globalThis.PDFLib.PDFDocument.create(), indices = Array.from({ length: count }, (_, j) => j + start);
+      for (let page2 of await copy7.copyPages(original, indices)) copy7.addPage(page2);
+      let bytes2 = await copy7.save({ updateFieldAppearances: !1 });
       capacity((total += bytes2.length) <= workflowLimits.outputBytes, t2), parts.push({
         ...part,
         number: i + 1,
@@ -49225,7 +49454,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let { base: base2, index, t: t2 } = env, spec = step.pattern;
     if (step.keyword) {
       let pages = await readText(part, env, progress2), keyword = fold(step.keyword);
-      pages.some((s2) => s2.trim()) || fail3(t2("noText")), pages.some((s2) => fold(s2).includes(keyword)) || (spec = step.otherwise);
+      pages.some((s3) => s3.trim()) || fail3(t2("noText")), pages.some((s3) => fold(s3).includes(keyword)) || (spec = step.otherwise);
     }
     let line = spec.includes("{firstLine}") ? firstLine(await readText(part, env, progress2)) : "";
     spec.includes("{firstLine}") && !line && fail3(t2("noText"));
@@ -49347,12 +49576,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             }
           }
         }, paths2;
-        for (let [i, action2] of steps.entries()) {
+        for (let [i, action3] of steps.entries()) {
           step = i, signal?.throwIfAborted();
-          let update = progress2(index, name, step, action2.type);
-          update(0), parts = await execute(parts, action2, env, update), signal?.throwIfAborted(), paths2 = uniquePaths(parts, taken);
-          let sample = parts[0], text3 = (action2.type === "extract" ? sample.textPreview : sample.text?.[0] || "").slice(0, 2048);
-          onPreview && await onPreview({ index, name, step, type: action2.type, paths: paths2, text: text3, rows: staged.slice(), bytes: sample.bytes }), signal?.throwIfAborted(), update(1);
+          let update = progress2(index, name, step, action3.type);
+          update(0), parts = await execute(parts, action3, env, update), signal?.throwIfAborted(), paths2 = uniquePaths(parts, taken);
+          let sample = parts[0], text3 = (action3.type === "extract" ? sample.textPreview : sample.text?.[0] || "").slice(0, 2048);
+          onPreview && await onPreview({ index, name, step, type: action3.type, paths: paths2, text: text3, rows: staged.slice(), bytes: sample.bytes }), signal?.throwIfAborted(), update(1);
         }
         for (let [i, part] of parts.entries())
           zip.file(paths2[i], part.bytes, { createFolders: !1 }), resultBytes += part.bytes.length, taken.add(paths2[i].toLowerCase()), entries.push(paths2[i]);
@@ -49386,7 +49615,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/field-editor.js
-  var copy2 = {
+  var copy3 = {
     fitWidth: ["符合寬度", "Fit width", "幅に合わせる"],
     mode: ["擷取方式", "Field source", "抽出方法"],
     acroform: ["電子表單（AcroForm）", "Interactive form (AcroForm)", "電子フォーム（AcroForm）"],
@@ -49436,7 +49665,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   ["zh-TW", "en", "ja"].forEach((lang, index) => registerMessages(
     lang,
     "fieldEditor",
-    Object.fromEntries(Object.entries(copy2).map(([key, values]) => [key, values[index]]))
+    Object.fromEntries(Object.entries(copy3).map(([key, values]) => [key, values[index]]))
   ));
   var label = (key, params) => t("fieldEditor." + key, params);
   function node(parent, tag2, className = "", text3 = "") {
@@ -50165,7 +50394,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     show: ["查看上次結果", "View last results", "前回の結果"],
     waiting: ["已就緒", "Ready", "準備完了"],
     list: ["共", "Total", "合計"]
-  }, copy3 = (key) => words[key]?.[{ "zh-TW": 0, en: 1, ja: 2 }[getLanguage()]] ?? key;
+  }, copy4 = (key) => words[key]?.[{ "zh-TW": 0, en: 1, ja: 2 }[getLanguage()]] ?? key;
 
   // js/studio.js
   function el3(parent, tag2, cls, text3) {
@@ -50197,7 +50426,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       width: "100%",
       clearable: !1,
       value: String(value),
-      items: items.map(([key, label4]) => ({ value: String(key), label: label4 ?? copy3(key) })),
+      items: items.map(([key, label4]) => ({ value: String(key), label: label4 ?? copy4(key) })),
       onChange: (next) => {
         next != null && next !== "" && change(next);
       }
@@ -50233,13 +50462,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function initStudio() {
     let sensitive2 = globalThis.Pdf4AgentPrivacy?.sensitive === !0, launch = document.getElementById("studioLaunch"), dialog = el3(document.body, "dialog", "flow-dialog");
     dialog.id = "flowDialog", dialog.setAttribute("aria-labelledby", "flowTitle");
-    let active, editor, controller, dragged, area, detail, nav, inputs, log, status2, actions, progress2, stale, attemptId = 0, sessions = /* @__PURE__ */ new Map();
+    let active, editor, controller, dragged, area, detail, nav, inputs, log, status2, actions2, progress2, stale, attemptId = 0, sessions = /* @__PURE__ */ new Map();
     function menu() {
       clear2(launch);
       let lead = el3(launch, "div", "flow-lead");
-      el3(lead, "strong", "", copy3("hub")), el3(lead, "p", "", copy3("intro"));
+      el3(lead, "strong", "", copy4("hub")), el3(lead, "p", "", copy4("intro"));
       let links = el3(launch, "div", "flow-actions");
-      button4(links, "new", copy3("create"), () => open2("batch"), { primary: !0 }), button4(links, "forms", copy3("forms"), () => open2("forms")), sensitive2 || button4(links, "terms", copy3("terms"), () => openPersonalDictionary());
+      button4(links, "new", copy4("create"), () => open2("batch"), { primary: !0 }), button4(links, "forms", copy4("forms"), () => open2("forms")), sensitive2 || button4(links, "terms", copy4("terms"), () => openPersonalDictionary());
     }
     function open2(mode) {
       sessions.has(mode) || sessions.set(mode, newSession(mode)), active = sessions.get(mode), dialog.showModal(), render(), dialog.querySelector('[data-flow="close"]').focus({ preventScroll: !0 });
@@ -50251,7 +50480,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }), window.addEventListener("app-language-changed", () => {
       menu(), dialog.open && !controller && render();
     }), window.addEventListener("beforeunload", (event) => {
-      (controller || [...sessions.values()].some((s2) => s2.attempts.some((a) => a.output && !a.saved))) && (event.preventDefault(), event.returnValue = "");
+      (controller || [...sessions.values()].some((s3) => s3.attempts.some((a) => a.output && !a.saved))) && (event.preventDefault(), event.returnValue = "");
     });
     function changed() {
       active && (active.dirty = !0, stale && (stale.hidden = !active.attempts.length));
@@ -50261,35 +50490,35 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function render() {
       editor?.destroy(), editor = null, clear2(dialog);
-      let head = el3(dialog, "div", "flow-head"), title = el3(head, "h2", "", copy3(active.mode === "forms" ? "forms" : "hub"));
+      let head = el3(dialog, "div", "flow-head"), title = el3(head, "h2", "", copy4(active.mode === "forms" ? "forms" : "hub"));
       title.id = "flowTitle";
       let lang = el3(head, "div", "flow-language");
-      select2(lang, "locale", t("common.language"), getLanguage(), localeItems, setLanguage), button4(head, "close", "×", () => dialog.close(), { aria: copy3("close") }), area = el3(dialog, "div", "flow-scroll");
+      select2(lang, "locale", t("common.language"), getLanguage(), localeItems, setLanguage), button4(head, "close", "×", () => dialog.close(), { aria: copy4("close") }), area = el3(dialog, "div", "flow-scroll");
       let tools2 = el3(area, "div", "flow-actions flow-plans"), load = el3(tools2, "input");
       load.type = "file", load.accept = ".json,application/json", load.hidden = !0, load.id = "planInput", load.onchange = () => {
         let file = load.files[0];
         load.value = "", file && readPlan(file);
-      }, button4(tools2, "load", copy3(sensitive2 ? "openPlan" : "open"), () => load.click()), button4(tools2, "save", copy3("save"), () => savePlan(!1)), sensitive2 || button4(tools2, "profile", copy3("profile"), () => savePlan(!0)), button4(tools2, "reset", copy3("reset"), () => {
-        active.attempts.some((a) => a.output && !a.saved) && !confirm(copy3("discard")) || (active = newSession(active.mode), sessions.set(active.mode, active), render());
-      }), el3(area, "p", "flow-tip", copy3("hint")), inputs = el3(area, "section", "flow-inputs");
+      }, button4(tools2, "load", copy4(sensitive2 ? "openPlan" : "open"), () => load.click()), button4(tools2, "save", copy4("save"), () => savePlan(!1)), sensitive2 || button4(tools2, "profile", copy4("profile"), () => savePlan(!0)), button4(tools2, "reset", copy4("reset"), () => {
+        active.attempts.some((a) => a.output && !a.saved) && !confirm(copy4("discard")) || (active = newSession(active.mode), sessions.set(active.mode, active), render());
+      }), el3(area, "p", "flow-tip", copy4("hint")), inputs = el3(area, "section", "flow-inputs");
       let layout = el3(area, "div", "flow-layout");
-      nav = el3(layout, "section", "flow-panel flow-nav"), detail = el3(layout, "section", "flow-panel flow-detail"), log = el3(area, "section", "flow-log"), el3(area, "p", "flow-tip", copy3("saved"));
+      nav = el3(layout, "section", "flow-panel flow-nav"), detail = el3(layout, "section", "flow-panel flow-detail"), log = el3(area, "section", "flow-log"), el3(area, "p", "flow-tip", copy4("saved"));
       let foot = el3(dialog, "div", "flow-foot"), notices = el3(foot, "div", "flow-notices");
-      status2 = el3(notices, "span", "", copy3("waiting")), status2.id = "flowStatus", status2.setAttribute("role", "status"), progress2 = el3(notices, "progress"), progress2.hidden = !0, progress2.max = 1, actions = el3(foot, "div", "flow-actions"), renderFiles2(), renderSteps(), renderResults2(), renderActions();
+      status2 = el3(notices, "span", "", copy4("waiting")), status2.id = "flowStatus", status2.setAttribute("role", "status"), progress2 = el3(notices, "progress"), progress2.hidden = !0, progress2.max = 1, actions2 = el3(foot, "div", "flow-actions"), renderFiles2(), renderSteps(), renderResults2(), renderActions();
     }
     function renderActions() {
-      if (clear2(actions), controller) {
-        button4(actions, "cancel", copy3("cancel"), () => controller.abort());
+      if (clear2(actions2), controller) {
+        button4(actions2, "cancel", copy4("cancel"), () => controller.abort());
         return;
       }
-      active.attempts.length && button4(actions, "results", copy3("show"), () => log.scrollIntoView({ block: "start" })), active.failed.length && button4(actions, "retry", copy3("retry"), () => execute2(!0)), button4(actions, "run", copy3("go"), () => execute2(!1), { primary: !0 });
+      active.attempts.length && button4(actions2, "results", copy4("show"), () => log.scrollIntoView({ block: "start" })), active.failed.length && button4(actions2, "retry", copy4("retry"), () => execute2(!0)), button4(actions2, "run", copy4("go"), () => execute2(!1), { primary: !0 });
     }
     function renderFiles2() {
       clear2(inputs);
       let top = el3(inputs, "div", "flow-files"), label4 = el3(top, "label", "flow-drop"), picker = el3(label4, "input");
-      picker.type = "file", picker.multiple = !0, picker.accept = ".pdf,application/pdf", picker.id = "flowFiles", picker.setAttribute("aria-label", copy3("inputs")), el3(label4, "strong", "", "＋ " + copy3("pick"));
+      picker.type = "file", picker.multiple = !0, picker.accept = ".pdf,application/pdf", picker.id = "flowFiles", picker.setAttribute("aria-label", copy4("inputs")), el3(label4, "strong", "", "＋ " + copy4("pick"));
       let total = active.files.reduce((sum, file) => sum + file.size, 0), size2 = total < MiB2 ? Math.ceil(total / 1024) + " KiB" : (total / MiB2).toFixed(2) + " MiB";
-      el3(top, "span", "flow-tip", active.files.length ? active.files.length + " PDF · " + size2 : copy3("limit"));
+      el3(top, "span", "flow-tip", active.files.length ? active.files.length + " PDF · " + size2 : copy4("limit"));
       function assign(files) {
         active.files = files, active.failed = [], changed(), renderFiles2(), editor?.refresh(), renderActions();
       }
@@ -50297,7 +50526,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let next = [...active.files, ...items];
         if (items.length) {
           if (next.length > 100 || next.some((f2) => !f2.size || f2.size > 64 * MiB2 || !/[.]pdf$/i.test(f2.name)) || next.reduce((n2, f2) => n2 + f2.size, 0) > 128 * MiB2) {
-            tell(copy3("limit"), !0), picker.value = "";
+            tell(copy4("limit"), !0), picker.value = "";
             return;
           }
           tell(), assign(next);
@@ -50306,17 +50535,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (picker.onchange = () => add([...picker.files]), label4.ondragover = (e) => e.preventDefault(), label4.ondrop = (e) => {
         e.preventDefault(), add([...e.dataTransfer.files]);
       }, !active.files.length) return;
-      button4(top, "clear", copy3("clear"), () => assign([]));
+      button4(top, "clear", copy4("clear"), () => assign([]));
       let list = el3(inputs, "div", "flow-file-list");
       active.files.forEach((file, index) => {
         let chip = el3(list, "div", "flow-chip");
-        el3(chip, "span", "", index + 1 + ". " + file.name), button4(chip, "remove-file", "×", () => assign(active.files.filter((_, i) => i !== index)), { aria: copy3("remove") + " " + file.name });
+        el3(chip, "span", "", index + 1 + ". " + file.name), button4(chip, "remove-file", "×", () => assign(active.files.filter((_, i) => i !== index)), { aria: copy4("remove") + " " + file.name });
       });
     }
     function renderSteps() {
       editor?.destroy(), editor = null, clear2(nav), clear2(detail);
       let steps = active.steps;
-      el3(nav, "h3", "", copy3("order")), el3(nav, "p", "flow-tip", copy3("drag"));
+      el3(nav, "h3", "", copy4("order")), el3(nav, "p", "flow-tip", copy4("drag"));
       function focusStep(index, dirty = !1, scroll = !1) {
         active.selected = index, dirty && changed(), renderSteps(), scroll && matchMedia("(max-width:760px)").matches && detail.scrollIntoView({ block: "start" });
       }
@@ -50333,9 +50562,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           e.preventDefault(), move(dragged, i), dragged = null;
         }, row.ondragend = () => {
           dragged = null;
-        }, button4(row, "step", String(i + 1).padStart(2, "0") + "   " + copy3(type), () => focusStep(i, !1, !0)).setAttribute("aria-pressed", String(i === active.selected));
+        }, button4(row, "step", String(i + 1).padStart(2, "0") + "   " + copy4(type), () => focusStep(i, !1, !0)).setAttribute("aria-pressed", String(i === active.selected));
         for (let [id, icon2, delta] of [["up", "↑", -1], ["down", "↓", 1]])
-          button4(row, id, icon2, () => move(i, i + delta), { aria: copy3(id) + " " + copy3(type), disabled: !steps[i + delta] });
+          button4(row, id, icon2, () => move(i, i + delta), { aria: copy4(id) + " " + copy4(type), disabled: !steps[i + delta] });
         button4(
           row,
           "remove",
@@ -50343,48 +50572,48 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           () => {
             steps.splice(i, 1), focusStep(Math.min(active.selected, steps.length - 1), !0);
           },
-          { aria: copy3("remove") + " " + copy3(type), disabled: steps.length === 1 }
+          { aria: copy4("remove") + " " + copy4(type), disabled: steps.length === 1 }
         );
-      }), el3(nav, "div", "flow-archive", "↳ " + copy3("zip"));
-      let available = Object.keys(defaults).filter((type) => steps.every((s2) => s2.type !== type));
+      }), el3(nav, "div", "flow-archive", "↳ " + copy4("zip"));
+      let available = Object.keys(defaults).filter((type) => steps.every((s3) => s3.type !== type));
       if (available.length) {
-        el3(nav, "div", "flow-title", copy3("add"));
+        el3(nav, "div", "flow-title", copy4("add"));
         let add = el3(nav, "div", "flow-actions");
-        for (let type of available) button4(add, "add-" + type, "＋ " + copy3(type), () => {
+        for (let type of available) button4(add, "add-" + type, "＋ " + copy4(type), () => {
           let index = type === "ocr" || type === "extract" ? 0 : steps.length;
           steps.splice(index, 0, defaults[type]()), focusStep(index, !0, !0);
         });
       }
       function checkOrder() {
         nav.querySelector(".flow-caution")?.remove();
-        let acro = steps.findIndex((s2) => s2.type === "extract" && s2.template.mode === "acroform");
-        acro > 0 && steps.slice(0, acro).some((s2) => ["ocr", "split"].includes(s2.type)) && el3(nav, "p", "flow-caution", copy3("acroFirst"));
+        let acro = steps.findIndex((s3) => s3.type === "extract" && s3.template.mode === "acroform");
+        acro > 0 && steps.slice(0, acro).some((s3) => ["ocr", "split"].includes(s3.type)) && el3(nav, "p", "flow-caution", copy4("acroFirst"));
       }
       checkOrder();
       let step = steps[active.selected], heading = el3(detail, "div", "flow-heading");
-      el3(heading, "span", "flow-id", String(active.selected + 1).padStart(2, "0")), el3(heading, "h3", "", copy3(step.type));
+      el3(heading, "span", "flow-id", String(active.selected + 1).padStart(2, "0")), el3(heading, "h3", "", copy4(step.type));
       let update = (key, refresh2 = !1) => (value) => {
         step[key] = value, changed(), refresh2 && renderSteps();
       }, group3 = el3(detail, "div", "flow-settings");
       if (step.type === "ocr")
-        if (select2(group3, "mode", copy3("source"), step.ocrMode, [["print"], ["handwriting"], ["glm", "GLM-OCR"]], (mode) => {
+        if (select2(group3, "mode", copy4("source"), step.ocrMode, [["print"], ["handwriting"], ["glm", "GLM-OCR"]], (mode) => {
           delete step.scale, update("ocrMode", !0)(mode);
         }), select2(
           group3,
           "scale",
-          copy3("scale"),
+          copy4("scale"),
           step.scale ?? "auto",
           [["auto"], ...[1, 1.5, 2, 3].map((n2) => [n2, n2 * 72 + " dpi"])],
           (value) => {
             value === "auto" ? delete step.scale : step.scale = Number(value), changed();
           }
         ), step.ocrMode === "print")
-          select2(group3, "language", copy3("lang"), step.language, langItems, update("language")), select2(group3, "layout", copy3("layout"), step.layout, [["auto"], ["block"], ["line"]], update("layout"));
+          select2(group3, "language", copy4("lang"), step.language, langItems, update("language")), select2(group3, "layout", copy4("layout"), step.layout, [["auto"], ["block"], ["line"]], update("layout"));
         else {
           let glm = step.ocrMode === "glm", key = glm ? "glmPack" : "handwritingPack", config = additionalSchemas.ocr.find((item) => item.name === key);
           glm && el3(detail, "p", "flow-caution", t(config.warningKey));
           let picker = el3(detail, "label", "flow-drop");
-          el3(picker, "strong", "", copy3("pack"));
+          el3(picker, "strong", "", copy4("pack"));
           let file = el3(picker, "input");
           file.type = "file", file.accept = ".zip,application/zip", file.id = "flowPack";
           let packLabel = el3(detail, "p", "flow-tip", active.packs[key]?.name || "");
@@ -50395,18 +50624,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             link.href = config.download.href, link.target = "_blank", link.rel = "noopener noreferrer";
           }
           glm || mountComponent("Checkbox", el3(detail, "div", "flow-field"), {
-            label: copy3("smart"),
+            label: copy4("smart"),
             checked: step.smartCorrection,
             onChange: update("smartCorrection")
           });
         }
       else if (step.type === "split") {
         let by = "pages" in step ? "pages" : "keyword";
-        select2(group3, "by", copy3("by"), by, [["pages"], ["keyword"]], (value) => {
+        select2(group3, "by", copy4("by"), by, [["pages"], ["keyword"]], (value) => {
           delete step[by], update(value, !0)(value === "pages" ? 1 : "");
-        }), edit(group3, by, copy3(by), step[by], update(by), by === "pages"), by === "keyword" && el3(detail, "p", "flow-tip", copy3("section"));
+        }), edit(group3, by, copy4(by), step[by], update(by), by === "pages"), by === "keyword" && el3(detail, "p", "flow-tip", copy4("section"));
       } else if (step.type === "extract") {
-        select2(group3, "format", copy3("format"), step.format, [["all"], ["json", "JSON"], ["csv", "CSV"], ["xlsx", "Excel (.xlsx)"]], update("format"));
+        select2(group3, "format", copy4("format"), step.format, [["all"], ["json", "JSON"], ["csv", "CSV"], ["xlsx", "Excel (.xlsx)"]], update("format"));
         let session = active;
         editor = createFieldEditor(el3(detail, "div", "flow-fields"), {
           getFile: () => session.files[0],
@@ -50417,7 +50646,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         });
       } else {
         let folder = step.type === "folder";
-        edit(detail, "pattern", copy3(folder ? "folderName" : "name"), step.pattern, update("pattern")), el3(detail, "p", "flow-tip", copy3("tokens")), folder && (edit(detail, "keyword", copy3("match"), step.keyword, update("keyword")), edit(detail, "otherwise", copy3("other"), step.otherwise, update("otherwise")));
+        edit(detail, "pattern", copy4(folder ? "folderName" : "name"), step.pattern, update("pattern")), el3(detail, "p", "flow-tip", copy4("tokens")), folder && (edit(detail, "keyword", copy4("match"), step.keyword, update("keyword")), edit(detail, "otherwise", copy4("other"), step.otherwise, update("otherwise")));
       }
     }
     function currentPlan() {
@@ -50426,9 +50655,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function savePlan(withDictionary) {
       try {
         let plan = currentPlan();
-        if (withDictionary && !confirm(copy3("private"))) return;
+        if (withDictionary && !confirm(copy4("private"))) return;
         let data = withDictionary ? { version: 1, kind: "pdf4agent-profile", plan, dictionary: await exportPersonalDictionary() } : plan, json = JSON.stringify(data, null, 2);
-        if (new Blob([json]).size > 4 * MiB2) throw Error(copy3("invalid"));
+        if (new Blob([json]).size > 4 * MiB2) throw Error(copy4("invalid"));
         download2(withDictionary ? "Pdf4Agent-profile.json" : "Pdf4Agent-workflow.json", json), tell();
       } catch (error) {
         tell(error.message, !0);
@@ -50437,31 +50666,31 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function readPlan(file) {
       let session = active;
       try {
-        if (file.size > 4 * MiB2) throw Error(copy3("invalid"));
+        if (file.size > 4 * MiB2) throw Error(copy4("invalid"));
         let data = JSON.parse(await file.text());
         if (session !== active || controller) return;
         let profile2 = data?.kind === "pdf4agent-profile";
-        if (profile2 && sensitive2) throw Error(copy3("planOnly"));
-        if (profile2 && (data.version !== 1 || !data.dictionary || Object.keys(data).some((k) => !["version", "kind", "plan", "dictionary"].includes(k)))) throw Error(copy3("invalid"));
+        if (profile2 && sensitive2) throw Error(copy4("planOnly"));
+        if (profile2 && (data.version !== 1 || !data.dictionary || Object.keys(data).some((k) => !["version", "kind", "plan", "dictionary"].includes(k)))) throw Error(copy4("invalid"));
         let plan = validatePlan(profile2 ? data.plan : data, getLanguage());
         if (profile2 && !await importPersonalDictionary(data.dictionary) || session !== active || controller) return;
-        active.steps = plan.steps, active.selected = 0, active.packs = {}, changed(), renderSteps(), tell(copy3("ready"));
+        active.steps = plan.steps, active.selected = 0, active.packs = {}, changed(), renderSteps(), tell(copy4("ready"));
       } catch (error) {
-        active === session && tell(error instanceof SyntaxError ? copy3("invalid") : error.message, !0);
+        active === session && tell(error instanceof SyntaxError ? copy4("invalid") : error.message, !0);
       }
     }
     function renderResults2() {
-      if (clear2(log), stale = el3(log, "p", "flow-caution", copy3("previous")), stale.hidden = !active.dirty || !active.attempts.length, !!active.attempts.length)
+      if (clear2(log), stale = el3(log, "p", "flow-caution", copy4("previous")), stale.hidden = !active.dirty || !active.attempts.length, !!active.attempts.length)
         for (let a of active.attempts.slice().reverse()) {
           let panel = el3(log, "article", "flow-panel"), head = el3(panel, "div", "flow-heading");
-          el3(head, "h3", "", copy3("result") + " · " + copy3("done") + " " + (a.count - a.errors.length) + " / " + a.count), a.output && button4(head, "download", copy3("download"), () => {
+          el3(head, "h3", "", copy4("result") + " · " + copy4("done") + " " + (a.count - a.errors.length) + " / " + a.count), a.output && button4(head, "download", copy4("download"), () => {
             download2("Pdf4Agent-" + a.id + ".zip", a.output.bytes, "application/zip"), a.saved = !0;
           }, { primary: !0 });
           for (let error of a.errors) el3(panel, "p", "flow-error", error.name + " · " + error.message);
           for (let warning of a.warnings) el3(panel, "p", "flow-caution", warning);
           if (a.entries.length) {
             let summary = el3(panel, "details", "flow-info");
-            summary.open = !0, el3(summary, "summary", "", copy3("archive") + " · " + a.entries.length), el3(summary, "pre", "flow-entries", a.entries.join(`
+            summary.open = !0, el3(summary, "summary", "", copy4("archive") + " · " + a.entries.length), el3(summary, "pre", "flow-entries", a.entries.join(`
 `));
           }
           if (a.rows.length) {
@@ -50475,16 +50704,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             a.rows.length > 50 && el3(panel, "p", "flow-tip", "1–50 / " + a.rows.length);
           }
           if (!a.previews.length) continue;
-          el3(panel, "h4", "", copy3("preview"));
+          el3(panel, "h4", "", copy4("preview"));
           let host = el3(panel, "div", "flow-preview");
           for (let p of a.previews) {
             let section2 = el3(host, "details", "flow-info");
-            section2.dataset.preview = p.type, el3(section2, "summary", "", p.name + " · " + (p.step + 1) + " " + copy3(p.type)), section2.ontoggle = async () => {
+            section2.dataset.preview = p.type, el3(section2, "summary", "", p.name + " · " + (p.step + 1) + " " + copy4(p.type)), section2.ontoggle = async () => {
               if (!(!section2.open || section2.childElementCount > 1) && (el3(section2, "pre", "flow-entries", [p.paths.join(`
 `), p.text, p.rows].filter(Boolean).join(`
 
 `)), !!p.bytes)) {
-                button4(section2, "step-download", copy3("stepFile"), () => download2("preview-" + (p.step + 1) + ".pdf", p.bytes, "application/pdf"));
+                button4(section2, "step-download", copy4("stepFile"), () => download2("preview-" + (p.step + 1) + ".pdf", p.bytes, "application/pdf"));
                 try {
                   let size2 = (await PDFTools.inspectPDF(p.bytes.slice())).pages?.[0], scale = size2 ? Math.min(1, 720 / Math.max(size2.width, size2.height)) : 0.45, { url } = await PDFTools.thumbnail(p.bytes.slice(), 0, scale);
                   if (section2.isConnected) {
@@ -50502,7 +50731,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (controller) return;
       let session = active;
       if (!session.files.length) {
-        tell(copy3("missing"), !0);
+        tell(copy4("missing"), !0);
         return;
       }
       let plan;
@@ -50512,12 +50741,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         tell(error.message, !0);
         return;
       }
-      let ocr = plan.steps.find((s2) => s2.type === "ocr"), packKey = ocr?.ocrMode === "handwriting" ? "handwritingPack" : ocr?.ocrMode === "glm" ? "glmPack" : null;
+      let ocr = plan.steps.find((s3) => s3.type === "ocr"), packKey = ocr?.ocrMode === "handwriting" ? "handwritingPack" : ocr?.ocrMode === "glm" ? "glmPack" : null;
       if (packKey && !session.packs[packKey]) {
-        session.selected = plan.steps.indexOf(ocr), renderSteps(), tell(copy3("pack"), !0), detail.scrollIntoView({ block: "start" });
+        session.selected = plan.steps.indexOf(ocr), renderSteps(), tell(copy4("pack"), !0), detail.scrollIntoView({ block: "start" });
         return;
       }
-      if (!retry && session.attempts.some((a) => a.output && !a.saved) && !confirm(copy3("rerun"))) return;
+      if (!retry && session.attempts.some((a) => a.output && !a.saved) && !confirm(copy4("rerun"))) return;
       let indices = retry ? session.failed.slice() : session.files.map((_, i) => i), previews2 = [], remaining = 48 * MiB2;
       controller = new AbortController();
       let signal = controller.signal;
@@ -50532,7 +50761,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           ...packKey ? { [packKey]: session.packs[packKey] } : {},
           ...!sensitive2 && ocr?.ocrMode === "handwriting" && ocr.smartCorrection ? { personalTerms: await getPersonalTerms() } : {},
           onProgress: (item) => {
-            progress2.value = item.progress, tell([Math.floor(100 * item.progress) + "%", item.name, copy3(item.type), item.message].filter(Boolean).join(" · "));
+            progress2.value = item.progress, tell([Math.floor(100 * item.progress) + "%", item.name, copy4(item.type), item.message].filter(Boolean).join(" · "));
           },
           onPreview: ({ name, type, step, paths: paths2, text: text3, bytes: bytes2, rows: rows2 }) => {
             let keep = bytes2?.length <= remaining;
@@ -50549,9 +50778,9 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         });
         signal.throwIfAborted(), retry || (session.attempts = []);
         let { errors: errors2, entries, rows, warnings: warnings2, outputs } = result;
-        session.failed = errors2.map((e) => indices[e.index]), session.dirty = !1, session.attempts.push({ id: ++attemptId, count: indices.length, errors: errors2, entries, rows, warnings: warnings2, previews: previews2, output: outputs[0] }), renderResults2(), tell(copy3("done") + " · " + (indices.length - errors2.length) + " / " + indices.length, !!errors2.length), log.scrollIntoView({ block: "start" });
+        session.failed = errors2.map((e) => indices[e.index]), session.dirty = !1, session.attempts.push({ id: ++attemptId, count: indices.length, errors: errors2, entries, rows, warnings: warnings2, previews: previews2, output: outputs[0] }), renderResults2(), tell(copy4("done") + " · " + (indices.length - errors2.length) + " / " + indices.length, !!errors2.length), log.scrollIntoView({ block: "start" });
       } catch (error) {
-        tell(signal.aborted ? copy3("cancelled") : error.message, !signal.aborted);
+        tell(signal.aborted ? copy4("cancelled") : error.message, !signal.aborted);
       } finally {
         area.inert = !1, dialog.firstElementChild.inert = !1, controller = null, progress2.hidden = !0, renderActions();
       }
@@ -50619,15 +50848,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/privacy-ui.js
-  var $ = (id) => document.getElementById("privacy" + id), word = (key, params) => t("privacy." + key, params), text2 = (id, value) => {
-    $(id).textContent !== value && ($(id).textContent = value);
+  var $2 = (id) => document.getElementById("privacy" + id), word = (key, params) => t("privacy." + key, params), text2 = (id, value) => {
+    $2(id).textContent !== value && ($2(id).textContent = value);
   };
   function label2(id, key, disabled = !1) {
-    let button5 = $(id);
-    button5.getAttribute("aria-label") !== word(key) && setButtonLabel(button5, "privacy." + key), setDisabled($(id), disabled);
+    let button5 = $2(id);
+    button5.getAttribute("aria-label") !== word(key) && setButtonLabel(button5, "privacy." + key), setDisabled($2(id), disabled);
   }
   function initPrivacy() {
-    let { local, sensitive: sensitive2 } = globalThis.Pdf4AgentPrivacy || { local: location.protocol === "file:", sensitive: !1 }, dialog = $("Dialog"), bar = $("Bar"), root = document.documentElement, meter = createMeter($("Meter"), "privacyResult"), controller, progress2, result, error, locked = !1, disposed = !1;
+    let { local, sensitive: sensitive2 } = globalThis.Pdf4AgentPrivacy || { local: location.protocol === "file:", sensitive: !1 }, dialog = $2("Dialog"), bar = $2("Bar"), root = document.documentElement, meter = createMeter($2("Meter"), "privacyResult"), controller, progress2, result, error, locked = !1, disposed = !1;
     window.addEventListener("pagehide", (event) => {
       event.persisted || (disposed = !0, controller?.abort());
     });
@@ -50636,8 +50865,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       return { stats, network, alert };
     }
     function details(stats) {
-      let list = $("History").querySelector("ol");
-      $("History").hidden = !stats?.events.length;
+      let list = $2("History").querySelector("ol");
+      $2("History").hidden = !stats?.events.length;
       let fragment = document.createDocumentFragment();
       for (let { time, type, kind } of (stats?.events || []).reverse()) {
         let item = document.createElement("li");
@@ -50647,7 +50876,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function verification() {
       if (disposed) return;
-      let pending2 = !!controller, issues = result && [...result.failed, ...result.missing], unsupported = !globalThis.Pdf4AgentIntegrity || !globalThis.crypto?.subtle || local && !("webkitdirectory" in $("Folder"));
+      let pending2 = !!controller, issues = result && [...result.failed, ...result.missing], unsupported = !globalThis.Pdf4AgentIntegrity || !globalThis.crypto?.subtle || local && !("webkitdirectory" in $2("Folder"));
       label2("Check", pending2 ? "cancel" : local ? "pick" : "verify", unsupported || locked);
       let state3 = pending2 ? "checking" : error ? "error" : result ? issues.length ? "failed" : "verified" : "pending", description = word(state3, {
         done: progress2?.checked || 0,
@@ -50656,7 +50885,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         bad: result?.failed.length,
         missing: result?.missing.length
       });
-      text2("Result", description), $("Result").dataset.state = state3, $("Issues").hidden = !issues?.length, text2("Issues", issues?.length ? issues.slice(0, 5).join(" · ") + (issues.length > 5 ? " …" : "") : ""), pending2 ? meter.show(progress2?.total ? Math.floor(progress2.checked * 100 / progress2.total) : void 0, description) : meter.clear();
+      text2("Result", description), $2("Result").dataset.state = state3, $2("Issues").hidden = !issues?.length, text2("Issues", issues?.length ? issues.slice(0, 5).join(" · ") + (issues.length > 5 ? " …" : "") : ""), pending2 ? meter.show(progress2?.total ? Math.floor(progress2.checked * 100 / progress2.total) : void 0, description) : meter.clear();
     }
     function render() {
       if (disposed) return;
@@ -50668,7 +50897,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       alert && summary.push(word("warning")), text2("State", summary.join(" · ")), text2("Context", word(local ? "file" : "web")), text2("Network", word(network));
       for (let [id, n2] of [["Scripts", stats?.scripts], ["Connections", stats?.connections]])
         text2(id, n2 ? word("count", { n: n2 }) : stats?.supported ? word("none") : word("unknown"));
-      $("Alert").hidden = !alert && !locked, text2("Alert", [alert && word(alert), locked && word(alert ? "stopped" : "locked")].filter(Boolean).join(" ")), $("Close").hidden = locked, text2("Hint", word(local ? "hintFile" : "hintWeb")), text2("ModeText", word(sensitive2 ? "active" : local ? network === "offline" ? "ready" : "needOffline" : "needFile")), label2("Mode", sensitive2 ? "exit" : local ? "enter" : "get", !sensitive2 && (!!controller || local && (!!alert || network !== "offline"))), details(stats), verification(), locked && !dialog.open && (dialog.showModal(), dialog.scrollTop = 0), locked && !wasLocked && (dialog.scrollTop = 0, $("Title").tabIndex = -1, $("Title").focus({ preventScroll: !0 })), wasLocked && !locked && dialog.open && dialog.close();
+      $2("Alert").hidden = !alert && !locked, text2("Alert", [alert && word(alert), locked && word(alert ? "stopped" : "locked")].filter(Boolean).join(" ")), $2("Close").hidden = locked, text2("Hint", word(local ? "hintFile" : "hintWeb")), text2("ModeText", word(sensitive2 ? "active" : local ? network === "offline" ? "ready" : "needOffline" : "needFile")), label2("Mode", sensitive2 ? "exit" : local ? "enter" : "get", !sensitive2 && (!!controller || local && (!!alert || network !== "offline"))), details(stats), verification(), locked && !dialog.open && (dialog.showModal(), dialog.scrollTop = 0), locked && !wasLocked && (dialog.scrollTop = 0, $2("Title").tabIndex = -1, $2("Title").focus({ preventScroll: !0 })), wasLocked && !locked && dialog.open && dialog.close();
     }
     async function check5(files) {
       if (controller || locked) return;
@@ -50681,22 +50910,22 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       } catch {
         task.signal.aborted || (error = !0);
       } finally {
-        controller = null, $("Folder").value = "", render();
+        controller = null, $2("Folder").value = "", render();
       }
     }
-    $("Open").onclick = () => {
+    $2("Open").onclick = () => {
       render(), dialog.open || dialog.showModal(), dialog.scrollTop = 0;
-    }, $("Close").onclick = () => {
+    }, $2("Close").onclick = () => {
       locked || dialog.close();
-    }, $("Check").onclick = () => {
+    }, $2("Check").onclick = () => {
       if (controller) {
         controller.abort();
         return;
       }
-      local ? $("Folder").click() : check5();
-    }, $("Folder").onchange = (event) => {
+      local ? $2("Folder").click() : check5();
+    }, $2("Folder").onchange = (event) => {
       event.target.files.length && check5(event.target.files);
-    }, $("Mode").onclick = () => {
+    }, $2("Mode").onclick = () => {
       if (!local) {
         dialog.close(), document.getElementById("packageBtn").click();
         return;
@@ -50730,11 +50959,11 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       ["填寫 PDF 表單", "偵測既有表單欄位、填寫並選擇是否平面化。"],
       ["OCR 文字辨識", "離線辨識掃描頁面，建立可搜尋的 PDF。"],
       ["HTML 轉 PDF", "將本機 HTML 的安全內容轉為影像 PDF。"],
-      ["掃描轉 PDF", "拍照自動找紙邊，拉正四角、去陰影，合併成多頁 PDF。"]
+      ["掃描轉 PDF", "拍照找紙邊、固定邊界、攤平彎曲書頁，再合併成 PDF。"]
     ],
-    en: [["Raster compress PDF", "Rebuild as JPEG pages; best for scans, removes the text layer."], ["Crop PDF", "Adjust visible page margins and preview the actual crop."], ["Edit PDF", "Overlay text, an image, or a rectangle on selected pages."], ["Sign PDF", "Place a signature image as a visual signature."], ["Permanent redaction", "Cover a region and rebuild image-only pages without original objects."], ["Repair PDF", "Use local QPDF to try recovering document structure."], ["Compare PDF", "Compare two documents side by side with visual differences."], ["PDF to text", "Extract the existing text layer to a TXT file."], ["PDF to Markdown", "Extract text and page breaks as simple Markdown."], ["Fill PDF forms", "Detect and fill existing form fields; optionally flatten."], ["OCR PDF", "Recognize scanned pages offline and create a searchable PDF."], ["HTML to PDF", "Convert safe content from a local HTML file to an image PDF."], ["Scan to PDF", "Detect page edges, straighten photos and remove shadows before combining pages."]],
-    ja: [["画像圧縮 PDF", "JPEG ページとして再構築します。文字レイヤーは失われます。"], ["PDF を切り抜く", "表示範囲を変更し、実際の結果を確認します。"], ["PDF を編集", "選択ページに文字、画像、長方形を重ねます。"], ["PDF に署名", "署名画像を配置する視覚的な署名です。"], ["永久墨消し", "領域を塗り、元のオブジェクトを含まない画像 PDF に再構築します。"], ["PDF を修復", "ローカル QPDF で構造の回復を試みます。"], ["PDF を比較", "文書を並べて表示し、視覚的な違いを示します。"], ["PDF をテキストに", "既存の文字レイヤーを TXT に抽出します。"], ["PDF を Markdown に", "文字と改ページを簡易 Markdown に変換します。"], ["PDF フォームに入力", "既存のフォームに入力し、必要ならフラット化します。"], ["OCR 文字認識", "スキャンをオフラインで認識し検索可能な PDF にします。"], ["HTML を PDF に", "ローカル HTML の安全な内容を画像 PDF にします。"], ["スキャンを PDF に", "写真の四隅を検出し、台形や影を補正して PDF にまとめます。"]]
-  }, ids2 = ["compress", "crop", "edit", "sign", "redact-raster", "repair", "compare", "extract-text", "pdf-markdown", "forms", "ocr", "html", "scan"], copy4 = {
+    en: [["Raster compress PDF", "Rebuild as JPEG pages; best for scans, removes the text layer."], ["Crop PDF", "Adjust visible page margins and preview the actual crop."], ["Edit PDF", "Overlay text, an image, or a rectangle on selected pages."], ["Sign PDF", "Place a signature image as a visual signature."], ["Permanent redaction", "Cover a region and rebuild image-only pages without original objects."], ["Repair PDF", "Use local QPDF to try recovering document structure."], ["Compare PDF", "Compare two documents side by side with visual differences."], ["PDF to text", "Extract the existing text layer to a TXT file."], ["PDF to Markdown", "Extract text and page breaks as simple Markdown."], ["Fill PDF forms", "Detect and fill existing form fields; optionally flatten."], ["OCR PDF", "Recognize scanned pages offline and create a searchable PDF."], ["HTML to PDF", "Convert safe content from a local HTML file to an image PDF."], ["Scan to PDF", "Find and lock page edges, flatten curved pages and combine photos."]],
+    ja: [["画像圧縮 PDF", "JPEG ページとして再構築します。文字レイヤーは失われます。"], ["PDF を切り抜く", "表示範囲を変更し、実際の結果を確認します。"], ["PDF を編集", "選択ページに文字、画像、長方形を重ねます。"], ["PDF に署名", "署名画像を配置する視覚的な署名です。"], ["永久墨消し", "領域を塗り、元のオブジェクトを含まない画像 PDF に再構築します。"], ["PDF を修復", "ローカル QPDF で構造の回復を試みます。"], ["PDF を比較", "文書を並べて表示し、視覚的な違いを示します。"], ["PDF をテキストに", "既存の文字レイヤーを TXT に抽出します。"], ["PDF を Markdown に", "文字と改ページを簡易 Markdown に変換します。"], ["PDF フォームに入力", "既存のフォームに入力し、必要ならフラット化します。"], ["OCR 文字認識", "スキャンをオフラインで認識し検索可能な PDF にします。"], ["HTML を PDF に", "ローカル HTML の安全な内容を画像 PDF にします。"], ["スキャンを PDF に", "用紙の境界を検出・固定し、ページの湾曲を補正して PDF にまとめます。"]]
+  }, ids2 = ["compress", "crop", "edit", "sign", "redact-raster", "repair", "compare", "extract-text", "pdf-markdown", "forms", "ocr", "html", "scan"], copy5 = {
     "zh-TW": { x: "左側位置（%）", y: "上側位置（%）", width: "區域寬度（%）", height: "區域高度（%）", boxHelp: "座標以顯示頁面的左上角為原點；輸出預覽就是儲存結果。", scale: "解析度", dpi72: "72 dpi", dpi108: "108 dpi", dpi144: "144 dpi", quality: "JPEG 品質", q50: "50%", q75: "75%", q90: "90%", left: "左邊裁切（pt）", right: "右邊裁切（pt）", top: "上邊裁切（pt）", bottom: "下邊裁切（pt）", kind: "加入內容", text: "文字", image: "PNG / JPG 圖片", rectangle: "實心色塊", fontSize: "文字大小（pt）", color: "顏色（#RRGGBB）", signatureImage: "簽名圖片（PNG 可透明）", flatten: "表單輸出", keepFields: "保留可填寫欄位", flattenYes: "平面化為頁面內容", ocrLanguage: "辨識語言", english: "英文", traditional: "繁體中文", japanese: "日文", compressHelp: "所有頁面轉為 JPEG，文字、表單、向量與連結會消失。輸出不保證比原檔小，請比較檔案大小。", cropHelp: "只改變 CropBox 顯示範圍；被裁掉的內容仍存在。移除敏感內容請使用「永久遮蔽」。", editHelp: "新增內容會覆蓋在原頁面上；此功能不會修改原有文字，也不是永久遮蔽。", signHelp: "這是簽名圖片，並非憑證數位簽章。調整座標與大小後檢查輸出預覽。", redactHelp: "以黑色覆蓋選定頁面的區域，再將全部頁面重建為 PNG 影像。原始文字、註解、附件與表單都不會保留；請逐頁檢查。", repairHelp: "嘗試重建損壞的交叉參照與文件結構；遺失的內容無法憑空恢復。請保留原檔。", compareHelp: "請選取兩份 PDF。結果是並排的視覺比較報告，不會判定文字語意或法律差異。", textHelp: "僅擷取既有文字層，掃描文件請先執行 OCR。閱讀順序由原始 PDF 決定。", markdownHelp: "輸出簡易文字與分頁標題，無 AI 推論；不重建複雜表格或版面。", formsHelp: "載入文件後會列出既有的文字、勾選與選項欄位。不建立新欄位，不簽署憑證。", ocrHelp: "首次請等待本機模型載入。逐頁辨識；手機建議 108 dpi。完成前可取消，辨識文字請自行校對。", htmlHelp: "選取本機 .html 檔。僅保留文字、標題、清單、表格及內嵌 PNG/JPG；不執行程式或讀取外部資源。外觀採本工具的列印樣式。", selectHtml: "選取 HTML 檔案", htmlHint: ".html / .htm · 本機檔案", explicitHint: "按「產生結果檔案」開始本機處理，完成後可檢查輸出預覽。", noForms: "未找到可支援的既有表單欄位。", field: "欄位", formTrue: "已勾選", formFalse: "未勾選", formUnsupported: "以下欄位只保留，不支援編輯：{names}", offlinePreparing: "正在準備離線資源…", offlineReady: "離線資源已就緒", offlineFailed: "離線快取未完成；仍可從本機伺服器離線使用。" },
     en: { x: "Left position (%)", y: "Top position (%)", width: "Region width (%)", height: "Region height (%)", boxHelp: "Coordinates start at the top left of the displayed page. The preview is the saved result.", scale: "Resolution", dpi72: "72 dpi", dpi108: "108 dpi", dpi144: "144 dpi", quality: "JPEG quality", q50: "50%", q75: "75%", q90: "90%", left: "Crop left (pt)", right: "Crop right (pt)", top: "Crop top (pt)", bottom: "Crop bottom (pt)", kind: "Content", text: "Text", image: "PNG / JPG image", rectangle: "Filled rectangle", fontSize: "Font size (pt)", color: "Color (#RRGGBB)", signatureImage: "Signature image (transparent PNG supported)", flatten: "Form output", keepFields: "Keep editable fields", flattenYes: "Flatten into page content", ocrLanguage: "Recognition language", english: "English", traditional: "Traditional Chinese", japanese: "Japanese", compressHelp: "Every page becomes JPEG. Text, forms, vectors and links are removed. The file may be larger; compare sizes.", cropHelp: "Changes the CropBox only; cropped content still exists. Use permanent redaction for sensitive data.", editHelp: "Adds overlays; it does not edit existing text or permanently redact content.", signHelp: "This is an image signature, not a certificate-based digital signature. Check the output preview.", redactHelp: "Paints black over the selected region, then rebuilds ALL pages as PNG images. Original text, annotations, attachments and forms are discarded. Check every page.", repairHelp: "Tries rebuilding damaged cross references and structure. Missing content cannot be recovered from nothing. Keep your original.", compareHelp: "Select two PDFs. The output is a visual comparison report; it does not judge semantic or legal differences.", textHelp: "Extracts existing text only. Run OCR first for scans. Reading order depends on the source PDF.", markdownHelp: "Simple text and page headings, without AI inference or complex table/layout reconstruction.", formsHelp: "Existing text, checkbox and choice fields appear after loading. Does not create new fields or certificate signatures.", ocrHelp: "Allow time for local models to load. Processes pages sequentially; 108 dpi is recommended on phones. Cancel any time and proofread recognized text.", htmlHelp: "Choose a local .html file. Keeps text, headings, lists, tables and embedded PNG/JPG only. Scripts and external resources are excluded. Uses the toolbox print style.", selectHtml: "Choose an HTML file", htmlHint: ".html / .htm · local file", explicitHint: "Select Generate results to start local processing, then inspect the output preview.", noForms: "No supported existing form fields were found.", field: "Field", formTrue: "Checked", formFalse: "Unchecked", formUnsupported: "These fields are preserved without editing: {names}", offlinePreparing: "Preparing offline resources…", offlineReady: "Offline resources ready", offlineFailed: "Offline cache incomplete; the local server still works without internet." },
     ja: { x: "左位置（%）", y: "上位置（%）", width: "領域の幅（%）", height: "領域の高さ（%）", boxHelp: "表示ページの左上を原点とします。プレビューと保存結果は同じです。", scale: "解像度", dpi72: "72 dpi", dpi108: "108 dpi", dpi144: "144 dpi", quality: "JPEG 品質", q50: "50%", q75: "75%", q90: "90%", left: "左を切り抜く（pt）", right: "右を切り抜く（pt）", top: "上を切り抜く（pt）", bottom: "下を切り抜く（pt）", kind: "追加する内容", text: "文字", image: "PNG / JPG 画像", rectangle: "塗りつぶし長方形", fontSize: "文字サイズ（pt）", color: "色（#RRGGBB）", signatureImage: "署名画像（透明 PNG 対応）", flatten: "フォームの出力", keepFields: "編集可能な欄を保持", flattenYes: "ページにフラット化", ocrLanguage: "認識言語", english: "英語", traditional: "繁体字中国語", japanese: "日本語", compressHelp: "全ページを JPEG にします。文字、フォーム、ベクトル、リンクは失われます。サイズが増える場合もあります。", cropHelp: "CropBox のみを変更します。切り抜いた内容は残ります。機密情報には永久墨消しを使用してください。", editHelp: "内容を重ねます。既存の文字の編集や永久墨消しではありません。", signHelp: "画像による署名で、証明書付きの電子署名ではありません。プレビューを確認してください。", redactHelp: "選択領域を黒で塗り、全ページを PNG として再構築します。元の文字、注釈、添付、フォームは保持しません。全ページを確認してください。", repairHelp: "壊れた相互参照と構造の再構築を試みます。失われた内容は復元できません。原本を保存してください。", compareHelp: "PDF を 2 つ選択します。視覚比較レポートを作成し、意味や法的な違いは判定しません。", textHelp: "既存の文字のみを抽出します。スキャンには先に OCR を実行してください。読み順は原本に依存します。", markdownHelp: "文字とページ見出しの簡易出力です。AI 推論や複雑な表・レイアウトの再現はしません。", formsHelp: "読込後に既存の文字、チェック、選択欄を表示します。新規欄や証明書署名は作成しません。", ocrHelp: "ローカルモデルの読込をお待ちください。順次認識します。スマートフォンでは 108 dpi を推奨します。結果を校正してください。", htmlHelp: "ローカル .html を選択します。文字、見出し、リスト、表、埋込 PNG/JPG のみ保持します。スクリプトや外部資源は読み込みません。独自の印刷スタイルを使います。", selectHtml: "HTML を選択", htmlHint: ".html / .htm · ローカルファイル", explicitHint: "「結果を作成」でローカル処理を開始します。完了後に出力を確認できます。", noForms: "対応する既存のフォーム欄がありません。", field: "欄", formTrue: "選択", formFalse: "未選択", formUnsupported: "これらの欄は編集せず保持します：{names}", offlinePreparing: "オフライン資源を準備中…", offlineReady: "オフライン資源の準備完了", offlineFailed: "キャッシュ未完了です。ローカルサーバーはインターネットなしで使用できます。" }
@@ -50768,10 +50997,10 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       smartCorrectionHint: "後続の文字を優先して候補を選び、繁体字に変換します。人名・地名や異体字はプレビューで確認し、1 文字ずつ元に戻せます。"
     }
   };
-  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy4[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...correctionCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
+  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy5[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...correctionCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id, i) => [id, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
 
   // js/office-copy.js
-  var copy5 = {
+  var copy6 = {
     "zh-TW": { officeMode: "轉換模式", officeLight: "輕量模式 · 基本文字、表格與圖片", officeFull: "完整模式 · LibreOffice 排版引擎", officeHelp: "兩種模式在按確認後才載入。輕量模式適用簡單文件，複雜圖表、圖案或版面可能省略；完整模式首次需載入較大的 Office 引擎，仍可能與 Microsoft Office 的字型與排版不同。完成後請檢查實際 PDF 預覽。", selectOffice: "選取 {format} 文件", officeHint: "一份 {format} 檔案 · 選擇模式後再開始轉換", officeFailed: "Office 轉換失敗，請檢查文件或改用另一種模式。", officeUnavailable: "無法載入所選的本機轉換引擎。請確認離線資源完整。", officeIsolation: "完整模式首次啟用需要重新整理頁面，再重新選擇文件。本機使用請重新啟動隨附的伺服器。", tools: { "docx-pdf": { title: "Word 轉 PDF", description: "DOCX 文件轉 PDF，並列提供輕量及完整排版模式。" }, "xlsx-pdf": { title: "Excel 轉 PDF", description: "XLSX 工作表轉 PDF，依需求選擇輕量或完整模式。" }, "pptx-pdf": { title: "PowerPoint 轉 PDF", description: "PPTX 投影片轉 PDF，選擇模式後才載入轉換引擎。" } } },
     en: { officeMode: "Conversion mode", officeLight: "Light mode · basic text, tables and images", officeFull: "Full mode · LibreOffice layout engine", officeHelp: "Each engine loads only after you confirm. Light mode suits simple files; complex charts, drawings or layout may be omitted. Full mode requires a larger initial download and can still differ from Microsoft Office fonts and layout. Inspect the actual PDF preview.", selectOffice: "Choose a {format} document", officeHint: "One {format} file · select a mode before converting", officeFailed: "Office conversion failed. Check the file or try the other mode.", officeUnavailable: "The selected local engine could not be loaded. Check the offline resources.", officeIsolation: "Full mode needs a page refresh before its first use; select the document again afterwards. For local use, restart the included server.", tools: { "docx-pdf": { title: "Word to PDF", description: "Convert DOCX using light or full layout mode." }, "xlsx-pdf": { title: "Excel to PDF", description: "Convert XLSX sheets using light or full mode." }, "pptx-pdf": { title: "PowerPoint to PDF", description: "Convert PPTX slides; load the selected engine only when needed." } } },
     ja: { officeMode: "変換モード", officeLight: "軽量モード · 基本の文字、表、画像", officeFull: "完全モード · LibreOffice レイアウト", officeHelp: "確定後に選択したエンジンだけを読み込みます。軽量モードでは複雑な図表やレイアウトが省略される場合があります。完全モードは初回の読込が大きく、Microsoft Office のフォントや配置と異なることがあります。実際の PDF を確認してください。", selectOffice: "{format} 文書を選択", officeHint: "{format} 1 件 · モードを選択して変換", officeFailed: "Office 変換に失敗しました。ファイルを確認するか別のモードを試してください。", officeUnavailable: "選択したローカルエンジンを読み込めません。オフライン資源を確認してください。", officeIsolation: "完全モードの初回利用には再読込が必要です。その後に文書を再選択してください。ローカル利用では付属サーバーを再起動してください。", tools: { "docx-pdf": { title: "Word を PDF に", description: "DOCX を軽量または完全レイアウトで変換します。" }, "xlsx-pdf": { title: "Excel を PDF に", description: "XLSX のシートを軽量または完全モードで変換します。" }, "pptx-pdf": { title: "PowerPoint を PDF に", description: "PPTX を変換し、選んだエンジンだけを必要時に読み込みます。" } } }
@@ -50784,7 +51013,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     en: { description: "Convert to PDF with the offline light engine.", help: "The file edition uses the included light engine. Check the PDF preview for complex charts and layout. For the full LibreOffice engine, open the hosted site or use start.cmd. Its first run requires internet." },
     ja: { description: "オフラインの軽量エンジンで PDF に変換します。", help: "直接開いた場合は同梱の軽量エンジンを使用します。複雑な図表や配置はプレビューで確認してください。完全な LibreOffice エンジンはオンライン版または start.cmd から使用でき、初回はインターネット接続が必要です。" }
   };
-  for (let [lang, messages6] of Object.entries(copy5)) {
+  for (let [lang, messages6] of Object.entries(copy6)) {
     let local = globalThis.location?.protocol === "file:", tools2 = Object.fromEntries(Object.entries(messages6.tools).map(([id, tool]) => [id, local ? { ...tool, description: portable[lang].description } : tool]));
     registerMessages(lang, "office", {
       ...messages6,
@@ -50953,43 +51182,43 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   // js/app.js
   var sensitive = globalThis.Pdf4AgentPrivacy?.sensitive === !0;
   initializeUI();
-  var $2 = (id) => document.getElementById(id);
-  mountProgress($2("progressArea"));
-  var w = (key, params) => t(key.includes(".") ? key : "work." + key, params), resourceMeter = createMeter($2("resourceProgressTrack"), "resourceProgressLabel", "resourceProgressBar"), runningResource;
+  var $3 = (id) => document.getElementById(id);
+  mountProgress($3("progressArea"));
+  var w = (key, params) => t(key.includes(".") ? key : "work." + key, params), resourceMeter = createMeter($3("resourceProgressTrack"), "resourceProgressLabel", "resourceProgressBar"), runningResource;
   function showResource(item) {
-    let panel = $2("resourceProgress");
+    let panel = $3("resourceProgress");
     if (!item?.resource) {
       if (!runningResource) return;
-      runningResource = null, panel.classList.add("hidden"), delete panel.dataset.phase, delete panel.dataset.unit, resourceMeter.clear(), $2("resourceProgressValue").textContent = $2("resourceProgressLabel").textContent = "";
+      runningResource = null, panel.classList.add("hidden"), delete panel.dataset.phase, delete panel.dataset.unit, resourceMeter.clear(), $3("resourceProgressValue").textContent = $3("resourceProgressLabel").textContent = "";
       return;
     }
     runningResource = item;
-    let { resource } = item, { phase, loaded, total, unit } = resource, locale = getLanguage(), message = item.formatMessage?.(locale) || globalThis.PDFOCR?.resourceMessage?.(locale, resource) || item.message, labelNode = $2("resourceProgressLabel");
+    let { resource } = item, { phase, loaded, total, unit } = resource, locale = getLanguage(), message = item.formatMessage?.(locale) || globalThis.PDFOCR?.resourceMessage?.(locale, resource) || item.message, labelNode = $3("resourceProgressLabel");
     labelNode.textContent !== message && (labelNode.textContent = message);
     let hasCount = Number.isFinite(loaded) && loaded >= 0, measured = hasCount && Number.isFinite(total) && total > 0, percent = measured ? Math.min(100, Math.floor(100 * loaded / total)) : void 0, detail = "";
     if (unit === "bytes" && hasCount) {
       let size2 = measured ? total : loaded, bytesPerUnit = size2 >= 1048576 ? 1048576 : size2 >= 1024 ? 1024 : 1, format = (value) => (value / bytesPerUnit).toLocaleString(locale, { maximumFractionDigits: 1 });
       detail = (measured ? format(loaded) + " / " + format(total) : format(loaded)) + (bytesPerUnit === 1048576 ? " MiB" : bytesPerUnit === 1024 ? " KiB" : " B");
     } else unit === "items" && measured && (detail = w("resourceCount", { loaded, total }));
-    measured && (detail += (detail ? " · " : "") + percent + "%"), $2("resourceProgressValue").textContent !== detail && ($2("resourceProgressValue").textContent = detail), panel.dataset.phase = phase, unit ? panel.dataset.unit = unit : delete panel.dataset.unit, panel.classList.remove("hidden"), resourceMeter.show(percent, detail);
+    measured && (detail += (detail ? " · " : "") + percent + "%"), $3("resourceProgressValue").textContent !== detail && ($3("resourceProgressValue").textContent = detail), panel.dataset.phase = phase, unit ? panel.dataset.unit = unit : delete panel.dataset.unit, panel.classList.remove("hidden"), resourceMeter.show(percent, detail);
   }
   var packaging = !1, packageMessage;
   function packageStatus(key, params) {
-    packageMessage = [key, params], $2("packageStatus").textContent = w(key, params);
+    packageMessage = [key, params], $3("packageStatus").textContent = w(key, params);
   }
   window.addEventListener("app-language-changed", () => {
-    packageMessage && packageStatus(...packageMessage), setDisabled($2("packageBtn"), packaging);
+    packageMessage && packageStatus(...packageMessage), setDisabled($3("packageBtn"), packaging);
   });
-  $2("packageBtn").onclick = async () => {
+  $3("packageBtn").onclick = async () => {
     if (!packaging) {
-      packaging = !0, setDisabled($2("packageBtn"), !0), packageStatus(location.protocol === "file:" ? "packageFolder" : "packageStart");
+      packaging = !0, setDisabled($3("packageBtn"), !0), packageStatus(location.protocol === "file:" ? "packageFolder" : "packageStart");
       try {
         let { downloadOfflineBundle: downloadOfflineBundle2 } = await Promise.resolve().then(() => (init_self_package(), self_package_exports));
         await downloadOfflineBundle2((percent) => packageStatus("packageProgress", { percent })), packageStatus("packageDone");
       } catch (error) {
         error.name === "AbortError" ? packageStatus("packageCancelled") : (console.error("Unable to build the offline ZIP", error), packageStatus(location.protocol === "file:" ? "packageFolderError" : "packageError"));
       } finally {
-        packaging = !1, setDisabled($2("packageBtn"), !1);
+        packaging = !1, setDisabled($3("packageBtn"), !1);
       }
     }
   };
@@ -51043,12 +51272,12 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     el4.textContent = w(key, values);
   }
   function status(key, params = {}, error = !1) {
-    state2.status = { key, params, error }, label3($2("status"), key, params), $2("status").classList.toggle("error", error);
+    state2.status = { key, params, error }, label3($3("status"), key, params), $3("status").classList.toggle("error", error);
   }
   function previewStatus(key, params = {}) {
-    state2.previewStatus = { key, params }, label3($2("previewStatus"), key, params);
+    state2.previewStatus = { key, params }, label3($3("previewStatus"), key, params);
   }
-  function action(host, key, onClick, options = {}) {
+  function action2(host, key, onClick, options = {}) {
     let control = mountComponent("BasicButton", host, {
       type: "custom",
       variant: "plain",
@@ -51062,44 +51291,44 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return control;
   }
   function refresh() {
-    scanner.sync(), setDisabled($2("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($2("clearBtn"), state2.busy || state2.loading || !state2.files.length), $2("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $2("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $2("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($2("toolOptions"), state2.busy), setDisabled($2("reverseBtn"), state2.busy || state2.loading);
+    scanner.sync(), setDisabled($3("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($3("clearBtn"), state2.busy || state2.loading || !state2.files.length), $3("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $3("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $3("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($3("toolOptions"), state2.busy), setDisabled($3("reverseBtn"), state2.busy || state2.loading);
     let ocr = state2.tool === "ocr";
-    setDisabled($2("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $2("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $2("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $2("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController)), ocr && $2("personalOpen") && (setDisabled($2("personalOpen"), state2.busy || state2.loading), $2("personalRerun").classList.toggle("hidden", state2.busy || state2.loading || !state2.options.smartCorrection || state2.previewRevision !== state2.revision));
+    setDisabled($3("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $3("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $3("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $3("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController)), ocr && $3("personalOpen") && (setDisabled($3("personalOpen"), state2.busy || state2.loading), $3("personalRerun").classList.toggle("hidden", state2.busy || state2.loading || !state2.options.smartCorrection || state2.previewRevision !== state2.revision));
     for (let button5 of document.querySelectorAll("#ocrReview button, [data-save]"))
       setDisabled(button5, state2.busy || state2.loading || button5.hasAttribute("data-no-change"));
   }
   function clearResults() {
-    state2.results = [], destroyWithin($2("resultList")), $2("resultList").replaceChildren(), $2("resultPanel").classList.add("hidden");
+    state2.results = [], destroyWithin($3("resultList")), $3("resultList").replaceChildren(), $3("resultPanel").classList.add("hidden");
   }
   function invalidatePreview() {
-    showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $2("resultPreviewImg").removeAttribute("src"), $2("resultPreviewImg").classList.add("hidden"), $2("resultPreviewText").textContent = "", $2("resultPreviewText").classList.add("hidden"), clearOcrReview(), $2("resultPreviewOffice").replaceChildren(), $2("resultPreviewOffice").classList.add("hidden"), $2("resultPreviewOffice").removeAttribute("tabindex"), $2("resultWarnings").textContent = "";
+    showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $3("resultPreviewImg").removeAttribute("src"), $3("resultPreviewImg").classList.add("hidden"), $3("resultPreviewText").textContent = "", $3("resultPreviewText").classList.add("hidden"), clearOcrReview(), $3("resultPreviewOffice").replaceChildren(), $3("resultPreviewOffice").classList.add("hidden"), $3("resultPreviewOffice").removeAttribute("tabindex"), $3("resultWarnings").textContent = "";
     let emptyKey = state2.tool === "ocr" ? "ocrStartHint" : isSecurity() ? "securityPreview" : "previewEmpty";
-    $2("previewEmpty").classList.remove("hidden"), $2("previewEmpty").dataset.i18n = "work." + emptyKey, label3($2("previewEmpty"), emptyKey), $2("previewPageLabel").textContent = "", destroyWithin($2("previewOutputControl")), $2("previewOutputControl").replaceChildren(), setDisabled($2("previewPrevBtn"), !0), setDisabled($2("previewNextBtn"), !0), clearResults(), refresh();
+    $3("previewEmpty").classList.remove("hidden"), $3("previewEmpty").dataset.i18n = "work." + emptyKey, label3($3("previewEmpty"), emptyKey), $3("previewPageLabel").textContent = "", destroyWithin($3("previewOutputControl")), $3("previewOutputControl").replaceChildren(), setDisabled($3("previewPrevBtn"), !0), setDisabled($3("previewNextBtn"), !0), clearResults(), refresh();
   }
   function resetFiles() {
-    invalidatePreview(), state2.sourceToken++, state2.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)), state2.files = [], state2.order = [], state2.selection = null, state2.tool === "scan" && scanner.reset(), state2.previewLimit = 24, state2.formFields = [], $2("fileInput").value = "", destroyWithin($2("fileList")), $2("fileList").replaceChildren(), destroyWithin($2("pageGrid")), $2("pageGrid").replaceChildren(), $2("sourcePanel").classList.add("hidden"), $2("previewPanel").classList.add("hidden"), label3($2("fileSummary"), "noFiles"), refresh();
+    invalidatePreview(), state2.sourceToken++, state2.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)), state2.files = [], state2.order = [], state2.selection = null, state2.tool === "scan" && scanner.reset(), state2.previewLimit = 24, state2.formFields = [], $3("fileInput").value = "", destroyWithin($3("fileList")), $3("fileList").replaceChildren(), destroyWithin($3("pageGrid")), $3("pageGrid").replaceChildren(), $3("sourcePanel").classList.add("hidden"), $3("previewPanel").classList.add("hidden"), label3($3("fileSummary"), "noFiles"), refresh();
   }
   function renderTools() {
-    destroyWithin($2("toolGrid")), $2("toolGrid").replaceChildren();
+    destroyWithin($3("toolGrid")), $3("toolGrid").replaceChildren();
     let query = state2.query.trim().toLocaleLowerCase(), filtered = visibleTools.filter((tool) => (state2.category === "all" || tool.category === state2.category) && [t(tool.titleKey), t(tool.descriptionKey), tool.id, tool.id === "images" ? "PNG JPG JPEG" : ""].join(" ").toLocaleLowerCase().includes(query));
-    filtered.forEach((tool) => drawTool(featureCard($2("toolGrid"), tool, openTool), tool)), refreshDesk(state2.category, query, filtered.length), $2("emptySearch").classList.toggle("hidden", filtered.length > 0);
+    filtered.forEach((tool) => drawTool(featureCard($3("toolGrid"), tool, openTool), tool)), refreshDesk(state2.category, query, filtered.length), $3("emptySearch").classList.toggle("hidden", filtered.length > 0);
   }
   function updateHeadings() {
     if (state2.tool) {
       let tool = currentTool();
-      $2("workTitle").textContent = t(tool.titleKey), $2("workDescription").textContent = t(tool.descriptionKey), $2("breadcrumb").textContent = w("desk") + " / " + t(tool.titleKey);
+      $3("workTitle").textContent = t(tool.titleKey), $3("workDescription").textContent = t(tool.descriptionKey), $3("breadcrumb").textContent = w("desk") + " / " + t(tool.titleKey);
     } else
-      label3($2("toolsTitle"), state2.category), $2("breadcrumb").textContent = w("desk") + " / " + w(state2.category);
-    label3($2("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "selectImages" : "selectPdf", { format: officeFormat()?.toUpperCase() }), label3($2("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label3($2("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp");
+      label3($3("toolsTitle"), state2.category), $3("breadcrumb").textContent = w("desk") + " / " + w(state2.category);
+    label3($3("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "selectImages" : "selectPdf", { format: officeFormat()?.toUpperCase() }), label3($3("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label3($3("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp");
     let previewHeading = state2.tool === "ocr" ? "ocrPreviewTitle" : currentTool()?.engine === "officeExport" ? "reverse.previewTitle" : "previewTitle";
-    label3($2("previewTitle"), previewHeading);
+    label3($3("previewTitle"), previewHeading);
   }
   function showHome(category = "all") {
     if (state2.busy || state2.loading) {
       notify(w("busy"));
       return;
     }
-    resetFiles(), state2.tool = null, state2.category = category, $2("homeView").classList.remove("hidden"), $2("workspace").classList.add("hidden"), category === "all" && !state2.query && ($2("deskNav").scrollLeft = 0), updateHeadings(), renderTools(), window.scrollTo(0, 0);
+    resetFiles(), state2.tool = null, state2.category = category, $3("homeView").classList.remove("hidden"), $3("workspace").classList.add("hidden"), category === "all" && !state2.query && ($3("deskNav").scrollLeft = 0), updateHeadings(), renderTools(), window.scrollTo(0, 0);
   }
   function renderSettings(values = {}) {
     let extraFields = state2.tool === "forms" ? editableFields().map((field3, index) => ({
@@ -51109,16 +51338,16 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       value: field3.type === "checkbox" ? String(field3.value) : field3.value || "",
       ...field3.type === "text" ? { maxLength: 1e4 } : { items: field3.type === "checkbox" ? [{ value: "true", labelKey: "advanced.formTrue" }, { value: "false", labelKey: "advanced.formFalse" }] : (field3.options || []).map((value) => ({ value, label: value })) }
     })) : [];
-    if (state2.tool === "forms" && state2.formFields.length > editableFields().length && extraFields.push({ component: "Text", text: t("advanced.formUnsupported", { names: state2.formFields.filter((field3) => !editableFields().includes(field3)).map((field3) => field3.name).join(", ") }) }), renderToolOptions($2("toolOptions"), state2.tool, { values, extraFields, onChange: (_values, event) => {
-      let next = readToolOptions($2("toolOptions"));
-      state2.tool === "ocr" && (event?.target?.name === "scale" && (explicitOcrScale = !0), !explicitOcrScale && ocrModeFor(next) !== ocrModeFor(state2.options) && (next.scale = String(defaultOcrScales[ocrModeFor(next)]), setControlValue("scale", next.scale, $2("toolOptions")))), !sameOptions(next, state2.options) && (state2.options = next, event?.target?.name === "range" && (state2.selection = null, renderSourcePages()), scheduleCandidate());
-    } }), state2.options = readToolOptions($2("toolOptions")), state2.tool === "ocr") {
-      let host = $2("toolOptions").querySelector('[data-field="smartCorrection"]');
+    if (state2.tool === "forms" && state2.formFields.length > editableFields().length && extraFields.push({ component: "Text", text: t("advanced.formUnsupported", { names: state2.formFields.filter((field3) => !editableFields().includes(field3)).map((field3) => field3.name).join(", ") }) }), renderToolOptions($3("toolOptions"), state2.tool, { values, extraFields, onChange: (_values, event) => {
+      let next = readToolOptions($3("toolOptions"));
+      state2.tool === "ocr" && (event?.target?.name === "scale" && (explicitOcrScale = !0), !explicitOcrScale && ocrModeFor(next) !== ocrModeFor(state2.options) && (next.scale = String(defaultOcrScales[ocrModeFor(next)]), setControlValue("scale", next.scale, $3("toolOptions")))), !sameOptions(next, state2.options) && (state2.options = next, event?.target?.name === "range" && (state2.selection = null, renderSourcePages()), scheduleCandidate());
+    } }), state2.options = readToolOptions($3("toolOptions")), state2.tool === "ocr") {
+      let host = $3("toolOptions").querySelector('[data-field="smartCorrection"]');
       if (sensitive) {
         host.append(node2("p", "help", t("personal.sensitive")));
         return;
       }
-      action(host, "personal.title", openPersonalDictionary, { attributes: { id: "personalOpen", type: "button" } }), action(host, "personal.rerun", () => {
+      action2(host, "personal.title", openPersonalDictionary, { attributes: { id: "personalOpen", type: "button" } }), action2(host, "personal.rerun", () => {
         state2.busy || state2.loading || (invalidatePreview(), run());
       }, { attributes: { id: "personalRerun", type: "button" }, className: "secondary hidden" });
     }
@@ -51128,7 +51357,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       notify(w("busy"));
       return;
     }
-    resetFiles(), state2.tool = id, state2.options = {}, explicitOcrScale = !1, $2("homeView").classList.add("hidden"), $2("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $2("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", $2("fileInput").multiple = !!currentTool().multiple, scanner.open(id === "scan"), setButtonLabel($2("runBtn"), id === "scan" ? "scan.output" : "work.generate"), $2("reverseBtn").classList.toggle("hidden", id !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
+    resetFiles(), state2.tool = id, state2.options = {}, explicitOcrScale = !1, $3("homeView").classList.add("hidden"), $3("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), $3("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", $3("fileInput").multiple = !!currentTool().multiple, scanner.open(id === "scan"), setButtonLabel($3("runBtn"), id === "scan" ? "scan.output" : "work.generate"), $3("reverseBtn").classList.toggle("hidden", id !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
   }
   async function addFiles(incoming, replaceId = null) {
     if (state2.busy || state2.loading || !state2.tool) return;
@@ -51160,13 +51389,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       if (!staged.length) return;
       if (multiple || resetFiles(), images) for (let f2 of staged) f2.url = URL.createObjectURL(new Blob([f2.bytes], { type: f2.type }));
-      state2.tool === "scan" && (invalidatePreview(), await scanner.prepare(staged));
+      state2.tool === "scan" && (invalidatePreview(), await scanner.prepare(staged, replaceId));
       let index = state2.files.findIndex((file) => file.id === replaceId);
       index < 0 ? state2.files.push(...staged) : (URL.revokeObjectURL(state2.files[index].url), state2.files.splice(index, 1, ...staged)), state2.tool === "forms" && (state2.formFields = await PDFAdvanced.inspectForms(state2.files[0].bytes), renderSettings(), editableFields().length || notify(t("advanced.noForms"))), state2.selection = null, state2.order = state2.files[0]?.pageCount ? Array.from({ length: state2.files[0].pageCount }, (_, index2) => index2) : [], changed = !0, renderFiles(), renderSourcePages(), status(isExplicit() ? explicitHint() : "ready");
     } catch (error) {
       changed = !1, status("previewError", { message: localizedError(error) }, !0);
     } finally {
-      state2.loading = !1, $2("fileInput").value = "", refresh(), changed && scheduleCandidate();
+      state2.loading = !1, $3("fileInput").value = "", refresh(), changed && scheduleCandidate();
     }
   }
   function removeFile(index) {
@@ -51176,7 +51405,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function renderFiles() {
     state2.tool === "scan" && scanner.rebuild();
-    let root = $2("fileList");
+    let root = $3("fileList");
     destroyWithin(root), root.replaceChildren(), state2.files.forEach((file, index) => {
       let row = node2("div", "file-row");
       row.dataset.id = file.id, row.draggable = state2.files.length > 1, row.append(node2("span", "file-symbol", officeFormat()?.toUpperCase() || (isImages() ? "IMG" : currentTool().input === "html" ? "HTML" : "PDF")));
@@ -51194,13 +51423,13 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       row.append(meta);
       let buttons = node2("div", "row-buttons");
-      state2.files.length > 1 && (action(buttons, "up", () => moveFile(index, -1), { disabled: index === 0 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "-1", "data-index": index, "aria-label": w("up", { name: file.name }) } }), action(buttons, "down", () => moveFile(index, 1), { disabled: index === state2.files.length - 1 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "1", "data-index": index, "aria-label": w("down", { name: file.name }) } })), action(
+      state2.files.length > 1 && (action2(buttons, "up", () => moveFile(index, -1), { disabled: index === 0 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "-1", "data-index": index, "aria-label": w("up", { name: file.name }) } }), action2(buttons, "down", () => moveFile(index, 1), { disabled: index === state2.files.length - 1 || state2.busy, className: "icon-button", params: { name: file.name }, attributes: { "data-move": "1", "data-index": index, "aria-label": w("down", { name: file.name }) } })), action2(
         buttons,
         "remove",
         () => removeFile(index),
         { disabled: state2.busy, className: "icon-button remove", params: { name: file.name }, attributes: { "data-remove": index, "aria-label": w("remove", { name: file.name }) } }
       ), row.append(buttons), root.append(row);
-    }), label3($2("fileSummary"), state2.files.length ? "fileSummary" : "noFiles", { count: state2.files.length, size: bytesLabel(state2.files.reduce((sum, file) => sum + file.bytes.length, 0)) }), refresh();
+    }), label3($3("fileSummary"), state2.files.length ? "fileSummary" : "noFiles", { count: state2.files.length, size: bytesLabel(state2.files.reduce((sum, file) => sum + file.bytes.length, 0)) }), refresh();
   }
   function moveFile(from, offset) {
     if (state2.busy || state2.loading) return;
@@ -51215,17 +51444,17 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return !value.trim() && state2.tool === "delete" ? [] : PDFTools.parseRange(value, state2.files[0].pageCount);
   }
   async function renderSourcePages() {
-    let token = ++state2.sourceToken, root = $2("pageGrid");
+    let token = ++state2.sourceToken, root = $3("pageGrid");
     destroyWithin(root), root.replaceChildren();
     let file = state2.files[0], visible = !!file && !officeFormat() && !["merge", "encrypt", "decrypt", "repair", "html", "compare", "scan"].includes(state2.tool);
-    if ($2("sourcePanel").classList.toggle("hidden", !visible), !visible) return;
+    if ($3("sourcePanel").classList.toggle("hidden", !visible), !visible) return;
     let images = isImages(), selected = [];
     try {
       images || (selected = selectedSourcePages());
     } catch {
     }
     let list = images ? state2.files.map((_, i) => i) : state2.tool === "reorder" ? state2.order : Array.from({ length: file.pageCount }, (_, i) => i);
-    $2("morePagesBtn").classList.toggle("hidden", list.length <= state2.previewLimit);
+    $3("morePagesBtn").classList.toggle("hidden", list.length <= state2.previewLimit);
     for (let [position2, page2] of list.slice(0, state2.previewLimit).entries()) {
       let card = node2("div", "page-card");
       card.dataset.page = page2;
@@ -51235,18 +51464,18 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (pageLabel.append(node2("span", "", w("sourcePage", { page: page2 + 1 }))), ["extract", "delete"].includes(state2.tool)) {
         let host = node2("span", "page-select"), input2 = mountComponent("Checkbox", host, { checked: selected.includes(page2), onChange: (checked) => {
           let set = new Set(selectedSourcePages());
-          checked ? set.add(page2) : set.delete(page2), state2.selection = Array.from(set).sort((a, b) => a - b), setControlValue("range", state2.selection.map((i) => i + 1).join(","), $2("toolOptions")), state2.options = readToolOptions($2("toolOptions")), scheduleCandidate();
+          checked ? set.add(page2) : set.delete(page2), state2.selection = Array.from(set).sort((a, b) => a - b), setControlValue("range", state2.selection.map((i) => i + 1).join(","), $3("toolOptions")), state2.options = readToolOptions($3("toolOptions")), scheduleCandidate();
         } }).element.querySelector("input");
         input2.dataset.page = page2, input2.setAttribute("aria-label", w("selectPage", { page: page2 + 1 })), pageLabel.append(host);
       }
       if (card.append(pageLabel), state2.tool === "reorder") {
-        let actions = node2("div", "page-actions");
-        for (let direction of [-1, 1]) action(actions, direction < 0 ? "moveEarlier" : "moveLater", () => {
+        let actions2 = node2("div", "page-actions");
+        for (let direction of [-1, 1]) action2(actions2, direction < 0 ? "moveEarlier" : "moveLater", () => {
           if (state2.busy) return;
           let target = position2 + direction;
           [state2.order[position2], state2.order[target]] = [state2.order[target], state2.order[position2]], renderSourcePages(), scheduleCandidate();
         }, { disabled: state2.busy || position2 + direction < 0 || position2 + direction >= list.length, className: "icon-button", params: { page: page2 + 1 }, attributes: { "data-page-move": direction, "data-position": position2 } });
-        card.append(actions);
+        card.append(actions2);
       }
       root.append(card);
     }
@@ -51263,8 +51492,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
   }
   async function collectOptions() {
-    let values = readToolOptions($2("toolOptions"));
-    if (state2.options = values, !validateToolOptions($2("toolOptions"))) throw new Error(w("genericError"));
+    let values = readToolOptions($3("toolOptions"));
+    if (state2.options = values, !validateToolOptions($3("toolOptions"))) throw new Error(w("genericError"));
     let options = { ...values, locale: getLanguage() };
     if (state2.tool === "ocr") {
       if (options.ocrMode = ocrModeFor(values), delete options.handwritingModel, options.ocrMode !== "glm" && delete options.glmPack, options.ocrMode !== "handwriting")
@@ -51299,8 +51528,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return state2.tool === "forms" && (options.formValues = Object.fromEntries(editableFields().map((field3, index) => [field3.name, field3.type === "checkbox" ? values["form-" + index] === "true" : values["form-" + index]])), options.flatten = values.flatten === "true"), options;
   }
   function scheduleCandidate() {
-    if (invalidatePreview(), $2("previewPanel").classList.toggle("hidden", !state2.files.length), !state2.files.length) {
-      $2("sourcePanel").classList.add("hidden");
+    if (invalidatePreview(), $3("previewPanel").classList.toggle("hidden", !state2.files.length), !state2.files.length) {
+      $3("sourcePanel").classList.add("hidden");
       return;
     }
     if (isExplicit()) {
@@ -51335,7 +51564,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         options,
         signal: controller.signal,
         onProgress: (item) => {
-          revision !== state2.revision || controller.signal.aborted || (showResource(item.resource ? item : null), $2("progressArea").classList.toggle("hidden", !!item.resource), setProgress(item.total ? 100 * item.current / item.total : 0), !item.resource && (engineName === "ocr" && item.message ? previewStatus("ocrProgress", { message: item.message }) : ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message })));
+          revision !== state2.revision || controller.signal.aborted || (showResource(item.resource ? item : null), $3("progressArea").classList.toggle("hidden", !!item.resource), setProgress(item.total ? 100 * item.current / item.total : 0), !item.resource && (engineName === "ocr" && item.message ? previewStatus("ocrProgress", { message: item.message }) : ["office", "officeExport"].includes(engineName) && item.message && previewStatus("office.officeProgress", { message: item.message })));
         }
       });
       if (controller.signal.aborted || revision !== state2.revision) return !1;
@@ -51361,8 +51590,8 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   }
   function renderOutputSelector() {
-    if (destroyWithin($2("previewOutputControl")), $2("previewOutputControl").replaceChildren(), state2.candidate.length < 2) return;
-    let control = mountComponent("Dropdown", $2("previewOutputControl"), {
+    if (destroyWithin($3("previewOutputControl")), $3("previewOutputControl").replaceChildren(), state2.candidate.length < 2) return;
+    let control = mountComponent("Dropdown", $3("previewOutputControl"), {
       items: state2.candidate.map((result, value) => ({ value: String(value), label: result.name })),
       value: String(state2.outputIndex),
       onChange: (value) => {
@@ -51372,15 +51601,15 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     control.element.id = "previewOutputSelect", control.element.setAttribute("aria-label", w("previewDocument"));
   }
   function showPageNumber(pageIndex, pageCount) {
-    label3($2("previewPageLabel"), "previewPage", { page: pageIndex + 1, total: pageCount }), setDisabled($2("previewPrevBtn"), pageIndex === 0), setDisabled($2("previewNextBtn"), pageIndex === pageCount - 1);
+    label3($3("previewPageLabel"), "previewPage", { page: pageIndex + 1, total: pageCount }), setDisabled($3("previewPrevBtn"), pageIndex === 0), setDisabled($3("previewNextBtn"), pageIndex === pageCount - 1);
   }
   function clearOcrReview() {
-    let root = $2("ocrReview");
+    let root = $3("ocrReview");
     destroyWithin(root), root.replaceChildren(), root.classList.add("hidden");
   }
   function renderOcrReview(review, pageIndex, textView) {
     if (clearOcrReview(), !review) return;
-    let root = $2("ocrReview"), changes = review.changes[pageIndex];
+    let root = $3("ocrReview"), changes = review.changes[pageIndex];
     if (review.allowLearning && showLesson(root, review, pageIndex, textView.textContent, (lesson) => {
       updateOcrReview("personalTeach", { ...lesson, pageIndex });
     }), !review.total) {
@@ -51390,7 +51619,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let count = review.total - review.skipped.size, header = node2("div", "ocr-review-header"), title = node2("strong", "", w("ocrReviewTitle", { count, total: review.total }));
     title.id = "ocrReviewTitle", header.append(title);
     for (let [key, disabled] of [["ocrRevertAll", !count], ["ocrApplyAll", !review.skipped.size]]) {
-      let button5 = action(header, key, () => updateOcrReview(key), { attributes: { id: key }, disabled });
+      let button5 = action2(header, key, () => updateOcrReview(key), { attributes: { id: key }, disabled });
       disabled && (button5.element.dataset.noChange = "");
     }
     if (root.append(header, node2("p", "help", w(changes.length ? "ocrReviewHint" : "ocrReviewEmpty"))), root.classList.remove("hidden"), !changes.length) return;
@@ -51407,7 +51636,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let chars = Array.from(line), start = 0;
       for (; changes[next]?.row === row; ) {
         let { id, column, original, corrected } = changes[next++], applied = !review.skipped.has(id), key = applied ? "ocrRevert" : "ocrApply", params = { line: row + 1, position: column + 1, original, corrected }, mark2 = node2("mark", applied ? "ocr-applied" : "ocr-reverted", chars[column]);
-        mark2.title = original + " → " + corrected, fragment.append(chars.slice(start, column).join(""), mark2), start = column + 1, action(group3, key, () => updateOcrReview(id), {
+        mark2.title = original + " → " + corrected, fragment.append(chars.slice(start, column).join(""), mark2), start = column + 1, action2(group3, key, () => updateOcrReview(id), {
           params,
           symbol: (applied ? "✓ " : "") + mark2.title,
           attributes: { "data-ocr-change": id, "aria-pressed": String(applied), title: w(key, params) }
@@ -51433,7 +51662,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let cancelled = error.name === "AbortError", key = cancelled ? "cancelled" : "ocrReviewFailed";
       status(key, {}, !cancelled), previewStatus(key);
     } finally {
-      state2.operationController = null, state2.busy = state2.preparing = !1, refresh(), $2("ocrReview").querySelector('[data-ocr-change="' + id + '"]')?.focus({ preventScroll: !0 });
+      state2.operationController = null, state2.busy = state2.preparing = !1, refresh(), $3("ocrReview").querySelector('[data-ocr-change="' + id + '"]')?.focus({ preventScroll: !0 });
     }
   }
   async function renderCandidatePage() {
@@ -51442,29 +51671,29 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let warningEngine = state2.options.officeMode === "full" ? window.PDFOfficeFull : window.PDFOfficeLite, officeExport = currentTool().engine === "officeExport";
     officeExport && (state2.rendered = null);
     let warnings2 = officeExport ? (result.warningKeys || []).filter((key) => key !== "reverse.warnings.layout" || state2.tool === "pdf-pptx").map((key) => t(key, { pages: (result.skippedPages || []).join(", ") })) : result.warningKeys && warningEngine?.translateWarnings ? warningEngine.translateWarnings(result.warningKeys, getLanguage()) : result.warnings || [];
-    $2("resultWarnings").textContent = warnings2.join(`
+    $3("resultWarnings").textContent = warnings2.join(`
 `);
-    let officeHost = $2("resultPreviewOffice");
+    let officeHost = $3("resultPreviewOffice");
     officeHost.classList.add("hidden"), officeExport && (officeHost.replaceChildren(), delete officeHost.dataset.pageIndex);
-    let img = $2("resultPreviewImg");
-    img.classList.add("hidden"), $2("resultPreviewText").classList.add("hidden"), $2("previewEmpty").classList.remove("hidden"), previewStatus("previewBuilding");
+    let img = $3("resultPreviewImg");
+    img.classList.add("hidden"), $3("resultPreviewText").classList.add("hidden"), $3("previewEmpty").classList.remove("hidden"), previewStatus("previewBuilding");
     try {
       if (state2.tool === "encrypt") {
-        label3($2("previewEmpty"), "protectedPreview"), previewStatus("protectedPreview"), $2("previewPageLabel").textContent = "", setDisabled($2("previewPrevBtn"), !0), setDisabled($2("previewNextBtn"), !0), state2.rendered = null;
+        label3($3("previewEmpty"), "protectedPreview"), previewStatus("protectedPreview"), $3("previewPageLabel").textContent = "", setDisabled($3("previewPrevBtn"), !0), setDisabled($3("previewNextBtn"), !0), state2.rendered = null;
         return;
       }
       let pdf = result.mime === "application/pdf";
       if (state2.tool === "ocr") {
-        let pageCount = result.ocrTextPages.length, pageIndex2 = Math.min(state2.pageIndex, pageCount - 1), text3 = result.ocrTextPages[pageIndex2], hasText = text3.trim().length > 0, textView = $2("resultPreviewText");
-        return textView.textContent = text3, renderOcrReview(result.ocrReview, pageIndex2, textView), textView.classList.toggle("hidden", !hasText), $2("previewEmpty").classList.toggle("hidden", hasText), hasText || label3($2("previewEmpty"), "ocrPreviewEmptyPage"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount, text: text3 }, showPageNumber(pageIndex2, pageCount), previewStatus(state2.operationController?.signal.aborted ? "cancelled" : "ocrPreviewHint"), !0;
+        let pageCount = result.ocrTextPages.length, pageIndex2 = Math.min(state2.pageIndex, pageCount - 1), text3 = result.ocrTextPages[pageIndex2], hasText = text3.trim().length > 0, textView = $3("resultPreviewText");
+        return textView.textContent = text3, renderOcrReview(result.ocrReview, pageIndex2, textView), textView.classList.toggle("hidden", !hasText), $3("previewEmpty").classList.toggle("hidden", hasText), hasText || label3($3("previewEmpty"), "ocrPreviewEmptyPage"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount, text: text3 }, showPageNumber(pageIndex2, pageCount), previewStatus(state2.operationController?.signal.aborted ? "cancelled" : "ocrPreviewHint"), !0;
       }
       if (officeExport) {
         let { readOfficePreview: readOfficePreview2 } = await Promise.resolve().then(() => (init_office_export_preview(), office_export_preview_exports)), format = state2.tool.slice(4), preview = await readOfficePreview2(result, format), pageIndex2 = Math.min(state2.pageIndex, preview.count - 1), { element, name } = await preview.render(pageIndex2);
-        return token !== state2.previewToken || revision !== state2.revision ? void 0 : (element.hasChildNodes() || (element.textContent = w("reverse.emptyPage")), officeHost.replaceChildren(element), officeHost.dataset.pageIndex = String(pageIndex2), officeHost.classList.remove("hidden"), $2("previewEmpty").classList.add("hidden"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount: preview.count, format, text: element.textContent }, label3($2("previewPageLabel"), "reverse." + format + "Page", { page: pageIndex2 + 1, total: preview.count, name }), setDisabled($2("previewPrevBtn"), pageIndex2 === 0), setDisabled($2("previewNextBtn"), pageIndex2 === preview.count - 1), format === "xlsx" ? updateSheetNavigation() : previewStatus("reverse.preview"), !0);
+        return token !== state2.previewToken || revision !== state2.revision ? void 0 : (element.hasChildNodes() || (element.textContent = w("reverse.emptyPage")), officeHost.replaceChildren(element), officeHost.dataset.pageIndex = String(pageIndex2), officeHost.classList.remove("hidden"), $3("previewEmpty").classList.add("hidden"), state2.pageIndex = pageIndex2, state2.rendered = { resultIndex: state2.outputIndex, pageIndex: pageIndex2, pageCount: preview.count, format, text: element.textContent }, label3($3("previewPageLabel"), "reverse." + format + "Page", { page: pageIndex2 + 1, total: preview.count, name }), setDisabled($3("previewPrevBtn"), pageIndex2 === 0), setDisabled($3("previewNextBtn"), pageIndex2 === preview.count - 1), format === "xlsx" ? updateSheetNavigation() : previewStatus("reverse.preview"), !0);
       }
       if (result.mime.startsWith("text/")) {
         let text3 = new TextDecoder().decode(result.bytes);
-        $2("resultPreviewText").textContent = text3, $2("resultPreviewText").classList.remove("hidden"), $2("previewEmpty").classList.add("hidden"), state2.rendered = { resultIndex: state2.outputIndex, pageIndex: 0, text: text3 }, $2("previewPageLabel").textContent = "", setDisabled($2("previewPrevBtn"), !0), setDisabled($2("previewNextBtn"), !0), previewStatus("previewReady");
+        $3("resultPreviewText").textContent = text3, $3("resultPreviewText").classList.remove("hidden"), $3("previewEmpty").classList.add("hidden"), state2.rendered = { resultIndex: state2.outputIndex, pageIndex: 0, text: text3 }, $3("previewPageLabel").textContent = "", setDisabled($3("previewPrevBtn"), !0), setDisabled($3("previewNextBtn"), !0), previewStatus("previewReady");
         return;
       }
       let info = pdf ? await PDFTools.inspectPDF(result.bytes) : { pageCount: 1 }, pageIndex = Math.min(state2.pageIndex, info.pageCount - 1), scale = 1, url;
@@ -51472,39 +51701,39 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let reader = new FileReader();
         reader.onload = () => resolve(reader.result), reader.onerror = reject, reader.readAsDataURL(new Blob([result.bytes], { type: result.mime }));
       }), token !== state2.previewToken || revision !== state2.revision || (img.src = url, img.alt = w("previewPage", { page: pageIndex + 1, total: info.pageCount }), await img.decode(), token !== state2.previewToken || revision !== state2.revision)) return;
-      state2.pageIndex = pageIndex, state2.rendered = { resultIndex: state2.outputIndex, pageIndex, scale, url }, img.classList.remove("hidden"), $2("previewEmpty").classList.add("hidden"), showPageNumber(pageIndex, info.pageCount), previewStatus("previewReady");
+      state2.pageIndex = pageIndex, state2.rendered = { resultIndex: state2.outputIndex, pageIndex, scale, url }, img.classList.remove("hidden"), $3("previewEmpty").classList.add("hidden"), showPageNumber(pageIndex, info.pageCount), previewStatus("previewReady");
     } catch (error) {
       if (token === state2.previewToken && revision === state2.revision)
         return state2.rendered = null, previewStatus("previewError", { message: officeExport ? w("reverse.previewFailed") : localizedError(error) }), !1;
     }
   }
   function updateSheetNavigation() {
-    let host = $2("resultPreviewOffice");
+    let host = $3("resultPreviewOffice");
     if (state2.tool !== "pdf-xlsx" || !host.clientWidth || !host.firstElementChild) return;
     let scrollable = host.scrollWidth > host.clientWidth + 1;
     host.tabIndex = scrollable ? 0 : -1, previewStatus(scrollable ? "reverse.sheetScroll" : "reverse.preview");
   }
-  "ResizeObserver" in window && new ResizeObserver(updateSheetNavigation).observe($2("resultPreviewOffice"));
+  "ResizeObserver" in window && new ResizeObserver(updateSheetNavigation).observe($3("resultPreviewOffice"));
   async function run() {
     if (!(state2.busy || state2.loading || !state2.files.length)) {
       state2.busy = !0, refresh();
       try {
-        if ((state2.tool === "ocr" || ["office", "officeExport"].includes(currentTool().engine) && state2.previewRevision !== state2.revision) && ($2("previewTitle").focus({ preventScroll: !0 }), $2("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
+        if ((state2.tool === "ocr" || ["office", "officeExport"].includes(currentTool().engine) && state2.previewRevision !== state2.revision) && ($3("previewTitle").focus({ preventScroll: !0 }), $3("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
         if (state2.results = state2.candidate.slice(), renderResults(), status("prepared", { count: state2.results.length }), isSecurity())
-          for (let name of ["password", "ownerPassword", "confirmPassword"]) setControlValue(name, "", $2("toolOptions"));
-        state2.tool !== "ocr" && $2("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+          for (let name of ["password", "ownerPassword", "confirmPassword"]) setControlValue(name, "", $3("toolOptions"));
+        state2.tool !== "ocr" && $3("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       } finally {
         state2.busy = !1, refresh();
       }
     }
   }
   function renderResults() {
-    let root = $2("resultList");
-    destroyWithin(root), root.replaceChildren(), $2("resultPanel").classList.toggle("hidden", !state2.results.length), $2("zipBtn").classList.toggle("hidden", state2.results.length < 2), state2.results.forEach((result, index) => {
+    let root = $3("resultList");
+    destroyWithin(root), root.replaceChildren(), $3("resultPanel").classList.toggle("hidden", !state2.results.length), $3("zipBtn").classList.toggle("hidden", state2.results.length < 2), state2.results.forEach((result, index) => {
       let row = node2("div", "file-row");
       row.append(node2("span", "file-symbol", result.name.split(".").pop().toUpperCase()));
       let meta = node2("div", "file-meta"), name = node2("div", "file-name", result.name);
-      name.dataset.userContent = "", meta.append(name, node2("div", "file-detail", bytesLabel(result.bytes.length))), row.append(meta), action(row, "save", () => saveResult(result), { attributes: { "data-save": index } }), state2.tool === "scan" && action(row, "scan.send", () => {
+      name.dataset.userContent = "", meta.append(name, node2("div", "file-detail", bytesLabel(result.bytes.length))), row.append(meta), action2(row, "save", () => saveResult(result), { attributes: { "data-save": index } }), state2.tool === "scan" && action2(row, "scan.send", () => {
         if (state2.busy || state2.loading) return;
         let pdf = new File([result.bytes], result.name, { type: "application/pdf" });
         openTool("ocr"), addFiles([pdf]);
@@ -51541,96 +51770,96 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   }
   function mountSearch() {
-    destroyWithin($2("searchControl")), $2("searchControl").replaceChildren(), searchControl = mountComponent("TextInput", $2("searchControl"), { type: "search", value: state2.query, placeholder: w("search"), enableSecurity: !1, onChange: (value) => {
+    destroyWithin($3("searchControl")), $3("searchControl").replaceChildren(), searchControl = mountComponent("TextInput", $3("searchControl"), { type: "search", value: state2.query, placeholder: w("search"), enableSecurity: !1, onChange: (value) => {
       state2.query = value, renderTools();
     } }), searchControl.input.id = "toolSearch", searchControl.input.setAttribute("aria-label", w("search"));
   }
   function applyTheme(theme3) {
-    document.documentElement.dataset.theme = theme3, setButtonLabel($2("themeBtn"), theme3 === "dark" ? "work.light" : "work.dark"), $2("themeBtn").setAttribute("aria-pressed", String(theme3 === "dark"));
+    document.documentElement.dataset.theme = theme3, setButtonLabel($3("themeBtn"), theme3 === "dark" ? "work.light" : "work.dark"), $3("themeBtn").setAttribute("aria-pressed", String(theme3 === "dark"));
   }
   function languageChanged() {
-    if (translateDOM(document.body), mountSearch(), updateHeadings(), renderTools(), state2.tool === "scan" && setButtonLabel($2("runBtn"), "scan.output"), state2.tool) {
-      let values = readToolOptions($2("toolOptions"));
+    if (translateDOM(document.body), mountSearch(), updateHeadings(), renderTools(), state2.tool === "scan" && setButtonLabel($3("runBtn"), "scan.output"), state2.tool) {
+      let values = readToolOptions($3("toolOptions"));
       renderSettings(values), renderFiles(), renderSourcePages(), renderResults(), renderOutputSelector(), state2.candidate.length && renderCandidatePage();
     }
     status(state2.status.key, state2.status.params, state2.status.error), previewStatus(state2.previewStatus.key, state2.previewStatus.params), runningResource && showResource(runningResource), applyTheme(document.documentElement.dataset.theme || "light"), refresh();
   }
-  $2("resetFilter").onclick = () => {
-    state2.query = "", mountSearch(), showHome(), $2("toolSearch").focus({ preventScroll: !0 });
+  $3("resetFilter").onclick = () => {
+    state2.query = "", mountSearch(), showHome(), $3("toolSearch").focus({ preventScroll: !0 });
   };
-  $2("homeBtn").onclick = () => {
+  $3("homeBtn").onclick = () => {
     !state2.busy && !state2.loading && (state2.query = "", mountSearch()), showHome();
   };
-  $2("backBtn").onclick = () => showHome();
+  $3("backBtn").onclick = () => showHome();
   document.querySelector(".brand").onclick = (event) => {
     event.preventDefault(), showHome();
   };
-  $2("categoryNav").onclick = (event) => {
+  $3("categoryNav").onclick = (event) => {
     let button5 = event.target.closest("[data-category]");
     button5 && showHome(button5.dataset.category);
   };
-  $2("fileInput").onchange = (event) => addFiles(event.target.files);
-  $2("clearBtn").onclick = () => {
+  $3("fileInput").onchange = (event) => addFiles(event.target.files);
+  $3("clearBtn").onclick = () => {
     state2.busy || state2.loading || (resetFiles(), status("noFiles"));
   };
-  $2("dropzone").onkeydown = (event) => {
-    (event.key === "Enter" || event.key === " ") && (event.preventDefault(), $2("fileInput").click());
+  $3("dropzone").onkeydown = (event) => {
+    (event.key === "Enter" || event.key === " ") && (event.preventDefault(), $3("fileInput").click());
   };
-  for (let type of ["dragenter", "dragover"]) $2("dropzone").addEventListener(type, (event) => {
-    event.preventDefault(), $2("dropzone").classList.add("dragover");
+  for (let type of ["dragenter", "dragover"]) $3("dropzone").addEventListener(type, (event) => {
+    event.preventDefault(), $3("dropzone").classList.add("dragover");
   });
-  for (let type of ["dragleave", "drop"]) $2("dropzone").addEventListener(type, (event) => {
-    event.preventDefault(), $2("dropzone").classList.remove("dragover"), type === "drop" && addFiles(event.dataTransfer.files);
+  for (let type of ["dragleave", "drop"]) $3("dropzone").addEventListener(type, (event) => {
+    event.preventDefault(), $3("dropzone").classList.remove("dragover"), type === "drop" && addFiles(event.dataTransfer.files);
   });
-  $2("fileList").ondragstart = (event) => {
+  $3("fileList").ondragstart = (event) => {
     if (state2.busy || state2.loading) {
       event.preventDefault();
       return;
     }
     draggedId = event.target.closest("[data-id]")?.dataset.id;
   };
-  $2("fileList").ondragover = (event) => event.preventDefault();
-  $2("fileList").ondrop = (event) => {
+  $3("fileList").ondragover = (event) => event.preventDefault();
+  $3("fileList").ondrop = (event) => {
     event.preventDefault();
     let target = event.target.closest("[data-id]")?.dataset.id, from = state2.files.findIndex((file) => file.id === draggedId), to = state2.files.findIndex((file) => file.id === target);
     from >= 0 && to >= 0 && moveFile(from, to - from), draggedId = null;
   };
-  $2("reverseBtn").onclick = () => {
+  $3("reverseBtn").onclick = () => {
     state2.busy || (state2.order.reverse(), renderSourcePages(), scheduleCandidate());
   };
-  $2("morePagesBtn").onclick = () => {
+  $3("morePagesBtn").onclick = () => {
     state2.previewLimit += 24, renderSourcePages();
   };
-  $2("settingsForm").onsubmit = (event) => event.preventDefault();
-  $2("runBtn").onclick = run;
-  $2("ocrStartBtn").onclick = run;
-  $2("showPreviewBtn").onclick = () => {
+  $3("settingsForm").onsubmit = (event) => event.preventDefault();
+  $3("runBtn").onclick = run;
+  $3("ocrStartBtn").onclick = run;
+  $3("showPreviewBtn").onclick = () => {
     if (state2.tool === "ocr") return run();
-    state2.tool === "scan" && !state2.preparing && state2.previewRevision !== state2.revision && scheduleCandidate(), $2("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
+    state2.tool === "scan" && !state2.preparing && state2.previewRevision !== state2.revision && scheduleCandidate(), $3("previewPanel").scrollIntoView({ behavior: "smooth", block: "start" });
   };
-  $2("cancelBtn").onclick = $2("resourceCancelBtn").onclick = () => {
+  $3("cancelBtn").onclick = $3("resourceCancelBtn").onclick = () => {
     if (state2.tool === "ocr" && state2.operationController) {
       state2.operationController.abort();
       return;
     }
     clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.operationController?.abort(), invalidatePreview(), status("cancelled"), previewStatus("cancelled");
   };
-  $2("previewPrevBtn").onclick = () => {
+  $3("previewPrevBtn").onclick = () => {
     state2.pageIndex > 0 && (state2.pageIndex--, renderCandidatePage());
   };
-  $2("previewNextBtn").onclick = () => {
+  $3("previewNextBtn").onclick = () => {
     state2.pageIndex++, renderCandidatePage();
   };
-  $2("helpBtn").onclick = () => $2("helpDialog").showModal();
-  $2("closeHelpBtn").onclick = () => $2("helpDialog").close();
-  $2("zipBtn").onclick = saveZip;
+  $3("helpBtn").onclick = () => $3("helpDialog").showModal();
+  $3("closeHelpBtn").onclick = () => $3("helpDialog").close();
+  $3("zipBtn").onclick = saveZip;
   var theme2 = "light";
   try {
     theme2 = localStorage.getItem("pdfToolbox.theme") === "dark" ? "dark" : "light";
   } catch {
   }
   applyTheme(theme2);
-  $2("themeBtn").onclick = () => {
+  $3("themeBtn").onclick = () => {
     let value = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
     applyTheme(value);
     try {
@@ -51638,7 +51867,7 @@ ${strings.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     } catch {
     }
   };
-  mountLanguageSelector($2("languageControl"));
+  mountLanguageSelector($3("languageControl"));
   window.addEventListener("app-language-changed", languageChanged);
   mountSearch();
   updateHeadings();

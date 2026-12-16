@@ -1,6 +1,6 @@
 {
   "suite": "resource-loading-progress",
-  "version": "1.12.0",
+  "version": "1.13.0",
   "cases": [
     {
       "protocol": "http:",
@@ -10,7 +10,7 @@
         "width": 1280,
         "height": 900
       },
-      "startupResourceCount": 12,
+      "startupResourceCount": 14,
       "packBytes": 26958866,
       "print": [
         {
@@ -139,7 +139,7 @@
         "width": 390,
         "height": 844
       },
-      "startupResourceCount": 14,
+      "startupResourceCount": 16,
       "packBytes": 26958866,
       "print": [
         {
@@ -278,7 +278,7 @@
         "width": 1280,
         "height": 900
       },
-      "startupResourceCount": 14,
+      "startupResourceCount": 16,
       "packBytes": 26958866,
       "print": [
         {
@@ -412,7 +412,7 @@
   ],
   "browser": "159.0.8154.58",
   "coldCache": {
-    "items": 1081,
+    "items": 1091,
     "intermediate": true,
     "offlineReload": true,
     "pass": true

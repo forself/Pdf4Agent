@@ -147,3 +147,11 @@ node tests/handwriting-api-mcp.mjs --mode glm --pack dist/Pdf4Agent-glm-ocr.zip
 本機依序校正並合併兩張照片。請查閱回傳的警告並檢查裁切結果。若需手動設定四角，請參閱[網頁 API](../api/README.md)。
 
 Use workspace-relative images in page order. Both the local detector and the manual crop work without camera access. Check the output before discarding the originals.
+
+For a fixed camera, pass the same normalized corners and edge midpoints for all images. This example enables UVDoc at 75% inside those boundaries. Omit both `uvdocPack` and `unwarpStrength` for manual correction only.
+
+```json
+{"name":"pdf4agent.scan","arguments":{"inputs":[{"path":"page01.jpg"},{"path":"page02.jpg"}],"options":{"corners":[0,0,1,0,1,0.94,0,0.94],"edges":[0.5,0.05,1,0.47,0.5,0.99,0,0.47],"uvdocPack":{"path":"Pdf4Agent-uvdoc.zip"},"unwarpStrength":0.75}}}
+```
+
+此例將同一組邊界套用到兩張照片，各自執行 75% 強度的 AI 攤平。模型包應位於指定的工作資料夾。只需手動校正時可移除模型包與強度選項。

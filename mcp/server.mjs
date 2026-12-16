@@ -29,6 +29,7 @@ function adaptTool(tool){
   for(const key of ['watermarkImage','editImage','signatureImage'])if(options.properties?.[key])options.properties[key]={...fileSchema,description:'Local PNG/JPEG attachment inside the workspace (maximum 20 MiB).'};
   if(options.properties.dictionaryFile)options.properties.dictionaryFile={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Optional personal PP dictionary JSON in the workspace, 1 MiB maximum. For smart handwriting correction only.'};
   if(options.properties.glmPack)options.properties.glmPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Local GLM-OCR model ZIP in the workspace. Dedicated 1 GiB limit. Requires WebGPU; allow extra time for recognition.'};
+  if(options.properties.uvdocPack)options.properties.uvdocPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Verified Pdf4Agent-uvdoc.zip inside the workspace. Enables curved-page flattening on every input.'};
   if(options.properties.handwritingPack)options.properties.handwritingPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Matching offline Pdf4Agent handwriting model ZIP inside the workspace (maximum 64 MiB).'};
   if(options.properties?.officeMode){options.properties.officeMode={...options.properties.officeMode,enum:['light'],description:'Offline light OOXML mode only. Full mode requires provider downloads and is intentionally unavailable through this offline MCP server.'};}
   return {name:`pdf4agent.${tool.id}`,title:tool.title,description:`${tool.description}\nInputs and newly created outputs stay within the configured workspace. Processing runs in a headless local browser with external requests blocked.${tool.id.startsWith('pdf-')&&['pdf-docx','pdf-xlsx','pdf-pptx'].includes(tool.id)?' Editable layout is inferred; scan pages need ocrMode="auto".':''}`,inputSchema:{type:'object',additionalProperties:false,required:['inputs',...(options.required?.length?['options']:[])],properties:{inputs:{type:'array',minItems:tool.fileConstraints.minFiles,maxItems:tool.fileConstraints.maxFiles,items:fileSchema},options}},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false}};
@@ -52,6 +53,7 @@ async function executeCall(params,signal,progress){
       if(options.dictionaryFile.bytes.length>1048576)throw new PolicyError('LIMIT','The dictionary exceeds 1 MiB.');
       total+=options.dictionaryFile.bytes.length;
     }
+    if(options.uvdocPack){options.uvdocPack=await workspace.read(options.uvdocPack.path);total+=options.uvdocPack.bytes.length;}
     if(options.handwritingPack){options.handwritingPack=await workspace.read(options.handwritingPack.path);total+=options.handwritingPack.bytes.length;}
     if(total>limits.total)throw new PolicyError('LIMIT','Total input exceeds 128 MiB.');
     if(options.glmPack) {

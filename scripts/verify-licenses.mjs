@@ -37,6 +37,9 @@ process.stdout.write(handwriting.stdout);
 const glm=spawnSync(process.execPath,['scripts/glm-pack.mjs','--verify-notices'],{cwd:root,encoding:'utf8'});
 if(glm.status!==0)throw Error(glm.stderr||glm.stdout);
 process.stdout.write(glm.stdout);
+const uvdoc=spawnSync(process.execPath,['scripts/uvdoc-pack.mjs','--verify-notices'],{cwd:root,encoding:'utf8'});
+if(uvdoc.status!==0)throw Error(uvdoc.stderr||uvdoc.stdout);
+process.stdout.write(uvdoc.stdout);
 for(const file of required){if((await read(file)).length<40)throw Error('Empty/missing license '+file);}
 const notice=await read('THIRD_PARTY_NOTICES.md');if(!notice.toString().includes('This software is based in part on the work of the Independent JPEG Group.'))throw Error('Missing required IJG product acknowledgement');
 for(const language of ['zh-TW','en']){

@@ -128,6 +128,14 @@
       try { resolve(new Uint8Array(await blob.arrayBuffer())); } catch (error) { reject(error); }
     }, mime, quality));
   }
+  // Infer on an unrotated bounded thumbnail. Sample the untouched original
+  // just once at export size, with the same grid used to display the preview.
+  async function unwarpScan(source,{points,edges,model,signal,onProgress}) {
+    const tile=await global.PdfScanImage.render(source,{points,edges,signal,maxEdge:1000});
+    try {
+      return await global.PdfScanUnwarp.infer(tile,{model,signal,onProgress});
+    } finally { tile.width=tile.height=0; }
+  }
   async function normalizeImage(data, type, scan, signal, onMiss) {
     const blob = new Blob([bytes(data)], { type: type || 'image/png' });
     let drawable, objectURL, canvas;
@@ -157,7 +165,12 @@
           points = await global.PdfScanDetector.detect(canvas,{signal});
           if (!points || !global.PdfScanImage.valid(points)) { points = undefined; onMiss(); }
         }
-        const corrected = await global.PdfScanImage.render(canvas, {points, rotation:scan.rotation, filter:scan.filter, signal, maxEdge:3200});
+        const {edges,rotation,filter,strength}=scan;
+        let grid=scan.grid;
+        if (scan.model && strength>0) {
+          grid=await unwarpScan(canvas,{points,edges,model:scan.model,signal});
+        }
+        const corrected = await global.PdfScanImage.render(canvas, {points, edges, grid, strength, rotation, filter, signal, maxEdge:3200});
         canvas.width = canvas.height = 0; canvas = corrected;
         cancelled(signal);
       }
@@ -365,5 +378,5 @@
     return results;
   }
 
-  global.PDFTools = Object.freeze({ parseRange, inspectPDF, thumbnail, fontFor, process });
+  global.PDFTools = Object.freeze({ parseRange, inspectPDF, thumbnail, fontFor, unwarpScan, process });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -276,7 +276,7 @@ async function addFiles(incoming,replaceId=null) {
     if (images) for (const f of staged) f.url = URL.createObjectURL(new Blob([f.bytes], {type:f.type}));
     if (state.tool==='scan') {
       invalidatePreview();
-      await scanner.prepare(staged);
+      await scanner.prepare(staged,replaceId);
     }
     const index=state.files.findIndex(file=>file.id===replaceId);
     if (index<0) state.files.push(...staged);

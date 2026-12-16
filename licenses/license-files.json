@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 13925,
-      "sha256": "4983b890dab5879585a3f0f84715d7a4180a6c4c752e6b348803780faaa0d3db"
+      "bytes": 14664,
+      "sha256": "912d0e61e314f1ff7518ed8ce140d22d48c580b4b693f369b159576a07baca12"
     },
     {
       "path": "fonts/OFL.txt",
@@ -355,6 +355,41 @@
       "path": "licenses/standard-fonts.json",
       "bytes": 4230,
       "sha256": "8f6a62117fd79ef856d28e8b810614f9ab9c09af03e0f38cc2925653df2db0af"
+    },
+    {
+      "path": "licenses/uvdoc/Model-Card.md",
+      "bytes": 1066,
+      "sha256": "c348241424903bb3dbc978a394654cda1b444de2318de9f93919a665f627b382"
+    },
+    {
+      "path": "licenses/uvdoc/PaddleOCR-LICENSE.txt",
+      "bytes": 11376,
+      "sha256": "3840c5c0c61c294264d2dd77b8777be6ddd90121ef4e0e64abcd22edea581d6e"
+    },
+    {
+      "path": "licenses/uvdoc/README.en.md",
+      "bytes": 2005,
+      "sha256": "89b837c41415a6b3e23e39f1d54a67ae3af8eadadf9a332ec99636cae15504e9"
+    },
+    {
+      "path": "licenses/uvdoc/README.zh-TW.md",
+      "bytes": 1737,
+      "sha256": "d73528e41f228df105661bb3479c7509f377b64313b4d026db4f9c95c7081bb2"
+    },
+    {
+      "path": "licenses/uvdoc/SOURCES.json",
+      "bytes": 1530,
+      "sha256": "dc5907ea3f84312a78d14e959f0258f4723045218b6581e13dd7bede95d88f82"
+    },
+    {
+      "path": "licenses/uvdoc/UVDoc-MIT.txt",
+      "bytes": 1069,
+      "sha256": "cf80bdbde76b47756c7fa62b56854ae54902979016bb08a6ba2edbebf93e9b90"
+    },
+    {
+      "path": "licenses/uvdoc/inference.yml.txt",
+      "bytes": 330,
+      "sha256": "be83d537b358f3ff87740e77e14a83ee9e9a7bb215c33d091b69e8bd5904fe39"
     },
     {
       "path": "licenses/wasm-dependencies.json",

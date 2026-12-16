@@ -30,7 +30,9 @@ For horizontal handwriting, pass `ocrMode: "handwriting"` with `handwritingPack`
 
 ## Scanning photos
 
-Use `scan` for flat documents. Supply PNG or JPEG inputs in page order. The API never opens the camera. Pass `autoCrop:true` for local DocAligner or provide a clockwise normalized `corners` array of eight numbers starting at top left. Review the crop, especially dates and marks near the page edge. Without a confident detection the full photo is kept and a warning is returned. The optional `filter` is `original`, `enhance`, `gray` or `bw`. The optional `rotation` is 0, 90, 180 or 270 degrees clockwise. Each option applies to all inputs. When the pages need different settings, process separately and merge. Run OCR on the resulting PDF if requested.
+Use `scan` for photographed documents. Supply PNG or JPEG inputs in page order. The API never opens the camera. Pass `autoCrop:true` for local DocAligner or provide a clockwise normalized `corners` array of eight numbers starting at top left. Review the crop, especially dates and marks near the page edge. Without a confident detection the full photo is kept and a warning is returned. The optional `filter` is `original`, `enhance`, `gray` or `bw`. The optional `rotation` is 0, 90, 180 or 270 degrees clockwise. Each option applies to all inputs. When the pages need different settings, process separately and merge. Run OCR on the resulting PDF if requested.
+
+For curved boundaries, pass `corners` and `edges` together. The latter gives normalized x/y at the middle of the top, right, bottom and left edges in order. Both are shared across the job. For optional neural correction, supply the unmodified Pdf4Agent-uvdoc.zip as `uvdocPack` with a name and bytes for the API, or a workspace path for MCP. Set `unwarpStrength` between 0 and 1. This operation is per photo. Inspect small print, tables and page edges before deciding whether to retain it. These tools cannot reconstruct hidden text.
 
 ## Batch operation
 

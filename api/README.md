@@ -206,3 +206,21 @@ const result = await client.run({
 Supply photos in order. The default preserves the previous photo conversion. Enable local detection with `autoCrop` or pass one four-corner crop as `corners: [0.15,0.10, 0.9,0.1, 0.95,0.9, 0.07,0.9]` using normalized x/y pairs clockwise from the top left. The two options are mutually exclusive. Choose `filter` from `original`, `enhance`, `gray` and `bw`. A clockwise `rotation` of 0, 90, 180 or 270 follows cropping. Review the resulting pages and warnings. Missed edges retain the full frame. All inputs use the same options. The caller supplies PNG or JPEG files and does not need camera access.
 
 依序提供照片。開啟 `autoCrop` 會在本機逐頁偵測，找不到紙邊會保留全圖並回傳警告。可改用 `corners` 指定左上、右上、右下、左下四點的 x、y 比例，所有照片共用同一組設定。請檢查結果是否誤裁。
+
+### Curved edges and UVDoc / 曲邊及 AI 攤平
+
+```js
+const pages = await client.run({
+  tool:'scan',
+  files: photos.map(f=>({name:f.name,bytes:f})),
+  options:{
+    corners:[0,0, 1,0, 1,0.94, 0,0.94],
+    edges:[0.5,0.05, 1,0.47, 0.5,0.99, 0,0.47],
+    paper:'A4'
+  }
+});
+```
+
+For a fixed camera, corners and curved midpoints are shared across photos. Supply the four midpoints as normalized x/y pairs in top, right, bottom, left order. Use the midpoint itself, not the Bézier control point. Crossed or folded boundaries are rejected. To add the optional UVDoc step, pass `uvdocPack:{name:pack.name,bytes:pack}` where pack is the original model ZIP File, and optionally `unwarpStrength:0.75`. A value of 0 skips AI correction and 1 is the default with the pack. The ZIP counts toward the combined input limit.
+
+固定機位可以用同一組四角和曲邊處理整批照片。邊界中點順序為上、右、下、左，各使用一組 x、y 比例。提供模型包後才會執行 UVDoc，攤平強度為 0 到 1。請核對頁緣與細字。

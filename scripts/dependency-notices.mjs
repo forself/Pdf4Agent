@@ -5,6 +5,7 @@ import {pdfLibNotice} from './pdf-lib-attribution.mjs';
 const standardFontsManifest = 'licenses/standard-fonts.json';
 const correctionManifest = 'licenses/handwriting-correction/sources.json';
 const scanManifest = 'licenses/scan/SOURCES.json';
+const uvDir = 'licenses/uvdoc/';
 const coreJSNotice = {
   path: 'vendor/licenses/core-js-3.47.0-MIT.txt',
   source: 'https://raw.githubusercontent.com/zloirock/core-js/v3.47.0/LICENSE',
@@ -86,6 +87,39 @@ async function verifyScanNotices(read) {
   return required;
 }
 
+// The model ZIP is optional. Ship its notices in both archives, and verify
+// them even in a clean checkout that has never downloaded the weights.
+export async function verifyUvdocNotices(read) {
+  const file = uvDir + 'SOURCES.json';
+  const bytes = await read(file);
+  if (createHash('sha256').update(bytes).digest('hex') !== 'dc5907ea3f84312a78d14e959f0258f4723045218b6581e13dd7bede95d88f82') {
+    throw Error('Review changes to the UVDoc source manifest');
+  }
+  const {notices, model} = JSON.parse(bytes);
+  const required = [file];
+  for (const entry of notices) {
+    const name = uvDir + entry.path;
+    const data = await read(name);
+    if (data.length !== entry.bytes || createHash('sha256').update(data).digest('hex') !== entry.sha256) {
+      throw Error('UVDoc notice differs: ' + name);
+    }
+    required.push(name);
+  }
+  const index = String(await read('THIRD_PARTY_NOTICES.md'));
+  for (const lang of ['zh-TW', 'en']) {
+    const guide = uvDir + 'README.' + lang + '.md';
+    const text = String(await read(guide));
+    const title = text.match(/^# (.+)$/m)?.[1];
+    if (!title || /\p{Script=Han}/u.test(title) !== (lang === 'zh-TW') ||
+        !index.includes('](' + guide + ')') || !text.includes('Apache-2.0') || !text.includes('Tanguy MAGNE') ||
+        !text.includes(lang === 'en' ? 'in-memory' : '記憶體') ||
+        !required.every(name => text.includes('](' + path.posix.basename(name) + ')'))) {
+      throw Error('Incomplete UVDoc guide: ' + guide);
+    }
+  }
+  return {model, required:[...required, uvDir + 'README.zh-TW.md', uvDir + 'README.en.md']};
+}
+
 // The manifest supplies primary URLs and exact release bytes. Keep the minimum
 // notice set independent so removing both a source and its entry cannot pass.
 export async function readDependencySources(read) {
@@ -143,7 +177,7 @@ export async function verifyDependencyNotices(read) {
     }
   }
   return [standardFontsManifest, ...guides, ...sources.map(entry => entry.path),
-    ...await verifyCorrectionNotices(read), ...await verifyScanNotices(read)];
+    ...await verifyCorrectionNotices(read), ...await verifyScanNotices(read), ...(await verifyUvdocNotices(read)).required];
 }
 
 export async function verifyArchivedNotices(read, offlineFiles) {

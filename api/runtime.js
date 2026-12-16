@@ -19,13 +19,14 @@ async function base({ zip = false, font = false, core = false } = {}) {
   if (core) await loadScript('js/pdf-tools.js', 'PDFTools');
 }
 async function engineFor(tool, options) {
-  if (tool.id==='scan' && (options.autoCrop || options.corners || options.rotation || options.filter !== 'original')) {
-    ensure(!options.corners || !options.autoCrop,'VALIDATION_ERROR','Choose either autoCrop or corners.');
+  if (tool.id==='scan' && (options.autoCrop || options.corners || options.uvdocPack || options.rotation || options.filter !== 'original')) {
     await loadScript('js/scan-image.js','PdfScanImage');
     if (options.autoCrop) await loadScript('js/scan-detector.js','PdfScanDetector');
     const points=options.corners && [0,2,4,6].map(i=>options.corners.slice(i,i+2));
-    ensure(!points || PdfScanImage.valid(points),'VALIDATION_ERROR','Invalid document quadrilateral.');
-    options.scan = {filter:options.filter,rotation:options.rotation,points,autoCrop:options.autoCrop};
+    const edges=options.edges && [0,2,4,6].map(i=>options.edges.slice(i,i+2));
+    ensure(!points || PdfScanImage.valid(points,edges),'VALIDATION_ERROR','Invalid document boundary.');
+    options.scan = {filter:options.filter,rotation:options.rotation,points,edges,autoCrop:options.autoCrop,
+      model:options.uvdocPack, strength:options.unwarpStrength ?? 1};
   }
   if (tool.engine === 'core') { await base({ font: true, core: true }); return globalThis.PDFTools; }
   if (tool.engine === 'security') { await base(); return loadScript('js/pdf-security.js', 'PDFSecurity'); }
@@ -124,6 +125,19 @@ export function createRuntime({ allowNetwork = false } = {}) {
       if (options.officeMode === 'full') { ensure(allowNetwork === true, 'NETWORK_DISABLED', 'Full Office mode requires an explicit allowNetwork:true runtime/client policy. Use light mode for an offline-only call.'); ensure(globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer === 'function', 'ISOLATION_REQUIRED', 'Full Office needs a cross-origin-isolated top-level page and iframe permissions.'); }
       for (const value of request.files) { abort(localSignal); const file = await inputFile(value, tool.fileConstraints.maxFileBytes, total); ensure(tool.inputTypes.includes(file.mime), 'VALIDATION_ERROR', 'Unsupported input type for ' + tool.id, { accepted: tool.inputTypes }); files.push(file); }
       for (const [field, prefix] of [['watermarkImage', 'image'], ['editImage', 'image'], ['signatureImage', 'signature']]) if (options[field] !== undefined) { const file = await inputFile(options[field], LIMITS.maxAttachmentBytes, total); ensure(['image/png', 'image/jpeg'].includes(file.mime), 'VALIDATION_ERROR', 'Attachment must be PNG or JPEG.'); options[prefix + 'Bytes'] = file.bytes; options[prefix + 'Type'] = file.mime; delete options[field]; }
+      if (tool.id==='scan' && options.uvdocPack) {
+        const pack = await inputFile(options.uvdocPack,LIMITS.maxFileBytes,total);
+        await base({zip:true});
+        await loadScript('js/uvdoc-pack.js','PdfUVPack');
+        await loadScript('js/scan-unwarp.js','PdfScanUnwarp');
+        try {
+          options.uvdocPack=await PdfUVPack.load(new Blob([pack.bytes]),{signal:localSignal,
+            onProgress:p=>onProgress?.(publicProgress('scan',{current:Math.round(p*100),total:100,phase:'uvdoc',message:'Checking UVDoc'}))});
+        } catch(error) {
+          abort(localSignal);
+          throw new Pdf4AgentError('VALIDATION_ERROR','Cannot verify Pdf4Agent-uvdoc.zip.');
+        }
+      }
       if (options.glmPack !== undefined) {
         ensure((tool.id === 'ocr' && options.ocrMode === 'glm') ||
           (tool.id==='workflow' && options.plan.steps.some(s=>s.type==='ocr' && s.ocrMode==='glm')), 'VALIDATION_ERROR', 'glmPack requires GLM-OCR mode.');
