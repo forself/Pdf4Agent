@@ -32,7 +32,13 @@
 #workspace #imageCuts :is([data-cut=clear],[data-cut=undo],[data-cut=delete]) {border-color:transparent!important;padding-inline:6px!important}
 #workspace #imageCuts [data-cut=delete] {color:#b33b2b!important}
 [data-theme=dark] #workspace #imageCuts [data-cut=delete] {color:#ff988d!important}
-#imageCutsHint {line-height:1.55;margin:8px 0 10px}
+#workspace #imageCuts [data-cut=detect] {
+  width:100%!important;min-height:44px!important;background:var(--soft)!important;
+  border-color:var(--line)!important;color:var(--accent)!important;font-weight:650
+}
+#workspace #imageCuts [data-cut=detect]:is(:hover,:focus-visible) {border-color:var(--accent)!important}
+#imageCutsDetection {color:var(--accent)}
+#imageCutsHint,#imageCutsDetection {line-height:1.55;margin:8px 0 10px}
 #imageCutsSurface {
   overflow:auto;max-height:66vh;max-height:66dvh;background:var(--surface);border:1px solid var(--line);
   border-radius:8px;position:relative;scroll-behavior:auto;overscroll-behavior-inline:contain

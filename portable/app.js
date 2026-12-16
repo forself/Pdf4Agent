@@ -48244,10 +48244,135 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return t("work." + key2, { page: message.match(/頁碼\s*(\d+)/)?.[1] || "" });
   }
 
+  // js/image-gaps.js
+  var difference = (pixels2, i, j) => Math.max(
+    Math.abs(pixels2[i] - pixels2[j]),
+    Math.abs(pixels2[i + 1] - pixels2[j + 1]),
+    Math.abs(pixels2[i + 2] - pixels2[j + 2]),
+    Math.abs(pixels2[i + 3] - pixels2[j + 3])
+  );
+  function profile(img, vertical) {
+    let length = vertical ? img.naturalWidth : img.naturalHeight, across = vertical ? img.naturalHeight : img.naturalWidth, w8 = Math.min(320, across), h2 = Math.min(8192, length), canvas = document.createElement("canvas");
+    canvas.width = w8, canvas.height = h2;
+    let ctx = canvas.getContext("2d", { willReadFrequently: !0 });
+    if (!ctx) throw Error("Canvas unavailable");
+    let pixels2;
+    try {
+      vertical && ctx.setTransform(0, 1, 1, 0, 0, 0), ctx.drawImage(img, 0, 0, vertical ? h2 : w8, vertical ? w8 : h2), pixels2 = ctx.getImageData(0, 0, w8, h2).data;
+    } finally {
+      canvas.width = canvas.height = 0;
+    }
+    let color2 = new Uint32Array(h2), flat = new Uint8Array(h2), paper = new Uint8Array(h2);
+    for (let r = 0; r < h2; r++) {
+      let from = r * w8 * 4, to = from + w8 * 4, ref = from, votes = 0;
+      for (let i = from; i < to; i += 28)
+        votes || (ref = i), votes += difference(pixels2, i, ref) <= 10 ? 1 : -1;
+      color2[r] = ref;
+      let same = 0, white2 = 0;
+      for (let i = from; i < to; i += 4)
+        difference(pixels2, i, ref) <= 10 && same++, (pixels2[i + 3] < 16 || Math.min(pixels2[i], pixels2[i + 1], pixels2[i + 2]) >= 239) && white2++;
+      flat[r] = same >= w8 * 0.94, paper[r] = white2 >= w8 * 0.992;
+    }
+    function edge(ref, from, step, reach) {
+      for (let row2 = from; row2 >= 0 && row2 < h2 && Math.abs(row2 - from) < reach; row2 += step) {
+        let start = row2 * w8 * 4, count2 = 0;
+        for (let i = start; i < start + w8 * 4; i += 4) difference(pixels2, i, ref) >= 10 && count2++;
+        if (count2 < w8 * 0.68) continue;
+        let beyond = row2 + step * Math.min(6, reach);
+        if (beyond < 0 || beyond >= h2) return null;
+        let away = beyond * w8 * 4, sustained = 0;
+        for (let i = away; i < away + w8 * 4; i += 4) difference(pixels2, i, ref) >= 10 && sustained++;
+        if (sustained >= w8 * 0.58) return color2[row2];
+      }
+      return null;
+    }
+    let bands = [], scale = h2 / length, cross = across * scale, minWidth = Math.max(2, Math.ceil(3 * scale), Math.ceil(25e-4 * Math.min(h2, cross))), minSpan = Math.max(6, Math.min(cross * 0.22, h2 * 0.14));
+    for (let start = 0; start < h2; ) {
+      if (!flat[start]) {
+        start++;
+        continue;
+      }
+      let end = start + 1;
+      for (; end < h2 && flat[end] && difference(pixels2, color2[start], color2[end]) <= 9; ) end++;
+      let width2 = end - start, mid = (end + start) / 2, ref = color2[Math.floor(mid)], reach = Math.max(2, Math.ceil(width2 * 0.22));
+      if (width2 >= minWidth && width2 <= Math.min(h2 * 0.115, cross * 0.18) && mid >= minSpan && h2 - mid >= minSpan) {
+        let left = edge(ref, start - 1, -1, reach), right3 = edge(ref, end, 1, reach);
+        if (left !== null && right3 !== null) {
+          let matching = difference(pixels2, left, right3) < 18;
+          bands.push({ mid, width: width2, score: (matching ? 1 : 0) + width2 / h2 });
+        }
+      }
+      start = end;
+    }
+    let rules = bands.filter((b) => b.width <= Math.min(cross, h2) * 0.012), dense = /* @__PURE__ */ new Set();
+    for (let i = 1; i < rules.length - 1; i++) {
+      let prev = rules[i - 1], current = rules[i], next = rules[i + 1];
+      next.mid - prev.mid < Math.min(cross, h2) * 0.32 && (dense.add(prev), dense.add(current), dense.add(next));
+    }
+    let distinct = [];
+    for (let band of bands) {
+      if (dense.has(band)) continue;
+      let last = distinct.at(-1);
+      last && band.mid - last.mid < minSpan * 0.55 ? band.score > last.score && (distinct[distinct.length - 1] = band) : distinct.push(band);
+    }
+    return { h: h2, length, across, paper, vertical, distinct };
+  }
+  function whiteGaps({ h: h2, length, across, paper, vertical }, otherCount) {
+    let ratio = length * otherCount / across, minRatio = vertical ? 0.52 : 0.86, maxRatio = vertical ? 1.35 : 2.05, maxPages2 = Math.min(100, Math.floor(ratio / minRatio));
+    if (maxPages2 < 2) return [];
+    let runs = [];
+    for (let i = 0; i < h2; ) {
+      if (!paper[i]) {
+        i++;
+        continue;
+      }
+      let start = i;
+      for (; i < h2 && paper[i]; ) i++;
+      start > 0 && i < h2 && runs.push({ start, end: i });
+    }
+    let ink2 = new Uint32Array(h2 + 1);
+    for (let i = 0; i < h2; i++) ink2[i + 1] = ink2[i] + 1 - paper[i];
+    for (let pages = maxPages2; pages >= 2; pages--) {
+      if (ratio / pages > maxRatio || runs.length < pages - 1) continue;
+      let span = h2 / pages, positions = [], last = 0;
+      for (let p = 1; p < pages; p++) {
+        let target = span * p, gap = runs.find(({ start, end }) => start < target - span * 0.018 && end > target + span * 0.018);
+        if (!gap) break;
+        let width2 = gap.end - gap.start, mid = (gap.end + gap.start) / 2;
+        if (width2 < span * 0.078 || width2 > span * 0.48 || Math.abs(mid - target) > span * 0.055) break;
+        let pos = Math.round(Math.abs(mid - target) <= width2 * 0.18 ? mid : target);
+        if (ink2[pos] - ink2[last] < span * 0.035) break;
+        positions.push(pos), last = pos;
+      }
+      if (positions.length === pages - 1 && ink2[h2] - ink2[last] >= span * 0.035) return positions;
+    }
+    return [];
+  }
+  function detectPageGaps(image2) {
+    let { naturalWidth: w8, naturalHeight: h2 } = image2;
+    if (!w8 || !h2 || w8 * h2 > 48e6) throw Error("Unsupported image dimensions");
+    if (w8 < 24 || h2 < 24) return { x: [], y: [] };
+    let horizontal = profile(image2, !1), vertical = profile(image2, !0);
+    function cuts(axis, other) {
+      let { distinct, length, h: h3 } = axis;
+      return (distinct.length ? distinct.map((b) => b.mid) : whiteGaps(axis, other.distinct.length + 1)).map((center) => Math.round(center * length / h3));
+    }
+    return { x: cuts(vertical, horizontal), y: cuts(horizontal, vertical) };
+  }
+
   // js/image-cuts.js
   var messages2 = {
     enable: ["一張圖片分成多頁", "Split images into pages", "画像を複数ページに分割"],
-    intro: ["手動加入水平或垂直分割線", "Add horizontal or vertical cuts by hand", "水平・垂直の分割線を手動で追加"],
+    intro: ["自動偵測間隔或手動加線", "Detect page gaps or add lines manually", "ページの間隔を自動検出、または手動で線を追加"],
+    detect: ["自動偵測分割線", "Detect page gaps", "分割線を自動検出"],
+    detectHelp: ["尋找這張圖的水平與垂直間隔，保留已有的線。", "Find horizontal and vertical gaps in this image. Keep existing lines.", "この画像の縦横の余白を検出します。既存の線は残ります。"],
+    busy: ["正在偵測頁面間隔…", "Looking for page gaps…", "ページの間隔を検出中…"],
+    done: ["已加 {n} 條線，可拖曳微調或復原。", "Added {n} lines. Drag to adjust or choose Undo.", "分割線を {n} 本追加しました。ドラッグで調整できます。"],
+    one: ["已加 1 條線，可拖曳微調或復原。", "Added one line. Drag to adjust or choose Undo.", "分割線を 1 本追加しました。ドラッグで調整できます。"],
+    none: ["找不到明顯的頁面間隔。請點圖手動加線。", "No clear page gaps found. Tap the image to add lines.", "明確な間隔が見つかりません。画像をタップして線を追加してください。"],
+    unchanged: ["沒有新的間隔。已保留原有分割線。", "No new gaps. Existing lines were kept.", "新しい間隔はありません。既存の線はそのままです。"],
+    overflow: ["分割後會超過 100 頁，未加線。請手動分割。", "More than 100 pages would result. No lines added. Place lines manually.", "100 ページを超えるため追加できません。手動で線を追加してください。"],
+    detectError: ["無法偵測，請點圖手動加線。", "Detection failed. Tap the image to place lines manually.", "検出できませんでした。手動で線を追加してください。"],
     choose: ["先加入圖片，再點選要分割的位置。", "Add an image, then tap to place a cut.", "画像を追加してから分割する位置をタップしてください。"],
     previous: ["上一張", "Previous image", "前の画像"],
     next: ["下一張", "Next image", "次の画像"],
@@ -48286,7 +48411,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     registerMessages(locale, "cuts", Object.fromEntries(Object.entries(messages2).map(([k, v]) => [k, v[index]])));
   var tr = (key2, params) => t("cuts." + key2, params), find = (id2) => document.getElementById("imageCuts" + id2), count = (cuts) => cuts ? (cuts.x.length + 1) * (cuts.y.length + 1) : 1, clamp4 = (v, a, b) => Math.max(a, Math.min(b, v)), axisName = (axis) => axis === "x" ? "vertical" : "horizontal", empty = (order) => ({ x: [], y: [], order: order || "ltr" });
   function initImageCuts({ state: state3, changed, showPage }) {
-    let root = find(""), enabled = !1, activeId, entries = /* @__PURE__ */ new WeakMap(), controls = {}, drag, selected2, view, axis = "y", file, layout2, zoom = 1, loaded = !1, observer2, oldFiles = [], targetPage = 0, stored = (f2) => entries.get(f2)?.cuts, size3 = (dir) => dir === "x" ? view.width : view.height, offset = () => state3.files.slice(0, state3.files.indexOf(file)).reduce((n2, f2) => n2 + count(stored(f2)), 0), ready = () => loaded && enabled && !state3.busy && !state3.loading, coords3 = (dir) => layout2.cuts[dir].map((v) => Math.round(v * size3(dir))), bounds2 = (dir, i) => {
+    let root = find(""), enabled = !1, activeId, entries = /* @__PURE__ */ new WeakMap(), controls = {}, drag, selected2, view, pending2, axis = "y", file, layout2, zoom = 1, loaded = !1, observer2, oldFiles = [], targetPage = 0, stored = (f2) => entries.get(f2)?.cuts, size3 = (dir) => dir === "x" ? view.width : view.height, offset = () => state3.files.slice(0, state3.files.indexOf(file)).reduce((n2, f2) => n2 + count(stored(f2)), 0), ready = () => loaded && enabled && !state3.busy && !state3.loading, coords3 = (dir) => layout2.cuts[dir].map((v) => Math.round(v * size3(dir))), bounds2 = (dir, i) => {
       let list = coords3(dir);
       return [i ? list[i - 1] + 1 : 1, (list[i + 1] ?? size3(dir)) - 1];
     }, summary = () => {
@@ -48296,6 +48421,51 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function message(key2, values) {
       let el4 = find("Message");
       el4.textContent = key2 ? tr(key2, values) : "", el4.hidden = !key2;
+    }
+    let origins = /* @__PURE__ */ new WeakMap();
+    function guides(dir) {
+      let values = layout2.cuts[dir], source = origins.get(values);
+      return coords3(dir).map((px9, i) => ({ px: px9, origin: source?.[i] }));
+    }
+    function positions(dir, lines) {
+      let values = lines.map((line) => line.px / size3(dir));
+      return origins.set(values, lines.map((line) => line.origin)), values;
+    }
+    function detection(state4 = "", n2) {
+      let el4 = find("Detection"), key2 = { error: "detectError", limit: "overflow", done: n2 === 1 ? "one" : "done" }[state4] || state4;
+      el4.hidden = !state4, el4.dataset.state = state4, el4.textContent = key2 ? tr(key2, { n: n2 }) : "", find("Hint").hidden = !!state4;
+    }
+    async function detect() {
+      if (!ready() || drag || pending2) return;
+      let img = find("Bitmap").firstChild, token = {};
+      if (pending2 = token, message(), detection("busy"), refresh2(), await new Promise((resolve) => setTimeout(resolve, 24)), pending2 !== token) return;
+      if (pending2 = null, refresh2(), !ready() || drag || img !== find("Bitmap").firstChild) {
+        detection();
+        return;
+      }
+      let gaps;
+      try {
+        gaps = detectPageGaps(img);
+      } catch {
+        detection("error");
+        return;
+      }
+      let next = { ...layout2.cuts }, added = 0, focus;
+      for (let dir of ["y", "x"]) {
+        let lines = guides(dir), nearby = Math.max(3, Math.round(Math.min(view.width, view.height) * 0.02));
+        for (let px9 of gaps[dir])
+          lines.some((line) => line.origin === px9 || Math.abs(line.px - px9) <= nearby) || (lines.push({ px: px9, origin: px9 }), focus ??= { dir, px: px9 }, added++);
+        lines.sort((a, b) => a.px - b.px), focus?.dir === dir && (focus.i = lines.findIndex((line) => line.px === focus.px)), next[dir] = positions(dir, lines);
+      }
+      if (!added) {
+        detection(gaps.x.length + gaps.y.length ? "unchanged" : "none");
+        return;
+      }
+      if (count(next) > 100) {
+        detection("limit");
+        return;
+      }
+      mode(focus.dir), commit(next, focus), detection("done", added);
     }
     function button6(host, key2, fn, label4, tooltip) {
       let control = mountComponent("BasicButton", find(host), {
@@ -48318,7 +48488,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let index = state3.files.indexOf(file);
       controls.previous.setDisabled(locked || index === 0), controls.next.setDisabled(locked || index < 0 || index === state3.files.length - 1), controls.source.setDisabled(locked || state3.files.length === 1);
       for (let k of ["horizontal", "vertical", "bisect", "order"]) controls[k].setDisabled(!ready());
-      if (controls.clear.setDisabled(!ready() || count(layout2.cuts) === 1), controls.undo.setDisabled(!ready() || !layout2.undo.length), controls.up.setDisabled(!ready() || zoom >= 4), controls.down.setDisabled(!ready() || zoom <= 1), find("Adjust").hidden = !selected2, selected2 && loaded) {
+      if (controls.detect.setDisabled(!ready() || !!pending2), controls.clear.setDisabled(!ready() || count(layout2.cuts) === 1), controls.undo.setDisabled(!ready() || !layout2.undo.length), controls.up.setDisabled(!ready() || zoom >= 4), controls.down.setDisabled(!ready() || zoom <= 1), find("Adjust").hidden = !selected2, selected2 && loaded) {
         let { dir, i } = selected2, [a, b] = bounds2(dir, i), v = coords3(dir)[i];
         controls.position.input.disabled = locked, controls.left.setDisabled(locked || v <= a), controls.right.setDisabled(locked || v >= b), controls.delete.setDisabled(locked);
       }
@@ -48366,7 +48536,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       position2(), summary(), refresh2();
     }
     function commit(next, focus = null, previous = layout2.cuts) {
-      next !== previous && (layout2.undo.push(previous), layout2.undo.length > 50 && layout2.undo.shift(), layout2.cuts = next, selected2 = focus, targetPage = 0, message(), draw2(), changed());
+      next !== previous && (pending2 = null, detection(), layout2.undo.push(previous), layout2.undo.length > 50 && layout2.undo.shift(), layout2.cuts = next, selected2 = focus, targetPage = 0, message(), draw2(), changed());
     }
     function add(dir, value2) {
       if (!ready()) return;
@@ -48375,12 +48545,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         message("invalid");
         return;
       }
-      let sorted = [...list, value2].sort((a, b) => a - b), next = { ...layout2.cuts, [dir]: sorted.map((n2) => n2 / size3(dir)) };
+      let sorted = [...guides(dir), { px: value2 }].sort((a, b) => a.px - b.px), next = { ...layout2.cuts, [dir]: positions(dir, sorted) };
       if (count(next) > 100) {
         message("max");
         return;
       }
-      commit(next, { dir, i: sorted.indexOf(value2) });
+      commit(next, { dir, i: sorted.findIndex((line) => line.px === value2) });
     }
     function bisect() {
       let edges = [0, ...coords3(axis), size3(axis)], best = 0, middle;
@@ -48393,11 +48563,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function removeLine() {
       if (!selected2 || !ready()) return;
       let { dir, i } = selected2;
-      commit({ ...layout2.cuts, [dir]: layout2.cuts[dir].filter((_, n2) => n2 !== i) });
+      commit({ ...layout2.cuts, [dir]: positions(dir, guides(dir).filter((_, n2) => n2 !== i)) });
     }
     function shifted(dir, i, v) {
       let values = layout2.cuts[dir].slice();
-      return values[i] = v / size3(dir), { ...layout2.cuts, [dir]: values };
+      values[i] = v / size3(dir);
+      let source = origins.get(layout2.cuts[dir]);
+      return source && origins.set(values, source), { ...layout2.cuts, [dir]: values };
     }
     function moveTo(value2) {
       if (!selected2 || !ready()) return;
@@ -48414,7 +48586,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       moveTo(clamp4(coords3(dir)[i] + by, ...bounds2(dir, i)));
     }
     function undo() {
-      layout2.undo.length && (layout2.cuts = layout2.undo.pop(), selected2 = null, targetPage = 0, controls.order.setValue(layout2.cuts.order), message(), draw2(), changed());
+      layout2.undo.length && (pending2 = null, detection(), layout2.cuts = layout2.undo.pop(), selected2 = null, targetPage = 0, controls.order.setValue(layout2.cuts.order), message(), draw2(), changed());
     }
     function onLine(el4) {
       return { dir: el4.dataset.cutLine, i: Number(el4.dataset.index) };
@@ -48501,7 +48673,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function select3(id2) {
       let current = state3.files.find((f2) => f2.id === id2) || state3.files[0];
       if (!current) return;
-      discardDrag(), file = current, activeId = file.id, selected2 = null, zoom = 1, loaded = !1, targetPage = 0, entries.has(file) || entries.set(file, { cuts: empty(), undo: [] }), layout2 = entries.get(file), controls.order.setValue(layout2.cuts.order), controls.source.setValue(activeId), summary(), refresh2(), message("load");
+      discardDrag(), detection(), file = current, activeId = file.id, selected2 = null, zoom = 1, loaded = !1, targetPage = 0, entries.has(file) || entries.set(file, { cuts: empty(), undo: [] }), layout2 = entries.get(file), controls.order.setValue(layout2.cuts.order), controls.source.setValue(activeId), summary(), refresh2(), message("load");
       let img = new Image(), stage2 = find("Stage");
       stage2.hidden = !0, img.draggable = !1, img.alt = file.name, img.dataset.userContent = "", find("Bitmap").replaceChildren(img), find("Lines").replaceChildren(), destroyWithin(find("Cells")), find("Cells").replaceChildren(), img.onload = () => {
         img !== find("Bitmap")?.firstChild || !enabled || (view = { width: img.naturalWidth, height: img.naturalHeight }, loaded = !0, message(), stage2.hidden = !1, scale(), find("Surface").scrollTo(0, 0), draw2());
@@ -48510,7 +48682,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }, img.src = file.url;
     }
     function discardDrag() {
-      drag && (layout2.cuts = drag.before), drag = null;
+      pending2 = null, drag && (layout2.cuts = drag.before), drag = null;
     }
     function build() {
       if (root.innerHTML = `
@@ -48520,11 +48692,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           <div class="cut-picker" id="imageCutsSource" data-user-content></div>
           <div id="imageCutsArrows"></div>
         </div>
+        <div id="imageCutsAuto"></div>
         <div class="cut-bar">
           <div id="imageCutsAxes" role="group"></div>
           <div id="imageCutsTools"></div>
         </div>
         <p class="help" id="imageCutsHint"></p>
+        <p class="help" id="imageCutsDetection" role="status" hidden></p>
         <div id="imageCutsSurface">
           <div id="imageCutsStage" hidden>
             <div id="imageCutsBitmap"></div>
@@ -48554,7 +48728,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let f2 = state3.files[state3.files.indexOf(file) + delta];
         f2 && go(f2.id);
       };
-      button6("Arrows", "previous", () => step(-1), "‹"), button6("Arrows", "next", () => step(1), "›"), find("Nav").hidden = state3.files.length < 2;
+      button6("Arrows", "previous", () => step(-1), "‹"), button6("Arrows", "next", () => step(1), "›"), find("Nav").hidden = state3.files.length < 2, button6("Auto", "detect", detect, void 0, "detectHelp");
       for (let dir of ["y", "x"]) button6("Axes", axisName(dir), () => mode(dir));
       mode(axis), button6("Tools", "bisect", bisect, void 0, "bisectHelp"), button6("Tools", "undo", undo), button6("Tools", "clear", () => commit(empty(layout2.cuts.order))), button6("Step", "left", () => nudge(-1), "−");
       let input2 = (controls.position = mountComponent("TextInput", find("Step"), { type: "number", width: "100%", autocomplete: "off" })).input;
@@ -55239,7 +55413,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       };
     });
   }
-  function profile(value2) {
+  function profile2(value2) {
     if (value2 == null) return empty2();
     let { enabled, entries } = value2;
     if (typeof enabled != "boolean") throw new TypeError("Invalid preferences");
@@ -55252,8 +55426,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let key2 = new URL(".", location.href).href, tx2 = db.transaction("profiles", update ? "readwrite" : "readonly"), store = tx2.objectStore("profiles"), read2 = store.get(key2), next;
         tx2.oncomplete = () => resolve(next), tx2.onabort = () => reject(unavailable()), read2.onsuccess = () => {
           try {
-            let previous = profile(read2.result);
-            next = update ? profile(update(previous)) : previous, update && (!next.enabled && !next.entries.length ? store.delete(key2) : store.put(next, key2));
+            let previous = profile2(read2.result);
+            next = update ? profile2(update(previous)) : previous, update && (!next.enabled && !next.entries.length ? store.delete(key2) : store.put(next, key2));
           } catch (error) {
             reject(error), tx2.abort();
           }
@@ -55277,7 +55451,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           if (error instanceof RangeError || error instanceof TypeError) throw error;
           storageFailed = !0;
         }
-      return storageFailed && update && (fallback = profile(update(structuredClone(fallback)))), { ...structuredClone(fallback), persistent: !storageFailed };
+      return storageFailed && update && (fallback = profile2(update(structuredClone(fallback)))), { ...structuredClone(fallback), persistent: !storageFailed };
     }, task = pending.then(run2);
     return pending = task.catch(() => {
     }), task;
@@ -55855,11 +56029,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         if (file.size > 4 * MiB3) throw Error(copy5("invalid"));
         let data = JSON.parse(await file.text());
         if (session !== active2 || controller) return;
-        let profile2 = data?.kind === "pdf4agent-profile";
-        if (profile2 && sensitive2) throw Error(copy5("planOnly"));
-        if (profile2 && (data.version !== 1 || !data.dictionary || Object.keys(data).some((k) => !["version", "kind", "plan", "dictionary"].includes(k)))) throw Error(copy5("invalid"));
-        let plan = validatePlan(profile2 ? data.plan : data, getLanguage());
-        if (profile2 && !await importPersonalDictionary(data.dictionary) || session !== active2 || controller) return;
+        let profile3 = data?.kind === "pdf4agent-profile";
+        if (profile3 && sensitive2) throw Error(copy5("planOnly"));
+        if (profile3 && (data.version !== 1 || !data.dictionary || Object.keys(data).some((k) => !["version", "kind", "plan", "dictionary"].includes(k)))) throw Error(copy5("invalid"));
+        let plan = validatePlan(profile3 ? data.plan : data, getLanguage());
+        if (profile3 && !await importPersonalDictionary(data.dictionary) || session !== active2 || controller) return;
         active2.steps = plan.steps, active2.selected = 0, active2.packs = {}, changed(), renderSteps(), tell(copy5("ready"));
       } catch (error) {
         active2 === session && tell(error instanceof SyntaxError ? copy5("invalid") : error.message, !0);

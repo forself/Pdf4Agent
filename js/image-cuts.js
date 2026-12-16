@@ -1,8 +1,18 @@
 import {mountComponent,registerMessages,destroyWithin,t} from './bricks-ui.js';
+import {detectPageGaps} from './image-gaps.js';
 
 const messages={
   enable:['一張圖片分成多頁','Split images into pages','画像を複数ページに分割'],
-  intro:['手動加入水平或垂直分割線','Add horizontal or vertical cuts by hand','水平・垂直の分割線を手動で追加'],
+  intro:['自動偵測間隔或手動加線','Detect page gaps or add lines manually','ページの間隔を自動検出、または手動で線を追加'],
+  detect:['自動偵測分割線','Detect page gaps','分割線を自動検出'],
+  detectHelp:['尋找這張圖的水平與垂直間隔，保留已有的線。','Find horizontal and vertical gaps in this image. Keep existing lines.','この画像の縦横の余白を検出します。既存の線は残ります。'],
+  busy:['正在偵測頁面間隔…','Looking for page gaps…','ページの間隔を検出中…'],
+  done:['已加 {n} 條線，可拖曳微調或復原。','Added {n} lines. Drag to adjust or choose Undo.','分割線を {n} 本追加しました。ドラッグで調整できます。'],
+  one:['已加 1 條線，可拖曳微調或復原。','Added one line. Drag to adjust or choose Undo.','分割線を 1 本追加しました。ドラッグで調整できます。'],
+  none:['找不到明顯的頁面間隔。請點圖手動加線。','No clear page gaps found. Tap the image to add lines.','明確な間隔が見つかりません。画像をタップして線を追加してください。'],
+  unchanged:['沒有新的間隔。已保留原有分割線。','No new gaps. Existing lines were kept.','新しい間隔はありません。既存の線はそのままです。'],
+  overflow:['分割後會超過 100 頁，未加線。請手動分割。','More than 100 pages would result. No lines added. Place lines manually.','100 ページを超えるため追加できません。手動で線を追加してください。'],
+  detectError:['無法偵測，請點圖手動加線。','Detection failed. Tap the image to place lines manually.','検出できませんでした。手動で線を追加してください。'],
   choose:['先加入圖片，再點選要分割的位置。','Add an image, then tap to place a cut.','画像を追加してから分割する位置をタップしてください。'],
   previous:['上一張','Previous image','前の画像'],next:['下一張','Next image','次の画像'],
   source:['編輯圖片','Edit image','編集する画像'],
@@ -48,7 +58,7 @@ export function initImageCuts({state,changed,showPage}){
   const root=find('');
   // Each image owns an immutable layout independent of the order of the file list.
   let enabled=false,activeId,entries=new WeakMap(),controls={},drag,selected,view;
-  let axis='y',file,layout,zoom=1,loaded=false,observer,oldFiles=[],targetPage=0;
+  let pending,axis='y',file,layout,zoom=1,loaded=false,observer,oldFiles=[],targetPage=0;
   const stored=f=>entries.get(f)?.cuts;
   const size=dir=>dir==='x'?view.width:view.height;
   const offset=()=>state.files.slice(0,state.files.indexOf(file)).reduce((n,f)=>n+count(stored(f)),0);
@@ -65,6 +75,63 @@ export function initImageCuts({state,changed,showPage}){
   function message(key,values){
     const el=find('Message');
     el.textContent=key?tr(key,values):'';el.hidden=!key;
+  }
+  // Keep a guide's original detected pixel even after a manual move. Attach
+  // these to immutable axis arrays so undo, reordering and file switches keep
+  // the association without changing the PDF engine's {x,y,order} schema.
+  const origins=new WeakMap();
+  function guides(dir){
+    const values=layout.cuts[dir],source=origins.get(values);
+    return coords(dir).map((px,i)=>({px,origin:source?.[i]}));
+  }
+  function positions(dir,lines){
+    const values=lines.map(line=>line.px/size(dir));
+    origins.set(values,lines.map(line=>line.origin));
+    return values;
+  }
+  function detection(state='',n){
+    const el=find('Detection');
+    const keys={error:'detectError',limit:'overflow',done:n===1?'one':'done'};
+    const key=keys[state]||state;
+    el.hidden=!state;el.dataset.state=state;
+    el.textContent=key?tr(key,{n}):'';
+    find('Hint').hidden=!!state;
+  }
+  async function detect(){
+    if(!ready()||drag||pending)return;
+    const img=find('Bitmap').firstChild,token={};
+    pending=token;
+    message();detection('busy');refresh();
+    // Let the busy state paint before reading the bitmap. Navigating away
+    // or starting an edit invalidates this request.
+    await new Promise(resolve=>setTimeout(resolve,24));
+    if(pending!==token)return;
+    pending=null;
+    refresh();
+    if(!ready()||drag||img!==find('Bitmap').firstChild){detection();return;}
+    let gaps;
+    try{gaps=detectPageGaps(img);}
+    catch{detection('error');return;}
+    const next={...layout.cuts};
+    let added=0,focus;
+    for(const dir of ['y','x']){
+      const lines=guides(dir);
+      const nearby=Math.max(3,Math.round(Math.min(view.width,view.height)*.02));
+      for(const px of gaps[dir]){
+        if(lines.some(line=>line.origin===px||Math.abs(line.px-px)<=nearby))continue;
+        lines.push({px,origin:px});
+        focus??={dir,px};
+        added++;
+      }
+      lines.sort((a,b)=>a.px-b.px);
+      if(focus?.dir===dir)focus.i=lines.findIndex(line=>line.px===focus.px);
+      next[dir]=positions(dir,lines);
+    }
+    if(!added){detection(gaps.x.length+gaps.y.length?'unchanged':'none');return;}
+    if(count(next)>100){detection('limit');return;}
+    mode(focus.dir);
+    commit(next,focus);
+    detection('done',added);
   }
   function button(host,key,fn,label,tooltip){
     const control=mountComponent('BasicButton',find(host),{type:'custom',variant:'plain',showIcon:false,
@@ -91,6 +158,7 @@ export function initImageCuts({state,changed,showPage}){
     controls.next.setDisabled(locked||index<0||index===state.files.length-1);
     controls.source.setDisabled(locked||state.files.length===1);
     for(const k of ['horizontal','vertical','bisect','order'])controls[k].setDisabled(!ready());
+    controls.detect.setDisabled(!ready()||!!pending);
     controls.clear.setDisabled(!ready()||count(layout.cuts)===1);
     controls.undo.setDisabled(!ready()||!layout.undo.length);
     controls.up.setDisabled(!ready()||zoom>=4);
@@ -169,6 +237,7 @@ export function initImageCuts({state,changed,showPage}){
   }
   function commit(next,focus=null,previous=layout.cuts){
     if(next===previous)return;
+    pending=null;detection();
     layout.undo.push(previous);
     if(layout.undo.length>50)layout.undo.shift();
     layout.cuts=next;selected=focus;targetPage=0;
@@ -178,10 +247,10 @@ export function initImageCuts({state,changed,showPage}){
     if(!ready())return;
     const list=coords(dir);
     if(value<=0||value>=size(dir)||list.includes(value)){message('invalid');return;}
-    const sorted=[...list,value].sort((a,b)=>a-b);
-    const next={...layout.cuts,[dir]:sorted.map(n=>n/size(dir))};
+    const sorted=[...guides(dir),{px:value}].sort((a,b)=>a.px-b.px);
+    const next={...layout.cuts,[dir]:positions(dir,sorted)};
     if(count(next)>100){message('max');return;}
-    commit(next,{dir,i:sorted.indexOf(value)});
+    commit(next,{dir,i:sorted.findIndex(line=>line.px===value)});
   }
   function bisect(){
     const edges=[0,...coords(axis),size(axis)];
@@ -195,11 +264,13 @@ export function initImageCuts({state,changed,showPage}){
   function removeLine(){
     if(!selected||!ready())return;
     const {dir,i}=selected;
-    commit({...layout.cuts,[dir]:layout.cuts[dir].filter((_,n)=>n!==i)});
+    commit({...layout.cuts,[dir]:positions(dir,guides(dir).filter((_,n)=>n!==i))});
   }
   function shifted(dir,i,v){
     const values=layout.cuts[dir].slice();
     values[i]=v/size(dir);
+    const source=origins.get(layout.cuts[dir]);
+    if(source)origins.set(values,source);
     return {...layout.cuts,[dir]:values};
   }
   function moveTo(value){
@@ -218,6 +289,7 @@ export function initImageCuts({state,changed,showPage}){
   }
   function undo(){
     if(!layout.undo.length)return;
+    pending=null;detection();
     layout.cuts=layout.undo.pop();selected=null;targetPage=0;
     controls.order.setValue(layout.cuts.order);
     message();draw();changed();
@@ -305,6 +377,7 @@ export function initImageCuts({state,changed,showPage}){
     const current=state.files.find(f=>f.id===id)||state.files[0];
     if(!current)return;
     discardDrag();
+    detection();
     file=current;activeId=file.id;selected=null;zoom=1;loaded=false;targetPage=0;
     if(!entries.has(file))entries.set(file,{cuts:empty(),undo:[]});
     layout=entries.get(file);
@@ -325,6 +398,7 @@ export function initImageCuts({state,changed,showPage}){
     img.src=file.url;
   }
   function discardDrag(){
+    pending=null;
     if(drag)layout.cuts=drag.before;
     drag=null;
   }
@@ -336,11 +410,13 @@ export function initImageCuts({state,changed,showPage}){
           <div class="cut-picker" id="imageCutsSource" data-user-content></div>
           <div id="imageCutsArrows"></div>
         </div>
+        <div id="imageCutsAuto"></div>
         <div class="cut-bar">
           <div id="imageCutsAxes" role="group"></div>
           <div id="imageCutsTools"></div>
         </div>
         <p class="help" id="imageCutsHint"></p>
+        <p class="help" id="imageCutsDetection" role="status" hidden></p>
         <div id="imageCutsSurface">
           <div id="imageCutsStage" hidden>
             <div id="imageCutsBitmap"></div>
@@ -375,6 +451,7 @@ export function initImageCuts({state,changed,showPage}){
     button('Arrows','previous',()=>step(-1),'‹');
     button('Arrows','next',()=>step(1),'›');
     find('Nav').hidden=state.files.length<2;
+    button('Auto','detect',detect,undefined,'detectHelp');
     for(const dir of ['y','x'])button('Axes',axisName(dir),()=>mode(dir));
     mode(axis);
     button('Tools','bisect',bisect,undefined,'bisectHelp');
