@@ -1,0 +1,185 @@
+{
+  "license": "Apache-2.0",
+  "publisher": "DOCSAID",
+  "checksums": "https://docsaid.org/catalog/SHA256SUMS.txt",
+  "onnxRuntimeCommit": "f217402897f40ebba457e2421bc0a4702771968e",
+  "encoding": "gzip+base64",
+  "dest": "vendor/scan/docaligner.js",
+  "assets": [
+    {
+      "path": "runtime/ort.wasm.min.js",
+      "version": "1.22.0",
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.wasm.min.js",
+      "sha256": "65e09376df69107e881b5c34d2d37aed333a366b6d941073ec518168e269b87d",
+      "bytes": 48327,
+      "key": "ortJS"
+    },
+    {
+      "path": "runtime/ort-wasm-simd-threaded.mjs",
+      "version": "1.22.0",
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.mjs",
+      "sha256": "30dd851d9c00622940500f71ddd2ff8820c5cb65270816080175b958705385a8",
+      "bytes": 20856,
+      "key": "wasmLoader"
+    },
+    {
+      "path": "runtime/ort-wasm-simd-threaded.wasm",
+      "version": "1.22.0",
+      "url": "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort-wasm-simd-threaded.wasm",
+      "sha256": "71aef04959c5c1b6de461b6538e2058e306610034a85aad2742d0c7fd4533fe4",
+      "bytes": 11210254,
+      "key": "wasmBinary"
+    },
+    {
+      "path": "lcnet100_h_e_bifpn_256_fp32.onnx",
+      "key": "model",
+      "bytes": 4767987,
+      "sha256": "f4117b786e3a18470f3865c93f3c2bd69d9b998edd60f385574a5c665e79594e",
+      "url": "https://docsaid.org/downloads/docaligner/f4117b786e3a1847/lcnet100_h_e_bifpn_256_fp32.onnx"
+    }
+  ],
+  "notices": [
+    {
+      "local": "licenses/scan/DocAligner-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+      "url": "https://docsaid.org/licenses/docaligner-Apache-2.0.txt"
+    },
+    {
+      "path": "licenses/ONNXRuntime-LICENSE.txt",
+      "version": "1.22.0",
+      "url": "https://cdn.jsdelivr.net/gh/microsoft/onnxruntime@v1.22.0/LICENSE",
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c",
+      "bytes": 1073,
+      "local": "licenses/handwriting-pack/ONNXRuntime-LICENSE.txt"
+    },
+    {
+      "path": "licenses/ONNXRuntime-ThirdPartyNotices.txt",
+      "version": "1.22.0",
+      "url": "https://cdn.jsdelivr.net/gh/microsoft/onnxruntime@v1.22.0/ThirdPartyNotices.txt",
+      "sha256": "e9e90971a8e75a9a8ac0c6412e29c1202d079998389915aa485f46c816c3b4cc",
+      "bytes": 326866,
+      "local": "licenses/handwriting-pack/ONNXRuntime-ThirdPartyNotices.txt"
+    },
+    {
+      "path": "licenses/Emscripten-LICENSE.txt",
+      "version": "4.0.4",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.4/LICENSE",
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86",
+      "bytes": 5093,
+      "local": "licenses/handwriting-pack/Emscripten-LICENSE.txt"
+    },
+    {
+      "path": "licenses/musl-COPYRIGHT.txt",
+      "version": "4.0.4",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.4/system/lib/libc/musl/COPYRIGHT",
+      "sha256": "f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af",
+      "bytes": 6204,
+      "local": "licenses/handwriting-pack/musl-COPYRIGHT.txt"
+    },
+    {
+      "path": "licenses/libcxx-LICENSE.txt",
+      "version": "4.0.4",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.4/system/lib/libcxx/LICENSE.TXT",
+      "sha256": "539dd7aed86e8a4f12cbdd0e6c50c189c7d74847e4fecc64ce2c6ee3a01da38b",
+      "bytes": 16703,
+      "local": "licenses/handwriting-pack/libcxx-LICENSE.txt"
+    },
+    {
+      "path": "licenses/libcxxabi-LICENSE.txt",
+      "version": "4.0.4",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.4/system/lib/libcxxabi/LICENSE.TXT",
+      "sha256": "e2b35be49f7284a45b7baca8fc7b3ab7440e7902392b2528a457816b5bb2a15c",
+      "bytes": 16706,
+      "local": "licenses/handwriting-pack/libcxxabi-LICENSE.txt"
+    },
+    {
+      "path": "licenses/compiler-rt-LICENSE.txt",
+      "version": "4.0.4",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.4/system/lib/compiler-rt/LICENSE.TXT",
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d",
+      "bytes": 16708,
+      "local": "licenses/handwriting-pack/compiler-rt-LICENSE.txt"
+    },
+    {
+      "path": "licenses/libunwind-LICENSE.txt",
+      "version": "4.0.4",
+      "url": "https://raw.githubusercontent.com/emscripten-core/emscripten/4.0.4/system/lib/libunwind/LICENSE.TXT",
+      "sha256": "b5efebcaca80879234098e52d1725e6d9eb8fb96a19fce625d39184b705f7b6d",
+      "bytes": 16706,
+      "local": "licenses/handwriting-pack/libunwind-LICENSE.txt"
+    },
+    {
+      "path": "sources/ORT-build-deps.txt",
+      "version": "f217402897f40ebba457e2421bc0a4702771968e",
+      "url": "https://raw.githubusercontent.com/VOICEVOX/onnxruntime/f217402897f40ebba457e2421bc0a4702771968e/cmake/deps.txt",
+      "sha256": "468529b3ae2d75569da5002aa21d79f3e0a673ba12e5742ec77cd12fb7309510",
+      "bytes": 6961,
+      "local": "licenses/handwriting-pack/ORT-build-deps.txt"
+    },
+    {
+      "path": "sources/ORT-eigen.cmake.txt",
+      "version": "f217402897f40ebba457e2421bc0a4702771968e",
+      "url": "https://raw.githubusercontent.com/VOICEVOX/onnxruntime/f217402897f40ebba457e2421bc0a4702771968e/cmake/external/eigen.cmake",
+      "sha256": "663b248776b2e7fd38063caa817016c0a6b477351d104141e3f5afae407f0ec2",
+      "bytes": 421,
+      "local": "licenses/handwriting-pack/ORT-eigen.cmake.txt"
+    },
+    {
+      "path": "sources/ORT-eigen-vcpkg.cmake.txt",
+      "version": "f217402897f40ebba457e2421bc0a4702771968e",
+      "url": "https://raw.githubusercontent.com/VOICEVOX/onnxruntime/f217402897f40ebba457e2421bc0a4702771968e/cmake/vcpkg-ports/eigen3/portfile.cmake",
+      "sha256": "fb2304afbb8f71650c255926732de8aa6f55f7dba9abcf3a318b741f794fd402",
+      "bytes": 1495,
+      "local": "licenses/handwriting-pack/ORT-eigen-vcpkg.cmake.txt"
+    },
+    {
+      "path": "sources/Eigen-source.zip",
+      "version": "1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+      "url": "https://gitlab.com/libeigen/eigen/-/archive/1d8b82b0740839c0de7f1242a3585e3390ff5f33/eigen-1d8b82b0740839c0de7f1242a3585e3390ff5f33.zip",
+      "sha256": "0a11e4f71593a1335cae38c4847bb9f36e1b700148c0d257abfca9df802115c2",
+      "bytes": 4080693,
+      "local": "licenses/scan/sources/Eigen-source.zip"
+    },
+    {
+      "path": "sources/onnxruntime/include/onnxruntime/core/platform/Barrier.h",
+      "url": "https://raw.githubusercontent.com/VOICEVOX/onnxruntime/f217402897f40ebba457e2421bc0a4702771968e/include/onnxruntime/core/platform/Barrier.h",
+      "version": "f217402897f40ebba457e2421bc0a4702771968e",
+      "sha256": "536e79c70c3f9420209793aeff41d923f174b9803fb5872b8bd356859a5abc18",
+      "bytes": 2273,
+      "local": "licenses/scan/sources/onnxruntime/include/onnxruntime/core/platform/Barrier.h"
+    },
+    {
+      "path": "sources/onnxruntime/include/onnxruntime/core/platform/EigenNonBlockingThreadPool.h",
+      "url": "https://raw.githubusercontent.com/VOICEVOX/onnxruntime/f217402897f40ebba457e2421bc0a4702771968e/include/onnxruntime/core/platform/EigenNonBlockingThreadPool.h",
+      "version": "f217402897f40ebba457e2421bc0a4702771968e",
+      "sha256": "c893ba94e62bccd4650ca9f7927e319c809a7d5c5758eda3987ae0d92c6449b9",
+      "bytes": 68514,
+      "local": "licenses/scan/sources/onnxruntime/include/onnxruntime/core/platform/EigenNonBlockingThreadPool.h"
+    },
+    {
+      "path": "sources/date/date.h",
+      "url": "https://raw.githubusercontent.com/HowardHinnant/date/v3.0.1/include/date/date.h",
+      "version": "v3.0.1",
+      "sha256": "ad4ffca8557853cc4960767a57d91a7f4dd8088f040ef6fd673f6f8660a85f33",
+      "bytes": 236086,
+      "local": "licenses/scan/sources/date/date.h"
+    },
+    {
+      "path": "licenses/nlohmann-json-MIT.txt",
+      "version": "v3.11.3",
+      "url": "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/LICENSE.MIT",
+      "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14",
+      "bytes": 1076,
+      "local": "licenses/handwriting-pack/nlohmann-json-MIT.txt"
+    },
+    {
+      "path": "sources/nlohmann/json.hpp",
+      "version": "v3.11.3",
+      "url": "https://raw.githubusercontent.com/nlohmann/json/v3.11.3/single_include/nlohmann/json.hpp",
+      "sha256": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6",
+      "bytes": 919975,
+      "local": "licenses/scan/sources/nlohmann/json.hpp"
+    }
+  ]
+}

@@ -22,10 +22,13 @@
   <link rel="stylesheet" href="css/desk.css">
   <link rel="stylesheet" href="css/dialogs.css">
   <link rel="stylesheet" href="css/workroom.css">
+  <link rel="stylesheet" href="css/scan.css">
   <script src="js/startup.js"></script>
   <script defer data-boot-resource src="vendor/pdf-lib.min.js"></script>
   <script defer data-boot-resource src="vendor/fontkit.umd.min.js"></script>
   <script defer data-boot-resource src="vendor/jszip.min.js"></script>
+  <script defer data-boot-resource src="js/scan-image.js"></script>
+  <script defer data-boot-resource src="js/scan-detector.js"></script>
   <script defer data-boot-resource src="js/pdf-tools.js"></script>
   <script defer data-boot-resource src="js/pdf-security.js"></script>
   <script defer data-boot-resource src="js/pdf-advanced.js"></script>
@@ -61,7 +64,7 @@
       <a class="agent-docs" href="api/README.md" data-i18n="work.agentAPI"></a>
       <button id="helpBtn" class="footer-link" data-i18n="work.help"></button>
       <div class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></div>
-      <div class="sidebar-bottom">Pdf4Agent · v1.11</div>
+      <div class="sidebar-bottom">Pdf4Agent · v1.12</div>
     </div>
   </aside>
   <main id="main" tabindex="-1">
@@ -92,6 +95,7 @@
       <div class="workspace-grid"><div class="file-area">
         <div class="panel upload-panel"><div class="section-title"><h2 data-i18n="work.addFiles"></h2><button id="clearBtn" class="text-button" data-i18n="work.clear"></button></div>
           <label id="dropzone" class="dropzone" tabindex="0" role="button"><span class="upload-icon" aria-hidden="true">↥</span><strong id="uploadTitle" data-i18n="work.selectPdf"></strong><span data-i18n="work.drop"></span><span id="fileHint" class="file-hint" data-i18n="work.pdfHint"></span><input id="fileInput" type="file" accept=".pdf,application/pdf" multiple></label>
+          <section id="scanEditor" hidden aria-labelledby="workTitle"></section>
           <div id="fileList" class="file-list"></div><div class="file-summary" id="fileSummary" data-i18n="work.noFiles"></div>
         </div>
         <div id="previewPanel" class="panel hidden" aria-labelledby="previewTitle">

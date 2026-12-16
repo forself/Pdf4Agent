@@ -2,6 +2,25 @@
 
 日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
 
+## 1.12.0 文件掃描（2026-12-16）
+
+- 在 Chrome 與 Edge 實測本機 `index.html`（瀏覽器離線）及 HTTP 入口。掃描編輯器以繁中、英文及日文檢查 320、390、768、1024、1440 像素視窗。涵蓋觸控按鈕、滑鼠拖曳、放大鏡、方向鍵、還原全圖、重新偵測、旋轉、重拍、排序、刪頁、逐頁濾鏡、整批濾鏡與送交 OCR。核對合併後的頁數和預覽、下載兩份位元組的 SHA-256。
+- 連拍使用 Chromium 模擬攝影機，驗證連拍、撤回、加入及串流停止。使用桌面版瀏覽器的手機尺寸與觸控模擬。未涵蓋實體手機相機、廠商選檔器、iOS 與所有 EXIF 組合。
+- [四角偵測](tests/scan-detector.mjs) 用真實 DocAligner 模型處理四種已知紙邊的合成照片，包含窄票據與低對比背景。在 HTTP 及離線敏感模式下檢查四個角，另以三張單色影像驗證未裁切。最大座標差距約為對應圖片寬或高的 0.33%。這四個案例無法代表一般實拍的準確率。另測取消、重試、卸載、模型資源遺失與隱私監測。
+- [影像演算法](tests/scan-image.mjs) 驗證透視映射、旋轉、透明度、陰影淡化、灰階、黑白、亮暗及模糊警示、異常輸入與取消。[瀏覽器 API 與 MCP](tests/scan-agents.mjs) 使用合成的出貨單與空白頁，從實際 PDF 回讀尺寸與標記像素。手動框選後轉 90 度的結果為 933 × 840 像素。自動偵測這份有邊框的出貨單為 799 × 914，已知紙邊為 840 × 933。自動結果可能裁去部分邊緣，請檢視並微調。未偵測到紙張時保留整頁並回報警告。
+- [掃描介面](tests/scan-ui.mjs) 沿用 Bricks4Agent 元件。Taste Skill 用於檢視層級、對齊、對比與觸控區域。既有應用沒有啟動行銷頁產生器，檢查器為 `GATE: OFF (no build active)`，動態介面採用瀏覽器測試。
+- [隱私檢查](tests/privacy-report.json) 比對網站 472 個及本機 493 個核心檔案，兩個瀏覽器另測原有 31 個離線工具與 HTTP 介面 46 個案例、28 項檢查。授權稽核納入 DocAligner 及推論引擎來源、中英文通知、雜湊與漏件測試。
+
+**Scope.** Chrome and Edge used synthetic flat pages, touch emulation and a generated camera stream. The tests include real model inference, editable corners, local and HTTP processing, API and MCP output readback, and unchanged download bytes. No physical camera or iOS device was tested. On a bordered synthetic delivery note the inferred crop was smaller than the reference page. Always review margins before export.
+
+```sh
+npm run test:scan
+node tests/scan-image.mjs msedge
+node tests/scan-detector.mjs msedge
+node tests/scan-ui.mjs msedge
+node scripts/vendor-scan.mjs --verify
+```
+
 ## 1.11.0 隱私保護與執行環境（2026-12-16）
 
 - [新版操作介面](tests/desk.mjs) 檢查 1440、1024、820、768、390、320 像素視窗，繁中、英文與日文，淺色及深色。測試含工具搜尋、鍵盤操作、清除篩選、分類、觸控大小及頁面寬度。手動檢視首頁、編輯與批次流程畫面，調整深色圖示對比及手機按鈕。Taste Skill 作為既有工具介面的設計參考，未使用其行銷網站產生器。靜態文案檢查不涵蓋動態翻譯。設計工具回報 `GATE: OFF (no build active)`，此專案使用本身的實機瀏覽器測試。

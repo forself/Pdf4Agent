@@ -1,9 +1,10 @@
 import { readFile, writeFile, readdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { readDependencySources, readCorrectionManifest } from './dependency-notices.mjs';
+import { readDependencySources, readCorrectionManifest, readScanManifest } from './dependency-notices.mjs';
 import { pdfLibNotice } from './pdf-lib-attribution.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -121,9 +122,14 @@ for (const item of bricks.software) {
 for (const item of (await json('vendor/office-full/RUNTIME.json')).assets.filter(item => item.bundled && !item.path.includes('LICENSE')))
   npm('vendor/office-full/' + item.path, 'zetajs', '1.2.0', item.archivePath.slice('package/'.length), 'bytes');
 const ownedOfficeFiles = new Set(['frame.html', 'frame.js', 'office-thread.js', 'README.md', 'RUNTIME.json'].map(name => 'vendor/office-full/' + name));
+// The scan script is a local wrapper with four upstream files. Compare the
+// decoded member bytes to their pinned digests, including in offline audits.
+// The separate online report covers the other, individually sourced assets.
+const scan = await readScanManifest(read);
+execFileSync(process.execPath, ['scripts/vendor-scan.mjs', '--verify'], {cwd: root, stdio: 'inherit'});
 for (const local of [...await files('vendor'), ...await files('fonts'), ...await files('lib/ui_components/vendor')]) {
   if (local.startsWith('vendor/licenses/') || local === 'fonts/SOURCE.json' || ownedOfficeFiles.has(local)) continue;
-  if (!entries.has(local)) throw Error('Uninventoried distributed vendor asset: ' + local);
+  if (!entries.has(local) && local !== scan.dest) throw Error('Uninventoried distributed vendor asset: ' + local);
 }
 
 const target = path.join(root, 'tests/upstream-license-audit.json');

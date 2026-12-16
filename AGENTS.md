@@ -28,6 +28,10 @@ For PP handwriting, the default `options.smartCorrection` is `true`. Set it to `
 
 For horizontal handwriting, pass `ocrMode: "handwriting"` with `handwritingPack` to use PP-OCRv6, the default handwriting model. At its default `scale: 3`, PP deskews and removes thin table rules. Set `scale: 1.5` for the faster 108 dpi path. To select GLM-OCR, pass `ocrMode: "glm"` with `glmPack`. The GLM download is about 740 MiB and needs a WebGPU-capable computer. Supply the ZIP as a local File/Blob in the browser API or a workspace-relative file in MCP. Allow extra time for verification, model loading and recognition. [Browser API example](api/README.md) · [MCP example](mcp/README.md)
 
+## Scanning photos
+
+Use `scan` for flat documents. Supply PNG or JPEG inputs in page order. The API never opens the camera. Pass `autoCrop:true` for local DocAligner or provide a clockwise normalized `corners` array of eight numbers starting at top left. Review the crop, especially dates and marks near the page edge. Without a confident detection the full photo is kept and a warning is returned. The optional `filter` is `original`, `enhance`, `gray` or `bw`. The optional `rotation` is 0, 90, 180 or 270 degrees clockwise. Each option applies to all inputs. When the pages need different settings, process separately and merge. Run OCR on the resulting PDF if requested.
+
 ## Batch operation
 
 Discover `workflow` in `getCatalog().operations` alongside the original 31 individual tools. Use `run({tool:"workflow",files,options:{plan}})` or MCP `pdf4agent.workflow` with `inputs` and `options.plan`. Read [the plan example](api/examples/workflow.json) and [workflow guide](WORKFLOWS.md). Return the ZIP, report failed files and check warnings. Never assume that every source succeeded just because the ZIP exists. Never assume access to browser dictionary settings. Attach a dictionary file to a PP workflow only when the user chooses to provide one.

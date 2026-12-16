@@ -19,6 +19,14 @@ async function base({ zip = false, font = false, core = false } = {}) {
   if (core) await loadScript('js/pdf-tools.js', 'PDFTools');
 }
 async function engineFor(tool, options) {
+  if (tool.id==='scan' && (options.autoCrop || options.corners || options.rotation || options.filter !== 'original')) {
+    ensure(!options.corners || !options.autoCrop,'VALIDATION_ERROR','Choose either autoCrop or corners.');
+    await loadScript('js/scan-image.js','PdfScanImage');
+    if (options.autoCrop) await loadScript('js/scan-detector.js','PdfScanDetector');
+    const points=options.corners && [0,2,4,6].map(i=>options.corners.slice(i,i+2));
+    ensure(!points || PdfScanImage.valid(points),'VALIDATION_ERROR','Invalid document quadrilateral.');
+    options.scan = {filter:options.filter,rotation:options.rotation,points,autoCrop:options.autoCrop};
+  }
   if (tool.engine === 'core') { await base({ font: true, core: true }); return globalThis.PDFTools; }
   if (tool.engine === 'security') { await base(); return loadScript('js/pdf-security.js', 'PDFSecurity'); }
   if (tool.engine === 'advanced') { await base({ font: true }); if (tool.id === 'repair') await loadScript('js/pdf-security.js', 'PDFSecurity'); return loadScript('js/pdf-advanced.js', 'PDFAdvanced'); }

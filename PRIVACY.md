@@ -4,6 +4,10 @@
 
 在網站或解壓後的 `index.html` 開啟「隱私檢查」。面板分開列出使用方式、瀏覽器的連線提示、非預期指令碼與請求。頁面不會為了測試連線而向外部網站發送探測請求。離線快取就緒只表示有一份靜態資源副本。
 
+「掃描轉 PDF」的「連拍」只在按下後要求視訊權限，不要求麥克風。完成、取消、分頁隱藏或敏感模式鎖定時，程式停止相機串流。未確認加入的照片會捨棄。系統相機或相簿本身可能另外保存或同步照片，請先檢查裝置設定。自動找紙邊使用隨附權重，網頁不會傳送照片給模型供應者。
+
+**Camera privacy.** Multi-shot requests video only on user action. Finishing, cancelling, hiding the tab or locking sensitive mode stops the camera and clears unconfirmed captures. Native camera and photo gallery software can keep or sync their own copies. Edge detection uses the bundled model locally.
+
 ### 檢查程式
 
 - 網站版按「驗證核心檔案」，以 SHA-256 比對同站或瀏覽器快取中的核心程式、樣式、主頁和快取服務程式。可能下載靜態檔案。為保留按需載入，這項檢查略過選用 OCR、Office 引擎與本機專用檔案。

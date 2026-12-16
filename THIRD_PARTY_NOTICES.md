@@ -4,6 +4,12 @@
 
 本文件隨 Pdf4Agent 一同散布。Pdf4Agent 原創程式與本次隨附、專案擁有者有權授權的 Bricks4Agent 原創快照採根目錄 [MIT](LICENSE)，詳見 [授權範圍](licenses/PROJECT-LICENSE-SCOPE.md)。第三方程式、字型與資料維持以下各自的原授權；根目錄 MIT 不取代它們的條件，也不宣稱整個 Bricks4Agent 上游專案採 MIT。請連同 `vendor/licenses/`、字型與 PDF.js 內的原始授權檔一併保留。
 
+## 掃描文件四角偵測 / Document corner detection
+
+主程式的掃描工具隨附 DOCSAID 的 DocAligner LCNet100 模型（Apache-2.0）及 Microsoft ONNX Runtime Web 1.22.0（MIT）。權重和執行檔僅經無損壓縮與編碼。再散布時請保留[繁體中文通知](licenses/scan/README.zh-TW.md)、[原始授權](licenses/scan/DocAligner-LICENSE.txt)、[來源清單](licenses/scan/SOURCES.json)所列的通知與對應原始碼。掃描用的 [Eigen 原始碼及 MPL-2.0 原文](licenses/scan/sources/Eigen-source.zip)和 Microsoft 衍生檔案隨主程式提供，無須下載手寫包。
+
+The main toolkit includes DOCSAID’s DocAligner LCNet100 weights (Apache-2.0) and Microsoft ONNX Runtime Web 1.22.0 (MIT), compressed and encoded without changing the originals. Retain the [English notices](licenses/scan/README.en.md), the upstream licenses and the corresponding source listed in the [inventory](licenses/scan/SOURCES.json). The main ZIP includes the [Eigen source and MPL-2.0 text](licenses/scan/sources/Eigen-source.zip) and Microsoft’s Eigen-derived headers under `licenses/scan/sources/onnxruntime/`.
+
 ## PP 手寫智慧校正 / PP handwriting correction
 
 主程式包含由 jieba 詞頻資料（MIT）與 OpenCC 字形對照（Apache-2.0）製作的字對統計及首選字形。修改方式、散布條件及原文見[繁體中文通知](licenses/handwriting-correction/README.zh-TW.md)及[固定來源清單](licenses/handwriting-correction/sources.json)。

@@ -128,7 +128,7 @@
       try { resolve(new Uint8Array(await blob.arrayBuffer())); } catch (error) { reject(error); }
     }, mime, quality));
   }
-  async function normalizeImage(data, type) {
+  async function normalizeImage(data, type, scan, signal, onMiss) {
     const blob = new Blob([bytes(data)], { type: type || 'image/png' });
     let drawable, objectURL, canvas;
     try {
@@ -141,12 +141,27 @@
       }
       const width = drawable.width || drawable.naturalWidth, height = drawable.height || drawable.naturalHeight;
       assert(width > 0 && height > 0 && width * height <= 48000000, '圖片過大或無法讀取。請先縮小圖片。');
-      canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      const scale = scan ? Math.min(1, 3200 / Math.max(width,height)) : 1;
+      canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(width*scale));
+      canvas.height = Math.max(1, Math.round(height*scale));
       const jpeg = /jpe?g/i.test(type || '');
       const context = canvas.getContext('2d');
-      if (jpeg) { context.fillStyle = '#ffffff'; context.fillRect(0, 0, width, height); }
-      context.drawImage(drawable, 0, 0);
-      return { width, height, jpeg, data: await canvasBytes(canvas, jpeg ? 'image/jpeg' : 'image/png', .94) };
+      if (jpeg || scan) { context.fillStyle = '#ffffff'; context.fillRect(0, 0, canvas.width, canvas.height); }
+      context.drawImage(drawable, 0, 0, canvas.width, canvas.height);
+      if (scan) {
+        drawable.close?.(); drawable = null;
+        cancelled(signal);
+        let points = scan.points;
+        if (scan.autoCrop) {
+          points = await global.PdfScanDetector.detect(canvas,{signal});
+          if (!points || !global.PdfScanImage.valid(points)) { points = undefined; onMiss(); }
+        }
+        const corrected = await global.PdfScanImage.render(canvas, {points, rotation:scan.rotation, filter:scan.filter, signal, maxEdge:3200});
+        canvas.width = canvas.height = 0; canvas = corrected;
+        cancelled(signal);
+      }
+      return { width:canvas.width, height:canvas.height, jpeg, data: await canvasBytes(canvas, jpeg ? 'image/jpeg' : 'image/png', .94) };
     } finally {
       if (drawable && drawable.close) drawable.close();
       if (objectURL) URL.revokeObjectURL(objectURL);
@@ -222,11 +237,12 @@
       }
       results = [await save(doc, '合併文件.pdf')];
     } else if (tool === 'images') {
-      const doc = await PDFDocument.create();
+      const doc = await PDFDocument.create(), warnings = [];
       const margin = finite(options.margin, 20, 0, 200, '邊界');
       for (let i = 0; i < files.length; i++) {
         progress(i, files.length, `正在轉換第 ${i + 1}／${files.length} 張圖片…`);
-        const image = await normalizeImage(files[i].bytes, files[i].type || (/\.jpe?g$/i.test(files[i].name) ? 'image/jpeg' : 'image/png'));
+        const image = await normalizeImage(files[i].bytes, files[i].type || (/\.jpe?g$/i.test(files[i].name) ? 'image/jpeg' : 'image/png'),
+          files[i].scan || options.scan, signal, () => warnings.push('Page ' + (i+1) + ': no paper detected. Full frame kept.'));
         cancelled(signal);
         const embedded = image.jpeg ? await doc.embedJpg(image.data) : await doc.embedPng(image.data);
         let dimensions = options.paper === 'original' ? [image.width * .75 + margin * 2, image.height * .75 + margin * 2] : [...(PAPERS[options.paper] || PAPERS.A4)];
@@ -246,6 +262,7 @@
         await new Promise(resolve => setTimeout(resolve, 0));
       }
       results = [await save(doc, '圖片文件.pdf')];
+      if (warnings.length) results[0].warnings = warnings;
     } else if (tool === 'pdf-images') {
       assert(files.length === 1, 'PDF 轉圖片一次請選取一份 PDF。');
       const doc = await renderDocument(files[0].bytes);

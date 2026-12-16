@@ -4,6 +4,7 @@ import {pdfLibNotice} from './pdf-lib-attribution.mjs';
 
 const standardFontsManifest = 'licenses/standard-fonts.json';
 const correctionManifest = 'licenses/handwriting-correction/sources.json';
+const scanManifest = 'licenses/scan/SOURCES.json';
 const coreJSNotice = {
   path: 'vendor/licenses/core-js-3.47.0-MIT.txt',
   source: 'https://raw.githubusercontent.com/zloirock/core-js/v3.47.0/LICENSE',
@@ -46,6 +47,43 @@ async function verifyCorrectionNotices(read) {
     }
   }
   return [...files, 'licenses/handwriting-correction/README.zh-TW.md', 'licenses/handwriting-correction/README.en.md'];
+}
+
+// This is the inventory of the scanning weights, ORT build and corresponding
+// sources. Pin it independently of license-files.json so even a regenerated
+// inventory cannot silently drop a required notice or source file.
+export async function readScanManifest(read) {
+  const bytes = await read(scanManifest);
+  if (createHash('sha256').update(bytes).digest('hex') !== 'a86cf5824c1a33e302ff8573fe08d2176e429ebed0ad9d4aa996fc6768d50f6e') {
+    throw Error('Review changes to the DocAligner source manifest');
+  }
+  return JSON.parse(bytes);
+}
+
+async function verifyScanNotices(read) {
+  const {notices} = await readScanManifest(read);
+  const required = [scanManifest];
+  for (const entry of notices) {
+    const bytes = await read(entry.local);
+    if (bytes.length !== entry.bytes || createHash('sha256').update(bytes).digest('hex') !== entry.sha256) {
+      throw Error('Scan notice or corresponding source differs: ' + entry.local);
+    }
+    required.push(entry.local);
+  }
+  const index = (await read('THIRD_PARTY_NOTICES.md')).toString('utf8');
+  for (const lang of ['zh-TW', 'en']) {
+    const guide = 'licenses/scan/README.' + lang + '.md';
+    const text = (await read(guide)).toString('utf8');
+    const title = text.match(/^# (.+)$/m)?.[1];
+    if (!title || /\p{Script=Han}/u.test(title) !== (lang === 'zh-TW') ||
+        !index.includes('](' + guide + ')') ||
+        !['DocAligner', 'Apache-2.0', 'ONNX Runtime', 'MPL-2.0', 'Eigen-source.zip',
+          '](DocAligner-LICENSE.txt)'].every(term => text.includes(term))) {
+      throw Error('Incomplete scan license guide: ' + guide);
+    }
+    required.push(guide);
+  }
+  return required;
 }
 
 // The manifest supplies primary URLs and exact release bytes. Keep the minimum
@@ -104,13 +142,16 @@ export async function verifyDependencyNotices(read) {
       if (!contents.includes('](' + relative + ')')) throw Error(guide + ' lacks an offline link to ' + source.path);
     }
   }
-  return [standardFontsManifest, ...guides, ...sources.map(entry => entry.path), ...await verifyCorrectionNotices(read)];
+  return [standardFontsManifest, ...guides, ...sources.map(entry => entry.path),
+    ...await verifyCorrectionNotices(read), ...await verifyScanNotices(read)];
 }
 
 export async function verifyArchivedNotices(read, offlineFiles) {
   const required = await verifyDependencyNotices(read);
   const {output} = await readCorrectionManifest(read);
   if (!offlineFiles.includes(output.path)) throw Error('Offline manifest omits ' + output.path);
+  const {dest} = await readScanManifest(read);
+  if (!offlineFiles.includes(dest)) throw Error('Offline manifest omits ' + dest);
   const {entries} = JSON.parse(await read('licenses/license-files.json'));
   const inventoried = new Set(entries.map(entry => entry.path));
   for (const file of required) {

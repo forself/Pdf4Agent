@@ -192,3 +192,17 @@ node tests/api-cross-origin.mjs
 The last two commands launch an installed Edge/Chrome/Chromium with a fresh profile and temporary local HTTP ports, then clean up. Set `PDF4AGENT_BROWSER` to its executable if needed. No browser/dependency download is performed by those tests. The browser suite runs all 31 engines through the public iframe API, independently parses PDF text/geometry, renders pixels, inspects actual OOXML ZIP/XML, checks buffer ownership, cancellation/reuse and external-request denial. The cross-origin suite uses a parent with `worker-src 'none'` and `style-src 'none'` and verifies real QPDF/OCR/HTML work inside the host. Reports are written to `tests/api-verification-report.json` and `tests/api-cross-origin-report.json`.
 
 After changing shared UI schemas, run `node api/build-catalog.mjs` to regenerate the machine-readable catalog. The catalog check prevents stale declarations from being distributed.
+
+## Scan flat documents / 平面文件掃描
+
+```js
+const result = await client.run({
+  tool: 'scan',
+  files: [front, back].map(file => ({name:file.name, bytes:file})),
+  options: {autoCrop: true, filter: 'enhance', paper: 'A4', margin: 12}
+});
+```
+
+Supply photos in order. The default preserves the previous photo conversion. Enable local detection with `autoCrop` or pass one four-corner crop as `corners: [0.15,0.10, 0.9,0.1, 0.95,0.9, 0.07,0.9]` using normalized x/y pairs clockwise from the top left. The two options are mutually exclusive. Choose `filter` from `original`, `enhance`, `gray` and `bw`. A clockwise `rotation` of 0, 90, 180 or 270 follows cropping. Review the resulting pages and warnings. Missed edges retain the full frame. All inputs use the same options. The caller supplies PNG or JPEG files and does not need camera access.
+
+依序提供照片。開啟 `autoCrop` 會在本機逐頁偵測，找不到紙邊會保留全圖並回傳警告。可改用 `corners` 指定左上、右上、右下、左下四點的 x、y 比例，所有照片共用同一組設定。請檢查結果是否誤裁。

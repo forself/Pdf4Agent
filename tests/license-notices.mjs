@@ -5,10 +5,14 @@ import JSZip from 'jszip';
 import {verifyArchivedNotices} from '../scripts/dependency-notices.mjs';
 
 const archive = await JSZip.loadAsync(await readFile(new URL('../dist/Pdf4Agent.zip', import.meta.url)));
+// Cache by ZIP entry object, not path. Replacements and removals still exercise
+// the real ZIP reader without inflating the Eigen source for every test case.
+const decoded = new WeakMap();
 async function read(file) {
   const entry = archive.file(file);
   if (!entry) throw Error('ZIP missing ' + file);
-  return entry.async('nodebuffer');
+  if (!decoded.has(entry)) decoded.set(entry, entry.async('nodebuffer'));
+  return decoded.get(entry);
 }
 const offline = JSON.parse(await read('offline-manifest.json')).files;
 const check = () => verifyArchivedNotices(read, offline);
@@ -35,8 +39,15 @@ const correctionFile = correctionDir + 'sources.json';
 const correction = JSON.parse(await read(correctionFile));
 const correctionEn = correctionDir + 'README.en.md';
 const correctionZh = correctionDir + 'README.zh-TW.md';
+const scanDir = 'licenses/scan/';
+const scanFile = scanDir + 'SOURCES.json';
+const scan = JSON.parse(await read(scanFile));
+const scanZh = scanDir + 'README.zh-TW.md';
+const scanEn = scanDir + 'README.en.md';
+const eigen = scanDir + 'sources/Eigen-source.zip';
 const required = [zh, en, core, ...fonts.notices.map(entry => entry.path),
-  correctionFile, correctionEn, correctionZh, ...correction.notices.map(entry => entry.path)];
+  correctionFile, correctionEn, correctionZh, ...correction.notices.map(entry => entry.path),
+  scanFile, scanEn, scanZh, ...scan.notices.map(entry => entry.local)];
 for (const file of required) {
   await rejectChange(file, null, {message: 'ZIP missing ' + file});
 }
@@ -59,5 +70,16 @@ await rejectChange(correction.notices[0].path, 'removed attribution', /Handwriti
 await rejectChange(correction.output.path, 'unverified language model', /Handwriting correction asset or notice differs/);
 await assert.rejects(verifyArchivedNotices(read, offline.filter(file => file !== correction.output.path)),
   {message: 'Offline manifest omits ' + correction.output.path});
+await rejectChange(scanFile, '{}', /Review changes to the DocAligner source manifest/);
+await rejectChange(scanEn, await read(scanZh), /Incomplete scan license guide/);
+await rejectChange(scanDir + 'DocAligner-LICENSE.txt', 'truncated', /Scan notice or corresponding source differs/);
+await rejectChange(eigen, 'no source', /Scan notice or corresponding source differs/);
+const incomplete = JSON.parse(await read(inventoryFile));
+incomplete.entries = incomplete.entries.filter(entry => entry.path !== eigen);
+await rejectChange(inventoryFile, JSON.stringify(incomplete), {message: 'ZIP license inventory omits ' + eigen});
+for (const file of [scanZh, eigen, scan.dest]) {
+  await assert.rejects(verifyArchivedNotices(read, offline.filter(name => name !== file)),
+    {message: 'Offline manifest omits ' + file});
+}
 console.log('PASS archived bilingual and upstream notices; rejected ' + required.length +
-  ' missing notices and 12 altered language, source, attribution, data or inventory cases.');
+  ' missing notices and 20 altered language, source, attribution, data or inventory cases.');

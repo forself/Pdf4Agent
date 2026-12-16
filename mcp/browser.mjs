@@ -41,8 +41,9 @@ export class BrowserEngine {
     this.process.stderr.on('data',()=>{});this.process.on('error',()=>{});
     let portInfo;
     const started=Date.now();
-    while(Date.now()-started<20000){if(this.process.exitCode!==null)throw new Error('The headless browser exited during startup.');try{portInfo=(await fs.readFile(path.join(this.profile,'DevToolsActivePort'),'utf8')).trim().split(/\r?\n/);if(portInfo.length>=2)break;}catch{}await delay(60);}
-    if(!portInfo)throw new Error('Timed out starting the local browser.');
+    // Some Edge launchers exit cleanly before their child writes DevToolsActivePort.
+    while(Date.now()-started<20000){if(this.process.exitCode!==null && this.process.exitCode!==0)throw new Error('The headless browser exited during startup.');try{portInfo=(await fs.readFile(path.join(this.profile,'DevToolsActivePort'),'utf8')).trim().split(/\r?\n/);if(portInfo.length>=2)break;}catch{}await delay(60);}
+    if(!portInfo || portInfo.length<2)throw new Error('Timed out starting the local browser.');
     this.cdp=await new CDP(`ws://127.0.0.1:${portInfo[0]}${portInfo[1]}`).connect();
     this.cdp.on(packet=>this.event(packet));
     await this.cdp.send('Target.setAutoAttach',{autoAttach:true,waitForDebuggerOnStart:true,flatten:true});

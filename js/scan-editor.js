@@ -1,0 +1,314 @@
+import './scan-copy.js';
+import {mountCamera} from './scan-camera.js';
+import {t,setHTML,mountComponent,setDisabled,notify,destroyWithin} from './bricks-ui.js';
+
+const s=(key,values)=>t('scan.'+key,values);
+const frame=()=>[[0,0],[1,0],[1,1],[0,1]];
+const filters=['original','enhance','gray','bw'];
+const corners=['tl','tr','br','bl'];
+const clamp=n=>Math.min(1,Math.max(0,n));
+const button=key=>'<button type="button" data-scan="'+key+'" data-i18n="scan.'+key+'"></button>';
+const group=keys=>keys.map(button).join('');
+
+// Keep just one working-size image in the editor. Full-resolution rendering
+// uses the untouched source bytes in PDFTools, including EXIF orientation.
+async function photo(file,edge=1200) {
+  const image=new Image();
+  image.src=file.url;
+  await image.decode();
+  const w=image.naturalWidth,h=image.naturalHeight;
+  if (!w || !h || w*h>48000000) throw Error(s('failed'));
+  const canvas=document.createElement('canvas'), k=Math.min(1,edge/Math.max(w,h));
+  canvas.width=Math.max(1,Math.round(w*k)); canvas.height=Math.max(1,Math.round(h*k));
+  const ctx=canvas.getContext('2d');
+  ctx.fillStyle='white'; ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  return canvas;
+}
+
+export function initScanner({state,add,move,remove,changed,invalidate,refresh,showPage}) {
+  const $=id=>document.getElementById(id), root=$('scanEditor');
+  const command=key=>root.querySelector('[data-scan="'+key+'"]');
+  const active=()=>state.files.find(f=>f.id===id);
+  let id,source,renderJob,detectJob,drag,replaceId,loading;
+  let mode='raw', automatic=true;
+  setHTML(root,`
+    <div class="scan-inputs">${group(['camera','series','album'])}
+      <input id="scanCamera" type="file" accept="image/jpeg,image/png" capture="environment" hidden>
+    </div>
+    <div class="scan-auto"><span id="scanAuto"></span><label for="scanAutoInput" data-i18n="scan.auto"></label></div>
+    <div id="scanBusy" hidden>
+      <span role="status" id="scanLoading"></span><progress id="scanProgress" max="1" aria-labelledby="scanLoading"></progress>
+      ${button('stop')}
+    </div>
+    <div id="scanPage" hidden>
+      <div class="scan-toolbar">
+        <strong id="scanCount" aria-live="polite"></strong>
+        <div class="scan-choice">${group(['raw','processed'])}</div>
+      </div>
+      <div id="scanStage">
+        <div id="scanSheet"><canvas id="scanSurface"></canvas>
+          ${corners.map((key,i)=>'<button data-handle="'+i+'" type="button" data-i18n-aria-label="scan.'+key+'" aria-describedby="scanHelp"></button>').join('')}
+        </div>
+        <canvas id="scanLens" width="192" height="192" hidden aria-hidden="true"></canvas>
+      </div>
+      <div class="scan-commands">${group(['detect','full','rotate'])}</div>
+      <div class="scan-choice scan-filters">${group(filters)}</div>
+      <div id="scanNotes" role="status"></div>
+      <p id="scanHelp" class="help"></p>
+      <div id="scanStrip" role="group" data-i18n-aria-label="scan.pages"></div>
+      <div class="scan-order">${group(['earlier','later','retake','remove'])}</div>
+      ${button('all')}
+    </div>`);
+  const camera=document.createElement('dialog');
+  camera.id='scanLive'; camera.setAttribute('aria-labelledby','cameraHeading');
+  root.append(camera);
+  const begin=mountCamera(camera,add,()=>200*1048576-state.files.reduce((n,f)=>n+f.bytes.length,0));
+  command('series').hidden=!navigator.mediaDevices?.getUserMedia;
+  const toggle=mountComponent('Checkbox',$('scanAuto'),{checked:true,onChange:value=>{automatic=value;}});
+  toggle.input.id='scanAutoInput';
+  const sheet=$('scanSheet'), surface=$('scanSurface'), stage=$('scanStage'), strip=$('scanStrip');
+  const handles=()=>Array.from(sheet.querySelectorAll('[data-handle]'));
+  const busy=()=>state.busy || state.loading || !!detectJob;
+  const observer=new ResizeObserver(fit);
+  observer.observe(stage);
+
+  function sync() {
+    if (root.hidden) return;
+    const locked=busy(), current=active(), index=state.files.indexOf(current);
+    setDisabled(toggle.input,locked);
+    $('scanCamera').disabled=locked;
+    for (const b of root.querySelectorAll('button')) {
+      if (b.dataset.scan==='stop') continue;
+      const limit=(b.dataset.scan==='earlier' && index<=0) ||
+        (b.dataset.scan==='later' && index===state.files.length-1);
+      if (b.disabled!==(locked || limit)) setDisabled(b,locked || limit);
+    }
+    root.dataset.filled=String(!!current);
+    $('scanPage').hidden=!current;
+    $('scanBusy').hidden=!detectJob;
+    $('workspace').classList.toggle('scan-filled',!!current);
+    if (detectJob) showProgress();
+    if (!current) return;
+    $('scanCount').textContent=s('page',{n:index+1,count:state.files.length});
+    for (const key of ['raw','processed',...filters])
+      command(key).setAttribute('aria-pressed',String(mode===key || current.scan.filter===key));
+    command('all').hidden=state.files.length<2;
+    $('scanHelp').textContent=s(mode==='raw'?'edge':'hint');
+    $('scanNotes').textContent=[current.scanNotice,...(current.scanWarnings||[])].filter(Boolean).map(key=>s(key)).join(' ');
+    for(const b of strip.querySelectorAll('[data-page-id]')) b.setAttribute('aria-pressed',String(b.dataset.pageId===id));
+    for(const b of handles()) b.hidden=mode!=='raw';
+  }
+
+  function showProgress() {
+    const {n,count,progress}=loading;
+    $('scanLoading').textContent=(progress<.8 && n===1?s('loading'):s('prepare',{n,count}))+' · '+Math.round((n-1+progress)/count*100)+'%';
+    $('scanProgress').value=(n-1+progress)/count;
+  }
+  async function detect(files,again=false) {
+    const job=detectJob=new AbortController();
+    const {signal}=job;
+    loading={n:1,count:files.length,progress:0};
+    sync();
+    try {
+      for (let i=0;i<files.length && !signal.aborted;i++) {
+        const f=files[i];
+        loading={n:i+1,count:files.length,progress:0};
+        showProgress();
+        let img;
+        try {
+          img=await photo(f,800);
+          const points=await PdfScanDetector.detect(img,{signal,onProgress:progress=>{
+            if (!signal.aborted) { loading.progress=progress; showProgress(); }
+          }});
+          if (signal.aborted) break;
+          if (PdfScanImage.valid(points)) {
+            f.scan.points=points;
+            f.scanNotice=null;
+          } else f.scanNotice='missing';
+        } catch {
+          if (signal.aborted) break;
+          if (!img) { f.scanNotice='failed'; continue; }
+          files.slice(i).forEach(item=>item.scanNotice='manual');
+          break;
+        } finally { if(img) img.width=0; }
+      }
+    } finally {
+      detectJob=null;
+      if (again) { mode='raw'; state.loading=false; refresh(); update(); changed(); }
+      sync();
+    }
+  }
+  function fit() {
+    if (!surface.width || !stage.clientWidth || !stage.clientHeight) return;
+    const k=Math.min((stage.clientWidth-48)/surface.width,(stage.clientHeight-48)/surface.height);
+    sheet.style.width=Math.max(1,Math.round(surface.width*k))+'px';
+    sheet.style.height=Math.max(1,Math.round(surface.height*k))+'px';
+  }
+  function renderCorners() {
+    const points=active().scan.points, ctx=surface.getContext('2d');
+    const {width:w,height:h}=surface;
+    ctx.drawImage(source,0,0);
+    ctx.beginPath(); ctx.rect(0,0,w,h);
+    points.forEach(([x,y],i)=>i ? ctx.lineTo(x*w,y*h) : ctx.moveTo(x*w,y*h));
+    ctx.closePath(); ctx.fillStyle='rgba(4,21,27,.58)'; ctx.fill('evenodd');
+    ctx.beginPath();
+    for(const [x,y] of points)ctx.lineTo(x*w,y*h);
+    ctx.closePath(); ctx.lineWidth=2.4*w/Math.max(1,sheet.clientWidth); ctx.strokeStyle='#00bda1'; ctx.stroke();
+    handles().forEach((b,i)=>{
+      const [x,y]=points[i];
+      b.style.left=(100*x)+'%'; b.style.top=(100*y)+'%';
+      b.setAttribute('aria-label',s(corners[i])+' '+(x*100).toFixed(1)+'%, '+(y*100).toFixed(1)+'%');
+    });
+  }
+  async function update() {
+    renderJob?.abort();
+    const file=active();
+    if (!file) return;
+    const {signal}=renderJob=new AbortController();
+    sync();
+    sheet.style.visibility='hidden';
+    try {
+      if(source?.dataset.id!==id){
+        const img=await photo(file);
+        if(signal.aborted) { img.width=0; return; }
+        if(source)source.width=0;
+        source=img; source.dataset.id=id;
+        file.scanWarnings=Object.entries(PdfScanImage.quality(source)).filter(([,v])=>v).map(([key])=>key);
+        sync();
+      }
+      const img=mode==='raw'?source:await PdfScanImage.render(source,{...file.scan,maxEdge:1200,signal});
+      if (signal.aborted) return;
+      surface.width=img.width; surface.height=img.height; fit();
+      if (mode==='raw') renderCorners();
+      else { surface.getContext('2d').drawImage(img,0,0); img.width=0; }
+      sheet.style.visibility='visible';
+    } catch {
+      if(!signal.aborted) $('scanNotes').textContent=s('failed');
+    }
+  }
+
+  function select(file) {
+    if (busy() || file.id===id) return;
+    id=file.id; update(); showPage(state.files.indexOf(file));
+  }
+  function rebuild() {
+    if (root.hidden) return;
+    if (!state.files.length) { reset(); return; }
+    if (!active()) id=state.files[0].id;
+    destroyWithin(strip); strip.replaceChildren();
+    state.files.forEach((f,i)=>{
+      const label=s('select',{n:i+1});
+      const b=mountComponent('BasicButton',strip,{type:'custom',variant:'plain',showIcon:false,
+        customLabel:String(i+1),onClick:()=>select(f)}).element;
+      b.dataset.pageId=f.id; b.setAttribute('aria-label',label);
+      const img=new Image(); img.loading='lazy'; img.src=f.url; img.alt=''; b.prepend(img);
+    });
+    update();
+    const selected=strip.children[state.files.indexOf(active())];
+    strip.scrollLeft=selected.offsetLeft+(selected.offsetWidth-strip.clientWidth)/2;
+  }
+  function reset() {
+    renderJob?.abort(); detectJob?.abort();
+    PdfScanDetector.dispose();
+    if (source) source.width=0;
+    source=null; id=replaceId=drag=null; mode='raw';
+    surface.width=$('scanLens').width=0; $('scanLens').hidden=true;
+    $('scanCamera').value='';
+    destroyWithin(strip); strip.replaceChildren();
+    $('workspace').classList.remove('scan-filled');
+    sync();
+  }
+
+  // Pointer capture also keeps the handle active when a finger covers the
+  // corner. A magnified crosshair stays on the opposite side of the stage.
+  function place(i,x,y) {
+    const file=active(), next=file.scan.points.slice();
+    next[i]=[clamp(x),clamp(y)];
+    if (!PdfScanImage.valid(next)) return false;
+    file.scan.points=next; file.scanNotice=null;
+    renderCorners();
+    return true;
+  }
+  sheet.addEventListener('pointerdown',e=>{
+    const handle=e.target.closest('[data-handle]');
+    if (!handle || busy() || drag || !e.isPrimary || e.button!==0 || !source) return;
+    e.preventDefault(); handle.focus({preventScroll:true});
+    const i=Number(handle.dataset.handle),[x,y]=active().scan.points[i];
+    drag={i,pointer:e.pointerId,x,y,startX:e.clientX,startY:e.clientY,rect:sheet.getBoundingClientRect()};
+    handle.setPointerCapture(e.pointerId);
+  });
+  sheet.addEventListener('pointermove',e=>{
+    if (!drag || e.pointerId!==drag.pointer || busy()) return;
+    const {i,x,y,startX,startY,rect}=drag;
+    const u=clamp(x+(e.clientX-startX)/rect.width),v=clamp(y+(e.clientY-startY)/rect.height);
+    if(!place(i,u,v)) return;
+    if (!drag.moved) { drag.moved=true; invalidate(); }
+    const lens=$('scanLens');
+    lens.hidden=false; lens.width=192;
+    lens.style.left=u>.5?'10px':'auto'; lens.style.right=u>.5?'auto':'10px';
+    const ctx=lens.getContext('2d'), k=3*rect.width/source.width;
+    ctx.fillStyle='#163137';ctx.fillRect(0,0,192,192);
+    ctx.drawImage(source,96-u*source.width*k,96-v*source.height*k,source.width*k,source.height*k);
+    ctx.fillStyle='#00bda1'; ctx.fillRect(95,0,2,192); ctx.fillRect(0,95,192,2);
+  });
+  function finish(e) {
+    if(!drag || drag.pointer!==e.pointerId) return;
+    const {moved}=drag; drag=null; $('scanLens').hidden=true;
+    if (moved) { sync(); changed(); }
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture']) sheet.addEventListener(name,finish);
+  sheet.addEventListener('keydown',e=>{
+    const d={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+    if(!d || busy() || !e.target.closest('[data-handle]')) return;
+    e.preventDefault();
+    const i=Number(e.target.closest('[data-handle]').dataset.handle), [x,y]=active().scan.points[i];
+    const k=e.shiftKey ? .02 : .002;
+    if(place(i,x+k*d[0],y+k*d[1])) { sync(); changed(); }
+  });
+
+  $('scanCamera').onchange=e=>{
+    const files=Array.from(e.target.files), target=replaceId;
+    e.target.value=''; replaceId=null;
+    if(files.length) add(files,target);
+  };
+  root.addEventListener('click',e=>{
+    const key=e.target.closest('[data-scan]')?.dataset.scan;
+    if(!key) return;
+    if(key==='stop') { detectJob?.abort(); return; }
+    if(busy()) return;
+    const f=active(), index=state.files.indexOf(f);
+    if(key==='camera' || key==='retake') {
+      replaceId=key==='retake'?id:null;
+      $('scanCamera').click(); return;
+    }
+    if(key==='series') return begin();
+    if(key==='album'){ $('fileInput').click(); return; }
+    if (!f) return;
+    if (key==='remove') { id=(state.files[index+1] || state.files[index-1])?.id; remove(index); return; }
+    if (key==='earlier'||key==='later') { move(index,key==='earlier'?-1:1); return; }
+    if (key==='detect') {
+      state.loading=true; invalidate(); refresh(); detect([f],true); return;
+    }
+    if (key==='raw' || key==='processed') { mode=key; update(); return; }
+    if (key==='full') { f.scan.points=frame(); f.scanNotice=null; mode='raw'; }
+    if (key==='rotate') { f.scan.rotation=(f.scan.rotation+90)%360; mode='processed'; }
+    if (filters.includes(key)) { f.scan.filter=key; mode='processed'; }
+    if (key==='all') { for(const file of state.files)file.scan.filter=f.scan.filter; notify(s('applied')); }
+    update(); changed();
+  });
+  return {
+    reset,sync,rebuild,
+    open(enabled) {
+      root.hidden=!enabled;
+      $('workspace').classList.toggle('scan-mode',enabled);
+      sync();
+    },
+    async prepare(files) {
+      for(const f of files) f.scan={points:frame(),rotation:0,filter:'original'};
+      if(automatic) await detect(files);
+      id=files[0].id; mode='raw';
+    },
+    pageIndex:()=>Math.max(0,state.files.indexOf(active()))
+  };
+}

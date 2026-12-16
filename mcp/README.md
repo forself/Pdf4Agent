@@ -137,3 +137,13 @@ node tests/handwriting-api-mcp.mjs --mode glm --pack dist/Pdf4Agent-glm-ocr.zip
 這項測試實際啟動 stdio 子程序及已安裝的瀏覽器，驗證協定、頁數與內容、影像、加解密、Office、掃描 OCR、取消、錯誤與工作目錄限制。結果寫入 `tests/mcp-verification-report.json`，實際產物保存在忽略封裝的 `output/mcp/latest/`，重跑會更換這個測試產物目錄。沒有引入 MCP SDK／Playwright／WebSocket npm runtime，也無新增第三方可重散布依賴。
 
 第二個指令用瀏覽器 API 和 MCP 讀取同一個模型包，並以 PyMuPDF 獨立讀回輸出 PDF 的文字。此開發測試需要 Playwright 和 Python 的 PyMuPDF。可加上 `--pdf scan.pdf --expect "預期詞句"` 測試自己的掃描檔。
+
+## 掃描轉 PDF / Photo scanning
+
+```json
+{"name":"pdf4agent.scan","arguments":{"inputs":[{"path":"front.jpg"},{"path":"back.jpg"}],"options":{"autoCrop":true,"filter":"enhance","paper":"A4","outputName":"scan"}}}
+```
+
+本機依序校正並合併兩張照片。請查閱回傳的警告並檢查裁切結果。若需手動設定四角，請參閱[網頁 API](../api/README.md)。
+
+Use workspace-relative images in page order. Both the local detector and the manual crop work without camera access. Check the output before discarding the originals.

@@ -1,0 +1,121 @@
+/* The photograph, corner handles and corrected result share a fixed stage.
+   Leave a touch radius outside every edge, including a full-frame crop. */
+#workspace.scan-mode #fileList,
+#workspace.scan-filled #dropzone,
+#scanEditor [hidden], #scanEditor[hidden] {display:none!important}
+#workspace.scan-mode #dropzone {min-height:120px;padding-block:14px}
+#workspace.scan-mode #dropzone .upload-icon {display:none}
+#workspace.scan-filled .upload-panel>.section-title {float:right;margin:0}
+@media(min-width:581px) {
+  #workspace.scan-filled .upload-panel>.section-title h2 {display:none}
+}
+#scanEditor {min-width:0;color:var(--ink)}
+#scanEditor .scan-inputs, #scanEditor .scan-toolbar,
+#scanEditor .scan-auto, #scanEditor .scan-choice, #scanEditor .scan-commands,
+#scanEditor .scan-order {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#scanEditor .scan-inputs {margin-top:10px}
+#scanEditor[data-filled=true] .scan-inputs {margin-top:0}
+#scanEditor .scan-auto {clear:both;min-height:42px;margin:2px 0;color:var(--hint);font-size:.86rem}
+#scanEditor .scan-auto label {cursor:pointer;line-height:1.5}
+#scanAuto {display:flex;align-items:center}
+#workspace #scanEditor button[data-scan] {
+  font-size:.87rem!important;padding:7px 11px!important;white-space:normal;line-height:1.3
+}
+#workspace #scanEditor [data-scan=camera] {
+  color:var(--paper)!important;background:var(--accent)!important;border-color:var(--accent)!important
+}
+#workspace #scanEditor [data-scan=camera]::before {
+  content:"";width:17px;height:12px;box-sizing:content-box;display:inline-block;
+  border:1.8px solid currentColor;border-radius:4px;box-shadow:0 -5px 0 -3px currentColor;
+  background:radial-gradient(circle,transparent 24%,currentColor 26% 37%,transparent 40%)
+}
+#workspace #scanEditor button:hover:not(:disabled) {border-color:var(--accent)!important}
+#scanEditor .scan-toolbar {border-top:1px solid var(--line);padding:12px 0;justify-content:space-between}
+#scanCount {font-size:.9rem;font-variant-numeric:tabular-nums}
+#scanEditor .scan-choice {padding:3px;gap:2px;background:var(--surface);border-radius:11px}
+#workspace #scanEditor .scan-choice button {
+  background:transparent!important;color:var(--hint)!important;border:1px solid transparent!important;
+  border-radius:8px!important;flex:1 1 auto;box-shadow:none!important
+}
+#workspace #scanEditor .scan-choice button[aria-pressed=true] {
+  background:var(--paper)!important;color:var(--accent)!important;
+  box-shadow:0 1px 4px #0d231c18!important;border-color:var(--line)!important
+}
+#scanStage {
+  position:relative;display:grid;place-items:center;height:clamp(280px,51svh,565px);
+  border-radius:12px;background:#1a2d30;
+  background-image:radial-gradient(#ffffff1c .8px,transparent 1px);background-size:15px 15px
+}
+#scanSheet {position:relative;user-select:none}
+#scanSurface {display:block;width:100%;height:100%;box-shadow:0 5px 22px #051a1d59}
+#scanLens {
+  position:absolute;top:10px;width:96px;height:96px;
+  border-radius:50%;border:3px solid white;pointer-events:none;box-shadow:0 4px 15px #031b27aa
+}
+#workspace #scanSheet button[data-handle] {
+  display:flex;align-items:center;justify-content:center;position:absolute;
+  transform:translate(-50%,-50%)!important;transition:none!important;
+  border:0!important;outline-offset:-6px!important;border-radius:50%!important;
+  margin:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;
+  min-width:44px!important;width:44px!important;height:44px!important;
+  touch-action:none;cursor:grab;user-select:none;-webkit-touch-callout:none
+}
+#workspace #scanSheet button[data-handle]:active {cursor:grabbing}
+#workspace #scanSheet button[data-handle]::before {
+  content:"";position:absolute;inset:12px;border-radius:50%;background:#008776;
+  border:3px solid #fff;box-shadow:0 1px 6px #081c23b0
+}
+#workspace #scanSheet button[data-handle]:focus-visible {outline-color:#83ffe9!important}
+#scanEditor .scan-commands {justify-content:space-between;margin:8px 0}
+#workspace #scanEditor :is(.scan-commands,.scan-order) button {flex:1 1 auto}
+#scanHelp {margin:8px 0;font-size:.85rem;color:var(--hint)}
+#scanNotes:not(:empty) {margin-top:10px;color:var(--ink);border-left:3px solid #d89824;padding:6px 10px;font-size:.88rem}
+#scanStrip {position:relative;display:flex;gap:8px;overflow-x:auto;overscroll-behavior-inline:contain;padding:7px 4px;margin:0 -4px}
+#workspace #scanStrip button {
+  display:flex!important;flex-direction:column!important;justify-content:center;gap:2px!important;padding:4px!important;width:72px;flex:none;
+  font-size:.75rem!important;line-height:1.3;font-variant-numeric:tabular-nums
+}
+#scanStrip img {display:block;object-fit:contain;background:var(--surface);width:60px;height:64px;border-radius:6px}
+#workspace #scanStrip button[aria-pressed=true] {box-shadow:0 0 0 1px var(--accent);border-color:var(--accent)!important;color:var(--accent)!important;background:var(--soft)!important}
+#workspace #scanEditor [data-scan=remove] {color:var(--cl-danger,#b33328)!important}
+#workspace #scanEditor [data-scan=all] {width:100%;margin-top:8px;color:var(--accent)!important}
+#scanBusy {padding:12px;border-radius:10px;background:var(--wash);font-size:.9rem}
+#scanProgress {display:block;accent-color:var(--accent);width:100%;height:8px;margin:10px 0}
+#workspace.scan-mode #resultList .file-row {display:flex;flex-wrap:wrap;gap:10px}
+#workspace.scan-mode #resultList .file-meta {flex:1 1 180px}
+#workspace.scan-mode :is(.file-area,.upload-panel) {min-width:0}
+@media(max-width:580px){
+  #scanStage {height:clamp(248px,43svh,390px)}
+  #workspace #scanEditor button[data-scan] {padding:6px 8px!important;font-size:.83rem!important}
+  #scanEditor .scan-toolbar {padding:8px 0}
+  #scanEditor .scan-toolbar .scan-choice {flex:auto}
+  #scanCount {font-size:.8rem}
+  #scanEditor .scan-auto {font-size:.8rem}
+  #workspace #scanEditor .scan-order button {flex:1 1 42%}
+  #workspace #scanEditor .scan-inputs {padding-top:0}
+  #workspace.scan-filled #clearBtn {padding:4px!important}
+}
+@media(max-width:380px){
+  #workspace #scanEditor .scan-toolbar .scan-choice {width:100%}
+}
+
+#workspace #scanLive {
+  padding:18px;box-sizing:border-box;background:var(--paper);color:var(--ink);
+  width:min(94vw,660px);max-height:95svh;overflow:auto;border:1px solid var(--line);border-radius:18px
+}
+#scanLive::backdrop {background:#041516ba}
+#scanLive video {width:100%;height:min(54svh,610px);display:block;background:#102225;object-fit:contain;border-radius:12px}
+#scanLive .scan-camera-head,#scanLive .scan-capture {
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px;justify-content:space-between;padding-block:8px
+}
+#scanLive h2 {margin:0}
+#scanLive p {font-size:.85rem;color:var(--hint);margin:4px 0 0}
+#workspace #scanLive [data-action=snap] {background:var(--accent)!important;color:var(--paper)!important}
+#workspace #scanLive button {flex:auto;padding:7px 10px!important}
+#workspace #scanLive [data-action=close] {flex:none}
+#workspace #scanEditor .scan-inputs button {min-width:0}
+@media (max-width:580px) {
+  #workspace.scan-filled .upload-panel>.section-title {float:none}
+  #workspace.scan-filled .upload-panel>.section-title h2 {display:block!important}
+  #workspace #scanEditor .scan-inputs button {flex:1 1 auto}
+}

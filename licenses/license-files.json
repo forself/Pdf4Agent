@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 12791,
-      "sha256": "bce87a1ff161cc920069f2c060d38c745c0be9f1a5fbd6064037c338772d6664"
+      "bytes": 13925,
+      "sha256": "4983b890dab5879585a3f0f84715d7a4180a6c4c752e6b348803780faaa0d3db"
     },
     {
       "path": "fonts/OFL.txt",
@@ -305,6 +305,51 @@
       "path": "licenses/runtime-packages.json",
       "bytes": 9458,
       "sha256": "f66a8f813a8bc3c91bf232b458678c7a4e60e9a512a4888b02eb2bb75b061dac"
+    },
+    {
+      "path": "licenses/scan/DocAligner-LICENSE.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "licenses/scan/README.en.md",
+      "bytes": 2450,
+      "sha256": "050516a40583cc2aac93805cf297db68d1ae8759c30c28acfd6b77af4a67a195"
+    },
+    {
+      "path": "licenses/scan/README.zh-TW.md",
+      "bytes": 2253,
+      "sha256": "3d046d62c349972a42e5444a4856ef9e269523c5e817b3b6362d4086e7e082b6"
+    },
+    {
+      "path": "licenses/scan/SOURCES.json",
+      "bytes": 8541,
+      "sha256": "a86cf5824c1a33e302ff8573fe08d2176e429ebed0ad9d4aa996fc6768d50f6e"
+    },
+    {
+      "path": "licenses/scan/sources/Eigen-source.zip",
+      "bytes": 4080693,
+      "sha256": "0a11e4f71593a1335cae38c4847bb9f36e1b700148c0d257abfca9df802115c2"
+    },
+    {
+      "path": "licenses/scan/sources/date/date.h",
+      "bytes": 236086,
+      "sha256": "ad4ffca8557853cc4960767a57d91a7f4dd8088f040ef6fd673f6f8660a85f33"
+    },
+    {
+      "path": "licenses/scan/sources/nlohmann/json.hpp",
+      "bytes": 919975,
+      "sha256": "9bea4c8066ef4a1c206b2be5a36302f8926f7fdc6087af5d20b417d0cf103ea6"
+    },
+    {
+      "path": "licenses/scan/sources/onnxruntime/include/onnxruntime/core/platform/Barrier.h",
+      "bytes": 2273,
+      "sha256": "536e79c70c3f9420209793aeff41d923f174b9803fb5872b8bd356859a5abc18"
+    },
+    {
+      "path": "licenses/scan/sources/onnxruntime/include/onnxruntime/core/platform/EigenNonBlockingThreadPool.h",
+      "bytes": 68514,
+      "sha256": "c893ba94e62bccd4650ca9f7927e319c809a7d5c5758eda3987ae0d92c6449b9"
     },
     {
       "path": "licenses/standard-fonts.json",

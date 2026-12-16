@@ -1,4 +1,5 @@
 import './app-copy.js';
+import {initScanner} from './scan-editor.js';
 import {initDesk,drawTool,visibleTools,refreshDesk} from './desk.js';
 import {initWorkroom} from './workroom.js';
 import { initStudio } from './studio.js';
@@ -95,6 +96,9 @@ const state = {
   outputIndex: 0, pageIndex: 0, rendered: null, candidateController: null, operationController: null,
   formFields: [], status: { key: 'startHint', params: {}, error: false }, previewStatus: { key: 'previewEmpty', params: {} }
 };
+const scanner = initScanner({state,add:addFiles,move:moveFile,remove:removeFile,changed:scheduleCandidate,invalidate:invalidatePreview,refresh,
+  showPage:index=>{ if(state.previewRevision===state.revision && state.candidate.length){ state.pageIndex=index; renderCandidatePage(); } }
+});
 let candidateTimer, draggedId, searchControl;
 const bytesLabel = n => n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; };
@@ -123,6 +127,7 @@ function action(host, key, onClick, options = {}) {
   return control;
 }
 function refresh() {
+  scanner.sync();
   setDisabled($('runBtn'), state.busy || state.loading || !state.files.length || (!isExplicit() && state.previewRevision !== state.revision));
   setDisabled($('clearBtn'), state.busy || state.loading || !state.files.length);
   $('cancelBtn').classList.toggle('hidden', !state.busy && !state.preparing);
@@ -162,7 +167,8 @@ function invalidatePreview() {
 }
 function resetFiles() {
   invalidatePreview(); state.sourceToken++; state.files.forEach(file => file.url && URL.revokeObjectURL(file.url));
-  state.files = []; state.order = []; state.selection = null; state.previewLimit = 24; state.formFields=[];
+  state.files = []; state.order = []; state.selection = null;
+  if (state.tool==='scan') scanner.reset(); state.previewLimit = 24; state.formFields=[];
   $('fileInput').value = ''; destroyWithin($('fileList')); $('fileList').replaceChildren();
   destroyWithin($('pageGrid')); $('pageGrid').replaceChildren();
   $('sourcePanel').classList.add('hidden'); $('previewPanel').classList.add('hidden');
@@ -239,11 +245,12 @@ function openTool(id) {
   renderSettings(); updateHeadings();
   $('fileInput').accept = officeFormat()?'.'+officeFormat():currentTool().input==='html'?'.html,.htm,text/html':isImages()?'.png,.jpg,.jpeg,image/png,image/jpeg':'.pdf,application/pdf';
   $('fileInput').multiple = Boolean(currentTool().multiple);
-  if(id==='scan')$('fileInput').setAttribute('capture','environment');else $('fileInput').removeAttribute('capture');
+  scanner.open(id==='scan');
+  setButtonLabel($('runBtn'),id==='scan'?'scan.output':'work.generate');
   $('reverseBtn').classList.toggle('hidden', id !== 'reorder');
   status(isExplicit() ? explicitHint() : 'startHint'); window.scrollTo(0, 0);
 }
-async function addFiles(incoming) {
+async function addFiles(incoming,replaceId=null) {
   if (state.busy || state.loading || !state.tool) return;
   const images = isImages(), html=currentTool().input==='html', format=officeFormat(), multiple = currentTool().multiple;
   const valid = Array.from(incoming).filter(file => format?file.name.toLowerCase().endsWith('.'+format):html?/\.html?$/i.test(file.name)||file.type==='text/html':images ? /\.(png|jpe?g)$/i.test(file.name) || /^image\/(png|jpeg)$/.test(file.type) : /\.pdf$/i.test(file.name) || file.type === 'application/pdf');
@@ -254,9 +261,9 @@ async function addFiles(incoming) {
     const staged = [];
     for (const file of valid) {
       const existing = (multiple ? state.files : []).concat(staged);
-      if (state.tool!=='compare'&&existing.some(item => item.name === file.name && item.bytes.length === file.size && item.modified === file.lastModified)) continue;
+      if (state.tool!=='compare'&&state.tool!=='scan'&&existing.some(item => item.name === file.name && item.bytes.length === file.size && item.modified === file.lastModified)) continue;
       if (!file.size) throw new Error(w('emptyFile', { name: file.name }));
-      if (file.size > 100 * 1048576 || existing.reduce((sum, item) => sum + item.bytes.length, 0) + file.size > 200 * 1048576) throw new Error(w('sizeLimit'));
+      if (file.size > 100 * 1048576 || existing.reduce((sum, item) => sum + (item.id===replaceId?0:item.bytes.length), 0) + file.size > 200 * 1048576) throw new Error(w('sizeLimit'));
       status('reading', { name: file.name });
       const bytes = new Uint8Array(await file.arrayBuffer()); let info;
       if (['decrypt','repair'].includes(state.tool)) { if (!new TextDecoder('latin1').decode(bytes.subarray(0, 1024)).includes('%PDF-')) throw new Error(w('invalidPdf')); }
@@ -266,7 +273,17 @@ async function addFiles(incoming) {
     }
     if (!staged.length) return;
     if (!multiple) resetFiles();
-    staged.forEach(file => { if (images) file.url = URL.createObjectURL(new Blob([file.bytes], { type: file.type })); state.files.push(file); });
+    if (images) for (const f of staged) f.url = URL.createObjectURL(new Blob([f.bytes], {type:f.type}));
+    if (state.tool==='scan') {
+      invalidatePreview();
+      await scanner.prepare(staged);
+    }
+    const index=state.files.findIndex(file=>file.id===replaceId);
+    if (index<0) state.files.push(...staged);
+    else {
+      URL.revokeObjectURL(state.files[index].url);
+      state.files.splice(index,1,...staged);
+    }
     if(state.tool==='forms'){
       state.formFields=await PDFAdvanced.inspectForms(state.files[0].bytes);renderSettings();
       if(!editableFields().length)notify(t('advanced.noForms'));
@@ -276,7 +293,16 @@ async function addFiles(incoming) {
   } catch (error) { changed=false; status('previewError', { message: localizedError(error) }, true); }
   finally { state.loading = false; $('fileInput').value = ''; refresh(); if (changed) scheduleCandidate(); }
 }
+function removeFile(index) {
+  if (state.busy || state.loading) return;
+  const removed = state.files.splice(index, 1)[0];
+  if (removed.url) URL.revokeObjectURL(removed.url);
+  state.selection = null;
+  state.order = state.files[0]?.pageCount ? Array.from({ length: state.files[0].pageCount }, (_, i) => i) : [];
+  renderFiles(); renderSourcePages(); scheduleCandidate();
+}
 function renderFiles() {
+  if(state.tool==='scan') scanner.rebuild();
   const root = $('fileList'); destroyWithin(root); root.replaceChildren();
   state.files.forEach((file, index) => {
     const row = node('div', 'file-row'); row.dataset.id = file.id; row.draggable = state.files.length > 1;
@@ -294,7 +320,7 @@ function renderFiles() {
       action(buttons, 'up', () => moveFile(index, -1), { disabled: index === 0 || state.busy, className: 'icon-button', params: { name: file.name }, attributes: { 'data-move': '-1', 'data-index': index, 'aria-label': w('up', { name: file.name }) } });
       action(buttons, 'down', () => moveFile(index, 1), { disabled: index === state.files.length - 1 || state.busy, className: 'icon-button', params: { name: file.name }, attributes: { 'data-move': '1', 'data-index': index, 'aria-label': w('down', { name: file.name }) } });
     }
-    action(buttons, 'remove', () => { if (state.busy) return; const removed = state.files.splice(index, 1)[0]; if (removed.url) URL.revokeObjectURL(removed.url); state.selection = null; state.order = state.files[0]?.pageCount ? Array.from({ length: state.files[0].pageCount }, (_, i) => i) : []; renderFiles(); renderSourcePages(); scheduleCandidate(); },
+    action(buttons, 'remove', () => removeFile(index),
       { disabled: state.busy, className: 'icon-button remove', params: { name: file.name }, attributes: { 'data-remove': index, 'aria-label': w('remove', { name: file.name }) } });
     row.append(buttons); root.append(row);
   });
@@ -312,7 +338,7 @@ function selectedSourcePages() {
 }
 async function renderSourcePages() {
   const token = ++state.sourceToken, root = $('pageGrid'); destroyWithin(root); root.replaceChildren();
-  const file = state.files[0], visible = Boolean(file) && !officeFormat()&&!['merge', 'encrypt', 'decrypt','repair','html','compare'].includes(state.tool);
+  const file = state.files[0], visible = Boolean(file) && !officeFormat()&&!['merge', 'encrypt', 'decrypt','repair','html','compare','scan'].includes(state.tool);
   $('sourcePanel').classList.toggle('hidden', !visible); if (!visible) return;
   const images = isImages(); let selected = [];
   try { if (!images) selected = selectedSourcePages(); } catch { /* invalid input remains visible in preview */ }
@@ -440,7 +466,7 @@ async function buildCandidate(revision, explicit = false) {
       } });
     if (controller.signal.aborted || revision !== state.revision) return false;
     if(!options.outputName){const stem=state.files[0].name.replace(/\.[^.]+$/,'');results.forEach((result,index)=>{const extension=result.name.split('.').pop();result.name=stem+'_'+state.tool+(results.length>1?'_'+String(index+1).padStart(3,'0'):'')+'.'+extension;});}
-    state.candidate = results; state.previewRevision = revision; state.outputIndex = 0; state.pageIndex = 0;
+    state.candidate = results; state.previewRevision = revision; state.outputIndex = 0; state.pageIndex = state.tool==='scan'?scanner.pageIndex():0;
     renderOutputSelector(); const rendered = await renderCandidatePage();
     if (revision !== state.revision) return false;
     if (rendered === false && ['ocr', 'officeExport'].includes(engineName)) throw new Error(engineName === 'ocr' ? w('previewUnsupported') : w('reverse.previewFailed'));
@@ -659,7 +685,13 @@ function renderResults() {
   state.results.forEach((result, index) => {
     const row = node('div', 'file-row'); row.append(node('span', 'file-symbol', result.name.split('.').pop().toUpperCase()));
     const meta = node('div', 'file-meta'); const name = node('div', 'file-name', result.name); name.dataset.userContent = ''; meta.append(name, node('div', 'file-detail', bytesLabel(result.bytes.length))); row.append(meta);
-    action(row, 'save', () => saveResult(result), { attributes: { 'data-save': index } }); root.append(row);
+    action(row, 'save', () => saveResult(result), { attributes: { 'data-save': index } });
+    if (state.tool==='scan') action(row,'scan.send',()=>{
+      if (state.busy || state.loading) return;
+      const pdf = new File([result.bytes], result.name, {type:'application/pdf'});
+      openTool('ocr'); addFiles([pdf]);
+    }, {attributes:{id:'scanToOcr'}});
+    root.append(row);
   });
 }
 function safeFilename(name) { return String(name).replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/^\.+/, '').slice(0, 140) || 'result'; }
@@ -692,6 +724,7 @@ function applyTheme(theme) {
 }
 function languageChanged() {
   translateDOM(document.body); mountSearch(); updateHeadings(); renderTools();
+  if (state.tool==='scan') setButtonLabel($('runBtn'),'scan.output');
   if (state.tool) { const values = readToolOptions($('toolOptions')); renderSettings(values); renderFiles(); renderSourcePages(); renderResults(); renderOutputSelector(); if (state.candidate.length) renderCandidatePage(); }
   status(state.status.key, state.status.params, state.status.error); previewStatus(state.previewStatus.key, state.previewStatus.params);
   if (runningResource) showResource(runningResource);
@@ -714,6 +747,7 @@ $('settingsForm').onsubmit = event => event.preventDefault(); $('runBtn').onclic
 $('ocrStartBtn').onclick = run;
 $('showPreviewBtn').onclick = () => {
   if (state.tool === 'ocr') return run();
+  if (state.tool==='scan' && !state.preparing && state.previewRevision!==state.revision) scheduleCandidate();
   $('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
 };
 $('cancelBtn').onclick = $('resourceCancelBtn').onclick = () => {

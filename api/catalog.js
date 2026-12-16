@@ -33,7 +33,7 @@ const metadata = {
   forms: ['Fill PDF forms', 'Fill supported AcroForm fields by name and optionally flatten the widgets. Use inspectPdf to discover fields.'],
   ocr: ['Searchable PDF OCR', 'Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, use handwriting (PP-OCRv6, the default handwriting model) and its offline ZIP. To use GLM-OCR Q4 instead, select glm and supply its separate ZIP. GLM needs WebGPU and a high-performance computer. Allow substantially more time for downloading and recognition.'],
   html: ['Local HTML to PDF', 'Render restricted local HTML. Scripts, external links, styles and remote resources are omitted.'],
-  scan: ['Photos to PDF', 'Combine local PNG/JPEG photos into PDF pages. No camera permission is requested by the API.'],
+  scan: ['Photos to PDF', 'Combine photos with optional local edge detection, perspective correction, rotation and shadow removal. No camera permission required.'],
   'docx-pdf': ['Word to PDF', 'Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.'],
   'xlsx-pdf': ['Excel to PDF', 'Convert XLSX sheets using explicit light or full mode. Light mode uses cached formula results.'],
   'pptx-pdf': ['PowerPoint to PDF', 'Convert PPTX using explicit light or full mode. Inspect the PDF for layout differences.'],
@@ -95,6 +95,12 @@ function optionsFor(tool) {
     properties.scale.description = 'Render scale (72 DPI per unit). When omitted, PP handwriting uses 216 DPI with deskew and rule removal; printed OCR and GLM use 108 DPI. Lower scales use the original PP scan.';
   }
   if (tool.id === 'compare') { properties.scale = { type: 'number', minimum: 0.25, maximum: 3, default: 1 }; properties.threshold = { type: 'integer', minimum: 0, maximum: 255, default: 24 }; }
+  if (tool.id === 'scan') {
+    properties.autoCrop = {type:'boolean',default:false,description:'Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning.'};
+    properties.corners = {type:'array',minItems:8,maxItems:8,items:{type:'number',minimum:0,maximum:1},description:'Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop.'};
+    properties.filter = {type:'string',enum:['original','enhance','gray','bw'],default:'original',description:'Image filter. Enhance brightens the paper and reduces shadows.'};
+    properties.rotation = {type:'integer',enum:[0,90,180,270],default:0,description:'Clockwise degrees after perspective correction.'};
+  }
   if (tool.id === 'pdf-pptx') properties.preserveGraphics = { type: 'boolean', default: true, description: 'Keep a verified text-free image/vector background where safe. Unsafe/scan backgrounds fall back to editable text with warnings.' };
   const schema = { type: 'object', additionalProperties: false, properties, ...(required.length ? { required } : {}), ...(allOf.length ? { allOf } : {}) };
   return schema;

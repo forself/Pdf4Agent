@@ -4,6 +4,20 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.12 拍照掃描與多頁 PDF
+
+開啟「掃描轉 PDF」，用「拍照加頁」叫出裝置的選檔器，或按「選擇照片」一次加入多張 JPG、PNG。瀏覽器支援相機時，也可以按「連拍」→「拍一頁」→「加入照片」。只有開啟連拍時才會向瀏覽器要求相機權限，完成或取消後停止串流。切換到其他分頁會結束連拍並捨棄尚未加入的照片。
+
+1. 加入時自動偵測紙張，進度列顯示模型載入與頁次。找不到紙邊時會保留整張照片。請確認四個圓點都對齊紙角，尤其是邊緣有印章、淺色文字及票據編號時。拖動圓點會顯示放大鏡，也可用方向鍵微調。選「保留全圖」可重設裁切。取消勾選自動偵測後，仍可手動拉正紙張。
+2. 點選「校正效果」，可向右旋轉、去陰影、轉灰階或黑白。套用到全部只會共用濾鏡，各頁仍有自己的四角及旋轉角度。縮圖保留原照，選取後可以重拍、前後移動及刪除。檢查下方實際 PDF 預覽再按「合併為 PDF」及「儲存」。
+3. 如需搜尋文字，先儲存掃描結果，再按「接著辨識文字」。程式會將合併後的 PDF 直接交給既有 OCR 工具。請先確認掃描內容，OCR 無法復原被裁掉的文字。
+
+本機下載包已包含 DocAligner LCNet100 及瀏覽器推論引擎，無須另選模型包。介面到偵測時才啟動模型。網站首次準備離線快取時會一併儲存資源。所有影像處理均在本機執行。適用單頁平面文件，書脊彎曲或缺角時請攤平重拍。掃描會將透明背景轉為白色，長邊限制為 3,200 像素。保留透明度或原尺寸可用「圖片轉 PDF」。
+
+**Scan to PDF.** Add PNG and JPEG photos from the native picker or use Multi-shot on a supported device. Leaving the tab ends the camera session and discards unconfirmed captures. Inspect the detected paper corners, drag or fine-tune with the arrow keys, and review the result before exporting. A failed detection keeps the full photo. Rotation and filters are per page. **Apply filter to all** preserves individual crops and rotations. Check the PDF preview, combine and save, then optionally continue to OCR. Scanning uses local resources, a white background and a maximum long edge of 3,200 pixels. Perspective correction is for flat pages. The unmodified source photo stays on the device.
+
+[掃描模型及推論引擎授權](licenses/scan/README.zh-TW.md) · [Model and runtime notices](licenses/scan/README.en.md)
+
 ## v1.11 工具首頁、隱私檢查與敏感文件模式
 
 首頁左側可依類別篩選工具，手機則在工具列左右滑動。按 `/` 聚焦搜尋，按 `Esc` 清除搜尋。結果只有一項時按 `Enter` 可直接進入。手機在加入文件後可跳至設定。批次表單擷取會先依畫面高度縮放預覽，可用「符合寬度」查看細節。
@@ -122,7 +136,7 @@ Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其
 | 填寫 PDF 表單 | 讀取既有 AcroForm 的文字、勾選與單選選項；可平面化，唯讀與不支援欄位保留 |
 | OCR 文字辨識 | 主包支援英文、繁中或日文印刷文字，可選 PP-OCRv6 或 GLM-OCR 獨立離線包辨識橫排手稿。可逐頁預覽、選取及複製辨識出的文字，並下載含可搜尋文字層的 PDF |
 | HTML 轉 PDF | 本機安全 HTML 內容，使用固定列印樣式，轉為影像 PDF；不執行腳本或讀取外部資源 |
-| 掃描轉 PDF | 手機相機／相簿取得 PNG／JPG，調整順序及紙張；不含自動偵測紙張邊緣 |
+| 掃描轉 PDF | 連拍、相簿多選、自動偵測紙邊、手動四角校正、去陰影、灰階及黑白濾鏡、多頁合併與轉交 OCR |
 | Word 轉 PDF | DOCX；選擇輕量重排或 LibreOffice 完整引擎 |
 | Excel 轉 PDF | XLSX 多工作表；選擇輕量儲存值表格或完整試算表引擎 |
 | PowerPoint 轉 PDF | PPTX 投影片；選擇輕量基本物件或完整簡報引擎 |

@@ -6214,7 +6214,7 @@
     {
       "id": "scan",
       "title": "Photos to PDF",
-      "description": "Combine local PNG/JPEG photos into PDF pages. No camera permission is requested by the API.",
+      "description": "Combine photos with optional local edge detection, perspective correction, rotation and shadow removal. No camera permission required.",
       "engine": "core",
       "inputTypes": [
         "image/png",
@@ -6290,6 +6290,44 @@
             ],
             "default": "en",
             "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "autoCrop": {
+            "type": "boolean",
+            "default": false,
+            "description": "Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning."
+          },
+          "corners": {
+            "type": "array",
+            "minItems": 8,
+            "maxItems": 8,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "description": "Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop."
+          },
+          "filter": {
+            "type": "string",
+            "enum": [
+              "original",
+              "enhance",
+              "gray",
+              "bw"
+            ],
+            "default": "original",
+            "description": "Image filter. Enhance brightens the paper and reduces shadows."
+          },
+          "rotation": {
+            "type": "integer",
+            "enum": [
+              0,
+              90,
+              180,
+              270
+            ],
+            "default": 0,
+            "description": "Clockwise degrees after perspective correction."
           }
         }
       },
@@ -6373,6 +6411,44 @@
                 ],
                 "default": "en",
                 "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "autoCrop": {
+                "type": "boolean",
+                "default": false,
+                "description": "Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning."
+              },
+              "corners": {
+                "type": "array",
+                "minItems": 8,
+                "maxItems": 8,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "description": "Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop."
+              },
+              "filter": {
+                "type": "string",
+                "enum": [
+                  "original",
+                  "enhance",
+                  "gray",
+                  "bw"
+                ],
+                "default": "original",
+                "description": "Image filter. Enhance brightens the paper and reduces shadows."
+              },
+              "rotation": {
+                "type": "integer",
+                "enum": [
+                  0,
+                  90,
+                  180,
+                  270
+                ],
+                "default": 0,
+                "description": "Clockwise degrees after perspective correction."
               }
             }
           }
