@@ -11,6 +11,9 @@
   <link rel="stylesheet" href="lib/ui_components/theme.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/studio.css">
+  <link rel="stylesheet" href="css/field-editor.css">
+  <link rel="stylesheet" href="css/personal.css">
   <script src="js/startup.js"></script>
   <script defer data-boot-resource src="vendor/pdf-lib.min.js"></script>
   <script defer data-boot-resource src="vendor/fontkit.umd.min.js"></script>
@@ -33,7 +36,7 @@
       <button data-category="pages" data-i18n="work.pages"></button><button data-category="images" data-i18n="work.images"></button><button data-category="edit" data-i18n="work.edit"></button><button data-category="security" data-i18n="work.security"></button><button data-category="convert" data-i18n="work.convert"></button>
     </nav>
     <div class="sidebar-note"><span class="shield" aria-hidden="true">◇</span><strong data-i18n="work.privacyTitle"></strong><p data-i18n="work.privacyBody"></p><span class="tiny-badge" data-i18n="work.offline"></span></div>
-    <div class="sidebar-bottom">Bricks4Agent<span>Pdf4Agent · v1.8</span></div>
+    <div class="sidebar-bottom">Bricks4Agent<span>Pdf4Agent · v1.10</span></div>
   </aside>
   <main>
     <div id="startupStatus" class="startup-status" role="status">
@@ -45,6 +48,7 @@
     <section id="homeView">
       <div class="hero"><div><span class="eyebrow" data-i18n="work.eyebrow"></span><h1><span data-i18n="work.hero"></span><br><em data-i18n="work.heroAccent"></em></h1><p data-i18n="work.heroBody"></p><div class="hero-tags"><span data-i18n="work.noUpload"></span><span data-i18n="work.offline"></span><span data-i18n="work.previewFirst"></span></div></div><div class="paper-art" aria-hidden="true"><div class="art-shadow"></div><div class="art-paper back"></div><div class="art-paper front"><span class="art-label">PDF</span><div class="art-line wide"></div><div class="art-line"></div><div class="art-line short"></div><div class="art-chart"><i></i><i></i><i></i><i></i></div></div><div class="art-spark">✦</div><div class="art-check">✓</div></div></div>
       <div class="distribution"><button id="packageBtn" class="secondary" data-i18n="work.downloadApp"></button><a href="api/README.md" data-i18n="work.agentAPI"></a><span id="packageStatus" role="status" aria-live="polite"></span></div>
+      <div id="studioLaunch"></div>
       <div class="tools-heading"><div><h2 id="toolsTitle" data-i18n="work.findTool"></h2><p data-i18n="work.previewFirst"></p></div><div id="searchControl" class="search-control"></div></div>
       <div id="toolGrid" class="tool-grid"></div><p id="emptySearch" class="empty hidden" data-i18n="work.noTools"></p>
       <div class="workflow-note"><span class="note-icon" aria-hidden="true">↗</span><div><strong data-i18n="work.workflowTitle"></strong><p data-i18n="work.workflowBody"></p></div></div>

@@ -1,6 +1,7 @@
 /** API schemas derive option names/defaults from the same data used by the UI. */
 import { toolDefinitions, toolSchemas, outputNameField } from '../js/tool-config.js';
 import { defaultOcrScales } from '../js/advanced-config.js';
+import {workflowSchema} from './workflow-schema.js';
 import { catalogs } from '../js/i18n/catalogs.js';
 
 export const PROTOCOL_VERSION = 1;
@@ -104,6 +105,7 @@ export function getCatalog() {
     $schema: 'https://json-schema.org/draft/2020-12/schema', name: 'Pdf4Agent', apiVersion: API_VERSION, protocolVersion: PROTOCOL_VERSION, binaryTransport: 'transferable-arraybuffer', limits: LIMITS,
     methods: ['listTools', 'getCatalog', 'run', 'inspectPdf', 'capabilities', 'cancel'],
     source: { definitions: 'js/tool-config.js', options: ['js/tool-config.js', 'js/advanced-config.js', 'js/office-export-config.js'], generator: 'api/build-catalog.mjs' },
+    operations: [workflowSchema(LIMITS,copy(fileDefinition),optionsFor(toolDefinitions.find(t=>t.id==='ocr')))],
     tools: toolDefinitions.map(tool => {
       const [title, description] = metadata[tool.id] || [tool.id, tool.id], optionsSchema = optionsFor(tool), maxFiles = tool.input === 'pdf-pair' ? 2 : tool.multiple ? LIMITS.maxFiles : 1, minFiles = tool.input === 'pdf-pair' ? 2 : 1;
       const files = { type: 'array', minItems: minFiles, maxItems: maxFiles, items: { $ref: '#/$defs/file' } };
@@ -120,7 +122,7 @@ export function getCatalog() {
   };
 }
 export const CATALOG = getCatalog();
-export function getTool(id) { return CATALOG.tools.find(tool => tool.id === id); }
+export function getTool(id) { return CATALOG.tools.find(tool => tool.id === id) || CATALOG.operations.find(operation=>operation.id===id); }
 function validationError(message, path) { const error = new Error(message); error.code = 'VALIDATION_ERROR'; error.details = { path }; return error; }
 function plain(value) { return value !== null && typeof value === 'object' && !Array.isArray(value) && Object.prototype.toString.call(value) === '[object Object]'; }
 function validate(value, schema, path) {

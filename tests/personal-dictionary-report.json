@@ -1,0 +1,22 @@
+{
+  "version": "1.10.0",
+  "browser": "159.0.8154.58",
+  "entry": "file:",
+  "offline": true,
+  "webRequests": [],
+  "pageErrors": [],
+  "pass": true,
+  "deleted": true,
+  "disabledIgnored": true,
+  "reloadPersisted": true,
+  "counts": true,
+  "reviewUndoRedo": true,
+  "pdfMatchesPreview": true,
+  "explicitOnly": true,
+  "mobileWidth": 390,
+  "clearAll": true,
+  "confirmBeforeReplace": true,
+  "invalidImportRejected": true,
+  "portableRoundTrip": true,
+  "memoryFallback": true
+}

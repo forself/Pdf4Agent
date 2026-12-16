@@ -1,0 +1,102 @@
+/* Batch and template workspace */
+#studioLaunch,.flow-head,.flow-foot,.flow-files,.flow-heading,.flow-actions,.flow-chip {
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0
+}
+#studioLaunch {
+  background:var(--cl-bg);border:1px solid var(--cl-border-light);border-left:4px solid var(--cl-primary);
+  border-radius:14px;padding:18px 20px;margin:16px 0 26px;justify-content:space-between
+}
+.flow-lead {flex:1 1 280px}
+.flow-lead strong {font-size:1.1rem}
+.flow-lead p,.flow-dialog .flow-tip {margin:5px 0;color:var(--cl-text-secondary);font-size:.86rem;line-height:1.6;overflow-wrap:anywhere}
+.flow-dialog {max-width:none;max-height:none;width:min(1210px,96vw);height:94vh;height:94dvh;
+  padding:0;line-height:1.45;background:var(--cl-bg-tertiary);overflow:hidden}
+.flow-dialog[open] {display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.flow-dialog [hidden]{display:none!important}
+.flow-dialog :is(h2,h3,h4,p){margin:0;overflow-wrap:anywhere}
+.flow-dialog h2{font-size:1.24rem;margin-right:auto}
+.flow-dialog h3{font-size:1rem}
+.flow-dialog h4{margin:18px 0 8px}
+.flow-dialog input{max-width:100%}
+.flow-head,.flow-foot {padding:14px 22px;justify-content:space-between;background:var(--cl-bg);z-index:5;border-bottom:1px solid var(--cl-border-light)}
+.flow-foot {border-top:1px solid var(--cl-border-light);border-bottom:0}
+.flow-notices {flex:1 1 200px;min-width:0;font-size:.87rem;max-height:6em;overflow:auto;overflow-wrap:anywhere}
+.flow-notices progress {width:100%;display:block;accent-color:var(--cl-primary);height:10px;margin-top:6px}
+.flow-scroll {min-height:0;overflow:auto;overscroll-behavior:contain;scroll-padding-top:14px;padding:18px 22px}
+.flow-actions {gap:8px}
+.flow-dialog .flow-btn,#studioLaunch .flow-btn {max-width:100%;height:auto;min-height:40px;white-space:normal;
+  color:var(--cl-text);background:var(--cl-bg);border:1px solid var(--cl-border);border-radius:9px;padding:8px 13px;font-size:.875rem}
+.flow-dialog .flow-btn:hover,#studioLaunch .flow-btn:hover {border-color:var(--cl-primary);color:var(--cl-primary)}
+.flow-dialog .flow-btn.flow-primary,#studioLaunch .flow-btn.flow-primary {background:var(--cl-primary-dark)!important;border-color:transparent!important;color:white!important;font-weight:600}
+.flow-dialog .flow-row button.flow-btn {min-width:0!important;border:0!important;background:transparent!important;color:inherit!important;padding:6px 2px!important;justify-content:center}
+.flow-dialog .flow-row button[data-flow=step]{justify-content:flex-start!important}
+.flow-dialog .flow-btn:not(.flow-primary):hover,#studioLaunch .flow-btn:not(.flow-primary):hover {background:var(--cl-primary-light)!important;color:var(--cl-primary-dark)!important}
+.flow-dialog .flow-primary:hover,#studioLaunch .flow-primary:hover {filter:brightness(.92)}
+.flow-btn:disabled {opacity:.42}
+.flow-language {width:130px}
+.flow-language .flow-title {display:none}
+.flow-language .flow-field {margin:0}
+.flow-inputs {border:1px dashed var(--cl-border);background:var(--cl-bg);border-radius:12px;padding:12px;margin:15px 0}
+.flow-drop {display:inline-flex;align-items:center;justify-content:center;position:relative;min-height:44px;background:var(--cl-primary-light);color:var(--cl-primary-dark);border-radius:8px;cursor:pointer;padding:8px 14px;font-size:.92rem}
+.flow-drop:focus-within {outline:2px solid var(--cl-primary)}
+.flow-drop input {opacity:0;position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.flow-file-list {display:flex;gap:6px;flex-wrap:wrap;max-height:136px;overflow:auto;margin-top:9px}
+.flow-chip {max-width:100%;background:var(--cl-bg-tertiary);border-radius:9px;padding-left:10px;font-size:.84rem}
+.flow-chip > span {max-width:min(320px,65vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.flow-chip .flow-btn {min-height:32px;border:0;background:transparent}
+.flow-layout {display:grid;grid-template-columns:minmax(268px,30%) minmax(0,1fr);gap:16px;align-items:start}
+.flow-panel {min-width:0;border:1px solid var(--cl-border-light);background:var(--cl-bg);padding:18px;border-radius:14px}
+.flow-row {display:grid;grid-template-columns:minmax(0,1fr) repeat(3,32px);align-items:center;border:1px solid var(--cl-border-light);
+  border-radius:10px;padding:4px 3px 4px 6px;margin:7px 0;cursor:grab}
+.flow-dialog .dropdown__option--empty {display:none!important}
+.flow-dialog .flow-chip .flow-btn {min-width:36px!important;padding:2px!important;background:transparent!important;border:0!important;color:var(--cl-text)!important}
+.flow-row.chosen {background:var(--cl-primary-light);border-color:var(--cl-primary)}
+.flow-row.flow-target {box-shadow:0 3px var(--cl-primary)}
+.flow-dialog .flow-row .flow-btn,.flow-dialog .flow-chip .flow-btn {padding:6px 1px;border:0;background:transparent;min-height:40px;white-space:normal;min-width:0;width:100%}
+.flow-dialog .flow-chip .flow-btn {width:34px;min-height:34px}
+.flow-dialog .flow-row .flow-btn[data-flow=step] {width:auto;min-width:0}
+.flow-dialog .flow-row.chosen .flow-btn {color:var(--cl-primary-dark)}
+.flow-row .flow-btn[data-flow=step] {justify-content:flex-start;text-align:left;font-weight:600;white-space:pre-wrap}
+.flow-archive,.flow-id {font-weight:600;color:var(--cl-primary-dark);font-size:.89rem}
+.flow-archive {margin:8px 0 20px;padding-left:12px}
+.flow-id {border-radius:8px;background:var(--cl-primary-light);padding:6px 10px}
+.flow-settings {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:0 12px}
+.flow-field {min-width:0;margin:12px 0}
+.flow-title {font-size:.875rem;font-weight:600;margin-bottom:7px}
+.flow-fields {min-width:0}
+.flow-link {display:inline-block;color:var(--cl-primary);font-size:.9rem;text-decoration:underline;overflow-wrap:anywhere}
+.flow-log:not(:empty) {margin:16px 0}
+.flow-log article {margin:12px 0}
+.flow-log .flow-heading {justify-content:space-between}
+.flow-info {font-size:.92rem;margin:10px 0;border-top:1px solid var(--cl-border-light);padding-top:10px;overflow-wrap:anywhere}
+.flow-info summary {cursor:pointer;font-weight:600;min-height:32px;line-height:1.8}
+.flow-info img {display:block;width:auto;max-width:100%;max-height:460px;object-fit:contain;border:1px solid var(--cl-border);margin:10px 0}
+.flow-entries,.flow-table {max-height:224px;overflow:auto;background:var(--cl-bg-tertiary);padding:12px;font-size:.86rem;border-radius:9px}
+.flow-entries {white-space:pre-wrap;overflow-wrap:anywhere}
+.flow-table table {width:100%;text-align:left;border-collapse:collapse}
+.flow-table :is(td,th){padding:8px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:9em;border-bottom:1px solid var(--cl-border)}
+.flow-dialog .flow-error {color:var(--cl-danger,#bd3434);margin:6px 0}
+.flow-dialog .flow-caution {padding:9px 12px;background:var(--cl-bg-tertiary);border-left:3px solid #d79525;margin:10px 0;font-size:.9rem}
+body:has(.flow-dialog[open]){overflow:hidden}
+@media(max-width:760px){
+  .flow-dialog{width:100vw;height:100vh;height:100dvh;margin:0;border:0;border-radius:0}
+  .flow-layout{grid-template-columns:minmax(0,1fr);gap:10px}
+  .flow-head,.flow-scroll,.flow-foot,.flow-panel,#studioLaunch {padding:12px}
+  .flow-head,.flow-foot {gap:6px}
+  .flow-head h2{font-size:1rem}
+  .flow-language {width:110px}
+  .flow-head .flow-btn {min-width:34px;padding:6px}
+  .flow-plans .flow-btn,.flow-foot .flow-btn {font-size:.81rem;padding:8px}
+  .flow-foot .flow-actions {width:100%;justify-content:flex-end}
+  .flow-foot{padding-bottom:max(12px,env(safe-area-inset-bottom))}
+  .flow-row{grid-template-columns:minmax(0,1fr) repeat(3,40px)}
+  .flow-notices{flex-basis:100%;max-height:4.3em}
+  .flow-table table,.flow-table tbody,.flow-table tr {display:block}
+  .flow-table thead {position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+  .flow-table td {display:grid;grid-template-columns:40% minmax(0,1fr);gap:10px;min-width:0}
+  .flow-table td::before {content:attr(data-column);font-weight:600}
+  .flow-table tr+tr {margin-top:12px;border-top:2px solid var(--cl-border)}
+  .flow-foot .flow-actions:only-child,.flow-foot .flow-btn:only-child {width:100%}
+  .flow-drop{width:100%}
+  .flow-dialog .flow-btn,#studioLaunch .flow-btn{min-height:42px}
+}

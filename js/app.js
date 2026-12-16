@@ -1,4 +1,5 @@
 import './app-copy.js';
+import { initStudio } from './studio.js';
 import './advanced-copy.js';
 import './office-copy.js';
 import './office-export-copy.js';
@@ -10,6 +11,8 @@ import { t, initializeUI, translateDOM, destroyWithin, featureCard, notify, setD
   mountComponent, mountLanguageSelector, setButtonLabel, getComponentDiagnostics, getLanguage, mountProgress, setProgress } from './bricks-ui.js';
 import { toolDefinitions, actionSymbols } from './tool-config.js';
 import { defaultOcrScales } from './advanced-config.js';
+import { openPersonalDictionary, showLesson } from './personal-dictionary.js';
+import { readPersonalState } from './personal-state.js';
 
 initializeUI();
 const $ = id => document.getElementById(id);
@@ -128,6 +131,11 @@ function refresh() {
   $('ocrStartBtn').classList.toggle('hidden', !ocr || !state.files.length || state.busy || state.previewRevision === state.revision);
   $('resultPreview').classList.toggle('hidden', ocr && state.busy && state.previewRevision !== state.revision);
   $('ocrReview').setAttribute('aria-busy', String(ocr && !!state.operationController));
+  if (ocr && $('personalOpen')) {
+    setDisabled($('personalOpen'),state.busy || state.loading);
+    $('personalRerun').classList.toggle('hidden',state.busy || state.loading ||
+      !state.options.smartCorrection || state.previewRevision !== state.revision);
+  }
   for (const button of document.querySelectorAll('#ocrReview button, [data-save]')) {
     setDisabled(button, state.busy || state.loading || button.hasAttribute('data-no-change'));
   }
@@ -206,6 +214,14 @@ function renderSettings(values = {}) {
     if(event?.target?.name==='range'){state.selection=null;renderSourcePages();} scheduleCandidate();
   } });
   state.options = readToolOptions($('toolOptions'));
+  if (state.tool === 'ocr') {
+    const host = $('toolOptions').querySelector('[data-field="smartCorrection"]');
+    action(host,'personal.title',openPersonalDictionary,{attributes:{id:'personalOpen',type:'button'}});
+    action(host,'personal.rerun',()=>{
+      if (state.busy || state.loading) return;
+      invalidatePreview(); run();
+    },{attributes:{id:'personalRerun',type:'button'},className:'secondary hidden'});
+  }
 }
 function openTool(id) {
   if (state.busy || state.loading) { notify(w('busy')); return; }
@@ -339,7 +355,16 @@ async function collectOptions() {
     if (options.ocrMode !== 'handwriting') {
       delete options.handwritingPack;
       delete options.smartCorrection;
-    } else if (options.smartCorrection !== false) options.reviewCorrections = true;
+    } else if (options.smartCorrection !== false) {
+      options.reviewCorrections = true;
+      try {
+        const {enabled,entries} = await readPersonalState();
+        if (enabled) {
+          options.personalTerms = entries;
+          options.allowLearning = true;
+        }
+      } catch { notify(t('personal.error')); }
+    }
   }
   if (['extract', 'delete'].includes(state.tool)) {
     const selected = selectedSourcePages(); if (!selected.length) throw new Error(w('rangeError')); options.indices = selected;
@@ -439,6 +464,13 @@ function renderOcrReview(review, pageIndex, textView) {
   clearOcrReview();
   if (!review) return;
   const root = $('ocrReview'), changes = review.changes[pageIndex];
+  if (review.allowLearning) showLesson(root,review,pageIndex,textView.textContent,lesson=>{
+    updateOcrReview('personalTeach',{...lesson,pageIndex});
+  });
+  if (!review.total) {
+    root.classList.toggle('hidden',!root.childElementCount);
+    return;
+  }
   const count = review.total - review.skipped.size;
   const header = node('div', 'ocr-review-header');
   const title = node('strong', '', w('ocrReviewTitle', {count, total:review.total}));
@@ -482,14 +514,16 @@ function renderOcrReview(review, pageIndex, textView) {
   });
   textView.replaceChildren(fragment);
 }
-async function updateOcrReview(id) {
+async function updateOcrReview(id, lesson) {
   const {revision, outputIndex} = state;
-  const result = state.candidate[outputIndex], review = result?.ocrReview;
+  const result = state.candidate[outputIndex];
+  let review = result?.ocrReview;
   if (!review || state.busy || state.loading || revision !== state.previewRevision) return;
+  if (lesson) review = window.Pdf4AgentHandwriting.amend(review,lesson.pageIndex,lesson.row,lesson.column,lesson.replacement);
   const skipped = new Set(review.skipped);
   if (id === 'ocrRevertAll') review.changes.forEach(list => list.forEach(change => skipped.add(change.id)));
   else if (id === 'ocrApplyAll') skipped.clear();
-  else if (!skipped.delete(id)) skipped.add(id);
+  else if (!lesson && !skipped.delete(id)) skipped.add(id);
 
   // Publish the new preview and download together only after a successful save.
   const controller = new AbortController();
@@ -680,6 +714,7 @@ let theme = 'light'; try { theme = localStorage.getItem('pdfToolbox.theme') === 
 applyTheme(theme); $('themeBtn').onclick = () => { const value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; applyTheme(value); try { localStorage.setItem('pdfToolbox.theme', value); } catch { /* optional setting */ } };
 mountLanguageSelector($('languageControl')); window.addEventListener('app-language-changed', languageChanged);
 mountSearch(); updateHeadings(); renderTools(); refresh();
+initStudio();
 window.addEventListener('beforeunload', event => { if (state.busy || state.loading || state.results.length) { event.preventDefault(); event.returnValue = ''; } });
 window.pdfToolboxDiagnostics = async () => {
   const revision=state.revision,previewRevision=state.previewRevision,candidate=state.candidate;

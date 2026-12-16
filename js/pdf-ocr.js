@@ -204,7 +204,8 @@
         }
         const output = await global.Pdf4AgentHandwriting.process({
           source:document, sourceBytes:files[0].bytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress,
-          smartCorrection, interactive:smartCorrection && options.reviewCorrections === true
+          smartCorrection, interactive:smartCorrection && options.reviewCorrections === true,
+          personalTerms:options.personalTerms, allowLearning:options.allowLearning === true
         });
         check(signal, t); progress(1, t('done'));
         return [{ name:outputName(options, files[0]), mime:'application/pdf', ...output }];

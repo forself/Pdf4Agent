@@ -1,0 +1,39 @@
+{
+  "version": "1.10.0",
+  "browser": "159.0.8154.58",
+  "suite": "workflow-agents",
+  "pass": true,
+  "externalRequests": 0,
+  "handwriting": true,
+  "explicitDictionary": true,
+  "regionAfterLabelAndRename": true,
+  "batch": {
+    "inputs": 3,
+    "partialFailure": 1,
+    "pdfs": 4,
+    "formats": [
+      "json",
+      "csv",
+      "xlsx"
+    ],
+    "zipReadback": [
+      "JSZip",
+      "Python zipfile"
+    ]
+  },
+  "api": {
+    "crossOrigin": true,
+    "discovery": true,
+    "unsafePlanRejected": true,
+    "missingModelRejected": true,
+    "cancelledThenRetried": true,
+    "progress": true
+  },
+  "mcp": {
+    "discovery": true,
+    "invalidStepRejected": true,
+    "unsafePlanRejected": true,
+    "escapedPathRejected": true,
+    "progress": true
+  }
+}

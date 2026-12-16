@@ -153,6 +153,48 @@
     page.pushOperators(pdf.popGraphicsState());
   }
 
+  // Apply only explicitly supplied user rules. Match the immutable raw PP
+  // spelling so that accepted terms do not cascade or jump between lines.
+  function buildTermIndex(terms) {
+    if (!terms?.length) return;
+    const byInitial = new Map();
+    for (const term of terms) {
+      const spelling = Array.from(term.from);
+      const key = spelling[0];
+      if (!byInitial.has(key)) byInitial.set(key,[]);
+      byInitial.get(key).push({...term,spelling});
+    }
+    return byInitial;
+  }
+  function personalizeLine(line, index) {
+    const raw = line.originalText ?? line.text;
+    const chars = Array.from(raw), output = Array.from(line.text);
+    for (let i=0; i<chars.length; i++) {
+      const rules = index.get(chars[i]);
+      if (!rules) continue;
+      let preferred, priority = 0, votes = 0, ambiguous = false;
+      for (const {spelling,left,right,to,count} of rules) {
+        if (left && left !== chars[i-1] || right && right !== chars[i+spelling.length] ||
+            !spelling.every((c,j) => chars[i+j] === c)) continue;
+        // Prefer longer and more contextual matches. Within that group
+        // weigh alternatives by observed confirmations, keeping PP on ties.
+        const score = spelling.length * 3 + Number(Boolean(left)) + Number(Boolean(right));
+        if (score > priority || score === priority && count > votes) {
+          preferred = to;
+          priority = score;
+          votes = count;
+          ambiguous = false;
+        } else if (score === priority && count === votes && preferred !== to) ambiguous = true;
+      }
+      if (preferred && !ambiguous) {
+        const replacement = Array.from(preferred);
+        replacement.forEach((c,j) => { output[i+j] = c; });
+        i += replacement.length - 1;
+      }
+    }
+    return {...line,originalText:raw,text:output.join('')};
+  }
+
   function pageChanges({lines}, pageIndex) {
     const changes = [];
     lines.forEach(({text, originalText}, row) => {
@@ -201,14 +243,30 @@
     return review ? {bytes, ocrTextPages, ocrReview:review} : {bytes, ocrTextPages};
   }
 
+  function amend(review, pageIndex, row, column, replacement) {
+    const pages = review.pages.slice(), lines = pages[pageIndex].lines.slice();
+    const line = lines[row], originalText = line.originalText ?? line.text;
+    const text = Array.from(line.text);
+    text[column] = replacement;
+    lines[row] = {...line,originalText,text:text.join('')};
+    pages[pageIndex] = {...pages[pageIndex],lines};
+    const changes = review.changes.slice();
+    changes[pageIndex] = pageChanges(pages[pageIndex],pageIndex);
+    const total = review.total - review.changes[pageIndex].length + changes[pageIndex].length;
+    const skipped = new Set(review.skipped);
+    skipped.delete([pageIndex,row,column].join(':'));
+    return {...review,pages,changes,total,skipped};
+  }
+
   async function revise(review, skipped, signal) {
     signal?.throwIfAborted();
     const output = await global.PDFLib.PDFDocument.load(review.baseBytes);
     return saveWithText(output, review.pages, {...review, skipped}, signal);
   }
 
-  async function process({source, sourceBytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress, smartCorrection, interactive}) {
+  async function process({source, sourceBytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress, smartCorrection, interactive, personalTerms, allowLearning}) {
     const glm = mode === 'glm', errorKey = glm ? 'glmFailure' : 'handFailure';
+    const index = !glm && smartCorrection && buildTermIndex(personalTerms);
     let worker, workerURL, renderTask, original;
     const stop = () => { worker?.terminate(); renderTask?.cancel(); };
     signal?.addEventListener('abort', stop, {once:true});
@@ -270,7 +328,8 @@
             result.drawImage(image, {x:0, y:0, width, height});
             matrix = [1,0,0,1,0,0];
           }
-          pages.push({lines, scaleX:width / canvas.width, scaleY:height / canvas.height, height, matrix});
+          pages.push({lines:index ? lines.map(line=>personalizeLine(line,index)) : lines,
+            scaleX:width / canvas.width, scaleY:height / canvas.height, height, matrix});
         } finally {
           canvas.width = canvas.height = 1;
           page.cleanup();
@@ -282,9 +341,11 @@
       if (interactive && smartCorrection && !glm) {
         const changes = pages.map(pageChanges);
         const total = changes.reduce((sum, list) => sum + list.length, 0);
-        // Retain a clean scan only when there are decisions to review. Each edit
-        // replaces the invisible text layer instead of stacking OCR passes.
-        if (total) review = {baseBytes:await output.save(), pages, changes, total, skipped:new Set()};
+        // Retain a clean scan for review or explicitly enabled teaching only.
+        // Each edit replaces the text layer instead of stacking OCR passes.
+        if (total || allowLearning && pages.some(page=>page.lines.length)) {
+          review = {baseBytes:await output.save(), pages, changes, total, skipped:new Set(),allowLearning};
+        }
       }
       return saveWithText(output, pages, review, signal, resourceProgress);
     } finally {
@@ -293,5 +354,5 @@
       if (workerURL) URL.revokeObjectURL(workerURL);
     }
   }
-  global.Pdf4AgentHandwriting = Object.freeze({process, revise});
+  global.Pdf4AgentHandwriting = Object.freeze({process, revise, amend});
 })(globalThis);

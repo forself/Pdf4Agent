@@ -4,6 +4,18 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.10 批次處理、表單擷取與個人詞庫
+
+首頁選「建立流程」，可用拖曳或箭頭排列文字辨識、分割、欄位擷取、命名及分類。一次處理多份來源，成功的結果打包成 ZIP，失敗的項目可另外重試。「表單擷取」可讀取電子欄位、框選固定區域或尋找標籤右側的文字，匯出 JSON、CSV 與 Excel。
+
+**試跑兩頁範例**　解壓主程式後，開啟 `index.html` →「建立流程」→「匯入流程或資料包」，選擇 [api/examples/workflow.json](api/examples/workflow.json)。加入 [tests/fixtures/workflow.pdf](tests/fixtures/workflow.pdf) 後按「執行流程」。確認 ZIP 內有 `Invoices/A704-1.pdf`、`Other/R108-2.pdf` 和三種資料表。範例使用虛構資料，無須另下載模型。
+
+個人詞庫預設關閉。在 PP 手寫智慧校正中，只有明確確認的規則才會被記住。資料以明文儲存在本機瀏覽器，請在更換裝置或清除資料前備份。一般流程 JSON 只含設定與欄位範本，另選「備份流程與詞庫」才會包含個人詞條。
+
+**Batch workflows.** Open **New workflow**, import [the example plan](api/examples/workflow.json), add [the two-page PDF](tests/fixtures/workflow.pdf) and run it. Check the ZIP for two classified PDFs plus JSON, CSV and XLSX. Private, opt-in spelling rules stay local and separate from shared plans.
+
+[批次操作說明 / Workflow guide](WORKFLOWS.md) · [欄位範本 / Field templates](FIELD-EXTRACTION.md)
+
 ## 離線使用
 
 1. 下載完整 ZIP 並解壓，保留原有資料夾結構。

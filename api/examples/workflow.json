@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "steps": [
+    {
+      "type": "split",
+      "pages": 1
+    },
+    {
+      "type": "extract",
+      "format": "all",
+      "template": {
+        "version": 1,
+        "mode": "regions",
+        "ocr": "off",
+        "fields": [
+          {
+            "name": "ID",
+            "type": "text",
+            "page": 1,
+            "x": 0,
+            "y": 0,
+            "width": 1,
+            "height": 0.5,
+            "after": "ID:"
+          }
+        ]
+      }
+    },
+    {
+      "type": "rename",
+      "pattern": "{field:ID}-{part}"
+    },
+    {
+      "type": "folder",
+      "keyword": "Invoice",
+      "pattern": "Invoices",
+      "otherwise": "Other"
+    }
+  ]
+}

@@ -27,6 +27,7 @@ const fileSchema={type:'object',additionalProperties:false,required:['path'],pro
 function adaptTool(tool){
   const options=structuredClone(tool.optionsSchema);
   for(const key of ['watermarkImage','editImage','signatureImage'])if(options.properties?.[key])options.properties[key]={...fileSchema,description:'Local PNG/JPEG attachment inside the workspace (maximum 20 MiB).'};
+  if(options.properties.dictionaryFile)options.properties.dictionaryFile={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Optional personal PP dictionary JSON in the workspace, 1 MiB maximum. For smart handwriting correction only.'};
   if(options.properties.glmPack)options.properties.glmPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Local GLM-OCR model ZIP in the workspace. Dedicated 1 GiB limit. Requires WebGPU; allow extra time for recognition.'};
   if(options.properties.handwritingPack)options.properties.handwritingPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Matching offline Pdf4Agent handwriting model ZIP inside the workspace (maximum 64 MiB).'};
   if(options.properties?.officeMode){options.properties.officeMode={...options.properties.officeMode,enum:['light'],description:'Offline light OOXML mode only. Full mode requires provider downloads and is intentionally unavailable through this offline MCP server.'};}
@@ -46,10 +47,16 @@ async function executeCall(params,signal,progress){
     for(const file of inspection?[{path:input.input}]:input.inputs){const loaded=await workspace.read(file.path);if(file.range!==undefined)loaded.range=file.range;total+=loaded.bytes.length;files.push(loaded);}
     const options={...(input.options||{})};
     for(const key of ['watermarkImage','editImage','signatureImage'])if(options[key]){options[key]=await workspace.read(options[key].path);if(options[key].bytes.length>20*1024*1024)throw new PolicyError('LIMIT','An image attachment exceeds 20 MiB.');total+=options[key].bytes.length;}
+    if(options.dictionaryFile){
+      options.dictionaryFile=await workspace.read(options.dictionaryFile.path);
+      if(options.dictionaryFile.bytes.length>1048576)throw new PolicyError('LIMIT','The dictionary exceeds 1 MiB.');
+      total+=options.dictionaryFile.bytes.length;
+    }
     if(options.handwritingPack){options.handwritingPack=await workspace.read(options.handwritingPack.path);total+=options.handwritingPack.bytes.length;}
     if(total>limits.total)throw new PolicyError('LIMIT','Total input exceeds 128 MiB.');
     if(options.glmPack) {
-      if(params.name!=='pdf4agent.ocr'||options.ocrMode!=='glm')throw new PolicyError('VALIDATION_ERROR','glmPack requires GLM-OCR mode.');
+      if(!(params.name==='pdf4agent.ocr' && options.ocrMode==='glm') &&
+         !(params.name==='pdf4agent.workflow' && options.plan.steps.some(s=>s.type==='ocr' && s.ocrMode==='glm')))throw new PolicyError('VALIDATION_ERROR','glmPack requires GLM-OCR mode.');
       glm=await workspace.openInput(options.glmPack.path,limits.glmPack,'The GLM-OCR pack exceeds 1 GiB.');
       options.glmPack=glm;
     }
@@ -130,7 +137,7 @@ try{
   const directory=arg('--workspace',process.env.PDF4AGENT_WORKSPACE);if(!directory)throw new Error('An explicit --workspace directory (or PDF4AGENT_WORKSPACE) is required.');
   const timeout=Number(arg('--timeout','240000'));if(!Number.isInteger(timeout)||timeout<1000||timeout>600000)throw new Error('--timeout must be an integer from 1000 to 600000 milliseconds.');
   workspace=await new Workspace(directory).init();
-  catalog=JSON.parse(await fs.readFile(path.join(root,'api/catalog.json'),'utf8'));tools=[...catalog.tools.map(adaptTool),inspectTool].sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  catalog=JSON.parse(await fs.readFile(path.join(root,'api/catalog.json'),'utf8'));tools=[...catalog.tools.map(adaptTool),...catalog.operations.map(adaptTool),inspectTool].sort((a,b)=>a.name.localeCompare(b.name,'en'));
   engine=new BrowserEngine({browser:arg('--browser',process.env.PDF4AGENT_BROWSER),timeout});
   // Buffer bytes, not JS string slices: UTF-8 characters may span stdin chunks.
   let buffer=Buffer.alloc(0),discard=false;

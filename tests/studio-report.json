@@ -1,0 +1,42 @@
+{
+  "version": "1.10.0",
+  "protocol": "file:",
+  "offline": true,
+  "cases": [
+    {
+      "channel": "chrome",
+      "width": 1360,
+      "checks": [
+        "Bricks4Agent controls, step ordering, three languages and portable plan",
+        "rejected unsafe plan, PDF preview, partial result and failed-only retry",
+        "OCR cancellation",
+        "shipped two-page example, label-based naming and routing",
+        "AcroForm JSON, CSV and XLSX downloads",
+        "draw and use a page-region template",
+        "profile backup, confirmed replacement and separate plan privacy",
+        "workflow respects an opted-in persistent PP rule"
+      ],
+      "errors": [],
+      "network": [],
+      "pass": true
+    },
+    {
+      "channel": "msedge",
+      "width": 390,
+      "checks": [
+        "Bricks4Agent controls, step ordering, three languages and portable plan",
+        "rejected unsafe plan, PDF preview, partial result and failed-only retry",
+        "OCR cancellation",
+        "shipped two-page example, label-based naming and routing",
+        "AcroForm JSON, CSV and XLSX downloads",
+        "draw and use a page-region template",
+        "profile backup, confirmed replacement and separate plan privacy",
+        "workflow respects an opted-in persistent PP rule"
+      ],
+      "errors": [],
+      "network": [],
+      "pass": true
+    }
+  ],
+  "pass": true
+}

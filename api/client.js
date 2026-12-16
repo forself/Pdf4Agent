@@ -83,7 +83,8 @@ export class Pdf4AgentClient {
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2147483647) throw new Pdf4AgentError('VALIDATION_ERROR', 'timeoutMs must be a bounded integer.');
     if (signal?.aborted) throw aborted(); await this.ready(); if (signal?.aborted) throw aborted();
     const state = { bytes:0, maximum:this.maxTransferBytes, seen:new WeakSet(), transfers:[] };
-    const glm = method === 'run' && params.tool === 'ocr' && params.options?.ocrMode === 'glm';
+    const glm = method === 'run' && ((params.tool === 'ocr' && params.options?.ocrMode === 'glm') ||
+      (params.tool==='workflow' && Array.isArray(params.options?.plan?.steps) && params.options.plan.steps.some(step=>step?.type==='ocr' && step.ocrMode==='glm')));
     const cloned = copyTransfer(params, state, '', glm ? 0 : -1), id = randomId();
     return new Promise((resolve, reject) => {
       let timer, grace;

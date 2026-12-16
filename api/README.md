@@ -4,6 +4,22 @@
 
 31 local document tools share their option names, presets and defaults with the UI. The public API accepts document **bytes**, returns real output bytes, and does not open a download dialog or send documents to a service. A JSON catalog is available at [`catalog.json`](./catalog.json); its `tools[].inputSchema` and `optionsSchema` describe input types, constraints, conditional requirements and defaults. `apiVersion` is `1.0.0`; MessageChannel `protocolVersion` is `1`.
 
+## Batch workflows / 批次工作流程
+
+The `workflow` operation is in `(await client.getCatalog()).operations`. The 31 individual tools keep their existing identifiers. Use the same version 1 JSON as the visual editor. Load a trusted plan as a JSON object and pass files separately. The [sample plan](examples/workflow.json) works with the [sample PDF](../tests/fixtures/workflow.pdf).
+
+```js
+const plan = JSON.parse(await selectedPlanFile.text());
+const {outputs, entries, warnings, errors} = await client.run({
+  tool: 'workflow', files: selectedPDFs.map(file => ({name:file.name, bytes:file})),
+  options: {plan, locale:'zh-TW'}
+}, {onProgress: ({ratio,phase}) => console.log(phase,ratio)});
+```
+
+`outputs[0]` contains the ZIP. `entries` lists its paths. Check `errors` for failed source indices (zero-based) even on partial success. If all inputs fail, the call rejects. PP and GLM steps take their respective `handwritingPack` or `glmPack` descriptors in options alongside the plan. Neither plans nor API jobs access personal dictionary storage. For a PP workflow with smart correction enabled, you can attach an explicitly selected dictionary JSON as `options.dictionaryFile = {name: rules.name, bytes: rules}`. The 1 MiB file applies only to this call. A complete profile is not a dictionary file.
+
+操作步驟、表單欄位與限制詳見[中英文指南](../WORKFLOWS.md)。部分失敗時仍會傳回成功項目的 ZIP，請檢查 `errors` 與 `warnings`。只傳入流程設定，另以本機檔案提供文件與模型。禁止在流程中嵌入程式碼或外部路徑。
+
 ## Same-origin or cross-origin client
 
 Serve the project over HTTP(S) to use the cross-origin JavaScript API. The standalone tool UI can open directly from `index.html` using its bundled file-mode engines. Keep `api/`, `js/`, `vendor/`, `fonts/`, `lib/` and `css/` at their original relative paths; copying only `api/` is insufficient.

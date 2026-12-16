@@ -2,6 +2,31 @@
 
 日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
 
+## 1.10.0 批次處理、欄位擷取與個人詞庫（2026-12-16）
+
+以 Chrome 桌面寬度 1360 及 Edge 行動版寬度 390，在瀏覽器斷網且封鎖 Service Worker 的新環境中直接開啟 `index.html`。兩邊分別執行八組整合檢查，包含流程排序與三語切換、錯誤匯入保留原設定、預覽與部分失敗重試、OCR 取消、電子表單三種匯出、框選範本、資料包確認及個人詞庫影響檔名。行動測試是瀏覽器模擬，未涵蓋實體裝置。[離線介面紀錄](tests/studio-report.json)
+
+| 功能 | 驗證內容 |
+| --- | --- |
+| [工作流程](tests/workflow-report.json) | OCR 後按關鍵字分段、固定頁數分割、擷取、動態命名與分類。檢查重名、路徑隔離、失敗回復、進度、取消與原始位元組完整性。 |
+| [靜態 API 與 MCP](tests/workflow-agents-report.json) | 跨來源及本機呼叫皆處理電子表單、標籤取值、PP、部分損壞批次。分別以 JSZip 和 Python zipfile 讀回 ZIP，檢查四份 PDF 與三種資料輸出。 |
+| [表單欄位](tests/field-extraction-report.json) | 電子欄位、旋轉裁切頁、框選區域 OCR、標籤遺漏、日期、公式注入防護、鍵盤與觸控操作。 |
+| [個人詞庫](tests/personal-dictionary-report.json) | 預設關閉。手動教學後驗證確認次數、搜尋文字與預覽、復原、重載、停用、刪除、清空、備份還原及儲存失效時的記憶體備援。 |
+
+範例以兩頁虛構文件驗證。第 1 頁及第 2 頁的 ID 位於不同高度，框選頁面上半部找出 `ID:` 右方的字串。檢查兩個分類資料夾、檔名及 JSON 值。實際範本請以自己的表單試跑，換行、重複標籤、重疊欄位及文字位置估算都可能影響結果。[操作指南及範例](WORKFLOWS.md)
+
+關閉個人詞庫時，重跑原有 PP 離線手寫比較。81 字比較組的原始與智慧校正錯誤仍為 16 和 4，四組交錯實測中位數為 5.287 與 5.705 秒。這個結果只檢查既有辨識行為。個人規則需由使用者決定，沒有據此推估新文件的準確度。[PP 回歸紀錄](tests/handwriting-personal-regression-report.json)
+
+以下指令適用於已建置工具箱及依[手寫測資說明](tests/handwriting-corpus.md)準備好裁區與模型的開發環境。介面使用者無須安裝開發工具。
+
+```sh
+node tests/workflow.mjs --handwriting
+node tests/workflow-agents.mjs --handwriting
+node tests/field-extraction.mjs
+node tests/personal-dictionary.mjs
+node tests/studio.mjs --handwriting
+```
+
 ## 1.9.0 繁中手寫智慧校正（2026-12-16）
 
 PP-OCRv6 手寫模式預設啟用智慧文字校正。以下各組沿用先前已測過的[手寫裁區與轉錄](tests/handwriting-corpus.md)。用斷網 Chrome 直接開啟 `index.html`，在相同的 216 dpi、傾斜校正及去格線設定下分別執行關閉和開啟校正的辨識。關閉時，18 個裁區逐字符合 v1.8.2 的紀錄。另把原始文字只做相同的繁體字形轉換，以分辨字形和候選字重評的影響。這個對照只用於測試。

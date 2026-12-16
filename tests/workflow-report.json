@@ -1,0 +1,32 @@
+{
+  "version": "1.10.0",
+  "browser": "159.0.8154.58",
+  "handwriting": true,
+  "checks": [
+    "batch ZIP with no errors",
+    "monotone progress",
+    "awaited previews",
+    "keyword split and route",
+    "trailing blank retained",
+    "structured regions on split PDF",
+    "CSV",
+    "XLSX",
+    "fixed-size split",
+    "nonmatching keyword and first line",
+    "AcroForm, traversal and collisions",
+    "field text preserved",
+    "per-file isolation",
+    "retry with stable index",
+    "rollback on failure",
+    "split limit and recovery",
+    "case-folded aliases, device names and path safety",
+    "cancel during split",
+    "cancel during zip",
+    "OCR before split and extract",
+    "input bytes remain valid",
+    "corrected PP filename"
+  ],
+  "external": [],
+  "errors": [],
+  "pass": true
+}

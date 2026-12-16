@@ -2,6 +2,16 @@
 
 文件由本機無介面的 Chromium 執行 `api/client.js` 處理。Node 只負責 stdio、工作目錄與瀏覽器控制，沒有將 PDF／OCR／Office 文件引擎改寫成 Node 服務。所有處理檔案均留在電腦內。
 
+## 批次工作流程 / Batch workflows
+
+呼叫 `pdf4agent.workflow`，在 `options.plan` 放入網頁匯出的流程物件。以下使用工作目錄下的電子表單，按 Department 欄位命名文件，並在 ZIP 內附三種資料表。
+
+```json
+{"inputs":[{"path":"form.pdf"}],"options":{"plan":{"version":1,"steps":[{"type":"extract","format":"all"},{"type":"rename","pattern":"{field:Department}-{index}"}]}}}
+```
+
+Pass a version 1 plan object and workspace-relative PDF paths. Model ZIP descriptors go in `options.handwritingPack` or `options.glmPack`, alongside the plan. Only successful files are included in the output ZIP. Check warnings for individual failures. Local interactive dictionary settings are never read by MCP. To reuse rules exported from the dictionary dialog, pass `"dictionaryFile":{"path":"rules.json"}` inside the workflow options together with a PP model pack. Only smart PP handwriting accepts this optional 1 MiB attachment. It is read-only. [Guide / 操作說明](../WORKFLOWS.md) · [Plan / 範例](../api/examples/workflow.json)
+
 ## 啟動
 
 需要 Node.js 22.15 或更新版本，以及已安裝的 Microsoft Edge、Google Chrome 或 Chromium。解壓完整專案即可執行，無須 `npm install`，也不會下載瀏覽器。

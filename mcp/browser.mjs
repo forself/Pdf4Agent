@@ -12,7 +12,7 @@ import {inside,PolicyError,limits} from './paths.mjs';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const CHUNK=192*1024;
-const attachmentKeys=['watermarkImage','editImage','signatureImage','handwritingPack'];
+const attachmentKeys=['watermarkImage','editImage','signatureImage','handwritingPack','dictionaryFile'];
 export async function findBrowser(explicit){
   const candidates=explicit?[explicit]:[
     process.env.PDF4AGENT_BROWSER,

@@ -1,0 +1,41 @@
+/* Local PP handwriting dictionary */
+.personal-dialog {
+  width: min(38rem, calc(100% - 1.5rem));
+  max-width: none;
+  max-height: 90vh;
+  max-height: 90dvh;
+  overscroll-behavior: contain;
+  padding: clamp(.9rem, 3vw, 1.5rem);
+  background: var(--cl-bg);
+  font-size: var(--cl-font-size-sm);
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.personal-dialog h2 {
+  font-size: var(--cl-font-size-xl);
+  margin: 0;
+}
+.personal-dialog .personal-note { font-size: var(--cl-font-size-sm); color: var(--cl-text-secondary); margin: .55rem 0; }
+.personal-note:empty { display:none; }
+.personal-dialog .personal-warning { color: var(--cl-danger-dark, #ad3716); }
+.personal-dialog .basic-btn, #personalOpen, #personalRerun { min-height: 44px; white-space: normal; }
+.personal-dialog .checkbox { display: inline-flex; min-height: 44px; align-items: center; }
+.personal-dialog .checkbox:focus-within { outline: 2px solid var(--cl-primary); }
+.personal-row { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin: .6rem 0; }
+.personal-row > :first-child { flex: 1 1 auto; min-width: 0; }
+.personal-dialog > .personal-row:first-child { margin-top: 0; }
+.personal-dialog > .personal-row:first-child > h2 { flex-basis: 10rem; }
+.personal-entry, .personal-add { border-top: 1px solid var(--cl-border-light); padding-top:.6rem; }
+.personal-entry > :first-child { flex-basis: 8rem; }
+.personal-entry small { display: block; color: var(--cl-text-secondary); }
+.personal-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: .65rem; margin: .85rem 0; }
+.personal-dialog input[type=text] { min-width: 0; font-size: 1rem !important; }
+.personal-letters { display: flex; flex-wrap: wrap; gap: .3rem; margin: 1rem auto; max-height: 30vh; overflow-y: auto; }
+.personal-letters .basic-btn { min-width: 44px; padding-inline: .65rem; }
+.personal-letters [aria-pressed=true] { color: var(--cl-text-inverse) !important; background: var(--cl-primary) !important; }
+.personal-detail > .basic-btn { display:flex; }
+#personalOpen, #personalRerun { margin-block: .2rem; max-width: 100%; }
+@media (max-width: 440px) {
+  .personal-grid { gap: .4rem; }
+  .personal-dialog .basic-btn { padding-inline: .7rem; }
+}

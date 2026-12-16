@@ -87,7 +87,7 @@ if(!baseline || !winner || baseline.characters!==winner.characters || winner.wri
   throw Error('The packaged handwriting recognizer needs matching held-out accuracy and offline PDF evidence');
 }
 const ppStudy=await json('tests/pp-preprocessing-report.json');
-const ppUI=await json('tests/handwriting-correction-ui-report.json');
+const ppUI=await json('tests/handwriting-personal-regression-report.json');
 const correction=await json('tests/handwriting-correction-report.json');
 const ppAgent=await json('tests/handwriting-api-mcp-report.json');
 if (!ppAgent.pass || !ppAgent.smartCorrectionRoundTrip || !ppAgent.apiAndMcpExtractionMatch || !ppAgent.api.crossOrigin ||
@@ -153,6 +153,38 @@ const reverseUI=await json('tests/reverse-office-verification-report.json');
 const ui=await json('tests/release-ui-report.json');
 if(ui.version!==release.version||!ui.pass||Object.values(ui.suites).some(s=>[...s.cases,...s.checks].some(c=>c.pass!==true)))throw Error('Failed release UI verification');
 const api=await json('tests/api-verification-report.json'),catalog=await json('api/catalog.json');
+const studio=await json('tests/studio-report.json');
+const batch=await json('tests/workflow-report.json');
+const agents=await json('tests/workflow-agents-report.json');
+const fields=await json('tests/field-extraction-report.json');
+const dictionary=await json('tests/personal-dictionary-report.json');
+if (![studio,batch,agents,fields,dictionary].every(r=>r.pass && r.version===release.version)) {
+  throw Error('Missing current workflow, extraction or personal dictionary test evidence');
+}
+if (!catalog.operations?.some(op=>op.id==='workflow' && op.optionsSchema.required.includes('plan')) ||
+    !studio.offline || studio.protocol!=='file:' || !['chrome','msedge'].every(channel=>studio.cases.some(c=>
+      c.channel===channel && c.pass && c.checks.length>=8 && !c.errors.length && !c.network.length)) ||
+    !studio.cases.some(c=>c.width<=390) || batch.external.length || batch.errors.length || !batch.handwriting ||
+    agents.externalRequests || !agents.handwriting || !agents.explicitDictionary || !agents.regionAfterLabelAndRename || !agents.api.crossOrigin ||
+    !agents.api.cancelledThenRetried || !agents.mcp.escapedPathRejected || agents.batch.partialFailure!==1 ||
+    !['json','csv','xlsx'].every(format=>agents.batch.formats.includes(format))) {
+  throw Error('Incomplete offline batch execution, retry, model ZIP or agent evidence');
+}
+if (fields.pageErrors.length || fields.outsideRequests.length ||
+    !['acroForm','literalLabel','missingLabelBlank','regionOcr','rotatedCropBox','formulaInjectionGuards',
+      'mouseAndTouch','keyboard','fileRoundTrip'].every(k=>fields.checks[k]===true)) {
+  throw Error('Incomplete structured extraction coverage');
+}
+for(const [name,sha] of Object.entries(fields.assets)) {
+  if (hash(await bytes(name))!==sha) throw Error('Untested extraction asset: '+name);
+}
+if (dictionary.pageErrors.length || dictionary.webRequests.length || !dictionary.offline ||
+    !['explicitOnly','disabledIgnored','reloadPersisted','counts','reviewUndoRedo','pdfMatchesPreview',
+      'deleted','clearAll','confirmBeforeReplace','invalidImportRejected','portableRoundTrip','memoryFallback']
+      .every(k=>dictionary[k]===true)) {
+  throw Error('Personal rules need explicit consent, storage fallback, review, removal and PDF verification');
+}
+for(const file of ['WORKFLOWS.md','FIELD-EXTRACTION.md','api/examples/workflow.json','tests/fixtures/workflow.pdf']) await bytes(file);
 const tested = release.files.map(e=>e.path).filter(f=>f==='index.html'||/^(?:portable|js|css|vendor|fonts|lib)\//.test(f)).sort();
 const testedHash = createHash('sha256');
 for (const f of tested) testedHash.update(f).update(Buffer.from([0])).update(await bytes(f));

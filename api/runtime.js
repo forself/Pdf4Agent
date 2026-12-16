@@ -22,6 +22,11 @@ async function engineFor(tool, options) {
   if (tool.engine === 'core') { await base({ font: true, core: true }); return globalThis.PDFTools; }
   if (tool.engine === 'security') { await base(); return loadScript('js/pdf-security.js', 'PDFSecurity'); }
   if (tool.engine === 'advanced') { await base({ font: true }); if (tool.id === 'repair') await loadScript('js/pdf-security.js', 'PDFSecurity'); return loadScript('js/pdf-advanced.js', 'PDFAdvanced'); }
+  if (tool.engine === 'workflow') {
+    await base({zip:true,font:true,core:true});
+    await Promise.all([loadScript('js/pdf-advanced.js','PDFAdvanced'),loadScript('js/pdf-ocr.js','PDFOCR')]);
+    return import('../js/workflow.js');
+  }
   if (tool.engine === 'ocr') {
     await base(['handwriting','glm'].includes(options.ocrMode) ? { zip: true, font: true, core: true } : {});
     return loadScript('js/pdf-ocr.js', 'PDFOCR');
@@ -112,7 +117,8 @@ export function createRuntime({ allowNetwork = false } = {}) {
       for (const value of request.files) { abort(localSignal); const file = await inputFile(value, tool.fileConstraints.maxFileBytes, total); ensure(tool.inputTypes.includes(file.mime), 'VALIDATION_ERROR', 'Unsupported input type for ' + tool.id, { accepted: tool.inputTypes }); files.push(file); }
       for (const [field, prefix] of [['watermarkImage', 'image'], ['editImage', 'image'], ['signatureImage', 'signature']]) if (options[field] !== undefined) { const file = await inputFile(options[field], LIMITS.maxAttachmentBytes, total); ensure(['image/png', 'image/jpeg'].includes(file.mime), 'VALIDATION_ERROR', 'Attachment must be PNG or JPEG.'); options[prefix + 'Bytes'] = file.bytes; options[prefix + 'Type'] = file.mime; delete options[field]; }
       if (options.glmPack !== undefined) {
-        ensure(tool.id === 'ocr' && options.ocrMode === 'glm', 'VALIDATION_ERROR', 'glmPack requires GLM-OCR mode.');
+        ensure((tool.id === 'ocr' && options.ocrMode === 'glm') ||
+          (tool.id==='workflow' && options.plan.steps.some(s=>s.type==='ocr' && s.ocrMode==='glm')), 'VALIDATION_ERROR', 'glmPack requires GLM-OCR mode.');
         const pack = options.glmPack.bytes;
         ensure(pack instanceof Blob && pack.size > 0, 'VALIDATION_ERROR', 'Use a local ZIP File or Blob for glmPack.bytes.');
         ensure(pack.size <= LIMITS.maxGlmPackBytes, 'RESOURCE_LIMIT', 'The GLM-OCR model ZIP exceeds 1 GiB.');
@@ -123,6 +129,36 @@ export function createRuntime({ allowNetwork = false } = {}) {
         options.handwritingPack = pack.bytes;
       }
       abort(localSignal); const engine = await engineFor(tool, options); abort(localSignal);
+      if (tool.id === 'workflow') {
+        const {locale,handwritingPack,glmPack}=options;
+        let plan;
+        try { plan=engine.validatePlan(options.plan,locale); }
+        catch (error) { throw new Pdf4AgentError('VALIDATION_ERROR',error.message); }
+        const mode=plan.steps.find(step=>step.type==='ocr')?.ocrMode;
+        ensure((mode==='handwriting')===Boolean(handwritingPack) && (mode==='glm')===Boolean(glmPack),
+          'VALIDATION_ERROR','Pass only the model ZIP required by the workflow OCR step.');
+        // Never open browser storage for agent requests. Only a caller-supplied JSON file is permitted.
+        let personalTerms;
+        if (options.dictionaryFile) {
+          ensure(mode==='handwriting' && plan.steps.find(step=>step.type==='ocr').smartCorrection,
+            'VALIDATION_ERROR','dictionaryFile requires PP handwriting with smart correction.');
+          const {fileLimit,validateDictionary}=await import('../js/personal-state.js');
+          const dictionary=await inputFile(options.dictionaryFile,fileLimit,total);
+          try {
+            personalTerms=validateDictionary(JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(dictionary.bytes))).entries;
+          } catch { throw new Pdf4AgentError('VALIDATION_ERROR','Invalid personal dictionary JSON.'); }
+        }
+        const batch=await engine.runWorkflow({files,plan,locale,handwritingPack,glmPack,personalTerms,signal:localSignal,
+          onProgress:item=>{if(!localSignal.aborted)onProgress?.(publicProgress('workflow',
+            {current:Math.round(item.progress*1000),total:1000,message:item.message,phase:item.type}));}});
+        abort(localSignal);
+        ensure(batch.outputs.length,'ENGINE_ERROR',batch.errors[0]?.message || 'No valid inputs.',{errors:batch.errors});
+        const result=publicResult(batch.outputs,tool);
+        result.errors=batch.errors;
+        result.entries=batch.entries;
+        result.warnings=[...new Set([...result.warnings,...(batch.warnings||[]),...batch.errors.map(e=>e.name+': '+e.message)])];
+        return result;
+      }
       const results = await engine.process({ tool: tool.id === 'scan' ? 'images' : tool.id, files, options, signal: localSignal, onProgress: item => { if (!localSignal.aborted) onProgress?.(publicProgress(tool.id, item)); } });
       abort(localSignal); return publicResult(results, tool);
     }, signal);
