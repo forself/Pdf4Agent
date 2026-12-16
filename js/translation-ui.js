@@ -51,7 +51,7 @@ function markup(){
       <section id="mtPdf" hidden>
         <div class="mt-row mt-pages">${btn('back')}<span id="mtSheet"></span>${btn('next')}</div>
         <div id="mtReport" hidden><div id="mtSummary"></div><small id="mtDetails"></small>${btn('reviewBlock')}</div>
-        ${btn('editOriginal')}
+        <small id="mtGuide" data-i18n="trans.qaGuide" hidden></small>${btn('editOriginal')}
         ${editorMarkup(btn)}
       </section>
     </div>
@@ -71,7 +71,7 @@ export function createTranslator(){
   const units=s=>s.preserve?s.pages.flatMap(p=>p.blocks):s.pages;
   function dismiss(){
     const s=session;if(!s)return;
-    session=null;s.controller?.abort();
+    session=null;s.controller?.abort();s.editor?.reset();
     if(d.open)d.close();
     destroyWithin(d);d.replaceChildren();
   }
@@ -137,7 +137,7 @@ export function createTranslator(){
     for(const c of [s.fromSelect,s.toSelect,s.ocr,s.bilingual,s.layout,s.keep])c.setDisabled(busy);
     s.input.setReadonly(busy||!!p.keep);
     s.result.setReadonly(busy||!s.translated||!!p.keep);
-    command('editOriginal').hidden=!pdf||original||!s.file;
+    $('Guide').hidden=command('editOriginal').hidden=!pdf||original||!s.file;
     command('applyRegion').hidden=command('discardRegion').hidden=true;
     s.editor.refresh();
   }
@@ -200,7 +200,7 @@ export function createTranslator(){
         onInput:v=>{
           if(session!==s||s.controller)return;
           const p=current(s);if(!p)return;
-          if(input){if(v!==p.source){p.source=v;clearTranslation(p);if(!s.file)s.layout.setChecked(false);}}
+          if(input){if(v!==p.source){if(s.preserve){p.originalText??=p.source;p.ocrReviewed=false;}p.source=v;clearTranslation(p);if(!s.file)s.layout.setChecked(false);}}
           else if(s.translated){p.translation=v;p.edited=true;}
           update();
         }});

@@ -1,4 +1,6 @@
 import {t,mountComponent,destroyWithin,setDisabled,setButtonLabel} from './bricks-ui.js';
+import {previewLens,lensMarkup} from './translation-lens.js';
+import {qualityReview,reviewMarkup} from './translation-review.js';
 import {recognizeRegion} from './translation-region.js';
 import {translatePages,exportTranslation} from './translation.js';
 
@@ -43,9 +45,12 @@ export function pageGeometry(page){
 
 export function editorMarkup(btn){
   return `<div id="mtCanvasTools" hidden>
-      <div class="mt-actions">${btn('region')}${btn('undoRegion')}${btn('hideRegions')}
+      <div class="mt-actions">${btn('quality')}${btn('region')}${btn('undoRegion')}${btn('hideRegions')}
         <div class="mt-zoom">${btn('zoomOut')}<span id="mtZoomValue"></span>${btn('zoomIn')}</div>
-      </div><small id="mtCanvasHint"></small>
+      </div>
+      ${lensMarkup(btn)}
+      <small id="mtCanvasHint"></small>
+      ${reviewMarkup(btn)}
     </div>
     <div id="mtWorkspace">
       <div id="mtViewport">
@@ -56,8 +61,9 @@ export function editorMarkup(btn){
       </div>
       <aside id="mtInspector" hidden aria-labelledby="mtBlockTitle">
         <h3 id="mtBlockTitle"></h3>
+        <div id="mtIssueSummary" hidden></div>
         <div class="mt-actions"><label for="mtRegionSource" data-i18n="trans.regionSource"></label>${btn('retryOcr')}</div>
-        <div id="mtRegionFrom"></div><small id="mtConfidence" role="status"></small>
+        <div id="mtRegionFrom"></div><small id="mtConfidence" role="status"></small><div id="mtReviewed" hidden></div>
         <div class="mt-actions"><label for="mtRegionText" data-i18n="trans.regionText"></label>${btn('regionTranslate')}${btn('pickModel')}</div>
         <div id="mtRegionTo"></div>
         <details id="mtPivotBox" hidden><summary data-i18n="trans.english"></summary><span id="mtPivotText" lang="en" translate="no" data-user-content></span></details>
@@ -72,6 +78,28 @@ export function editorMarkup(btn){
 export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,command}){
   const canvas=$('Canvas'),zones=$('Zones'),outline=$('Outline'),viewport=$('Viewport');
   const history=[];
+  const lens=previewLens(s,{canvas,zones,command,status,select});
+  const review=qualityReview(s,{command,zones,jump});
+  async function jump(page,index,issue){
+    if(!canAct()||draft||drawing||!s.pages[page]?.blocks[index])return;
+    if(s.pdf.index!==page)await work(signal=>sheet(s.pdf,page,signal));
+    if(!dialog.open||!canAct()||s.pdf.index!==page)return;
+    select(index,null,issue);
+    if(!draft)return;
+    $('IssueSummary').scrollTop=0;
+    // Center in the scrollable PDF, not only in the outer dialog. Focus the
+    // inspector without bringing up the soft keyboard on touch screens.
+    outline.scrollIntoView({block:'center',inline:'center'});
+    const heading=$('BlockTitle');
+    heading.tabIndex=-1;
+    if(innerWidth<860){
+      heading.focus({preventScroll:true});
+      viewport.scrollIntoView({block:'start'});
+    }else{
+      fields.text.textarea.focus({preventScroll:true});
+      $('Inspector').scrollTop=0;
+    }
+  }
   let drawing=false,drag=null,draft=null,fields=null,shown=null,geometry,zoom=1,visible=true;
   const active=()=>s.pages[s.pdf.index];
   const detail=()=>s.pdf.file.report.pages[s.pdf.index];
@@ -81,13 +109,15 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     if(button.getAttribute('aria-label')!==w(text))setButtonLabel(button,'trans.'+text);
   };
   function reset(){
+    lens.reset();review.reset();
+    setLabel('save','save');
     drawing=false;draft=null;drag=null;shown=null;geometry=null;
     destroyWithin(zones);zones.replaceChildren();history.length=0;
     if(fields){
       fields.source.setValue('');fields.text.setValue('');$('PivotText').textContent='';
     }
     $('Inspector').hidden=$('CanvasTools').hidden=$('Mask').hidden=outline.hidden=true;
-    dialog.classList.remove('mt-preserving','mt-inspecting');
+    dialog.classList.remove('mt-preserving','mt-inspecting','mt-reviewing');
     canvas.classList.remove('mt-drawing','mt-selected');canvas.style.removeProperty('width');
     zoom=1;
   }
@@ -142,6 +172,7 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     const busy=!!s.controller,editing=!!draft,locked=drawing||editing;
     dialog.classList.add('mt-preserving');
     dialog.classList.toggle('mt-inspecting',editing);
+    dialog.classList.toggle('mt-reviewing',!!draft?.issue);
     showPage();
     $('CanvasTools').hidden=!geometry;
     $('Inspector').hidden=!editing;
@@ -162,12 +193,17 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     if(locked)for(const el of $('Pdf').querySelectorAll('[data-mt=back],[data-mt=next]'))setDisabled(el,true);
     $('Mask').hidden=!draft?.block.manual;
     if(draft?.block.manual)setRect($('Mask'),geometry.toView(draft.block));
+    setLabel('save','lensSave');
     setZoom(zoom);
+    lens.refresh(locked,geometry);
+    review.refresh(locked,draft);
     if(!editing)return;
     const manual=!!draft.block.manual;
     fields.source.setReadonly(busy);
     fields.text.setReadonly(busy||draft.keep);
     fields.keep.setDisabled(busy);
+    fields.reviewed.setDisabled(busy);
+    $('Reviewed').hidden=!(draft.block.confidence<85)||draft.keep;
     $('RegionKeep').hidden=manual;
     command('removeRegion').hidden=!manual||draft.fresh;
     command('pickModel').hidden=!!s.pack;
@@ -188,6 +224,7 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
         if(!draft||s.controller)return;
         draft[key]=value;
         if(key==='source'){
+          draft.block.ocrReviewed=false;fields.reviewed.setChecked(false);
           draft.pivot=null;$('PivotBox').hidden=true;draft.stale=true;
         }else{draft.stale=false;paintDraft();}
         status(draft.stale?'regionStale':'');
@@ -199,6 +236,9 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     }
     fields.source=area('RegionFrom','Source','source');
     fields.text=area('RegionTo','Text','text');
+    fields.reviewed=mountComponent('Checkbox',$('Reviewed'),{label:w('qaReviewed'),onChange:value=>{
+      if(draft)draft.block.ocrReviewed=value;
+    }});
     fields.keep=mountComponent('Checkbox',$('RegionKeep'),{label:w('keep'),onChange:value=>{
       if(draft){draft.keep=value;refresh();}
     }});
@@ -212,7 +252,7 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
       f.input.addEventListener('input',()=>{if(size&&draft)draft.custom=true;paintDraft();});
     }
   }
-  function select(index,added){
+  function select(index,added,issue){
     if(!canAct()||draft)return;
     const fresh=!!added,block=added||active().blocks[index];
     if(!block)return;
@@ -222,16 +262,19 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     const savedSize=block.placement?.size||box.size;
     const initial={x:round(offset.x),y:round(offset.y),
       size:clamp(round(savedSize?savedSize*geometry.unit:geometry.toView(block).height*geometry.height*.88),1,720)};
-    draft={fresh,block:{...block},index,keep:!!block.keep,source:block.source||'',
+    draft={fresh,issue,block:{...block},index,keep:!!block.keep,source:block.source||'',
       text:block.translation||'',pivot:block.pivot,custom:!!block.placement?.size};
     drawing=false;
     fields.source.textarea.lang=s.from;fields.text.textarea.lang=s.to;
     fields.source.setValue(draft.source);fields.text.setValue(draft.text);fields.keep.setChecked(draft.keep);
     fields.X.setValue(initial.x);fields.Y.setValue(initial.y);fields.Size.setValue(initial.size);
-    $('Confidence').textContent='';
-    $('BlockTitle').textContent=fresh?w('newRegion'):w('regionName',{i:index+1});
+    fields.reviewed.setChecked(!!block.ocrReviewed);
+    $('Confidence').textContent=Number.isFinite(block.confidence)?w('confidence',{n:Math.round(block.confidence)}):'';
+    $('Inspector').scrollTop=0;
+    $('BlockTitle').textContent=issue?w('regionPage',{i:s.pdf.index+1,j:index+1}):
+      fresh?w('newRegion'):w('regionName',{i:index+1});
     status('');refresh();
-    if(innerWidth<860)$('Inspector').scrollIntoView({block:'nearest'});
+    if(!issue&&innerWidth<860)$('Inspector').scrollIntoView({block:'nearest'});
   }
   async function ocr(){
     const edit=draft;
@@ -241,6 +284,11 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     await work(async(signal,onProgress)=>{
       const result=await recognizeRegion(s.original,s.pdf.index,rect,{source:s.from,signal,onProgress});
       signal.throwIfAborted();
+      edit.block.originalText??=edit.source;
+      edit.block.ocrReviewed=false;
+      fields.reviewed.setChecked(false);
+      edit.block.confidence=result.confidence;
+      edit.block.ocrText=result.text;
       if(result.text.trim()){
         if(result.text!==edit.source){edit.stale=true;edit.pivot=null;}
         edit.source=result.text;
@@ -281,7 +329,8 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
       if(text.length>3000||source.length>20000){status('limit',{},true);return;}
       const placement=geometry.move(x,y);
       if(custom)placement.size=size/geometry.unit;
-      blocks[draft.index]={...block,source,translation:text,edited:true,pivot,keep,placement};
+      const originalText=block.originalText??block.source;
+      blocks[draft.index]={...block,originalText,source,translation:text,edited:true,pivot,keep,placement};
     }
     return work(async(signal,onProgress)=>{
       const pages=s.pages.slice();
@@ -357,6 +406,7 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
   }
   function action(key){
     if(!s.pdf||!s.preserve)return false;
+    if(!draft&&!drawing&&(review.action(key)||lens.action(key)))return true;
     switch(key){
       case 'region':
         drawing=!drawing;status('');refresh();break;
@@ -380,7 +430,8 @@ export function previewEditor(s,{dialog,work,status,settings,sheet,refresh,comma
     return true;
   }
   function escape(){
-    if(!s.pdf||!(draft||drawing))return false;
+    if(!s.pdf)return false;
+    if(!draft&&!drawing)return !s.controller&&(review.escape()||lens.escape());
     if(s.controller)s.controller.abort();else dismissDraft();
     return true;
   }

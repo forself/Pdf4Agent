@@ -2,6 +2,8 @@
 
 ## 繁體中文
 
+透視鏡在需要時於本機渲染當頁原稿。品質檢查只在瀏覽器內對照原文、譯文、辨識分數與版面座標。預覽中的原稿縮圖、提示及 OCR 核對狀態不會寫入自動儲存區或額外送到外部服務。畫面可能顯示未遮蓋的原稿，分享螢幕前請留意。
+
 翻譯預覽的「框選 OCR」及「重新 OCR」會在瀏覽器內從原始 PDF 取出選定區域。辨識與翻譯在裝置上執行。校對內容和最近 20 次預覽修改保存在頁面記憶體，不會自動寫入個人詞庫。離開預覽會清空復原紀錄，關閉翻譯視窗會捨棄這次編輯。手動覆蓋的原始影像或文字可能仍可從下載的 PDF 取出，請勿用於遮密。
 
 在網站或解壓後的 `index.html` 開啟「隱私檢查」。面板分開列出使用方式、瀏覽器的連線提示、非預期指令碼與請求。頁面不會為了測試連線而向外部網站發送探測請求。離線快取就緒只表示有一份靜態資源副本。
@@ -43,6 +45,8 @@
 頁面無法觀察全部擴充功能、系統層流量、較早執行的程式、其他分頁、隔離框架和背景程序內部活動。本機為 PDF.js 與 OCR 保留 Blob 工作程式和模組匯入。連線狀態依照瀏覽器提示，無法證明實體網路確實關閉。涉及高敏感度資料時，請在可信裝置上實際斷網，避免雲端同步路徑。
 
 ## English
+
+The lens renders the current original page locally on demand. Quality checks compare source text, translations, OCR scores and positions in the browser. Thumbnails, review flags and OCR confirmations are kept in memory. They are not automatically saved or sent to an external service. The lens can reveal the original page on screen. Consider this before screen sharing.
 
 Region OCR reads the selected area of the original PDF in the browser. OCR and translation run locally. The editor keeps corrections and up to 20 undo steps in memory and does not add them to the personal dictionary. Leaving the preview clears undo history. Closing the translation dialog discards the editing session. Original images or text beneath a manual overlay may remain recoverable in the downloaded PDF. Do not use these tools for redaction.
 

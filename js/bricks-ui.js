@@ -1,6 +1,6 @@
 /** Public Bricks4Agent APIs and declarative application controls. */
 import { TextArea } from '../lib/ui_components/form/TextArea/TextArea.js';
-import { BasicButton, FeatureCard, Notification, TextInput, NumberInput, Dropdown, Checkbox, Progress, Locale, escapeHtml, raw } from '../lib/ui_components/index.js';
+import { BasicButton, FeatureCard, Notification, TextInput, NumberInput, Dropdown, Checkbox, Slider, Progress, Locale, escapeHtml, raw } from '../lib/ui_components/index.js';
 import { catalogs, supportedLanguages } from './i18n/catalogs.js';
 import { toolSchemas, outputNameField } from './tool-config.js';
 const records=new Map(),forms=new WeakMap(),sourceKeys=new Map(),buttonSources=new WeakMap();
@@ -70,7 +70,7 @@ function track(instance,type,element=instance.element,extra={}){
   if(type==='Dropdown')connectListbox(instance);
   records.set(element,{element,instance,type,...extra});return instance;
 }
-const constructors={BasicButton,FeatureCard,Notification,TextInput,NumberInput,Dropdown,Checkbox,Progress,TextArea};
+const constructors={BasicButton,FeatureCard,Notification,TextInput,NumberInput,Dropdown,Checkbox,Slider,Progress,TextArea};
 export function mountComponent(name,host,options={}){const Constructor=constructors[name];if(!Constructor||typeof Constructor.prototype.mount!=='function')throw new Error('Unsupported mountable Bricks4Agent component: '+name);const instance=new Constructor(options);instance.mount(host);instance.element.dataset.bricksMounted=name;track(instance,name,instance.element,{input:instance.input||null});return instance;}
 export function getComponentDiagnostics(){return Array.from(records.values()).filter(record=>record.element.isConnected).map(record=>({element:record.element,instance:record.instance,type:record.type,connected:record.element.isConnected}));}
 export function destroyWithin(root){for(const[element,record]of records)if(element===root||root.contains(element)){if(typeof record.instance.destroy==='function')record.instance.destroy();else record.instance.close?.();records.delete(element);}}

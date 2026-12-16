@@ -1,6 +1,57 @@
 import {registerMessages} from './bricks-ui.js';
 
+const lensCopy={
+  lensSave:['下載譯文 PDF','Download translated PDF','翻訳 PDF を保存'],
+  lensName:['翻譯透視鏡','Translation lens','翻訳レンズ'],
+  lensTranslation:['譯文','Translation','訳文'],
+  lensOriginal:['原稿','Original','原稿'],
+  lensOcr:['辨識文字','Text layer','認識文字'],
+  lensCompare:['滑動對照','Compare','左右比較'],
+  lensDivider:['原稿顯示比例','Original page share','原稿の表示割合'],
+  lensSource:['原文','Source','原文'],
+  lensHint:['游標停留或長按區塊查看原稿，點選即可編輯。漏讀處可用「框選 OCR」。','Hover or press and hold to see the original. Select a block to edit or draw a box to read missing text.','枠にカーソルを合わせるか長押しして原稿を確認。タップで編集、範囲 OCR で読み取り漏れを追加できます。'],
+  lensOriginalHint:['目前顯示原稿。點選已辨識的文字可編輯譯文。','Showing the original page. Select recognized text to edit its translation.','原稿を表示しています。認識した文字を選ぶと訳文を編集できます。'],
+  lensOcrHint:['框內為 OCR 結果或 PDF 擷取的原文。點選區塊校對。','Boxes show OCR results or extracted PDF text. Select a block to review it.','枠内は OCR 結果または PDF の抽出テキストです。選んで確認できます。'],
+  lensEmpty:['這頁沒有辨識文字，可使用「框選 OCR」補上。','No text was recognized on this page. Select an area for OCR.','このページに認識文字はありません。範囲 OCR で追加できます。'],
+  lensCompareHint:['左側為原稿，右側為譯文。拖曳分隔線，或使用左右方向鍵。','Original on the left, translation on the right. Drag the divider or use the arrow keys.','左が原稿、右が訳文です。境界線をドラッグするか左右キーで移動します。'],
+  lensLoading:['正在讀取原稿…','Loading the original page…','原稿を読み込み中…'],
+  lensError:['原稿預覽載入失敗，請再試一次。','The original page could not be loaded. Please try again.','原稿を読み込めません。もう一度お試しください。']
+};
+
+const types={
+  number:['數值不同','Number differs','数値の相違'],
+  amount:['金額或幣別不同','Amount or currency differs','金額・通貨の相違'],
+  percent:['百分比不同','Percentage differs','パーセントの相違'],
+  model:['型號或編號不同','Identifier differs','型番・番号の相違'],
+  date:['日期不同','Date differs','日付の相違'],
+  unit:['單位不同','Unit differs','単位の相違'],
+  negation:['請核對否定語意','Check negation','否定表現を確認'],
+  term:['相同原文有不同譯法','Inconsistent wording','同じ原文に異なる訳文'],
+  missing:['疑似漏譯','Possible missing translation','訳抜けの可能性'],
+  duplicate:['疑似重複翻譯','Possible repetition','重複訳の可能性'],
+  ocr:['OCR 信心偏低','Low OCR confidence','OCR の信頼度が低い'],
+  fit:['譯文未能放入原位','Translation did not fit','訳文が収まりません'],
+  overlap:['譯文可能重疊文字','Possible text overlap','文字と重なる可能性'],
+  image:['譯文可能遮住圖片','Possible image overlap','画像と重なる可能性']
+};
+const reviewCopy={
+  quality:['品質檢查','Quality check','品質チェック'],
+  issueCount:['品質檢查 · {n}','Quality check · {n}','品質チェック · {n}'],
+  checkTitle:['全文件檢查','Document review','文書全体のチェック'],
+  checkScope:['已檢查 {n} 個可編輯區塊。請點選項目核對，提示不會自動改動文件。','Checked {n} editable blocks. Select a finding to review it. No automatic changes.','編集可能な {n} ブロックを確認しました。項目を選んで確認してください。自動修正はしません。'],
+  checkEmpty:['未發現符合規則的問題。仍請核對譯意與版面。','No rule matches. Still review meaning and layout.','該当する項目はありません。訳文と配置もご確認ください。'],
+  checkBlank:['沒有可檢查的譯文。可用「框選 OCR」補上漏讀的文字。','No translated blocks to check. Use Select for OCR to add missed text.','確認できる訳文がありません。範囲 OCR で追加できます。'],
+  checkExcluded:['未計入指定保留的原文及無法定位的內容。','Excludes originals kept by choice and areas without a known location.','原文を残す指定と位置を特定できない部分は対象外です。'],
+  closeIssues:['收起檢查','Close review','閉じる'],
+  moreIssues:['顯示更多','Show more','さらに表示'],
+  qaHere:['此區塊待確認','Review this block','このブロックの確認事項'],
+  qaReviewed:['我已核對 OCR 原文','I checked the OCR source','OCR の原文を確認済み'],
+  qaGuide:['在「保留 PDF 原版面」的預覽可用透視鏡和品質檢查。','Use the lens and quality check in the Keep PDF layout preview.','元のレイアウトのプレビューで比較と品質チェックができます。'],
+  ...Object.fromEntries(Object.entries(types).map(([key,labels])=>['qa_'+key,labels]))
+};
+
 const copy={
+  ...reviewCopy,...lensCopy,
   region:['框選 OCR','Select for OCR','範囲 OCR'],
   undoRegion:['復原上一步','Undo','元に戻す'],
   stopRegion:['取消框選','Cancel selection','範囲選択を中止'],

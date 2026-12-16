@@ -1,0 +1,81 @@
+/* Original-page inspection. These layers never enter the downloadable PDF. */
+#mtLensTools {
+  display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap;
+  font-size:14px;color:var(--desk-ink)
+}
+#mtLensTools [role=group] {
+  display:flex;min-width:0;align-items:center;gap:2px;padding:3px;
+  background:var(--desk-ground);border:1px solid var(--desk-line);border-radius:10px
+}
+#translationDialog #mtLensTools [data-mt] {
+  border:0;background:transparent;border-radius:7px;
+  line-height:1.25;padding:7px 13px;min-width:0;color:var(--desk-muted)
+}
+#translationDialog #mtLensTools [data-mt]:hover {color:var(--desk-accent)}
+#translationDialog #mtLensTools [aria-pressed=true] {
+  color:var(--desk-panel)!important;background:var(--desk-accent)!important
+}
+#mtLensOriginal,#mtLensOcr {
+  position:absolute;inset:0;width:100%;height:100%;max-width:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation
+}
+#mtLensOcr {container-type:inline-size;overflow:hidden}
+#mtLensOcr [data-recognized] {
+  position:absolute;display:grid;align-content:center;cursor:pointer;
+  font-family:sans-serif;line-height:1.12;white-space:pre;overflow:hidden;
+  color:#142f34;background:#f4fffd;outline:1px solid #08786aa1
+}
+#mtLensOcr [data-recognized]:hover {outline:2px solid #007c6d}
+#mtCanvas:has(#mtLensHandle:not([hidden])) {overflow:clip}
+#mtLensHandle {
+  position:absolute;top:0;bottom:0;width:42px;transform:translateX(-50%);
+  display:grid;align-items:stretch;cursor:ew-resize;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
+}
+#mtLensHandle::before {
+  content:'';position:absolute;inset:0 auto 0 calc(50% - 1.5px);width:3px;
+  background:#00796c;box-shadow:0 0 0 1px #fff9,0 0 6px #082b2a55
+}
+#mtLensHandle::after {
+  content:'↔';position:sticky;top:45%;bottom:45%;display:grid;place-items:center;align-self:start;
+  width:36px;height:36px;margin:auto 0;justify-self:center;box-sizing:border-box;
+  background:#00796c;color:white;border-radius:50%;border:2px solid white;
+  font:600 21px/1 sans-serif;box-shadow:0 2px 6px #00353040;pointer-events:none
+}
+#mtLensHandle:focus-within::after {outline:2px solid #112f39;outline-offset:3px}
+#mtLensHandle .cl-slider {position:absolute;inset:0;opacity:0!important}
+#mtLensHandle .cl-slider>div {height:100%;min-width:0}
+#mtLensHandle #mtLensDivider {margin:0;width:100%;height:100%;min-width:0;cursor:ew-resize!important;touch-action:none}
+#mtLensPeek {
+  position:absolute;box-sizing:border-box;pointer-events:none;overflow:hidden;
+  border:1px solid var(--desk-line);border-radius:10px;padding:11px 14px;
+  color:var(--desk-ink);background:var(--desk-panel);box-shadow:0 3px 20px #072e3340;
+  font-size:15px;line-height:1.4;overflow-wrap:anywhere
+}
+#mtLensCrop {display:block;max-width:100%;max-height:54px;margin:0 0 6px;object-fit:contain}
+#mtLensPeek strong {font-size:12px;color:var(--desk-accent)}
+#mtLensPeek div {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#mtLensPeek [hidden],#mtLensTools[hidden],#mtLensHandle[hidden],#mtLensPeek[hidden] {display:none!important}
+@media (max-width:700px) {
+  #mtLensTitle {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+  #mtLensTools [role=group] {width:100%}
+  #translationDialog #mtLensTools [data-mt] {flex:1 1 auto;font-size:13px;padding:5px 3px;white-space:normal;overflow-wrap:anywhere}
+  #mtLensPeek {font-size:14px;padding:8px 10px}
+  #mtLensPeek div {-webkit-line-clamp:2}
+}
+/* Avoid splitting individual words in narrow English or Japanese controls. */
+@media (max-width:520px) {
+  html:is([lang=en],[lang=ja]) #mtLensTools [role=group],
+  #translationDialog.mt-preserving footer {
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px
+  }
+  #translationDialog.mt-preserving footer .mt-message {grid-column:1/-1;order:-1;text-align:center}
+  #translationDialog.mt-preserving footer .mt-message:has(#mtStatus:empty):has(#mtProgress[hidden]) {display:none}
+  #translationDialog.mt-preserving footer [data-mt] {
+    min-width:0;width:100%;white-space:normal!important;height:auto!important;align-self:stretch;padding:5px 6px!important
+  }
+  #translationDialog.mt-preserving footer [data-mt=cancel] {grid-column:1/-1}
+}
+@media (max-width:360px) {
+  #mtLensTools [role=group] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+}

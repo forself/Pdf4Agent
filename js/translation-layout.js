@@ -108,7 +108,7 @@ async function nativePage(page,lib,items,signal) {
   }
   const blocks=lines.filter(b=>hasLetters(b.source));
   await allowRoom(page,blocks,signal);
-  return {blocks,plan,skipped};
+  return {blocks,plan,skipped,images:plan.images||[]};
 }
 
 export async function readLayout(file,{source,signal,ocr=true,onProgress=()=>{}}) {

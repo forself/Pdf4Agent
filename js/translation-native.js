@@ -254,6 +254,46 @@ function align(runs,items){
   return groups;
 }
 
+// Image paints use a unit square in the current transformation matrix.
+// Track saved graphics states and nested forms without decoding any pixels.
+function imageBounds(ops,O) {
+  const boxes=[],stack=[];
+  let matrix=[1,0,0,1,0,0];
+  function concat([a,b,c,d,e,f],[u,v,w,x,y,z]){
+    return [a*u+c*v,b*u+d*v,a*w+c*x,b*w+d*x,a*y+c*z+e,b*y+d*z+f];
+  }
+  function paint([a,b,c,d,e,f]){
+    const x=e+Math.min(0,a)+Math.min(0,c),y=f+Math.min(0,b)+Math.min(0,d);
+    const width=Math.abs(a)+Math.abs(c),height=Math.abs(b)+Math.abs(d);
+    if(Number.isFinite(x+y+width+height)&&width>1&&height>1&&boxes.length<4096)
+      boxes.push({x,y,width,height});
+  }
+  for(let i=0;i<ops.fnArray.length&&boxes.length<4096;i++){
+    const args=ops.argsArray[i];
+    switch(ops.fnArray[i]){
+      case O.save: stack.push(matrix);break;
+      case O.restore:case O.paintFormXObjectEnd: matrix=stack.pop()||matrix;break;
+      case O.transform:matrix=concat(matrix,args);break;
+      case O.paintFormXObjectBegin:
+        stack.push(matrix);
+        if(args[0])matrix=concat(matrix,args[0]);
+        break;
+      case O.paintImageXObject:case O.paintInlineImageXObject:case O.paintImageMaskXObject:
+        paint(matrix);break;
+      case O.paintImageXObjectRepeat:{
+        const [,sx,sy,positions]=args;
+        for(let j=0;j<positions.length&&boxes.length<4096;j+=2)
+          paint(concat(matrix,[sx,0,0,sy,positions[j],positions[j+1]]));
+        break;
+      }
+      case O.paintInlineImageXObjectGroup:
+        for(const item of args[1])paint(concat(matrix,item.transform));
+        break;
+    }
+  }
+  return boxes;
+}
+
 export async function planNative(pdfLibPage,pdfJsPage,items,signal){
   try{
     signal?.throwIfAborted();
@@ -267,7 +307,9 @@ export async function planNative(pdfLibPage,pdfJsPage,items,signal){
     const groups=align(decodeRuns(ops,shows,OPS),items);
     const digest=await sha(bytes);
     signal?.throwIfAborted();
-    return {groups,digest};
+    let images=[];
+    try{images=imageBounds(ops,OPS);}catch{ /* A missing image hint must never discard a valid text plan. */ }
+    return {groups,digest,images};
   }catch(error){
     signal?.throwIfAborted();
     return {groups:[]};
