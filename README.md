@@ -4,24 +4,39 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.20 專案密碼、自動儲存與復原 / Project passwords, autosave and recovery
+
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。開啟或復原專案不需要 Node.js，也不用重新下載模型。
+
+1. **加密與開啟**　按「設定密碼」，輸入兩次至少 8 個字元的密碼。按「套用密碼」後，再按「儲存 .p4a」下載加密檔。開啟時輸入密碼，後續儲存會沿用加密。舊版未加密的 .p4a 仍可使用。
+2. **自動儲存**　一般模式下，勾選「自動儲存」才會在此瀏覽器保留副本。需要保密時請先設定密碼。等到顯示「已存於本機」再離開。取消勾選會刪除目前副本。
+3. **意外關閉後**　使用相同瀏覽器、使用者設定檔及網站目錄或原解壓資料夾。選「文件翻譯」→「復原專案」，依時間選擇副本。加密副本必須重新輸入密碼。復原後繼續自動儲存。
+4. **改密碼或解密另存**　按「已加密」可設定新密碼，或選「解除加密」並確認。後者會關閉自動儲存並移除目前的復原副本。請再按「儲存 .p4a」另存新版本。已下載的檔案維持原狀。
+
+**忘記密碼無法復原。** 敏感文件模式禁止自動儲存與存取復原副本，請手動儲存。瀏覽器清理、儲存空間不足或寫入中斷可能導致副本消失或缺少最後修改。單獨下載的 PDF、TXT、JSON 和詞庫不受專案密碼保護。[隱私與限制](PRIVACY.md) · [驗證紀錄](VALIDATION.md)
+
+Choose **Set password**, confirm it and use **Save .p4a**. Open an encrypted file with its password. **Encrypted** lets you change or remove protection for future saves. Previous downloads are unchanged. Lost passwords cannot be recovered. Separate exports are outside project protection.
+
+Enable **Autosave** for a local recovery copy, encrypted if the project is protected. After a crash, reopen Document translation in the same browser profile and directory, choose **Recover** and select a timestamp. Unchecking Autosave or removing protection deletes the current recovery copy. Sensitive mode disables both autosave and recovery. Save a separate project file to keep a durable copy.
+
 ## v1.19 可攜式翻譯專案、術語庫與翻譯記憶 / Portable projects, glossary and translation memory
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.19.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
 
 1. **帶走進度**　按「儲存 .p4a」下載專案。純文字草稿尚未翻譯也能存。PDF 預覽中請先套用或取消目前修改。到另一台裝置按「開啟專案」即可回到儲存的頁面。若已有工作，會先讓你選擇是否取代。
 2. **記住已確認的句子**　在文件編輯頁按「記住這組譯文」，或在 PDF 預覽勾選「套用時記住這組譯文」。遇到同方向、完整原文相同的區塊，可從建議採用。也可在「術語與記憶」按「比對全文件記憶」，一次預覽多組已確認譯文。
 3. **統一用詞**　例如原文含 mouse，舊譯詞是「鼠標」，希望統一為「滑鼠」。在「術語」依序輸入 mouse、滑鼠、鼠標，按「儲存詞條」。選目前區塊、本頁或整份文件，按「預覽替換」核對差異後再套用。長句中找不到舊譯詞或出現次數不符會略過。
 4. **重複使用詞庫**　按「匯出詞庫」下載全語言方向的 JSON，在另一份文件按「匯入詞庫」合併。重複項目不會重複加入，有衝突時保留現有紀錄。可搜尋、更新、刪除或復原刪除。
 
-專案與詞庫都要手動儲存，關閉翻譯視窗會捨棄未儲存的工作。**.p4a 未加密，可能包含完整原稿、已替換文字、復原紀錄和詞庫。** 只需交付譯文時請下載 PDF。模型不會重複打包。[功能與限制](CAPABILITIES.md) · [隱私說明](PRIVACY.md) · [實測](VALIDATION.md)
+**.p4a 可能包含完整原稿、已替換文字、復原紀錄和詞庫。** 請依需要設定專案密碼。 只需交付譯文時請下載 PDF。模型不會重複打包。[功能與限制](CAPABILITIES.md) · [隱私說明](PRIVACY.md) · [實測](VALIDATION.md)
 
 Choose **Save .p4a** to download an editable project, then **Open project** in another browser. Confirm a text pair with **Remember pair** or use the checkbox in the PDF editor. Under **Terms & memory**, preview individual glossary replacements or use **Match all memories** for exact matches across the document. Apply only after reviewing the changes. Export your multilingual library to JSON for another document. Imports preserve existing entries on conflict.
 
-Save before closing. The project is unencrypted and may include the original PDF, previous wording, OCR, undo history and your library. Model files stay separate. Use the original v1.15 pack for new machine translations or Japanese fonts.
+Protect your project as needed. It may include the original PDF, previous wording, OCR, undo history and your library. Model files stay separate. Use the original v1.15 pack for new machine translations or Japanese fonts.
 
 ## v1.18 翻譯透視鏡與品質檢查 / Translation lens and quality review
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.19.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
 
 - **隨手核對**　滑鼠停留、鍵盤移到區塊或手指長按，可查看原稿局部、辨識文字與譯文。點一下即可編輯。
 - **翻譯透視鏡**　切換「原稿」、「譯文」、「辨識文字」或「滑動對照」。拖動分隔線，或選取滑桿後用方向鍵調整原稿比例。左側顯示原稿，右側顯示譯文。
@@ -34,7 +49,7 @@ In **Document translation**, enable **Keep PDF layout** and preview your transla
 
 ## v1.17 直接在預覽中校對 / Edit translations in the PDF preview
 
-下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.19.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
+下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
 
 1. **修改譯文**　點選頁面上的文字方框，直接改譯文。若原文有錯，可按「重新 OCR」或手動校對，再按「翻譯此區」。
 2. **補上漏讀文字**　按「框選 OCR」，在沒有既有方框的地方拖曳圈住文字。即使先前關閉整頁 OCR，也會讀取原始 PDF 的這一區。檢查辨識文字後翻譯或直接輸入譯文。與既有區塊重疊時，請點選既有區塊重試。
@@ -60,7 +75,7 @@ Select **Keep PDF layout** before opening a PDF or switch after translation. Rev
 
 ## v1.15 離線翻譯 / Offline translation
 
-1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.19.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
+1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.20.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
 2. 用近期 Chrome 或 Edge 開啟 `index.html`，選「PDF 與文字翻譯」，設定原文與譯文語言，再選取翻譯包。可貼上文字或讀入一份 PDF。已有 OCR 預覽時，直接選「翻譯辨識結果」。先校閱原文，尤其是掃描頁。
 3. 按「開始翻譯」。繁中 ↔ 英文、日文 ↔ 英文直接翻譯。繁中 ↔ 日文先翻成英文，再翻到目標語言。兩段依序執行，時間較長，展開「英文中介文字」可逐頁核對。
 4. 校對譯文後可複製、下載 TXT 或 JSON，或預覽並下載 PDF。PDF 與 TXT 可選擇是否附原文。預設的 PDF 會重新排版，並依語言嵌入 Noto Sans TC、JP 的字形。JSON 固定收錄原文、譯文與適用的中介文字。關閉視窗會結束本次作業。
@@ -375,7 +390,7 @@ BRICKS4AGENT.md              B4A 來源、整合與快照說明
 - 實際結果預覽會套用編輯；來源縮圖保留原始頁面，避免混淆頁碼。預覽不是任意編輯原有段落的文字編輯器。
 - 合併、擷取與重排採頁面複製，互動表單、書籤、標記結構等文件級資訊不保證保留。修改可能使數位簽章失效。
 - 圖片浮水印與編輯色塊為可見標記。需移除敏感內容時使用「永久遮蔽」並逐頁檢查。要修改原文可先轉成可編輯的 Office 文件。
-- 關閉、切換工具或清空會釋放目前工作內容；未儲存結果不會長期保存，瀏覽器被系統回收也不會自動復原。
+- 一般工具離開後會釋放目前工作。文件翻譯可選擇保留本機復原副本。
 - 結果透過瀏覽器下載，請查看下載清單確認檔案已儲存。
 
 ## 開源來源與授權

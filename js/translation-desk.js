@@ -1,5 +1,5 @@
 import {t,mountComponent,destroyWithin,setDisabled} from './bricks-ui.js';
-import {saveProject,loadProject} from './translation-project.js';
+import {projectControls,protectionMarkup,projectProtection} from './translation-protection.js';
 import {upsertEntry,suggestEntries,planEntry,planMemories,applyPlan,encodeLibrary,decodeLibrary,
   mergeLibrary,libraryLimit} from './translation-memory.js';
 
@@ -16,9 +16,11 @@ export function projectMarkup(btn){
   return `<div id="mtProjectBar">
     <div class="mt-actions">${btn('openProject')}${btn('saveProject')}${btn('library')}<span id="mtLibraryCount"></span></div>
     <bdi id="mtProjectName" translate="no" data-user-content></bdi>
-    <small data-i18n="trans.projectNote"></small>
+    ${projectControls(btn)}
+    <small id="mtProjectNote"></small>
     <input type="file" id="mtProject" hidden accept=".p4a,application/zip">
   </div>
+  ${protectionMarkup(btn)}
   <section id="mtReplace" hidden aria-labelledby="mtReplaceLabel">
     <h3 id="mtReplaceLabel" data-i18n="trans.replaceTitle"></h3>
     <p id="mtReplaceName" data-user-content></p><p data-i18n="trans.replaceHelp"></p>
@@ -90,15 +92,23 @@ export function projectDesk(s,{command,work,page,current,dialog,refresh,status,d
     undo=null;if(clearHistory)s.history=[];
     last=null;
   }
-  function save(){
+  function snapshot(){
     const index=s.pdf&&s.preserve?s.pdf.index:s.index;
-    const data={...route(),pages:s.pages,index,block:index===s.index?s.block:0,
+    return {...route(),pages:s.pages,index,block:index===s.index?s.block:0,
       translated:s.translated,preserve:s.preserve,original:s.original,file:s.file,other:s.other,
       history:s.history,library:s.library,ocrEnabled:s.ocr.isChecked(),bilingual:s.bilingual.isChecked()};
+  }
+  function accept(project,name){
+    pending=project;$('ReplaceName').textContent=name;
+    if(hasText(s)){status('');dialog.scrollTop=0;}
+    else restore();
+  }
+  const vault=projectProtection(s,{dialog,command,work,refresh,status,snapshot,hasContent:()=>hasText(s),accept});
+  function save(){
     return work(async(signal,progress)=>{
-      const file=await saveProject(data,{signal,onProgress:f=>progress(f,'savingProject')});
+      const file=await vault.save(signal,progress);
       signal.throwIfAborted();
-      if(s.file&&!globalThis.Pdf4AgentPrivacy?.sensitive){
+      if(s.file&&!vault.protected()&&!globalThis.Pdf4AgentPrivacy?.sensitive){
         const title=s.file.name.replace(/\.pdf$/i,'').replace(/[^\p{L}\p{N}\p{M} _-]/gu,'_').trim().slice(0,64);
         if(title)file.name=title+'-'+s.from+'-'+s.to+'.p4a';
       }
@@ -106,7 +116,7 @@ export function projectDesk(s,{command,work,page,current,dialog,refresh,status,d
     });
   }
   function restore(){
-    const data=pending.data;
+    const project=pending,data=project.data;
     pending=null;
     clearLibraryView();last=undo=null;
     s.editor.reset();
@@ -114,21 +124,14 @@ export function projectDesk(s,{command,work,page,current,dialog,refresh,status,d
     Object.assign(s,{from,to,pages,index,block,preserve,translated,file,original,other,library:entries,history:history||[],pdf:null});
     s.fromSelect.setValue(from);s.toSelect.setValue(to);
     s.ocr.setChecked(data.ocrEnabled);s.bilingual.setChecked(data.bilingual);
-    s.layout.setChecked(preserve);
+    s.layout.setChecked(preserve);vault.adopt(project);
     $('ReplaceName').textContent='';$('PageImage').removeAttribute('src');
     page();dialog.scrollTop=0;status(s.pack?'projectReady':'projectNoModel');
   }
   $('Project').onchange=e=>{
     const file=e.target.files[0];e.target.value='';
     if(!file||pending||library||s.pdf)return;
-    work(async(signal,progress)=>{
-      const data=await loadProject(file,{signal,onProgress:f=>progress(f,'openingProject')});
-      signal.throwIfAborted();
-      pending={data};$('ReplaceName').textContent=file.name;
-      if(hasText(s)){
-        status('');dialog.scrollTop=0;
-      }else restore();
-    });
+    vault.openFile(file);
   };
   $('LibraryFile').onchange=e=>{
     const file=e.target.files[0];e.target.value='';
@@ -279,7 +282,7 @@ export function projectDesk(s,{command,work,page,current,dialog,refresh,status,d
   }
   function update(){
     const busy=!!s.controller,locked=!!s.editor.locked();
-    const editing=!!pending||library;
+    const editing=!!pending||library||vault.visible();
     $('Replace').hidden=!pending;$('Library').hidden=!library;
     $('ProjectBar').hidden=editing||locked;
     command('openProject').hidden=command('library').hidden=!!s.pdf;
@@ -303,9 +306,11 @@ export function projectDesk(s,{command,work,page,current,dialog,refresh,status,d
       setDisabled(command('libraryExport'),busy||!s.library.length);
       for(const id of ['Source','Target','Previous'])fields[id].setReadonly(busy);
       fields.include.setDisabled(busy);
-    }else if(!pending&&!s.pdf)suggestions();
+    }else if(!editing&&!s.pdf)suggestions();
+    vault.update();
   }
-  function action(k){
+  function action(k,element){
+    if(vault.action(k,element))return true;
     try{
       switch(k){
         case 'saveProject':save();break;
@@ -343,13 +348,15 @@ export function projectDesk(s,{command,work,page,current,dialog,refresh,status,d
     }catch(e){
       status(e.message==='stale'?'stalePlan':'invalidEntry',{},true);
     }
+    vault.watch();
     return true;
   }
   function escape(){
-    if(s.controller)return false;
+    if(s.controller)return vault.committing();
+    if(vault.escape())return true;
     if(pending)return action('cancelProject');
     if(library)return action('closeLibrary');
     return false;
   }
-  return {action,refresh:update,escape,invalidate,memory};
+  return {action,refresh:update,escape,invalidate,memory,vault};
 }

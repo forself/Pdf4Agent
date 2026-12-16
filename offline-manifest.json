@@ -1,6 +1,6 @@
 {
-  "version": "fd1f4d7f8bd13833b565",
-  "bytes": 56009326,
+  "version": "bccc93fb49fdcbef7408",
+  "bytes": 56047201,
   "files": [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
@@ -104,7 +104,9 @@
     "js/studio.js",
     "js/tool-config.js",
     "js/tool-icons.js",
+    "js/translation-autosave.js",
     "js/translation-copy.js",
+    "js/translation-crypto.js",
     "js/translation-desk.js",
     "js/translation-document.js",
     "js/translation-editor.js",
@@ -114,7 +116,9 @@
     "js/translation-native.js",
     "js/translation-pins.js",
     "js/translation-project.js",
+    "js/translation-protection.js",
     "js/translation-quality.js",
+    "js/translation-recovery.js",
     "js/translation-region.js",
     "js/translation-review.js",
     "js/translation-scan.js",

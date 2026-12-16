@@ -63,3 +63,45 @@
 #mtProjectName:not(:empty) {display:block;margin-top:8px;font-size:14px;font-weight:600;overflow-wrap:anywhere}
 #mtProjectName:empty {display:none}
 #translationDialog footer [data-mt=preview] {margin-inline-start:auto}
+
+html[data-theme=dark] :is(#mtVault,#mtProjectBar) {--mt-danger:#ff9189}
+#mtProjectBar .mt-storage {
+  display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;margin-top:6px
+}
+#mtProjectBar .mt-storage [data-mt] {font-size:14px!important;color:var(--desk-accent)!important}
+#mtProjectBar [data-mt=protection] {padding-inline:8px!important;border-color:transparent;background:transparent}
+#mtProjectBar [data-mt=protection][aria-pressed=true] {background:var(--desk-soft)}
+#mtProjectBar [data-mt=recovery] {margin-inline-start:auto;border-color:var(--desk-accent)}
+#mtAutosave label {display:flex;align-items:center;gap:6px;font-size:14px;min-height:44px}
+#mtProjectBar #mtAutoState {flex:1 1 200px;margin:0}
+#mtProjectBar #mtAutoState[data-state=ready] {color:var(--desk-accent)}
+#mtProjectBar #mtProjectNote {margin-top:3px}
+#mtVault {max-width:660px;margin:8px auto;padding-block:4px 18px}
+#mtVault h3 {font-size:19px;line-height:1.4;margin:0}
+#mtVaultInfo {color:var(--desk-muted);font-size:15px;line-height:1.7;margin:10px 0 20px}
+#mtVault .mt-passwords {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
+#mtCredentials label {display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+#mtCredentials input {width:100%!important;min-height:46px;font-size:18px!important;letter-spacing:.08em}
+#mtVaultActions {margin-top:22px}
+#mtVault #mtPasswordError {margin:12px 0;font-size:14px}
+#mtVault :is([data-mt=unlockProject],[data-mt=applyPassword]){
+  color:var(--desk-panel)!important;background:var(--desk-accent)!important;border-color:var(--desk-accent)!important
+}
+#mtVault [data-mt=removePassword]{margin-inline-start:auto}
+#mtVault :is([data-mt=removePassword],[data-mt=deleteDraft],[data-mt^=confirm]),#mtPasswordError,
+#mtProjectBar #mtAutoState:is([data-state=error],[data-state=conflict],[data-state=unavailable]){
+  color:var(--mt-danger,#b43f2d)!important
+}
+#mtDraftList>div {display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--desk-line)}
+#mtDraftList strong {font-size:15px}
+#mtDraftList small {margin-inline-end:auto}
+#translationDialog:has(#mtVault:not([hidden])) footer:has(#mtStatus:empty):has(#mtProgress[hidden]) {display:none}
+@media (max-width:650px){
+  #mtProjectBar .mt-storage {gap:3px 9px}
+  #mtProjectBar #mtAutoState {order:4;flex:1 0 100%}
+  #mtProjectBar .mt-storage [data-mt] {font-size:13px!important;padding-inline:7px!important}
+  #mtProjectBar #mtAutosave label {font-size:13px}
+  #mtDraftList strong {width:100%}
+  #mtVault {padding:0}
+  #mtVault [data-mt=removePassword]{margin-inline-start:0}
+}

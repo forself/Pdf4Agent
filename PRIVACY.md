@@ -2,9 +2,9 @@
 
 ## 繁體中文
 
-透視鏡在需要時於本機渲染當頁原稿。品質檢查只在瀏覽器內對照原文、譯文、辨識分數與版面座標。預覽中的原稿縮圖、提示及 OCR 核對狀態不會寫入自動儲存區或額外送到外部服務。畫面可能顯示未遮蓋的原稿，分享螢幕前請留意。
+透視鏡在需要時於本機渲染當頁原稿。品質檢查只在瀏覽器內對照原文、譯文、辨識分數與版面座標。縮圖和提示只供預覽，OCR 核對狀態可隨專案儲存。畫面可能顯示未遮蓋的原稿，分享螢幕前請留意。
 
-翻譯預覽的「框選 OCR」及「重新 OCR」會在瀏覽器內從原始 PDF 取出選定區域。辨識與翻譯在裝置上執行。校對內容和最近 20 次預覽修改保存在頁面記憶體，不會自動寫入個人詞庫。返回編輯頁時保留復原紀錄，關閉翻譯視窗會捨棄尚未儲存的工作。手動覆蓋的原始影像或文字可能仍可從下載的 PDF 取出，請勿用於遮密。
+翻譯預覽的「框選 OCR」及「重新 OCR」會在瀏覽器內從原始 PDF 取出選定區域。辨識與翻譯在裝置上執行。返回編輯頁時保留復原紀錄，關閉翻譯視窗會捨棄尚未儲存的工作。手動覆蓋的原始影像或文字可能仍可從下載的 PDF 取出，請勿用於遮密。
 
 在網站或解壓後的 `index.html` 開啟「隱私檢查」。面板分開列出使用方式、瀏覽器的連線提示、非預期指令碼與請求。頁面不會為了測試連線而向外部網站發送探測請求。離線快取就緒只表示有一份靜態資源副本。
 
@@ -18,9 +18,15 @@
 
 ### 翻譯
 
-按「儲存 .p4a」會下載一份**未加密**的專案。它可能包含原始 PDF、文字草稿、OCR 原始及校對結果、英文中介譯文、兩種版面的內容、位置、最近 20 筆預覽復原紀錄及所有語言方向的專案詞庫。「匯出詞庫」的 JSON 也會含有原文和譯文。即使只分享翻譯後的片段，整份專案仍可能透露完整原文和已修正的資訊。請確認收件者、下載位置及同步設定。檔案檢查可發現部分損壞，不能證明來源或保密。
+**專案與復原副本（v1.20.0）**　兩者都可能包含完整原始 PDF、草稿、OCR 原文與校對結果、英文中介譯文、兩種版面與位置、最近 20 筆預覽復原紀錄及所有語言方向的專案詞庫。「清除內容」或載入另一份 PDF 會保留詞庫，開啟另一份專案則會取代文件與詞庫。這些內容不會自動加入個人 OCR 詞庫。
 
-專案詞庫只在開啟的翻譯視窗內使用。「清除內容」與選擇另一份 PDF 會保留詞庫，方便跨文件沿用。關閉翻譯視窗會清空本次工作，不會自動同步至個人 OCR 詞庫或瀏覽器儲存空間。開啟另一份專案會取代目前的文件與詞庫。敏感模式下也請先自行儲存並保護下載的檔案。
+**密碼保護**　未設定密碼時，下載的 `.p4a` 與復原副本均未加密。設定或變更密碼會更新目前的復原副本，請再按「儲存 .p4a」下載新版。若變更失敗，先前未加密的副本可能仍在。解除密碼會停止自動儲存並刪除目前的復原副本。先前下載的檔案不會改變，另行匯出的 PDF、文字與詞庫 JSON 也不受專案密碼保護。
+
+程式透過 Web Crypto 在裝置上加解密。每次設定密碼時以 16 位元組隨機鹽值執行 PBKDF2-HMAC-SHA-256 共 600,000 次迭代。每次加密使用 AES-256-GCM、新的 12 位元組隨機初始向量與 128 位元驗證標籤。程式不儲存密碼，衍生金鑰只留在工作階段記憶體。**忘記密碼無法找回。**
+
+**自動儲存與復原**　一般模式下，須為目前專案勾選「自動儲存」才會在瀏覽器 IndexedDB 留下復原副本。副本識別碼、更新時間與加密狀態未加密。意外關閉後，請以同一瀏覽器及使用者設定檔，從相同網站來源與目錄或原本的解壓資料夾開啟「文件翻譯」→「復原專案」。復原後會繼續自動儲存。關閉視窗不會刪除副本，可取消勾選或從清單刪除。瀏覽器清理儲存空間可能移除副本，意外中斷也可能遺失最近修改，重要工作請另存 `.p4a`。
+
+**敏感文件模式**停用自動儲存，不會列出、讀取、寫入或刪除一般模式的復原副本。仍可手動開啟及儲存加密的 `.p4a`。
 
 一般模式的翻譯包下載連結會開啟 GitHub。敏感模式請先備妥翻譯 ZIP，再斷網開啟主程式。選檔後只在裝置上校驗模型、取得 PDF 文字、辨識和翻譯。關閉翻譯視窗會取消作業並清空欄位。剪貼簿、已下載的檔案及原先的 OCR 工具內容仍由使用者管理。JSON 含原文和可用的英文中介文字，分享前請檢查。檔案匯出到可能同步的目錄時，請留意系統的同步設定。
 
@@ -50,17 +56,23 @@
 
 ## English
 
-The lens renders the current original page locally on demand. Quality checks compare source text, translations, OCR scores and positions in the browser. Thumbnails, review flags and OCR confirmations are kept in memory. They are not automatically saved or sent to an external service. The lens can reveal the original page on screen. Consider this before screen sharing.
+The lens renders the current original page locally on demand. Quality checks compare source text, translations, OCR scores and positions in the browser. Thumbnails and warnings are for preview only. OCR confirmations can be saved with the project. Consider what the lens reveals before sharing your screen.
 
-Region OCR reads the selected area of the original PDF in the browser. OCR and translation run locally. The editor keeps corrections and up to 20 undo steps in memory and does not add them to the personal dictionary. Undo history survives leaving the preview. Closing the dialog discards unsaved work. Original images or text beneath a manual overlay may remain recoverable in the downloaded PDF. Do not use these tools for redaction.
+Region OCR reads the selected area of the original PDF in the browser. OCR and translation run locally. Undo history survives leaving the preview. Closing the dialog discards unsaved work. Original images or text beneath a manual overlay may remain recoverable in the downloaded PDF. Do not use these tools for redaction.
 
 Open **Privacy check** in the website or extracted `index.html`. The panel distinguishes the app source, browser network hint, unexpected scripts and unexpected requests. It sends no connectivity probes. An installed offline cache indicates available assets only.
 
 ### Translation
 
-**Save .p4a** downloads an unencrypted project. It may include the complete original PDF, drafts, raw and corrected OCR, English intermediate text, both layouts, positioning, up to 20 preview undo steps and all language pairs in the project library. Library JSON contains source and target text. Check the recipient, download location and synchronization settings. File checks detect some damage but provide no confidentiality or proof of origin.
+**Projects and recovery copies (v1.20.0)** can contain the complete original PDF, drafts, raw and corrected OCR, intermediate English, both layouts, positioning, up to 20 preview undo steps and the project library for all languages. Clearing the document or loading another PDF retains the library. Opening another project replaces both. The app does not automatically add this content to the personal OCR dictionary.
 
-Clearing the current document or loading another PDF keeps the library in this translation session. Closing the dialog discards unsaved work. Opening another project replaces both the document and its library. The app never automatically copies this library to browser storage or the personal OCR dictionary. Protect exported files even in sensitive mode.
+**Password protection.** Without a password, both the downloaded `.p4a` and its recovery copy are unencrypted. Setting or changing the password updates the current recovery copy. Use **Save .p4a** to download a new file. If the change fails, an earlier unencrypted copy may remain. Removing protection disables autosave and deletes the current recovery copy. Previous downloads stay unchanged. Separate PDF, text and library JSON exports are outside this protection.
+
+The app uses Web Crypto locally. Setting a password generates a random 16-byte salt for PBKDF2-HMAC-SHA-256 with 600,000 iterations. Each AES-256-GCM encryption uses a fresh random 12-byte IV and a 128-bit authentication tag. The app does not store the password. The derived key stays in session memory. **Lost passwords cannot be recovered.**
+
+**Autosave and recovery.** In normal mode, opt in with **Autosave** for the current project to keep a recovery copy in the browser's IndexedDB. The copy ID, update time and encryption status remain unencrypted. After an unexpected closure, reopen the app with the same browser profile and website origin and directory, or the original extracted folder. Open the translation tool and select **Recover projects**. Restoring resumes autosave. Copies survive closing the dialog. Uncheck **Autosave** or delete a copy from the list to remove it. Browser cleanup can remove copies and an interruption may lose recent edits. Download a separate `.p4a` for important work.
+
+**Sensitive document mode** disables autosave and never lists, reads, writes or deletes recovery copies. You can still open and save encrypted `.p4a` files manually.
 
 The standard download link opens GitHub. Prepare the translation ZIP before entering sensitive mode. File verification, text extraction, OCR and translation run locally. Closing the dialog cancels the job and clears its fields. It does not clear an existing OCR preview, clipboard, exported files or operating system sync folders. JSON always includes the original text and any intermediate English. Check its contents before sharing.
 

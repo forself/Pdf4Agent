@@ -5,7 +5,8 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {once} from 'node:events';
-import {mkdir,readFile,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {downloadBytes} from './translation-download.mjs';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import JSZip from 'jszip';
@@ -80,7 +81,8 @@ async function unpack(buffer,original){
 }
 
 async function test(browser,url,offline){
-  const width=offline?390:1440,tag=hosted?'hosted':String(width),issues=[];
+  const sensitive=offline&&url.endsWith('?sensitive=1');
+  const width=offline?390:1440,tag=hosted?'hosted':offline&&!sensitive?'normal390':String(width),issues=[];
   let p,cdp,active,before;
   const loc=s=>p.locator(s),press=s=>offline?loc(s).tap():loc(s).click();
   const button=key=>'[data-mt="'+key+'"]:visible',action=k=>press(button(k));
@@ -109,7 +111,7 @@ async function test(browser,url,offline){
       return route.abort();
     });
     await p.goto(url);
-    if(offline)await loc('html[data-privacy-gate="open"]').waitFor();
+    if(sensitive)await loc('html[data-privacy-gate="open"]').waitFor();
     await loc('#toolGrid [data-tool]').first().waitFor();
     await press('#translateOpen');active=true;
     before=await p.evaluate(()=>Pdf4AgentMonitor.snapshot());
@@ -131,7 +133,7 @@ async function test(browser,url,offline){
   async function download(key,ext,name){
     const [file]=await Promise.all([p.waitForEvent('download'),action(key)]);
     assert.ok(file.suggestedFilename().toLowerCase().endsWith('.'+ext));
-    const data=await readFile(await file.path());
+    const data=await downloadBytes(file);
     if(name)await writeFile(path.join(out,tag+'-'+name+'.'+ext),data);
     await ready();
     return data;
@@ -321,6 +323,36 @@ async function test(browser,url,offline){
     assert.equal(state.main.index,2);
     assert.equal(state.library.length,2);
     assert.ok(state.library.some(e=>e.kind==='memory'&&e.target===finalText&&e.source===source));
+    const password='文件保護#校對-120';
+    await task('protection');await fill('Password',password);await fill('ConfirmPassword',password);
+    await task('applyPassword');
+    const protectedFile=await download('saveProject','p4a','encrypted');
+    assert.equal(protectedFile.subarray(0,7).toString(),'P4A-ENC');
+    for(const v of ['%PDF','proof.pdf',finalText,password,'project.json'])assert.ok(!protectedFile.includes(v));
+    await close();
+    await open();
+    await choose('openProject',project(protectedFile));await loc('#mtPassword').waitFor();
+    await fill('Password',password);await task('unlockProject');
+    await loc(button('preview')).waitFor();
+    assert.equal(await get('Translation'),finalScan);
+    assert.equal(await loc('#mtLibraryCount').textContent(),'共 2 筆');
+    await task('preview');assert.deepEqual(await readPDF(2,'decrypted'),reference);
+    if(!sensitive){
+      await press('label:has(#mtAutosaveInput)');
+      await loc('#mtAutoState[data-state=ready]').waitFor();
+      await task('editing');
+      await fill('Translation','編輯後再復原');
+      await loc('#mtAutoState[data-state=ready]').waitFor();
+      await fill('Translation',finalScan);
+      // A deliberate close must also flush edits during the debounce window.
+      await action('close');await loc('#translationDialog').waitFor({state:'hidden'});
+      await press('#translateOpen');await task('recovery');await task('restoreDraft');
+      await fill('Password',password);await task('unlockProject');
+      assert.equal(await get('Translation'),finalScan);
+      assert.equal(await loc('#mtLibraryCount').textContent(),'共 2 筆');
+      await task('preview');assert.deepEqual(await readPDF(2,'recovered'),reference);
+    }
+    console.log('PASS',channel,tag,'encrypted PDF project, original, OCR, glossary, preview and rendered pages',sensitive?'sensitive':'autosave with close flush');
     await close();
     await open();
     await choose('openProject',project(archive));await ready();
@@ -402,8 +434,9 @@ try{
     server=spawn(process.execPath,['scripts/serve.mjs'],{cwd:root,env:{...process.env,PORT:'0'},windowsHide:true,stdio:['ignore','pipe','inherit']});
     const [line]=await once(server.stdout,'data');
     const site=line.toString().match(/http:\/\/127\.0\.0\.1:\d+/)[0]+'/';
-    // Separate contexts keep both profiles clean. Finish both for independent evidence.
+    // Isolate HTTP, disconnected file and sensitive-mode file in clean profiles.
     const runs=await Promise.allSettled([test(browser,site,false),
+      test(browser,pathToFileURL(path.join(root,'index.html')).href,true),
       test(browser,pathToFileURL(path.join(root,'index.html')).href+'?sensitive=1',true)]);
     for(const run of runs)if(run.status==='rejected')throw run.reason;
   }

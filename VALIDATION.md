@@ -2,6 +2,24 @@
 
 日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
 
+## 1.20.0 專案加密與意外關閉復原（2026-12-16）
+
+使用 Chrome 及 Microsoft Edge，測試 1440 × 1000 的本機 HTTP 及斷網開啟 `file:///…/index.html` 的 390 × 844 觸控介面。測試檔含繁體中文、多行文字及既有 v1 格式。另用 Chrome 以英文手機 320 px、日文平板 820 px 檢查深色介面、鍵盤與輸入焦點。手機及平板均為瀏覽器模擬。
+
+| 測試 | 實測結果 |
+| --- | --- |
+| 加密及相容性 | 舊版 .p4a 正常開啟。新檔以 Node.js 獨立衍生金鑰、解密、驗證 GCM 標籤、檢查 ZIP CRC 並比對內容。重設密碼更新鹽值，重複儲存的初始向量不同 |
+| 解密與錯誤處理 | 中文密碼、兩次輸入不符、短密碼、舊密碼、錯誤密碼、竄改、取消取代、變更密碼、解除後明文另存。拒絕錯誤輸入時保留原有工作。加密核心每個環境各測 20 種拒絕案例 |
+| 實際中斷 | 自動儲存完成後使用 Chrome DevTools Protocol 的 Page.crash 終止分頁渲染程序。在同一設定檔開新分頁，依時間選擇一般或加密副本，分別比對內容。另在斷網狀態下結束整個瀏覽器，再以同一測試設定檔重啟，兩款瀏覽器都能取回內容。加密副本需要重新輸入密碼，繼續編輯及下載仍有加密 |
+| 失敗與衝突 | 模擬寫入時空間不足，保留前一版且介面不會誤報加密完成。另一分頁加密後，舊分頁再修改明文不能覆蓋新版。檢查中止交易、路徑隔離、關閉自動儲存、刪除及重新開啟 |
+| 敏感文件 | 先留一份已加密副本，再以斷網敏感模式開啟、解密、編輯、另存、關閉。監測復原資料庫的開啟、刪除及交易，均為零。回一般模式比對原副本位元組相同 |
+| 三頁 PDF | 原生文字、圖片及掃描頁，使用實際翻譯模型與 OCR。完成框選、移動、字級和詞庫編輯，加密後在全新瀏覽器環境解密，逐頁比對可搜尋文字、位置和渲染影像。另驗證按關閉時儲存最後一次修改 |
+| 本機與授權 | 無文件或密碼上傳。加密與儲存分別使用 Web Crypto 和 IndexedDB。沿用 Bricks4Agent 按鈕、文字輸入框及核取方塊，未新增第三方相依套件 |
+
+執行 `npm run test:protection`、`npm run test:project`、`npm run test:privacy`。使用 `node tests/translation-protection-ui.mjs msedge` 可改測 Edge。兩個專案介面測試的第二個參數接受解壓後的目錄或 HTTPS 網址。測試只使用合成內容及測試密碼。分頁終止測試驗證最近一次成功寫入的資料，未模擬實體磁碟損壞或作業系統斷電。
+
+**English**  Chrome and Edge passed plain and protected crash recovery, credential changes, authentication failure, quota rollback, stale-tab conflicts and deliberate removal. The sensitive session made zero recovery database calls. An independent reader authenticated and decrypted browser outputs. Tests also checked OCR, layout, library and rendered PDF parity. Phone and tablet sizes used emulation. Recovery covers completed writes only.
+
 ## 1.19.0 可攜式專案、術語庫及翻譯記憶（2026-12-16）
 
 在 Chrome 及 Edge 分別以 1440 × 1000 HTTP 桌面與 390 × 844 觸控模擬測試，後者斷網開啟本機 `index.html?sensitive=1`。手機採瀏覽器模擬，未使用實機。三頁合成文件的前兩頁有重複文字與圖片，第三頁是掃描影像。使用既有 v1.15 翻譯包及實際 OCR 引擎。

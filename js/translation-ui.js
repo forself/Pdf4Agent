@@ -74,9 +74,17 @@ export function createTranslator(){
   const units=s=>s.preserve?s.pages.flatMap(p=>p.blocks):s.pages;
   function dismiss(){
     const s=session;if(!s)return;
-    session=null;s.controller?.abort();s.editor?.reset();
+    session=null;s.controller?.abort();s.desk.vault.close();s.editor?.reset();
     if(d.open)d.close();
     destroyWithin(d);d.replaceChildren();
+  }
+  async function finish(){
+    const s=session;
+    if(!s||s.desk.vault.committing()||s.closing)return;
+    s.closing=true;d.inert=true;
+    s.controller?.abort();
+    await s.desk.vault.flush();
+    if(session===s){d.inert=false;dismiss();}
   }
   function status(key,params,bad=false){
     $('Status').textContent=key?w(key,params):'';
@@ -179,13 +187,13 @@ export function createTranslator(){
     if(session||!secure())return;
     const pages=textPages?.length?textPages.map((line,i)=>({page:i+1,source:line||'',ocr:true})):[row()];
     const s=session={library:[],history:[],from:source,to:source==='en'?'zh-Hant':'en',pages,index:0,block:0,preserve:false,translated:false};
-    setHTML(d,markup());
+    d.inert=false;setHTML(d,markup());
     s.editor=previewEditor(s,{dialog:d,work,status,settings,sheet,refresh:update,command});
     s.desk=projectDesk(s,{command,work,page,current,dialog:d,refresh:update,status,download,names});
     s.fromSelect=schema('From','source',s.from,v=>{if(names[v])route(v,s.to===v?s.from:s.to);});
     s.toSelect=schema('To','target',s.to,v=>{if(names[v])route(s.from===v?s.to:s.from,v);});
     for(const [key,id] of [['ocr','Ocr'],['bilingual','Bilingual']]){
-      s[key]=mountComponent('Checkbox',$(id),{label:w(key==='ocr'?'ocr':'parallel'),checked:true});
+      s[key]=mountComponent('Checkbox',$(id),{label:w(key==='ocr'?'ocr':'parallel'),checked:true,onChange:s.desk.vault.watch});
       s[key].input.id='mt'+id+'Input';
     }
     s.layout=mountComponent('Checkbox',$('Layout'),{label:w('layout'),checked:false,onChange:value=>{
@@ -321,9 +329,9 @@ export function createTranslator(){
     const key=event.target.closest('[data-mt]')?.dataset.mt,s=session;
     if(!key||!s)return;
     if(key==='cancel')return s.controller?.abort();
-    if(key==='close')return dismiss();
+    if(key==='close')return finish();
     if(s.controller||!secure())return;
-    if(s.editor.action(key)||s.desk.action(key))return;
+    if(s.editor.action(key)||s.desk.action(key,event.target.closest('[data-mt]')))return;
     if(key==='select')$('Pack').click();
     else if(key==='upload')$('File').click();
     else if(key==='swap')route(s.to,s.from);
@@ -359,8 +367,12 @@ export function createTranslator(){
     }else if(key==='save')download(s.pdf.file);
     else if(key==='txt'||key==='json')output(key);
   });
-  d.addEventListener('cancel',e=>{if(session?.desk.escape()||session?.editor.escape())e.preventDefault();else dismiss();});d.addEventListener('close',()=>{if(!d.open)dismiss();});
-  window.addEventListener('pagehide',dismiss);
+  d.addEventListener('cancel',e=>{
+    e.preventDefault();
+    if(!session?.desk.escape()&&!session?.editor.escape())finish();
+  });
+  d.addEventListener('close',()=>{if(!d.open)dismiss();});
+  window.addEventListener('pagehide',()=>{if(globalThis.Pdf4AgentPrivacy?.sensitive)dismiss();else finish();});
   if(globalThis.Pdf4AgentPrivacy?.sensitive){
     const check=()=>{if(!secure())dismiss();};
     window.addEventListener('online',check);

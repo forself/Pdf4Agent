@@ -1,6 +1,6 @@
 {
   "name": "pdf4agent",
-  "version": "1.19.0",
+  "version": "1.20.0",
   "private": true,
   "type": "module",
   "description": "Private, browser-based PDF tools with a static JavaScript API and local MCP server",
@@ -15,6 +15,7 @@
     "test": "node tests/engine.cjs && node tests/locales.mjs",
     "build": "node scripts/package.mjs",
     "test:privacy": "node scripts/build-integrity.mjs --check && node tests/integrity.mjs && node tests/privacy-monitor.mjs && node tests/privacy.mjs && node tests/privacy-processing.mjs",
+    "test:protection": "node tests/translation-crypto.mjs && node tests/translation-recovery.mjs && node tests/translation-protection-ui.mjs",
     "test:project": "node tests/translation-memory.mjs && node tests/translation-project.mjs && node tests/translation-project-ui.mjs",
     "test:review": "node tests/translation-quality.mjs && node tests/translation-review.mjs",
     "test:editor": "node tests/translation-region.mjs && node tests/translation-placement.mjs && node tests/translation-editor.mjs",
