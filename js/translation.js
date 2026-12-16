@@ -160,7 +160,7 @@ async function translateUnits(pages,{source,target,translationPack,signal,onProg
 export function asText(pages,bilingual){
   return pages.map(p=>bilingual?[p.source,p.translation].join('\n\n'):p.translation).join('\n\f\n');
 }
-export async function exportTranslation(pages,{format,source,target,translationPack,signal,bilingual=true,onProgress,layout,original}){
+export async function exportTranslation(pages,{format,source,target,translationPack,signal,bilingual=true,onProgress,layout,original,interactive=false}){
   signal?.throwIfAborted();
   const name='translation-'+source+'-'+target+'.'+format;
   if(format==='pdf'){
@@ -169,8 +169,9 @@ export async function exportTranslation(pages,{format,source,target,translationP
       return new Uint8Array(await member(translationPack,pack.entries.find(e=>e.type==='font'),signal));
     };
     if(layout==='preserve'){
-      const {bytes,report}=await preservePdf(pages,{original,target,signal,loadJapaneseFont,onProgress});
-      return {name,mime:'application/pdf',bytes,report};
+      const preview=interactive&&(target!=='ja'||!!translationPack);
+      const result=await preservePdf(pages,{original,target,signal,loadJapaneseFont,onProgress,interactive:preview});
+      return {name,mime:'application/pdf',...result};
     }
     const bytes=await makeTranslationPdf(pages,{source,target,bilingual,signal,loadJapaneseFont,onProgress});
     return {name,mime:'application/pdf',bytes};

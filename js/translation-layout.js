@@ -152,7 +152,10 @@ export async function readLayout(file,{source,signal,ocr=true,onProgress=()=>{}}
       }finally{view?.cleanup();}
       count+=layout.blocks.length;
       if(chars>limit||count>25000)throw Error('limit');
-      pages.push({page:i+1,ocr:scan,...layout});
+      const fallback=pdf.getPage(i).getCropBox();
+      pages.push({page:i+1,ocr:scan,...layout,
+        view:view?.view?.slice()||[fallback.x,fallback.y,right(fallback),top(fallback)],
+        rotation:view?.rotate??pdf.getPage(i).getRotation().angle,userUnit:view?.userUnit||1});
       onProgress((i+1)/total,'analysing');await pause();
     }
   }finally{await doc.destroy();}
@@ -160,53 +163,136 @@ export async function readLayout(file,{source,signal,ocr=true,onProgress=()=>{}}
   return {bytes,pages};
 }
 
-function fit(block,style,scan) {
+// Positions passed to the editor are in the unrotated page coordinate system.
+// An OCR selection is made on the rotated viewport, so its horizontal writing
+// direction may be along either axis of the underlying PDF.
+function frame(block,rotation) {
+  const {x,y,width,height}=block;
+  const [a,b,ox,oy]={
+    0:[1,0,x,y],90:[0,1,x+width,y],
+    180:[-1,0,x+width,y+height],270:[0,-1,x,y+height]
+  }[rotation];
+  const {dx=0,dy=0}=block.placement||{};
+  return {a,b,ox:ox+dx,oy:oy+dy,width:b?height:width,height:b?width:height};
+}
+
+function initialSize(block,scan,height) {
+  if(!block.manual)return height*(scan ? .88 : 1);
+  const lines=block.translation?.trim().split(/\r\n?|\n/).length||1;
+  return Math.min(96,.88*height/(1+1.18*(lines-1)));
+}
+
+// Use the same font runs as put(). Measure ink rather than advances alone:
+// CJK top bearings and Latin descenders may extend beyond the nominal line.
+function ink(rows,size,baseline,{a,b,ox,oy}) {
+  let left=Infinity,right=-Infinity,bottom=Infinity,top=-Infinity;
+  for(const [i,row] of rows.entries()){
+    let x=0,j=0;
+    const y=baseline-i*1.18*size;
+    while(j<row.length){
+      const font=row[j].font,embed=font.embedder;
+      let text='';
+      while(j<row.length&&row[j].font===font)text+=row[j++].text;
+      const face=embed.font,scale=size/face.unitsPerEm;
+      for(const glyph of face.layout(text,embed.fontFeatures).glyphs){
+        const box=glyph.bbox;
+        left=Math.min(left,x+box.minX*scale);
+        right=Math.max(right,x+box.maxX*scale);
+        bottom=Math.min(bottom,y+box.minY*scale);
+        top=Math.max(top,y+box.maxY*scale);
+        x+=glyph.advanceWidth*scale;
+      }
+    }
+  }
+  const x0=ox+a*left-b*bottom,y0=oy+b*left+a*bottom;
+  const x1=ox+a*right-b*top,y1=oy+b*right+a*top;
+  return {x:Math.min(x0,x1),y:Math.min(y0,y1),width:Math.abs(x1-x0),height:Math.abs(y1-y0),size,changed:true};
+}
+
+function inside(box,view){
+  return box.width>0&&box.height>0&&box.x>=view[0]-.001&&box.y>=view[1]-.001&&
+    right(box)<=view[2]+.001&&top(box)<=view[3]+.001;
+}
+
+function fit(block,style,scan,rotation,view) {
   const text=block.translation?.trim().normalize('NFC');
-  if(block.keep||!text||text===block.source.trim()||/[\uFFFD\p{Co}\p{Cs}]/u.test(text))return;
-  if(text.length>3000)return;
-  const width=block.room||block.width;
-  const max=block.height*(scan ? .88 : 1);
-  const min=Math.min(max,Math.max(6,max*.66));
-  for(let size=max;size>=min-.001;size=Math.max(min,size-.5)){
+  if(block.keep||!text||text.length>3000||/[\uFFFD\p{Co}\p{Cs}]/u.test(text))return;
+  if(!block.manual&&!block.placement&&text===block.source.trim())return;
+  const local=frame(block,rotation),{height}=local;
+  if(![local.ox,local.oy].every(Number.isFinite)||(block.manual&&!inside(block,view)))return;
+  const explicit=block.placement?.size!=null;
+  const width=explicit?Infinity:block.room||local.width;
+  const max=explicit?block.placement.size:initialSize(block,scan,height);
+  if(!Number.isFinite(max)||max<=0||max>14400)return;
+  const min=explicit?max:Math.min(max,Math.max(6,max*(block.manual ? .33 : .66)));
+  const step=Math.max(.5,(max-min)/64);
+  for(let size=max;size>=min-.001;size=Math.max(min,size-step)){
     const rows=[...style.wrap(text,width/size)];
-    if(rows.length<=(block.twoLines?2:1)&&rows.every(row=>row.every(g=>g.char===g.text)&&
+    const lines=explicit?Infinity:block.manual?Math.floor(1+(height/size-1)/1.18):block.twoLines?2:1;
+    if(rows.length<=lines&&rows.every(row=>row.every(g=>g.char===g.text)&&
         row.reduce((n,g)=>n+g.width*size,0)<=width+.01)){
-      const baseline=scan?block.y+(block.height-size)*.5+size*.19:block.baseline;
-      return {block,rows,size,baseline};
+      const baseline=scan?(height-size)*.5+size*(.19+.59*(rows.length-1)):block.baseline-block.y;
+      const box=ink(rows,size,baseline,local);
+      if(!inside(box,view))return;
+      return {block,rows,size,baseline,box,local,scan};
     }
     if(size<=min)break;
   }
 }
 
-export async function preservePdf(pages,{original,target,signal,loadJapaneseFont,onProgress=()=>{}}) {
+function draw(page,{block,rows,size,baseline,local}) {
+  const {a,b,ox,oy}=local;
+  const color=PDFLib.rgb(...(block.color||[.08,.08,.08]));
+  page.pushOperators(PDFLib.pushGraphicsState(),PDFLib.concatTransformationMatrix(a,b,-b,a,ox,oy));
+  for(const [j,row] of rows.entries())put(page,row,0,baseline-size*1.18*j,size,color);
+  page.pushOperators(PDFLib.popGraphicsState());
+}
+
+// The editor reuses the PDF typesetter, including its glyph bearings and wrap
+// decisions. Only interactive previews keep a measurement function alive.
+function measureWith(style) {
+  return (block,page)=>fit(block,style,page.ocr||!!block.manual,block.manual?page.rotation:0,
+    [-Infinity,-Infinity,Infinity,Infinity])?.box;
+}
+
+export async function preservePdf(pages,{original,target,signal,loadJapaneseFont,interactive=false,onProgress=()=>{}}) {
   const blocks=pages.flatMap(p=>p.blocks);
   if(blocks.reduce((n,b)=>n+(b.translation?.length||0),0)>limit*3)throw Error('limit');
   const pdf=await PDFLib.PDFDocument.load(original,{updateMetadata:false});
   if(pdf.getPageCount()!==pages.length)throw Error('pages');
-  const style=blocks.length?(await translationFonts(pdf,blocks,{target,signal,loadJapaneseFont,bilingual:false}))(target):null;
+  const style=blocks.length||interactive?(await translationFonts(pdf,blocks,{target,signal,loadJapaneseFont,bilingual:false}))(target):null;
   const report={changed:0,kept:0,pages:[]};
   for(const [i,p] of pages.entries()){
     signal?.throwIfAborted();
     const page=pdf.getPage(i);
-    const kept=[],changes=[];
+    const kept=[],boxes=[],changes=[];
+    const crop=page.getCropBox();
+    const view=p.view||[crop.x,crop.y,right(crop),top(crop)],rotation=p.rotation??page.getRotation().angle;
     for(const [index,b] of p.blocks.entries()){
-      const plan=fit(b,style,p.ocr);
+      const scan=p.ocr||!!b.manual;
+      const angle=b.manual?rotation:0;
+      const plan=fit(b,style,scan,angle,view);
+      const {x,y,width,height}=b;
+      boxes.push({x,y,width,height,size:initialSize(b,scan,frame(b,angle).height),changed:false});
       if(plan)changes.push({...plan,index});
       else kept.push(index+1);
     }
-    if(!p.ocr&&changes.length){
-      const groups=new Set(changes.flatMap(c=>c.block.groups));
-      if(!await applyNative(page,p.plan,groups,signal)){
-        kept.push(...changes.map(c=>c.index+1));changes.length=0;
+    const groups=new Set(changes.filter(c=>!c.scan).flatMap(c=>c.block.groups));
+    if(groups.size&&!await applyNative(page,p.plan,groups,signal)){
+      for(let j=changes.length-1;j>=0;j--){
+        if(changes[j].scan)continue;
+        kept.push(changes[j].index+1);changes.splice(j,1);
       }
+      kept.sort((a,b)=>a-b);
     }
-    for(const {block,rows,size,baseline} of changes){
-      if(p.ocr)clearScan(page,block);
-      const color=PDFLib.rgb(...(block.color||[.08,.08,.08]));
-      for(const [j,row] of rows.entries())put(page,row,block.x,baseline-size*1.18*j,size,color);
+    // A moved caption must not disappear behind a later scan patch.
+    for(const c of changes)if(c.scan)clearScan(page,c.block);
+    for(const c of changes){
+      draw(page,c);
+      boxes[c.index]=c.box;
     }
     const unchanged=kept.length+p.skipped;
-    report.pages.push({page:p.page,changed:changes.length,kept:unchanged,indices:kept,skipped:p.skipped});
+    report.pages.push({page:p.page,changed:changes.length,kept:unchanged,indices:kept,skipped:p.skipped,boxes});
     report.changed+=changes.length;report.kept+=unchanged;
     onProgress(.9*(i+1)/pages.length,'export');await pause();
   }
@@ -214,5 +300,5 @@ export async function preservePdf(pages,{original,target,signal,loadJapaneseFont
   if(report.changed)pruneNative(pdf);
   const bytes=report.changed?await pdf.save({updateFieldAppearances:false}):original.slice();
   signal?.throwIfAborted();onProgress(1,'export');
-  return {bytes,report};
+  return interactive?{bytes,report,measure:measureWith(style)}:{bytes,report};
 }

@@ -1,4 +1,5 @@
 import './translation-copy.js';
+import {editorMarkup,previewEditor} from './translation-editor.js';
 import {t,setHTML,setDisabled,setButtonLabel,mountComponent,destroyWithin} from './bricks-ui.js';
 import {readPages,readLayout,pack,verifyPack,translatePages,languages,pivoted,exportTranslation} from './translation.js';
 
@@ -50,11 +51,12 @@ function markup(){
       <section id="mtPdf" hidden>
         <div class="mt-row mt-pages">${btn('back')}<span id="mtSheet"></span>${btn('next')}</div>
         <div id="mtReport" hidden><div id="mtSummary"></div><small id="mtDetails"></small>${btn('reviewBlock')}</div>
-        <img id="mtPageImage" alt="">
+        ${btn('editOriginal')}
+        ${editorMarkup(btn)}
       </section>
     </div>
     <footer><div class="mt-message"><div role="status" id="mtStatus"></div><progress id="mtProgress" max="1" aria-labelledby="mtStatus" hidden></progress></div>
-      ${btn('cancel')}${btn('run')}${btn('editing')}${btn('save')}
+      ${btn('cancel')}${btn('applyRegion')}${btn('discardRegion')}${btn('run')}${btn('editing')}${btn('save')}
     </footer>`;
 }
 
@@ -135,6 +137,9 @@ export function createTranslator(){
     for(const c of [s.fromSelect,s.toSelect,s.ocr,s.bilingual,s.layout,s.keep])c.setDisabled(busy);
     s.input.setReadonly(busy||!!p.keep);
     s.result.setReadonly(busy||!s.translated||!!p.keep);
+    command('editOriginal').hidden=!pdf||original||!s.file;
+    command('applyRegion').hidden=command('discardRegion').hidden=true;
+    s.editor.refresh();
   }
   function page(){
     const s=session,p=current(s)||row();
@@ -171,6 +176,7 @@ export function createTranslator(){
     const pages=textPages?.length?textPages.map((line,i)=>({page:i+1,source:line||'',ocr:true})):[row()];
     const s=session={from:source,to:source==='en'?'zh-Hant':'en',pages,index:0,block:0,preserve:false,translated:false};
     setHTML(d,markup());
+    s.editor=previewEditor(s,{dialog:d,work,status,settings,sheet,refresh:update,command});
     s.fromSelect=schema('From','source',s.from,v=>{if(names[v])route(v,s.to===v?s.from:s.to);});
     s.toSelect=schema('To','target',s.to,v=>{if(names[v])route(s.from===v?s.to:s.from,v);});
     for(const [key,id] of [['ocr','Ocr'],['bilingual','Bilingual']]){
@@ -262,7 +268,7 @@ export function createTranslator(){
       if(session===s){s.controller=null;update();}
     }
   }
-  const settings=s=>({source:s.from,target:s.to,translationPack:s.pack,bilingual:s.bilingual.isChecked(),layout:s.preserve?'preserve':'reflow',original:s.original});
+  const settings=s=>({interactive:true,source:s.from,target:s.to,translationPack:s.pack,bilingual:s.bilingual.isChecked(),layout:s.preserve?'preserve':'reflow',original:s.original});
   function translate(){
     const s=session;
     if(!s.pack){status('need',{},true);command('select').focus();return;}
@@ -310,6 +316,7 @@ export function createTranslator(){
     if(key==='cancel')return s.controller?.abort();
     if(key==='close')return dismiss();
     if(s.controller||!secure())return;
+    if(s.editor.action(key))return;
     if(key==='select')$('Pack').click();
     else if(key==='upload')$('File').click();
     else if(key==='swap')route(s.to,s.from);
@@ -329,17 +336,22 @@ export function createTranslator(){
         if(session===s)status('copied');
       }catch{if(session===s){s.result.textarea.select();status('selected');}}
     }else if(key==='preview')output('pdf');
-    else if(key==='editing'||key==='reviewBlock'){
+    else if(key==='editOriginal'){
+      s.pdf=null;$('PageImage').removeAttribute('src');
+      s.layout.setChecked(true);page();
+      await loadFile(s.file,true,true);
+      if(session===s&&s.preserve&&s.translated&&!s.controller)await output('pdf');
+    }else if(key==='editing'||key==='reviewBlock'){
       if(s.preserve){
         if(s.pdf.index!==s.index)s.block=0;
         s.index=s.pdf.index;
         if(key==='reviewBlock')s.block=s.pdf.file.report.pages[s.index].indices[0]-1;
       }
-      s.pdf=null;$('PageImage').removeAttribute('src');d.scrollTop=0;status('');page();
+      s.editor.reset();s.pdf=null;$('PageImage').removeAttribute('src');d.scrollTop=0;status('');page();
     }else if(key==='save')download(s.pdf.file);
     else if(key==='txt'||key==='json')output(key);
   });
-  d.addEventListener('cancel',dismiss);d.addEventListener('close',()=>{if(!d.open)dismiss();});
+  d.addEventListener('cancel',e=>{if(session?.editor.escape())e.preventDefault();else dismiss();});d.addEventListener('close',()=>{if(!d.open)dismiss();});
   window.addEventListener('pagehide',dismiss);
   if(globalThis.Pdf4AgentPrivacy?.sensitive){
     const check=()=>{if(!secure())dismiss();};

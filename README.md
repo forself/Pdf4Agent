@@ -4,6 +4,19 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.17 直接在預覽中校對 / Edit translations in the PDF preview
+
+下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.17.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
+
+1. **修改譯文**　點選頁面上的文字方框，直接改譯文。若原文有錯，可按「重新 OCR」或手動校對，再按「翻譯此區」。
+2. **補上漏讀文字**　按「框選 OCR」，在沒有既有方框的地方拖曳圈住文字。即使先前關閉整頁 OCR，也會讀取原始 PDF 的這一區。檢查辨識文字後翻譯或直接輸入譯文。與既有區塊重疊時，請點選既有區塊重試。
+3. **調整位置及大小**　可放大至 300%。拖曳實線框，或輸入左右、上下位移與字級，單位為 pt。正值向右、向下。手動框選的虛線框固定在原稿位置。
+4. **確認結果**　按「套用修改」查看實際輸出，再下載 PDF。可取消草稿、移除手動區塊，或在同一次預覽中復原最近 20 次操作。返回編輯頁後保留已套用的內容並清空復原紀錄。
+
+手動覆蓋範圍過大可能遮住表格線或圖片。請確認結果後再下載。原始掃描影像仍保存在 PDF 中，請勿用於遮密。
+
+Open the extracted application’s `index.html`, select the existing translation ZIP without extracting it, and preview a translated PDF with **Keep PDF layout** enabled. Click a block to correct it or use **Select for OCR** to draw a missing region. Review the recognized source and choose **Translate block**. Drag the solid outline or enter offsets and font size in points. The dashed outline marks the area covered on the original scan. Apply to see the PDF you will download. You can undo up to 20 changes during the current preview. The underlying image remains in the file. Do not use this for redaction.
+
 ## v1.16 保留 PDF 原版面 / Keep PDF layout
 
 開啟「PDF 與文字翻譯」，選擇原文、譯文與[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。已有 v1.15 的翻譯包可直接沿用。
@@ -19,7 +32,7 @@ Select **Keep PDF layout** before opening a PDF or switch after translation. Rev
 
 ## v1.15 離線翻譯 / Offline translation
 
-1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.16.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
+1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.17.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
 2. 用近期 Chrome 或 Edge 開啟 `index.html`，選「PDF 與文字翻譯」，設定原文與譯文語言，再選取翻譯包。可貼上文字或讀入一份 PDF。已有 OCR 預覽時，直接選「翻譯辨識結果」。先校閱原文，尤其是掃描頁。
 3. 按「開始翻譯」。繁中 ↔ 英文、日文 ↔ 英文直接翻譯。繁中 ↔ 日文先翻成英文，再翻到目標語言。兩段依序執行，時間較長，展開「英文中介文字」可逐頁核對。
 4. 校對譯文後可複製、下載 TXT 或 JSON，或預覽並下載 PDF。PDF 與 TXT 可選擇是否附原文。預設的 PDF 會重新排版，並依語言嵌入 Noto Sans TC、JP 的字形。JSON 固定收錄原文、譯文與適用的中介文字。關閉視窗會結束本次作業。

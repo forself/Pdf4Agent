@@ -166,7 +166,7 @@
 
   // Layout translation needs word boxes and confidence, without building an
   // intermediate searchable PDF. Use the same pinned local engine as print OCR.
-  async function recognizeLines(image, {language, signal, onProgress = () => {}}) {
+  async function recognizeLines(image, {language, layout, signal, onProgress = () => {}}) {
     const t = translator(global.document.documentElement.lang);
     if (!languages.has(language)) throw new Error(t('language'));
     check(signal, t);
@@ -181,7 +181,9 @@
       check(signal, t);
       // Sparse English labels should stay in separate table cells. Automatic
       // segmentation keeps CJK phrases and trailing punctuation together.
-      await abortable(worker.setParameters({user_defined_dpi:'216', tessedit_pageseg_mode:language==='eng'?'11':'3'}), signal, t);
+      // A manually selected region is already isolated by the caller.
+      const mode=Object.hasOwn(pageLayouts,layout)?pageLayouts[layout]:(language==='eng'?'11':'3');
+      await abortable(worker.setParameters({user_defined_dpi:'216', tessedit_pageseg_mode:mode}), signal, t);
       check(signal, t);
       const result = await abortable(worker.recognize(image, {}, {blocks:true}), signal, t);
       check(signal, t);

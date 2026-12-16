@@ -1,6 +1,6 @@
 {
   "suite": "resource-loading-progress",
-  "version": "1.16.0",
+  "version": "1.17.0",
   "cases": [
     {
       "protocol": "http:",
@@ -412,7 +412,7 @@
   ],
   "browser": "159.0.8154.58",
   "coldCache": {
-    "items": 1125,
+    "items": 1127,
     "intermediate": true,
     "offlineReload": true,
     "pass": true

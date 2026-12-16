@@ -90,3 +90,68 @@ body:has(#translationDialog[open]) {overflow:hidden}
   #mtBlockNav #mtPosition {text-align:center;order:-1;flex-basis:100%}
   #translationDialog #mtBlocks:not([hidden]) + #mtPair textarea {height:100px}
 }
+
+/* Original-layout PDF editing. The page image stays identical to the download.
+   Selection outlines are UI-only and use the displayed PDF page as their basis. */
+#translationDialog.mt-preserving {width:min(1180px,97vw)}
+#mtWorkspace {display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+#mtViewport {min-width:0;overflow:auto;max-height:68dvh;overscroll-behavior-x:contain}
+#mtCanvas {position:relative;max-width:710px;margin-inline:auto}
+#mtCanvas #mtPageImage {width:100%;margin:0;border:0;user-select:none;-webkit-user-drag:none}
+.mt-preserving #mtViewport {background:var(--desk-ground);padding:14px;border-radius:10px;border:1px solid var(--desk-line)}
+.mt-preserving #mtCanvas {max-width:none}
+#mtCanvasTools {margin:0 0 10px}
+#translationDialog .mt-actions,#translationDialog .mt-zoom {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+#translationDialog .mt-zoom {margin-inline-start:auto;font-size:13px}
+#mtZoomValue {min-width:45px;text-align:center}
+#mtCanvasHint,#mtOverlayNote,#mtConfidence:not(:empty) {display:block;margin:6px 0 0}
+#mtCanvas.mt-drawing {cursor:crosshair;touch-action:none}
+#mtZones {position:absolute;inset:0;pointer-events:none}
+#translationDialog #mtZones [data-zone] {
+  position:absolute!important;min-width:0!important;min-height:0!important;max-width:none!important;
+  padding:0!important;margin:0!important;transform:none!important;border-radius:2px!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;
+  pointer-events:auto;opacity:1!important;overflow:hidden;touch-action:manipulation;
+  --mark:#057466;outline:1px dashed #007f716e;outline-offset:1px
+}
+#translationDialog #mtZones .mt-retained[data-zone] {--mark:#a66009;outline-color:#a6600977}
+#translationDialog #mtZones.mt-unmarked [data-zone] {outline-color:transparent}
+#translationDialog #mtZones [data-zone]:is(:hover,:focus-visible) {outline:2px solid var(--mark);background:#58ddd227!important}
+#translationDialog #mtZones[inert] [data-zone] {pointer-events:none;outline-color:transparent}
+#mtMask {position:absolute;pointer-events:none;outline:1px dashed #a66009;outline-offset:2px}
+#mtOutline {position:absolute;pointer-events:none;outline:2px solid #007c6d;outline-offset:0;box-shadow:0 0 0 3px #fff9;background:#48d1b83b}
+#mtCanvas.mt-selected #mtOutline {touch-action:none;pointer-events:auto;cursor:move}
+#mtCanvas.mt-selected #mtOutline::after {content:'';position:absolute;inset:-8px}
+#mtInspector {min-width:0;padding:14px;border:1px solid var(--desk-line);border-radius:10px;background:var(--desk-panel)}
+#mtInspector h3 {font-size:17px;line-height:1.4;margin:0 0 8px}
+#mtInspector label {font-size:14px;font-weight:600}
+#translationDialog #mtInspector .mt-actions {justify-content:space-between;margin-top:6px}
+#translationDialog #mtInspector textarea {height:92px;line-height:1.45!important;padding:8px 10px}
+#mtInspector #mtRegionKeep label {font-weight:400;min-height:40px;display:flex;gap:6px;align-items:center}
+#mtPositionFields {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-block:10px}
+#mtPositionFields input {width:100%;min-width:0;font-size:16px!important;height:42px}
+#mtPositionFields label {font-size:13px}
+#mtPositionFields .number-input-container>div {height:44px!important}
+#mtInspector #mtPivotBox {font-size:14px;overflow-wrap:anywhere}
+#mtInspector #mtPivotBox summary {color:var(--desk-accent);cursor:pointer}
+#translationDialog [data-mt=applyRegion],#translationDialog [data-mt=regionTranslate] {color:var(--desk-panel)!important;background:var(--desk-accent)!important}
+#translationDialog [data-mt=removeRegion] {color:var(--cl-danger,#b23d32);margin-top:8px}
+#translationDialog [data-mt=editOriginal] {display:block;margin:0 auto 14px}
+#translationDialog .mt-actions [data-mt] {padding-inline:12px}
+#translationDialog.mt-inspecting #mtWorkspace {grid-template-columns:minmax(0,1fr) minmax(302px,32%)}
+#translationDialog.mt-inspecting #mtInspector {position:sticky;top:70px;max-height:calc(94dvh - 152px);overflow-y:auto}
+#translationDialog.mt-inspecting footer [data-mt=applyRegion] {order:1}
+@media (min-width:860px) {
+  .mt-preserving:not(.mt-inspecting) #mtViewport {width:min(100%,850px);margin:auto}
+}
+@media (max-width:859px) {
+  #translationDialog.mt-preserving {width:100%;max-height:100dvh}
+  #translationDialog.mt-inspecting #mtWorkspace {grid-template-columns:minmax(0,1fr);gap:10px}
+  #translationDialog.mt-inspecting #mtInspector {position:static;max-height:none}
+  .mt-preserving #mtViewport {padding:6px}
+  #translationDialog .mt-actions [data-mt] {font-size:13px;padding:5px 9px}
+  #translationDialog .mt-zoom {margin-inline-start:0}
+  #translationDialog.mt-inspecting footer .mt-message:not(:has(#mtStatus:empty)) {flex-basis:100%}
+  #translationDialog.mt-inspecting #mtInspector {scroll-margin-bottom:94px}
+  #translationDialog.mt-inspecting #mtInspector textarea {height:76px}
+}
