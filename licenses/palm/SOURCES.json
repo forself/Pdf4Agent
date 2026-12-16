@@ -1,0 +1,30 @@
+{
+  "project": "OpenCV Zoo / MediaPipe palm detection",
+  "revision": "eb9f4f2d4b79b58e5513b5d25d5f0243a8357bf4",
+  "license": "Apache-2.0",
+  "model": {
+    "source": "https://media.githubusercontent.com/media/opencv/opencv_zoo/eb9f4f2d4b79b58e5513b5d25d5f0243a8357bf4/models/palm_detection_mediapipe/palm_detection_mediapipe_2023feb.onnx",
+    "bytes": 3905734,
+    "sha256": "78ff51c38496b7fc8b8ebdb6cc8c1abb02fa6c38427c6848254cdaba57fcce7c"
+  },
+  "wrapper": {
+    "local": "vendor/scan/palm.js",
+    "encoding": "base64",
+    "bytes": 5207686,
+    "sha256": "b0e07cb487870c0102c5773520298da62213b96e25c8c3ff5140800d6f676474"
+  },
+  "notices": [
+    {
+      "source": "https://raw.githubusercontent.com/opencv/opencv_zoo/eb9f4f2d4b79b58e5513b5d25d5f0243a8357bf4/models/palm_detection_mediapipe/LICENSE",
+      "local": "licenses/palm/LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "source": "https://raw.githubusercontent.com/opencv/opencv_zoo/eb9f4f2d4b79b58e5513b5d25d5f0243a8357bf4/models/palm_detection_mediapipe/README.md",
+      "local": "licenses/palm/Model-Card.txt",
+      "bytes": 2031,
+      "sha256": "b65e38ecbb12a2869772d38b30442097ad5494f798c9963169dd185b009d51e2"
+    }
+  ]
+}

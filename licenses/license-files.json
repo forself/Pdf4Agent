@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 14664,
-      "sha256": "912d0e61e314f1ff7518ed8ce140d22d48c580b4b693f369b159576a07baca12"
+      "bytes": 15335,
+      "sha256": "8dc897f73adab268bc48e2b68d79781db85ea13a4495602fade316888b10568a"
     },
     {
       "path": "fonts/OFL.txt",
@@ -300,6 +300,31 @@
       "path": "licenses/office-full.json",
       "bytes": 246819,
       "sha256": "f4a6fa670dbdcca84f2dd5c3b44e1ae90b318be1170efb3aff0bf0297877b95f"
+    },
+    {
+      "path": "licenses/palm/LICENSE.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "licenses/palm/Model-Card.txt",
+      "bytes": 2031,
+      "sha256": "b65e38ecbb12a2869772d38b30442097ad5494f798c9963169dd185b009d51e2"
+    },
+    {
+      "path": "licenses/palm/README.en.md",
+      "bytes": 1233,
+      "sha256": "4e1e804eaae40fc483817c7f54446480d3a93670ffafe060a4aa600381792d55"
+    },
+    {
+      "path": "licenses/palm/README.zh-TW.md",
+      "bytes": 1117,
+      "sha256": "30f87cf7d3cfd7e06153017bb82a06f5359fc41160c156e0b3795f975c4f6219"
+    },
+    {
+      "path": "licenses/palm/SOURCES.json",
+      "bytes": 1287,
+      "sha256": "42d94384659beb1d351581a2700ae64dcc23b84f0e032d37bd79119b4bac85d2"
     },
     {
       "path": "licenses/runtime-packages.json",

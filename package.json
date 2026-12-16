@@ -1,6 +1,6 @@
 {
   "name": "pdf4agent",
-  "version": "1.13.0",
+  "version": "1.14.0",
   "private": true,
   "type": "module",
   "description": "Private, browser-based PDF tools with a static JavaScript API and local MCP server",
@@ -16,6 +16,7 @@
     "build": "node scripts/package.mjs",
     "test:privacy": "node scripts/build-integrity.mjs --check && node tests/integrity.mjs && node tests/privacy-monitor.mjs && node tests/privacy.mjs && node tests/privacy-processing.mjs",
     "test:unwarp": "node scripts/uvdoc-pack.mjs --verify && node tests/scan-unwarp.mjs && node tests/scan-boundary.mjs && node tests/scan-agents.mjs --uvdoc",
+    "test:book": "node tests/video-engine.mjs && node tests/palm.mjs && node tests/scan-video.mjs",
     "test:scan": "node tests/scan-image.mjs && node tests/scan-detector.mjs && node tests/scan-ui.mjs && node tests/scan-agents.mjs",
     "test:distribution": "node tests/distribution.mjs",
     "mcp": "node mcp/server.mjs",

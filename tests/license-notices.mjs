@@ -50,7 +50,13 @@ const uvFile = uvDir + 'SOURCES.json';
 const uv = JSON.parse(await read(uvFile));
 const uvZh = uvDir + 'README.zh-TW.md';
 const uvEn = uvDir + 'README.en.md';
-const required = [zh, en, core, ...fonts.notices.map(entry => entry.path),
+const palmDir = 'licenses/palm/';
+const palmFile = palmDir + 'SOURCES.json';
+const palm = JSON.parse(await read(palmFile));
+const palmZh = palmDir + 'README.zh-TW.md';
+const palmEn = palmDir + 'README.en.md';
+const required = [zh, en, core,
+  palmFile, palmEn, palmZh, ...palm.notices.map(entry => entry.local), ...fonts.notices.map(entry => entry.path),
   correctionFile, correctionEn, correctionZh, ...correction.notices.map(entry => entry.path),
   scanFile, scanEn, scanZh, ...scan.notices.map(entry => entry.local),
   uvFile, uvZh, uvEn, ...uv.notices.map(entry => uvDir + entry.path)];
@@ -86,9 +92,15 @@ await rejectChange(inventoryFile, JSON.stringify(incomplete), {message: 'ZIP lic
 await rejectChange(uvFile, '{}', /Review changes to the UVDoc source manifest/);
 await rejectChange(uvZh, await read(uvEn), /Incomplete UVDoc guide/);
 await rejectChange(uvDir + 'Model-Card.md', 'license: unknown', /UVDoc notice differs/);
-for (const file of [scanZh, eigen, scan.dest, uvEn]) {
+await rejectChange(palmFile, '{}', /Review changes to the palm source manifest/);
+await rejectChange(palmZh, await read(palmEn), /Incomplete palm license guide/);
+await rejectChange(palm.notices[0].local, 'truncated', /Palm asset differs/);
+const changedPalm = Buffer.from(await read(palm.wrapper.local));
+changedPalm[100] ^= 1;
+await rejectChange(palm.wrapper.local, changedPalm, /Palm asset differs/);
+for (const file of [scanZh, eigen, scan.dest, uvEn, palm.wrapper.local, palmZh]) {
   await assert.rejects(verifyArchivedNotices(read, offline.filter(name => name !== file)),
     {message: 'Offline manifest omits ' + file});
 }
 console.log('PASS archived bilingual and upstream notices; rejected ' + required.length +
-  ' missing notices and 24 altered language, source, attribution, data or inventory cases.');
+  ' missing notices and 30 altered language, source, attribution, data or inventory cases.');

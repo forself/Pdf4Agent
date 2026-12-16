@@ -10,6 +10,12 @@
 
 The separate UVDoc pack contains PaddlePaddle’s original Apache-2.0 model. The browser changes the graph output in memory. The pack and main ZIP include the [English notices](licenses/uvdoc/README.en.md), [Apache-2.0 license](licenses/uvdoc/PaddleOCR-LICENSE.txt) and [original research code’s MIT notice](licenses/uvdoc/UVDoc-MIT.txt).
 
+## 翻頁影片手掌偵測 / Palm detection in video scans
+
+主程式隨附 OpenCV Zoo 發布的 MediaPipe Handpose 手掌偵測模型（Apache-2.0）。FP32 權重以 Base64 無損編碼。請保留[繁體中文通知](licenses/palm/README.zh-TW.md)、[原始授權](licenses/palm/LICENSE.txt)及[上游說明](licenses/palm/Model-Card.txt)。
+
+The main ZIP includes OpenCV Zoo’s Apache-2.0 MediaPipe palm detector. The FP32 model is encoded losslessly in Base64. Retain the [English notice](licenses/palm/README.en.md), [license](licenses/palm/LICENSE.txt) and [upstream README](licenses/palm/Model-Card.txt). See the [source manifest](licenses/palm/SOURCES.json).
+
 ## 掃描文件四角偵測 / Document corner detection
 
 主程式的掃描工具隨附 DOCSAID 的 DocAligner LCNet100 模型（Apache-2.0）及 Microsoft ONNX Runtime Web 1.22.0（MIT）。權重和執行檔僅經無損壓縮與編碼。再散布時請保留[繁體中文通知](licenses/scan/README.zh-TW.md)、[原始授權](licenses/scan/DocAligner-LICENSE.txt)、[來源清單](licenses/scan/SOURCES.json)所列的通知與對應原始碼。掃描用的 [Eigen 原始碼及 MPL-2.0 原文](licenses/scan/sources/Eigen-source.zip)和 Microsoft 衍生檔案隨主程式提供，無須下載手寫包。

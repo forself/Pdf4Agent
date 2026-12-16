@@ -244,6 +244,7 @@ function openTool(id) {
   $('homeView').classList.add('hidden'); $('workspace').classList.remove('hidden');
   renderSettings(); updateHeadings();
   $('fileInput').accept = officeFormat()?'.'+officeFormat():currentTool().input==='html'?'.html,.htm,text/html':isImages()?'.png,.jpg,.jpeg,image/png,image/jpeg':'.pdf,application/pdf';
+  if (id==='scan') $('fileInput').accept+=',video/*,.mp4,.webm,.mov';
   $('fileInput').multiple = Boolean(currentTool().multiple);
   scanner.open(id==='scan');
   setButtonLabel($('runBtn'),id==='scan'?'scan.output':'work.generate');
@@ -252,6 +253,10 @@ function openTool(id) {
 }
 async function addFiles(incoming,replaceId=null) {
   if (state.busy || state.loading || !state.tool) return;
+  if (state.tool==='scan' && Array.from(incoming).some(f=>/^video\//i.test(f.type) || /\.(mp4|m4v|mov|webm|ogv)$/i.test(f.name))) {
+    if (incoming.length!==1) { notify(t('book.only')); return; }
+    return scanner.importVideo(incoming[0]);
+  }
   const images = isImages(), html=currentTool().input==='html', format=officeFormat(), multiple = currentTool().multiple;
   const valid = Array.from(incoming).filter(file => format?file.name.toLowerCase().endsWith('.'+format):html?/\.html?$/i.test(file.name)||file.type==='text/html':images ? /\.(png|jpe?g)$/i.test(file.name) || /^image\/(png|jpeg)$/.test(file.type) : /\.pdf$/i.test(file.name) || file.type === 'application/pdf');
   if (!valid.length) { notify(w(format?'office.selectOffice':images?'selectImages':'selectPdf',{format:format?.toUpperCase()})); return; }

@@ -5,6 +5,7 @@ import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import { readDependencySources, readCorrectionManifest, readScanManifest } from './dependency-notices.mjs';
+import { verifyPalmResources } from './vendor-palm.mjs';
 import { pdfLibNotice } from './pdf-lib-attribution.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -126,10 +127,12 @@ const ownedOfficeFiles = new Set(['frame.html', 'frame.js', 'office-thread.js', 
 // decoded member bytes to their pinned digests, including in offline audits.
 // The separate online report covers the other, individually sourced assets.
 const scan = await readScanManifest(read);
+const palm = await verifyPalmResources(read);
+console.log('Verified pinned palm weights, wrapper and upstream notices for ' + palm.dest);
 execFileSync(process.execPath, ['scripts/vendor-scan.mjs', '--verify'], {cwd: root, stdio: 'inherit'});
 for (const local of [...await files('vendor'), ...await files('fonts'), ...await files('lib/ui_components/vendor')]) {
   if (local.startsWith('vendor/licenses/') || local === 'fonts/SOURCE.json' || ownedOfficeFiles.has(local)) continue;
-  if (!entries.has(local) && local !== scan.dest) throw Error('Uninventoried distributed vendor asset: ' + local);
+  if (!entries.has(local) && local !== scan.dest && local !== palm.dest) throw Error('Uninventoried distributed vendor asset: ' + local);
 }
 
 const target = path.join(root, 'tests/upstream-license-audit.json');

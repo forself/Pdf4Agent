@@ -1,5 +1,6 @@
 import './scan-copy.js';
 import {boundaryControls,lockControls,initBoundary,setBoundary} from './scan-boundary.js';
+import {mountBook,bookInputs} from './scan-book.js';
 import {mountCamera} from './scan-camera.js';
 import {t,setHTML,mountComponent,setDisabled,notify,destroyWithin} from './bricks-ui.js';
 
@@ -40,6 +41,7 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     <div class="scan-inputs">${group(['camera','series','album'])}
       <input id="scanCamera" type="file" accept="image/jpeg,image/png" capture="environment" hidden>
     </div>
+    ${bookInputs()}
     <div class="scan-auto"><span id="scanAuto"></span><label for="scanAutoInput" data-i18n="scan.auto"></label></div>
     <div id="scanBusy" hidden>
       <span role="status" id="scanLoading"></span><progress id="scanProgress" max="1" aria-labelledby="scanLoading"></progress>
@@ -70,6 +72,7 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
   camera.id='scanLive'; camera.setAttribute('aria-labelledby','cameraHeading');
   root.append(camera);
   const begin=mountCamera(camera,add,()=>200*1048576-state.files.reduce((n,f)=>n+f.bytes.length,0));
+  const book=mountBook(root,add,()=>200*1048576-state.files.reduce((sum,f)=>sum+f.bytes.length,0),()=>!root.hidden && !busy());
   command('series').hidden=!navigator.mediaDevices?.getUserMedia;
   const toggle=mountComponent('Checkbox',$('scanAuto'),{checked:true,onChange:value=>{automatic=value;}});
   toggle.input.id='scanAutoInput';
@@ -87,7 +90,7 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     $('scanAuto').parentElement.hidden=boundary.fixed;
     $('scanCamera').disabled=locked;
     for (const b of root.querySelectorAll('button')) {
-      if (b.dataset.scan==='stop' || b.dataset.boundary==='uvCancel') continue;
+      if (b.closest('dialog') || b.dataset.scan==='stop' || b.dataset.boundary==='uvCancel') continue;
       const pinned=current?.scanLocked && (b.hasAttribute('data-handle') || ['full','detect'].includes(b.dataset.scan));
       const limit=!!pinned || (b.dataset.scan==='earlier' && index<=0) ||
         (b.dataset.scan==='later' && index===state.files.length-1);
@@ -230,7 +233,7 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     strip.scrollLeft=selected.offsetLeft+(selected.offsetWidth-strip.clientWidth)/2;
   }
   function reset() {
-    renderJob?.abort(); detectJob?.abort(); boundary.reset();
+    book.close(); renderJob?.abort(); detectJob?.abort(); boundary.reset();
     PdfScanDetector.dispose();
     if (source) source.width=0;
     source=null; id=replaceId=drag=null; mode='raw';
@@ -333,7 +336,7 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     update(); changed();
   });
   return {
-    reset,sync,rebuild,
+    reset,sync,rebuild,importVideo:book.load,
     open(enabled) {
       root.hidden=!enabled;
       $('workspace').classList.toggle('scan-mode',enabled);

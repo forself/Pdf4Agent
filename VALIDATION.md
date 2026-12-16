@@ -2,6 +2,18 @@
 
 日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
 
+## 1.14.0 即時翻書掃描與匯入影片（2026-12-16）
+
+- [選幀與還原測試](tests/video-engine.mjs) 涵蓋亮度變化、去重、穩定度、小幅平移、固定遮擋、對齊失敗保留原圖及取消。另在 Chrome 以 H.264 MP4 與 VP8 WebM 的移動／固定遮擋樣本測試。四組均辨識三個頁面，每頁保留五個候選幀。時間軸可改選或插入單幀。
+- [完整網頁流程](tests/scan-video.mjs) 在 Chrome 與 Edge 測 HTTP 桌面及 390 像素寬的離線敏感模式。以瀏覽器畫布模擬相機串流，測拒絕權限、取消後才授權、手動擷取、相同頁面保持靜止、翻頁、切換分頁及重新連網鎖定。兩個跨頁分割後匯出四頁，核對右頁優先及書脊偏移。未開啟麥克風。
+- [合成繁中影片](tests/scan-video-fixture.mjs) 為固定鏡位、1280 × 960、12 fps、8.5 秒，含 102 幀。實測 WebM 取得三頁。第三頁在紙內抽樣區的橘色遮擋由 15,382 像素降至 0。另一組固定遮擋仍有 15,021 像素，顯示警告。數值為特定測試圖內的色彩計數，非真人去手成功率。檢查 DocAligner 紙邊、匯出與預覽、OCR 文字回讀，三頁文件編號及「十萬元」一致。忽略空白，這次 WebM 樣本的 153 個字元中「察」被辨識為「罕」。此數值不代表實拍文件或一般 OCR 準確率。
+- 同一批 153 個字元另以 H.264 MP4 解壓後離線匯入 Chrome。回讀可搜尋 PDF、忽略空白並逐頁加總編輯距離。自動版面 108 dpi 為 29，單一文字區塊 72／108／144／216 dpi 分別為 2／9／8／23。單一文字區塊 108 dpi 漏掉第一頁的編號一行。72 dpi 讀出三組編號與金額，仍有兩處錯字。測試圖字體較大，不能從這一部影片推論最適解析度。
+- [手掌模型驗證](tests/palm.mjs) 在兩種瀏覽器以 HTTP 與離線敏感模式實測。用本機產生的七種角度剪影，在介面的 0.55 門檻下，手掌 5 個達標，單指 1 個達標。僅文字的分數約 0.028。這個模型只在按下「AI 檢查手掌」時推論，對每張選取畫面給出提示，沒有修改影像。另測模型完整性、拒絕遭修改的權重、載入進度、取消、重試與釋放。手掌及單指均為簡化形狀，未使用真人手部與實體手機。
+- 版面檢查含繁中、英日文深色介面、320／390／768／1024 和 1440 像素寬度。離線 Chrome 和 Edge 各通過 31 項工具。完整性基準涵蓋 503 個本機與 482 個網站核心檔。218 份授權、通知與來源檔通過雜湊驗證。額外的手掌模型和掃描元件皆驗證解碼後的上游位元組。
+- 可在專案根目錄用 `npm run test:book` 重跑 Chrome，或執行 `node tests/video-engine.mjs msedge`、`node tests/palm.mjs msedge`、`node tests/scan-video.mjs msedge` 測 Edge。只需執行離線工具時可直接開啟 `index.html`。
+
+**Book scanning tests.** Chrome and Edge exercised HTTP and offline sensitive sessions with a synthetic camera feed and generated video. A three-page WebM produced three searchable pages. Moving orange obstructions could be recovered from aligned frames. A permanent obstruction remained visible and was flagged. Of seven illustrative orientations, five palms and one isolated finger reached the UI threshold. Neither these shapes nor the OCR sample measure real-world accuracy. Check every page. Physical cameras and phones have not been verified.
+
 ## 1.13.0 固定邊界與彎曲書頁攤平（2026-12-16）
 
 - [掃描編輯器](tests/scan-boundary.mjs) 在 Chrome、Edge 以 390 像素寬的離線敏感模式與 1440 像素寬的 HTTP 網站測試。範圍包括八點手動曲邊、本頁鎖定、重拍、整批固定、新照片、換序及還原。另測模型包拒絕、取消、重新載入、50% 強度、暫停、恢復、移除及輸出回讀。HTTP 版另核對預覽和下載的 SHA-256。測試使用桌面瀏覽器觸控模擬及合成圖，未做實體手機或實拍書籍驗證。

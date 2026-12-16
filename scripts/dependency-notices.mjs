@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import path from 'node:path';
+import {verifyPalmResources} from './vendor-palm.mjs';
 import {pdfLibNotice} from './pdf-lib-attribution.mjs';
 
 const standardFontsManifest = 'licenses/standard-fonts.json';
@@ -85,6 +86,26 @@ async function verifyScanNotices(read) {
     required.push(guide);
   }
   return required;
+}
+
+// Check the unwrapped detector against the pinned upstream bytes in both
+// the checkout and the ZIP. The guides and originals must also work offline.
+async function verifyPalmNotices(read) {
+  const {required}=await verifyPalmResources(read);
+  const index=String(await read('THIRD_PARTY_NOTICES.md'));
+  const guides=[];
+  for(const language of ['zh-TW','en']) {
+    const name='licenses/palm/README.'+language+'.md';
+    const guide=String(await read(name)), title=guide.match(/^# (.+)$/m)?.[1];
+    if(!title || /\p{Script=Han}/u.test(title)!==(language==='zh-TW') ||
+        !index.includes(']('+name+')') || !['OpenCV Zoo','MediaPipe','Apache-2.0','Base64','ONNX Runtime Web',
+        'palm_detection_mediapipe_2023feb.onnx',language==='en'?'redistribution':'再散布'].every(term=>guide.includes(term)) ||
+        !required.every(file=>guide.includes(']('+path.posix.basename(file)+')'))) {
+      throw Error('Incomplete palm license guide: '+name);
+    }
+    guides.push(name);
+  }
+  return [...required,...guides];
 }
 
 // The model ZIP is optional. Ship its notices in both archives, and verify
@@ -177,7 +198,8 @@ export async function verifyDependencyNotices(read) {
     }
   }
   return [standardFontsManifest, ...guides, ...sources.map(entry => entry.path),
-    ...await verifyCorrectionNotices(read), ...await verifyScanNotices(read), ...(await verifyUvdocNotices(read)).required];
+    ...await verifyCorrectionNotices(read), ...await verifyScanNotices(read), ...(await verifyUvdocNotices(read)).required,
+    ...await verifyPalmNotices(read)];
 }
 
 export async function verifyArchivedNotices(read, offlineFiles) {
@@ -186,6 +208,7 @@ export async function verifyArchivedNotices(read, offlineFiles) {
   if (!offlineFiles.includes(output.path)) throw Error('Offline manifest omits ' + output.path);
   const {dest} = await readScanManifest(read);
   if (!offlineFiles.includes(dest)) throw Error('Offline manifest omits ' + dest);
+  if (!offlineFiles.includes('vendor/scan/palm.js')) throw Error('Offline manifest omits vendor/scan/palm.js');
   const {entries} = JSON.parse(await read('licenses/license-files.json'));
   const inventoried = new Set(entries.map(entry => entry.path));
   for (const file of required) {

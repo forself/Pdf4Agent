@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-12-16T07:39:06.791Z",
+  "auditedAt": "2026-12-16T08:04:19.114Z",
   "passed": true,
   "scope": "Current publication candidates from Git, or a safe local traversal of a standalone extraction with the shipped ignores, plus complete vendored runtime and notices. Ignored private development folders are not publication inputs. No source repository is modified, staged, committed or pushed by this script.",
   "candidateSource": "git",
   "counts": {
-    "files": 1519,
-    "textFiles": 1239,
-    "bytes": 142229610,
+    "files": 1536,
+    "textFiles": 1256,
+    "bytes": 150372527,
     "excludedUnverifiedAssets": 112,
     "excludedOfficeNativeAssets": 4
   },
@@ -15,7 +15,7 @@
     {
       "name": "verify-licenses.mjs",
       "passed": true,
-      "detail": "PASS two fontkit CFF fixes d645151928f7536c7c1f3f97402000de441c80564f501fb2a9beb5e6176c0036 (verified offline without node_modules)\nPASS Bricks third-party notices: 8 entries, 8 full license files; 112 unverified unused assets excluded.\nVerified handwriting pack upstream notices and zh-TW / English guides.\nPASS bilingual GLM-OCR licenses, original declarations, runtime notices and corresponding-source manifest.\nVerified UVDoc model pin, upstream licenses and bilingual notices.\nPASS 213 license/notice/metadata files; full text present, SHA-256 matches, IJG acknowledgement present."
+      "detail": "PASS two fontkit CFF fixes d645151928f7536c7c1f3f97402000de441c80564f501fb2a9beb5e6176c0036 (verified offline without node_modules)\nPASS Bricks third-party notices: 8 entries, 8 full license files; 112 unverified unused assets excluded.\nVerified handwriting pack upstream notices and zh-TW / English guides.\nPASS bilingual GLM-OCR licenses, original declarations, runtime notices and corresponding-source manifest.\nVerified UVDoc model pin, upstream licenses and bilingual notices.\nPASS 218 license/notice/metadata files; full text present, SHA-256 matches, IJG acknowledgement present."
     },
     {
       "name": "vendor-bricks.mjs",
@@ -30,12 +30,12 @@
     {
       "name": "audit-upstream-licenses.mjs",
       "passed": true,
-      "detail": "Verified DocAligner, ONNX Runtime, corresponding source and bilingual notices. vendor/scan/docaligner.js SHA-256 b0c4f1ad3f42f0c4b5e50eb0d4f301dd26fb99dc6c51e55704caf7d2f5ead93f\nPASS 349 upstream-verified notices/assets unchanged; no network used."
+      "detail": "Verified pinned palm weights, wrapper and upstream notices for vendor/scan/palm.js\nVerified DocAligner, ONNX Runtime, corresponding source and bilingual notices. vendor/scan/docaligner.js SHA-256 b0c4f1ad3f42f0c4b5e50eb0d4f301dd26fb99dc6c51e55704caf7d2f5ead93f\nPASS 349 upstream-verified notices/assets unchanged; no network used."
     },
     {
       "name": "public-file-and-privacy-scan",
       "passed": true,
-      "detail": "1519 publication candidates (git), 1239 text files; exact excluded hashes, native Office files, private development files, common credential formats and private account paths checked. Only path/line/category are emitted on failure. This is a defined-pattern audit, not proof that arbitrary credentials or copyright issues cannot exist."
+      "detail": "1536 publication candidates (git), 1256 text files; exact excluded hashes, native Office files, private development files, common credential formats and private account paths checked. Only path/line/category are emitted on failure. This is a defined-pattern audit, not proof that arbitrary credentials or copyright issues cannot exist."
     },
     {
       "name": "original-project-MIT-with-exceptions",

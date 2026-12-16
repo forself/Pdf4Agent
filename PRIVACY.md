@@ -4,9 +4,9 @@
 
 在網站或解壓後的 `index.html` 開啟「隱私檢查」。面板分開列出使用方式、瀏覽器的連線提示、非預期指令碼與請求。頁面不會為了測試連線而向外部網站發送探測請求。離線快取就緒只表示有一份靜態資源副本。
 
-「掃描轉 PDF」的「連拍」只在按下後要求視訊權限，不要求麥克風。完成、取消、分頁隱藏或敏感模式鎖定時，程式停止相機串流。未確認加入的照片會捨棄。系統相機或相簿本身可能另外保存或同步照片，請先檢查裝置設定。自動找紙邊使用隨附權重，網頁不會傳送照片給模型供應者。
+「掃描轉 PDF」的「連拍」及「即時翻書掃描」只在按下後要求視訊權限，不要求麥克風。完成、取消、分頁隱藏或敏感模式鎖定時，程式停止相機串流。切換分頁會捨棄未加入的連拍照片，即時翻書則保留已取得的候選書頁供核對。取消、離開頁面或敏感模式鎖定時釋放待選畫面與影片網址。即時掃描不儲存整段錄影。匯入影片透過本機 Blob 網址在瀏覽器解碼，不會讀取音軌作辨識。手掌檢查由使用者啟動，權重隨離線包提供。網站版可能從同站載入靜態程式與權重。系統相機或相簿本身可能另外保存或同步照片，請先檢查裝置設定。自動找紙邊使用隨附權重，網頁不會傳送照片給模型供應者。
 
-**Camera privacy.** Multi-shot requests video only on user action. Finishing, cancelling, hiding the tab or locking sensitive mode stops the camera and clears unconfirmed captures. Native camera and photo gallery software can keep or sync their own copies. Edge detection uses the bundled model locally.
+**Camera privacy.** Multi-shot and live book scanning request video without audio only on user action. Finishing, cancelling, hiding the tab or locking sensitive mode stops the camera. Hiding the tab discards pending Multi-shot photos and retains captured book views for review. Cancelling, leaving the page or locking the sensitive session releases pending views and video URLs. Live scanning does not save a recording. Imported videos are decoded from local blob URLs. Palm checks run locally on request. The website may load static model resources from the same site. Native camera and photo gallery software can keep or sync their own copies. Edge detection uses the bundled model locally.
 
 掃描邊界、手動曲邊與 UVDoc 攤平結果保留於工作階段的記憶體，不會寫入個人詞庫或將照片附加到模型 ZIP。清空掃描頁面或離開工具會釋放模型參照與工作執行緒。敏感模式請在斷網前備妥選用模型包。載入本機 ZIP 會先比對 SHA-256，沒有網路備援。
 

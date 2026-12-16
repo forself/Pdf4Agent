@@ -4,6 +4,24 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
+## v1.14 即時翻書掃描與匯入影片
+
+解壓主程式，開啟 `index.html` →「掃描轉 PDF」。建議固定鏡頭，保持光線均勻，讓紙邊與桌面有明顯對比。每次翻頁後，手指移開正文，靜止約兩秒。
+
+1. 選「即時翻書掃描」，同意使用相機，等到「已擷取，可以翻頁」再翻頁。相鄰兩頁極相似或內容稀疏時，可以「擷取目前畫面」補拍。按「結束並檢視」關閉相機。若裝置無法提供網頁相機，可先用系統相機錄影。
+2. 也可按「匯入影片」，一次選一部可快轉的影片，或把影片拖進上傳區。支援格式依瀏覽器的解碼能力而定，建議 MP4（H.264）或 WebM（VP8）。分析時可取消。
+3. 在「核對書頁」按下方縮圖切換書頁。每次停留最多保留五個原始畫面。按時間戳可改用原始畫面，「自動選取」可回到自動結果。影片另可在時間軸「補入此幀」或「替換這頁」。紙面或文字一直被擋住時請重拍。
+4. 需要時按「AI 檢查手掌」，在裝置上檢查目前選用的畫面。驚嘆號標記可能出現手掌的頁面。換幀後可重新檢查。這個模型只提供提醒，不會刪除影像。單根手指、手套、陰影可能漏判，插圖也可能誤報。[模型來源與授權](licenses/palm/README.zh-TW.md)
+5. 跨頁書可選「左右分頁」，調整書脊線、勾選「右頁在前」，再決定是否「套用到全部」。這條線按畫面寬度等比分割，請先把書擺正。按「加入掃描」後，可調整各頁紙邊、去陰影、旋轉、攤平、排序或重拍。按「合併為 PDF」輸出，再按「接著辨識文字」進入 OCR，核對文字後下載可搜尋 PDF。
+
+若 OCR 預覽有漏行，可試「單一文字區塊」並改變解析度。文字較大的單欄文件也可測試 72 dpi。提高解析度未必有幫助。請先比對頁面和金額，再儲存可搜尋 PDF。
+
+讀取影片時，三分鐘內每秒取樣約 8 次，較長影片約 4 次。單段上限 24 分鐘、200 個畫面或 180 MiB 的候選影像，先達到的限制優先。擷取畫面的長邊最多 2,560 像素，面積最多約 360 萬像素。長片請先分段。接近靜止的頁面才會嘗試對齊，只有多數候選畫面吻合才取用其他幀實際拍到的像素。色彩相近的印章和暖色插畫、晃動、相似頁或快速翻頁都可能造成誤判，請核對頁碼和原始畫面。影片與相機操作限網頁，靜態 API 與 MCP 的 `scan` 維持 PNG／JPEG 輸入。
+
+**Book scanning.** Open **Scan to PDF** and choose **Scan a book live** or **Import video**. Keep the camera still and hold each view for about two seconds. Wait for the capture cue, or capture a view manually. Choose an original frame or use the timeline to replace or insert a page. **Check for palms** runs an optional bundled model locally on the selected views. A warning does not change the image. Check fingers, page numbers and margins even when no palm is detected. Only aligned observations can supply missing pixels. Retake continuously obscured pages. **Split spread** supports a movable gutter and right-page-first order. Choose **Add to scan** to crop, flatten and combine the pages. Select **Continue to OCR** to create a searchable PDF.
+
+Use one seekable, browser-decodable clip at a time. Limits are 24 minutes, 200 views, 180 MiB of candidates, 2,560 pixels on the long side and approximately 3.6 MP per view. Camera and video input are interactive browser features. API and MCP scan jobs still accept PNG and JPEG. [Palm detector attribution](licenses/palm/README.en.md)
+
 ## v1.13 手動固定邊界與書頁攤平
 
 在「掃描轉 PDF」選擇照片或連拍。每張照片以一頁為宜。攤平會保留相片內的圖文，不會補寫拍攝時已被遮住的部分。
@@ -21,7 +39,7 @@ UVDoc 在圈選範圍內估算頁面形狀，每頁有獨立的校正結果。�
 
 ## v1.12 拍照掃描與多頁 PDF
 
-開啟「掃描轉 PDF」，用「拍照加頁」叫出裝置的選檔器，或按「選擇照片」一次加入多張 JPG、PNG。瀏覽器支援相機時，也可以按「連拍」→「拍一頁」→「加入照片」。只有開啟連拍時才會向瀏覽器要求相機權限，完成或取消後停止串流。切換到其他分頁會結束連拍並捨棄尚未加入的照片。
+開啟「掃描轉 PDF」，用「拍照加頁」叫出裝置的選檔器，或按「選擇照片」一次加入多張 JPG、PNG。瀏覽器支援相機時，也可以按「連拍」→「拍一頁」→「加入照片」。開啟連拍或即時翻書掃描時才會向瀏覽器要求相機權限，完成或取消後停止串流。切換到其他分頁會結束連拍並捨棄尚未加入的照片。
 
 1. 加入時自動偵測紙張，進度列顯示模型載入與頁次。找不到紙邊時會保留整張照片。請確認四個圓點都對齊紙角，尤其是邊緣有印章、淺色文字及票據編號時。拖動圓點會顯示放大鏡，也可用方向鍵微調。選「保留全圖」可重設裁切。取消勾選自動偵測後，仍可手動拉正紙張。
 2. 點選「校正效果」，可向右旋轉、去陰影、轉灰階或黑白。套用到全部只會共用濾鏡，各頁仍有自己的四角及旋轉角度。縮圖保留原照，選取後可以重拍、前後移動及刪除。檢查下方實際 PDF 預覽再按「合併為 PDF」及「儲存」。
@@ -151,7 +169,7 @@ Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其
 | 填寫 PDF 表單 | 讀取既有 AcroForm 的文字、勾選與單選選項；可平面化，唯讀與不支援欄位保留 |
 | OCR 文字辨識 | 主包支援英文、繁中或日文印刷文字，可選 PP-OCRv6 或 GLM-OCR 獨立離線包辨識橫排手稿。可逐頁預覽、選取及複製辨識出的文字，並下載含可搜尋文字層的 PDF |
 | HTML 轉 PDF | 本機安全 HTML 內容，使用固定列印樣式，轉為影像 PDF；不執行腳本或讀取外部資源 |
-| 掃描轉 PDF | 連拍、相簿多選、紙邊偵測、固定邊界、曲邊攤平、UVDoc、去陰影、灰階及黑白濾鏡、多頁合併與轉交 OCR |
+| 掃描轉 PDF | 即時翻書、影片選幀、遮擋核對、雙頁分割、連拍、相簿多選、紙邊偵測、固定邊界、曲邊攤平、UVDoc、去陰影、灰階及黑白濾鏡、多頁合併與轉交 OCR |
 | Word 轉 PDF | DOCX；選擇輕量重排或 LibreOffice 完整引擎 |
 | Excel 轉 PDF | XLSX 多工作表；選擇輕量儲存值表格或完整試算表引擎 |
 | PowerPoint 轉 PDF | PPTX 投影片；選擇輕量基本物件或完整簡報引擎 |
