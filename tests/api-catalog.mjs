@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {getCatalog,normalizeOptions} from '../api/catalog.js';
 import {toolDefinitions,toolSchemas} from '../js/tool-config.js';
 const catalog=getCatalog();
-assert.equal(catalog.tools.length,31);
+assert.equal(catalog.tools.length,32);
 assert.deepEqual(catalog.tools.map(t=>t.id),toolDefinitions.map(t=>t.id));
 for(const tool of catalog.tools){
   for(const field of toolSchemas[tool.id]||[])if(field.name && !field.uiOnly)assert.ok(tool.optionsSchema.properties[field.name],`${tool.id}.${field.name}`);
@@ -38,4 +38,4 @@ assert.throws(()=>normalizeOptions('merge',JSON.parse('{"__proto__":{"polluted":
 assert.equal({}.polluted,undefined);
 assert.throws(()=>normalizeOptions('docx-pdf'),{code:'VALIDATION_ERROR'});
 assert.equal(normalizeOptions('docx-pdf',{officeMode:'light'}).officeMode,'light');
-console.log('PASS API catalog: 31 tool IDs, all shared UI fields, typed defaults, conditional requirements and unknown/prototype option rejection.');
+console.log('PASS API catalog: 32 tool IDs, all shared UI fields, typed defaults, conditional requirements and unknown/prototype option rejection.');

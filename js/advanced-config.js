@@ -2,7 +2,7 @@
 import './ocr-settings.js';
 export const defaultOcrScales = globalThis.Pdf4AgentOcrScales;
 export const additionalTools = [
- ['compress','pages'],['crop','edit'],['edit','edit'],['sign','security'],['redact-raster','security'],
+ ['compress','pages'],['crop','edit'],['edit','edit'],['sign','security'],['redact','security'],['redact-raster','security'],
  ['repair','pages'],['compare','edit'],['extract-text','pages'],['pdf-markdown','pages'],['forms','edit'],
  ['ocr','pages'],['html','images'],['scan','images'],['docx-pdf','convert'],['xlsx-pdf','convert'],['pptx-pdf','convert'],
 ].map(([id,category])=>({id,category,titleKey:`${id.endsWith('x-pdf')?'office':'advanced'}.tools.${id}.title`,descriptionKey:`${id.endsWith('x-pdf')?'office':'advanced'}.tools.${id}.description`,
@@ -32,6 +32,7 @@ export const additionalSchemas={
  crop:[range(),n('left','left',20,0,2000),n('right','right',20,0,2000),n('top','top',20,0,2000),n('bottom','bottom',20,0,2000),h('cropHelp')],
  edit:[range(),ch('kind','kind',[['text','text'],['image','image'],['rectangle','rectangle']],'text'),tx('text','text',{value:'PDF',maxLength:1000,visibleWhen:{kind:'text'},required:true}),n('fontSize','fontSize',20,4,200),tx('color','color',{value:'#184e77',maxLength:7}),{...image('editImage','image'),visibleWhen:{kind:'image'}},...box(),h('editHelp')],
  sign:[range(),image('signatureImage','signatureImage'),...box(),h('signHelp')],
+ redact:[range(),...box(),ch('scale','scale',[['1','dpi72'],['1.5','dpi108'],['2','dpi144']],'2'),h('redactContentHelp')],
  'redact-raster':[range(),...box(),ch('scale','scale',[['1','dpi72'],['1.5','dpi108'],['2','dpi144']],'1.5'),h('redactHelp')],
  repair:[h('repairHelp')],
  compare:[h('compareHelp')],

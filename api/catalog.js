@@ -25,6 +25,7 @@ const metadata = {
   crop: ['Crop PDF view', 'Change displayed crop margins in PDF points; this does not erase hidden page content.'],
   edit: ['Overlay PDF content', 'Place text, an image or a rectangle at a displayed-page percentage position.'],
   sign: ['Place signature image', 'Place a supplied signature image; this is a visual signature, not a certificate signature.'],
+  redact: ['Redaction that keeps the text layer', 'Remove the text, image pixels and vector marks inside rectangles, plus annotations and fields that touch them and every attachment, XFA form and script. The rest of the page stays searchable. Pages that cannot be edited glyph by glyph become images; the result metadata lists them.'],
   'redact-raster': ['Permanent raster redaction', 'Cover a rectangle, then rebuild the page without the original objects or text layer.'],
   repair: ['Repair PDF', 'Use local QPDF WASM to repair readable structural damage.'],
   compare: ['Compare two PDFs', 'Produce a visual difference report PDF for exactly two PDFs.'],
@@ -86,6 +87,7 @@ function optionsFor(tool) {
   if (tool.id === 'encrypt') properties.confirmPassword.description = 'Optional API confirmation. If supplied, it must equal password.';
   if (tool.id === 'forms') properties.formValues = { type: 'object', additionalProperties: fieldValue, maxProperties: 10000, default: {}, description: 'Actual AcroForm field names -> values. Discover supported names, choices and types with inspectPdf.' };
   if (tool.id === 'edit') { properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 }; properties.color = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$', default: '#1a1a2e' }; allOf.push({ if: { properties: { kind: { const: 'text' } }, required: ['kind'] }, then: { required: ['text'] } }); }
+  if (tool.id === 'redact') properties.rectangles = { type: 'array', minItems: 1, maxItems: 1000, description: 'Optional list of boxes in the same percentage units as x/y/width/height. Each box applies to its page, or to every page in range when page is omitted. When given, x/y/width/height are ignored.', items: { type: 'object', additionalProperties: false, required: ['x', 'y', 'width', 'height'], properties: { page: { type: 'integer', minimum: 1, description: '1-based page number.' }, x: { type: 'number', minimum: 0, maximum: 100 }, y: { type: 'number', minimum: 0, maximum: 100 }, width: { type: 'number', exclusiveMinimum: 0, maximum: 100 }, height: { type: 'number', exclusiveMinimum: 0, maximum: 100 } } } };
   if (tool.id === 'sign') properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 };
   if (tool.id === 'ocr') {
     properties.smartCorrection.description = 'PP handwriting only. Prefer following characters when reranking Chinese candidates and convert to Traditional Chinese. Set false to retain raw OCR, including original character forms.';

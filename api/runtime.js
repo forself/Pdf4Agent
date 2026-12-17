@@ -111,7 +111,7 @@ function publicResult(results, tool) {
     const data = result.bytes instanceof ArrayBuffer ? new Uint8Array(result.bytes) : new Uint8Array(result.bytes.buffer, result.bytes.byteOffset, result.bytes.byteLength); total += data.length;
     ensure(total <= LIMITS.maxOutputBytes, 'RESOURCE_LIMIT', 'Combined output bytes exceed the result limit.');
     const output = { name: String(result.name || 'document').replace(/[\x00-\x1f]/g, '_'), mime: String(result.mime || 'application/octet-stream'), bytes: data };
-    for (const key of ['warnings', 'warningKeys', 'skippedPages', 'ocrPages', 'sourcePages', 'editablePages', 'offlineReady', 'runtimeCached']) if (result[key] !== undefined) output[key] = result[key];
+    for (const key of ['warnings', 'warningKeys', 'skippedPages', 'ocrPages', 'sourcePages', 'editablePages', 'offlineReady', 'runtimeCached', 'redaction']) if (result[key] !== undefined) output[key] = result[key];
     return output;
   });
   return { tool: tool.id, outputs, warnings: Array.from(new Set(outputs.flatMap(output => output.warnings || []))), warningKeys: Array.from(new Set(outputs.flatMap(output => output.warningKeys || []))) };
