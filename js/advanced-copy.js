@@ -50,4 +50,75 @@ const redactCopy={
  en:{redactContentHelp:'Removes the characters, image pixels and shapes inside the boxes, plus annotations and form fields that touch a box, and all attachments, XFA and scripts. Characters a box only grazes (under 30% covered) are kept and listed in the report. Pages that cannot be edited glyph by glyph (Type3 or vertical fonts, inline images or form objects under a box) become a full-page image; only then is the resolution used. Font subsets and character spacing can still hint at the length of removed text. Review the report and every page before sharing.'},
  ja:{redactContentHelp:'枠内の文字・画像ピクセル・図形を削除し、枠に触れる注釈とフォームフィールド、すべての添付・XFA・スクリプトも削除します。枠にわずかに触れるだけ（30% 未満）の文字は残し、レポートに記載します。文字単位で処理できないページ（Type3 や縦書きフォント、枠内のインライン画像やフォームオブジェクト）はページ全体を画像にします。解像度はその場合にのみ使います。フォントのサブセットや字間から削除した文字の長さが推測される可能性があります。共有前にレポートと全ページを確認してください。'}
 };
-for(const lang of Object.keys(tools))registerMessages(lang,'advanced',{...copy[lang],...redactCopy[lang],...repairCopy[lang],...layoutCopy[lang],...handwritingCopy[lang],...correctionCopy[lang],...glmCopy[lang],tools:Object.fromEntries(ids.map((id,i)=>[id,{title:tools[lang][i][0],description:tools[lang][i][1]}]))});
+// Document-level tools added after the competitor gap review.
+const docIds=['optimize','metadata','sanitize','bookmarks','attachments','layout','resize','blank-pages','pdfa'];
+const docTools={
+ 'zh-TW':[['無損最佳化 PDF','重新壓縮結構與資料流、移除未使用的資源；畫質不變，可選快速網頁檢視。'],['編輯文件資訊','修改或清除標題、作者、主旨、關鍵字等文件資訊，並同步 XMP。'],['清除隱藏內容','移除腳本、自動動作、附件、XFA、中繼資料等分享前不該留下的內容。'],['編輯書籤','用一行文字建立多層書籤（目錄），或移除既有書籤。'],['PDF 附件','取出、加入或移除 PDF 內嵌的附件檔案。'],['N 合 1／小冊子','把多頁排到同一張紙上，或排成可對折裝訂的小冊子。'],['調整頁面尺寸','把每頁縮放到 A4、Letter 等指定紙張，內容與連結一起移動。'],['移除空白頁','自動找出沒有文字、圖形或深色像素的頁面並刪除。'],['轉成 PDF/A-2b','修正常見問題後轉為長期保存格式，並在本機自我檢查。']],
+ en:[['Lossless optimize PDF','Recompress structure and streams and drop unused resources; quality is unchanged. Optional fast web view.'],['Edit document info','Change or clear title, author, subject, keywords and other document info, kept in sync with XMP.'],['Remove hidden content','Remove scripts, automatic actions, attachments, XFA and metadata before sharing.'],['Edit bookmarks','Create nested bookmarks from one line of text, or remove the existing ones.'],['PDF attachments','Extract, add or remove files embedded in a PDF.'],['N-up / booklet','Put several pages on one sheet, or impose pages as a fold-and-staple booklet.'],['Change page size','Scale every page to A4, Letter or another paper size; links move with the content.'],['Remove blank pages','Find and delete pages with no text, shapes or dark pixels.'],['Convert to PDF/A-2b','Fix common problems and convert for long-term archiving, with a local self-check.']],
+ ja:[['ロスレス最適化','構造とストリームを再圧縮し、未使用のリソースを削除します。画質は変わりません。高速 Web 表示も選べます。'],['文書情報を編集','タイトル・作成者・サブタイトル・キーワードなどを変更または消去し、XMP も同期します。'],['隠しデータを削除','共有前に、スクリプト・自動アクション・添付ファイル・XFA・メタデータを削除します。'],['しおりを編集','1 行のテキストから階層付きのしおりを作成、または既存のしおりを削除します。'],['PDF の添付ファイル','PDF に埋め込まれたファイルを取り出し・追加・削除します。'],['N アップ／小冊子','複数ページを 1 枚に並べる、または二つ折りの小冊子に面付けします。'],['ページサイズを変更','全ページを A4・Letter などに拡大縮小し、リンクも内容と一緒に移動します。'],['空白ページを削除','文字・図形・濃いピクセルのないページを見つけて削除します。'],['PDF/A-2b に変換','よくある問題を修正して長期保存用に変換し、ローカルで自己チェックします。']]
+};
+const docCopy={
+ 'zh-TW':{
+  noPreview:'這個檔案類型不提供預覽，請直接下載。',
+  linearize:'快速網頁檢視（線性化）',optimizeHelp:'只做無損處理：重新壓縮資料流、合併物件、移除沒有用到的資源，不改變畫質與文字。若檔案沒有變小，會保留原檔並告知。要縮小掃描影像請改用「影像壓縮 PDF」。',
+  metadataMode:'處理方式',metaUpdate:'修改',metaClear:'全部清除',meta_title:'標題',meta_author:'作者',meta_subject:'主旨',meta_keywords:'關鍵字',meta_creator:'建立程式',meta_producer:'產生程式',
+  metaRemove:'要移除的欄位',metaRemoveHint:'以逗號分隔欄位名稱，例如 Author, Company。留白的欄位會保留原值。',metadataHelp:'修改文件資訊（Info）；原檔若有 XMP，會一併改寫以保持一致。「全部清除」會移除 Info 與所有 XMP，原本宣告的 PDF/A 也會因此失效。',
+  removeScripts:'移除腳本與自動動作',removeAttachments:'移除附件',removeXfa:'移除 XFA 表單資料',removeMetadata:'移除文件資訊與 XMP',removeLinks:'移除所有連結',removeAnnotations:'移除註解（保留表單欄位）',
+  sanitizeHelp:'會移除 JavaScript、開檔動作、啟動外部程式、送出表單等動作，以及多媒體註解。完成後會重新開檔自我檢查，若仍有腳本則不產生檔案。頁面上看得到的內容不會被改動。',
+  bookmarkMode:'處理方式',bookmarkReplace:'建立／取代書籤',bookmarkRemove:'移除所有書籤',outline:'書籤',outlinePlaceholder:'1:封面; 2:第一章; >3:1.1 節; 10:第二章',
+  outlineHint:'格式為「頁碼:標題」，以分號或換行分隔；每多一個 > 就往下一層。',bookmarksHelp:'會取代原有書籤，並在開檔時顯示書籤面板。API 也可用 bookmarks 陣列（title、page、children）。',
+  attachmentMode:'處理方式',attExtract:'取出全部附件',attRemove:'移除全部附件',attAdd:'加入一個附件',attachmentFile:'要附加的檔案',attachmentDescription:'附件說明',
+  attachmentsHelp:'包含文件層級附件與頁面上的附件註解。附件只會被取出或寫入，不會被開啟或執行；取出的檔案請以防毒軟體檢查後再開啟。',
+  layoutMode:'排版方式',nup:'N 合 1',booklet:'小冊子',perSheet:'每張頁數',up2:'2 頁',up4:'4 頁',up6:'6 頁',up8:'8 頁',up9:'9 頁',up16:'16 頁',
+  sheetPaper:'紙張',paperA4:'A4',paperA3:'A3',paperA5:'A5',paperLetter:'Letter',paperLegal:'Legal',paperTabloid:'Tabloid',paperAuto:'依原始頁面',
+  sheetOrientation:'方向',orientAuto:'自動',orientPortrait:'直向',orientLandscape:'橫向',nupOrder:'排列順序',orderLtr:'由左至右、由上而下',orderRtl:'由右至左、由上而下',orderColumn:'由上而下、由左至右',orderColumnRtl:'由上而下、由右至左',
+  binding:'裝訂邊',bindLeft:'左翻（橫書）',bindRight:'右翻（直書）',sheetMargin:'紙張邊距',gap:'頁面間距',border:'加上頁框',
+  layoutHelp:'小冊子會補到 4 的倍數頁，以雙面、短邊翻頁列印後對折即可。註解與表單欄位不會帶到新頁面。',
+  resizeFit:'縮放方式',fitScale:'等比縮放並置中',fitNone:'不縮放、只置中',resizeHelp:'內容以向量方式縮放，文字仍可搜尋；連結與註解的位置一併調整。',
+  sensitivity:'判定標準',blankStrict:'嚴格（幾乎全白才算）',blankNormal:'一般',blankLoose:'寬鬆（容許掃描雜點）',blankHelp:'沒有文字、沒有深色圖形，且影像深色像素比例低於門檻的頁面會被刪除。結果會列出刪掉的頁碼，請確認後再使用。',
+  pdfaHelp:'會內嵌可替換的標準字型、加入 sRGB 色彩設定、移除腳本與附件、修正註解，並同步 XMP。無法修正的項目（例如無法替換的未內嵌字型）會列出原因且不產生檔案。產出會通過本機自我檢查，但正式驗證（例如 veraPDF）未在本機執行。'
+ },
+ en:{
+  noPreview:'No preview for this file type. Download it instead.',
+  linearize:'Fast web view (linearize)',optimizeHelp:'Lossless only: recompress streams, pack objects and drop unused resources. Image quality and text are unchanged. If the file does not get smaller, the original is kept and you are told. To shrink scanned images, use Raster compress PDF.',
+  metadataMode:'Action',metaUpdate:'Edit',metaClear:'Clear all',meta_title:'Title',meta_author:'Author',meta_subject:'Subject',meta_keywords:'Keywords',meta_creator:'Creator',meta_producer:'Producer',
+  metaRemove:'Fields to remove',metaRemoveHint:'Comma-separated names, e.g. Author, Company. Blank fields keep their current value.',metadataHelp:'Edits the document info. If the file has XMP, it is rewritten to match. Clear all removes the info and every XMP packet, which also ends any PDF/A claim.',
+  removeScripts:'Remove scripts and automatic actions',removeAttachments:'Remove attachments',removeXfa:'Remove XFA form data',removeMetadata:'Remove document info and XMP',removeLinks:'Remove all links',removeAnnotations:'Remove annotations (keep form fields)',
+  sanitizeHelp:'Removes JavaScript, open actions, launch, submit-form and similar actions, and media annotations. The output is re-opened and checked; if a script remains, no file is produced. Visible page content is not changed.',
+  bookmarkMode:'Action',bookmarkReplace:'Create / replace bookmarks',bookmarkRemove:'Remove all bookmarks',outline:'Bookmarks',outlinePlaceholder:'1:Cover; 2:Chapter 1; >3:Section 1.1; 10:Chapter 2',
+  outlineHint:'Use "page:title", separated by semicolons or new lines. Each > goes one level deeper.',bookmarksHelp:'Replaces existing bookmarks and opens the bookmark panel. The API also accepts a bookmarks array (title, page, children).',
+  attachmentMode:'Action',attExtract:'Extract all attachments',attRemove:'Remove all attachments',attAdd:'Add one attachment',attachmentFile:'File to attach',attachmentDescription:'Description',
+  attachmentsHelp:'Covers document attachments and file-attachment annotations. Attachments are only copied in or out, never opened or run. Scan extracted files before opening them.',
+  layoutMode:'Layout',nup:'N-up',booklet:'Booklet',perSheet:'Pages per sheet',up2:'2 pages',up4:'4 pages',up6:'6 pages',up8:'8 pages',up9:'9 pages',up16:'16 pages',
+  sheetPaper:'Paper',paperA4:'A4',paperA3:'A3',paperA5:'A5',paperLetter:'Letter',paperLegal:'Legal',paperTabloid:'Tabloid',paperAuto:'Same as source',
+  sheetOrientation:'Orientation',orientAuto:'Automatic',orientPortrait:'Portrait',orientLandscape:'Landscape',nupOrder:'Order',orderLtr:'Left to right, top to bottom',orderRtl:'Right to left, top to bottom',orderColumn:'Top to bottom, left to right',orderColumnRtl:'Top to bottom, right to left',
+  binding:'Binding',bindLeft:'Left (horizontal text)',bindRight:'Right (vertical text)',sheetMargin:'Sheet margin',gap:'Gap between pages',border:'Draw page borders',
+  layoutHelp:'Booklets are padded to a multiple of 4 pages. Print double-sided, flipping on the short edge, then fold. Annotations and form fields are not carried over.',
+  resizeFit:'Scaling',fitScale:'Fit and center',fitNone:'No scaling, center only',resizeHelp:'Content is scaled as vectors, so text stays searchable; links and annotations move with it.',
+  sensitivity:'Threshold',blankStrict:'Strict (almost pure white)',blankNormal:'Normal',blankLoose:'Loose (tolerates scan noise)',blankHelp:'Pages with no text, no dark shapes and few dark image pixels are deleted. The result lists the deleted pages; check them before use.',
+  pdfaHelp:'Embeds replaceable standard fonts, adds an sRGB output intent, removes scripts and attachments, fixes annotations and syncs XMP. Problems it cannot fix (such as a non-embedded font with no replacement) are listed and no file is produced. The output passes a local self-check; formal validation (such as veraPDF) is not run here.'
+ },
+ ja:{
+  noPreview:'このファイル形式はプレビューできません。ダウンロードしてください。',
+  linearize:'高速 Web 表示（線形化）',optimizeHelp:'ロスレス処理のみ：ストリームの再圧縮、オブジェクトの集約、未使用リソースの削除を行い、画質と文字は変わりません。小さくならない場合は元のファイルを返し、その旨を表示します。スキャン画像を小さくするには「画像圧縮 PDF」を使ってください。',
+  metadataMode:'処理',metaUpdate:'編集',metaClear:'すべて消去',meta_title:'タイトル',meta_author:'作成者',meta_subject:'サブタイトル',meta_keywords:'キーワード',meta_creator:'作成アプリ',meta_producer:'PDF 変換',
+  metaRemove:'削除する項目',metaRemoveHint:'カンマ区切りで項目名を入力（例：Author, Company）。空欄の項目は元の値を保ちます。',metadataHelp:'文書情報を編集します。XMP がある場合は内容を合わせて書き直します。「すべて消去」は文書情報とすべての XMP を削除するため、PDF/A の宣言も無効になります。',
+  removeScripts:'スクリプトと自動アクションを削除',removeAttachments:'添付ファイルを削除',removeXfa:'XFA フォームデータを削除',removeMetadata:'文書情報と XMP を削除',removeLinks:'すべてのリンクを削除',removeAnnotations:'注釈を削除（フォームフィールドは残す）',
+  sanitizeHelp:'JavaScript、開いたときのアクション、外部プログラムの起動、フォーム送信などのアクションとメディア注釈を削除します。出力を開き直して確認し、スクリプトが残っていればファイルは作成しません。表示される内容は変更しません。',
+  bookmarkMode:'処理',bookmarkReplace:'しおりを作成／置換',bookmarkRemove:'すべてのしおりを削除',outline:'しおり',outlinePlaceholder:'1:表紙; 2:第1章; >3:1.1 節; 10:第2章',
+  outlineHint:'「ページ:タイトル」をセミコロンまたは改行で区切ります。> を 1 つ付けるごとに 1 階層下がります。',bookmarksHelp:'既存のしおりを置き換え、開いたときにしおりパネルを表示します。API では bookmarks 配列（title、page、children）も使えます。',
+  attachmentMode:'処理',attExtract:'すべて取り出す',attRemove:'すべて削除',attAdd:'1 つ追加',attachmentFile:'添付するファイル',attachmentDescription:'説明',
+  attachmentsHelp:'文書の添付ファイルとページ上の添付ファイル注釈が対象です。添付ファイルはコピーするだけで、開いたり実行したりしません。取り出したファイルはウイルス対策ソフトで確認してから開いてください。',
+  layoutMode:'レイアウト',nup:'N アップ',booklet:'小冊子',perSheet:'1 枚あたりのページ数',up2:'2 ページ',up4:'4 ページ',up6:'6 ページ',up8:'8 ページ',up9:'9 ページ',up16:'16 ページ',
+  sheetPaper:'用紙',paperA4:'A4',paperA3:'A3',paperA5:'A5',paperLetter:'Letter',paperLegal:'Legal',paperTabloid:'Tabloid',paperAuto:'元のページと同じ',
+  sheetOrientation:'向き',orientAuto:'自動',orientPortrait:'縦',orientLandscape:'横',nupOrder:'並び順',orderLtr:'左から右、上から下',orderRtl:'右から左、上から下',orderColumn:'上から下、左から右',orderColumnRtl:'上から下、右から左',
+  binding:'とじ方',bindLeft:'左とじ（横書き）',bindRight:'右とじ（縦書き）',sheetMargin:'用紙の余白',gap:'ページ間隔',border:'ページ枠を付ける',
+  layoutHelp:'小冊子は 4 の倍数ページになるよう空白ページを補います。短辺とじの両面印刷で印刷し、半分に折ってください。注釈とフォームフィールドは引き継がれません。',
+  resizeFit:'拡大縮小',fitScale:'比率を保って中央に配置',fitNone:'拡大縮小せず中央に配置',resizeHelp:'内容はベクターのまま拡大縮小するため、文字は検索できます。リンクと注釈も一緒に移動します。',
+  sensitivity:'判定基準',blankStrict:'厳格（ほぼ真っ白のみ）',blankNormal:'標準',blankLoose:'ゆるめ（スキャンのノイズを許容）',blankHelp:'文字も濃い図形もなく、画像の濃いピクセルが少ないページを削除します。結果に削除したページ番号を表示するので、確認してから使ってください。',
+  pdfaHelp:'置き換え可能な標準フォントの埋め込み、sRGB 出力インテントの追加、スクリプトと添付ファイルの削除、注釈の修正、XMP の同期を行います。修正できない問題（置き換えのない未埋め込みフォントなど）は理由を表示し、ファイルは作成しません。出力はローカルの自己チェックに合格しますが、正式な検証（veraPDF など）はここでは実行していません。'
+ }
+};
+ids.push(...docIds);
+for(const lang of Object.keys(tools))tools[lang].push(...docTools[lang]);
+for(const lang of Object.keys(tools))registerMessages(lang,'advanced',{...copy[lang],...redactCopy[lang],...docCopy[lang],...repairCopy[lang],...layoutCopy[lang],...handwritingCopy[lang],...correctionCopy[lang],...glmCopy[lang],tools:Object.fromEntries(ids.map((id,i)=>[id,{title:tools[lang][i][0],description:tools[lang][i][1]}]))});

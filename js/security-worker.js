@@ -1,7 +1,7 @@
 /* One QPDF instance per request; termination also clears the virtual filesystem and secrets. */
 'use strict';
 self.onmessage = async function (event) {
-  const { tool, bytes, password, ownerPassword } = event.data;
+  const { tool, bytes, password, ownerPassword, permissions = {}, optimize = {} } = event.data;
   const lines = [];
   // Emscripten's bundled loader writes through console rather than print callbacks.
   // Keep diagnostics inside this disposable worker; never log password arguments.
@@ -21,17 +21,26 @@ self.onmessage = async function (event) {
       const random = crypto.getRandomValues(new Uint8Array(32));
       owner = Array.from(random, value => value.toString(16).padStart(2, '0')).join('');
     }
-    const args = tool === 'repair' ? ['/input.pdf','--object-streams=generate','/output.pdf'] : tool === 'encrypt'
-      ? ['/input.pdf', '--encrypt', '--user-password=' + password, '--owner-password=' + owner, '--bits=256', '--', '/output.pdf']
+    // Permission values come from fixed lists; anything else is rejected, never passed through.
+    const pick = (value, allowed, fallback) => { const v = value == null || value === '' ? fallback : String(value); if (!allowed.includes(v)) throw new Error('PDF 加解密失敗：權限設定不正確。'); return v; };
+    const restrictions = tool === 'encrypt' ? [
+      '--print=' + pick(permissions.print, ['full', 'low', 'none'], 'full'),
+      '--modify=' + pick(permissions.modify, ['all', 'annotate', 'form', 'assembly', 'none'], 'all'),
+      '--extract=' + pick(permissions.extract, ['y', 'n'], 'y')
+    ] : [];
+    const args = tool === 'repair' ? ['/input.pdf','--object-streams=generate','/output.pdf']
+      : tool === 'optimize' ? ['/input.pdf', '--object-streams=generate', '--compress-streams=y', '--recompress-flate', '--compression-level=9', '--remove-unreferenced-resources=yes', ...(optimize.linearize ? ['--linearize'] : []), '/output.pdf']
+      : tool === 'encrypt'
+      ? ['/input.pdf', '--encrypt', '--user-password=' + password, '--owner-password=' + owner, '--bits=256', ...restrictions, '--', '/output.pdf']
       : ['--password=' + password, '--decrypt', '/input.pdf', '/output.pdf'];
-    progress(2, tool === 'encrypt' ? '正在使用 AES-256 加密…' : '正在以提供的密碼解密…');
+    progress(2, tool === 'encrypt' ? '正在使用 AES-256 加密…' : tool === 'optimize' ? '正在無損最佳化 PDF 結構…' : '正在以提供的密碼解密…');
     let code;
     try { code = qpdf.callMain(args); }
     catch (error) { code = Number.isInteger(error.status) ? error.status : 2; }
     if (code !== 0 && code !== 3) {
       const details = lines.join('\n');
       if (/invalid password|incorrect password|password is incorrect/i.test(details)) throw new Error(tool === 'decrypt' ? '密碼不正確，無法解密此 PDF。' : '此 PDF 已有密碼保護，請先使用解密工具處理。');
-      throw new Error(tool==='repair'?'PDF 修復失敗：此檔案無法由本機引擎恢復。':'PDF 加解密失敗：檔案可能損壞、不相容，或記憶體不足。');
+      throw new Error(tool==='repair'?'PDF 修復失敗：此檔案無法由本機引擎恢復。':tool==='optimize'?'PDF 最佳化失敗：檔案可能損壞、不相容，或記憶體不足。':'PDF 加解密失敗：檔案可能損壞、不相容，或記憶體不足。');
     }
     progress(3, '正在產生結果檔案…');
     const output = qpdf.FS.readFile('/output.pdf');
@@ -43,6 +52,6 @@ self.onmessage = async function (event) {
     progress(4, '處理完成。');
     self.postMessage({ type: 'result', bytes: output.buffer }, [output.buffer]);
   } catch (error) {
-    self.postMessage({ type: 'error', message: error instanceof Error && /^(密碼不正確|此 PDF 已有密碼保護|PDF 加解密失敗|PDF 修復失敗|加解密結果)/.test(error.message) ? error.message : '無法啟動離線加解密引擎，請確認本機資源完整且瀏覽器支援 WebAssembly。' });
+    self.postMessage({ type: 'error', message: error instanceof Error && /^(密碼不正確|此 PDF 已有密碼保護|PDF 加解密失敗|PDF 修復失敗|PDF 最佳化失敗|加解密結果)/.test(error.message) ? error.message : '無法啟動離線加解密引擎，請確認本機資源完整且瀏覽器支援 WebAssembly。' });
   }
 };

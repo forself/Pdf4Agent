@@ -440,6 +440,13 @@ async function collectOptions() {
     const key=state.tool==='sign'?'signature':'image';options[key+'Bytes']=new Uint8Array(await image.arrayBuffer());
     options[key+'Type']=image.type||(/\.png$/i.test(image.name)?'image/png':'image/jpeg');
   }
+  if(state.tool==='attachments'){
+    const file=values.attachmentFile; delete options.attachmentFile;
+    if(options.attachmentMode==='add'&&file instanceof File){
+      if(file.size>20*1048576)throw new Error(w('attachmentSizeError'));
+      options.attachmentBytes=new Uint8Array(await file.arrayBuffer());options.attachmentName=file.name;options.attachmentMime=file.type||'application/octet-stream';
+    }
+  }
   if(state.tool==='forms'){
     options.formValues=Object.fromEntries(editableFields().map((field,index)=>[field.name,field.type==='checkbox'?values['form-'+index]==='true':values['form-'+index]]));
     options.flatten=values.flatten==='true';
@@ -659,6 +666,11 @@ async function renderCandidatePage() {
     if(result.mime.startsWith('text/')){
       const text=new TextDecoder().decode(result.bytes);$('resultPreviewText').textContent=text;$('resultPreviewText').classList.remove('hidden');$('previewEmpty').classList.add('hidden');
       state.rendered={resultIndex:state.outputIndex,pageIndex:0,text};$('previewPageLabel').textContent='';setDisabled($('previewPrevBtn'),true);setDisabled($('previewNextBtn'),true);previewStatus('previewReady');return;
+    }
+    if(!pdf&&!result.mime.startsWith('image/')){
+      // Extracted attachments can be any type; they are offered for download, never rendered.
+      label($('previewEmpty'),'advanced.noPreview');previewStatus('previewReady');$('previewPageLabel').textContent='';
+      setDisabled($('previewPrevBtn'),true);setDisabled($('previewNextBtn'),true);state.rendered=null;return;
     }
     const info = pdf ? await PDFTools.inspectPDF(result.bytes) : { pageCount: 1 };
     const pageIndex = Math.min(state.pageIndex, info.pageCount - 1);

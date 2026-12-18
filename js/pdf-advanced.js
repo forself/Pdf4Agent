@@ -73,6 +73,58 @@
       threshold: 'チャンネルしきい値：{threshold}/255。描画結果の比較であり、意味の比較ではありません。'
     }
   };
+  // Document-level tools (metadata, sanitize, bookmarks, attachments, layout, size, blank pages, PDF/A).
+  Object.assign(messages['zh-TW'], {
+    asset: '無法載入離線資源檔。',
+    metaXmpRewritten: '已同步重寫 XMP 中繼資料，使其與文件資訊一致。', metaXmpRemoved: '已一併移除 XMP 中繼資料。',
+    metaPdfaLost: '原檔宣告為 PDF/A，清除中繼資料後已不再符合 PDF/A。',
+    sanitizeRemoved: '已移除：{items}。', sanitizeNone: '沒有找到需要移除的內容。',
+    sanitizeLeft: '清除後自我檢查仍發現：{items}，未產生檔案。',
+    outlineEmpty: '請輸入書籤，例如「1:封面; 2:第一章; >3:1.1 節」。', outlineSyntax: '書籤格式不正確：{item}',
+    outlinePage: '書籤頁碼超出範圍：{page}', outlineLevel: '書籤層級不連續（子層需緊接在上一層之後）：{item}',
+    noAttachments: '此 PDF 沒有附件。', attachmentUnreadable: '附件無法解碼，已略過：{name}', attachmentRequired: '請選取要附加的檔案。',
+    layoutAnnots: '註解與表單欄位不會帶到排版後的頁面，連結也會失效。', bookletPadded: '頁數不是 4 的倍數，已在最後補上 {count} 張空白頁。',
+    bookletPrint: '請以雙面列印、沿短邊翻頁，對折後即為小冊子。', resizeLinks: '已同步調整註解與連結位置；部分特殊註解的外觀可能需要重新產生。',
+    blankRemoved: '已移除空白頁：第 {pages} 頁。', blankNone: '沒有找到空白頁，檔案內容未變。', blankAll: '所有頁面都被判定為空白，未產生檔案。',
+    pdfaFont: '字型未內嵌且無法自動替換：{font}', pdfaPostScript: '文件含 PostScript 物件，PDF/A 不允許。', pdfaLzw: '有 LZW 壓縮資料無法轉換。',
+    pdfaIntent: '文件已有非 PDF/A 用途的輸出意圖。', pdfaPageSize: '頁面尺寸超出 PDF/A 允許範圍。', pdfaFormAppearance: '無法重新產生表單欄位外觀。',
+    pdfaBlocked: '無法轉成 PDF/A：{items}', pdfaSelfCheck: 'PDF/A 自我檢查未通過（{items}），未產生檔案。',
+    pdfaSelfOnly: '已通過本機的 PDF/A-2b 自我檢查；正式驗證（例如 veraPDF）未在本機執行。'
+  });
+  Object.assign(messages.en, {
+    asset: 'An offline resource file could not be loaded.',
+    metaXmpRewritten: 'The XMP metadata was rewritten to match the document information.', metaXmpRemoved: 'The XMP metadata was removed too.',
+    metaPdfaLost: 'The original declared PDF/A; after clearing metadata it no longer conforms.',
+    sanitizeRemoved: 'Removed: {items}.', sanitizeNone: 'Nothing needed removing.',
+    sanitizeLeft: 'The self-check still found {items} after cleaning, so no file was produced.',
+    outlineEmpty: 'Enter bookmarks, for example "1:Cover; 2:Chapter 1; >3:Section 1.1".', outlineSyntax: 'Invalid bookmark: {item}',
+    outlinePage: 'Bookmark page out of range: {page}', outlineLevel: 'Bookmark levels must not skip a level: {item}',
+    noAttachments: 'This PDF has no attachments.', attachmentUnreadable: 'An attachment could not be decoded and was skipped: {name}', attachmentRequired: 'Choose a file to attach.',
+    layoutAnnots: 'Annotations and form fields are not carried to the new sheets, and links stop working.', bookletPadded: 'The page count is not a multiple of 4, so {count} blank page(s) were added at the end.',
+    bookletPrint: 'Print double-sided, flipping on the short edge, then fold in half.', resizeLinks: 'Annotations and links were moved with the content; some special annotations may need their appearance regenerated.',
+    blankRemoved: 'Removed blank pages: {pages}.', blankNone: 'No blank pages were found; the file is unchanged.', blankAll: 'Every page looks blank, so no file was produced.',
+    pdfaFont: 'A font is not embedded and cannot be replaced automatically: {font}', pdfaPostScript: 'The document contains PostScript, which PDF/A forbids.', pdfaLzw: 'Some LZW-compressed data could not be converted.',
+    pdfaIntent: 'The document already has an output intent that is not for PDF/A.', pdfaPageSize: 'A page size is outside the PDF/A limits.', pdfaFormAppearance: 'Form field appearances could not be regenerated.',
+    pdfaBlocked: 'Cannot convert to PDF/A: {items}', pdfaSelfCheck: 'The PDF/A self-check failed ({items}), so no file was produced.',
+    pdfaSelfOnly: 'Passed the local PDF/A-2b self-check; formal validation (such as veraPDF) was not run here.'
+  });
+  Object.assign(messages.ja, {
+    asset: 'オフラインのリソースファイルを読み込めませんでした。',
+    metaXmpRewritten: 'XMP メタデータを文書情報に合わせて書き直しました。', metaXmpRemoved: 'XMP メタデータも削除しました。',
+    metaPdfaLost: '元のファイルは PDF/A を宣言していましたが、メタデータ消去後は PDF/A に適合しません。',
+    sanitizeRemoved: '削除しました：{items}。', sanitizeNone: '削除が必要な内容は見つかりませんでした。',
+    sanitizeLeft: '消去後の自己チェックで {items} が残っていたため、ファイルは作成されていません。',
+    outlineEmpty: 'しおりを入力してください（例：「1:表紙; 2:第1章; >3:1.1 節」）。', outlineSyntax: 'しおりの形式が正しくありません：{item}',
+    outlinePage: 'しおりのページ番号が範囲外です：{page}', outlineLevel: 'しおりの階層を飛ばすことはできません：{item}',
+    noAttachments: 'この PDF には添付ファイルがありません。', attachmentUnreadable: '添付ファイルを復号できないためスキップしました：{name}', attachmentRequired: '添付するファイルを選択してください。',
+    layoutAnnots: '注釈とフォームフィールドは新しい用紙に引き継がれず、リンクも無効になります。', bookletPadded: 'ページ数が 4 の倍数でないため、末尾に空白ページを {count} 枚追加しました。',
+    bookletPrint: '短辺とじの両面印刷で印刷し、半分に折ってください。', resizeLinks: '注釈とリンクの位置も合わせて調整しました。一部の特殊な注釈は外観の再生成が必要な場合があります。',
+    blankRemoved: '空白ページを削除しました：{pages} ページ。', blankNone: '空白ページは見つからず、ファイルは変更されていません。', blankAll: 'すべてのページが空白と判定されたため、ファイルは作成されていません。',
+    pdfaFont: '埋め込まれておらず自動で置き換えられないフォントがあります：{font}', pdfaPostScript: '文書に PostScript が含まれており、PDF/A では使用できません。', pdfaLzw: '一部の LZW 圧縮データを変換できませんでした。',
+    pdfaIntent: '文書には PDF/A 用ではない出力インテントがあります。', pdfaPageSize: 'ページサイズが PDF/A の制限を超えています。', pdfaFormAppearance: 'フォームフィールドの外観を再生成できませんでした。',
+    pdfaBlocked: 'PDF/A に変換できません：{items}', pdfaSelfCheck: 'PDF/A 自己チェックに失敗したため（{items}）、ファイルは作成されていません。',
+    pdfaSelfOnly: 'ローカルの PDF/A-2b 自己チェックに合格しました。正式な検証（veraPDF など）はここでは実行していません。'
+  });
   function translator(options = {}) {
     const code = options.locale || options.language || 'zh-TW';
     const dictionary = messages[code] || messages[code.startsWith('ja') ? 'ja' : code.startsWith('en') ? 'en' : 'zh-TW'];
@@ -1100,6 +1152,732 @@
     notify(context, 1, 1);
     return [{ ...result(options, files[0].name, 'redacted', outcome.data), warnings, redaction: report }];
   }
+  // ---- Document-level tools: metadata, sanitize, bookmarks, attachments,
+  // page layout (N-up / booklet), page size, blank pages and PDF/A-2b. ----
+  const PN = key => global.PDFLib.PDFName.of(key);
+  const pdfText = value => global.PDFLib.PDFHexString.fromText(String(value));
+  function textOf(value) { try { return value && typeof value.decodeText === 'function' ? value.decodeText() : ''; } catch (_) { return ''; } }
+  function nameOfObject(value) { return value instanceof global.PDFLib.PDFName ? value.decodeText() : null; }
+  async function assetBytes(path, group, t) {
+    if (global.Pdf4AgentAssets) { await global.Pdf4AgentAssets.prepare(group); return global.Pdf4AgentAssets.bytes(path); }
+    const response = await fetch(assetURL(path)); ensure(response.ok, t('asset'));
+    return new Uint8Array(await response.arrayBuffer());
+  }
+  async function saveDocument(doc, options) {
+    collectGarbage(doc);
+    return doc.save({ useObjectStreams: options.objectStreams !== false, updateFieldAppearances: false });
+  }
+  // Every dictionary reachable from the trailer, with streams' dictionaries.
+  function* reachable(doc) {
+    const P = global.PDFLib, seen = new Set(), pending = Object.values(doc.context.trailerInfo).filter(Boolean);
+    while (pending.length) {
+      let object = pending.pop();
+      if (object instanceof P.PDFRef) { const key = object.toString(); if (seen.has(key)) continue; seen.add(key); object = doc.context.lookup(object); }
+      if (object instanceof P.PDFStream) { yield object; pending.push(object.dict); }
+      else if (object instanceof P.PDFDict) { yield object; pending.push(...object.values()); }
+      else if (object instanceof P.PDFArray) pending.push(...object.asArray());
+    }
+  }
+  const dictOf = object => object instanceof global.PDFLib.PDFStream ? object.dict : object;
+
+  // Dates: PDF "D:YYYYMMDDHHmmSS+HH'mm'" <-> XMP ISO 8601.
+  function pdfDate(date) { return 'D:' + date.toISOString().replace(/[-:T]/g, '').slice(0, 14) + 'Z'; }
+  function isoFromPdfDate(value) {
+    const m = /^D:(\d{4})(\d{2})?(\d{2})?(\d{2})?(\d{2})?(\d{2})?(?:([Zz+-])(?:(\d{2})'?(\d{2})?'?)?)?/.exec(String(value || '').trim());
+    if (!m) return null;
+    const [, y, mo = '01', d = '01', h = '00', mi = '00', s = '00', sign, oh = '00', om = '00'] = m;
+    const zone = !sign || sign === 'Z' || sign === 'z' ? 'Z' : sign + oh + ':' + om;
+    const iso = `${y}-${mo}-${d}T${h}:${mi}:${s}${zone}`;
+    return Number.isNaN(Date.parse(iso)) ? null : iso;
+  }
+  const xmlEscape = value => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g, '');
+  // XMP that mirrors the Info dictionary, as PDF/A requires.
+  function xmpPacket(info, pdfa) {
+    const lines = [];
+    const alt = (tag, value) => lines.push(`   <${tag}><rdf:Alt><rdf:li xml:lang="x-default">${xmlEscape(value)}</rdf:li></rdf:Alt></${tag}>`);
+    if (info.Title) alt('dc:title', info.Title);
+    if (info.Author) lines.push(`   <dc:creator><rdf:Seq><rdf:li>${xmlEscape(info.Author)}</rdf:li></rdf:Seq></dc:creator>`);
+    if (info.Subject) alt('dc:description', info.Subject);
+    if (info.Keywords) lines.push(`   <pdf:Keywords>${xmlEscape(info.Keywords)}</pdf:Keywords>`);
+    if (info.Producer) lines.push(`   <pdf:Producer>${xmlEscape(info.Producer)}</pdf:Producer>`);
+    if (info.Creator) lines.push(`   <xmp:CreatorTool>${xmlEscape(info.Creator)}</xmp:CreatorTool>`);
+    const created = isoFromPdfDate(info.CreationDate), modified = isoFromPdfDate(info.ModDate);
+    if (created) lines.push(`   <xmp:CreateDate>${created}</xmp:CreateDate>`);
+    if (modified) lines.push(`   <xmp:ModifyDate>${modified}</xmp:ModifyDate>`, `   <xmp:MetadataDate>${modified}</xmp:MetadataDate>`);
+    if (pdfa) lines.push(`   <pdfaid:part>${pdfa.part}</pdfaid:part>`, `   <pdfaid:conformance>${pdfa.conformance}</pdfaid:conformance>`);
+    const text = '<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>\n<x:xmpmeta xmlns:x="adobe:ns:meta/">\n <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n  <rdf:Description rdf:about=""'
+      + ' xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:pdf="http://ns.adobe.com/pdf/1.3/" xmlns:xmp="http://ns.adobe.com/xap/1.0/"'
+      + (pdfa ? ' xmlns:pdfaid="http://www.aiim.org/pdfa/ns/id/"' : '') + '>\n' + lines.join('\n') + '\n  </rdf:Description>\n </rdf:RDF>\n</x:xmpmeta>\n'
+      + ' '.repeat(2000) + '\n<?xpacket end="w"?>';
+    return new TextEncoder().encode(text);
+  }
+  const INFO_KEYS = ['Title', 'Author', 'Subject', 'Keywords', 'Creator', 'Producer', 'CreationDate', 'ModDate'];
+  function readInfo(doc) {
+    const P = global.PDFLib, ref = doc.context.trailerInfo.Info, dict = ref ? doc.context.lookup(ref) : null, info = {};
+    if (dict instanceof P.PDFDict) for (const [key, value] of dict.entries()) { const text = textOf(value); if (text) info[key.decodeText()] = text; }
+    return info;
+  }
+  function writeInfo(doc, info) {
+    const dict = doc.context.obj({});
+    for (const [key, value] of Object.entries(info)) if (value) dict.set(PN(key), /Date$/.test(key) ? global.PDFLib.PDFString.of(value) : pdfText(value));
+    doc.context.trailerInfo.Info = doc.context.register(dict);
+  }
+  function pdfaClaim(doc) {
+    const P = global.PDFLib, stream = doc.catalog.lookup(PN('Metadata'));
+    if (!(stream instanceof P.PDFRawStream)) return null;
+    let xml = ''; try { xml = new TextDecoder('utf-8').decode(P.decodePDFRawStream(stream).decode()); } catch (_) { return null; }
+    const part = /pdfaid:part\s*(?:=\s*["']|>)\s*(\d)/.exec(xml), conformance = /pdfaid:conformance\s*(?:=\s*["']|>)\s*([ABUabu])/.exec(xml);
+    return part ? { part: Number(part[1]), conformance: (conformance ? conformance[1] : 'B').toUpperCase() } : null;
+  }
+  function writeXmp(doc, info, pdfa) {
+    const stream = doc.context.stream(xmpPacket(info, pdfa), { Type: 'Metadata', Subtype: 'XML' });
+    doc.catalog.set(PN('Metadata'), doc.context.register(stream));
+  }
+
+  async function metadata(context) {
+    const { options, files, t } = context, doc = await loadPDF(files[0].bytes, t), P = global.PDFLib;
+    const mode = options.metadataMode || 'update';
+    ensure(['update', 'clear'].includes(mode), t('unknown'));
+    const before = readInfo(doc), hadXmp = doc.catalog.has(PN('Metadata')), claim = pdfaClaim(doc);
+    const info = mode === 'clear' ? {} : { ...before };
+    for (const key of ['title', 'author', 'subject', 'keywords', 'creator', 'producer']) {
+      const value = options[key] == null ? '' : String(options[key]).trim();
+      ensure(value.length <= 1000, t('number', { name: key, min: 0, max: 1000 }));
+      if (value) info[key[0].toUpperCase() + key.slice(1)] = value;
+    }
+    if (mode === 'update' && options.removeFields) for (const key of String(options.removeFields).split(/[,，\s]+/).filter(Boolean)) {
+      const match = Object.keys(info).find(name => name.toLowerCase() === key.toLowerCase()); if (match) delete info[match];
+    }
+    if (mode === 'update' || Object.keys(info).length) info.ModDate = pdfDate(new Date());
+    writeInfo(doc, info);
+    const warnings = [];
+    if (mode === 'clear') {
+      doc.catalog.delete(PN('Metadata'));
+      for (const page of doc.getPages()) page.node.delete(PN('Metadata'));
+      if (hadXmp) warnings.push(t('metaXmpRemoved'));
+      if (claim) warnings.push(t('metaPdfaLost'));
+    } else if (hadXmp) { writeXmp(doc, info, claim); warnings.push(t('metaXmpRewritten')); }
+    const data = await saveDocument(doc, options);
+    return [{ ...result(options, files[0].name, 'metadata', data), warnings, report: { before, after: readInfo(await P.PDFDocument.load(data, { updateMetadata: false })) } }];
+  }
+
+  // Active content and hidden data. Scripts first: they are the main risk.
+  const RISKY_ACTIONS = new Set(['JavaScript', 'Launch', 'SubmitForm', 'ImportData', 'Rendition', 'GoToE', 'Sound', 'Movie', 'RichMediaExecute', 'Hide', 'SetOCGState', 'Trans', 'GoTo3DView', 'ResetForm']);
+  const MEDIA_ANNOTS = new Set(['Screen', 'RichMedia', 'Movie', 'Sound', '3D']);
+  function stripActions(doc, report, allowed = () => false) {
+    const P = global.PDFLib;
+    const risky = value => { const action = value instanceof P.PDFRef ? doc.context.lookup(value) : value; const kind = action instanceof P.PDFDict ? nameOfObject(action.get(PN('S'))) : null; return kind && RISKY_ACTIONS.has(kind) && !allowed(kind, action) ? kind : null; };
+    for (const object of Array.from(reachable(doc))) {
+      const dict = dictOf(object); if (!(dict instanceof P.PDFDict)) continue;
+      if (dict.has(PN('AA'))) { dict.delete(PN('AA')); report.push('AA'); }
+      for (const key of ['A', 'OpenAction', 'Next']) {
+        if (!dict.has(PN(key))) continue;
+        const value = dict.get(PN(key));
+        if (value instanceof P.PDFArray && key === 'Next') { const left = value.asArray().filter(item => !risky(item)); if (left.length !== value.size()) { dict.set(PN(key), doc.context.obj(left)); report.push('Next'); } continue; }
+        const kind = risky(value); if (kind) { dict.delete(PN(key)); report.push(kind); }
+      }
+    }
+    const names = doc.catalog.lookup(PN('Names'));
+    if (names instanceof P.PDFDict && names.has(PN('JavaScript'))) { names.delete(PN('JavaScript')); report.push('JavaScript'); }
+  }
+  function removeAnnotationsWhere(doc, test, report, label) {
+    const P = global.PDFLib; let count = 0;
+    for (const page of doc.getPages()) {
+      const annots = page.node.lookup(PN('Annots')); if (!(annots instanceof P.PDFArray)) continue;
+      const kept = [], removed = new Set();
+      for (const ref of annots.asArray()) { const dict = doc.context.lookup(ref); if (dict instanceof P.PDFDict && test(nameOfObject(dict.get(PN('Subtype'))), dict)) removed.add(String(ref)); else kept.push(ref); }
+      for (const ref of annots.asArray()) { const dict = doc.context.lookup(ref); if (dict instanceof P.PDFDict && removed.has(String(dict.get(PN('Parent')))) && !removed.has(String(ref))) { removed.add(String(ref)); kept.splice(kept.indexOf(ref), 1); } }
+      if (removed.size) { page.node.set(PN('Annots'), doc.context.obj(kept)); count += removed.size; }
+    }
+    if (count) report.push(label + ' ×' + count);
+    return count;
+  }
+  function removeAttachments(doc, report) {
+    const P = global.PDFLib, catalog = doc.catalog, names = catalog.lookup(PN('Names'));
+    if (names instanceof P.PDFDict && names.has(PN('EmbeddedFiles'))) { names.delete(PN('EmbeddedFiles')); report.push('EmbeddedFiles'); }
+    for (const key of ['AF', 'Collection']) if (catalog.has(PN(key))) { catalog.delete(PN(key)); report.push(key); }
+    for (const page of doc.getPages()) if (page.node.has(PN('AF'))) { page.node.delete(PN('AF')); report.push('page AF'); }
+    removeAnnotationsWhere(doc, subtype => subtype === 'FileAttachment', report, 'FileAttachment');
+  }
+  async function sanitize(context) {
+    const { options, files, t } = context, doc = await loadPDF(files[0].bytes, t), P = global.PDFLib, removed = [];
+    const on = (key, fallback = true) => options[key] == null ? fallback : options[key] === true || options[key] === 'true';
+    if (on('removeScripts')) {
+      stripActions(doc, removed);
+      removeAnnotationsWhere(doc, subtype => MEDIA_ANNOTS.has(subtype), removed, 'media');
+    }
+    if (on('removeAttachments')) removeAttachments(doc, removed);
+    if (on('removeXfa')) { const form = doc.catalog.lookup(PN('AcroForm')); if (form instanceof P.PDFDict && form.has(PN('XFA'))) { form.delete(PN('XFA')); removed.push('XFA'); } }
+    if (on('removeMetadata')) {
+      if (Object.keys(readInfo(doc)).length) removed.push('Info');
+      delete doc.context.trailerInfo.Info;
+      if (doc.catalog.has(PN('Metadata'))) { doc.catalog.delete(PN('Metadata')); removed.push('XMP'); }
+      for (const object of Array.from(reachable(doc))) { const dict = dictOf(object); if (dict instanceof P.PDFDict && dict !== doc.catalog && dict.has(PN('Metadata'))) { dict.delete(PN('Metadata')); removed.push('object XMP'); } }
+      for (const key of ['PieceInfo']) for (const object of Array.from(reachable(doc))) { const dict = dictOf(object); if (dict instanceof P.PDFDict && dict.has(PN(key))) { dict.delete(PN(key)); removed.push('PieceInfo'); } }
+      for (const page of doc.getPages()) if (page.node.has(PN('Thumb'))) { page.node.delete(PN('Thumb')); removed.push('Thumb'); }
+    }
+    if (on('removeLinks', false)) removeAnnotationsWhere(doc, subtype => subtype === 'Link', removed, 'Link');
+    if (on('removeAnnotations', false)) removeAnnotationsWhere(doc, subtype => !['Link', 'Widget'].includes(subtype), removed, 'annotations');
+    const items = Array.from(new Set(removed));
+    const data = await saveDocument(doc, options);
+    const check = await P.PDFDocument.load(data, { updateMetadata: false }), left = [];
+    if (on('removeScripts')) { const again = []; stripActions(check, again); if (again.length) left.push(...again); }
+    ensure(!left.length, t('sanitizeLeft', { items: Array.from(new Set(left)).join(', ') }));
+    return [{ ...result(options, files[0].name, 'sanitized', data), warnings: [items.length ? t('sanitizeRemoved', { items: items.join(', ') }) : t('sanitizeNone')], report: { removed: items } }];
+  }
+
+  // Outline syntax for one-line UI input: "1:Cover; 2:Chapter 1; >3:Section 1.1".
+  function parseOutline(options, total, t) {
+    let items = options.bookmarks;
+    if (!Array.isArray(items)) {
+      const text = String(options.outline || '').trim(); ensure(text, t('outlineEmpty'));
+      items = text.split(/[;；\n]+/).map(part => part.trim()).filter(Boolean).map(part => {
+        const m = /^(>*)\s*(\d+)\s*[:：]\s*(.+)$/.exec(part); ensure(m, t('outlineSyntax', { item: part.slice(0, 40) }));
+        return { level: m[1].length + 1, page: Number(m[2]), title: m[3].trim() };
+      });
+    } else {
+      const flat = [], walk = (list, level) => { for (const item of list) { ensure(item && typeof item === 'object', t('outlineSyntax', { item: '' })); const own = item.level == null ? level : Number(item.level); flat.push({ title: String(item.title || '').trim(), page: Number(item.page), level: own }); if (Array.isArray(item.children)) walk(item.children, own + 1); } };
+      walk(items, 1); items = flat;
+    }
+    ensure(items.length && items.length <= 5000, t('outlineEmpty'));
+    let previous = 0;
+    for (const item of items) {
+      ensure(item.title && item.title.length <= 500, t('outlineSyntax', { item: item.title.slice(0, 40) }));
+      ensure(Number.isInteger(item.page) && item.page >= 1 && item.page <= total, t('outlinePage', { page: item.page }));
+      ensure(Number.isInteger(item.level) && item.level >= 1 && item.level <= previous + 1 && item.level <= 16, t('outlineLevel', { item: item.title.slice(0, 40) }));
+      previous = item.level;
+    }
+    return items;
+  }
+  function writeOutline(doc, items) {
+    const P = global.PDFLib, pages = doc.getPages(), root = doc.context.obj({ Type: 'Outlines' }), rootRef = doc.context.register(root);
+    const nodes = items.map(item => ({ item, dict: doc.context.obj({}), children: [] }));
+    nodes.forEach(node => { node.ref = doc.context.register(node.dict); });
+    const stack = [{ node: { dict: root, ref: rootRef, children: [] }, level: 0 }];
+    for (const node of nodes) {
+      while (stack[stack.length - 1].level >= node.item.level) stack.pop();
+      const parent = stack[stack.length - 1].node; parent.children.push(node); node.parent = parent;
+      stack.push({ node, level: node.item.level });
+    }
+    const link = parent => {
+      const kids = parent.children; if (!kids.length) return 0;
+      parent.dict.set(PN('First'), kids[0].ref); parent.dict.set(PN('Last'), kids[kids.length - 1].ref);
+      let count = kids.length;
+      kids.forEach((node, i) => {
+        node.dict.set(PN('Title'), pdfText(node.item.title)); node.dict.set(PN('Parent'), parent.ref);
+        if (i) node.dict.set(PN('Prev'), kids[i - 1].ref);
+        if (i < kids.length - 1) node.dict.set(PN('Next'), kids[i + 1].ref);
+        node.dict.set(PN('Dest'), doc.context.obj([pages[node.item.page - 1].ref, PN('XYZ'), P.PDFNull, P.PDFNull, P.PDFNull]));
+        const inner = link(node); if (inner) { node.dict.set(PN('Count'), P.PDFNumber.of(node.item.level === 1 ? inner : -inner)); if (node.item.level === 1) count += inner; }
+      });
+      if (parent.dict === root) root.set(PN('Count'), P.PDFNumber.of(count));
+      return kids.length;
+    };
+    link(stack[0].node);
+    doc.catalog.set(PN('Outlines'), rootRef);
+    doc.catalog.set(PN('PageMode'), PN('UseOutlines'));
+  }
+  async function bookmarks(context) {
+    const { options, files, t } = context, doc = await loadPDF(files[0].bytes, t);
+    const mode = options.bookmarkMode || 'replace'; ensure(['replace', 'remove'].includes(mode), t('unknown'));
+    doc.catalog.delete(PN('Outlines'));
+    if (String(doc.catalog.lookup(PN('PageMode'))) === '/UseOutlines') doc.catalog.delete(PN('PageMode'));
+    let items = [];
+    if (mode === 'replace') { items = parseOutline(options, doc.getPageCount(), t); writeOutline(doc, items); }
+    return [{ ...result(options, files[0].name, mode === 'remove' ? 'no_bookmarks' : 'bookmarks', await saveDocument(doc, options)), report: { bookmarks: items.length } }];
+  }
+
+  // Attachments: document-level (EmbeddedFiles name tree) and FileAttachment annotations.
+  function listAttachments(doc) {
+    const P = global.PDFLib, found = [];
+    const fileOf = (spec, fallback, source) => {
+      if (!(spec instanceof P.PDFDict)) return;
+      const ef = spec.lookup(PN('EF')), stream = ef instanceof P.PDFDict ? ef.lookup(PN('UF')) || ef.lookup(PN('F')) : null;
+      if (!(stream instanceof P.PDFRawStream)) return;
+      let data; try { data = P.decodePDFRawStream(stream).decode(); } catch (_) { data = null; }
+      const subtype = nameOfObject(stream.dict.get(PN('Subtype')));
+      found.push({ name: textOf(spec.lookup(PN('UF'))) || textOf(spec.lookup(PN('F'))) || fallback || 'attachment', description: textOf(spec.lookup(PN('Desc'))), mime: subtype ? subtype.replace(/#2F/gi, '/') : 'application/octet-stream', data, source });
+    };
+    const names = doc.catalog.lookup(PN('Names'));
+    const walk = (node, depth = 0) => {
+      if (!(node instanceof P.PDFDict) || depth > 32) return;
+      const pairs = node.lookup(PN('Names'));
+      if (pairs instanceof P.PDFArray) for (let i = 0; i + 1 < pairs.size(); i += 2) fileOf(pairs.lookup(i + 1), textOf(pairs.lookup(i)), 'document');
+      const kids = node.lookup(PN('Kids')); if (kids instanceof P.PDFArray) kids.asArray().forEach(kid => walk(doc.context.lookup(kid), depth + 1));
+    };
+    if (names instanceof P.PDFDict) walk(names.lookup(PN('EmbeddedFiles')));
+    doc.getPages().forEach((page, index) => {
+      const annots = page.node.lookup(PN('Annots')); if (!(annots instanceof P.PDFArray)) return;
+      for (const ref of annots.asArray()) { const dict = doc.context.lookup(ref); if (dict instanceof P.PDFDict && nameOfObject(dict.get(PN('Subtype'))) === 'FileAttachment') fileOf(dict.lookup(PN('FS')), '', 'page ' + (index + 1)); }
+    });
+    return found;
+  }
+  function safeFileName(name, used) {
+    let base = String(name || 'attachment').split(/[\\/]/).pop().replace(/[<>:"|?*\x00-\x1f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'attachment';
+    let candidate = base, n = 2;
+    while (used.has(candidate.toLowerCase())) { const dot = base.lastIndexOf('.'); candidate = dot > 0 ? base.slice(0, dot) + '_' + n + base.slice(dot) : base + '_' + n; n++; }
+    used.add(candidate.toLowerCase()); return candidate;
+  }
+  async function attachments(context) {
+    const { options, files, t } = context, doc = await loadPDF(files[0].bytes, t);
+    const mode = options.attachmentMode || 'extract'; ensure(['extract', 'remove', 'add'].includes(mode), t('unknown'));
+    if (mode === 'extract') {
+      const list = listAttachments(doc); ensure(list.length, t('noAttachments'));
+      const used = new Set(), warnings = [], outputs = [];
+      for (const item of list) {
+        if (!item.data) { warnings.push(t('attachmentUnreadable', { name: item.name })); continue; }
+        outputs.push({ name: safeFileName(item.name, used), bytes: item.data, mime: item.mime || 'application/octet-stream' });
+      }
+      ensure(outputs.length, t('noAttachments'));
+      if (warnings.length) outputs[0].warnings = warnings;
+      outputs[0].report = { attachments: list.map(({ name, description, mime, source, data }) => ({ name, description, mime, source, size: data ? data.length : null })) };
+      return outputs;
+    }
+    if (mode === 'remove') {
+      const removed = []; removeAttachments(doc, removed);
+      return [{ ...result(options, files[0].name, 'no_attachments', await saveDocument(doc, options)), warnings: [removed.length ? t('sanitizeRemoved', { items: removed.join(', ') }) : t('noAttachments')] }];
+    }
+    ensure(options.attachmentBytes && bytes(options.attachmentBytes, t).length, t('attachmentRequired'));
+    const name = String(options.attachmentName || 'attachment').split(/[\\/]/).pop().slice(0, 200) || 'attachment';
+    await doc.attach(bytes(options.attachmentBytes, t).slice(), name, { mimeType: options.attachmentMime || 'application/octet-stream', description: options.attachmentDescription ? String(options.attachmentDescription).slice(0, 1000) : undefined, creationDate: new Date(), modificationDate: new Date() });
+    return [{ ...result(options, files[0].name, 'attached', await saveDocument(doc, options)) }];
+  }
+
+  // Paper sizes in PDF points, portrait.
+  const PAPER = { A3: [841.89, 1190.55], A4: [595.28, 841.89], A5: [419.53, 595.28], Letter: [612, 792], Legal: [612, 1008], Tabloid: [792, 1224] };
+  function displayed(page) {
+    const box = page.getCropBox(), rotation = ((page.getRotation().angle % 360) + 360) % 360;
+    return { box, rotation, width: rotation % 180 ? box.height : box.width, height: rotation % 180 ? box.width : box.height };
+  }
+  // Draw an embedded page so that it appears as it is displayed (rotation applied).
+  function drawDisplayed(target, embedded, info, x, y, scale) {
+    const w = info.box.width * scale, h = info.box.height * scale, { degrees } = global.PDFLib;
+    const at = { 0: [x, y, 0], 90: [x, y + w, -90], 180: [x + w, y + h, 180], 270: [x + h, y, 90] }[info.rotation] || [x, y, 0];
+    target.drawPage(embedded, { x: at[0], y: at[1], xScale: scale, yScale: scale, rotate: degrees(at[2]) });
+  }
+  function sheetSize(options, first, landscape, t) {
+    const paper = options.paper || 'A4';
+    let [w, h] = paper === 'auto' ? [first.width, first.height].sort((a, b) => a - b) : PAPER[paper] || [];
+    ensure(w && h, t('unknown'));
+    return landscape ? [Math.max(w, h), Math.min(w, h)] : [Math.min(w, h), Math.max(w, h)];
+  }
+  async function layout(context) {
+    const { options, files, t, signal } = context, P = global.PDFLib, source = await loadPDF(files[0].bytes, t);
+    const mode = options.layoutMode || 'nup'; ensure(['nup', 'booklet'].includes(mode), t('unknown'));
+    const indices = selection(options, source.getPageCount(), t), out = await P.PDFDocument.create();
+    const pages = indices.map(index => source.getPage(index)), infos = pages.map(displayed);
+    const margin = finite(options.margin, 18, 0, 144, 'margin', t), gap = finite(options.gap, 6, 0, 144, 'gap', t), border = options.border === true || options.border === 'true';
+    const embedded = await out.embedPages(pages, pages.map((page, i) => ({ left: infos[i].box.x, bottom: infos[i].box.y, right: infos[i].box.x + infos[i].box.width, top: infos[i].box.y + infos[i].box.height })));
+    const place = (sheet, slot, cell) => {
+      if (slot == null || slot >= pages.length) return;
+      const info = infos[slot], scale = Math.min(cell.w / info.width, cell.h / info.height);
+      const x = cell.x + (cell.w - info.width * scale) / 2, y = cell.y + (cell.h - info.height * scale) / 2;
+      drawDisplayed(sheet, embedded[slot], info, x, y, scale);
+      if (border) sheet.drawRectangle({ x, y, width: info.width * scale, height: info.height * scale, borderColor: P.rgb(.6, .6, .6), borderWidth: .5 });
+    };
+    const warnings = [t('layoutAnnots')];
+    if (mode === 'nup') {
+      const per = Number(options.perSheet || 4); ensure([2, 4, 6, 8, 9, 16].includes(per), t('unknown'));
+      const wide = { 2: true, 4: false, 6: true, 8: true, 9: false, 16: false }[per];
+      const orientation = options.orientation || 'auto', landscape = orientation === 'auto' ? (infos[0].width > infos[0].height ? !wide : wide) : orientation === 'landscape';
+      const [W, H] = sheetSize(options, infos[0], landscape, t);
+      const grid = { 2: [2, 1], 4: [2, 2], 6: [3, 2], 8: [4, 2], 9: [3, 3], 16: [4, 4] }[per];
+      const [cols, rows] = W >= H ? grid : [grid[1], grid[0]];
+      const cw = (W - 2 * margin - (cols - 1) * gap) / cols, chh = (H - 2 * margin - (rows - 1) * gap) / rows;
+      ensure(cw > 10 && chh > 10, t('rectangle'));
+      const order = options.order || 'ltr'; ensure(['ltr', 'rtl', 'column', 'column-rtl'].includes(order), t('unknown'));
+      for (let start = 0; start < pages.length; start += per) {
+        cancelled(signal, t);
+        const sheet = out.addPage([W, H]);
+        for (let k = 0; k < per; k++) {
+          let col, row;
+          if (order.startsWith('column')) { col = Math.floor(k / rows); row = k % rows; } else { row = Math.floor(k / cols); col = k % cols; }
+          if (order.endsWith('rtl')) col = cols - 1 - col;
+          place(sheet, start + k, { x: margin + col * (cw + gap), y: H - margin - (row + 1) * chh - row * gap, w: cw, h: chh });
+        }
+        notify(context, Math.min(start + per, pages.length), pages.length); await yieldPage(signal, t);
+      }
+    } else {
+      const count = Math.ceil(pages.length / 4) * 4, padded = count - pages.length, rtl = options.binding === 'right';
+      const [W, H] = sheetSize(options, infos[0], true, t), half = (W - 2 * margin - gap) / 2;
+      const cells = [{ x: margin, y: margin, w: half, h: H - 2 * margin }, { x: margin + half + gap, y: margin, w: half, h: H - 2 * margin }];
+      for (let i = 0; i < count / 4; i++) {
+        cancelled(signal, t);
+        const sides = [[count - 1 - 2 * i, 2 * i], [2 * i + 1, count - 2 - 2 * i]];
+        for (const [left, right] of sides) {
+          const sheet = out.addPage([W, H]), pair = rtl ? [right, left] : [left, right];
+          place(sheet, pair[0], cells[0]); place(sheet, pair[1], cells[1]);
+        }
+        notify(context, i + 1, count / 4); await yieldPage(signal, t);
+      }
+      if (padded) warnings.push(t('bookletPadded', { count: padded }));
+      warnings.push(t('bookletPrint'));
+    }
+    return [{ ...result(options, files[0].name, mode === 'booklet' ? 'booklet' : (options.perSheet || 4) + 'up', await out.save()), warnings }];
+  }
+
+  // Normalise page size in place: content, annotations and boxes are scaled together,
+  // so links, form fields and the text layer survive.
+  function transformAnnotation(dict, m) {
+    const P = global.PDFLib, map = array => array.asArray().map((v, i) => P.PDFNumber.of(i % 2 ? m.s * v.asNumber() + m.ty : m.s * v.asNumber() + m.tx));
+    for (const key of ['QuadPoints', 'Vertices', 'L', 'CL']) { const value = dict.lookup(PN(key)); if (value instanceof P.PDFArray && value.asArray().every(v => v instanceof P.PDFNumber)) dict.set(PN(key), dict.context.obj(map(value))); }
+    const ink = dict.lookup(PN('InkList'));
+    if (ink instanceof P.PDFArray) dict.set(PN('InkList'), dict.context.obj(ink.asArray().map(item => { const array = dict.context.lookup(item); return array instanceof P.PDFArray ? dict.context.obj(map(array)) : item; })));
+    const rect = dict.lookup(PN('Rect'));
+    if (rect instanceof P.PDFArray && rect.size() === 4 && rect.asArray().every(v => v instanceof P.PDFNumber)) dict.set(PN('Rect'), dict.context.obj(map(rect)));
+  }
+  async function resize(context) {
+    const { options, files, t, signal } = context, P = global.PDFLib, doc = await loadPDF(files[0].bytes, t);
+    const paper = PAPER[options.paper || 'A4']; ensure(paper, t('unknown'));
+    const orientation = options.orientation || 'auto'; ensure(['auto', 'portrait', 'landscape'].includes(orientation), t('unknown'));
+    const fit = options.fit || 'fit'; ensure(['fit', 'none'].includes(fit), t('unknown'));
+    const selected = selection(options, doc.getPageCount(), t);
+    for (let n = 0; n < selected.length; n++) {
+      cancelled(signal, t);
+      const page = doc.getPage(selected[n]), info = displayed(page), box = info.box;
+      const landscape = orientation === 'auto' ? info.width > info.height : orientation === 'landscape';
+      let [W, H] = landscape ? [paper[1], paper[0]] : paper;
+      if (info.rotation % 180) [W, H] = [H, W];
+      let s = fit === 'fit' ? Math.min(W / box.width, H / box.height) : 1;
+      const m = { s, tx: (W - s * box.width) / 2 - s * box.x, ty: (H - s * box.height) / 2 - s * box.y };
+      const start = doc.context.register(doc.context.contentStream([P.pushGraphicsState(), P.concatTransformationMatrix(s, 0, 0, s, m.tx, m.ty)]));
+      const end = doc.context.register(doc.context.contentStream([P.popGraphicsState()]));
+      page.node.wrapContentStreams(start, end);
+      const annots = page.node.lookup(PN('Annots'));
+      if (annots instanceof P.PDFArray) for (const ref of annots.asArray()) { const dict = doc.context.lookup(ref); if (dict instanceof P.PDFDict) transformAnnotation(dict, m); }
+      for (const key of ['BleedBox', 'TrimBox', 'ArtBox']) page.node.delete(PN(key));
+      page.setMediaBox(0, 0, W, H); page.setCropBox(0, 0, W, H);
+      notify(context, n + 1, selected.length); await yieldPage(signal, t);
+    }
+    return [{ ...result(options, files[0].name, String(options.paper || 'A4'), await doc.save()), warnings: [t('resizeLinks')] }];
+  }
+
+  // A page is blank when nothing visible is painted: no visible glyphs, no
+  // non-white fills or strokes, images (almost) entirely white, and no annotations.
+  async function blankPage(jsPage, OPS, threshold) {
+    const text = await jsPage.getTextContent();
+    if (text.items.some(item => (item.str || '').trim())) return false;
+    const annots = await jsPage.getAnnotations();
+    if (annots.some(a => !['Link', 'Popup'].includes(a.subtype))) return false;
+    const list = await jsPage.getOperatorList({ annotationMode: 0, intent: 'oplist' });
+    let fill = 'black', stroke = 'black';
+    const white = value => (typeof value === 'string' && /^#?f{6}$/i.test(value)) || (Array.isArray(value) && value.length >= 3 && value.slice(0, 3).every(v => v >= 254)) || value === 'white';
+    const colorOf = args => args.length === 1 ? args[0] : Array.from(args);
+    const paintFill = new Set([OPS.fill, OPS.eoFill, OPS.shadingFill]), paintStroke = new Set([OPS.stroke, OPS.closeStroke]);
+    const paintBoth = new Set([OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke]);
+    for (let k = 0; k < list.fnArray.length; k++) {
+      const fn = list.fnArray[k], a = list.argsArray[k];
+      if (fn === OPS.setFillRGBColor) fill = white(colorOf(a)) ? 'white' : 'ink';
+      else if (fn === OPS.setStrokeRGBColor) stroke = white(colorOf(a)) ? 'white' : 'ink';
+      else if (fn === OPS.setFillGray) fill = a[0] >= .99 ? 'white' : 'ink';
+      else if (fn === OPS.setStrokeGray) stroke = a[0] >= .99 ? 'white' : 'ink';
+      else if (fn === OPS.setFillCMYKColor) fill = Array.from(a).every(v => v <= .01) ? 'white' : 'ink';
+      else if (fn === OPS.setStrokeCMYKColor) stroke = Array.from(a).every(v => v <= .01) ? 'white' : 'ink';
+      else if ([OPS.setFillColorN, OPS.setFillColor, OPS.setFillColorSpace].includes(fn)) fill = 'ink';
+      else if ([OPS.setStrokeColorN, OPS.setStrokeColor, OPS.setStrokeColorSpace].includes(fn)) stroke = 'ink';
+      else if (fn === OPS.showText || fn === OPS.showSpacedText) { if (a[0]?.some?.(g => g && typeof g === 'object' && (g.unicode || '').trim())) return false; }
+      else if (fn === OPS.constructPath) {
+        const op = typeof a[0] === 'number' ? a[0] : null;
+        if (op != null && (paintFill.has(op) && fill !== 'white' || paintStroke.has(op) && stroke !== 'white' || paintBoth.has(op) && (fill !== 'white' || stroke !== 'white'))) return false;
+      }
+      else if (paintFill.has(fn) && fill !== 'white' || paintStroke.has(fn) && stroke !== 'white' || paintBoth.has(fn) && (fill !== 'white' || stroke !== 'white')) return false;
+      else if (fn === OPS.paintImageMaskXObject || fn === OPS.paintSolidColorImageMask || fn === OPS.paintImageMaskXObjectGroup || fn === OPS.paintImageMaskXObjectRepeat) { if (fill !== 'white') return false; }
+      else if (fn === OPS.paintImageXObject || fn === OPS.paintInlineImageXObject || fn === OPS.paintImageXObjectRepeat || fn === OPS.paintInlineImageXObjectGroup) {
+        let image;
+        try { image = fn === OPS.paintInlineImageXObject ? a[0] : await imageData(jsPage, a[0]); } catch (_) { return false; }
+        if (!image?.data) return false;
+        const channels = image.channels || (image.kind === 3 ? 4 : image.kind === 2 ? 3 : 0);
+        if (!channels) return false;
+        const pixels = image.width * image.height, step = Math.max(1, Math.floor(pixels / 1000000)); let dark = 0, seen = 0;
+        for (let p = 0; p < pixels; p += step) {
+          const o = p * channels, alpha = channels === 4 ? image.data[o + 3] : 255; seen++;
+          if (alpha > 16 && Math.min(image.data[o], image.data[o + 1], image.data[o + 2]) < 215) dark++;
+        }
+        if (dark / seen > threshold) return false;
+      }
+    }
+    return true;
+  }
+  async function blankPages(context) {
+    const { options, files, t, signal } = context, P = global.PDFLib, source = bytes(files[0].bytes, t).slice();
+    const threshold = { strict: .0005, normal: .002, loose: .01 }[options.sensitivity || 'normal']; ensure(threshold, t('unknown'));
+    const { library, doc: jsDoc } = await openForRedaction(source, signal, t), blank = [];
+    try {
+      for (let i = 1; i <= jsDoc.numPages; i++) {
+        cancelled(signal, t); const page = await jsDoc.getPage(i);
+        if (await blankPage(page, library.OPS, threshold)) blank.push(i);
+        page.cleanup(); notify(context, i, jsDoc.numPages); await yieldPage(signal, t);
+      }
+    } finally { await jsDoc.destroy(); }
+    const doc = await loadPDF(source, t);
+    ensure(blank.length < doc.getPageCount(), t('blankAll'));
+    for (const page of blank.slice().reverse()) doc.removePage(page - 1);
+    return [{ ...result(options, files[0].name, 'no_blank', await doc.save()), warnings: [blank.length ? t('blankRemoved', { pages: blank.join(', ') }) : t('blankNone')], report: { removedPages: blank } }];
+  }
+
+
+  // ---- PDF/A-2b, best effort, with a self-check. Formal validation (veraPDF) is
+  // not done here; the report says which rules were checked. ----
+  function iccSRGB() {
+    const parts = [], push = (sig, data) => parts.push({ sig, data });
+    const be = n => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255], s15 = v => be(Math.round(v * 65536) >>> 0);
+    const ascii = s => Array.from(s, c => c.charCodeAt(0));
+    const xyz = (x, y, z) => [...ascii('XYZ '), 0, 0, 0, 0, ...s15(x), ...s15(y), ...s15(z)];
+    const desc = 'sRGB IEC61966-2.1 (Pdf4Agent)';
+    push('desc', [...ascii('desc'), 0, 0, 0, 0, ...be(desc.length + 1), ...ascii(desc), 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, ...new Array(67).fill(0)]);
+    push('cprt', [...ascii('text'), 0, 0, 0, 0, ...ascii('No copyright, use freely'), 0]);
+    push('wtpt', xyz(.9642, 1, .8249));
+    push('rXYZ', xyz(.4361, .2225, .0139)); push('gXYZ', xyz(.3851, .7169, .0971)); push('bXYZ', xyz(.1431, .0606, .7141));
+    const curve = [...ascii('curv'), 0, 0, 0, 0, ...be(1024)];
+    for (let i = 0; i < 1024; i++) { const v = i / 1023, lin = v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4), q = Math.round(lin * 65535); curve.push(q >> 8, q & 255); }
+    push('rTRC', curve);
+    const tags = [...parts.map(p => ({ sig: p.sig, data: p.data })), { sig: 'gTRC', same: 'rTRC' }, { sig: 'bTRC', same: 'rTRC' }];
+    let offset = 128 + 4 + tags.length * 12; const table = [], blobs = [], placed = {};
+    for (const tag of tags) {
+      if (tag.same) { table.push(...ascii(tag.sig), ...be(placed[tag.same][0]), ...be(placed[tag.same][1])); continue; }
+      while (offset % 4) { blobs.push(0); offset++; }
+      placed[tag.sig] = [offset, tag.data.length]; table.push(...ascii(tag.sig), ...be(offset), ...be(tag.data.length));
+      blobs.push(...tag.data); offset += tag.data.length;
+    }
+    const size = 128 + 4 + table.length + blobs.length, header = new Array(128).fill(0);
+    header.splice(0, 4, ...be(size)); header.splice(8, 4, 2, 0x10, 0, 0); header.splice(12, 4, ...ascii('mntr'));
+    header.splice(16, 4, ...ascii('RGB ')); header.splice(20, 4, ...ascii('XYZ '));
+    header.splice(24, 12, 0x07, 0xe2, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0); header.splice(36, 4, ...ascii('acsp'));
+    header.splice(68, 12, ...s15(.9642), ...s15(1), ...s15(.8249));
+    return Uint8Array.from([...header, ...be(tags.length), ...table, ...blobs]);
+  }
+  const WIN_ANSI_HIGH = { 128: 0x20AC, 130: 0x201A, 131: 0x0192, 132: 0x201E, 133: 0x2026, 134: 0x2020, 135: 0x2021, 136: 0x02C6, 137: 0x2030, 138: 0x0160, 139: 0x2039, 140: 0x0152, 142: 0x017D, 145: 0x2018, 146: 0x2019, 147: 0x201C, 148: 0x201D, 149: 0x2022, 150: 0x2013, 151: 0x2014, 152: 0x02DC, 153: 0x2122, 154: 0x0161, 155: 0x203A, 156: 0x0153, 158: 0x017E, 159: 0x0178 };
+  const winAnsi = code => code >= 32 && code <= 126 || code >= 160 && code <= 255 ? code : WIN_ANSI_HIGH[code] || null;
+  // The standard Helvetica family can be replaced by the metric-compatible
+  // Liberation Sans that ships with pdf.js. Other non-embedded fonts are reported.
+  const LIBERATION = { '': 'Regular', Bold: 'Bold', Oblique: 'Italic', Italic: 'Italic', BoldOblique: 'BoldItalic', BoldItalic: 'BoldItalic' };
+  function liberationStyle(baseFont) {
+    const m = /^(?:[A-Z]{6}\+)?(Helvetica|Arial|ArialMT|Arial,?)(?:[-,](Bold|Oblique|Italic|BoldOblique|BoldItalic|ItalicMT|BoldMT|BoldItalicMT))?$/.exec(baseFont || '');
+    if (!m) return null;
+    const style = (m[2] || '').replace(/MT$/, '');
+    return LIBERATION[style] || null;
+  }
+  async function embedLiberation(doc, font, style, t, cache) {
+    const P = global.PDFLib;
+    const encoding = font.lookup(PN('Encoding'));
+    if (encoding && nameOfObject(encoding) !== 'WinAnsiEncoding') return false;
+    if (!cache[style]) {
+      const data = await assetBytes('vendor/pdfjs/standard_fonts/LiberationSans-' + style + '.ttf', 'pdfjs', t);
+      ensure(global.fontkit, t('font'));
+      const program = global.fontkit.create(data), scale = 1000 / program.unitsPerEm;
+      const widths = [];
+      for (let code = 32; code <= 255; code++) { const cp = winAnsi(code), glyph = cp ? program.glyphForCodePoint(cp) : null; widths.push(Math.round((glyph && glyph.id ? glyph.advanceWidth : 0) * scale)); }
+      const stream = doc.context.flateStream(data, { Length1: data.length });
+      const name = 'LiberationSans' + (style === 'Regular' ? '' : '-' + style);
+      const descriptor = doc.context.obj({
+        Type: 'FontDescriptor', FontName: name, Flags: 32 + (/Italic/.test(style) ? 64 : 0),
+        FontBBox: [program.bbox.minX, program.bbox.minY, program.bbox.maxX, program.bbox.maxY].map(v => Math.round(v * scale)),
+        ItalicAngle: program.italicAngle || 0, Ascent: Math.round(program.ascent * scale), Descent: Math.round(program.descent * scale),
+        CapHeight: Math.round((program.capHeight || program.ascent) * scale), StemV: /Bold/.test(style) ? 120 : 80
+      });
+      descriptor.set(PN('FontFile2'), doc.context.register(stream));
+      cache[style] = { name, widths, descriptor: doc.context.register(descriptor) };
+    }
+    const entry = cache[style];
+    font.set(PN('Subtype'), PN('TrueType')); font.set(PN('BaseFont'), PN(entry.name));
+    font.set(PN('Encoding'), PN('WinAnsiEncoding')); font.set(PN('FirstChar'), P.PDFNumber.of(32)); font.set(PN('LastChar'), P.PDFNumber.of(255));
+    font.set(PN('Widths'), doc.context.obj(entry.widths)); font.set(PN('FontDescriptor'), entry.descriptor);
+    return true;
+  }
+  const PDFA_ANNOTS = new Set(['Text', 'Link', 'FreeText', 'Line', 'Square', 'Circle', 'Polygon', 'PolyLine', 'Highlight', 'Underline', 'Squiggly', 'StrikeOut', 'Stamp', 'Caret', 'Ink', 'Popup', 'Widget', 'PrinterMark', 'TrapNet', 'Watermark', 'Redact']);
+  const NAMED_OK = new Set(['NextPage', 'PrevPage', 'FirstPage', 'LastPage']);
+  function fontEmbedded(doc, font) {
+    const P = global.PDFLib, subtype = nameOfObject(font.get(PN('Subtype')));
+    if (subtype === 'Type3') return true;
+    let target = font;
+    if (subtype === 'Type0') { const kids = font.lookup(PN('DescendantFonts')); target = kids instanceof P.PDFArray ? doc.context.lookup(kids.get(0)) : null; }
+    const descriptor = target instanceof P.PDFDict ? target.lookup(PN('FontDescriptor')) : null;
+    return descriptor instanceof P.PDFDict && ['FontFile', 'FontFile2', 'FontFile3'].some(key => descriptor.has(PN(key)));
+  }
+  const usesCMYK = text => /\/(?:DeviceCMYK|CMYK)\b/.test(text) || /(?:^|[\s\]>)])[kK](?=\s|$)/m.test(text);
+  // One pass that fixes what can be fixed safely and lists the rest.
+  async function pdfaFix(doc, t, fixes, problems, cache) {
+    const P = global.PDFLib, catalog = doc.catalog;
+    const fixed = label => fixes.push(label);
+    // Actions, scripts and attachments.
+    const removed = [];
+    stripActions(doc, removed);
+    for (const object of Array.from(reachable(doc))) {
+      const dict = dictOf(object); if (!(dict instanceof P.PDFDict)) continue;
+      for (const key of ['A', 'OpenAction']) {
+        const action = dict.lookup(PN(key));
+        if (action instanceof P.PDFDict && nameOfObject(action.get(PN('S'))) === 'Named' && !NAMED_OK.has(nameOfObject(action.get(PN('N'))))) { dict.delete(PN(key)); removed.push('Named'); }
+      }
+    }
+    if (removed.length) fixed('actions: ' + Array.from(new Set(removed)).join(', '));
+    const attachments = []; removeAttachments(doc, attachments); if (attachments.length) fixed('attachments');
+    const form = catalog.lookup(PN('AcroForm'));
+    if (form instanceof P.PDFDict) {
+      if (form.has(PN('XFA'))) { form.delete(PN('XFA')); fixed('XFA'); }
+    }
+    for (const key of ['Perms', 'Requirements']) if (catalog.has(PN(key))) { catalog.delete(PN(key)); fixed(key); }
+    // Annotations: allowed types, printable, with a normal appearance only.
+    let widgetsWithoutAppearance = false;
+    removeAnnotationsWhere(doc, subtype => !PDFA_ANNOTS.has(subtype), fixes, 'annotations not allowed in PDF/A');
+    for (const page of doc.getPages()) {
+      const annots = page.node.lookup(PN('Annots')); if (!(annots instanceof P.PDFArray)) continue;
+      for (const ref of annots.asArray()) {
+        const dict = doc.context.lookup(ref); if (!(dict instanceof P.PDFDict)) continue;
+        const subtype = nameOfObject(dict.get(PN('Subtype')));
+        let flags = dict.lookup(PN('F'))?.asNumber?.() || 0;
+        const wanted = subtype === 'Popup' ? flags & ~(1 | 2 | 32 | 256) : ((flags | 4) & ~(1 | 2 | 32 | 256)) | (subtype === 'Text' ? 8 | 16 : 0);
+        if (wanted !== flags) { dict.set(PN('F'), P.PDFNumber.of(wanted)); flags = wanted; }
+        const ap = dict.lookup(PN('AP'));
+        if (ap instanceof P.PDFDict && (ap.has(PN('R')) || ap.has(PN('D')))) { ap.delete(PN('R')); ap.delete(PN('D')); fixed('rollover/down appearances'); }
+        if (['Popup', 'Link'].includes(subtype)) continue;
+        const rect = annotationRect(dict), zero = rect && (rect[2] - rect[0] <= 0 || rect[3] - rect[1] <= 0);
+        if (!(ap instanceof P.PDFDict) || !ap.has(PN('N'))) { if (zero) continue; if (subtype === 'Widget') widgetsWithoutAppearance = true; else removed.push('no-appearance ' + subtype); }
+      }
+    }
+    removeAnnotationsWhere(doc, (subtype, dict) => !['Popup', 'Link', 'Widget'].includes(subtype) && !(dict.lookup(PN('AP')) instanceof P.PDFDict && dict.lookup(PN('AP')).has(PN('N'))) && !(annotationRect(dict) && (annotationRect(dict)[2] <= annotationRect(dict)[0] || annotationRect(dict)[3] <= annotationRect(dict)[1])), fixes, 'annotations without appearance');
+    if (widgetsWithoutAppearance) {
+      const data = await assetBytes('vendor/pdfjs/standard_fonts/LiberationSans-Regular.ttf', 'pdfjs', t);
+      try {
+        doc.registerFontkit(global.fontkit);
+        doc.getForm().updateFieldAppearances(await doc.embedFont(data, { subset: false }));
+        fixed('form appearances');
+      } catch (_) { problems.push({ rule: '6.3.3', message: t('pdfaFormAppearance') }); }
+    }
+    if (form instanceof P.PDFDict && form.has(PN('NeedAppearances'))) { form.delete(PN('NeedAppearances')); fixed('NeedAppearances'); }
+    // Objects: fonts, images, graphics states, LZW streams, PostScript.
+    let cmyk = false;
+    for (const object of Array.from(reachable(doc))) {
+      const dict = dictOf(object); if (!(dict instanceof P.PDFDict)) continue;
+      const type = nameOfObject(dict.get(PN('Type'))), subtype = nameOfObject(dict.get(PN('Subtype')));
+      if (type === 'Font' || (!type && ['Type1', 'MMType1', 'TrueType', 'Type0', 'Type3'].includes(subtype) && dict.has(PN('BaseFont')))) {
+        if (!fontEmbedded(doc, dict)) {
+          const base = nameOfObject(dict.get(PN('BaseFont'))), style = ['Type1', 'TrueType'].includes(subtype) ? liberationStyle(base) : null;
+          if (style && await embedLiberation(doc, dict, style, t, cache)) fixed('font ' + base + ' → Liberation Sans');
+          else problems.push({ rule: '6.2.11.4', message: t('pdfaFont', { font: base || '?' }) });
+        }
+        continue;
+      }
+      if (subtype === 'Image') {
+        if (dict.lookup(PN('Interpolate')) === P.PDFBool.True) { dict.set(PN('Interpolate'), P.PDFBool.False); fixed('image interpolation'); }
+        for (const key of ['Alternates', 'OPI']) if (dict.has(PN(key))) { dict.delete(PN(key)); fixed('image ' + key); }
+      }
+      if (subtype === 'PS' || dict.has(PN('PS'))) { if (subtype === 'PS') problems.push({ rule: '6.2.9', message: t('pdfaPostScript') }); else { dict.delete(PN('PS')); fixed('PS'); } }
+      if (type === 'ExtGState') {
+        for (const key of ['TR', 'TR2']) { const value = dict.get(PN(key)); if (value && nameOfObject(value) !== 'Default') { dict.delete(PN(key)); fixed('transfer function'); } }
+        if (dict.has(PN('HTO'))) { dict.delete(PN('HTO')); fixed('HTO'); }
+      }
+      if (subtype === 'Form' && dict.has(PN('OPI'))) { dict.delete(PN('OPI')); fixed('OPI'); }
+      if (!cmyk && /\/DeviceCMYK\b/.test(dict.toString())) cmyk = true;
+      if (object instanceof P.PDFRawStream) {
+        const filter = dict.lookup(PN('Filter')), filters = filter instanceof P.PDFArray ? filter.asArray().map(nameOfObject) : [nameOfObject(filter)];
+        if (filters.includes('LZWDecode')) {
+          try {
+            const decoded = P.decodePDFRawStream(object).decode(), replacement = doc.context.flateStream(decoded);
+            for (const [key, value] of dict.entries()) if (!['Filter', 'DecodeParms', 'Length'].includes(key.decodeText())) replacement.dict.set(key, value);
+            const ref = Array.from(doc.context.enumerateIndirectObjects()).find(([, value]) => value === object)?.[0];
+            if (ref) { doc.context.assign(ref, replacement); fixed('LZW'); } else problems.push({ rule: '6.1.7', message: t('pdfaLzw') });
+          } catch (_) { problems.push({ rule: '6.1.7', message: t('pdfaLzw') }); }
+        }
+        if (!cmyk && (subtype === 'Form' || dict.has(PN('PatternType')) || !subtype && !type && !dict.has(PN('Length1')) && !dict.has(PN('N')))) {
+          try { if (usesCMYK((decoded => latin(decoded, 0, Math.min(decoded.length, 5e6)))(P.decodePDFRawStream(object).decode()))) cmyk = true; } catch (_) { /* unreadable stream: no colour evidence */ }
+        }
+      }
+    }
+    if (!cmyk) for (const [, object] of doc.context.enumerateIndirectObjects()) if (object instanceof P.PDFArray && /\/DeviceCMYK\b/.test(object.toString())) { cmyk = true; break; }
+    for (const page of doc.getPages()) if (!cmyk) { try { const b = contentBytes(page); if (usesCMYK(latin(b, 0, b.length))) cmyk = true; } catch (_) { /* ignore */ } }
+    // Colour: an sRGB output intent, plus a CMYK default space when DeviceCMYK is used.
+    if (!catalog.has(PN('OutputIntents'))) {
+      const profile = doc.context.flateStream(iccSRGB(), { N: 3 });
+      catalog.set(PN('OutputIntents'), doc.context.obj([doc.context.obj({ Type: 'OutputIntent', S: 'GTS_PDFA1', OutputConditionIdentifier: P.PDFString.of('sRGB IEC61966-2.1'), Info: P.PDFString.of('sRGB IEC61966-2.1'), RegistryName: P.PDFString.of('http://www.color.org'), DestOutputProfile: doc.context.register(profile) })]));
+      fixed('sRGB output intent');
+    } else {
+      const intents = catalog.lookup(PN('OutputIntents'));
+      if (intents instanceof P.PDFArray) for (const item of intents.asArray()) { const intent = doc.context.lookup(item); if (intent instanceof P.PDFDict && nameOfObject(intent.get(PN('S'))) !== 'GTS_PDFA1') problems.push({ rule: '6.2.3', message: t('pdfaIntent') }); }
+    }
+    if (cmyk) {
+      const profile = await assetBytes('vendor/pdfjs/iccs/CGATS001Compat-v2-micro.icc', 'pdfjs', t);
+      const space = doc.context.obj([PN('ICCBased'), doc.context.register(doc.context.flateStream(profile, { N: 4 }))]), spaceRef = doc.context.register(space);
+      const resources = new Set();
+      for (const page of doc.getPages()) { const r = page.node.Resources(); if (r) resources.add(r); }
+      for (const object of Array.from(reachable(doc))) { const dict = dictOf(object); const r = dict instanceof P.PDFDict ? dict.lookup(PN('Resources')) : null; if (r instanceof P.PDFDict) resources.add(r); }
+      for (const r of resources) {
+        let spaces = r.lookup(PN('ColorSpace'));
+        if (!(spaces instanceof P.PDFDict)) { spaces = doc.context.obj({}); r.set(PN('ColorSpace'), spaces); }
+        if (!spaces.has(PN('DefaultCMYK'))) spaces.set(PN('DefaultCMYK'), spaceRef);
+      }
+      fixed('DefaultCMYK');
+    }
+    // Optional content configurations need a name and no AS entry.
+    const oc = catalog.lookup(PN('OCProperties'));
+    if (oc instanceof P.PDFDict) {
+      const configs = [oc.lookup(PN('D')), ...(oc.lookup(PN('Configs')) instanceof P.PDFArray ? oc.lookup(PN('Configs')).asArray().map(ref => doc.context.lookup(ref)) : [])];
+      configs.forEach((config, i) => { if (!(config instanceof P.PDFDict)) return; if (!config.has(PN('Name'))) config.set(PN('Name'), P.PDFString.of(i ? 'Config ' + i : 'Default')); if (config.has(PN('AS'))) config.delete(PN('AS')); });
+    }
+    for (const page of doc.getPages()) {
+      const box = page.getMediaBox();
+      if (box.width < 3 || box.height < 3 || box.width > 14400 || box.height > 14400) problems.push({ rule: '6.1.13', message: t('pdfaPageSize') });
+    }
+  }
+  // Rules re-read from the saved file. Problems here mean the output is not PDF/A.
+  async function pdfaAudit(data) {
+    const P = global.PDFLib, doc = await P.PDFDocument.load(data, { updateMetadata: false }), issues = [];
+    const head = latin(data, 0, 16);
+    if (!/^%PDF-1\.[0-7]/.test(head)) issues.push('header');
+    if (!(data[data.indexOf(10) + 1] === 37 && [1, 2, 3, 4].every(i => data[data.indexOf(10) + 1 + i] > 127))) issues.push('binary comment');
+    if (!doc.context.trailerInfo.ID) issues.push('trailer ID');
+    if (doc.context.trailerInfo.Encrypt) issues.push('encryption');
+    const claim = pdfaClaim(doc); if (!claim || claim.part !== 2) issues.push('XMP pdfaid');
+    const info = readInfo(doc), stream = doc.catalog.lookup(PN('Metadata'));
+    if (stream instanceof P.PDFRawStream && stream.dict.has(PN('Filter'))) issues.push('XMP filter');
+    let xml = ''; try { xml = new TextDecoder().decode(P.decodePDFRawStream(stream).decode()); } catch (_) { issues.push('XMP'); }
+    const has = (tag, value) => xml.includes(`<${tag}>${xmlEscape(value)}</${tag}>`) || xml.includes(`>${xmlEscape(value)}</rdf:li>`);
+    for (const [key, tag] of [['Title', 'dc:title'], ['Author', 'dc:creator'], ['Subject', 'dc:description'], ['Keywords', 'pdf:Keywords'], ['Producer', 'pdf:Producer'], ['Creator', 'xmp:CreatorTool']]) if (info[key] && !has(tag, info[key])) issues.push('Info/XMP ' + key);
+    for (const [key, tag] of [['CreationDate', 'xmp:CreateDate'], ['ModDate', 'xmp:ModifyDate']]) if (info[key] && !xml.includes(`<${tag}>${isoFromPdfDate(info[key])}</${tag}>`)) issues.push('Info/XMP ' + key);
+    if (!doc.catalog.has(PN('OutputIntents'))) issues.push('OutputIntent');
+    const names = doc.catalog.lookup(PN('Names'));
+    if (names instanceof P.PDFDict && (names.has(PN('JavaScript')) || names.has(PN('EmbeddedFiles')))) issues.push('JavaScript/EmbeddedFiles');
+    const form = doc.catalog.lookup(PN('AcroForm'));
+    if (form instanceof P.PDFDict && (form.has(PN('XFA')) || form.lookup(PN('NeedAppearances')) === P.PDFBool.True)) issues.push('AcroForm');
+    for (const object of reachable(doc)) {
+      const dict = dictOf(object); if (!(dict instanceof P.PDFDict)) continue;
+      if (dict.has(PN('AA'))) issues.push('AA');
+      for (const key of ['A', 'OpenAction']) { const action = dict.lookup(PN(key)); const kind = action instanceof P.PDFDict ? nameOfObject(action.get(PN('S'))) : null; if (kind && (RISKY_ACTIONS.has(kind) || kind === 'Named' && !NAMED_OK.has(nameOfObject(action.get(PN('N')))))) issues.push('action ' + kind); }
+      const type = nameOfObject(dict.get(PN('Type'))), subtype = nameOfObject(dict.get(PN('Subtype')));
+      if (type === 'Font' && !fontEmbedded(doc, dict) && subtype !== 'CIDFontType0' && subtype !== 'CIDFontType2') issues.push('font ' + nameOfObject(dict.get(PN('BaseFont'))));
+      if (subtype === 'Image' && dict.lookup(PN('Interpolate')) === P.PDFBool.True) issues.push('Interpolate');
+      if (type === 'Annot' || dict.has(PN('Rect')) && subtype && PDFA_ANNOTS.has(subtype)) {
+        if (!PDFA_ANNOTS.has(subtype)) issues.push('annotation ' + subtype);
+        const flags = dict.lookup(PN('F'))?.asNumber?.() || 0;
+        if (subtype !== 'Popup' && (!(flags & 4) || flags & 35)) issues.push('annotation flags');
+      }
+      const filter = dict.lookup(PN('Filter'));
+      if (nameOfObject(filter) === 'LZWDecode' || filter instanceof P.PDFArray && filter.asArray().some(f => nameOfObject(f) === 'LZWDecode')) issues.push('LZW');
+    }
+    return Array.from(new Set(issues));
+  }
+  async function pdfa(context) {
+    const { options, files, t } = context, P = global.PDFLib, doc = await loadPDF(files[0].bytes, t);
+    const fixes = [], problems = [], cache = {};
+    await pdfaFix(doc, t, fixes, problems, cache);
+    if (problems.length) {
+      const error = new Error(t('pdfaBlocked', { items: Array.from(new Set(problems.map(p => p.message))).join('; ') }));
+      error.code = 'PDFA_UNSUPPORTED'; error.params = { problems }; throw error;
+    }
+    const info = Object.fromEntries(Object.entries(readInfo(doc)).filter(([key]) => INFO_KEYS.includes(key)));
+    if (info.CreationDate && !isoFromPdfDate(info.CreationDate)) delete info.CreationDate;
+    info.ModDate = pdfDate(new Date()); if (!info.CreationDate) info.CreationDate = info.ModDate;
+    if (!info.Producer) info.Producer = 'Pdf4Agent';
+    writeInfo(doc, info); writeXmp(doc, info, { part: 2, conformance: 'B' });
+    for (const page of doc.getPages()) page.node.delete(PN('Metadata'));
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), v => v.toString(16).padStart(2, '0')).join('');
+    doc.context.trailerInfo.ID = doc.context.obj([P.PDFHexString.of(id), P.PDFHexString.of(id)]);
+    collectGarbage(doc);
+    const data = await doc.save({ useObjectStreams: false, updateFieldAppearances: false });
+    const issues = await pdfaAudit(data);
+    ensure(!issues.length, t('pdfaSelfCheck', { items: issues.join(', ') }));
+    return [{ ...result(options, files[0].name, 'pdfa', data), warnings: [t('pdfaSelfOnly')], report: { conformance: 'PDF/A-2b', fixes: Array.from(new Set(fixes)), selfCheck: 'passed', formalValidation: 'not run (veraPDF)' } }];
+  }
+
   async function process({ tool, files = [], options = {}, onProgress, signal } = {}) {
     const t = translator(options); cancelled(signal, t);
     ensure(global.PDFLib, t('noLibrary'));
@@ -1118,6 +1896,14 @@
     else if (tool === 'extract-text') outputs = await extractText(context);
     else if (tool === 'pdf-markdown') outputs = await extractText(context, true);
     else if (tool === 'forms') outputs = await forms(context);
+    else if (tool === 'metadata') outputs = await metadata(context);
+    else if (tool === 'sanitize') outputs = await sanitize(context);
+    else if (tool === 'bookmarks') outputs = await bookmarks(context);
+    else if (tool === 'attachments') outputs = await attachments(context);
+    else if (tool === 'layout') outputs = await layout(context);
+    else if (tool === 'resize') outputs = await resize(context);
+    else if (tool === 'blank-pages') outputs = await blankPages(context);
+    else if (tool === 'pdfa') outputs = await pdfa(context);
     else if (tool === 'repair') {
       ensure(global.PDFSecurity, t('repair'));
       outputs = await global.PDFSecurity.process({ tool: 'repair', files, options, onProgress, signal });

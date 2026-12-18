@@ -115,6 +115,7 @@ const messages = {
   duplicatePage: ['頁碼 {page} 重複，請調整範圍。', 'Page {page} is repeated. Adjust the range.', '{page} ページが重複しています。範囲を修正してください。'],
   watermarkImageError: ['請選擇浮水印圖片。', 'Choose a watermark image.', '透かし画像を選択してください。'],
   watermarkSizeError: ['浮水印圖片請小於 20 MB。', 'Use a watermark image smaller than 20 MB.', '透かし画像は 20 MB 未満にしてください。'],
+  attachmentSizeError: ['附加檔案請小於 20 MB。', 'Use an attachment smaller than 20 MB.', '添付ファイルは 20 MB 未満にしてください。'],
   busy: ['請等待目前操作完成，或先取消。', 'Wait for the current operation or cancel it first.', '現在の処理が終わるまで待つか、キャンセルしてください。'],
   processing: ['正在處理…', 'Processing…', '処理中…'], cancelled: ['已取消處理，原始檔案仍保留。', 'Cancelled. Your source files are preserved.', 'キャンセルしました。元のファイルは保持されています。'],
   cancelling: ['正在取消，請稍候…', 'Cancelling…', 'キャンセル中…'],
