@@ -80,9 +80,77 @@
       throw new Error(`無法讀取「${name || 'PDF'}」：檔案可能損壞或格式不相容。${error.message === 'PDF 沒有可處理的頁面。' ? error.message : ''}`);
     }
   }
+  // Document-level facts an agent needs before choosing a tool: metadata,
+  // outline, attachments, scripts, forms, signatures and PDF/A claims.
+  function documentFacts(doc) {
+    const P = global.PDFLib, catalog = doc.catalog, name = key => P.PDFName.of(key);
+    const text = value => { try { return value && typeof value.decodeText === 'function' ? value.decodeText() : value instanceof P.PDFName ? value.decodeText() : undefined; } catch (_) { return undefined; } };
+    const infoRef = doc.context.trailerInfo.Info, infoDict = infoRef ? doc.context.lookup(infoRef) : null, info = {};
+    if (infoDict instanceof P.PDFDict) for (const [key, value] of infoDict.entries()) { const decoded = text(value); if (decoded !== undefined) info[key.decodeText()] = decoded; }
+    const pageIndex = new Map(doc.getPages().map((page, index) => [String(page.ref), index + 1]));
+    const destPage = item => {
+      let dest = item.lookup(name('Dest'));
+      const action = item.lookup(name('A'));
+      if (!dest && action instanceof P.PDFDict && String(action.get(name('S'))) === '/GoTo') dest = action.lookup(name('D'));
+      if (dest instanceof P.PDFArray && dest.size()) return pageIndex.get(String(dest.get(0))) || null;
+      return null;
+    };
+    const outline = [], seen = new Set();
+    const walk = (first, level) => {
+      for (let item = first; item instanceof P.PDFDict && outline.length < 10000; item = item.lookup(name('Next'))) {
+        if (seen.has(item)) break; seen.add(item);
+        outline.push({ title: text(item.lookup(name('Title'))) || '', page: destPage(item), level });
+        walk(item.lookup(name('First')), level + 1);
+      }
+    };
+    const outlines = catalog.lookup(name('Outlines'));
+    if (outlines instanceof P.PDFDict) walk(outlines.lookup(name('First')), 1);
+    const names = catalog.lookup(name('Names')), attachments = [];
+    const tree = (node, visit, depth = 0) => {
+      if (!(node instanceof P.PDFDict) || depth > 32) return;
+      const pairs = node.lookup(name('Names'));
+      if (pairs instanceof P.PDFArray) for (let i = 0; i + 1 < pairs.size(); i += 2) visit(text(pairs.lookup(i)), pairs.lookup(i + 1));
+      const kids = node.lookup(name('Kids'));
+      if (kids instanceof P.PDFArray) kids.asArray().forEach(kid => tree(doc.context.lookup(kid), visit, depth + 1));
+    };
+    if (names instanceof P.PDFDict) tree(names.lookup(name('EmbeddedFiles')), (key, spec) => {
+      const file = spec instanceof P.PDFDict ? spec.lookup(name('EF')) : null, stream = file instanceof P.PDFDict ? file.lookup(name('F')) || file.lookup(name('UF')) : null;
+      const params = stream instanceof P.PDFStream ? stream.dict.lookup(name('Params')) : null, size = params instanceof P.PDFDict ? params.lookup(name('Size')) : null;
+      attachments.push({ name: text(spec?.lookup?.(name('UF'))) || text(spec?.lookup?.(name('F'))) || key || '', ...(size instanceof P.PDFNumber ? { size: size.asNumber() } : {}) });
+    });
+    let javascript = false;
+    if (names instanceof P.PDFDict && names.has(name('JavaScript'))) javascript = true;
+    const form = catalog.lookup(name('AcroForm'));
+    let fields = 0, signatures = 0, signed = 0;
+    if (form instanceof P.PDFDict) {
+      const visit = (array, depth = 0) => { if (!(array instanceof P.PDFArray) || depth > 32) return; for (const ref of array.asArray()) { const field = doc.context.lookup(ref); if (!(field instanceof P.PDFDict)) continue; const kids = field.lookup(name('Kids')); const terminal = !(kids instanceof P.PDFArray) || kids.asArray().every(kid => doc.context.lookup(kid) instanceof P.PDFDict && doc.context.lookup(kid).has(name('Subtype'))); if (terminal) { fields++; if (String(field.get(name('FT'))) === '/Sig') { signatures++; if (field.lookup(name('V')) instanceof P.PDFDict) signed++; } } if (kids instanceof P.PDFArray && !terminal) visit(kids, depth + 1); } };
+      visit(form.lookup(name('Fields')));
+    }
+    let annotations = 0, links = 0;
+    for (const page of doc.getPages()) { const annots = page.node.lookup(name('Annots')); if (annots instanceof P.PDFArray) for (const ref of annots.asArray()) { const annot = doc.context.lookup(ref); if (!(annot instanceof P.PDFDict)) continue; const subtype = String(annot.get(name('Subtype'))); if (subtype === '/Widget') continue; if (subtype === '/Link') links++; else annotations++; if (annot.has(name('A')) && String(annot.lookup(name('A'))?.get?.(name('S'))) === '/JavaScript') javascript = true; } if (page.node.has(name('AA'))) javascript = true; }
+    if (catalog.has(name('OpenAction')) || catalog.has(name('AA'))) { const action = catalog.lookup(name('OpenAction')); if (catalog.has(name('AA')) || action instanceof P.PDFDict && String(action.get(name('S'))) === '/JavaScript') javascript = true; }
+    let xmp = null, pdfa = null;
+    const metadata = catalog.lookup(name('Metadata'));
+    if (metadata instanceof P.PDFRawStream) {
+      try { xmp = new TextDecoder('utf-8').decode(P.decodePDFRawStream(metadata).decode()); } catch (_) { xmp = ''; }
+      const part = /pdfaid:part\s*(?:=\s*["']|>)\s*(\d)/.exec(xmp), conformance = /pdfaid:conformance\s*(?:=\s*["']|>)\s*([ABUabu])/.exec(xmp);
+      if (part) pdfa = 'PDF/A-' + part[1] + (conformance ? conformance[1].toLowerCase() : '');
+    }
+    return {
+      info, xmpMetadata: xmp !== null, pdfaClaim: pdfa, outline, attachments, javascript,
+      formFields: fields, signatureFields: signatures, signedSignatures: signed, xfa: form instanceof P.PDFDict && form.has(name('XFA')),
+      annotations, links, pageLabels: catalog.has(name('PageLabels')), tagged: catalog.has(name('StructTreeRoot')),
+      outputIntent: catalog.has(name('OutputIntents'))
+    };
+  }
   async function inspectPDF(data) {
     const doc = await loadPDF(data);
-    return { pageCount: doc.getPageCount(), pages: doc.getPages().map(page => ({ ...page.getSize(), rotation: page.getRotation().angle })) };
+    return { pageCount: doc.getPageCount(), pages: doc.getPages().map(page => ({ ...page.getSize(), rotation: page.getRotation().angle })), document: documentFacts(doc) };
+  }
+  // {page}, {total}, and zero-padded {page:6} / {total:6} for Bates-style numbers.
+  function pageLabel(format, page, total) {
+    const pad = (value, width) => width ? String(value).padStart(Math.min(12, Number(width)), '0') : String(value);
+    return format.replace(/\{page(?::(\d{1,2}))?\}/g, (_, width) => pad(page, width)).replace(/\{total(?::(\d{1,2}))?\}/g, (_, width) => pad(total, width));
   }
   async function renderDocument(data) {
     const library = await pdfjs();
@@ -287,16 +355,28 @@
     let results;
 
     if (tool === 'merge') {
-      const doc = await PDFDocument.create();
+      const doc = await PDFDocument.create(), order = options.order || 'append';
+      assert(['append', 'alternate', 'alternate-reverse'].includes(order), '不支援的合併順序。');
+      const copied = [];
       for (let i = 0; i < files.length; i++) {
         progress(i, files.length, `正在合併第 ${i + 1}／${files.length} 份文件…`);
         const src = await loadPDF(files[i].bytes, files[i].name);
-        const indices = parseRange(files[i].range, src.getPageCount());
+        let indices = parseRange(files[i].range, src.getPageCount());
+        // Duplex scans: the back sides are usually scanned last page first.
+        if (order === 'alternate-reverse' && i > 0) indices = indices.slice().reverse();
+        const pages = [];
         for (let offset = 0; offset < indices.length; offset += 25) {
           cancelled(signal);
-          const pages = await doc.copyPages(src, indices.slice(offset, offset + 25)); pages.forEach(page => doc.addPage(page));
+          const batch = await doc.copyPages(src, indices.slice(offset, offset + 25));
+          if (order === 'append') batch.forEach(page => doc.addPage(page)); else pages.push(...batch);
           await new Promise(resolve => setTimeout(resolve, 0));
         }
+        copied.push(pages);
+      }
+      if (order !== 'append') {
+        assert(files.length >= 2, '交錯合併至少需要兩份 PDF。');
+        const longest = Math.max(...copied.map(pages => pages.length));
+        for (let row = 0; row < longest; row++) for (const pages of copied) if (pages[row]) doc.addPage(pages[row]);
       }
       results = [await save(doc, '合併文件.pdf')];
     } else if (tool === 'images') {
@@ -398,7 +478,7 @@
           });
         } else {
           assert(tool === 'page-numbers' || text, '請輸入浮水印文字，或選取浮水印圖片。');
-          font = await fontFor(doc, tool === 'page-numbers' ? format.replace(/\{page\}/g, '0123456789').replace(/\{total\}/g, String(count)) : text);
+          font = await fontFor(doc, tool === 'page-numbers' ? pageLabel(format, '0123456789', count) : text);
         }
         for (let i = 0; i < indices.length; i++) {
           progress(i, indices.length, `正在處理第 ${indices[i] + 1} 頁…`);
@@ -409,7 +489,7 @@
             const y = options.position === 'top' ? box.y + box.height - height - 24 : options.position === 'bottom' ? box.y + 24 : box.y + (box.height - height) / 2;
             page.drawImage(image, { ...box.point((box.width - width) / 2, y), width, height, rotate: degrees(box.rotation), opacity });
           } else {
-            const label = tool === 'page-numbers' ? format.replace(/\{page\}/g, String(start + i)).replace(/\{total\}/g, String(count)) : text;
+            const label = tool === 'page-numbers' ? pageLabel(format, start + i, count) : text;
             const labelWidth = font.widthOfTextAtSize(label, size);
             let x = box.x + (box.width - labelWidth) / 2, y = box.y + 20;
             if (tool === 'page-numbers') {
@@ -440,5 +520,5 @@
     return results;
   }
 
-  global.PDFTools = Object.freeze({ parseRange, inspectPDF, renderDocument, pdfjs, thumbnail, fontFor, unwarpScan, imageRegions, process });
+  global.PDFTools = Object.freeze({ parseRange, inspectPDF, pageLabel, renderDocument, pdfjs, thumbnail, fontFor, unwarpScan, imageRegions, process });
 })(typeof window !== 'undefined' ? window : globalThis);

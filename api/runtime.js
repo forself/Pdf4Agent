@@ -111,7 +111,7 @@ function publicResult(results, tool) {
     const data = result.bytes instanceof ArrayBuffer ? new Uint8Array(result.bytes) : new Uint8Array(result.bytes.buffer, result.bytes.byteOffset, result.bytes.byteLength); total += data.length;
     ensure(total <= LIMITS.maxOutputBytes, 'RESOURCE_LIMIT', 'Combined output bytes exceed the result limit.');
     const output = { name: String(result.name || 'document').replace(/[\x00-\x1f]/g, '_'), mime: String(result.mime || 'application/octet-stream'), bytes: data };
-    for (const key of ['warnings', 'warningKeys', 'skippedPages', 'ocrPages', 'sourcePages', 'editablePages', 'offlineReady', 'runtimeCached']) if (result[key] !== undefined) output[key] = result[key];
+    for (const key of ['warnings', 'warningKeys', 'skippedPages', 'ocrPages', 'sourcePages', 'editablePages', 'offlineReady', 'runtimeCached', 'redaction', 'report']) if (result[key] !== undefined) output[key] = result[key];
     return output;
   });
   return { tool: tool.id, outputs, warnings: Array.from(new Set(outputs.flatMap(output => output.warnings || []))), warningKeys: Array.from(new Set(outputs.flatMap(output => output.warningKeys || []))) };
@@ -136,6 +136,8 @@ export function createRuntime({ allowNetwork = false } = {}) {
       if (options.officeMode === 'full') { ensure(allowNetwork === true, 'NETWORK_DISABLED', 'Full Office mode requires an explicit allowNetwork:true runtime/client policy. Use light mode for an offline-only call.'); ensure(globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer === 'function', 'ISOLATION_REQUIRED', 'Full Office needs a cross-origin-isolated top-level page and iframe permissions.'); }
       for (const value of request.files) { abort(localSignal); const file = await inputFile(value, tool.fileConstraints.maxFileBytes, total); ensure(tool.inputTypes.includes(file.mime), 'VALIDATION_ERROR', 'Unsupported input type for ' + tool.id, { accepted: tool.inputTypes }); files.push(file); }
       for (const [field, prefix] of [['watermarkImage', 'image'], ['editImage', 'image'], ['signatureImage', 'signature']]) if (options[field] !== undefined) { const file = await inputFile(options[field], LIMITS.maxAttachmentBytes, total); ensure(['image/png', 'image/jpeg'].includes(file.mime), 'VALIDATION_ERROR', 'Attachment must be PNG or JPEG.'); options[prefix + 'Bytes'] = file.bytes; options[prefix + 'Type'] = file.mime; delete options[field]; }
+      // Any file type can be embedded as a PDF attachment; it is stored, never opened.
+      if (tool.id === 'attachments' && options.attachmentFile !== undefined) { const file = await inputFile(options.attachmentFile, LIMITS.maxAttachmentBytes, total); options.attachmentBytes = file.bytes; options.attachmentName = file.name; options.attachmentMime = file.mime; delete options.attachmentFile; }
       if (tool.id==='scan' && options.uvdocPack) {
         const pack = await inputFile(options.uvdocPack,LIMITS.maxFileBytes,total);
         await base({zip:true});

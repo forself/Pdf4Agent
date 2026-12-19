@@ -27,6 +27,7 @@ const fileSchema={type:'object',additionalProperties:false,required:['path'],pro
 function adaptTool(tool){
   const options=structuredClone(tool.optionsSchema);
   for(const key of ['watermarkImage','editImage','signatureImage'])if(options.properties?.[key])options.properties[key]={...fileSchema,description:'Local PNG/JPEG attachment inside the workspace (maximum 20 MiB).'};
+  if(options.properties?.attachmentFile)options.properties.attachmentFile={...fileSchema,properties:{path:fileSchema.properties.path},description:'Local file inside the workspace to embed as a PDF attachment (any type, maximum 20 MiB). Stored as-is, never opened.'};
   if(options.properties.dictionaryFile)options.properties.dictionaryFile={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Optional personal PP dictionary JSON in the workspace, 1 MiB maximum. For smart handwriting correction only.'};
   if(options.properties.glmPack)options.properties.glmPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Local GLM-OCR model ZIP in the workspace. Dedicated 1 GiB limit. Requires WebGPU; allow extra time for recognition.'};
   if(options.properties.translationPack)options.properties.translationPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Local Pdf4Agent-translation.zip in the workspace. Dedicated 256 MiB limit.'};
@@ -49,6 +50,7 @@ async function executeCall(params,signal,progress){
     for(const file of inspection?[{path:input.input}]:input.inputs){const loaded=await workspace.read(file.path);if(file.range!==undefined)loaded.range=file.range;total+=loaded.bytes.length;files.push(loaded);}
     const options={...(input.options||{})};
     for(const key of ['watermarkImage','editImage','signatureImage'])if(options[key]){options[key]=await workspace.read(options[key].path);if(options[key].bytes.length>20*1024*1024)throw new PolicyError('LIMIT','An image attachment exceeds 20 MiB.');total+=options[key].bytes.length;}
+    if(options.attachmentFile){options.attachmentFile=await workspace.read(options.attachmentFile.path);if(options.attachmentFile.bytes.length>20*1024*1024)throw new PolicyError('LIMIT','The attachment exceeds 20 MiB.');total+=options.attachmentFile.bytes.length;}
     if(options.dictionaryFile){
       options.dictionaryFile=await workspace.read(options.dictionaryFile.path);
       if(options.dictionaryFile.bytes.length>1048576)throw new PolicyError('LIMIT','The dictionary exceeds 1 MiB.');

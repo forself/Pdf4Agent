@@ -46,7 +46,7 @@ try {
   page.on('console',msg=>{if(msg.type()==='error' && msg.text().includes('offline ZIP'))console.error(msg.text());});
   await page.goto(url, {waitUntil:'domcontentloaded'});
   await page.locator('#packageBtn[data-bricks-mounted]').waitFor();
-  assert.equal(await page.locator('#toolGrid [data-tool]').count(),31);
+  assert.equal(await page.locator('#toolGrid [data-tool]').count(),41);
   await page.screenshot({path:path.join(evidence,'desktop.png')});
   await clickDownload(page, 'Browser rebuilt the published ZIP from its verified source bundle');
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller, null, {timeout:300000});
@@ -88,7 +88,7 @@ try {
   const disk = await direct.newPage();
   await disk.goto(pathToFileURL(path.join(site, 'index.html')).href,{waitUntil:'domcontentloaded'});
   await disk.locator('#packageBtn[data-bricks-mounted]').waitFor();
-  assert.equal(await disk.locator('#toolGrid [data-tool]').count(),31);
+  assert.equal(await disk.locator('#toolGrid [data-tool]').count(),41);
   const chooser = disk.waitForEvent('filechooser');
   const rebuilt = clickDownload(disk,'Direct file: rebuilt the identical ZIP with no server or network');
   await (await chooser).setFiles(site);
