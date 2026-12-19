@@ -38,4 +38,24 @@ assert.throws(()=>normalizeOptions('merge',JSON.parse('{"__proto__":{"polluted":
 assert.equal({}.polluted,undefined);
 assert.throws(()=>normalizeOptions('docx-pdf'),{code:'VALIDATION_ERROR'});
 assert.equal(normalizeOptions('docx-pdf',{officeMode:'light'}).officeMode,'light');
-console.log('PASS API catalog: 41 tool IDs, all shared UI fields, typed defaults, conditional requirements and unknown/prototype option rejection.');
+// Tools added for parity with comparable PDF products.
+for(const id of ['optimize','metadata','sanitize','bookmarks','attachments','layout','resize','blank-pages','pdfa'])assert.ok(catalog.tools.some(t=>t.id===id),id);
+assert.deepEqual(catalog.tools.find(t=>t.id==='attachments').outputTypes,['application/pdf','application/octet-stream']);
+assert.throws(()=>normalizeOptions('attachments',{attachmentMode:'add'}),{code:'VALIDATION_ERROR'});
+assert.equal(normalizeOptions('attachments',{attachmentMode:'add',attachmentFile:{name:'a.bin',bytes:new Uint8Array([1])}}).attachmentMode,'add');
+assert.equal(normalizeOptions('attachments').attachmentMode,'extract');
+assert.throws(()=>normalizeOptions('layout',{perSheet:3}),{code:'VALIDATION_ERROR'});
+assert.equal(normalizeOptions('layout').perSheet,4);
+assert.throws(()=>normalizeOptions('resize',{paper:'a4'}),{code:'VALIDATION_ERROR'});
+assert.equal(normalizeOptions('resize').paper,'A4');
+assert.throws(()=>normalizeOptions('metadata',{metadataMode:'wipe'}),{code:'VALIDATION_ERROR'});
+assert.equal(normalizeOptions('optimize',{linearize:true}).linearize,true);
+assert.equal(normalizeOptions('bookmarks',{bookmarks:[{title:'A',page:1,children:[{title:'B',page:2}]}]}).bookmarks.length,1);
+assert.throws(()=>normalizeOptions('bookmarks',{bookmarks:[{title:'A'}]}),{code:'VALIDATION_ERROR'});
+assert.equal(normalizeOptions('blank-pages').sensitivity,'normal');
+const permissions=normalizeOptions('encrypt',{password:'a',confirmPassword:'a',allowPrint:'low',allowModify:'form',allowCopy:false});
+assert.deepEqual([permissions.allowPrint,permissions.allowModify,permissions.allowCopy],['low','form',false]);
+assert.throws(()=>normalizeOptions('encrypt',{password:'a',confirmPassword:'a',allowPrint:'maybe'}),{code:'VALIDATION_ERROR'});
+assert.equal(normalizeOptions('merge',{order:'alternate-reverse'}).order,'alternate-reverse');
+assert.throws(()=>normalizeOptions('merge',{order:'random'}),{code:'VALIDATION_ERROR'});
+console.log('PASS API catalog: 41 tool IDs, all shared UI fields, typed defaults, conditional requirements and unknown/prototype option rejection, new document-tool options.');

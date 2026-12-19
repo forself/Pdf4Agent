@@ -15,7 +15,8 @@ const load = file => vm.runInThisContext(fs.readFileSync(path.join(root, file), 
 load('vendor/pdf-lib.min.js'); load('vendor/fontkit.umd.min.js');
 const P = globalThis.PDFLib, fontkit = globalThis.fontkit;
 const pdfjs = await import(pathToFileURL(path.join(root, 'vendor/pdfjs/pdf.mjs')).href);
-const asset = dir => path.join(root, 'vendor/pdfjs', dir) + path.sep;
+// pdf.js wants forward slashes in these folder paths, also on Windows.
+const asset = dir => path.join(root, 'vendor/pdfjs', dir).split(path.sep).join('/') + '/';
 const pdfOptions = {cMapUrl: asset('cmaps'), cMapPacked: true, standardFontDataUrl: asset('standard_fonts'), wasmUrl: asset('wasm'), verbosity: 0};
 globalThis.Pdf4AgentFileEngines = {pdfjs: async () => pdfjs, pdfOptions};
 load('js/pdf-advanced.js');
