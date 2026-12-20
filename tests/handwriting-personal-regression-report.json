@@ -8,10 +8,10 @@
   "versions": {
     "before": {
       "version": "1.22.0",
-      "allJsDirectorySHA256": "ead9ec65f5fba0bd9a40b156cc9158c249ca1bfb2fffa67e420075526064baec",
+      "allJsDirectorySHA256": "7352f91b27de8232676585fdf9229c3788618426161713647a4f75a9ad916098",
       "runtimeSHA256": {
         "index.html": "d128a86fc78c307266fb476d102159d1a7dd0d1b96f4abb40c20b668746158f4",
-        "portable/app.js": "ec54689e8bff5a310089990a64848265a98312927bda8b97c9bfba1a6d7f3c29",
+        "portable/app.js": "d63b9012fe38d1b675a23089caa0e835e179eaef8a9d6436ee894d6279fb883a",
         "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
         "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
         "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
@@ -24,10 +24,10 @@
     },
     "after": {
       "version": "1.22.0",
-      "allJsDirectorySHA256": "ead9ec65f5fba0bd9a40b156cc9158c249ca1bfb2fffa67e420075526064baec",
+      "allJsDirectorySHA256": "7352f91b27de8232676585fdf9229c3788618426161713647a4f75a9ad916098",
       "runtimeSHA256": {
         "index.html": "d128a86fc78c307266fb476d102159d1a7dd0d1b96f4abb40c20b668746158f4",
-        "portable/app.js": "ec54689e8bff5a310089990a64848265a98312927bda8b97c9bfba1a6d7f3c29",
+        "portable/app.js": "d63b9012fe38d1b675a23089caa0e835e179eaef8a9d6436ee894d6279fb883a",
         "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
         "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
         "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
@@ -269,56 +269,56 @@
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 6.675,
+      "seconds": 5.169,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 7.157,
+      "seconds": 5.4,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 6.821,
+      "seconds": 5.435,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 6.857,
+      "seconds": 5.188,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 5.992,
+      "seconds": 5.118,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 7.125,
+      "seconds": 5.475,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 6.442,
+      "seconds": 5.473,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 5.987,
+      "seconds": 5.072,
       "webRequests": [],
       "pageErrors": []
     }
@@ -343,7 +343,7 @@
       "cer": 0.19753086419753085,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 6.3335
+      "medianSeconds": 5.1434999999999995
     },
     "after": {
       "errors": 4,
@@ -351,7 +351,7 @@
       "cer": 0.04938271604938271,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 6.973
+      "medianSeconds": 5.454
     }
   },
   "pass": true

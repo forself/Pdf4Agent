@@ -5205,8 +5205,8 @@
     },
     {
       "path": "scripts/verify-package.mjs",
-      "bytes": 22479,
-      "sha256": "e8c98f8cc3a113d39a359060c77b3368c144c0a9476170f0921cce456039231b"
+      "bytes": 22499,
+      "sha256": "68cc9f78b2cffb2ebdfeaa03935bc13b540a90991c1bedfd62caab25f0251507"
     },
     {
       "path": "start.cmd",
@@ -5266,7 +5266,7 @@
     {
       "path": "tests/api-cross-origin-report.json",
       "bytes": 971,
-      "sha256": "ebacb8d0047c9ba0adbc9af7340b60ed31ae81203f1b6a638e81e6d3bb3678d4"
+      "sha256": "7cfe231399f7b5f611eda09790f06d47045d027f292a510140369efe0e899678"
     },
     {
       "path": "tests/api-cross-origin.mjs",
@@ -5275,8 +5275,8 @@
     },
     {
       "path": "tests/api-verification-report.json",
-      "bytes": 25764,
-      "sha256": "2c1fa349cd6c32a85ed5ad7f34b5b29decaf24228e0561bfba1d2b0d0fd6701b"
+      "bytes": 34966,
+      "sha256": "5c0d06810363266e6a6e13e347b4a0b85ea524985f1b10806497bb8f5945eea9"
     },
     {
       "path": "tests/browser.css",
@@ -5430,23 +5430,23 @@
     },
     {
       "path": "tests/file-edge-ui-report.json",
-      "bytes": 21688,
-      "sha256": "94e438d278f7e1209e9b83657375edfa570c38b3b95ba9722970dc64b23e0a67"
+      "bytes": 28921,
+      "sha256": "d33eae8dce209373750d09a35f74e071a5872efc08f440836d94323bd345f9b1"
     },
     {
       "path": "tests/file-inspect.py",
-      "bytes": 8224,
-      "sha256": "e2c90edd1b8e48b7f6aa6d48555fc2efa319ee693a45a3d05e11ca09d27b3638"
+      "bytes": 10849,
+      "sha256": "567f5aac43c6e46b7ebb2581156636ff4cb094bd4d8f1f90e648e1f0d9ca53eb"
     },
     {
       "path": "tests/file-ui-report.json",
-      "bytes": 21688,
-      "sha256": "0453fb3ede71e7e1271efc89f08fe1ffe84d027c019e0d868a1e703760165426"
+      "bytes": 28922,
+      "sha256": "27ea289f10219df7bd58f3df3a0daf3ec27acc2e95ce50388dc512ede5289eb6"
     },
     {
       "path": "tests/file-ui.mjs",
-      "bytes": 15380,
-      "sha256": "eb7dd1fe60b7b7c7270c5db621638e03938ce19dcb9c5aa9a8b34b7cb56f501d"
+      "bytes": 16205,
+      "sha256": "92385700de36730e7b0841e77971f0d2d5d829cbd5f73a2e22cb0ead694d01d7"
     },
     {
       "path": "tests/fixtures/README.md",
@@ -5700,8 +5700,8 @@
     },
     {
       "path": "tests/handwriting-correction-report.json",
-      "bytes": 8035,
-      "sha256": "45dbeae014c3934d03a458fe3a3936e29972cf31d49528131fa4a1af395bbb9f"
+      "bytes": 8036,
+      "sha256": "893908495a8ba0e787fa497bfe27af8d60b52944aae2bfbcb5db9f269c1d25ad"
     },
     {
       "path": "tests/handwriting-correction-ui-report.json",
@@ -5735,8 +5735,8 @@
     },
     {
       "path": "tests/handwriting-personal-regression-report.json",
-      "bytes": 11382,
-      "sha256": "015a0996bc405a490234ea3db64f8f8fde911c668bf9313bbb490c9964b53dae"
+      "bytes": 11392,
+      "sha256": "da4ff4864b82751e046f4f3313f016d3ca9695e989d65c3360b104b69f43058f"
     },
     {
       "path": "tests/handwriting-pp-ui-report.json",
@@ -5830,8 +5830,8 @@
     },
     {
       "path": "tests/mcp-verification-report.json",
-      "bytes": 8068,
-      "sha256": "12990990eb1716cc7bbe92e08bae33f92c30e45fb7930df4db28610e9672e48f"
+      "bytes": 8834,
+      "sha256": "42d9e4158874786e34c2bdb046eb42f4d05709db7a53c371c694b8b2fb30de6a"
     },
     {
       "path": "tests/ocr-engine-ui.js",
@@ -6230,8 +6230,8 @@
     },
     {
       "path": "tests/translation-ui.mjs",
-      "bytes": 10594,
-      "sha256": "0e783584245ef4680e22b8c67103616c417f761907703026ce4f3a492897b965"
+      "bytes": 10606,
+      "sha256": "1f46d7b97de0f269024615f037ff49705a469097eba6f8aa211dc14cb209c23b"
     },
     {
       "path": "tests/ui-suites.mjs",
