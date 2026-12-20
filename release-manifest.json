@@ -70,8 +70,8 @@
     },
     {
       "path": "api/README.md",
-      "bytes": 24779,
-      "sha256": "80a7ce1552c77d07e627ae74a2072314e497103a200cf7761528754f3d69dc06"
+      "bytes": 26271,
+      "sha256": "9f3022811e964b405953ac44a3eb08ca5ebe232c675247d011c1adf302a91232"
     },
     {
       "path": "api/build-catalog.mjs",
@@ -80,13 +80,13 @@
     },
     {
       "path": "api/catalog.js",
-      "bytes": 26621,
-      "sha256": "f8dcfbacedf90c97b72940a605e1be1f17df9f21e685e9ebd201b37d9c175d02"
+      "bytes": 30859,
+      "sha256": "f22dd972c4160533ddb24d340e2d619ca4b592f17f44db0bbd5c4dadefd009f8"
     },
     {
       "path": "api/catalog.json",
-      "bytes": 255657,
-      "sha256": "6507034b1dcc1fcdcf090484ac14702403e5ef8be47bb1fcbde5bfa4ff4b96a1"
+      "bytes": 327176,
+      "sha256": "4639a8fd3dfbfdd4f0fcfd15e6b0643c96341e746a94c964bf48927438fd43c8"
     },
     {
       "path": "api/client.js",
@@ -130,8 +130,8 @@
     },
     {
       "path": "api/runtime.js",
-      "bytes": 19678,
-      "sha256": "d3a9b2b353bbdf7d5b2f1cc5d598d6fc06b289f25d697b4a3f1d899c18635dde"
+      "bytes": 20099,
+      "sha256": "526524dddfa122932624379706eff293f9852941b1cee6b6ade32cb2fbc2f62d"
     },
     {
       "path": "api/workflow-schema.js",
@@ -240,23 +240,23 @@
     },
     {
       "path": "js/advanced-config.js",
-      "bytes": 5494,
-      "sha256": "e124021894dfdd9ee94a88f8d9c6febf9c0172946eae0e38a6cfadf0550336b0"
+      "bytes": 8827,
+      "sha256": "100185985fd1cc0f28244c6c790dd6bd968a86b827dfd0728f7f7adbfa0fd245"
     },
     {
       "path": "js/advanced-copy.js",
-      "bytes": 18952,
-      "sha256": "c5a83c6ac1a0ceea2b4e66d9733d51455e4fd6048f084f53ec43d4efd824f7e7"
+      "bytes": 37680,
+      "sha256": "59f964a93900654f0bf93df2696b5389a9ba97546df6113372ee91f12cd4a0ce"
     },
     {
       "path": "js/app-copy.js",
-      "bytes": 23650,
-      "sha256": "b3359bcc1ac74d1641abc03a3be498b53822fbb47b4f5a185dfc1ba15464da9b"
+      "bytes": 23812,
+      "sha256": "7d1672439c8ee43e456d1663f4d990aece79c02a7a52febd7f648fb6d8132699"
     },
     {
       "path": "js/app.js",
-      "bytes": 55318,
-      "sha256": "d852252175174b1f0c8826c9fe0a4757021cfdcbf7ba003f9de70cd96d6e7674"
+      "bytes": 56112,
+      "sha256": "17f7a0c84d96266fcaa45b5bd4b5c3049ccbd8b27ae9b312202772da82057b4f"
     },
     {
       "path": "js/bricks-ui.js",
@@ -340,8 +340,8 @@
     },
     {
       "path": "js/i18n/catalogs.js",
-      "bytes": 15654,
-      "sha256": "3f1532f0bd1037adbc69723d0a7cfa54219ca814190c516678636359bde0c2ea"
+      "bytes": 18185,
+      "sha256": "322c1d21a6e5fdcbd26a771dbaa845c3000d59e6dfa9a7203b94ab62cf075a66"
     },
     {
       "path": "js/image-cuts.js",
@@ -400,8 +400,8 @@
     },
     {
       "path": "js/pdf-advanced.js",
-      "bytes": 39195,
-      "sha256": "85cc0222f51deee344bbd4b443da4d81a46721c677a74a26a8a00f7b98c1b94b"
+      "bytes": 147737,
+      "sha256": "6f177920bde93cc7763cc0f3490a60d9dd7b09833f3ea53be9d0f12593718eb2"
     },
     {
       "path": "js/pdf-handwriting.js",
@@ -430,13 +430,13 @@
     },
     {
       "path": "js/pdf-security.js",
-      "bytes": 4160,
-      "sha256": "2a25f40d8fa09243b51b8877ea327a034dd53a4535c2950b6a500cfda1a5afb6"
+      "bytes": 6280,
+      "sha256": "6a91c9305535dcc7d68fa9e8f76e20d63d3728999a1a9eeb41939a213e756553"
     },
     {
       "path": "js/pdf-tools.js",
-      "bytes": 27279,
-      "sha256": "943ba4bc07521ef4f1b8b9c0e11bb3e496c3156cc7c09b03b2997df59e83f611"
+      "bytes": 34079,
+      "sha256": "53ccbe499015de3abf9c06b1d9a2c4316154efaf2c76b4fefe4a3fc75f0bd64e"
     },
     {
       "path": "js/personal-copy.js",
@@ -460,8 +460,8 @@
     },
     {
       "path": "js/privacy-hashes.js",
-      "bytes": 116445,
-      "sha256": "a3739572069d2d1853132e2d0f7356d825b81aa45fdf8f858ad74b8a2d912fe6"
+      "bytes": 116542,
+      "sha256": "e78dd28bca5ae2612f0ca54292ace482820e26a2e14faf7088ff3471e130866a"
     },
     {
       "path": "js/privacy-integrity.js",
@@ -555,8 +555,8 @@
     },
     {
       "path": "js/security-worker.js",
-      "bytes": 3441,
-      "sha256": "511ad70b0f7f7af31b71202ba98d7f322e3991c19c98908dbbcc9253426e8488"
+      "bytes": 4546,
+      "sha256": "134d8e6919a0ed8179bd786375b378013b4cbd7f8166b128fe215ac7514267bb"
     },
     {
       "path": "js/self-package.js",
@@ -580,13 +580,13 @@
     },
     {
       "path": "js/tool-config.js",
-      "bytes": 5360,
-      "sha256": "f7acf6ce01bbf238d526f2a51027728125d1c054d522e97ed6098d0fea1e1445"
+      "bytes": 5862,
+      "sha256": "f93522a06630ef04adb324978f5b1f78bf58a00f4b811827b9c773ec02e6876d"
     },
     {
       "path": "js/tool-icons.js",
-      "bytes": 5751,
-      "sha256": "c0878755c7e250131b391795b8613f30ccf499b20372053e3515e4dd8e2afb01"
+      "bytes": 6372,
+      "sha256": "9ff06f850d8f5fc6960fceff587d55ac44ee3b1b14c58da0e1ebdaab0613331c"
     },
     {
       "path": "js/translation-autosave.js",
@@ -4950,8 +4950,8 @@
     },
     {
       "path": "mcp/browser.mjs",
-      "bytes": 13911,
-      "sha256": "4a5ddce05a28c5572c4d6cbf6666cd473e35df30377ded5709428739a92e8a5e"
+      "bytes": 13928,
+      "sha256": "e7f6136b89c2aca75b78bbe9d2e6e2aa3184ff4e2ff7872b3ef0abc3f9cf7c51"
     },
     {
       "path": "mcp/cdp.mjs",
@@ -4970,8 +4970,8 @@
     },
     {
       "path": "mcp/server.mjs",
-      "bytes": 17591,
-      "sha256": "7d664bc0e475f7eecf4043c4cf21f4c88cd8623258b038d717036be386812ea9"
+      "bytes": 18123,
+      "sha256": "2bb4fcb0d711bbe9ddc61dc2be2b01c0db8b931493972e239e6d1fec34239590"
     },
     {
       "path": "mcp/static.mjs",
@@ -4981,7 +4981,7 @@
     {
       "path": "offline-manifest.json",
       "bytes": 57873,
-      "sha256": "0f2be0af75470b686052fbdf5d226c8ec26d08392500067840e2b5d298dd954a"
+      "sha256": "d734593a23cf28d190ff81f0d3711fbcb144d791cf32c8c0beaa2484e2943af9"
     },
     {
       "path": "package-lock.json",
@@ -4990,13 +4990,13 @@
     },
     {
       "path": "package.json",
-      "bytes": 3105,
-      "sha256": "2bb367f1c90e6798e4c89fa89be444754cc2a87bd8f9edebffa06b23c47ad2a1"
+      "bytes": 3226,
+      "sha256": "5902c398e613a318ec8068602fe719af9257d1b5482122d55441b41ab89f7865"
     },
     {
       "path": "portable/app.js",
-      "bytes": 3294416,
-      "sha256": "ec54689e8bff5a310089990a64848265a98312927bda8b97c9bfba1a6d7f3c29"
+      "bytes": 3323879,
+      "sha256": "d63b9012fe38d1b675a23089caa0e835e179eaef8a9d6436ee894d6279fb883a"
     },
     {
       "path": "portable/chi_tra.js",
@@ -5030,8 +5030,8 @@
     },
     {
       "path": "portable/qpdf.js",
-      "bytes": 1841651,
-      "sha256": "2ed81d5f635bc96bd75e9cb4d1689112a332862c2f29683d1d769e752cc8ca13"
+      "bytes": 1843127,
+      "sha256": "feb29c5a9cc836d584a800a4eeb104c723af4c0afbe933685901bb28e8ace6ac"
     },
     {
       "path": "scripts/audit-publication.mjs",
@@ -5255,13 +5255,13 @@
     },
     {
       "path": "tests/api-browser.mjs",
-      "bytes": 11214,
-      "sha256": "d3bc34a0ed1da12d2202cf2bb22448552d0d517d86ac5ac3869daea6fb7733a3"
+      "bytes": 13626,
+      "sha256": "67032ba28ce852982518202180485108486593c15902b66dd39439489f504b65"
     },
     {
       "path": "tests/api-catalog.mjs",
-      "bytes": 3227,
-      "sha256": "55fcd0cefa2bf702739194db92a3783d8a2e34de90f5af01e3c669b8988b28f1"
+      "bytes": 5221,
+      "sha256": "d8380eb20d3f90e55f427db4b11f25c28b23af381574cf242e3bd4901e97090a"
     },
     {
       "path": "tests/api-cross-origin-report.json",
@@ -5346,7 +5346,12 @@
     {
       "path": "tests/distribution.mjs",
       "bytes": 5768,
-      "sha256": "a2fa4ef46b3ff5576457f9e6eaa1c9a0b8da7ba6b920932d164b960151fb8ec5"
+      "sha256": "b57a6d4e7fc43ac791e009e14ac1c89fb35ff6d72c5c54c58f5b8537ed41a92b"
+    },
+    {
+      "path": "tests/document-tools.mjs",
+      "bytes": 14513,
+      "sha256": "f757ea2dbdf8fd5721015932c59db5585086dbc0625ca50fe4d6f348928f4ada"
     },
     {
       "path": "tests/engine.cjs",
@@ -6014,6 +6019,11 @@
       "sha256": "0bc5745af86405aa9f5dd36901b9603e57804478a88f2a73ef029fca32ad04d1"
     },
     {
+      "path": "tests/redact-engine.mjs",
+      "bytes": 18432,
+      "sha256": "3348e5e876c5499909dd27d4eafb96fa1f736b411832987cec4c6d0838cc8f80"
+    },
+    {
       "path": "tests/release-ui-report.json",
       "bytes": 7791,
       "sha256": "a3e1a8be0d9ff9fb28f2a2863091c22f312f61e982856c056a97ce6de5be0856"
@@ -6117,6 +6127,11 @@
       "path": "tests/scan-video.mjs",
       "bytes": 14625,
       "sha256": "935b9f9b31dbd94f0040260c081b8118d887afeaf0c6419bfb2fc7c7be724532"
+    },
+    {
+      "path": "tests/security-worker.mjs",
+      "bytes": 4573,
+      "sha256": "ca3f3b2cdb4bf8776f59b5ccdb74654a7a1901d605da1ad0eff5f363e55fca01"
     },
     {
       "path": "tests/studio-report.json",
