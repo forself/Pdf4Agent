@@ -5996,7 +5996,7 @@
     {
       "path": "tests/privacy-report.json",
       "bytes": 1249,
-      "sha256": "bba57f6e697bdd3d5cbb0e0fe4968235e48055127b2b1f57bfd7130284f5d410"
+      "sha256": "57692761fa8eeb2ebf990848bd1391a144457bc6358fc7cd509f2b18518ae8bc"
     },
     {
       "path": "tests/privacy.mjs",
