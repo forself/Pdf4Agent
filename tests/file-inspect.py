@@ -119,6 +119,47 @@ if file.suffix.lower() == ".pdf":
             for text, marker in zip(page_text, expected):
                 check_text(text, marker)
             check_text(all_text, "繁體中文")
+        elif tool == "redact":
+            require("TOP SECRET" not in all_text and "4281" not in all_text, "redacted text still extractable")
+            check_text(all_text, "PUBLIC HEADER", "VISIBLE FOOTER")
+            require(len(doc) == 1 and sizes == [[600,800]], "page geometry changed")
+        elif tool == "optimize":
+            require(len(doc) == 1 and sizes == [[600,800]], "page geometry changed")
+            check_text(all_text, "PUBLIC HEADER", "TOP SECRET 4281", "VISIBLE FOOTER")
+        elif tool == "sanitize":
+            check_text(all_text, "OFFLINE APPLICATION FORM")
+            require(doc.embfile_count() == 0, "attachments kept")
+            require(doc.metadata.get("title") != "Original advanced verification fixture", "metadata kept")
+            evidence["links"] = len(doc[0].get_links())
+        elif tool == "metadata":
+            require(doc.metadata.get("title") == "UI META 2026" and doc.metadata.get("author") == "UI 作者", "metadata not written")
+            require(len(doc) == 3, "unexpected page count")
+            evidence["metadata"] = {"title": doc.metadata["title"], "author": doc.metadata["author"]}
+        elif tool == "bookmarks":
+            toc = doc.get_toc()
+            require(toc == [[1,"UI Cover",1],[2,"UI Child",2],[1,"UI End",3]], f"unexpected outline {toc}")
+            evidence["outline"] = toc
+        elif tool == "attachments":
+            fixture = (Path(__file__).parent / "fixtures" / "sample.png").read_bytes()
+            require(doc.embfile_count() == 1 and doc.embfile_get(0) == fixture, "attachment missing or altered")
+            for text, label in zip(page_text, ["A1","A2","A3"]):
+                check_text(text, label)
+        elif tool == "layout":
+            require(len(doc) == 1 and sorted(sizes[0]) == [595,842], "expected one A4 sheet")
+            check_text(all_text, "A1", "A2", "A3")
+        elif tool == "resize":
+            require(len(doc) == 3 and all(sorted(s) == [595,842] for s in sizes), "pages not A4")
+            for text, label in zip(page_text, ["A1","A2","A3"]):
+                check_text(text, label)
+        elif tool == "blank-pages":
+            require(len(doc) == 3, "blank page not removed")
+            for text, label in zip(page_text, ["A1","A2","A3"]):
+                check_text(text, label)
+        elif tool == "pdfa":
+            xmp = doc.get_xml_metadata()
+            require("pdfaid" in xmp, "missing PDF/A identification")
+            require(len(doc) == 3, "unexpected page count")
+            evidence["pdfaid"] = re.findall(r"pdfaid:(?:part|conformance)[=>\"']+\s*([0-9A-Za-z]+)", xmp)
         else:
             raise ValueError(f"missing PDF verifier for {tool}")
 elif tool == "pdf-images":
