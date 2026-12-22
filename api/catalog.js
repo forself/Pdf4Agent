@@ -18,15 +18,25 @@ const metadata = {
   delete: ['Delete PDF pages', 'Remove the specified pages; deleting every page is rejected.'],
   rotate: ['Rotate PDF pages', 'Rotate selected pages relative to their current rotation.'],
   watermark: ['Add watermark', 'Overlay text or a supplied PNG/JPEG image on selected PDF pages.'],
-  'page-numbers': ['Add page numbers', 'Add page numbers; {page} and {total} are available in the format string.'],
-  encrypt: ['Encrypt PDF', 'Protect a PDF with an AES-256 opening password; passwords remain in memory.'],
+  'page-numbers': ['Add page numbers', 'Add page numbers; {page} and {total} are available in the format string, and {page:6} / {total:6} zero-pad to that many digits for Bates numbering.'],
+  encrypt: ['Encrypt PDF', 'Protect a PDF with an AES-256 opening password and optional print/change/copy permissions; passwords remain in memory. Permissions are advisory: they depend on the reader honoring them.'],
   decrypt: ['Decrypt PDF', 'Remove PDF encryption using the supplied original password.'],
   compress: ['Raster PDF compression', 'Rebuild rendered pages as JPEG images; text layers, forms and vector objects are lost.'],
   crop: ['Crop PDF view', 'Change displayed crop margins in PDF points; this does not erase hidden page content.'],
   edit: ['Overlay PDF content', 'Place text, an image or a rectangle at a displayed-page percentage position.'],
   sign: ['Place signature image', 'Place a supplied signature image; this is a visual signature, not a certificate signature.'],
+  redact: ['Redaction that keeps the text layer', 'Remove the text, image pixels and vector marks inside rectangles, plus annotations and fields that touch them and every attachment, XFA form and script. The rest of the page stays searchable. Pages that cannot be edited glyph by glyph become images; the result metadata lists them.'],
   'redact-raster': ['Permanent raster redaction', 'Cover a rectangle, then rebuild the page without the original objects or text layer.'],
   repair: ['Repair PDF', 'Use local QPDF WASM to repair readable structural damage.'],
+  optimize: ['Lossless PDF optimization', 'Recompress streams, generate object streams and drop unused resources with local QPDF WASM. Image quality and text are unchanged. If the result is not smaller, the original bytes are returned with a warning. linearize=true writes a fast-web-view file.'],
+  metadata: ['Edit document info', 'Change or clear Title, Author, Subject, Keywords, Creator and Producer. Existing XMP is rewritten to match; clearing removes Info and every XMP packet (ending any PDF/A claim). report holds the values before and after.'],
+  sanitize: ['Remove hidden content', 'Remove JavaScript, open/launch/submit and similar actions, media annotations, attachments, XFA and metadata; links and annotations optionally. The output is re-opened and checked; if a script remains, no file is produced.'],
+  bookmarks: ['Edit bookmarks', 'Replace the outline from one line ("1:Cover; 2:Chapter 1; >3:1.1", each > one level deeper) or a bookmarks array, or remove all bookmarks.'],
+  attachments: ['PDF attachments', 'Extract every embedded file (document attachments and file-attachment annotations) as separate outputs, remove them all, or add one file from attachmentFile. Files are copied, never opened.'],
+  layout: ['N-up and booklet', 'Place 2–16 pages per sheet, or impose a saddle-stitch booklet padded to a multiple of 4 pages. Annotations and form fields are not carried to the new sheets.'],
+  resize: ['Change page size', 'Scale every page to a standard paper size as vectors; annotations and links move with the content.'],
+  'blank-pages': ['Remove blank pages', 'Delete pages with no text, no dark vector marks and few dark image pixels. report.removedPages lists them; removing every page is refused.'],
+  pdfa: ['Convert to PDF/A-2b', 'Fix common issues (scripts, attachments, annotation flags, missing output intent, replaceable non-embedded standard fonts, XMP) and write PDF/A-2b. The output is re-read and self-checked; unfixable problems fail with PDFA_UNSUPPORTED. Formal validation (veraPDF) is not run.'],
   compare: ['Compare two PDFs', 'Produce a visual difference report PDF for exactly two PDFs.'],
   'extract-text': ['Extract PDF text', 'Export the selected text-layer content as UTF-8 text.'],
   'pdf-markdown': ['PDF to Markdown', 'Export inferred text structure as UTF-8 Markdown.'],
@@ -86,7 +96,13 @@ function optionsFor(tool) {
   if (tool.id === 'encrypt') properties.confirmPassword.description = 'Optional API confirmation. If supplied, it must equal password.';
   if (tool.id === 'forms') properties.formValues = { type: 'object', additionalProperties: fieldValue, maxProperties: 10000, default: {}, description: 'Actual AcroForm field names -> values. Discover supported names, choices and types with inspectPdf.' };
   if (tool.id === 'edit') { properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 }; properties.color = { type: 'string', pattern: '^#[0-9a-fA-F]{6}$', default: '#1a1a2e' }; allOf.push({ if: { properties: { kind: { const: 'text' } }, required: ['kind'] }, then: { required: ['text'] } }); }
+  if (tool.id === 'redact') properties.rectangles = { type: 'array', minItems: 1, maxItems: 1000, description: 'Optional list of boxes in the same percentage units as x/y/width/height. Each box applies to its page, or to every page in range when page is omitted. When given, x/y/width/height are ignored.', items: { type: 'object', additionalProperties: false, required: ['x', 'y', 'width', 'height'], properties: { page: { type: 'integer', minimum: 1, description: '1-based page number.' }, x: { type: 'number', minimum: 0, maximum: 100 }, y: { type: 'number', minimum: 0, maximum: 100 }, width: { type: 'number', exclusiveMinimum: 0, maximum: 100 }, height: { type: 'number', exclusiveMinimum: 0, maximum: 100 } } } };
   if (tool.id === 'sign') properties.opacity = { type: 'number', minimum: 0.01, maximum: 1, default: 1 };
+  if (tool.id === 'attachments') properties.attachmentFile.description = 'Any file type, supplied as bytes, to embed as an attachment (maximum 20 MiB). Required when attachmentMode is add. It is stored as-is and never opened.';
+  if (tool.id === 'bookmarks') {
+    const node = { type: 'object', additionalProperties: false, required: ['title', 'page'], properties: { title: { type: 'string', minLength: 1, maxLength: 500 }, page: { type: 'integer', minimum: 1 }, level: { type: 'integer', minimum: 1, maximum: 16, description: 'Optional explicit depth; defaults to the nesting depth.' }, children: { type: 'array', maxItems: 5000, items: { type: 'object' } } } };
+    properties.bookmarks = { type: 'array', minItems: 1, maxItems: 5000, items: node, description: 'Optional tree of bookmarks (title, 1-based page, children). When given, outline is ignored.' };
+  }
   if (tool.id === 'ocr') {
     properties.smartCorrection.description = 'PP handwriting only. Prefer following characters when reranking Chinese candidates and convert to Traditional Chinese. Set false to retain raw OCR, including original character forms.';
     // A single JSON Schema default would mislead callers that fill defaults before sending a job.
@@ -126,7 +142,7 @@ function optionsFor(tool) {
   const schema = { type: 'object', additionalProperties: false, properties, ...(required.length ? { required } : {}), ...(allOf.length ? { allOf } : {}) };
   return schema;
 }
-function outputTypes(tool) { if (tool === 'pdf-images') return ['image/png', 'image/jpeg']; if (tool === 'extract-text') return ['text/plain']; if (tool === 'pdf-markdown') return ['text/markdown']; if (tool === 'pdf-docx') return [mimeByInput.docx[0]]; if (tool === 'pdf-xlsx') return [mimeByInput.xlsx[0]]; if (tool === 'pdf-pptx') return [mimeByInput.pptx[0]]; return ['application/pdf']; }
+function outputTypes(tool) { if (tool === 'attachments') return ['application/pdf', 'application/octet-stream']; if (tool === 'pdf-images') return ['image/png', 'image/jpeg']; if (tool === 'extract-text') return ['text/plain']; if (tool === 'pdf-markdown') return ['text/markdown']; if (tool === 'pdf-docx') return [mimeByInput.docx[0]]; if (tool === 'pdf-xlsx') return [mimeByInput.xlsx[0]]; if (tool === 'pdf-pptx') return [mimeByInput.pptx[0]]; return ['application/pdf']; }
 function translationOperation() {
   const languages = ['zh-Hant', 'en', 'ja'];
   const optionsSchema = {

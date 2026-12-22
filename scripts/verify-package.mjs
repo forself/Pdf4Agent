@@ -236,7 +236,7 @@ for (const entry of release.files.filter(e=>e.path.startsWith('portable/') && e.
   }
 }
 if (!classicWorker) throw Error('Missing classic PDF.js worker attribution or modification notice');
-if(!api.pass||api.tools.length!==catalog.tools.length||catalog.tools.some(t=>!api.tools.some(r=>r.id===t.id&&r.pass)))throw Error('Static API output coverage differs from the catalog');
+if(!api.pass||new Set(api.tools.map(t=>t.id)).size!==catalog.tools.length||catalog.tools.some(t=>!api.tools.some(r=>r.id===t.id&&r.pass)))throw Error('Static API output coverage differs from the catalog');
 const crossOrigin=await json('tests/api-cross-origin-report.json');
 if(!crossOrigin.pass || !crossOrigin.checks.length || crossOrigin.checks.some(c=>c.pass!==true))throw Error('Failed cross-origin API integration report');
 const mcp=await json('tests/mcp-verification-report.json');

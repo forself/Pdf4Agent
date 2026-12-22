@@ -28,6 +28,7 @@ const output=path.join(repo,'output/file-ui',new Date().toISOString().replace(/[
 await mkdir(output,{recursive:true});
 const simple='sample-three-pages.pdf', advanced='advanced-source.pdf', source='reverse-office-source.pdf';
 const password='Local-ui-2026';
+const blankFixture='blank-page-fixture.pdf', generated=new Set(['password-fixture.pdf',blankFixture]);
 const scenarios = [
   ['merge',[simple,'sample-two-pages.pdf']],
   ['split',simple,{splitMode:'every',every:2}],
@@ -49,6 +50,13 @@ const scenarios = [
   ['scan',['advanced-ocr.png','sample.jpg'],{paper:'A4',orientation:'portrait',margin:20}],
   ...['docx','xlsx','pptx'].map(ext=>[ext+'-pdf','office-sample.'+ext,{officeMode:'light'}]),
   ...['docx','xlsx','pptx'].map(ext=>['pdf-'+ext,source,{range:'3,1',ocrMode:'off'}]),
+  ['redact',advanced,{x:10,y:18,width:60,height:12,scale:'1'}],
+  ['optimize',advanced], ['sanitize','advanced-form.pdf'],
+  ['metadata',simple,{title:'UI META 2026',author:'UI 作者'}],
+  ['bookmarks',simple,{outline:'1:UI Cover; >2:UI Child; 3:UI End'}],
+  ['attachments',simple,{attachmentMode:'add',attachmentFile:'sample.png'}],
+  ['layout',simple,{layoutMode:'nup',perSheet:'4'}], ['resize',simple,{paper:'A4'}],
+  ['blank-pages',blankFixture], ['pdfa',simple],
 ];
 const ids=scenarios.map(([id])=>id);
 for (const id of requested) assert.ok(ids.includes(id),'Unknown tool: '+id);
@@ -103,7 +111,7 @@ async function contextAt(mobile=false) {
 }
 async function field(page,name,value) {
   const input=page.locator('[name="'+name+'"]').first();
-  if(name==='signatureImage') {
+  if(name==='signatureImage' || name==='attachmentFile') {
     await input.setInputFiles(path.join(fixtures,value));
     return;
   }
@@ -139,7 +147,7 @@ async function rendered(page,tool){
 async function exercise(page,[tool,inputFiles,options={}],suffix=''){
   if(await page.locator('#workspace').isVisible())await page.locator('#backBtn').click();
   await page.locator('[data-tool="'+tool+'"]').click();
-  const files=(Array.isArray(inputFiles)?inputFiles:[inputFiles]).map(name=>path.join(name==='password-fixture.pdf'?output:fixtures,name));
+  const files=(Array.isArray(inputFiles)?inputFiles:[inputFiles]).map(name=>path.join(generated.has(name)?output:fixtures,name));
   await page.locator('#fileInput').setInputFiles(files);
   await page.waitForFunction(n=>document.querySelectorAll('#fileList .file-row').length===n&&!document.getElementById('fileInput').disabled,files.length);
   if(tool==='reorder')await page.locator('#reverseBtn').click();
@@ -198,6 +206,9 @@ try{
   if(!requested.size||requested.has('decrypt'))python(['-c',
     "import fitz,sys; d=fitz.open(sys.argv[1]); d.save(sys.argv[2],encryption=fitz.PDF_ENCRYPT_AES_256,user_pw=sys.argv[3],owner_pw='test-owner-password')",
     path.join(fixtures,simple),path.join(output,'password-fixture.pdf'),password]);
+  if(!requested.size||requested.has('blank-pages'))python(['-c',
+    "import fitz,sys; d=fitz.open(sys.argv[1]); d.new_page(1,width=320,height=440); d.save(sys.argv[2])",
+    path.join(fixtures,simple),path.join(output,blankFixture)]);
   browser=await chromium.launch({channel:browserChannel,ignoreDefaultArgs:['--allow-file-access-from-files']});
   report.browser={channel:browserChannel,version:browser.version()};
   const versionTab=await browser.newPage();
