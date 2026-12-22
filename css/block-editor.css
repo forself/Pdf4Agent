@@ -1,0 +1,84 @@
+/* A guide lives in the same scaling surface as the rendered output page. */
+#workspace :is(#blockModes,#blockToolbar,#blockStage,#blockLayer,#blockInspector)[hidden] {display:none!important}
+#workspace[data-block-edit] :is(#sourcePanel,.work-shortcut),
+#workspace[data-block-edit] #toolOptions>:not([data-field=outputName]) {display:none!important}
+#workspace[data-block-edit] #dropzone:has(~#fileList .file-row) {min-height:92px;padding:10px}
+#workspace[data-block-edit] #dropzone:has(~#fileList .file-row) :is(.upload-icon,#fileHint) {display:none}
+#workspace #blockModes {width:max-content;max-width:100%;margin-bottom:18px}
+#workspace :is(.block-switch,.block-row,.block-buttons) {display:flex;align-items:center;min-width:0;flex-wrap:wrap;gap:6px}
+#workspace .block-row {justify-content:space-between;gap:4px 10px}
+#workspace .block-switch {padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:11px;flex-wrap:nowrap}
+#workspace :is(#blockModes,#blockInspector,#blockToolbar) button {
+  touch-action:manipulation;justify-content:center;min-height:42px!important;min-width:42px!important;white-space:normal;
+  padding:7px 11px!important;border-radius:8px!important;font-size:14px!important;line-height:1.4!important
+}
+#workspace :is(#blockModes,#blockInspector) .block-switch button,
+#workspace #blockModes button {flex:1 1 auto;border-color:transparent!important}
+#workspace #blockModes button {font-weight:650;font-size:15px!important;padding-inline:18px!important}
+#workspace .block-switch button[aria-pressed=true],#workspace #blockArea[aria-pressed=true] {
+  background:var(--soft)!important;color:var(--accent)!important;box-shadow:0 1px 3px #10272916
+}
+#workspace #blockToolbar {margin:0 0 10px}
+#workspace #blockToolbar .block-row+.block-row {margin-top:6px}
+#workspace #blockToolbar :is(#blockUndo,#blockRedo) {border-color:transparent!important;padding:4px 7px!important}
+#workspace #blockToolbar :is(#blockPlus,#blockMinus) {padding:0!important;font-size:20px!important}
+#workspace #blockToolbar .block-scale {min-width:25px;text-align:center;color:var(--hint);font-size:14px}
+#workspace #blockStatus {color:var(--accent);margin:0;flex:1 1 130px}
+#workspace[data-block-edit] #resultPreview {display:block;overflow:auto;padding:8px;max-height:74dvh;scrollbar-gutter:auto;overscroll-behavior:contain}
+#workspace #blockStage {position:relative;isolation:isolate;width:100%;-webkit-user-select:none;user-select:none}
+#workspace #blockStage img {width:100%;height:auto;pointer-events:none;max-height:none;object-fit:fill}
+#blockLayer {position:absolute;inset:0;pointer-events:none}
+#workspace #blockLayer button.block-hit {
+  display:block;position:absolute!important;border:1px solid #017668a8!important;background:#1fb8b011!important;
+  box-sizing:border-box;pointer-events:auto;padding:0!important;min-width:0!important;min-height:0!important;
+  max-width:none!important;max-height:none!important;outline-offset:1px!important;margin:0!important;
+  border-radius:2px!important;overflow:hidden;color:transparent!important;font-size:0!important;
+  box-shadow:none!important;touch-action:manipulation;transform:none!important;z-index:2
+}
+#workspace #blockLayer button.block-hit>* {display:none!important}
+#workspace #blockLayer button.block-hit[data-block-kind=image] {z-index:1;border-color:#2850aa!important;background:#315ee309!important}
+#workspace #blockLayer button.block-hit[data-block-edited=true] {border:2px solid #008769!important}
+#workspace #blockLayer button.block-hit:is(:hover,:focus-visible,[aria-pressed=true]) {outline:2px solid #cf500c!important;background:#f39c321e!important}
+#workspace #blockStage.drawing {touch-action:none;cursor:crosshair}
+#workspace #blockStage.drawing .block-hit {pointer-events:none!important}
+#blockLayer .block-rect {position:absolute;z-index:3;pointer-events:none;outline:2px solid #bd4a0c;box-shadow:0 0 0 3px white}
+#workspace #blockLayer [data-grip] {
+  position:absolute;pointer-events:auto;touch-action:none;display:grid;place-items:center;
+  color:white!important;background:#974111!important;border:2px solid white!important;
+  min-width:30px!important;width:30px!important;height:30px!important;min-height:30px!important;
+  font:18px/1 system-ui!important;box-shadow:0 1px 5px #13170b44;border-radius:8px!important;padding:0!important
+}
+#workspace #blockLayer [data-grip=move] {cursor:move;left:-6px;top:-14px}
+#workspace #blockLayer [data-grip=resize] {cursor:nwse-resize;right:-6px;bottom:-14px}
+#workspace #blockInspector {scroll-margin-top:12px;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--line);min-width:0;overflow-wrap:anywhere}
+#workspace #blockInspector .block-lead {font-weight:600;line-height:1.5;color:var(--ink);margin:0 0 8px}
+#workspace #blockInspector .block-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+#workspace #blockInspector :is(.block-field,.block-detail,.text-input-container,[data-bricks-mounted]) {min-width:0;max-width:100%}
+#workspace #blockInspector .block-label {display:block;margin:12px 0 6px;color:var(--ink);font-size:14px;font-weight:600}
+#workspace #blockInspector :is(input,textarea) {width:100%;max-width:100%;min-width:0;min-height:42px;font-size:16px;box-sizing:border-box}
+#workspace #blockInspector textarea {min-height:90px;max-height:230px;resize:vertical}
+#workspace #blockInspector input[type=color] {border-radius:7px;border:1px solid var(--line);background:var(--paper);padding:4px;cursor:pointer}
+#workspace #blockInspector input[type=file] {font-size:14px}
+#workspace #blockInspector .block-filename {color:var(--hint);font-size:13px}
+#workspace #blockInspector summary {cursor:pointer;font-size:14px;line-height:1.5;padding:12px 0;color:var(--accent);font-weight:600}
+#workspace #blockInspector .block-placement {margin-top:8px}
+#workspace #blockInspector .block-main {margin-top:8px}
+#workspace #blockInspector #blockApply {background:var(--accent)!important;color:var(--paper)!important;flex:1}
+#workspace #blockInspector .block-extra {margin-top:4px}
+#workspace #blockInspector .block-extra button {border-color:transparent!important;padding-inline:6px!important}
+#workspace #blockInspector :is(#blockDelete,.block-error) {color:var(--cl-danger)!important}
+#workspace #blockInspector .block-warning {background:var(--surface);border-inline-start:3px solid #c57a27;padding:9px 12px}
+#workspace #blockInspector :is(.block-warning,.block-error) {font-size:14px;line-height:1.55;margin:6px 0}
+#workspace #blockInspector .block-error:empty {display:none}
+#blockInspector .block-list-title {font-size:15px;margin:12px 0 4px}
+#blockInspector .block-list {max-height:220px;overflow:auto}
+#blockInspector .block-list .block-row {font-size:14px;border-top:1px solid var(--line);padding-block:6px}
+@media(max-width:600px){
+  #workspace #blockModes {width:100%}
+  #workspace :is(#blockModes,#blockInspector,#blockToolbar) button {padding-inline:7px!important;font-size:13px!important}
+  #workspace[data-block-edit] #previewPanel {padding:12px}
+  #workspace[data-block-edit] #resultPreview {padding:5px;max-height:65dvh}
+  #workspace #blockLayer [data-grip] {min-width:34px!important;min-height:34px!important}
+}
+#workspace #blockInspector .block-caption {min-width:0;flex:1}
+#workspace #blockInspector .block-line {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--hint);font-size:13px}

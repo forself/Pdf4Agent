@@ -1,6 +1,6 @@
 {
-  "version": "1.22.0",
-  "browser": "159.0.8154.58",
+  "version": "1.23.0",
+  "browser": "159.0.8154.108",
   "handwriting": true,
   "checks": [
     "batch ZIP with no errors",
