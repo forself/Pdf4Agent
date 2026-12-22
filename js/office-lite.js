@@ -94,6 +94,9 @@
     // The static upstream CFF font supports real subsetting, including correct
     // Unicode mappings for mixed CJK and digits, without a document-size font.
     doc.registerFontkit(global.fontkit); const cjk = await doc.embedFont((await fontBytesPromise).slice(), { subset: true });
+    // Hidden or skipped text may be all that needs this font. The CFF subset
+    // writer requires a non-empty character set, or saving never finishes.
+    cjk.encodeText(' ');
     fontProgress(1);
     return { ...standard, cjk };
   }
@@ -175,8 +178,16 @@
     // A text box sits inside a run, so an outer hidden run hides it as well.
     return node => { for (let item = node; item && item.localName !== 'body'; item = item.parentNode) if (item.localName === 'r' && hiddenRun(item)) return true; return false; };
   }
+  /** Word stores a text box twice: for new versions (Choice) and for old ones (Fallback).
+      Keep the first copy with content, or its text and pictures come out twice. */
+  function singleCopies(root) {
+    for (const node of descendants(root, 'AlternateContent')) {
+      const copies = Array.from(node.children), kept = copies.find(copy => find(copy, 'r') || find(copy, 't'));
+      if (kept) for (const copy of copies) if (copy !== kept) copy.remove();
+    }
+  }
   async function docx(context) {
-    const root = await context.pkg.xml('word/document.xml', true), body = find(root, 'body'); ensure(body, context); const relations = await context.pkg.relationships('word/document.xml');
+    const root = await context.pkg.xml('word/document.xml', true), body = find(root, 'body'); ensure(body, context); singleCopies(body); const relations = await context.pkg.relationships('word/document.xml');
     context.fonts = await fonts(context, text(body)); const section = descendants(body, 'sectPr').at(-1), sizeNode = find(section, 'pgSz'), margins = find(section, 'pgMar'); const size = pageSize([number(sizeNode, 'w', 11906) / 20, number(sizeNode, 'h', 16838) / 20], context.options, context);
     const edges = { left: number(margins, 'left', 1080) / 20, right: number(margins, 'right', 1080) / 20, top: number(margins, 'top', 1080) / 20, bottom: number(margins, 'bottom', 1080) / 20 }; ensure(Object.values(edges).every(value => value >= 0) && edges.left + edges.right < size[0] - 36 && edges.top + edges.bottom < size[1] - 36, context, 'paper');
     const flow = new Flow(context, size, edges), blocks = Array.from(body.children); let supported = 0;
@@ -193,7 +204,12 @@
           if (child.localName === 't') runs.push({ ...format, text: safeText(child.textContent, context) });
           else if (child.localName === 'tab') runs.push({ ...format, text: '    ' });
           else if (child.localName === 'br') { if (attr(child, 'type') === 'page') { if (runs.length) { flow.paragraph(runs, { after: 0 }); runs.length = 0; } flow.next(); } else runs.push({ ...format, text: '\n' }); }
-          else if (child.localName === 'drawing' || child.localName === 'pict') { if (runs.length) { flow.paragraph(runs, { after: 4 }); runs.length = 0; } const blip = find(child, 'blip'), relation = relations.get(attr(blip, 'embed')), embedded = await image(context, relation?.path); if (embedded) { const extent = find(child, 'extent'); flow.drawImage(embedded, number(extent, 'cx', embedded.width * EMU * 0.75) / EMU, number(extent, 'cy', embedded.height * EMU * 0.75) / EMU); supported++; } }
+          else if (child.localName === 'drawing' || child.localName === 'pict') { if (runs.length) { flow.paragraph(runs, { after: 4 }); runs.length = 0; }
+            // The runs inside a text box print its text and pictures themselves. What they cannot print still needs the note below.
+            const boxes = descendants(child, 'txbxContent'), own = name => descendants(child, name).find(item => !boxes.some(box => descendants(box, name).includes(item))), blip = own('blip');
+            const lost = own('imagedata') || find(child, 'object') || descendants(child, 'textpath').some(path => attr(path, 'string')) || descendants(child, 'fill').some(fill => relationId(fill) && attr(fill, 'type') !== 'pattern');
+            if (boxes.length && !blip && !lost) continue;
+            const relation = relations.get(attr(blip, 'embed')), embedded = await image(context, relation?.path); if (embedded) { const extent = find(child, 'extent'); flow.drawImage(embedded, number(extent, 'cx', embedded.width * EMU * 0.75) / EMU, number(extent, 'cy', embedded.height * EMU * 0.75) / EMU); supported++; } }
         }
       }
       flow.paragraph(runs, { align, indent, before: number(spacing, 'before', 0) / 20, after: number(spacing, 'after', 140) / 20 }); supported++;

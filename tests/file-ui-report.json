@@ -1,7 +1,7 @@
 {
   "suite": "direct-file-offline-ui",
   "version": "1.25.0",
-  "started": "2026-12-22T11:13:24.341Z",
+  "started": "2026-12-22T14:15:59.951Z",
   "entryProtocol": "file:",
   "networkOffline": true,
   "networkRequests": [],
@@ -50,7 +50,7 @@
         {
           "name": "sample-three-pages_merge.pdf",
           "bytes": 2208,
-          "sha256": "0a37f1053375fb51108bf08bd57ab98ebe1c9ecedb197a95654edc5eb1deca2b",
+          "sha256": "f93d378f98b028548c331c3cf4bf6460d36fe26481242499b7255bb255c22895",
           "verification": {
             "pages": 5,
             "sizes": [
@@ -132,8 +132,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_split_001.pdf",
-          "bytes": 1287,
-          "sha256": "94c3f50252d5b434a7cf206a5bf44ae8247f910c00708e7547cac9e95ae81eb6",
+          "bytes": 1286,
+          "sha256": "ac055a2ab52721670b3e394d72f26e17fec2f6fe304a8388aa89d761ed706dd9",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -155,7 +155,7 @@
         {
           "name": "sample-three-pages_split_002.pdf",
           "bytes": 973,
-          "sha256": "7f86d82fd0fae7f2c80f74f2e489bdc7ed53f1b0bb8fa9a59a0806c421060aae",
+          "sha256": "3341128a54bce1b2af7ac5c9dbf6863228d4fc2708582d9b8816912356d23eb6",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -217,8 +217,8 @@
       "outputs": [
         {
           "name": "sample_images.pdf",
-          "bytes": 10443,
-          "sha256": "532d4f9b49b137e9fdaf9add398d89a7cf08c303eff3edb3af9f57d3dac47eb0",
+          "bytes": 10444,
+          "sha256": "e65a54c8b9c27a7fad9a044c09aedaadfa999a2fee6997dd784bb530de6e0bae",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -335,8 +335,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_extract.pdf",
-          "bytes": 1292,
-          "sha256": "e97aad114953936a8e169de8bfb3be425d1b7cdc2439e9f43961db8bf709d473",
+          "bytes": 1291,
+          "sha256": "18d67b9d9f40f71aed5ee17ff4ee3becf5c047605a1b6c900fcbf0e2114b0310",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -402,7 +402,7 @@
         {
           "name": "sample-three-pages_reorder.pdf",
           "bytes": 1600,
-          "sha256": "b8f6002d0df9bf4ab33ce582272a5cabd8a6f3e7f67a340eac86bded3ee6e299",
+          "sha256": "a14747e22dedc029d77fd0ee8c3ddfa04dd5867480ea6da9bfd9912fd518ad76",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -472,8 +472,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_delete.pdf",
-          "bytes": 1293,
-          "sha256": "b0111fab7e895f6c39ade63a0e760b028a2c9626c1b150a6d1a8a7abe9847635",
+          "bytes": 1292,
+          "sha256": "7a3b987934434998d7929a59c78126046c3ce5b09fbe55cda09a74332fba2cd8",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -539,7 +539,7 @@
         {
           "name": "sample-three-pages_rotate.pdf",
           "bytes": 1641,
-          "sha256": "94fc15bec85d601b4a47eeadff430c2b51e80c30d40a400625969c8786df2574",
+          "sha256": "9efe70db0367570d02ac64737b1f413ead233747b4c983b6cdb9735dabeb3c82",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -612,7 +612,7 @@
         {
           "name": "sample-three-pages_watermark.pdf",
           "bytes": 28402,
-          "sha256": "8557d7149208a404794ea3c47877b37a49618177ae2d3f1bcf8234557a0578f1",
+          "sha256": "c162f96d47c56d4e5963f7a77e15a8a13f9ec858fcdc7ec577209e00af995872",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -683,8 +683,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_page-numbers.pdf",
-          "bytes": 2508,
-          "sha256": "fd628b59bbd4fa2ab544ba0e8a35324f53ca4a668ed11381719e2bc0ecfab2a7",
+          "bytes": 2510,
+          "sha256": "ab7e9033aa33c5598c5f1433c865a0a29a79979979c8c39a1c303b580ee8efe5",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -755,7 +755,7 @@
         {
           "name": "sample-three-pages_encrypt.pdf",
           "bytes": 2495,
-          "sha256": "f3b4960cffe4582513814e2e50b901e341ffe44b1c5579c326ae73652f923ae1",
+          "sha256": "24e4ca950d6c016233a43c8b18236e0dea694d3972e7c36263b9776a2ed10943",
           "verification": {
             "encryption": "Standard V5 R6 256-bit AES",
             "pages": 3,
@@ -827,7 +827,7 @@
         {
           "name": "password-fixture_decrypt.pdf",
           "bytes": 2676,
-          "sha256": "1a96e7f7d14ee548295e53aa64a0668cd6741a6ddc11c8615a080807379e0034",
+          "sha256": "dbffb45cdba1b33b05dfe9fa0d8ab7cfe4e517d3bb8ee00e237e03c969a743d9",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -961,7 +961,7 @@
         {
           "name": "advanced-source_compress.pdf",
           "bytes": 9209,
-          "sha256": "1ed48262ba2cd6508c20a0a59c5480b87048e767edef82c7bf30c89e6b52c895",
+          "sha256": "e23e8c564dc32064891c359f51420532c005180cf6732cb4c0a510ac5244017b",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1019,7 +1019,7 @@
         {
           "name": "advanced-missing-eof_repair.pdf",
           "bytes": 1195,
-          "sha256": "b0fcbb00c0b5b7fb5df22a7e6cb42d85d92e2a414ccf85d2573ab1a825ba5c88",
+          "sha256": "6bd7681c33a3df7a0481febb0bee8f30a08f48fca0a77a88456d55281f87af76",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1082,7 +1082,7 @@
         {
           "name": "advanced-source_edit.pdf",
           "bytes": 27809,
-          "sha256": "3e21684aa7c1e4ad78620b29506558c11910a16cda63849aa2d0b5bb483be1fa",
+          "sha256": "5fb471070dc35361b4c444528422394da956ed6428c71f186a71ca57af2d6cbe",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1207,7 +1207,7 @@
         {
           "name": "advanced-source_redact-raster.pdf",
           "bytes": 6630,
-          "sha256": "631d16dcc09cd1f357da80f01d6efb5affb7fa20a6e07b2fbecbd310dc100aff",
+          "sha256": "bed79168863ff32f0bd6fd43c91edac1a31d7e625a906f72489ee1fb57547372",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1269,8 +1269,8 @@
       "outputs": [
         {
           "name": "advanced-source_compare.pdf",
-          "bytes": 58986,
-          "sha256": "48ccb6e4eb63822be203455760c1ade36d897de1aa403ecbcd26199511d32409",
+          "bytes": 58932,
+          "sha256": "cd5c7db5e08c6b47fdb4cd2fdc978a89f83205782679d79460fc1759fa49b84d",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1439,7 +1439,7 @@
         {
           "name": "advanced-form_forms.pdf",
           "bytes": 31217,
-          "sha256": "b9639e8b891eea094eab53b13686a66a81fa2d709b5dc4d8588e3e22d1eb1d6f",
+          "sha256": "c1429913c9503b3c5c01f6464dd7121a57df1e697d93c5cac2701237a138ccb2",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1502,7 +1502,7 @@
         {
           "name": "advanced-scan_ocr.pdf",
           "bytes": 35747,
-          "sha256": "b081ffa99e97529729cb11f52f5dad9e9d798b62bc150a2d577eacc636d59ad6",
+          "sha256": "4a49eb2d14ae093bef36dfa72a3e2df25339956c149f47482f1ba9f1ebcba518",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1565,7 +1565,7 @@
         {
           "name": "advanced-local_html.pdf",
           "bytes": 7257,
-          "sha256": "297088b73f2d3e65bda065aab50e5c92e5ee0d8b0d6fd95c0d6e599376c23cdc",
+          "sha256": "94f996cf37e5d76dab87592a54366816fb7b29936e168d47481f3ac2fdcfa8c6",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1625,8 +1625,8 @@
       "outputs": [
         {
           "name": "advanced-ocr_scan.pdf",
-          "bytes": 93736,
-          "sha256": "f2d8f422dcc782e552db4a57a12c67748692fdf3e65a19ba2755cc685f8a3dac",
+          "bytes": 93737,
+          "sha256": "6344c79d0cd107fce60cdd0cb77063ce3e212af85e07e8643a1dd6492eefc912",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1687,8 +1687,8 @@
       "outputs": [
         {
           "name": "office-sample_docx-pdf.pdf",
-          "bytes": 34969,
-          "sha256": "19b7b0fde50208b2999d21b02fd7480fc9cb0b7c8128a3011d5bec910dc8b127",
+          "bytes": 35051,
+          "sha256": "39baeb94794bf177484a5ef551ec6a0730fda19be4924b30a7f5fdc88a40d1ac",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1754,8 +1754,8 @@
       "outputs": [
         {
           "name": "office-sample_xlsx-pdf.pdf",
-          "bytes": 29785,
-          "sha256": "38fd85cef32aeb7c16b9d8a459b7f4f9e0803bb3015c0f22902f9e293ecaa80f",
+          "bytes": 29883,
+          "sha256": "e161bbe8b186a2e31cedc242f513e7596df788125ad0f13ed9ecc5998eafab0d",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1821,8 +1821,8 @@
       "outputs": [
         {
           "name": "office-sample_pptx-pdf.pdf",
-          "bytes": 35194,
-          "sha256": "dd44c6be25266b909a82e11b9d2ec8d56e3e1f3814896da6db87150f95b1c011",
+          "bytes": 35280,
+          "sha256": "10be19731734edbcb5ccab8bea1a1a5c2452fa1e2817593d8cc9e813d6a1164d",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1888,8 +1888,8 @@
       "outputs": [
         {
           "name": "reverse-office-source_pdf-docx.docx",
-          "bytes": 4544,
-          "sha256": "55a11cadcf4e873a0272de9f4f23a3925ba1589742f9deadaa48e0ba44f555b7",
+          "bytes": 4545,
+          "sha256": "a88b2c12da32bc660fc28ab5d18d640fcb1da1873dee415df61918224e7840da",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -1944,8 +1944,8 @@
       "outputs": [
         {
           "name": "reverse-office-source_pdf-xlsx.xlsx",
-          "bytes": 4766,
-          "sha256": "f8e3809beb41b05580b564acba7642d7f919053ca16875104861a4a287fe6391",
+          "bytes": 4767,
+          "sha256": "39aed5647aaa3925b1f5d9730c732efc16654c0ae3fe772b04bd733b9084bd73",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -2001,7 +2001,7 @@
         {
           "name": "reverse-office-source_pdf-pptx.pptx",
           "bytes": 23657,
-          "sha256": "8b226d636f83402a3d17899fa1fddc9a70a1efde90c756a7284e6e50e1f058d1",
+          "sha256": "343497caab62707e173ec998ef216c2086f2a94263aa88a70eae582a3a4334ba",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -2246,7 +2246,7 @@
         {
           "name": "sample-three-pages_metadata.pdf",
           "bytes": 1652,
-          "sha256": "b452afeb73da99307cd654eb4d2c660e36b65ace369f988943345560a6b334ef",
+          "sha256": "07b434bb03bbc27fe37a7a80bd607660601447781997ddbb4f9d52a649c78d9e",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2399,7 +2399,7 @@
         {
           "name": "sample-three-pages_attachments.pdf",
           "bytes": 3132,
-          "sha256": "6e0d0587ab45d5ad8a0c3b1467e8edc002e52ae71028892006145fe3bac1c4a0",
+          "sha256": "5e6b7115a5f8d987f30aa3f10b9b6035f28bf25be51a353061ae2cc676994ce8",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2472,7 +2472,7 @@
         {
           "name": "sample-three-pages_layout.pdf",
           "bytes": 3435,
-          "sha256": "8e6bbd9d8b35a3add9a95cabaaec8c60773896547c805c859ff4895c98240b6c",
+          "sha256": "7d879d50967f33e5acde3515738cb4c18dc3fe33f49e0c14f02a477b3f403f37",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -2606,7 +2606,7 @@
         {
           "name": "blank-page-fixture_blank-pages.pdf",
           "bytes": 1745,
-          "sha256": "58d8ed6c21aa732ad510772800aed692bed842b1268dae606c7eb8402582b014",
+          "sha256": "d2d5a865376fd04b31d61a321cf7b24dcb49aad11dea973615e2df2585231fdc",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2677,7 +2677,7 @@
         {
           "name": "sample-three-pages_pdfa.pdf",
           "bytes": 99424,
-          "sha256": "e25e287b8263a096dcc8237a3011615f95f2f2cfb879264ea16494003798b1e2",
+          "sha256": "ca02fc0c006a0efa0d61548e2e0831ac4846de95c8886f204ef909432ae7f78c",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2899,7 +2899,7 @@
         {
           "name": "advanced-local_html.pdf",
           "bytes": 7257,
-          "sha256": "cb30407b1ab7e7acd81458d9111239d2ca26315d92c2e694965414dce0dadbcb",
+          "sha256": "2946565feb19787a01ad5b40f64e09c68972263ef9d80b4ce90a4125d496dc2a",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -3082,7 +3082,7 @@
         {
           "name": "sample-three-pages_merge.pdf",
           "bytes": 2208,
-          "sha256": "1a1bc7ed5fbcb6b743e52bfb41948b0b4600efdb7a5110f921419049516f345a",
+          "sha256": "b937a4f99f362c8d419fae40bec032ad0f0c86e1bb47030f453319b97a2a3ecd",
           "verification": {
             "pages": 5,
             "sizes": [
@@ -3145,11 +3145,11 @@
       "lib/"
     ],
     "count": 1246,
-    "sha256": "51212bb42ca0a342e279b4b2622bba0f349eecfc4a7769abb9d0e1c5ad6ab119"
+    "sha256": "c2362ffc54d6f62c0d2aba91851749c50a8840b27e5874cb7f640d09c3a55cda"
   },
   "browser": {
     "channel": "chrome",
     "version": "159.0.8154.108"
   },
-  "finished": "2026-12-22T11:15:52.594Z"
+  "finished": "2026-12-22T14:18:46.900Z"
 }

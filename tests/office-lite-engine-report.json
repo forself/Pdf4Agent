@@ -5,7 +5,7 @@
     {
       "format": "docx",
       "pass": true,
-      "bytes": 34454,
+      "bytes": 35052,
       "warnings": [
         "Light mode reflows paragraphs, tables and PNG/JPG images. Original fonts, headers, footers, floating objects, columns and advanced formatting may differ."
       ],
@@ -16,8 +16,8 @@
             595.3,
             841.9
           ],
-          "text": "DOCX ORIGINAL TEST 2026  Document body generated locally.  繁體中文   測試  ITEM   VALUE  ALPHA   42",
-          "ink": 25103,
+          "text": "DOCX ORIGINAL TEST 2026  Document body generated locally.  繁體中文   日本語   測試  ITEM   VALUE  ALPHA   42",
+          "ink": 25329,
           "colored": 29250,
           "cjkInk": 308
         },
@@ -37,7 +37,7 @@
     {
       "format": "xlsx",
       "pass": true,
-      "bytes": 29249,
+      "bytes": 29883,
       "warnings": [
         "Light mode converts worksheets, cells and merged ranges. Formulas use stored cached values without recalculation. Charts, drawings and advanced print settings are omitted."
       ],
@@ -48,8 +48,8 @@
             841.89,
             595.28
           ],
-          "text": "Summary  A   B  OFFLINE WORKBOOK 2026  ALPHA   42  BETA   84  TOTAL   126  繁體中文   報表",
-          "ink": 2034,
+          "text": "Summary  A   B  OFFLINE WORKBOOK 2026  ALPHA   42  BETA   84  TOTAL   126  繁體中文   日本語   報表",
+          "ink": 2234,
           "colored": 0,
           "cjkInk": 269
         },
@@ -69,7 +69,7 @@
     {
       "format": "pptx",
       "pass": true,
-      "bytes": 34578,
+      "bytes": 35281,
       "warnings": [
         "Light mode converts slide text, PNG/JPG images and basic shapes. Master decorations, animations, charts, SmartArt and advanced effects may be omitted.",
         "Some advanced layout or objects were simplified."
@@ -81,9 +81,9 @@
             959.9999212598424,
             540
           ],
-          "text": "SLIDE ONE  PPTX ORIGINAL TEST 2026  繁體中文   簡報  ALPHA 42",
-          "ink": 48393,
-          "colored": 92726,
+          "text": "SLIDE ONE  PPTX ORIGINAL TEST 2026  繁體中文   日本語   簡報  ALPHA 42",
+          "ink": 49192,
+          "colored": 93461,
           "cjkInk": 1111
         },
         {
@@ -92,9 +92,9 @@
             959.9999212598424,
             540
           ],
-          "text": "SLIDE TWO  PPTX ORIGINAL TEST 2026  繁體中文   簡報  BETA 84",
-          "ink": 7901,
-          "colored": 31838,
+          "text": "SLIDE TWO  PPTX ORIGINAL TEST 2026  繁體中文   日本語   簡報  BETA 84",
+          "ink": 8700,
+          "colored": 32573,
           "cjkInk": 1111
         }
       ]
@@ -127,6 +127,10 @@
     },
     {
       "name": "mixed-CJK-ASCII-numeric-cell",
+      "pass": true
+    },
+    {
+      "name": "text-box-once-and-unused-CJK-font",
       "pass": true
     }
   ],

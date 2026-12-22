@@ -20,6 +20,7 @@ class Element {
   get textContent() { return this.nodes.map(node => typeof node === 'string' ? node : node.textContent).join(''); }
   getElementsByTagName(name) { return this.children.flatMap(node => [...(name === '*' || node.localName === name ? [node] : []), ...node.getElementsByTagName(name)]); }
   getElementsByTagNameNS(_, name) { return this.getElementsByTagName(name); }
+  remove() { this.parentNode.nodes = this.parentNode.nodes.filter(node => node !== this); }
 }
 globalThis.DOMParser = class {
   parseFromString(source) {
@@ -39,14 +40,14 @@ for (const file of ['vendor/jszip.min.js', 'vendor/pdf-lib.min.js', 'vendor/font
 const pdfjs = await import(pathToFileURL(path.join(root, 'vendor/pdfjs/pdf.mjs')).href);
 const asset = dir => path.join(root, 'vendor/pdfjs', dir).split(path.sep).join('/') + '/';
 
-const NS = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"';
+const NS = 'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w16se="http://schemas.microsoft.com/office/word/2015/wordml/symex"';
 const rels = list => '<Relationships>' + list.map(([id, type, target]) => `<Relationship Id="${id}" Type="http://x/${type}" Target="${target}"/>`).join('') + '</Relationships>';
 async function convert(format, files, options = {}) {
   const zip = new JSZip(); for (const [name, value] of Object.entries(files)) zip.file(name, value);
   const [output] = await PDFOfficeLite.process({format, file: {name: 'case.' + format, bytes: await zip.generateAsync({type: 'uint8array'})}, options: {locale: 'en', ...options}});
-  const doc = await pdfjs.getDocument({data: output.bytes.slice(), cMapUrl: asset('cmaps'), cMapPacked: true, standardFontDataUrl: asset('standard_fonts'), verbosity: 0}).promise, pages = [];
-  for (let number = 1; number <= doc.numPages; number++) pages.push((await (await doc.getPage(number)).getTextContent()).items.filter(item => item.str.trim()));
-  await doc.destroy(); return {output, pages, text: pages.map(items => items.map(item => item.str).join(' ')), all: pages.flat().map(item => item.str).join(' '), keys: output.warningKeys};
+  const doc = await pdfjs.getDocument({data: output.bytes.slice(), cMapUrl: asset('cmaps'), cMapPacked: true, standardFontDataUrl: asset('standard_fonts'), verbosity: 0}).promise, pages = []; let pictures = 0;
+  for (let number = 1; number <= doc.numPages; number++) { const page = await doc.getPage(number); pages.push((await page.getTextContent()).items.filter(item => item.str.trim())); pictures += (await page.getOperatorList()).fnArray.filter(code => code === pdfjs.OPS.paintImageXObject).length; }
+  await doc.destroy(); return {output, pages, pictures, text: pages.map(items => items.map(item => item.str).join(' ')), all: pages.flat().map(item => item.str).join(' '), keys: output.warningKeys};
 }
 const cell = (ref, value, style) => `<c r="${ref}"${style ? ` s="${style}"` : ''}${typeof value === 'number' ? `><v>${value}</v>` : ` t="inlineStr"><is><t>${value}</t></is>`}</c>`;
 const row = (index, cells, extra = '') => `<row r="${index}"${extra}>${Object.entries(cells).map(([col, value]) => Array.isArray(value) ? cell(col + index, ...value) : cell(col + index, value)).join('')}</row>`;
@@ -120,12 +121,42 @@ test('pptx: hidden slides and objects stay out, dropped charts name their page',
 
 const run = (value, properties = '') => `<w:r>${properties ? `<w:rPr>${properties}</w:rPr>` : ''}<w:t xml:space="preserve">${value}</w:t></w:r>`, para = (content, properties = '') => `<w:p>${properties ? `<w:pPr>${properties}</w:pPr>` : ''}${content}</w:p>`;
 const word = body => ({'word/document.xml': `<w:document ${NS}><w:body>${body}</w:body></w:document>`, 'word/styles.xml': `<w:styles ${NS}><w:style w:type="character" w:styleId="Hid"><w:rPr><w:vanish/></w:rPr></w:style><w:style w:type="character" w:styleId="HidChild"><w:basedOn w:val="Hid"/></w:style><w:style w:type="paragraph" w:styleId="HidPara"><w:rPr><w:vanish/></w:rPr></w:style></w:styles>`});
+// Word stores a text box twice: as a drawing for new versions and as VML for old ones.
+// Files in compatibility mode hold only the VML.
+const vml = content => `<w:pict><v:shape><v:textbox><w:txbxContent>${content}</w:txbxContent></v:textbox></v:shape></w:pict>`;
+const box = (content, requires = 'wps') => `<mc:AlternateContent><mc:Choice Requires="${requires}"><w:drawing><wp:anchor><wp:positionH relativeFrom="column"><wp:posOffset>914400</wp:posOffset></wp:positionH><wps:txbx><w:txbxContent>${content}</w:txbxContent></wps:txbx></wp:anchor></w:drawing></mc:Choice><mc:Fallback>${vml(content)}</mc:Fallback></mc:AlternateContent>`;
 test('docx: hidden text stays out of paragraphs, tables and text boxes', async () => {
-  const box = value => `<mc:AlternateContent><mc:Choice><w:drawing><w:txbxContent>${para(run(value))}</w:txbxContent></w:drawing></mc:Choice></mc:AlternateContent>`;
-  const {keys, all} = await convert('docx', word(para(run('Open') + run('Secret1', '<w:vanish/>') + run('Shown', '<w:vanish w:val="0"/>')) + para(run('Secret2', '<w:rStyle w:val="HidChild"/>')) + para(run('Secret3') + run('Back', '<w:vanish w:val="false"/>'), '<w:pStyle w:val="HidPara"/>') + para(run('Contents', '<w:webHidden/>')) + para(`<w:r><w:rPr><w:vanish/></w:rPr>${box('Secret4')}</w:r>` + run('After'))
+  const {keys, all} = await convert('docx', word(para(run('Open') + run('Secret1', '<w:vanish/>') + run('Shown', '<w:vanish w:val="0"/>')) + para(run('Secret2', '<w:rStyle w:val="HidChild"/>')) + para(run('Secret3') + run('Back', '<w:vanish w:val="false"/>'), '<w:pStyle w:val="HidPara"/>') + para(run('Contents', '<w:webHidden/>')) + para(`<w:r><w:rPr><w:vanish/></w:rPr>${box(para(run('Secret4')))}</w:r>` + run('After'))
     + `<w:tbl><w:tblGrid><w:gridCol w:w="4000"/></w:tblGrid><w:tr><w:tc>${para(run('Cell') + run('Secret5', '<w:vanish/>'))}</w:tc></w:tr><w:tr><w:tc>${para(run('Secret6', '<w:vanish/>'))}</w:tc></w:tr></w:tbl>`));
-  assert.ok(!/Secret/.test(all), all); for (const value of ['Open', 'Shown', 'Back', 'Contents', 'After', 'Cell']) assert.ok(all.includes(value), value + ': ' + all); assert.ok(keys.some(key => /^omittedText:[67]$/.test(key)), String(keys));
+  assert.ok(!/Secret/.test(all), all); for (const value of ['Open', 'Shown', 'Back', 'Contents', 'After', 'Cell']) assert.ok(all.includes(value), value + ': ' + all); assert.ok(keys.includes('omittedText:7'), String(keys));
   await assert.rejects(convert('docx', word(para(run('Secret', '<w:vanish/>')))), /visible part/);
+});
+test('docx: text boxes appear once, with their pictures and hidden text', async () => {
+  const table = content => `<w:tbl><w:tblGrid><w:gridCol w:w="8000"/></w:tblGrid><w:tr><w:tc>${para(content)}</w:tc></w:tr></w:tbl>`, letters = result => result.all.replace(/\s/g, ''), inRun = content => `<w:r>${content}</w:r>`;
+  const boxes = await convert('docx', word(para(inRun(box(para(run('BoxOne')) + para(run('BoxTwo') + run('Secret', '<w:vanish/>')))) + run('Anchor')) + para(inRun(box(para(run('Canvas')), 'wpc'))) + para(inRun(vml(para(run('OldBox'))))) + table(run('Cell') + inRun(box(para(run('CellBox') + run('Secret', '<w:vanish/>')))))));
+  assert.equal(letters(boxes), 'BoxOneBoxTwoAnchorCanvasOldBoxCellCellBox'); for (const key of ['omittedText:2', 'complex']) assert.ok(boxes.keys.includes(key), key + ' in ' + boxes.keys);
+  const picture = (properties = '') => `<w:r>${properties}<w:drawing><wp:inline><wp:extent cx="914400" cy="914400"/><a:blip r:embed="pic"/></wp:inline></w:drawing></w:r>`;
+  const media = {'word/_rels/document.xml.rels': rels([['pic', 'image', 'media/a.png']]), 'word/media/a.png': fs.readFileSync(path.join(root, 'tests/fixtures/sample.png'))};
+  for (const stored of [box, vml]) for (const [properties, count] of [['', 1], ['<w:rPr><w:vanish/></w:rPr>', 0]]) {
+    const photo = await convert('docx', {...word(para(inRun(stored(para(picture(properties)))) + run('Photo'))), ...media}); assert.equal(photo.pictures, count, stored.name + properties); assert.equal(letters(photo), 'Photo'); assert.ok(!photo.keys.includes('image'), String(photo.keys));
+  }
+  // Two boxes in one old drawing, each with a picture, and a picture beside a box: each is printed once.
+  const shape = content => `<v:shape><v:textbox><w:txbxContent>${content}</w:txbxContent></v:textbox></v:shape>`, old = content => word(para(inRun(`<w:pict><v:group>${content}</v:group></w:pict>`)));
+  assert.equal((await convert('docx', {...old(shape(para(picture())) + shape(para(picture()))), ...media})).pictures, 2, 'two boxes');
+  const beside = await convert('docx', {...word(para(inRun(`<w:drawing><wp:inline><wp:extent cx="914400" cy="914400"/><a:blip r:embed="pic"/><wps:txbx><w:txbxContent>${para(run('Label'))}</w:txbxContent></wps:txbx></wp:inline></w:drawing>`))), ...media}); assert.equal(beside.pictures, 1, 'beside'); assert.equal(letters(beside), 'Label');
+  // What an old drawing holds besides the text of its box cannot be printed, and must be mentioned. A plain box needs no note.
+  const label = shape(para(run('Label')));
+  for (const [content, noted] of [[label, false], [label + '<v:shape><v:fill type="gradient"/></v:shape>', false], [label + '<v:shapetype><v:textpath on="t"/></v:shapetype>', false], [label + '<v:shape><v:fill r:id="pic" type="pattern"/></v:shape>', false], [label + '<v:shape><v:fill r:id="pic" type="frame"/></v:shape>', true], [label + '<v:shape><v:imagedata r:id="pic"/></v:shape>', true], [label + '<v:shape><v:textpath string="Art"/></v:shape>', true], [shape(para(run('Label') + inRun('<w:object/>'))), true]]) {
+    const group = await convert('docx', old(content)); assert.equal(letters(group), 'Label'); assert.equal(group.keys.includes('image'), noted, content);
+  }
+  const chart = await convert('docx', word(para(run('Label') + inRun('<w:drawing><wp:inline/></w:drawing>')))); assert.ok(chart.keys.includes('image'), 'a drawing without a box: ' + chart.keys);
+  // Some symbols have their text only in the copy for old versions. A table cell must not lose it.
+  const symbol = inRun('<mc:AlternateContent><mc:Choice Requires="w16se"><w16se:symEx w16se:font="Segoe UI Emoji" w16se:char="1F600"/></mc:Choice><mc:Fallback><w:t>&#x1F600;</w:t></mc:Fallback></mc:AlternateContent>');
+  const cell = await convert('docx', word(table(run('Before') + symbol + inRun(box(para(symbol))) + run('After')))); assert.equal(letters(cell), 'Before\u25a1\u25a1After'); assert.ok(cell.keys.includes('glyph'));
+});
+test('font: text that is not printed may be all that needs the Chinese font', async () => {
+  // Without a glyph in the font, saving threw outside the promise and the page waited forever.
+  const {all, keys} = await convert('docx', word(para(run('Plain') + run('\u96b1\u85cf', '<w:vanish/>')))); assert.equal(all, 'Plain'); assert.ok(keys.includes('omittedText:1'), String(keys));
 });
 test('visible documents carry no omission warning', async () => {
   const {keys} = await convert('docx', word(para(run('Plain')))); assert.deepEqual(keys, ['docx']);
@@ -136,5 +167,6 @@ test('font: every glyph uses its own subroutine set and keeps its outline', asyn
   for (const character of '：；，。！？「」『』（）、‘’“”…—・ㄅㄆㄇ％＄＋－／～') assert.ok(font.glyphForCodePoint(character.codePointAt(0)).path.commands.length > 0, character + ' has no outline');
 });
 
-let failed = 0; for (const {name, run: check} of tests) try { await check(); console.log('PASS ' + name); } catch (error) { failed++; console.error('FAIL ' + name + '\n' + (error.stack || error)); }
+let failed = 0, now = ''; process.on('uncaughtException', error => { console.error('FAIL ' + now + ' (outside the promise)\n' + error.message); process.exit(1); });
+for (const {name, run: check} of tests) try { now = name; await check(); console.log('PASS ' + name); } catch (error) { failed++; console.error('FAIL ' + name + '\n' + (error.stack || error)); }
 console.log(`${tests.length - failed}/${tests.length} light Office checks passed`); process.exit(failed ? 1 : 0);

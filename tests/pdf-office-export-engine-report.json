@@ -38,7 +38,7 @@
     {
       "name": "pptx-real-editable-OOXML-content",
       "pass": true,
-      "bytes": 20225,
+      "bytes": 20226,
       "warningKeys": [
         "reverse.warnings.layout",
         "reverse.warnings.graphicsBackground"

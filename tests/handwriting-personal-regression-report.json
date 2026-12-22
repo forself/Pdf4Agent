@@ -8,7 +8,7 @@
   "versions": {
     "before": {
       "version": "1.25.0",
-      "allJsDirectorySHA256": "5debb2e71d38642ba6828a71b74f28d8ffac28e0a700ca77865c2f909735930d",
+      "allJsDirectorySHA256": "1b8666f01688f757b9986c7ab18c392be217773f43994cc40a0f4a9d2ec7d370",
       "runtimeSHA256": {
         "index.html": "6f7e3e686b17a71f49d0553573c23dfcaa234e37018fe9236c02aca87fa75301",
         "portable/app.js": "589fa165e421081fd11e2a42001d6e77cacbe73030e3ad393657a1e8bb23c5e0",
@@ -24,7 +24,7 @@
     },
     "after": {
       "version": "1.25.0",
-      "allJsDirectorySHA256": "5debb2e71d38642ba6828a71b74f28d8ffac28e0a700ca77865c2f909735930d",
+      "allJsDirectorySHA256": "1b8666f01688f757b9986c7ab18c392be217773f43994cc40a0f4a9d2ec7d370",
       "runtimeSHA256": {
         "index.html": "6f7e3e686b17a71f49d0553573c23dfcaa234e37018fe9236c02aca87fa75301",
         "portable/app.js": "589fa165e421081fd11e2a42001d6e77cacbe73030e3ad393657a1e8bb23c5e0",
@@ -269,56 +269,56 @@
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 4.774,
+      "seconds": 4.801,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.02,
+      "seconds": 5.013,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.105,
+      "seconds": 5.094,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 4.856,
+      "seconds": 4.828,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 4.748,
+      "seconds": 4.618,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.069,
+      "seconds": 5.024,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.213,
+      "seconds": 5.1,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 4.683,
+      "seconds": 4.729,
       "webRequests": [],
       "pageErrors": []
     }
@@ -343,7 +343,7 @@
       "cer": 0.19753086419753085,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 4.761
+      "medianSeconds": 4.765000000000001
     },
     "after": {
       "errors": 4,
@@ -351,7 +351,7 @@
       "cer": 0.04938271604938271,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 5.087
+      "medianSeconds": 5.059
     }
   },
   "pass": true
