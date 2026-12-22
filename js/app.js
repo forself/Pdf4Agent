@@ -15,7 +15,7 @@ import {createMeter} from './progress-meter.js';
 import { localizedError } from './app-copy.js';
 import { t, initializeUI, translateDOM, destroyWithin, featureCard, notify, setDisabled,
   renderToolOptions, readToolOptions, validateToolOptions, setFormDisabled, setControlValue,
-  mountComponent, mountLanguageSelector, setButtonLabel, getComponentDiagnostics, getLanguage, mountProgress, setProgress } from './bricks-ui.js';
+  mountComponent, mountLanguageSelector, setButtonLabel, componentRoots, getComponentDiagnostics, getLanguage, mountProgress, setProgress } from './bricks-ui.js';
 import { toolDefinitions, actionSymbols } from './tool-config.js';
 import { defaultOcrScales } from './advanced-config.js';
 import { openPersonalDictionary, showLesson } from './personal-dictionary.js';
@@ -24,6 +24,7 @@ import { hasModule } from './tier.js';
 
 const sensitive = globalThis.Pdf4AgentPrivacy?.sensitive === true;
 initializeUI();
+window.pdfToolboxComponentRoots=componentRoots;
 const $ = id => document.getElementById(id);
 mountProgress($('progressArea'));
 const w = (key, params) => t(key.includes('.')?key:'work.' + key, params);
@@ -636,6 +637,17 @@ async function renderCandidatePage() {
       label($('previewEmpty'), 'protectedPreview'); previewStatus('protectedPreview'); $('previewPageLabel').textContent = '';
       setDisabled($('previewPrevBtn'), true); setDisabled($('previewNextBtn'), true); state.rendered = null; return;
     }
+    // An extracted file's declared MIME type is supplied by the document.
+    // Keep it out of the image, PDF and text renderers, even on page changes.
+    if (state.tool==='attachments' && state.options.attachmentMode==='extract') {
+      label($('previewEmpty'),'advanced.noPreview');
+      previewStatus('previewReady');
+      $('previewPageLabel').textContent='';
+      setDisabled($('previewPrevBtn'),true);
+      setDisabled($('previewNextBtn'),true);
+      state.rendered=null;
+      return;
+    }
     const pdf = result.mime === 'application/pdf';
     if (state.tool === 'ocr') {
       const pageCount = result.ocrTextPages.length;
@@ -676,7 +688,6 @@ async function renderCandidatePage() {
       state.rendered={resultIndex:state.outputIndex,pageIndex:0,text};$('previewPageLabel').textContent='';setDisabled($('previewPrevBtn'),true);setDisabled($('previewNextBtn'),true);previewStatus('previewReady');return;
     }
     if(!pdf&&!result.mime.startsWith('image/')){
-      // Extracted attachments can be any type; they are offered for download, never rendered.
       label($('previewEmpty'),'advanced.noPreview');previewStatus('previewReady');$('previewPageLabel').textContent='';
       setDisabled($('previewPrevBtn'),true);setDisabled($('previewNextBtn'),true);state.rendered=null;return;
     }

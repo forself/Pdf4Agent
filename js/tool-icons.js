@@ -97,7 +97,7 @@ function paint(node) {
   ctx.clearRect(0, 0, 24, 24);
   ctx.lineWidth = 1.7;
   ctx.lineCap = ctx.lineJoin = 'round';
-  ctx.strokeStyle = (node.isConnected && getComputedStyle(node).color) || '#006b60';
+  ctx.strokeStyle = getComputedStyle(node.isConnected ? node : document.documentElement).color;
   ctx.stroke(new Path2D(Object.hasOwn(paths,name) ? paths[name] : sheet));
 }
 

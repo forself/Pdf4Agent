@@ -5,7 +5,7 @@ import {palmScore,disposePalm} from './scan-palm.js';
 import {captureBook} from './scan-video-live.js';
 
 const msg=(key,params)=>t('book.'+key,params);
-const button=key=>'<button type="button" data-book="'+key+'" data-i18n="book.'+key+'"></button>';
+const button=key=>'<b4a-slot component="BasicButton" data-book="'+key+'" data-i18n="book.'+key+'"></b4a-slot>';
 const buttons=(...keys)=>keys.map(button).join('');
 function clock(sec){
   const cs=Math.round(sec*100);
@@ -19,7 +19,7 @@ const size=p=>Array.from(new Set([p.image,...p.frames.map(f=>f.image)])).reduce(
 
 export function bookInputs(){
   return `<div class="book-inputs">${buttons('live','import')}
-    <input id="bookFile" type="file" accept="video/*,.mp4,.webm,.mov" hidden>
+    <b4a-slot component="FileInput" id="bookFile" accept="video/*,.mp4,.webm,.mov" hidden></b4a-slot>
   </div>
   <p class="book-hint" data-i18n="book.intro"></p>`;
 }
@@ -28,7 +28,7 @@ function markup(){
   return `<header><h2 id="bookTitle"></h2>${button('cancel')}</header>
     <div class="book-body">
       <div class="book-summary"><strong id="bookStatus" role="status"></strong><span id="bookCount"></span></div>
-      <progress id="bookProgress" max="1" aria-labelledby="bookStatus"></progress>
+      <b4a-slot component="Progress" id="bookProgress" max="1" aria-labelledby="bookStatus"></b4a-slot>
       <div class="book-layout">
         <div id="bookStage">
           <video muted playsinline preload="auto" disablepictureinpicture></video>
@@ -41,7 +41,7 @@ function markup(){
           <div class="scan-choice">${buttons('single','both')}</div>
           <div id="bookSplit" hidden>
             <label for="bookSpine"><span data-i18n="book.spine"></span><output id="bookPos"></output></label>
-            <input type="range" min="15" max="85" id="bookSpine">
+            <b4a-slot component="Slider" min="15" max="85" id="bookSpine"></b4a-slot>
             <div class="book-order"><span id="bookOrder"></span><label for="bookRtl" data-i18n="book.rtl"></label></div>
           </div>
           <div class="book-row">${buttons('all','remove')}</div>
@@ -49,7 +49,7 @@ function markup(){
       </div>
       <div id="bookTimeline" hidden>
         <label for="bookTime"><span data-i18n="book.time"></span><output id="bookStamp"></output></label>
-        <input id="bookTime" type="range" min="0" step="0.02">
+        <b4a-slot component="Slider" id="bookTime" min="0" step="0.02"></b4a-slot>
         <div class="book-row">${buttons('back','replace','insert')}</div>
       </div>
       <p id="bookHelp"></p>
@@ -78,9 +78,9 @@ async function halves(image,{spine,rtl},signal) {
 }
 
 export function mountBook(root,add,available,enabled) {
-  const dialog=document.createElement('dialog');
+  const dialog=mountComponent('NativeDialog',root).element;
   dialog.id='scanBook'; dialog.setAttribute('aria-labelledby','bookTitle');
-  root.append(dialog); setHTML(dialog,markup());
+  setHTML(dialog,markup());
   const $=id=>document.getElementById('book'+id);
   const btn=key=>root.querySelector('[data-book="'+key+'"]');
   const video=dialog.querySelector('video'), paper=$('Paper'), image=$('Frame');

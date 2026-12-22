@@ -1,4 +1,4 @@
-import {mountComponent,registerMessages,destroyWithin,t} from './bricks-ui.js';
+import {setHTML,mountComponent,registerMessages,destroyWithin,t} from './bricks-ui.js';
 import {detectPageGaps} from './image-gaps.js';
 
 const messages={
@@ -184,6 +184,7 @@ export function initImageCuts({state,changed,showPage}){
     input.min=a;input.max=b;input.step=1;
     controls.position.setValue(String(coords(dir)[i]));
   }
+  const handles=new WeakMap();
   function draw(){
     if(!loaded)return;
     const {width,height}=view;
@@ -197,22 +198,20 @@ export function initImageCuts({state,changed,showPage}){
         const key=dir+i;
         let line=existing.get(key);
         if(!line){
-          line=document.createElement('div');line.tabIndex=0;
+          const handle=mountComponent('Slider',layer,{handleOnly:true,orientation:dir==='x'?'horizontal':'vertical',
+            label:tr('line',{axis:tr(axisName(dir)),n:i+1}),unit:' px',keyboard:false});
+          line=handle.element;handles.set(line,handle);
           line.dataset.cutLine=dir;line.dataset.index=i;
-          line.setAttribute('role','slider');
-          line.setAttribute('aria-orientation',dir==='x'?'horizontal':'vertical');
-          line.setAttribute('aria-label',tr('line',{axis:tr(axisName(dir)),n:i+1}));
-          line.append(document.createElement('i'));layer.append(line);
+          line.append(document.createElement('i'));
         }
         existing.delete(key);
         const [a,b]=bounds(dir,i);
         line.classList.toggle('chosen',selected?.dir===dir&&selected.i===i);
-        line.setAttribute('aria-valuemin',a);line.setAttribute('aria-valuemax',b);
-        line.setAttribute('aria-valuenow',v);line.setAttribute('aria-valuetext',v+' px');
+        handles.get(line).setBounds(a,b,v);
         line.style[dir==='x'?'left':'top']=(100*v/size(dir))+'%';
       });
     }
-    for(const orphan of existing.values())orphan.remove();
+    for(const orphan of existing.values())destroyWithin(orphan,true);
     if(cells.childElementCount!==view.regions.length||cells.dataset.start!==String(start)){
       destroyWithin(cells);cells.replaceChildren();cells.dataset.start=String(start);
       view.regions.forEach((_,index)=>{
@@ -231,7 +230,7 @@ export function initImageCuts({state,changed,showPage}){
     }
     for(const [index,region] of view.regions.entries()){
       const cell=cells.children[index];
-      cell.style.cssText='left:'+region.x/width*100+'%;top:'+region.y/height*100+'%;width:'+region.width/width*100+'%;height:'+region.height/height*100+'%';
+      Object.assign(cell.style,{left:region.x/width*100+'%',top:region.y/height*100+'%',width:region.width/width*100+'%',height:region.height/height*100+'%'});
     }
     position();summary();refresh();
   }
@@ -387,7 +386,7 @@ export function initImageCuts({state,changed,showPage}){
     const img=new Image(),stage=find('Stage');
     stage.hidden=true;
     img.draggable=false;img.alt=file.name;img.dataset.userContent='';
-    find('Bitmap').replaceChildren(img);find('Lines').replaceChildren();destroyWithin(find('Cells'));find('Cells').replaceChildren();
+    find('Bitmap').replaceChildren(img);destroyWithin(find('Lines'));find('Lines').replaceChildren();destroyWithin(find('Cells'));find('Cells').replaceChildren();
     img.onload=()=>{
       if(img!==find('Bitmap')?.firstChild||!enabled)return;
       view={width:img.naturalWidth,height:img.naturalHeight};
@@ -403,7 +402,7 @@ export function initImageCuts({state,changed,showPage}){
     drag=null;
   }
   function build(){
-    root.innerHTML=`
+    setHTML(root,`
       <div class="cut-head"><div id="imageCutsToggle"></div><span id="imageCutsCount" role="status"></span></div>
       <div id="imageCutsEditor" hidden>
         <div class="cut-nav" id="imageCutsNav">
@@ -434,7 +433,7 @@ export function initImageCuts({state,changed,showPage}){
         </div>
         <div class="cut-row cut-order"><span id="imageCutsOrderLabel"></span><div id="imageCutsOrder"></div></div>
         <p id="imageCutsMessage" class="help" role="status" hidden></p>
-      </div>`;
+      </div>`);
     controls.toggle=mountComponent('Checkbox',find('Toggle'),{checked:enabled,label:tr('enable'),onChange:checked=>{
       enabled=checked;render(true);changed();
       controls.toggle.input.focus({preventScroll:true});

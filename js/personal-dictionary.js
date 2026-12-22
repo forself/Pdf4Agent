@@ -33,14 +33,15 @@ function check(host,key,id,checked,onChange) {
   return component;
 }
 function modal(id,title) {
-  const root = el('dialog',document.body,'personal-dialog');
+  const root = mountComponent('NativeDialog',document.body).element;
+  root.classList.add('personal-dialog');
   root.id = id;
   const header=block(root,'personal-row');
   const heading=el('h2',header,'',l(title));
   heading.id = id+'Title'; root.setAttribute('aria-labelledby',heading.id);
   button(header,l('close'),id+'Close',()=>root.close());
   const closed = new Promise(resolve=>root.addEventListener('close',()=>{
-    destroyWithin(root); root.remove(); resolve();
+    destroyWithin(root,true); resolve();
   },{once:true}));
   return {root,closed};
 }
@@ -74,7 +75,7 @@ export async function openPersonalDictionary() {
   const enabled = check(root,'enable','personalEnabled',false,value=>commit(()=>setPersonalEnabled(value)));
   note(root,'intro'); const privacy=note(root,'privacy');
   const toolbar=block(root,'personal-row');
-  const pick=el('input',toolbar); pick.type='file'; pick.accept='.json,application/json'; pick.hidden=true; pick.id='personalFile';
+  const pick=mountComponent('FileInput',toolbar,{accept:'.json,application/json'}).element; pick.hidden=true; pick.id='personalFile';
   const status=notice(root);
   button(toolbar,l('import'),'personalImport',()=>pick.click());
   pick.onchange=async()=>{

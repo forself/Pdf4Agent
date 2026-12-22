@@ -1,6 +1,7 @@
 // node tests/image-cuts-ui.mjs [chrome|msedge] [extracted directory or HTTPS URL]
 // The editor is exercised exclusively through mouse, keyboard and touch actions.
 // File input pixels are compared to the rendered download and the visible preview.
+import {auditBricks} from './bricks-runtime.mjs';
 import assert from 'node:assert/strict';
 import {chromium} from 'playwright';
 import {PDFDocument} from 'pdf-lib';
@@ -195,6 +196,8 @@ async function test(browser,url,offline=false,sensitive=false){
     assert.ok(Math.abs(await position()-216)<=4);
     await moveLineY(.56);await setPosition(300);
     await loc('[data-cut-line="y"]').press('ArrowDown');
+    const lineControls=await auditBricks(page,'image divider');
+    assert.ok(lineControls.types.Slider>=1);
     assert.equal(await position(),301);
     await loc('[data-cut-line="y"]').press('ArrowUp');
     assert.equal(await position(),300);

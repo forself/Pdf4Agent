@@ -7,8 +7,8 @@ import {readPages,readLayout,pack,verifyPack,translatePages,languages,pivoted,ex
 const $=id=>document.getElementById('mt'+id);
 const w=(key,params)=>t('trans.'+key,params);
 const names={'zh-Hant':'繁體中文',en:'English',ja:'日本語'};
-const btn=key=>'<button type="button" data-mt="'+key+'" data-i18n="trans.'+key+'"></button>';
-const plain=(key,label)=>'<button type="button" data-mt="'+key+'">'+label+'</button>';
+const btn=key=>'<b4a-slot component="BasicButton" data-mt="'+key+'" data-i18n="trans.'+key+'"></b4a-slot>';
+const plain=(key,label)=>'<b4a-slot component="BasicButton" data-mt="'+key+'">'+label+'</b4a-slot>';
 
 const row=()=>({page:1,source:'',ocr:false});
 const secure=()=>!globalThis.Pdf4AgentPrivacy?.sensitive ||
@@ -20,17 +20,17 @@ function markup(){
       ${projectMarkup(btn)}
       <section id="mtEdit">
         <div class="mt-route">
-          <div id="mtFrom"></div><button type="button" data-mt="swap" data-i18n-aria-label="trans.swap">⇄</button>
+          <div id="mtFrom"></div><b4a-slot component="BasicButton" data-mt="swap" data-i18n-aria-label="trans.swap">⇄</b4a-slot>
           <div id="mtTo"></div>
         </div>
         <div id="mtVia" data-i18n="trans.via" hidden></div>
         <div id="mtPackRow">
           <div class="mt-model-title"><strong id="mtPackLabel"></strong><a id="mtDownload" target="_blank" rel="noreferrer noopener" hidden></a></div>
           <div class="mt-pack-controls"><small id="mtPackIntro"></small>${btn('select')}</div>
-          <input type="file" accept=".zip,application/zip" id="mtPack" hidden>
+          <b4a-slot component="FileInput" accept=".zip,application/zip" id="mtPack" hidden></b4a-slot>
         </div>
         <div class="mt-row mt-inputs">
-          ${btn('upload')}<input type="file" accept=".pdf,application/pdf" id="mtFile" hidden>
+          ${btn('upload')}<b4a-slot component="FileInput" accept=".pdf,application/pdf" id="mtFile" hidden></b4a-slot>
           <div id="mtOcr"></div>
           ${btn('reset')}
         </div>
@@ -45,7 +45,7 @@ function markup(){
           <section><div class="mt-row"><label for="mtTranslation" data-i18n="trans.target"></label>${btn('copy')}</div><div id="mtResult"></div></section>
         </div>
         <div class="mt-actions" id="mtMemoryBar">${btn('remember')}<div id="mtSuggestions" hidden></div></div>
-        <details id="mtIntermediate" hidden open><summary data-i18n="trans.english"></summary><pre id="mtEnglish" lang="en" data-user-content></pre></details>
+        <b4a-slot component="Disclosure" id="mtIntermediate" hidden open><b4a-summary data-i18n="trans.english"></b4a-summary><pre id="mtEnglish" lang="en" data-user-content></pre></b4a-slot>
         <div class="mt-row" id="mtExports" hidden>
           <div id="mtBilingual"></div>${plain('txt','TXT')}${plain('json','JSON')}${btn('preview')}
         </div>
@@ -58,15 +58,14 @@ function markup(){
         ${editorMarkup(btn)}
       </section>
     </div>
-    <footer><div class="mt-message"><div role="status" id="mtStatus"></div><progress id="mtProgress" max="1" aria-labelledby="mtStatus" hidden></progress></div>
+    <footer><div class="mt-message"><div role="status" id="mtStatus"></div><b4a-slot component="Progress" id="mtProgress" max="1" aria-labelledby="mtStatus" hidden></b4a-slot></div>
       ${btn('cancel')}${btn('applyRegion')}${btn('discardRegion')}${btn('run')}${btn('editing')}${btn('save')}
     </footer>`;
 }
 
 export function createTranslator(){
-  const d=document.createElement('dialog');
+  const d=mountComponent('NativeDialog',document.body).element;
   d.id='translationDialog';d.setAttribute('aria-labelledby','mtTitle');
-  document.body.append(d);
   const selectors=key=>Array.from(d.querySelectorAll('[data-mt="'+key+'"]'));
   const command=key=>selectors(key)[0];
   let session;

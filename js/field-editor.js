@@ -379,9 +379,8 @@ export function createFieldEditor(host,options) {
     const top=node(host,'div','field-top');
     select(top,'mode',spec.mode,['acroform','regions'],changeMode);
     const toolbar=node(top,'div','field-actions');
-    const picker=node(toolbar,'input');
+    const picker=mountComponent('FileInput',toolbar,{accept:'.json,application/json'}).element;
     picker.hidden=true;
-    picker.type='file';picker.accept='.json,application/json';
     picker.setAttribute('aria-label',label('import'));
     picker.onchange=async()=>{
       const file=picker.files[0];

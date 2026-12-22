@@ -13,6 +13,7 @@
   <link rel="icon" href="data:,">
   <link rel="describedby" type="application/json" href="api/catalog.json" title="Pdf4Agent tool catalog">
   <link rel="stylesheet" href="lib/ui_components/theme.css">
+  <link rel="stylesheet" href="lib/ui_components/common/BasicButton/BasicButton.theme.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/editor.css">
   <link rel="stylesheet" href="css/studio.css">
@@ -29,7 +30,7 @@
   <link rel="stylesheet" href="css/translation-lens.css">
   <link rel="stylesheet" href="css/translation-review.css">
   <link rel="stylesheet" href="css/translation-desk.css">
-  <script src="js/startup.js"></script>
+  <script src="js/boot-meter.js"></script>
   <script defer data-boot-resource src="vendor/pdf-lib.min.js"></script>
   <script defer data-boot-resource src="vendor/fontkit.umd.min.js"></script>
   <script defer data-boot-resource src="vendor/jszip.min.js"></script>
@@ -51,34 +52,34 @@
     <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><i></i></span><span data-i18n="work.brand"></span></a>
     <section id="privacyBar" aria-labelledby="privacyOpen">
       <div id="privacySummary"><span class="privacy-shield" aria-hidden="true"></span><span id="privacyState" role="status"></span></div>
-      <button id="privacyOpen" class="text-button" data-i18n="privacy.open" aria-haspopup="dialog"></button>
+      <b4a-slot component="BasicButton" id="privacyOpen" class="text-button" data-i18n="privacy.open" aria-haspopup="dialog"></b4a-slot>
     </section>
     <div class="mast-actions">
-      <div class="distribution"><button id="packageBtn" class="secondary" data-i18n="work.downloadApp"></button></div>
+      <div class="distribution"><b4a-slot component="BasicButton" id="packageBtn" class="secondary" data-i18n="work.downloadApp"></b4a-slot></div>
       <div id="languageControl"></div>
-      <button id="themeBtn" class="text-button" data-i18n="work.dark"></button>
+      <b4a-slot component="BasicButton" id="themeBtn" class="text-button" data-i18n="work.dark"></b4a-slot>
     </div>
   </header>
   <aside class="sidebar">
     <div id="deskNav">
       <div class="nav-label" data-i18n="work.categories"></div>
-    <button class="nav-home active" id="homeBtn" data-i18n="work.all"></button>
+    <b4a-slot component="BasicButton" class="nav-home active" id="homeBtn" data-i18n="work.all"></b4a-slot>
 
     <nav id="categoryNav" data-i18n-aria-label="work.categories">
-      <button data-category="pages" data-i18n="work.pages"></button><button data-category="images" data-i18n="work.images"></button><button data-category="edit" data-i18n="work.edit"></button><button data-category="security" data-i18n="work.security"></button><button data-category="convert" data-i18n="work.convert"></button>
+      <b4a-slot component="BasicButton" data-category="pages" data-i18n="work.pages"></b4a-slot><b4a-slot component="BasicButton" data-category="images" data-i18n="work.images"></b4a-slot><b4a-slot component="BasicButton" data-category="edit" data-i18n="work.edit"></b4a-slot><b4a-slot component="BasicButton" data-category="security" data-i18n="work.security"></b4a-slot><b4a-slot component="BasicButton" data-category="convert" data-i18n="work.convert"></b4a-slot>
     </nav>
     </div>
     <div class="side-foot">
       <a class="agent-docs" href="api/README.md" data-i18n="work.agentAPI"></a>
-      <button id="helpBtn" class="footer-link" data-i18n="work.help"></button>
+      <b4a-slot component="BasicButton" id="helpBtn" class="footer-link" data-i18n="work.help"></b4a-slot>
       <div class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></div>
-      <div class="sidebar-bottom">Pdf4Agent · v1.23</div>
+      <div class="sidebar-bottom">Pdf4Agent · v1.24</div>
     </div>
   </aside>
   <main id="main" tabindex="-1">
     <div id="startupStatus" class="startup-status" role="status">
       <span id="startupLabel">正在載入工具箱…</span>
-      <progress id="startupProgress" aria-labelledby="startupLabel"></progress>
+      <span id="startupMeter"></span>
     </div>
     <span id="packageStatus" role="status" aria-live="polite"></span>
     <div id="offlineCacheProgress" class="cache-progress hidden"></div>
@@ -92,43 +93,43 @@
       <div class="tools-heading">
         <h2 id="toolsTitle" data-i18n="work.all"></h2>
         <span id="toolCount" role="status"></span>
-        <button class="text-button" id="resetFilter" data-i18n="work.resetFilter" hidden></button>
-        <button id="translateOpen" type="button" data-i18n="trans.open" aria-haspopup="dialog"></button>
+        <b4a-slot component="BasicButton" class="text-button" id="resetFilter" data-i18n="work.resetFilter" hidden></b4a-slot>
+        <b4a-slot component="BasicButton" id="translateOpen" type="button" data-i18n="trans.open" aria-haspopup="dialog"></b4a-slot>
       </div>
       <div id="toolGrid" class="tool-grid"></div>
       <p id="emptySearch" class="empty hidden" data-i18n="work.noTools"></p>
     </section>
     <section id="workspace" class="hidden" aria-labelledby="workTitle">
-      <button class="back-link" id="backBtn" data-i18n="work.back"></button>
+      <b4a-slot component="BasicButton" class="back-link" id="backBtn" data-i18n="work.back"></b4a-slot>
       <div class="work-heading"><div><span class="eyebrow" data-i18n="work.workspaceEyebrow"></span><h1 id="workTitle"></h1><p id="workDescription"></p></div><span class="work-badge" data-i18n="work.offline"></span></div>
       <div id="blockModes" class="block-switch" hidden></div>
       <div class="workspace-grid"><div class="file-area">
-        <div class="panel upload-panel"><div class="section-title"><h2 data-i18n="work.addFiles"></h2><button id="clearBtn" class="text-button" data-i18n="work.clear"></button></div>
-          <label id="dropzone" class="dropzone" tabindex="0" role="button"><span class="upload-icon" aria-hidden="true">↥</span><strong id="uploadTitle" data-i18n="work.selectPdf"></strong><span data-i18n="work.drop"></span><span id="fileHint" class="file-hint" data-i18n="work.pdfHint"></span><input id="fileInput" type="file" accept=".pdf,application/pdf" multiple></label>
+        <div class="panel upload-panel"><div class="section-title"><h2 data-i18n="work.addFiles"></h2><b4a-slot component="BasicButton" id="clearBtn" class="text-button" data-i18n="work.clear"></b4a-slot></div>
+          <label id="dropzone" class="dropzone" tabindex="0" role="button"><span class="upload-icon" aria-hidden="true">↥</span><strong id="uploadTitle" data-i18n="work.selectPdf"></strong><span data-i18n="work.drop"></span><span id="fileHint" class="file-hint" data-i18n="work.pdfHint"></span><b4a-slot component="FileInput" id="fileInput" accept=".pdf,application/pdf" multiple></b4a-slot></label>
           <section id="scanEditor" hidden aria-labelledby="workTitle"></section>
           <div id="fileList" class="file-list"></div><div class="file-summary" id="fileSummary" data-i18n="work.noFiles"></div>
           <section id="imageCuts" hidden aria-labelledby="imageCutsToggle"></section>
         </div>
         <div id="previewPanel" class="panel hidden" aria-labelledby="previewTitle">
-          <div class="section-title"><h2 id="previewTitle" tabindex="-1" data-i18n="work.previewTitle"></h2><button id="ocrStartBtn" class="secondary hidden" data-i18n="work.startOcrPreview"></button><button id="translateOcr" type="button" data-i18n="trans.send" class="secondary hidden" aria-haspopup="dialog"></button></div><div id="resourceProgress" class="resource-progress hidden">
+          <div class="section-title"><h2 id="previewTitle" tabindex="-1" data-i18n="work.previewTitle"></h2><b4a-slot component="BasicButton" id="ocrStartBtn" class="secondary hidden" data-i18n="work.startOcrPreview"></b4a-slot><b4a-slot component="BasicButton" id="translateOcr" type="button" data-i18n="trans.send" class="secondary hidden" aria-haspopup="dialog"></b4a-slot></div><div id="resourceProgress" class="resource-progress hidden">
             <div class="resource-progress-heading"><span id="resourceProgressLabel" role="status"></span><span id="resourceProgressValue"></span></div>
             <div id="resourceProgressTrack"></div>
-            <button id="resourceCancelBtn" class="text-button" data-i18n="work.cancel"></button>
+            <b4a-slot component="BasicButton" id="resourceCancelBtn" class="text-button" data-i18n="work.cancel"></b4a-slot>
           </div><div id="previewOutputControl"></div>
           <div id="blockToolbar" hidden></div>
-          <div class="preview-toolbar"><button id="previewPrevBtn" class="secondary" data-i18n="work.previous"></button><span id="previewPageLabel" aria-live="polite"></span><button id="previewNextBtn" class="secondary" data-i18n="work.next"></button></div>
+          <div class="preview-toolbar"><b4a-slot component="BasicButton" id="previewPrevBtn" class="secondary" data-i18n="work.previous"></b4a-slot><span id="previewPageLabel" aria-live="polite"></span><b4a-slot component="BasicButton" id="previewNextBtn" class="secondary" data-i18n="work.next"></b4a-slot></div>
           <div class="result-preview-stage" id="resultPreview"><div id="blockStage" hidden><div id="blockLayer"></div></div><img id="resultPreviewImg" class="hidden" alt=""><pre id="resultPreviewText" class="hidden"></pre><div id="resultPreviewOffice" class="hidden" data-user-content></div><p id="previewEmpty" data-i18n="work.previewEmpty"></p></div><p id="previewStatus" class="help preview-status" role="status" aria-live="polite"></p><p id="resultWarnings" class="help output-warnings" role="status"></p>
           <section id="ocrReview" class="hidden" aria-busy="false" aria-labelledby="ocrReviewTitle"></section>
         </div>
-        <div id="sourcePanel" class="panel hidden"><div class="section-title"><h2 data-i18n="work.sourceTitle"></h2><button id="reverseBtn" class="text-button hidden" data-i18n="work.reverse"></button></div><p class="help" id="previewHelp" data-i18n="work.sourceHelp"></p><div id="pageGrid" class="page-grid"></div><button id="morePagesBtn" class="secondary hidden" data-i18n="work.more"></button></div>
-      </div><aside class="settings-area"><div class="panel settings-panel"><div class="section-title"><h2 data-i18n="work.options"></h2></div><div id="blockInspector" hidden></div><form id="settingsForm"><div id="toolOptions"></div></form><div class="action-zone"><button id="showPreviewBtn" class="secondary" data-i18n="work.showPreview"></button><button id="runBtn" class="primary" disabled data-i18n="work.generate"></button><button id="cancelBtn" class="secondary hidden" data-i18n="work.cancel"></button><div class="progress hidden" id="progressArea"></div><p id="status" role="status" aria-live="polite" data-i18n="work.startHint"></p></div><p class="privacy-line" data-i18n="work.privacyBody"></p></div></aside></div>
-      <section id="resultPanel" class="panel result-panel hidden" aria-labelledby="resultTitle"><div class="section-title"><h2 id="resultTitle" data-i18n="work.resultTitle"></h2><button id="zipBtn" class="secondary hidden" data-i18n="work.zip"></button></div><div id="resultList"></div><p class="help" data-i18n="work.resultHint"></p></section>
+        <div id="sourcePanel" class="panel hidden"><div class="section-title"><h2 data-i18n="work.sourceTitle"></h2><b4a-slot component="BasicButton" id="reverseBtn" class="text-button hidden" data-i18n="work.reverse"></b4a-slot></div><p class="help" id="previewHelp" data-i18n="work.sourceHelp"></p><div id="pageGrid" class="page-grid"></div><b4a-slot component="BasicButton" id="morePagesBtn" class="secondary hidden" data-i18n="work.more"></b4a-slot></div>
+      </div><aside class="settings-area"><div class="panel settings-panel"><div class="section-title"><h2 data-i18n="work.options"></h2></div><div id="blockInspector" hidden></div><form id="settingsForm"><div id="toolOptions"></div></form><div class="action-zone"><b4a-slot component="BasicButton" id="showPreviewBtn" class="secondary" data-i18n="work.showPreview"></b4a-slot><b4a-slot component="BasicButton" id="runBtn" class="primary" disabled data-i18n="work.generate"></b4a-slot><b4a-slot component="BasicButton" id="cancelBtn" class="secondary hidden" data-i18n="work.cancel"></b4a-slot><div class="progress hidden" id="progressArea"></div><p id="status" role="status" aria-live="polite" data-i18n="work.startHint"></p></div><p class="privacy-line" data-i18n="work.privacyBody"></p></div></aside></div>
+      <section id="resultPanel" class="panel result-panel hidden" aria-labelledby="resultTitle"><div class="section-title"><h2 id="resultTitle" data-i18n="work.resultTitle"></h2><b4a-slot component="BasicButton" id="zipBtn" class="secondary hidden" data-i18n="work.zip"></b4a-slot></div><div id="resultList"></div><p class="help" data-i18n="work.resultHint"></p></section>
     </section>
     <footer><span data-i18n="work.footer"></span><a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" data-i18n="advanced.licenses"></a><span data-i18n="work.footerPrivacy"></span></footer>
   </main>
-  <dialog id="helpDialog"><div class="section-title"><h2 data-i18n="work.helpTitle"></h2><button id="closeHelpBtn" class="icon-button" data-i18n="work.close"></button></div><p data-i18n="work.helpFlow"></p><p data-i18n="work.helpPages"></p><p data-i18n="work.helpSecurity"></p><p data-i18n="work.helpPrivacy"></p><p data-i18n="work.helpLimit"></p></dialog>
-  <dialog id="privacyDialog" aria-labelledby="privacyTitle">
-    <div class="privacy-head"><h2 id="privacyTitle" data-i18n="privacy.title"></h2><button class="text-button" id="privacyClose" data-i18n="work.close"></button></div>
+  <b4a-slot component="NativeDialog" id="helpDialog"><div class="section-title"><h2 data-i18n="work.helpTitle"></h2><b4a-slot component="BasicButton" id="closeHelpBtn" class="icon-button" data-i18n="work.close"></b4a-slot></div><p data-i18n="work.helpFlow"></p><p data-i18n="work.helpPages"></p><p data-i18n="work.helpSecurity"></p><p data-i18n="work.helpPrivacy"></p><p data-i18n="work.helpLimit"></p></b4a-slot>
+  <b4a-slot component="NativeDialog" id="privacyDialog" aria-labelledby="privacyTitle">
+    <div class="privacy-head"><h2 id="privacyTitle" data-i18n="privacy.title"></h2><b4a-slot component="BasicButton" class="text-button" id="privacyClose" data-i18n="work.close"></b4a-slot></div>
     <p id="privacyAlert" role="alert" hidden></p>
     <dl class="privacy-grid">
       <div><dt data-i18n="privacy.context"></dt><dd id="privacyContext"></dd></div>
@@ -136,20 +137,20 @@
       <div><dt data-i18n="privacy.scripts"></dt><dd id="privacyScripts"></dd></div>
       <div><dt data-i18n="privacy.connections"></dt><dd id="privacyConnections"></dd></div>
     </dl>
-    <details id="privacyHistory" hidden><summary data-i18n="privacy.history"></summary><ol></ol></details>
+    <b4a-slot component="Disclosure" id="privacyHistory" hidden><b4a-summary data-i18n="privacy.history"></b4a-summary><ol></ol></b4a-slot>
     <section class="privacy-block">
       <h3 data-i18n="privacy.integrity"></h3>
       <p id="privacyHint"></p>
-      <div class="privacy-row"><button class="secondary" id="privacyCheck"></button><span id="privacyResult" role="status"></span></div>
-      <input id="privacyFolder" type="file" webkitdirectory multiple hidden>
+      <div class="privacy-row"><b4a-slot component="BasicButton" class="secondary" id="privacyCheck"></b4a-slot><span id="privacyResult" role="status"></span></div>
+      <b4a-slot component="FileInput" id="privacyFolder" webkitdirectory multiple hidden></b4a-slot>
       <div id="privacyMeter"></div><p id="privacyIssues" hidden></p>
     </section>
     <section class="privacy-block">
       <h3 data-i18n="privacy.mode"></h3><p id="privacyModeText"></p>
-      <button class="secondary" id="privacyMode"></button>
+      <b4a-slot component="BasicButton" class="secondary" id="privacyMode"></b4a-slot>
     </section>
     <p class="privacy-note" data-i18n="privacy.note"></p>
-  </dialog>
+  </b4a-slot>
 </body>
 </html>
 

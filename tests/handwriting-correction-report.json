@@ -1,5 +1,5 @@
 {
-  "version": "1.23.0",
+  "version": "1.24.0",
   "modelPackSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
   "method": "Same 216 dpi PP scan twice in a network-disabled file:// browser. Explicitly disabled first, default correction second. NFC, whitespace removed, all other code points scored by edit distance per crop. The comparison group was used in prior releases.",
   "runtimeSHA256": {

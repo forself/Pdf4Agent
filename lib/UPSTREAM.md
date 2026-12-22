@@ -1,15 +1,15 @@
-# Bricks4Agent committed snapshot with reviewed patches
+# Bricks4Agent committed snapshot
 
-Base commit: `e028057a24644c93034c8befe062e23b6c6bfd81`. Base root tree: `7fc5ed33b056b00dff3e8bddf96f17b630e3344f`.
+Base commit: `2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a`. Base root tree: `6baf7873aaf19cc7c3b66ae2e50d7ff05e4dd477`.
 
-Exported from committed Git objects; unrelated upstream uncommitted changes are excluded. Explicit reviewed local patches are applied after the committed export and recorded, with base/result SHA-256 and patch-definition SHA-256, in SNAPSHOT.json localPatches and b4a.lock.json. This is a root-index consumer adapter, not an invocation of official create-project/publish. No junctions, symlinks, or upstream machine paths are required at runtime.
+Exported from committed Git objects; unrelated upstream uncommitted changes are excluded. No local code patches are applied. The commit and content digest are locked in b4a.lock.json. This is a root-index consumer adapter, not an invocation of official create-project/publish. No junctions, symlinks, or upstream machine paths are required at runtime.
 
-- HTML stylesheet: `lib/ui_components/theme.css` (imports adjacent palette.css).
+- HTML stylesheet: `lib/ui_components/theme.css` (imports adjacent palette.css), followed by lib/ui_components/common/BasicButton/BasicButton.theme.css.
 - JavaScript from js/: `../lib/ui_components/index.js`.
 - Generator: `../lib/page-generator/index.js`.
 - Custom component runtime: `../lib/custom_components/index.js`.
 
-Verify offline: `node scripts/vendor-bricks.mjs --verify`. Rebuild from committed source plus the same reviewed patches with `--source <repo> --ref <commit>`.
+Verify offline: `node scripts/vendor-bricks.mjs --verify`. Rebuild from committed source with `--source <repo> --ref <commit>`.
 
 The library source, documentation, manifests and vendored upstream notices are preserved under the original directories. No third-party UI dependency has been added.
 

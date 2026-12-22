@@ -2,7 +2,7 @@
 // Runs in Node without a browser.
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
-import {mkdtemp, mkdir, readFile, rm, writeFile} from 'node:fs/promises';
+import {mkdtemp, mkdir, readFile, rm, rmdir, writeFile} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -125,13 +125,27 @@ await check('release paths leave out server modules below their tier', async () 
   assert.equal(excludedPath('modules/library/x.js', resolveProfile({tier: 4})), false);
   assert.equal(excludedPath('modules/review/x.js', resolveProfile({tier: 4})), true);
   assert.equal(excludedPath('modules/libraryX/x.js', resolveProfile({tier: 1})), false);
-  for (const name of probe) { await mkdir(path.join(root, path.dirname(name)), {recursive: true}); await writeFile(path.join(root, name), '// tier probe\n'); }
+  // Only remove the disposable files this run created. A checkout may already
+  // contain real library and review modules, including untracked data.
+  const folders = [], created = [];
+  const createdRoot = await mkdir(path.join(root,'modules'),{recursive:true});
   try {
+    for (const name of probe) {
+      const dir = path.join(root,path.dirname(name));
+      if (await mkdir(dir,{recursive:true})) folders.push(dir);
+      const file = path.join(root,name);
+      await writeFile(file,'// tier probe\n',{flag:'wx'});
+      created.push(file);
+    }
     const listed = async tier => (await collectReleasePaths({tier})).filter(name => name.startsWith('modules/'));
     assert.deepEqual(await listed(3), []);
     assert.deepEqual(await listed(4), ['modules/library/probe.js']);
     assert.deepEqual(await listed(5), probe);
-  } finally { await rm(path.join(root, 'modules'), {recursive: true, force: true}); }
+  } finally {
+    for (const file of created) await rm(file);
+    for (const dir of folders) await rmdir(dir);
+    if (createdRoot) await rmdir(path.join(root,'modules')).catch(e=>{ if(e.code!=='ENOTEMPTY') throw e; });
+  }
 });
 
 await check('interface code reads the same profile', async () => {

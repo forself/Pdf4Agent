@@ -64,7 +64,8 @@ const newSession=mode=>({mode,files:[],packs:{},selected:0,dirty:false,attempts:
 export function initStudio() {
   const sensitive=globalThis.Pdf4AgentPrivacy?.sensitive===true;
   const launch=document.getElementById('studioLaunch');
-  const dialog=el(document.body,'dialog','flow-dialog');
+  const dialog=mountComponent('NativeDialog',document.body).element;
+  dialog.classList.add('flow-dialog');
   dialog.id='flowDialog';dialog.setAttribute('aria-labelledby','flowTitle');
   let active, editor, controller, dragged, area, detail, nav, inputs, log, status, actions, progress, stale, attemptId=0;
   const sessions=new Map();
@@ -112,7 +113,7 @@ export function initStudio() {
     button(head,'close','×',()=>dialog.close(),{aria:w('close')});
     area=el(dialog,'div','flow-scroll');
     const tools=el(area,'div','flow-actions flow-plans');
-    const load=el(tools,'input');load.type='file';load.accept='.json,application/json';load.hidden=true;
+    const load=mountComponent('FileInput',tools,{accept:'.json,application/json'}).element;load.hidden=true;
     load.id='planInput'; load.onchange=()=>{const file=load.files[0];load.value='';if(file) void readPlan(file);};
     button(tools,'load',w(sensitive?'openPlan':'open'),()=>load.click());
     button(tools,'save',w('save'),()=>savePlan(false));
@@ -131,7 +132,7 @@ export function initStudio() {
     const foot=el(dialog,'div','flow-foot');
     const notices=el(foot,'div','flow-notices');
     status=el(notices,'span','',w('waiting'));status.id='flowStatus';status.setAttribute('role','status');
-    progress=el(notices,'progress');progress.hidden=true;progress.max=1;
+    progress=mountComponent('Progress',notices,{controlOnly:true,max:1}).element;progress.hidden=true;
     actions=el(foot,'div','flow-actions');
     renderFiles();renderSteps();renderResults();renderActions();
   }
@@ -146,7 +147,7 @@ export function initStudio() {
     clear(inputs);
     const top=el(inputs,'div','flow-files');
     const label=el(top,'label','flow-drop');
-    const picker=el(label,'input');picker.type='file';picker.multiple=true;picker.accept='.pdf,application/pdf';
+    const picker=mountComponent('FileInput',label,{multiple:true,accept:'.pdf,application/pdf'}).element;
     picker.id='flowFiles';picker.setAttribute('aria-label',w('inputs'));
     el(label,'strong','','＋ '+w('pick'));
     const total=active.files.reduce((sum,file)=>sum+file.size,0);
@@ -240,7 +241,7 @@ export function initStudio() {
         if(glm)el(detail,'p','flow-caution',t(config.warningKey));
         const picker=el(detail,'label','flow-drop');
         el(picker,'strong','',w('pack'));
-        const file=el(picker,'input');file.type='file';file.accept='.zip,application/zip';file.id='flowPack';
+        const file=mountComponent('FileInput',picker,{accept:'.zip,application/zip'}).element;file.id='flowPack';
         const packLabel=el(detail,'p','flow-tip',active.packs[key]?.name||'');
         file.onchange=()=>{if(file.files.length){active.packs[key]=file.files[0];packLabel.textContent=file.files[0].name;changed();}};
         if(!sensitive){
@@ -317,8 +318,8 @@ export function initStudio() {
       for(const error of a.errors)el(panel,'p','flow-error',error.name+' · '+error.message);
       for(const warning of a.warnings)el(panel,'p','flow-caution',warning);
       if(a.entries.length){
-        const summary=el(panel,'details','flow-info');summary.open=true;
-        el(summary,'summary','',w('archive')+' · '+a.entries.length);
+        const summary=mountComponent('Disclosure',panel,{summary:w('archive')+' · '+a.entries.length,open:true}).element;
+        summary.classList.add('flow-info');
         el(summary,'pre','flow-entries',a.entries.join('\n'));
       }
       if(a.rows.length){
@@ -338,9 +339,9 @@ export function initStudio() {
       el(panel,'h4','',w('preview'));
       const host=el(panel,'div','flow-preview');
       for(const p of a.previews){
-        const section=el(host,'details','flow-info');
+        const section=mountComponent('Disclosure',host,{summary:p.name+' · '+(p.step+1)+' '+w(p.type)}).element;
+        section.classList.add('flow-info');
         section.dataset.preview=p.type;
-        el(section,'summary','',p.name+' · '+(p.step+1)+' '+w(p.type));
         section.ontoggle=async()=>{
           if(!section.open||section.childElementCount>1)return;
           el(section,'pre','flow-entries',[p.paths.join('\n'),p.text,p.rows].filter(Boolean).join('\n\n'));

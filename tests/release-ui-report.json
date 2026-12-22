@@ -1,12 +1,12 @@
 {
   "product": "Pdf4Agent",
-  "version": "1.23.0",
+  "version": "1.24.0",
   "pass": true,
   "suites": {
     "all-tools": {
       "suite": "all-12-tools-real-ui",
-      "started": "2026-12-22T00:35:13.980Z",
-      "finished": "2026-12-22T00:36:05.708Z",
+      "started": "2026-12-22T02:22:37.514Z",
+      "finished": "2026-12-22T02:23:27.956Z",
       "cases": [
         {
           "tool": "merge",
@@ -114,8 +114,8 @@
     },
     "advanced": {
       "suite": "additional-13-tools-real-ui",
-      "started": "2026-12-22T00:36:07.353Z",
-      "finished": "2026-12-22T00:37:04.679Z",
+      "started": "2026-12-22T02:23:29.492Z",
+      "finished": "2026-12-22T02:24:23.665Z",
       "cases": [
         {
           "tool": "crop",
@@ -172,23 +172,23 @@
       ],
       "checks": [
         {
-          "name": "all31-language-en",
+          "name": "all41-language-en",
           "pass": true
         },
         {
-          "name": "all31-language-ja",
+          "name": "all41-language-ja",
           "pass": true
         },
         {
-          "name": "all31-language-zh-TW",
+          "name": "all41-language-zh-TW",
           "pass": true
         }
       ]
     },
     "reverse-office": {
       "suite": "pdf-to-editable-office-real-ui",
-      "started": "2026-12-22T00:37:06.222Z",
-      "finished": "2026-12-22T00:37:44.840Z",
+      "started": "2026-12-22T02:24:25.172Z",
+      "finished": "2026-12-22T02:25:00.720Z",
       "cases": [
         {
           "tool": "pdf-docx",
@@ -310,8 +310,8 @@
     },
     "office": {
       "suite": "office-6-mode-format-real-ui",
-      "started": "2026-12-22T00:37:46.476Z",
-      "finished": "2026-12-22T00:38:35.851Z",
+      "started": "2026-12-22T02:25:02.221Z",
+      "finished": "2026-12-22T02:25:44.191Z",
       "cases": [
         {
           "tool": "docx-pdf",
@@ -350,15 +350,15 @@
           "pass": true
         },
         {
-          "name": "all31-language-en",
+          "name": "all41-language-en",
           "pass": true
         },
         {
-          "name": "all31-language-ja",
+          "name": "all41-language-ja",
           "pass": true
         },
         {
-          "name": "all31-language-zh-TW",
+          "name": "all41-language-zh-TW",
           "pass": true
         },
         {

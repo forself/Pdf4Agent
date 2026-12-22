@@ -1,5 +1,7 @@
-/* Report actual script completions before the component library is available. */
+/* Report actual script completions using a separately bundled Bricks4Agent startup meter. */
+import {Progress} from '../lib/ui_components/common/Progress/index.js';
 (() => {
+  let meter;
   const local = location.protocol === 'file:';
   const entry = local ? ['js/file-assets.js','js/file-engine-assets.js','portable/app.js'] : ['js/app.js'];
   const copy = {
@@ -17,11 +19,17 @@
     const scripts = [...document.querySelectorAll('script[data-boot-resource]')];
     const paths = [...scripts.map(script => script.getAttribute('src')), ...entry];
     const next = active || paths.find(path => !finished.has(path)) || '';
-    const label = document.getElementById('startupLabel'), bar = document.getElementById('startupProgress');
+    const label = document.getElementById('startupLabel');
+    if (!meter) {
+      meter = new Progress({controlOnly:true, max:paths.length});
+      meter.element.id='startupProgress';
+      meter.element.setAttribute('aria-labelledby','startupLabel');
+      meter.mount(document.getElementById('startupMeter'));
+    }
     const [loading,error,hint] = copy[language];
     label.textContent = failed ? error + ' · ' + failed + ' — ' + hint :
       loading + ' · ' + finished.size + ' / ' + paths.length + (next ? ' · ' + next.split('/').pop() : '');
-    bar.max = paths.length; bar.value = finished.size; bar.hidden = !!failed;
+    meter.setValue(finished.size); meter.element.hidden = !!failed;
   }
   function complete(path) { finished.add(path); active=''; render(); }
   function fail(path) { failed = path; render(); }
@@ -30,6 +38,6 @@
   document.addEventListener('error', event => { if(event.target.matches?.('script[data-boot-resource], script[src="js/entry.js"]')) fail(event.target.getAttribute('src')); },true);
   globalThis.Pdf4AgentStartup = {
     entry, start(path) { active=path; render(); }, complete, fail,
-    done() { if (!failed) { ready=true; document.getElementById('startupStatus').hidden=true; } }
+    done() { if (!failed) { ready=true; meter?.destroy(); document.getElementById('startupStatus').hidden=true; } }
   };
 })();

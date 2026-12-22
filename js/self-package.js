@@ -1,3 +1,4 @@
+import {mountComponent,destroyWithin} from './bricks-ui.js';
 import {descriptor, makeArchive, readDescriptor, sha256} from './release-archive.js';
 
 const base = location.protocol === 'file:' ? new URL('./', document.baseURI) : new URL('../', import.meta.url);
@@ -7,11 +8,9 @@ const cacheName = 'Pdf4Agent-distribution-' + base.href;
 // source files. Only read the files named in that directory's release manifest.
 function chooseReleaseDirectory() {
   return new Promise((resolve, reject) => {
-    const picker = document.createElement('input');
-    picker.type = 'file';
-    picker.webkitdirectory = true;
+    const picker = mountComponent('FileInput',document.body,{directory:true}).element;
     picker.hidden = true;
-    const finish = (callback, value) => { picker.remove(); callback(value); };
+    const finish = (callback, value) => { destroyWithin(picker,true); callback(value); };
     picker.oncancel = () => finish(reject, new DOMException('Directory selection cancelled', 'AbortError'));
     picker.onchange = () => {
       const files = new Map();
@@ -21,7 +20,6 @@ function chooseReleaseDirectory() {
       }
       finish(resolve, files);
     };
-    document.body.append(picker);
     picker.click();
   });
 }

@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 16403,
-      "sha256": "c6ee7c2563f2f708fdb5680fb163f86e55ef043f38dbb9e34ecfd37a896b9a50"
+      "bytes": 16524,
+      "sha256": "5fee57b0a0e6eebb9490796f187e2644e08d1cd57ec3f26551c7fd0f761ec03a"
     },
     {
       "path": "fonts/OFL.txt",
@@ -34,12 +34,12 @@
     {
       "path": "licenses/PROJECT-LICENSE-SCOPE.md",
       "bytes": 2385,
-      "sha256": "9f0adcdbc92ca81839e9c11dc6a94baf36c9f924703c8b1db037e6d8bcefc47a"
+      "sha256": "769531ac42aec352940a03ba18c06811d50a8b1d97f4e39d035ea277b44edec0"
     },
     {
       "path": "licenses/PUBLICATION-AUDIT.md",
-      "bytes": 9189,
-      "sha256": "07fa419e5a96c60552d038feafee4cae9808101c63c43aa4bbf08994bb05b7bc"
+      "bytes": 9140,
+      "sha256": "905cb14938fff339223e0629dadb6540a9bd8c731ae2a47f4302f2a2f0bb0f1e"
     },
     {
       "path": "licenses/bricks-third-party.json",

@@ -42,7 +42,11 @@ For curved boundaries, pass `corners` and `edges` together. The latter gives nor
 
 ## Batch operation
 
-Discover `workflow` in `getCatalog().operations` alongside the original 31 individual tools. Use `run({tool:"workflow",files,options:{plan}})` or MCP `pdf4agent.workflow` with `inputs` and `options.plan`. Read [the plan example](api/examples/workflow.json) and [workflow guide](WORKFLOWS.md). Return the ZIP, report failed files and check warnings. Never assume that every source succeeded just because the ZIP exists. Never assume access to browser dictionary settings. Attach a dictionary file to a PP workflow only when the user chooses to provide one.
+Discover `workflow` in `getCatalog().operations` alongside the 41 individual tools. Use `run({tool:"workflow",files,options:{plan}})` or MCP `pdf4agent.workflow` with `inputs` and `options.plan`. Read [the plan example](api/examples/workflow.json) and [workflow guide](WORKFLOWS.md). Return the ZIP, report failed files and check warnings. Never assume that every source succeeded just because the ZIP exists. Never assume access to browser dictionary settings. Attach a dictionary file to a PP workflow only when the user chooses to provide one.
+
+## Shared UI and releases
+
+Use the public components in [Bricks4Agent](BRICKS4AGENT.md). Add missing behavior in Bricks4Agent first, test and commit it there, then export the pinned source through `scripts/vendor-bricks.mjs`. Keep application layout in CSS and use theme tokens. Run `npm run verify:ui` before publishing. Validate the UI on a cold file origin and again via `node tests/file-ui.mjs --url <static-installation>/`. The catalog and the UI must expose the same tool IDs.
 
 ## Frontend review
 

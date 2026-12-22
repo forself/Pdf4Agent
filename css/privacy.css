@@ -5,7 +5,7 @@
 #privacyBar {
   margin-top:12px; padding:3px 10px 3px 16px; border:1px solid var(--cl-border-light);
   border-radius:var(--cl-radius-lg); background:var(--cl-bg); color:var(--cl-text-secondary);
-  font-size:.86rem; line-height:1.5
+  font-size:var(--cl-font-size-lg); line-height:1.5
 }
 #privacySummary {gap:.6rem;flex:1 1 155px;flex-wrap:nowrap}
 #privacyState {overflow-wrap:anywhere}
@@ -14,17 +14,17 @@
   clip-path:polygon(50% 0,95% 15%,94% 49%,88% 67%,75% 83%,50% 100%,25% 83%,12% 67%,6% 49%,5% 15%,50% 0,50% 12%,16% 24%,18% 49%,23% 64%,34% 77%,50% 87%,66% 77%,77% 64%,82% 49%,84% 24%,50% 12%);
 }
 #privacyBar[data-level="sensitive"] {color:var(--cl-primary);border-color:currentColor}
-#privacyBar[data-level="warn"], #privacyAlert, #privacyIssues {color:#9a410d}
-[data-theme="dark"] :is(#privacyBar[data-level="warn"],#privacyAlert,#privacyIssues) {color:#ffbb81}
+#privacyBar[data-level="warn"], #privacyAlert, #privacyIssues {color:var(--cl-warning-dark)}
+
 #privacyBar[data-level="warn"] {border-color:currentColor}
 #privacyDialog {padding:22px;max-width:610px;max-height:90vh;max-height:90dvh;line-height:1.55;background:var(--cl-bg);overflow-wrap:anywhere}
-#privacyDialog [hidden] {display:none!important}
-#privacyDialog h2,#privacyDialog h3 {margin:0;font-size:1.1rem}
-#privacyDialog h2 {font-size:1.25rem;flex:1}
-#privacyDialog p,#privacyDialog summary,#privacyDialog ol,#privacyResult {font-size:.875rem;margin:.45rem 0}
+
+#privacyDialog h2,#privacyDialog h3 {margin:0;font-size:var(--cl-font-size-2xl)}
+#privacyDialog h2 {font-size:var(--cl-font-size-2xl);flex:1}
+#privacyDialog p,#privacyDialog summary,#privacyDialog ol,#privacyResult {font-size:var(--cl-font-size-lg);margin:.45rem 0}
 #privacyDialog summary {cursor:pointer;color:var(--cl-text);min-height:44px;padding:11px 0;text-decoration:underline;text-underline-offset:4px}
 #privacyDialog summary:focus-visible {outline:3px solid var(--cl-border-focus);outline-offset:3px}
-#privacyDialog :is(summary,.basic-btn):focus-visible {scroll-margin-block:12px}
+#privacyDialog :is(summary,[data-bricks-mounted=BasicButton]):focus-visible {scroll-margin-block:12px}
 #privacyDialog li {padding:.3rem 0;border-top:1px solid var(--cl-border-light)}
 #privacyDialog li::marker {color:var(--cl-text-secondary)}
 #privacyDialog ol {max-height:9rem;overflow:auto;margin-left:0;padding-left:1.75rem}
@@ -32,10 +32,10 @@
 .privacy-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:.8rem 0}
 .privacy-grid>div {padding:10px 12px;border-radius:var(--cl-radius-md);background:var(--cl-bg-tertiary)}
 .privacy-grid dt,.privacy-note,#privacyHint {color:var(--cl-text-secondary)}
-.privacy-grid dt {font-size:.8rem}
-.privacy-grid dd {margin:2px 0 0;font-weight:600;font-size:.95rem}
+.privacy-grid dt {font-size:var(--cl-font-size-md)}
+.privacy-grid dd {margin:2px 0 0;font-weight:600;font-size:var(--cl-font-size-xl)}
 .privacy-block {border-top:1px solid var(--cl-border-light);padding:14px 0 10px}
-#privacyDialog .privacy-note {font-size:.8rem}
+#privacyDialog .privacy-note {font-size:var(--cl-font-size-md)}
 #privacyMeter:not(:empty) {margin:10px 0}
 #privacyMode {margin-top:4px}
 html[data-sensitive] :is(.distribution,footer a) {display:none!important}
@@ -43,12 +43,12 @@ html[data-privacy-gate="pending"] body > :not(#privacyDialog),
 html[data-privacy-gate="locked"] body > :not(#privacyDialog) {visibility:hidden!important}
 html[data-privacy-gate="locked"] #privacyDialog::backdrop {background:var(--cl-bg-tertiary)}
 @media(max-width:480px) {
-  #privacyBar {padding:5px 8px;gap:3px;font-size:.8rem}
+  #privacyBar {padding:5px 8px;gap:3px;font-size:var(--cl-font-size-md)}
   #privacySummary {flex-basis:105px;gap:6px}
   #privacyDialog {padding:14px;width:calc(100% - 20px)}
-  #privacyDialog .basic-btn {max-width:100%;min-width:0}
-  #privacyDialog :is(.privacy-row .basic-btn,#privacyMode) {width:100%}
+  #privacyDialog [data-bricks-mounted=BasicButton] {max-width:100%;min-width:0}
+  #privacyDialog :is(.privacy-row [data-bricks-mounted=BasicButton],#privacyMode) {width:100%}
   .privacy-row {gap:0}
   .privacy-grid>div {padding:8px}
-  #privacyDialog h2 {font-size:1.08rem}
+  #privacyDialog h2 {font-size:var(--cl-font-size-xl)}
 }

@@ -10,6 +10,11 @@ import JSZip from 'jszip';
 import {sha256, readDescriptor, descriptor} from '../js/release-archive.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const ids=JSON.parse(await readFile(path.join(root,'api/catalog.json'),'utf8')).tools.map(t=>t.id).sort();
+async function checkCatalog(page) {
+  await page.waitForFunction(n=>document.querySelectorAll('#toolGrid [data-tool]').length===n,ids.length);
+  assert.deepEqual(await page.locator('#toolGrid [data-tool]').evaluateAll(nodes=>nodes.map(n=>n.dataset.tool).sort()),ids);
+}
 const temp = await mkdtemp(path.join(os.tmpdir(), 'pdf4agent-dist-'));
 const evidence = path.join(root, 'output/release');
 await mkdir(evidence, {recursive:true});
@@ -46,7 +51,7 @@ try {
   page.on('console',msg=>{if(msg.type()==='error' && msg.text().includes('offline ZIP'))console.error(msg.text());});
   await page.goto(url, {waitUntil:'domcontentloaded'});
   await page.locator('#packageBtn[data-bricks-mounted]').waitFor();
-  assert.equal(await page.locator('#toolGrid [data-tool]').count(),41);
+  await checkCatalog(page);
   await page.screenshot({path:path.join(evidence,'desktop.png')});
   await clickDownload(page, 'Browser rebuilt the published ZIP from its verified source bundle');
   await page.waitForFunction(()=>!!navigator.serviceWorker.controller, null, {timeout:300000});
@@ -88,7 +93,7 @@ try {
   const disk = await direct.newPage();
   await disk.goto(pathToFileURL(path.join(site, 'index.html')).href,{waitUntil:'domcontentloaded'});
   await disk.locator('#packageBtn[data-bricks-mounted]').waitFor();
-  assert.equal(await disk.locator('#toolGrid [data-tool]').count(),41);
+  await checkCatalog(disk);
   const chooser = disk.waitForEvent('filechooser');
   const rebuilt = clickDownload(disk,'Direct file: rebuilt the identical ZIP with no server or network');
   await (await chooser).setFiles(site);

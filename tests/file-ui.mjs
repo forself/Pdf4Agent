@@ -1,5 +1,5 @@
-/** Run real desktop/phone layouts on a cold file:// origin with all networking offline.
- * node tests/file-ui.mjs [--root path/to/extracted/zip] [--report path/to/result.json] [--record] [tool-id ...]
+/** Exercise a cold offline file:// origin or a static HTTP(S) installation.
+ * node tests/file-ui.mjs [--root path/to/extracted/zip | --url https://host/path/] [--report path/to/result.json] [--record] [tool-id ...]
  * See file-inspect.py for the independent output-reader dependencies.
  */
 import assert from 'node:assert/strict';
@@ -10,19 +10,32 @@ import path from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
+import {auditBricks, verifyBricksGuard} from './bricks-runtime.mjs';
 
 const repo = path.resolve(fileURLToPath(new URL('../',import.meta.url)));
 const argv = process.argv.slice(2);
-let app = repo, record = false, reportPath;
+let app = repo, record = false, reportPath, site;
 const requested = new Set();
 for (let i=0;i<argv.length;i++) {
   if (argv[i]==='--root') app=path.resolve(argv[++i]);
+  else if (argv[i]==='--url') site=new URL(argv[++i]);
   else if (argv[i]==='--record') record=true;
   else if (argv[i]==='--report') reportPath=path.resolve(argv[++i]);
   else requested.add(argv[i]);
 }
 assert.ok(!record || !requested.size, 'Record only a complete run');
-const entry=pathToFileURL(path.join(app,'index.html')).href;
+const staticURLs=new Set();
+if(site){
+  assert.ok(!record && !argv.includes('--root'),'Hosted runs use local fixtures and --report, not --root or --record');
+  assert.ok(['http:','https:'].includes(site.protocol) && !site.username && !site.password && !site.search && !site.hash,
+    'Use a static HTTP(S) installation URL without credentials, queries or fragments');
+  if(site.pathname.endsWith('/index.html'))site=new URL('./',site);
+  if(!site.pathname.endsWith('/'))site.pathname+='/';
+  await import('../js/privacy-hashes.js');
+  const pins=globalThis.Pdf4AgentPins;
+  for(const name of ['',...pins.paths,...pins.imports])staticURLs.add(new URL(name,site).href);
+}
+const entry=site?.href || pathToFileURL(path.join(app,'index.html')).href;
 const fixtures=path.join(app,'tests/fixtures');
 const output=path.join(repo,'output/file-ui',new Date().toISOString().replace(/[:.]/g,'-'));
 await mkdir(output,{recursive:true});
@@ -61,8 +74,9 @@ const scenarios = [
 const ids=scenarios.map(([id])=>id);
 for (const id of requested) assert.ok(ids.includes(id),'Unknown tool: '+id);
 const selected=scenarios.filter(([id])=>!requested.size || requested.has(id));
-const report = {suite:'direct-file-offline-ui',version:JSON.parse(await readFile(path.join(app,'package.json'),'utf8')).version,
-  started:new Date().toISOString(),entryProtocol:'file:',networkOffline:true,networkRequests:[],pageErrors:[],cases:[],checks:[],pass:false};
+const report = {suite:site?'static-hosted-ui':'direct-file-offline-ui',version:JSON.parse(await readFile(path.join(app,'package.json'),'utf8')).version,
+  started:new Date().toISOString(),entryProtocol:new URL(entry).protocol,networkOffline:!site,networkRequests:[],pageErrors:[],cases:[],checks:[],pass:false};
+if(site) report.hosted={url:entry,staticGets:0,blockedAtStartup:[],baseline:[]};
 const browserChannel=process.env.PDF4AGENT_BROWSER_CHANNEL || 'chrome';
 let browser;
 const safeError=err=>String(err?.message || err).split('\n')[0].replaceAll(repo,'<repo>').replaceAll(app,'<app>').replace(/file:\/\/\/\S+/g,'<file>');
@@ -90,24 +104,81 @@ async function fingerprint() {
 async function contextAt(mobile=false) {
   const context=await browser.newContext({
     viewport:mobile?{width:390,height:844}:{width:1440,height:960},
-    hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,offline:true,
+    hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,offline:!site,
     acceptDownloads:true,bypassCSP:false,serviceWorkers:'block'
   });
-  context.on('request',req=>{
-    const url=new URL(req.url());
-    if(['http:','https:','ws:','wss:'].includes(url.protocol))report.networkRequests.push({method:req.method(),host:url.host});
+  let startup=true;
+  const previousBlocks=report.hosted?.blockedAtStartup.length;
+  await context.route(/^https?:/i,route=>{
+    const req=route.request();
+    if(site && req.method()==='GET' && staticURLs.has(req.url())){
+      report.hosted.staticGets++;
+      return route.continue();
+    }
+    const issue={method:req.method(),host:new URL(req.url()).host};
+    // Some HTTPS environments inject an extra script before the app loads.
+    // Block it and disclose its presence separately, before selecting any files.
+    if(startup && site?.protocol==='https:' && !req.url().startsWith(entry))
+      report.hosted.blockedAtStartup.push(issue);
+    else report.networkRequests.push(issue);
+    return route.abort('internetdisconnected');
   });
-  await context.route(/^https?:/i,route=>route.abort('internetdisconnected'));
+  await context.routeWebSocket(/.*/,socket=>{
+    report.networkRequests.push({method:'WebSocket',host:new URL(socket.url()).host});
+    return socket.close();
+  });
+  if(site)context.on('response',response=>{
+    if(staticURLs.has(response.url()) && response.status()>=400)
+      report.pageErrors.push('HTTP '+response.status()+' '+response.url().slice(entry.length));
+  });
   const page=await context.newPage();
   page.on('pageerror',err=>report.pageErrors.push(safeError(err)));
   page.on('console',msg=>{if(msg.type()==='error') console.error(safeError(msg.text()).slice(0,400));});
-  page.setDefaultTimeout(25000);
-  await page.goto(entry,{waitUntil:'domcontentloaded'});
+  page.setDefaultTimeout(site?90000:25000);
+  const response=await page.goto(entry,{waitUntil:'domcontentloaded'});
+  if(site)assert.ok(response.ok(),'Site returned '+response.status());
   await page.locator('[data-tool="merge"][data-bricks-mounted="FeatureCard"]').waitFor();
-  assert.equal(await page.evaluate(()=>location.protocol),'file:');
-  assert.equal(await page.evaluate(()=>navigator.onLine),false);
+  startup=false;
+  assert.equal(page.url(),entry);
+  assert.equal(await page.evaluate(()=>navigator.onLine),!!site);
   assert.deepEqual((await page.locator('[data-tool]').evaluateAll(els=>els.map(el=>el.dataset.tool))).sort(),[...ids].sort());
-  return {context,page};
+  if(site){
+    const matches=await page.evaluate(hashes=>JSON.stringify(Pdf4AgentPins.hashes)===JSON.stringify(hashes),globalThis.Pdf4AgentPins.hashes);
+    assert.ok(matches,'Hosted integrity manifest differs from this checkout');
+  }
+  const baseline=await page.evaluate(()=>Pdf4AgentMonitor.snapshot());
+  if(site) report.hosted.baseline.push(baseline);
+  if(report.hosted?.blockedAtStartup.length===previousBlocks) assert.deepEqual(baseline,{supported:true,events:[],scripts:0,connections:0});
+  assert.ok(baseline.supported,'Browser cannot monitor runtime resources');
+  const mounts=await auditBricks(page,'home');
+  assert.equal(mounts.types.FeatureCard,ids.length);
+  report.checks.push({id:mobile?'phone-home-bricks':'desktop-home-bricks',pass:true,bricks:mounts});
+  return {context,page,baseline};
+}
+async function dialogs(page,mobile=false){
+  const press=locator=>mobile?locator.tap():locator.click();
+  const device=mobile?'phone':'desktop';
+  const panels=[
+    ['privacy','#privacyOpen','#privacyDialog','#privacyClose'],
+    ['workflow','[data-flow=new]','#flowDialog','[data-flow=close]'],
+    ['extraction','[data-flow=forms]','#flowDialog','[data-flow=close]'],
+    ['dictionary','[data-flow=terms]','#personalDictionary','#personalDictionaryClose'],
+    ['translation','#translateOpen','#translationDialog','[data-mt=close]']
+  ];
+  for(const [id,trigger,root,close] of panels){
+    const panel=page.locator(root);
+    await press(page.locator(trigger));
+    await panel.waitFor({state:'visible'});
+    const bricks=await auditBricks(page,device+' '+id);
+    assert.ok(await panel.evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      return rect.left>=-1 && rect.right<=innerWidth+1 && el.scrollWidth<=el.clientWidth+1;
+    }),device+' '+id+' overflows');
+    await press(panel.locator(close));
+    await panel.waitFor({state:'hidden'});
+    if(root==='#flowDialog')await page.locator(root+' > *').first().waitFor({state:'detached'});
+    report.checks.push({id:device+'-'+id+'-bricks',pass:true,bricks});
+  }
 }
 async function field(page,name,value) {
   const input=page.locator('[name="'+name+'"]').first();
@@ -117,13 +188,13 @@ async function field(page,name,value) {
   }
   const select=page.locator('#select-'+name);
   if(await select.count()){
-    if(name==='officeMode')assert.equal(await input.inputValue(),'light','Expected bundled Office light mode by default');
+    if(name==='officeMode')assert.equal(await input.inputValue(),site?'':'light','Incorrect initial Office mode');
     await select.click();
     const item=page.locator('.dropdown__menu:visible .dropdown__option[data-value="'+value+'"]');
     await item.waitFor({state:'visible'});
     if(name==='officeMode')assert.deepEqual(
       await page.locator('.dropdown__menu:visible .dropdown__option[data-value]').evaluateAll(items=>items.map(item=>item.dataset.value).filter(Boolean)),
-      ['light'],'Only the redistributable Office engine may be offered in the direct-file UI');
+      site?['light','full']:['light'],'Wrong Office engines for this edition');
     await item.click();
     return;
   }
@@ -158,12 +229,14 @@ async function exercise(page,[tool,inputFiles,options={}],suffix=''){
     assert.equal(await page.locator('[data-save]').count(),0);
   }
   for(const [name,value] of Object.entries(options))await field(page,name,value);
+  const bricks={input:await auditBricks(page,tool+' input')};
   await page.locator('#runBtn').click({timeout:30000});
   await page.waitForFunction(()=>!document.getElementById('resultPanel').classList.contains('hidden') ||
     (document.getElementById('status').classList.contains('error')&&!document.getElementById('runBtn').disabled),null,{timeout:180000});
   assert.equal(await page.locator('#status.error').count(),0,await page.locator('#status').innerText());
   await page.waitForFunction(()=>!document.getElementById('runBtn').disabled);
   const preview=await rendered(page,tool);
+  bricks.result=await auditBricks(page,tool+' result');
   assert.ok(preview.current,'UI preview revision differs from generated result');
   if(tool==='ocr'){
     const text=page.locator('#resultPreviewText');
@@ -198,10 +271,28 @@ async function exercise(page,[tool,inputFiles,options={}],suffix=''){
     const verification=JSON.parse(python([path.join(repo,'tests/file-inspect.py'),tool,target,String(i)]));
     outputs.push({name,bytes:bytes.length,sha256,verification});
   }
-  return {tool,pass:true,previewMatchesDownload:true,view:preview.view,outputs};
+  if(tool==='attachments'){
+    // Feed the exported PDF back into the default extraction path. The PNG
+    // must round-trip without being opened by an image decoder in the UI.
+    await page.locator('#backBtn').click();
+    await page.locator('[data-tool="attachments"]').click();
+    await page.locator('#fileInput').setInputFiles(path.join(output,'attachments-0.pdf'));
+    await page.waitForFunction(()=>document.querySelectorAll('#fileList .file-row').length===1&&!document.getElementById('fileInput').disabled);
+    await field(page,'attachmentMode','extract');
+    await page.locator('#runBtn').click();
+    const save=page.locator('[data-save]');
+    await save.waitFor({state:'visible'});
+    assert.ok(await page.locator('#resultPreviewImg').isHidden());
+    assert.ok(await page.locator('#resultPreviewText').isHidden());
+    assert.ok(await page.locator('#previewEmpty').isVisible());
+    const [download]=await Promise.all([page.waitForEvent('download'),save.click()]);
+    assert.deepEqual(await readFile(await download.path()),await readFile(path.join(fixtures,'sample.png')));
+    report.checks.push({id:'attachment-download-only',pass:true,bricks:await auditBricks(page,'attachment extract')});
+  }
+  return {tool,pass:true,bricks,previewMatchesDownload:true,view:preview.view,outputs};
 }
 try{
-  report.testedAssets=await fingerprint();
+  if(!site)report.testedAssets=await fingerprint();
   python(['-c','import fitz,PIL,docx,openpyxl,pptx']);
   if(!requested.size||requested.has('decrypt'))python(['-c',
     "import fitz,sys; d=fitz.open(sys.argv[1]); d.save(sys.argv[2],encryption=fitz.PDF_ENCRYPT_AES_256,user_pw=sys.argv[3],owner_pw='test-owner-password')",
@@ -216,14 +307,17 @@ try{
   const command=await versionTab.locator('#command_line').innerText();
   assert.ok(!/--(?:allow-file-access-from-files|disable-web-security)(?:\s|=|$)/.test(command),'Browser security flags changed');
   await versionTab.context().close();
-  const {context,page}=await contextAt();
+  const {context,page,baseline}=await contextAt();
   await page.screenshot({path:path.join(output,'desktop.png')});
+  await verifyBricksGuard(page);
+  report.checks.push({id:'unmounted-control-rejected',pass:true});
+  if(!requested.size)await dialogs(page);
   for(const scenario of selected){
     const id=scenario[0];
     try {
       const completed=await exercise(page,scenario);
       const status=await page.evaluate(()=>Pdf4AgentMonitor.snapshot());
-      assert.deepEqual(status,{supported:true,events:[],scripts:0,connections:0},'Unexpected privacy signal during '+id+' '+JSON.stringify(status));
+      assert.deepEqual(status,baseline,'Unexpected privacy signal during '+id+' '+JSON.stringify(status));
       report.cases.push(completed);
       console.log('PASS',id);
     }catch(err){
@@ -237,26 +331,37 @@ try{
   }
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   report.checks.push({id:'desktop-layout',pass:true,width:1440});
+  // html2canvas reads the page's computed colors. A theme can break this
+  // conversion even when every control in the preview looks correct.
+  if(!requested.size || requested.has('html')){
+    await page.locator('#themeBtn').click();
+    assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
+    const dark=await exercise(page,scenarios.find(([id])=>id==='html'),'-dark');
+    assert.deepEqual(await page.evaluate(()=>Pdf4AgentMonitor.snapshot()),baseline);
+    report.checks.push({id:'desktop-dark-html',pass:true,bricks:dark.bricks,outputs:dark.outputs});
+  }
   await context.close();
   if(!requested.size){
-    const {context:phone,page:mobile}=await contextAt(true);
+    const {context:phone,page:mobile,baseline:phoneBaseline}=await contextAt(true);
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await mobile.screenshot({path:path.join(output,'phone-home.png')});
+    await dialogs(mobile,true);
     for(const language of ['en','ja','zh-TW']){
       await mobile.locator('#language-select').click();
       await mobile.locator('.dropdown__menu:visible .dropdown__option[data-value="'+language+'"]').click();
       assert.equal(await mobile.locator('html').getAttribute('lang'),language==='zh-TW'?'zh-Hant':language);
     }
     const check=await exercise(mobile,scenarios[0],'-phone');
+    assert.deepEqual(await mobile.evaluate(()=>Pdf4AgentMonitor.snapshot()),phoneBaseline);
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await mobile.screenshot({path:path.join(output,'phone-merge.png')});
-    report.checks.push({id:'phone-touch-layout-and-merge',pass:true,width:390,languages:['en','ja','zh-TW'],outputs:check.outputs});
+    report.checks.push({id:'phone-touch-layout-and-merge',pass:true,width:390,languages:['en','ja','zh-TW'],bricks:check.bricks,outputs:check.outputs});
     await phone.close();
   }
-  assert.equal(report.networkRequests.length,0,'App tried to access the network');
+  assert.equal(report.networkRequests.length,0,'Unexpected requests: '+JSON.stringify(report.networkRequests));
   assert.equal(report.pageErrors.length,0,'Browser reported uncaught JavaScript errors');
   assert.ok(report.cases.length===selected.length&&report.cases.every(x=>x.pass),'One or more outputs failed');
-  assert.deepEqual(await fingerprint(),report.testedAssets,'Runtime resources changed during the test; rebuild and rerun');
+  if(!site)assert.deepEqual(await fingerprint(),report.testedAssets,'Runtime resources changed during the test; rebuild and rerun');
   report.pass=true;
 }catch(err){report.error=safeError(err);console.error(report.error);process.exitCode=1;}
 finally{
@@ -266,5 +371,5 @@ finally{
   await writeFile(path.join(output,'report.json'),json);
   if(reportPath){await mkdir(path.dirname(reportPath),{recursive:true});await writeFile(reportPath,json);}
   if(record&&report.pass)await writeFile(path.join(repo,'tests/file-ui-report.json'),json);
-  console.log('File UI:',report.cases.filter(c=>c.pass).length+'/'+selected.length,report.pass?'PASS':'FAIL');
+  console.log(site?'Hosted UI:':'File UI:',report.cases.filter(c=>c.pass).length+'/'+selected.length,report.pass?'PASS':'FAIL');
 }

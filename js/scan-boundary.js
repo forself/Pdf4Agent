@@ -3,7 +3,7 @@ import {hasModule} from './tier.js';
 
 const $=id=>document.getElementById(id);
 const s=(key,params)=>t('scan.'+key,params);
-const action=key=>'<button type="button" data-boundary="'+key+'" data-i18n="scan.'+key+'"></button>';
+const action=key=>'<b4a-slot component="BasicButton" data-boundary="'+key+'" data-i18n="scan.'+key+'"></b4a-slot>';
 const actions=keys=>keys.map(action).join('');
 const byKey=key=>$('scanPage').querySelector('[data-boundary="'+key+'"]');
 const strengths=[.5,.75,1];
@@ -16,12 +16,12 @@ export function boundaryControls() {
       <a id="uvDownload" rel="noopener noreferrer" target="_blank" data-i18n="scan.download" hidden></a>
     </div>
     <p id="uvSummary"></p>
-    <input id="uvPack" hidden type="file" accept=".zip,application/zip">
+    <b4a-slot component="FileInput" id="uvPack" hidden accept=".zip,application/zip"></b4a-slot>
     <p role="status" id="uvStatus"></p>
-    <progress id="uvProgress" aria-labelledby="uvStatus" max="1" hidden></progress>
+    <b4a-slot component="Progress" id="uvProgress" aria-labelledby="uvStatus" max="1" hidden></b4a-slot>
     <div id="uvLevels" role="group" data-i18n-aria-label="scan.uvStrength" hidden>
       <span data-i18n="scan.uvStrength"></span>
-      ${strengths.map(k=>'<button type="button" data-level="'+k+'">'+Math.round(k*100)+'%</button>').join('')}
+      ${strengths.map(k=>'<b4a-slot component="BasicButton" data-level="'+k+'">'+Math.round(k*100)+'%</b4a-slot>').join('')}
     </div>
     <div class="scan-lock-actions">${actions(['loadUV','uvRun','uvCompare','uvResume','uvUndo','uvCancel'])}</div>
   </div>`;

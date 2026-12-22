@@ -2,7 +2,7 @@ import './scan-copy.js';
 import {boundaryControls,lockControls,initBoundary,setBoundary} from './scan-boundary.js';
 import {mountBook,bookInputs} from './scan-book.js';
 import {mountCamera} from './scan-camera.js';
-import {t,setHTML,mountComponent,setDisabled,notify,destroyWithin} from './bricks-ui.js';
+import {themeValue,t,setHTML,mountComponent,setDisabled,notify,destroyWithin} from './bricks-ui.js';
 
 const s=(key,values)=>t('scan.'+key,values);
 const frame=()=>[[0,0],[1,0],[1,1],[0,1]];
@@ -12,7 +12,7 @@ function coords(file) {
   return file.scan.points.concat(file.scan.edges||[]);
 }
 const clamp=n=>Math.min(1,Math.max(0,n));
-const button=key=>'<button type="button" data-scan="'+key+'" data-i18n="scan.'+key+'"></button>';
+const button=key=>'<b4a-slot component="BasicButton" data-scan="'+key+'" data-i18n="scan.'+key+'"></b4a-slot>';
 const group=keys=>keys.map(button).join('');
 
 // Keep just one working-size image in the editor. Full-resolution rendering
@@ -39,12 +39,12 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
   let mode='raw', automatic=true;
   setHTML(root,`
     <div class="scan-inputs">${group(['camera','series','album'])}
-      <input id="scanCamera" type="file" accept="image/jpeg,image/png" capture="environment" hidden>
+      <b4a-slot component="FileInput" id="scanCamera" accept="image/jpeg,image/png" capture="environment" hidden></b4a-slot>
     </div>
     ${bookInputs()}
     <div class="scan-auto"><span id="scanAuto"></span><label for="scanAutoInput" data-i18n="scan.auto"></label></div>
     <div id="scanBusy" hidden>
-      <span role="status" id="scanLoading"></span><progress id="scanProgress" max="1" aria-labelledby="scanLoading"></progress>
+      <span role="status" id="scanLoading"></span><b4a-slot component="Progress" id="scanProgress" max="1" aria-labelledby="scanLoading"></b4a-slot>
       ${button('stop')}
     </div>
     <div id="scanPage" hidden>
@@ -55,7 +55,7 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
       ${boundaryControls()}
       <div id="scanStage">
         <div id="scanSheet"><canvas id="scanSurface"></canvas>
-          ${handlesByName.map((key,i)=>'<button data-handle="'+i+'" type="button" data-i18n-aria-label="scan.'+key+'" aria-describedby="scanHelp"></button>').join('')}
+          ${handlesByName.map((key,i)=>'<b4a-slot component="BasicButton" data-handle="'+i+'" type="button" data-i18n-aria-label="scan.'+key+'" aria-describedby="scanHelp"></b4a-slot>').join('')}
         </div>
         <canvas id="scanLens" width="192" height="192" hidden aria-hidden="true"></canvas>
       </div>
@@ -68,9 +68,8 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
       <div class="scan-order">${group(['earlier','later','retake','remove'])}</div>
       ${button('all')}
     </div>`);
-  const camera=document.createElement('dialog');
+  const camera=mountComponent('NativeDialog',root).element;
   camera.id='scanLive'; camera.setAttribute('aria-labelledby','cameraHeading');
-  root.append(camera);
   const begin=mountCamera(camera,add,()=>200*1048576-state.files.reduce((n,f)=>n+f.bytes.length,0));
   const book=mountBook(root,add,()=>200*1048576-state.files.reduce((sum,f)=>sum+f.bytes.length,0),()=>!root.hidden && !busy());
   command('series').hidden=!navigator.mediaDevices?.getUserMedia;
@@ -174,9 +173,9 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     }
     path.closePath();
     const mask=new Path2D(path); mask.rect(0,0,w,h);
-    ctx.fillStyle='rgba(4,21,27,.58)'; ctx.fill(mask,'evenodd');
+    ctx.fillStyle=themeValue('bg-overlay'); ctx.fill(mask,'evenodd');
     ctx.lineWidth=2.4*w/Math.max(1,sheet.clientWidth);
-    ctx.strokeStyle=f.scanLocked?'#f4bd55':'#00bda1';ctx.stroke(path);
+    ctx.strokeStyle=f.scanLocked?themeValue('amber-400'):themeValue('teal-400');ctx.stroke(path);
     const values=coords(f);
     handles().forEach((b,i)=>{
       if (!values[i]) return;
@@ -285,9 +284,9 @@ export function initScanner({state,add,move,remove,changed,invalidate,refresh,sh
     lens.hidden=false; lens.width=192;
     lens.style.left=u>.5?'10px':'auto'; lens.style.right=u>.5?'auto':'10px';
     const ctx=lens.getContext('2d'), k=3*rect.width/source.width;
-    ctx.fillStyle='#163137';ctx.fillRect(0,0,192,192);
+    ctx.fillStyle=themeValue('blue-grey-900');ctx.fillRect(0,0,192,192);
     ctx.drawImage(source,96-u*source.width*k,96-v*source.height*k,source.width*k,source.height*k);
-    ctx.fillStyle='#00bda1'; ctx.fillRect(95,0,2,192); ctx.fillRect(0,95,192,2);
+    ctx.fillStyle=themeValue('teal-400'); ctx.fillRect(95,0,2,192); ctx.fillRect(0,95,192,2);
   });
   function finish(e) {
     if(!drag || drag.pointer!==e.pointerId) return;

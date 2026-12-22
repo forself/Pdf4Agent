@@ -7,6 +7,7 @@ import {once} from 'node:events';
 import {mkdir,readFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import path from 'node:path';
+import {auditBricks} from './bricks-runtime.mjs';
 import assert from 'node:assert/strict';
 import {fixtures} from './scan-fixture.mjs';
 
@@ -46,6 +47,8 @@ try {
       await p.screenshot({path:path.join(output,width+'-'+label+'.png')});
     };
     await screenshot('corners');
+    const scanControls=await auditBricks(p,'scan corners');
+    assert.ok(scanControls.types.NativeDialog>=2 && scanControls.types.FileInput>=2);
     const box=await corner.boundingBox();
     await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
     await p.mouse.down();

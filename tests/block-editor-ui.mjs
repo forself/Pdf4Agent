@@ -1,4 +1,5 @@
 // node tests/block-editor-ui.mjs [chrome|msedge] [extracted directory or HTTPS URL]
+import {auditBricks} from './bricks-runtime.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -124,12 +125,15 @@ async function test(browser,url,width,offline=false,sensitive=false){
     assert.equal(await loc(block('image')).count(),2);
     await press(block('text'));
     await loc('#blockText').waitFor();
+    const textControls=await auditBricks(page,'text block');
+    assert.ok(textControls.types.ColorPicker>=1 && textControls.types.Disclosure>=1);
     assert.equal(await loc('#blockText').inputValue(),original);
     await layout();
     await loc('#blockText').fill(updated);
     await press('#blockApply');await checkEdits(1,blue);
 
     await press(block('image'));
+    await auditBricks(page,'image block');
     await loc('#blockImage').setInputFiles({name:'orange.png',mimeType:'image/png',buffer:replacement});
     await layout();
     await press('#blockApply');await checkEdits(2,orange);

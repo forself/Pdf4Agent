@@ -1,6 +1,40 @@
 # 驗證紀錄
 
-日期：2026-11-29（Asia/Taipei）。入口為 `index.html`。B4A 指使用者的 Bricks4Agent 專案。使用本機 HTTP 靜態服務、Chromium 與自行產生的文件測試。完整 Office 轉 PDF 模式首次從供應商取得引擎，文件在本機處理。
+## 1.24.0 共用元件與 41 項工具（2026-12-22）
+
+本次以預設第 3 級部署測試。版本與工具 ID 取自 `api/catalog.json`。之前版本的數量與測試結果保留在各歷史紀錄。
+
+| 執行方式 | 工具通過 | 額外檢查 | 操作時非預期網路請求 | 網頁錯誤 |
+| --- | ---: | ---: | ---: | ---: |
+| Chrome 159，HTTP 靜態網站 | 41/41 | 17/17 | 0 | 0 |
+| [Chrome 159，直接開啟檔案且斷網](tests/file-ui-report.json) | 41/41 | 17/17 | 0 | 0 |
+| [Edge 159，直接開啟檔案且斷網](tests/file-edge-ui-report.json) | 41/41 | 17/17 | 0 | 0 |
+
+每個工具都以測試文件操作，輸入和產出時各核對一次 DOM 與已登錄建構子的實例。測試會刻意插入假元件確認稽核能辨識，且不把整個對話框當成所有內部控制項的擁有者。預覽所用位元組與實際下載檔以 SHA-256 比對，再由獨立工具讀回。加密文件以密碼驗證內容。附件另外驗證能原樣取出且不自動預覽。深色及淺色各執行 HTML 轉 PDF。
+
+- 三語、七種寬度（320、390、768、820、1024、1125、1440）與 41 項工具共 861 次初始版面檢查。另以 Chrome 和 Edge 跑 `node tests/desk.mjs`，涵蓋深淺主題、鍵盤、觸控與分類。手機與平板以瀏覽器模擬，攝影機測試使用測試影片。
+- 實測範圍包含圖片分割、區塊選色與置換、相機及影片掃描、PP 及 GLM 手寫辨識、翻譯及專案復原、敏感文件模式、批次、表單、詞庫、跨來源 API 及本機 MCP。每個工具都有輸出案例，測試未窮舉所有參數和檔案。PDF/A 只檢查內建轉換及文件標記。
+- `npm run verify:ui` 比對 766 個上游檔案、14 種註冊元件、16 份樣式及 10 個反例。CSS 保留文件工作區的佈局與計算幾何。宣告式掛載由 Bricks4Agent 產生控制項。第三方引擎、工作檔案內的文字與顏色不屬於應用主題。
+- `npm run test:documents` 的遮蔽、文件及背景處理檢查分別通過 14、13、4 項。`npm run test:tiers` 的 8 組檢查通過。`npm run test:api` 驗證 41 個 ID，另測跨來源呼叫。`npm run test:privacy` 驗證檔案指紋、變更偵測、離線限制與復原資料隔離。
+- 上游 [Bricks4Agent](https://github.com/forself/Bricks4Agent/commit/2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a) 的 Vitest 67 份共 1,190 項通過，9 個瀏覽器示範通過。380 個檔案的元件風格稽核及 450 個檔案的 CSP／SVG 稽核均為零違規。
+
+### 重現方式
+
+依 [tests/file-inspect.py](tests/file-inspect.py) 安裝獨立讀取工具所需的開發依賴。在儲存庫安裝開發依賴後，重建瀏覽器檔案並執行以下指令。Edge 以環境變數 `PDF4AGENT_BROWSER_CHANNEL=msedge` 選擇。測試環境沒有使用放寬瀏覽器安全限制的旗標。
+
+```sh
+npm run verify:ui
+node scripts/build-portable.mjs
+node scripts/build-integrity.mjs
+node scripts/build-offline.mjs
+node tests/file-ui.mjs --report tests/file-ui-report.json
+node tests/file-ui.mjs --url https://forself.github.io/Pdf4Agent/ --report output/hosted.json
+node tests/file-ui.mjs --root path/to/extracted
+```
+
+### English
+
+The default tier exposes 41 tools. All 41 passed in the HTTP setup and in each offline browser, with 17 additional checks per run. Each test checks live component ownership, compares preview data with the saved output and reads that output back independently. The desktop browsers simulated tablet and phone views. These results cover the tested scenarios and fixtures.
 
 ## 1.23.0 文字與圖片區塊置換（2026-12-22）
 
@@ -454,9 +488,9 @@ node tests/handwriting-ablation-ui.mjs --variant grid-final
 
 - 動態匯入正式 `lib/ui_components/index.js`，檢查每個掛載實例確實為對應建構子的 `instanceof`，包含動態表單欄位。
 - 使用 BasicButton、FeatureCard、Notification、TextInput、NumberInput、Dropdown、Checkbox、Progress、Locale，使用公開 API 與銷毀流程。工具與欄位為資料宣告，沒有仿製元件 HTML 或第三方 UI 框架。
-- 基底提交 `e028057a24644c93034c8befe062e23b6c6bfd81`；752 個實體元件庫檔案、三個經核對的修正、112 個明確排除素材。`npm run verify:bricks` 逐檔雜湊通過。
+- 基底提交 `2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a`；766 個實體元件庫檔案、零本機補丁、112 個明確排除素材。`npm run verify:bricks` 逐檔雜湊通過。
 - 同步修正使用者來源庫的 FeatureCard 主題狀態、Dropdown 首次定位、NumberInput 無效草稿與確認互動，保留來源其他既有變更。
-- 來源庫：65 個 Vitest 檔案、1183 測試通過；Node UI 70、自訂元件 14、生成器 86 檢查通過。CSP 稽核 444 檔零問題，樣式稽核 373 檔零問題；hard-zero 回歸與 metadata 核對通過。
+- 來源庫：67 個 Vitest 檔案、1190 測試通過；Node UI 70、自訂元件 14、生成器 86 檢查通過。CSP 稽核 450 檔零問題，樣式稽核 380 檔零問題；hard-zero 回歸與 metadata 核對通過。
 - OneDrive Dirent 誤判由消費端相容層處理：lstat 確認一般檔案，再用逐位元組副本交給未修改的官方 inventory helper；真正符號連結仍拒絕。ZIP 也使用 lstat，避免遺漏雲端檔案。
 
 ## 版面、語言與修正
@@ -472,10 +506,10 @@ node tests/handwriting-ablation-ui.mjs --variant grid-final
 
 ## 授權與交付
 
-- `npm run verify:licenses`：135 個授權／NOTICE／來源中繼資料檔案完整性與 SHA-256 通過，另核對 OCR、靜態字型、fontkit 修正、Office bridge 與 Bricks 供應商檔案。JSZip 選 MIT；Apache／BSD／ISC／OFL／Unicode 原文與必要 IJG 致謝隨附。沒有替整個使用者專案假設授權。
+- `npm run verify:licenses`：230 個授權／NOTICE／來源中繼資料檔案完整性與 SHA-256 通過，另核對 OCR、靜態字型、fontkit 修正、Office bridge 與 Bricks 供應商檔案。JSZip 選 MIT；Apache／BSD／ISC／OFL／Unicode 原文與必要 IJG 致謝隨附。沒有替整個使用者專案假設授權。
 - 無法確認散布權利的 112 個未使用舊圖檔不納入 ZIP，來源專案不刪除，排除政策與原始雜湊明確記錄。
-- `node scripts/package.mjs` 核對元件及授權，重建離線 manifest。`node scripts/verify-package.mjs` 解讀 ZIP，比對 752 個 Bricks 檔案、授權、所有離線資源、作用中的離線版本與測試報告。
-- 完整 31 項工具與限制列於 `CAPABILITIES.md`。
+- `node scripts/package.mjs` 核對元件及授權，重建離線 manifest。`node scripts/verify-package.mjs` 解讀 ZIP，比對 766 個 Bricks 檔案、授權、所有離線資源、作用中的離線版本與測試報告。
+- 完整 41 項工具與限制列於 `CAPABILITIES.md`。
 
 ## Office 兩種模式
 

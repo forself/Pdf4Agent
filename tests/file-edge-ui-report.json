@@ -1,7 +1,7 @@
 {
   "suite": "direct-file-offline-ui",
-  "version": "1.23.0",
-  "started": "2026-12-22T00:39:03.905Z",
+  "version": "1.24.0",
+  "started": "2026-12-22T02:22:33.320Z",
   "entryProtocol": "file:",
   "networkOffline": true,
   "networkRequests": [],
@@ -10,13 +10,47 @@
     {
       "tool": "merge",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 173,
+          "instances": 168,
+          "types": {
+            "BasicButton": 101,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 4,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 174,
+          "instances": 169,
+          "types": {
+            "BasicButton": 102,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 4,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "sample-three-pages_merge.pdf",
           "bytes": 2207,
-          "sha256": "8dca3c889fd92a7ddb23652a281d827e8a5d147476e823b03613cad47ed799c0",
+          "sha256": "69b62a3cdd52abb28976ad3b92f707d584ab09522f4d3531b6bc3cf60ab77f6a",
           "verification": {
             "pages": 5,
             "sizes": [
@@ -55,13 +89,51 @@
     {
       "tool": "split",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 171,
+          "instances": 164,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 1
+          }
+        },
+        "result": {
+          "controls": 175,
+          "instances": 167,
+          "types": {
+            "BasicButton": 98,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 1
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "sample-three-pages_split_001.pdf",
           "bytes": 1285,
-          "sha256": "d7fc613481a6c9c8c9eaddb123af1a2a8f676e2213e5dc87e1ba7a9cd5b4b24c",
+          "sha256": "176d08a2518f566cab1ed933da6a713338a367af3e6179c6c9ea76f05fff98ff",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -83,7 +155,7 @@
         {
           "name": "sample-three-pages_split_002.pdf",
           "bytes": 973,
-          "sha256": "330516f432b9b4db8239f283531bca728f68c3fcc9a8e9c7706eb9648547d03e",
+          "sha256": "86e93aa8911bec8a282b6ad61911f1944cda054dc31dca4fc08f697bcb845c4a",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -102,13 +174,51 @@
     {
       "tool": "images",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 182,
+          "instances": 171,
+          "types": {
+            "BasicButton": 101,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 1
+          }
+        },
+        "result": {
+          "controls": 183,
+          "instances": 172,
+          "types": {
+            "BasicButton": 102,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 1
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "sample_images.pdf",
           "bytes": 10443,
-          "sha256": "51a8da8b190bab0f712bd358dd710f2da4a29255a3f1515f2fdb88c588e53999",
+          "sha256": "0abfa4159ba1f5ce9118a0dd238362e04a49cb5d25014e0e95cdaa35a61fd1cd",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -128,6 +238,42 @@
     {
       "tool": "pdf-images",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 174,
+          "instances": 165,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 175,
+          "instances": 166,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
@@ -148,13 +294,49 @@
     {
       "tool": "extract",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 168,
+          "instances": 165,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 5,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 169,
+          "instances": 166,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 5,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "sample-three-pages_extract.pdf",
           "bytes": 1290,
-          "sha256": "7919a0c5ef7a440b6d5c7600a2bd65db5b575b4baba668cb61a2377d75506d74",
+          "sha256": "e1c8a88f2cf9fd6df0672cfbdb8366719a15f9df7f6395898c33b0c81493fc78",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -178,13 +360,49 @@
     {
       "tool": "reorder",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 170,
+          "instances": 167,
+          "types": {
+            "BasicButton": 102,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 171,
+          "instances": 168,
+          "types": {
+            "BasicButton": 103,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "sample-three-pages_reorder.pdf",
           "bytes": 1599,
-          "sha256": "d011fb1efab6d80bae92338f0fbb28c4b39f78a9589bd277a9b899f239a2d457",
+          "sha256": "8eab58b39ba627119a7d42cc2502afc5aefb67596a135b7b0e0f51d8cd4dcb0b",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -213,13 +431,49 @@
     {
       "tool": "delete",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 168,
+          "instances": 165,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 5,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 169,
+          "instances": 166,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 5,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "sample-three-pages_delete.pdf",
           "bytes": 1292,
-          "sha256": "dfbfdbc198db8dcd22e0f6b42f521a8c59088d451731d64a7aa70674b494b89c",
+          "sha256": "2f545320f2497fb135b80a50ea4709a89cd6ffcee96fb4f9d249a495bce62d85",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -243,13 +497,49 @@
     {
       "tool": "rotate",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 168,
+          "instances": 163,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 169,
+          "instances": 164,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "sample-three-pages_rotate.pdf",
-          "bytes": 1641,
-          "sha256": "40f4f1f70b274a931696acb40d555882eb7df594e1c1da31f1c8ef1534b52814",
+          "bytes": 1640,
+          "sha256": "b29750c85be5cc08168acaa29025acdb05ff7ac2245a1237807f3c8ee84ec41c",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -278,13 +568,51 @@
     {
       "tool": "watermark",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 182,
+          "instances": 169,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 6,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 4,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 2
+          }
+        },
+        "result": {
+          "controls": 183,
+          "instances": 170,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 6,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 4,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 2
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "sample-three-pages_watermark.pdf",
           "bytes": 28402,
-          "sha256": "af4cc57bce3b1847740ecc64f8cc7d145c23d5facacb0b911956c8918bc61e7c",
+          "sha256": "35f128ece4a5229565505772a02622e3690b8198a3016a8e1778db8ed1fc59a8",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -312,13 +640,51 @@
     {
       "tool": "page-numbers",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 175,
+          "instances": 166,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 4,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 2
+          }
+        },
+        "result": {
+          "controls": 176,
+          "instances": 167,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 4,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 2
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "sample-three-pages_page-numbers.pdf",
           "bytes": 2508,
-          "sha256": "ec648daee88d7e4a4477b7f721773e8b87722795afadb6cc08cc10bae335a9b0",
+          "sha256": "bd936329d03cf0f940cedbb3156b7ee0a6c83c04b819aa7208a6460192ce1063",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -347,13 +713,49 @@
     {
       "tool": "encrypt",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 174,
+          "instances": 167,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 5,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 175,
+          "instances": 168,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 5,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "password-protected",
       "outputs": [
         {
           "name": "sample-three-pages_encrypt.pdf",
           "bytes": 2495,
-          "sha256": "3f09c9a6dbf38b949e6d1355f9250f717538fbfa971c7d20de0aa20c37bacbeb",
+          "sha256": "6ce73e857725ef03dd7f7a7b6af4052766969b690d6a7e3ede9866670f520f3d",
           "verification": {
             "encryption": "Standard V5 R6 256-bit AES",
             "pages": 3,
@@ -383,13 +785,49 @@
     {
       "tool": "decrypt",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 165,
+          "instances": 162,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 166,
+          "instances": 163,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "password-fixture_decrypt.pdf",
           "bytes": 2676,
-          "sha256": "4e8170d482fc4d82c382e3de6856e727aa862dceb2595db71d3585c7c219077c",
+          "sha256": "8c987f0b8b15d4ec9984783c2ca34314493845996a0ade09ef88dee28945aad4",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -418,6 +856,44 @@
     {
       "tool": "crop",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 177,
+          "instances": 166,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 4
+          }
+        },
+        "result": {
+          "controls": 178,
+          "instances": 167,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 4
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
@@ -443,13 +919,49 @@
     {
       "tool": "compress",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 170,
+          "instances": 163,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 171,
+          "instances": 164,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "advanced-source_compress.pdf",
-          "bytes": 9209,
-          "sha256": "cd9e8633d6bc35ac4ee8e38f61c4bfd343a336ccead67246aa2838645aca8ce1",
+          "bytes": 9208,
+          "sha256": "000cfc3df12faa633a11d34ac02bd45e3661612ba0923ab7803456c231473d27",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -465,13 +977,49 @@
     {
       "tool": "repair",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 164,
+          "instances": 161,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 165,
+          "instances": 162,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "advanced-missing-eof_repair.pdf",
           "bytes": 1195,
-          "sha256": "98698d8f113fae89f072eb6360445c1ac71bf43735e13e0a09f974d71a546527",
+          "sha256": "c846b3b77fd6e3051914e9c923955582b52face83a0973865897b80a2e2b000e",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -490,6 +1038,44 @@
     {
       "tool": "edit",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 188,
+          "instances": 173,
+          "types": {
+            "BasicButton": 98,
+            "FileInput": 6,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 5,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 5
+          }
+        },
+        "result": {
+          "controls": 189,
+          "instances": 174,
+          "types": {
+            "BasicButton": 99,
+            "FileInput": 6,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 5,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 5
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
@@ -516,6 +1102,44 @@
     {
       "tool": "sign",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 178,
+          "instances": 167,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 6,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 4
+          }
+        },
+        "result": {
+          "controls": 179,
+          "instances": 168,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 6,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 4
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
@@ -539,13 +1163,51 @@
     {
       "tool": "redact-raster",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 180,
+          "instances": 167,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 4
+          }
+        },
+        "result": {
+          "controls": 181,
+          "instances": 168,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 4
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "advanced-source_redact-raster.pdf",
           "bytes": 6629,
-          "sha256": "6e8a56c181e96c9213cb57199a5d90ce400952777cd2605859b9f0a7aa6534ea",
+          "sha256": "73ec325ea76a69a57fe819241fc7bed18f0083a361b4726ca912c312759ba9cc",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -566,13 +1228,49 @@
     {
       "tool": "compare",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 169,
+          "instances": 166,
+          "types": {
+            "BasicButton": 101,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 170,
+          "instances": 167,
+          "types": {
+            "BasicButton": 102,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "advanced-source_compare.pdf",
-          "bytes": 58986,
-          "sha256": "dd1e91e41eb06f9c39b39c4a5cafa31681ae99eba281b0a190ccc6feea1ad441",
+          "bytes": 58985,
+          "sha256": "4777fae92783d135d680382aad65b18baca9c230f128d3b259d4adfb8b571b12",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -589,6 +1287,42 @@
     {
       "tool": "extract-text",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 165,
+          "instances": 162,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 166,
+          "instances": 163,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
@@ -608,6 +1342,42 @@
     {
       "tool": "pdf-markdown",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 165,
+          "instances": 162,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 166,
+          "instances": 163,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
@@ -627,6 +1397,42 @@
     {
       "tool": "forms",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 174,
+          "instances": 165,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 175,
+          "instances": 166,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
@@ -654,13 +1460,49 @@
     {
       "tool": "ocr",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 184,
+          "instances": 171,
+          "types": {
+            "BasicButton": 98,
+            "FileInput": 7,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 6,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 185,
+          "instances": 172,
+          "types": {
+            "BasicButton": 99,
+            "FileInput": 7,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 6,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "recognized-text",
       "outputs": [
         {
           "name": "advanced-scan_ocr.pdf",
           "bytes": 35746,
-          "sha256": "2ebb8bdb3be512b6641c422a6315dae6ecc9b1b644772c69efd1bc74d3c70a66",
+          "sha256": "fb52ea4ca94c9967193fff5c14aa90ba103770b1103ab92c5f7b99986bae98c8",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -681,13 +1523,49 @@
     {
       "tool": "html",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 164,
+          "instances": 161,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 165,
+          "instances": 162,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "advanced-local_html.pdf",
-          "bytes": 8149,
-          "sha256": "53fc25b20c113b4e221d02aa51cdcb46e2671489728e6c511cf1ebebf0d635c1",
+          "bytes": 7256,
+          "sha256": "fb98bfd59cbb57397e58a14a56f7cd1035bf2f06ec2e60e538a5f8968f4bf6fb",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -696,7 +1574,7 @@
                 842
               ]
             ],
-            "inkPixels": 3462
+            "inkPixels": 3104
           }
         }
       ]
@@ -704,13 +1582,51 @@
     {
       "tool": "scan",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 183,
+          "instances": 172,
+          "types": {
+            "BasicButton": 103,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 1
+          }
+        },
+        "result": {
+          "controls": 185,
+          "instances": 174,
+          "types": {
+            "BasicButton": 105,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 1
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "advanced-ocr_scan.pdf",
           "bytes": 93736,
-          "sha256": "fd0bb0975a993f33483ac1b148e102aa433b04b969e944b1623bd82a1ffcc4a9",
+          "sha256": "7cb11a12ab17f8aea9058e85f15137f50e286a1e0fab81f90789577c8d2cc2b2",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -730,13 +1646,49 @@
     {
       "tool": "docx-pdf",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 167,
+          "instances": 162,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 168,
+          "instances": 163,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "office-sample_docx-pdf.pdf",
           "bytes": 34969,
-          "sha256": "95dcd095e386f5828a72779eb5944d14310517876dfdd9484a84b3d4fffe0bd6",
+          "sha256": "43be5ebccc9b569d89f48e2015a0542a58ec79ed10aaed6d6e29de4184a4f65c",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -761,13 +1713,49 @@
     {
       "tool": "xlsx-pdf",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 167,
+          "instances": 162,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 168,
+          "instances": 163,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "office-sample_xlsx-pdf.pdf",
-          "bytes": 29785,
-          "sha256": "596eb5b973d8b48f3f119efab310f6a1c2c40a4cec877bd5c0df63a9f5496e9f",
+          "bytes": 29784,
+          "sha256": "dc7b5cb6ea46c115551800512cc44f718f1bb41d52da6b07043c9dda093b54a7",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -792,13 +1780,49 @@
     {
       "tool": "pptx-pdf",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 167,
+          "instances": 162,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 168,
+          "instances": 163,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "rendered",
       "outputs": [
         {
           "name": "office-sample_pptx-pdf.pdf",
           "bytes": 35193,
-          "sha256": "6071d85501b9ea3f36b9040de03cc3a6abfafc591daea04e5081c320014d5f7c",
+          "sha256": "ab94bd26e6389b12d5687a506b13aaed5a2addee59839a9594e306a99678cbf7",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -823,13 +1847,49 @@
     {
       "tool": "pdf-docx",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 171,
+          "instances": 164,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 172,
+          "instances": 165,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "docx",
       "outputs": [
         {
           "name": "reverse-office-source_pdf-docx.docx",
-          "bytes": 3756,
-          "sha256": "4221a0400f0d19d5c28e57cc7ca5fdb0c1c3f963cc6eaad61ca25f21f0a6e791",
+          "bytes": 3755,
+          "sha256": "9f6d3c1425ffd0a7f4b9b329936c6268d13d9f824d521d2ff76986217a647c90",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -843,13 +1903,49 @@
     {
       "tool": "pdf-xlsx",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 171,
+          "instances": 164,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 172,
+          "instances": 165,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "xlsx",
       "outputs": [
         {
           "name": "reverse-office-source_pdf-xlsx.xlsx",
-          "bytes": 4764,
-          "sha256": "18cf21d6ca7db33f0f18f1a0a7bd31cf6e82b6b57148c6d84e742ea76e55625f",
+          "bytes": 4765,
+          "sha256": "f90c613926d387b4d249eee9e7d14c1056926895cd4391b26819f23f8960cc5c",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -863,13 +1959,49 @@
     {
       "tool": "pdf-pptx",
       "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 171,
+          "instances": 164,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 172,
+          "instances": 165,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 3,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
       "previewMatchesDownload": true,
       "view": "pptx",
       "outputs": [
         {
           "name": "reverse-office-source_pdf-pptx.pptx",
-          "bytes": 23657,
-          "sha256": "a2393e5d0083bd4e731d116903d49aa6a6400323dd460371fcf1ee414deaec31",
+          "bytes": 23656,
+          "sha256": "2a94ad06ebc3b3aa0141f96d79b25ac5062ee07f584414a49c29948774d208a6",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -879,13 +2011,1029 @@
           }
         }
       ]
+    },
+    {
+      "tool": "redact",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 180,
+          "instances": 167,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 4
+          }
+        },
+        "result": {
+          "controls": 181,
+          "instances": 168,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 4
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_redact.pdf",
+          "bytes": 1646,
+          "sha256": "e75b22cbc8034177c76867777e3146da95c8b3c7a0f798eef73659c85389a6a1",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                600,
+                800
+              ]
+            ],
+            "markers": [
+              "PUBLIC HEADER",
+              "VISIBLE FOOTER"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "optimize",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 165,
+          "instances": 162,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 166,
+          "instances": 163,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-source_optimize.pdf",
+          "bytes": 1105,
+          "sha256": "9a43bf5b4d5d9461e9b6708a68e4d7bc3e384d148dcf92dd2d8f2edd0dcc8148",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                600,
+                800
+              ]
+            ],
+            "markers": [
+              "PUBLIC HEADER",
+              "TOP SECRET 4281",
+              "VISIBLE FOOTER"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "sanitize",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 170,
+          "instances": 167,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 8,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 171,
+          "instances": 168,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 8,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "advanced-form_sanitize.pdf",
+          "bytes": 3054,
+          "sha256": "ce443b8315c17d8c92587dd91f2a2e4b5b143f73b1e733264f3fad29658a99b9",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                600,
+                800
+              ]
+            ],
+            "markers": [
+              "OFFLINE APPLICATION FORM"
+            ],
+            "links": 1
+          }
+        }
+      ]
+    },
+    {
+      "tool": "metadata",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 174,
+          "instances": 169,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 9,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 175,
+          "instances": 170,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 9,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_metadata.pdf",
+          "bytes": 1652,
+          "sha256": "9efa982eefad42e2c683615021872322960fdee39b285f4042e276601ce81055",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "metadata": {
+              "title": "UI META 2026",
+              "author": "UI 作者"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "tool": "bookmarks",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 168,
+          "instances": 163,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 169,
+          "instances": 164,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_bookmarks.pdf",
+          "bytes": 1790,
+          "sha256": "f9fa7c5ec92b1825ad9ad347018e183afbe57250aa97c82317aa08f546fda001",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "outline": [
+              [
+                1,
+                "UI Cover",
+                1
+              ],
+              [
+                2,
+                "UI Child",
+                2
+              ],
+              [
+                1,
+                "UI End",
+                3
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "attachments",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 169,
+          "instances": 164,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 6,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 170,
+          "instances": 165,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 6,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_attachments.pdf",
+          "bytes": 3132,
+          "sha256": "e8bcdc7787d05430670fd869caecf612cea9d0ded43d26ec9d1e9ca313df7370",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2",
+              "A3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "layout",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 189,
+          "instances": 170,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 7,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 2
+          }
+        },
+        "result": {
+          "controls": 190,
+          "instances": 171,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 7,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 3,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 2
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_layout.pdf",
+          "bytes": 3435,
+          "sha256": "1a9fe36c15a96268850c25b982ac14cfe7158a0ab2e5eb5be87792ff2a3649ff",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                595,
+                842
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2",
+              "A3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "resize",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 173,
+          "instances": 164,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 174,
+          "instances": 165,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_resize.pdf",
+          "bytes": 2267,
+          "sha256": "62e6f940035165fdb4a545524bf70e0e3e32b5157eadbb80481b2b874c5cbc3c",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                595,
+                842
+              ],
+              [
+                842,
+                595
+              ],
+              [
+                595,
+                842
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2",
+              "A3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "blank-pages",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 167,
+          "instances": 162,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 168,
+          "instances": 163,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "blank-page-fixture_blank-pages.pdf",
+          "bytes": 1745,
+          "sha256": "917329fd53949e1c9282b1a421467730c2063d6e47a6db0fe8034b35c5b76bf7",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "markers": [
+              "A1",
+              "A2",
+              "A3"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "tool": "pdfa",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 164,
+          "instances": 161,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 165,
+          "instances": 162,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
+      "previewMatchesDownload": true,
+      "view": "rendered",
+      "outputs": [
+        {
+          "name": "sample-three-pages_pdfa.pdf",
+          "bytes": 99424,
+          "sha256": "d678bec95b4565128185e0bd851efc42ba43387b139de1471340f82e35b1cc04",
+          "verification": {
+            "pages": 3,
+            "sizes": [
+              [
+                320,
+                440
+              ],
+              [
+                550,
+                430
+              ],
+              [
+                540,
+                660
+              ]
+            ],
+            "pdfaid": [
+              "2",
+              "B"
+            ]
+          }
+        }
+      ]
     }
   ],
   "checks": [
     {
+      "id": "desktop-home-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 161,
+        "instances": 158,
+        "types": {
+          "BasicButton": 95,
+          "FileInput": 5,
+          "NativeDialog": 6,
+          "Disclosure": 1,
+          "Dropdown": 1,
+          "Progress": 4,
+          "Slider": 2,
+          "Checkbox": 2,
+          "TextInput": 1,
+          "FeatureCard": 41
+        }
+      }
+    },
+    {
+      "id": "unmounted-control-rejected",
+      "pass": true
+    },
+    {
+      "id": "desktop-privacy-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 161,
+        "instances": 158,
+        "types": {
+          "BasicButton": 95,
+          "FileInput": 5,
+          "NativeDialog": 6,
+          "Disclosure": 1,
+          "Dropdown": 1,
+          "Progress": 4,
+          "Slider": 2,
+          "Checkbox": 2,
+          "TextInput": 1,
+          "FeatureCard": 41
+        }
+      }
+    },
+    {
+      "id": "desktop-workflow-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 191,
+        "instances": 184,
+        "types": {
+          "BasicButton": 115,
+          "FileInput": 7,
+          "NativeDialog": 6,
+          "Disclosure": 1,
+          "Dropdown": 3,
+          "Progress": 5,
+          "Slider": 2,
+          "Checkbox": 2,
+          "TextInput": 1,
+          "FeatureCard": 41,
+          "NumberInput": 1
+        }
+      }
+    },
+    {
+      "id": "desktop-extraction-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 188,
+        "instances": 182,
+        "types": {
+          "BasicButton": 112,
+          "FileInput": 8,
+          "NativeDialog": 6,
+          "Disclosure": 1,
+          "Dropdown": 4,
+          "Progress": 5,
+          "Slider": 2,
+          "Checkbox": 2,
+          "TextInput": 1,
+          "FeatureCard": 41
+        }
+      }
+    },
+    {
+      "id": "desktop-dictionary-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 174,
+        "instances": 171,
+        "types": {
+          "BasicButton": 100,
+          "FileInput": 6,
+          "NativeDialog": 7,
+          "Disclosure": 1,
+          "Dropdown": 1,
+          "Progress": 4,
+          "Slider": 2,
+          "Checkbox": 3,
+          "TextInput": 6,
+          "FeatureCard": 41
+        }
+      }
+    },
+    {
+      "id": "desktop-translation-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 254,
+        "instances": 247,
+        "types": {
+          "BasicButton": 167,
+          "FileInput": 9,
+          "NativeDialog": 6,
+          "Disclosure": 3,
+          "Dropdown": 3,
+          "Progress": 5,
+          "Slider": 3,
+          "Checkbox": 7,
+          "TextInput": 1,
+          "FeatureCard": 41,
+          "TextArea": 2
+        }
+      }
+    },
+    {
+      "id": "attachment-download-only",
+      "pass": true,
+      "bricks": {
+        "controls": 171,
+        "instances": 166,
+        "types": {
+          "BasicButton": 97,
+          "FileInput": 6,
+          "NativeDialog": 6,
+          "Disclosure": 1,
+          "Dropdown": 2,
+          "Progress": 4,
+          "Slider": 2,
+          "Checkbox": 2,
+          "TextInput": 3,
+          "Notification": 2,
+          "FeatureCard": 41
+        }
+      }
+    },
+    {
       "id": "desktop-layout",
       "pass": true,
       "width": 1440
+    },
+    {
+      "id": "desktop-dark-html",
+      "pass": true,
+      "bricks": {
+        "input": {
+          "controls": 164,
+          "instances": 161,
+          "types": {
+            "BasicButton": 96,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 165,
+          "instances": 162,
+          "types": {
+            "BasicButton": 97,
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 1,
+            "Progress": 4,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 2,
+            "Notification": 1,
+            "FeatureCard": 41
+          }
+        }
+      },
+      "outputs": [
+        {
+          "name": "advanced-local_html.pdf",
+          "bytes": 7256,
+          "sha256": "28d90f26b0d6daf5df8667ea5419c259c18d2c7f5cd6760145ec6278eb8f190c",
+          "verification": {
+            "pages": 1,
+            "sizes": [
+              [
+                595,
+                842
+              ]
+            ],
+            "inkPixels": 3104
+          }
+        }
+      ]
+    },
+    {
+      "id": "phone-home-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 161,
+        "instances": 158,
+        "types": {
+          "BasicButton": 95,
+          "FileInput": 5,
+          "NativeDialog": 6,
+          "Disclosure": 1,
+          "Dropdown": 1,
+          "Progress": 4,
+          "Slider": 2,
+          "Checkbox": 2,
+          "TextInput": 1,
+          "FeatureCard": 41
+        }
+      }
+    },
+    {
+      "id": "phone-privacy-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 161,
+        "instances": 158,
+        "types": {
+          "BasicButton": 95,
+          "FileInput": 5,
+          "NativeDialog": 6,
+          "Disclosure": 1,
+          "Dropdown": 1,
+          "Progress": 4,
+          "Slider": 2,
+          "Checkbox": 2,
+          "TextInput": 1,
+          "FeatureCard": 41
+        }
+      }
+    },
+    {
+      "id": "phone-workflow-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 191,
+        "instances": 184,
+        "types": {
+          "BasicButton": 115,
+          "FileInput": 7,
+          "NativeDialog": 6,
+          "Disclosure": 1,
+          "Dropdown": 3,
+          "Progress": 5,
+          "Slider": 2,
+          "Checkbox": 2,
+          "TextInput": 1,
+          "FeatureCard": 41,
+          "NumberInput": 1
+        }
+      }
+    },
+    {
+      "id": "phone-extraction-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 188,
+        "instances": 182,
+        "types": {
+          "BasicButton": 112,
+          "FileInput": 8,
+          "NativeDialog": 6,
+          "Disclosure": 1,
+          "Dropdown": 4,
+          "Progress": 5,
+          "Slider": 2,
+          "Checkbox": 2,
+          "TextInput": 1,
+          "FeatureCard": 41
+        }
+      }
+    },
+    {
+      "id": "phone-dictionary-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 174,
+        "instances": 171,
+        "types": {
+          "BasicButton": 100,
+          "FileInput": 6,
+          "NativeDialog": 7,
+          "Disclosure": 1,
+          "Dropdown": 1,
+          "Progress": 4,
+          "Slider": 2,
+          "Checkbox": 3,
+          "TextInput": 6,
+          "FeatureCard": 41
+        }
+      }
+    },
+    {
+      "id": "phone-translation-bricks",
+      "pass": true,
+      "bricks": {
+        "controls": 254,
+        "instances": 247,
+        "types": {
+          "BasicButton": 167,
+          "FileInput": 9,
+          "NativeDialog": 6,
+          "Disclosure": 3,
+          "Dropdown": 3,
+          "Progress": 5,
+          "Slider": 3,
+          "Checkbox": 7,
+          "TextInput": 1,
+          "FeatureCard": 41,
+          "TextArea": 2
+        }
+      }
     },
     {
       "id": "phone-touch-layout-and-merge",
@@ -896,11 +3044,45 @@
         "ja",
         "zh-TW"
       ],
+      "bricks": {
+        "input": {
+          "controls": 173,
+          "instances": 168,
+          "types": {
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "BasicButton": 101,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 4,
+            "FeatureCard": 41
+          }
+        },
+        "result": {
+          "controls": 174,
+          "instances": 169,
+          "types": {
+            "FileInput": 5,
+            "NativeDialog": 6,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 4,
+            "BasicButton": 102,
+            "Slider": 2,
+            "Checkbox": 2,
+            "TextInput": 4,
+            "FeatureCard": 41
+          }
+        }
+      },
       "outputs": [
         {
           "name": "sample-three-pages_merge.pdf",
           "bytes": 2207,
-          "sha256": "a2c4a1c9e0414f4c904ccd73f3ad722cb7e8b19650d4593de13f79347ab8090b",
+          "sha256": "12ca192681ab67ad2b4396e984cd981cc6837bd37c12b06c61b4a9bcc1d7edfb",
           "verification": {
             "pages": 5,
             "sizes": [
@@ -949,12 +3131,12 @@
       "fonts/",
       "lib/"
     ],
-    "count": 1226,
-    "sha256": "bd162a3237db3800a4b16871770649e4fd6a31b0d5a268dcd7055e628187e2f2"
+    "count": 1242,
+    "sha256": "24594f8980bcefe4b18efdbe56dd88f3c2ca3ddaaa9af1ebd562cebbf0060c76"
   },
   "browser": {
     "channel": "msedge",
     "version": "159.0.4402.55"
   },
-  "finished": "2026-12-22T00:40:52.644Z"
+  "finished": "2026-12-22T02:24:55.292Z"
 }

@@ -8,7 +8,7 @@ Pdf4Agent 可依本次明確授權範圍公開發行：原創程式與擁有者�
 
 前一版工具箱的 135 個授權／NOTICE／metadata 檔與 752 個 Bricks 快照檔離線核對通過，但沒有根目錄應用授權。Pdf4Agent 已補上 [MIT](../LICENSE) 及 [精確範圍](PROJECT-LICENSE-SCOPE.md)，保留所有外來通知。舊開發資料夾的私人輸出、瀏覽器狀態、node_modules、過時 Android 產物及未准重散布的 Office 原生檔案不應整包公開。
 
-Bricks4Agent 固定來源提交為 `e028057a24644c93034c8befe062e23b6c6bfd81`，來源 [forself/Bricks4Agent](https://github.com/forself/Bricks4Agent)。該來源的根目錄及 browser package 沒有 LICENSE／license 宣告；本次 MIT 依據是擁有者對其自有程式的明確授權，沒有將此事描述成上游全庫既有的 MIT。這份稽核不能獨立證明每一筆上游貢獻的權利鏈；已辨識的外來部分一律排除於原創 MIT 之外。
+Bricks4Agent 固定來源提交為 `2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a`，來源 [forself/Bricks4Agent](https://github.com/forself/Bricks4Agent)。該來源的根目錄及 browser package 沒有 LICENSE／license 宣告；本次 MIT 依據是擁有者對其自有程式的明確授權，沒有將此事描述成上游全庫既有的 MIT。這份稽核不能獨立證明每一筆上游貢獻的權利鏈；已辨識的外來部分一律排除於原創 MIT 之外。
 
 ## 逐類核對與保留條件
 
@@ -27,7 +27,7 @@ Bricks4Agent 固定來源提交為 `e028057a24644c93034c8befe062e23b6c6bfd81`，
 
 OpenLibm 的原始通知同時列出 MIT／BSD／ISC 與其測試檔的 LGPL；完整原通知保留，沒有把整個來源誤列為 MIT。上游 QPDF／OCR 的 build／submodule pin 是來源證據，不是獨立可重現建置證明；本專案不聲稱已驗證所有原生連結物件。
 
-fontkit 的兩項 CFF 修正保留原 MIT 標頭、來源提交與精確差異。Bricks 的三項公開 API 修正保留 base／result hash 和 reviewed patch，沒有夾帶來源庫其他未提交變更。上游通知中的歷史產品名、作者姓名與聯絡方式不能因重新命名產品而刪除。
+fontkit 的兩項 CFF 修正保留原 MIT 標頭、來源提交與精確差異。Bricks4Agent 的修正已納入上游提交。快照不套用本機補丁。上游通知中的歷史產品名、作者姓名與聯絡方式不能因重新命名產品而刪除。
 
 ## Primary upstream 比對
 

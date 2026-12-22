@@ -9,6 +9,13 @@ const output = path.join(root, 'portable');
 await mkdir(output, {recursive:true});
 const relativeToRoot = file => path.relative(root, file).split(path.sep).join('/');
 const license = await readFile(new URL('../node_modules/esbuild/LICENSE.md', import.meta.url), 'utf8');
+// A classic script must also run before the full app is ready on file://.
+await build({
+  absWorkingDir:root, entryPoints:['js/startup.js'], outfile:path.join(root,'js/boot-meter.js'),
+  bundle:true, platform:'browser', format:'iife', target:'es2022', charset:'utf8',
+  treeShaking:true, minify:true, legalComments:'inline', define:{'import.meta.url':'document.baseURI'},
+  banner:{js:'/*! Bricks4Agent Progress • esbuild\n' + license + '\n*/'}
+});
 await build({
   absWorkingDir:root, entryPoints:['js/app.js'], outfile:path.join(output, 'app.js'),
   bundle:true, format:'iife', platform:'browser', target:'es2022', charset:'utf8',

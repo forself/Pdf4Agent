@@ -39,52 +39,44 @@ SOFTWARE.
       __defProp(target, name2, { get: all[name2], enumerable: !0 });
   };
 
-  // lib/ui_components/utils/component-state.js
-  function cloneState(value2) {
-    return typeof structuredClone == "function" ? structuredClone(value2) : JSON.parse(JSON.stringify(value2));
+  // api/tiers.js
+  function resolveProfile(profile3 = {}) {
+    let tier2 = profile3.tier ?? DEFAULT_TIER;
+    if (!Number.isInteger(tier2) || !Object.hasOwn(TIERS, tier2)) {
+      let error = new Error("Deployment tier must be an integer from 1 to 5.");
+      throw error.code = "PROFILE_INVALID", error;
+    }
+    return Object.freeze({ tier: tier2, modules: TIERS[tier2] });
   }
-  function createComponentState(initialState, transitions = {}) {
-    let currentState = cloneState(initialState), listeners = /* @__PURE__ */ new Set();
-    function snapshot() {
-      return cloneState(currentState);
+  var MODULES, TIERS, DEFAULT_TIER, MODULE_PATHS, init_tiers = __esm({
+    "api/tiers.js"() {
+      MODULES = Object.freeze(["core", "packs", "pipeline", "library", "review"]), TIERS = Object.freeze({
+        1: Object.freeze(["core"]),
+        2: Object.freeze(["core", "packs"]),
+        3: Object.freeze(["core", "packs", "pipeline"]),
+        4: Object.freeze(["core", "packs", "pipeline", "library"]),
+        5: Object.freeze(["core", "packs", "pipeline", "library", "review"])
+      }), DEFAULT_TIER = 3, MODULE_PATHS = Object.freeze({
+        library: Object.freeze(["modules/library/"]),
+        review: Object.freeze(["modules/review/"])
+      });
     }
-    function can(event) {
-      return typeof transitions[event] == "function";
+  });
+
+  // api/deployment-profile.js
+  var deploymentProfile, init_deployment_profile = __esm({
+    "api/deployment-profile.js"() {
+      deploymentProfile = Object.freeze({ tier: 3 });
     }
-    function replace(nextState) {
-      let previousState = snapshot();
-      currentState = cloneState(nextState);
-      let nextSnapshot = snapshot();
-      for (let listener of listeners)
-        listener(nextSnapshot, previousState, "REPLACE", null);
-      return nextSnapshot;
-    }
-    function send(event, payload = null) {
-      let transition = transitions[event];
-      if (typeof transition != "function")
-        throw new Error(`Unknown component state event: ${event}`);
-      let previousState = snapshot(), nextState = transition(snapshot(), payload);
-      if (!nextState || typeof nextState != "object")
-        throw new Error(`Transition "${event}" must return a state object.`);
-      currentState = cloneState(nextState);
-      let nextSnapshot = snapshot();
-      for (let listener of listeners)
-        listener(nextSnapshot, previousState, event, payload);
-      return nextSnapshot;
-    }
-    function subscribe(listener) {
-      return listeners.add(listener), () => listeners.delete(listener);
-    }
-    return {
-      snapshot,
-      send,
-      can,
-      replace,
-      subscribe
-    };
-  }
-  var init_component_state = __esm({
-    "lib/ui_components/utils/component-state.js"() {
+  });
+
+  // js/tier.js
+  var tier, hasModule, init_tier = __esm({
+    "js/tier.js"() {
+      init_tiers();
+      init_deployment_profile();
+      tier = resolveProfile(deploymentProfile), hasModule = (name2) => tier.modules.includes(name2);
+      globalThis.document?.documentElement && (document.documentElement.dataset.tier = String(tier.tier));
     }
   });
 
@@ -93,6 +85,7 @@ SOFTWARE.
     "lib/ui_components/i18n/locales/zh-TW.js"() {
       zh_TW_default = {
         // ===== common/ =====
+        colorPicker: { label: "顏色" },
         /** BasicButton — 一般操作按鈕 */
         basicButton: {
           delete: "刪除",
@@ -774,6 +767,7 @@ SOFTWARE.
     "lib/ui_components/i18n/locales/en.js"() {
       en_default = {
         // ===== common/ =====
+        colorPicker: { label: "Color" },
         /** BasicButton */
         basicButton: {
           delete: "Delete",
@@ -1551,297 +1545,6 @@ Please ensure the file is saved in UTF-8 format.`
     }
   });
 
-  // lib/ui_components/utils/field-error.js
-  function state(owner) {
-    return owner.__fieldError || (owner.__fieldError = { targets: [], visuals: [], messageEl: null, saved: /* @__PURE__ */ new Map() }), owner.__fieldError;
-  }
-  function addDescribedBy(target, id2) {
-    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
-    ids3.includes(id2) || ids3.push(id2), target.setAttribute("aria-describedby", ids3.join(" "));
-  }
-  function removeDescribedBy(target, id2) {
-    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter((item) => item && item !== id2);
-    ids3.length ? target.setAttribute("aria-describedby", ids3.join(" ")) : target.removeAttribute("aria-describedby");
-  }
-  function remember(entry, element2) {
-    return entry.saved.has(element2) || entry.saved.set(element2, {
-      ariaInvalid: element2.getAttribute("aria-invalid"),
-      outline: element2.style.outline,
-      outlineOffset: element2.style.outlineOffset
-    }), entry.saved.get(element2);
-  }
-  function restore(entry, element2, { aria = !1, visual = !1 } = {}) {
-    let saved = entry.saved.get(element2);
-    saved && (aria && (saved.ariaInvalid === null ? element2.removeAttribute("aria-invalid") : element2.setAttribute("aria-invalid", saved.ariaInvalid)), visual && (element2.style.outline = saved.outline, element2.style.outlineOffset = saved.outlineOffset));
-  }
-  function unmark(entry) {
-    entry.messageEl && entry.targets.forEach((target) => removeDescribedBy(target, entry.messageEl.id)), entry.targets.forEach((target) => restore(entry, target, { aria: !0 })), entry.visuals.forEach((element2) => restore(entry, element2, { visual: !0 })), entry.targets = [], entry.visuals = [], entry.saved.clear();
-  }
-  function mark(entry, targets, visuals) {
-    let sameTargets = targets.length === entry.targets.length && targets.every((t2, i) => t2 === entry.targets[i]), sameVisuals = visuals.length === entry.visuals.length && visuals.every((v, i) => v === entry.visuals[i]);
-    (!sameTargets || !sameVisuals) && unmark(entry), targets.forEach((target) => {
-      remember(entry, target), target.setAttribute("aria-invalid", "true");
-    }), visuals.forEach((element2) => {
-      remember(entry, element2), element2.style.outline = "1px solid var(--cl-danger)", element2.style.outlineOffset = "-1px";
-    }), entry.targets = targets, entry.visuals = visuals;
-  }
-  function removeMessage(entry) {
-    entry.messageEl && (entry.targets.forEach((target) => removeDescribedBy(target, entry.messageEl.id)), entry.messageEl.remove(), entry.messageEl = null);
-  }
-  function placeMessage(entry, { container, after, fullRow }) {
-    if (!entry.messageEl) {
-      let el6 = document.createElement("div");
-      el6.className = "b4a-field-error", el6.id = `b4a-field-error-${++fieldErrorSeq}`, el6.setAttribute("role", "alert"), el6.style.cssText = "margin-top:4px;font-size:var(--cl-font-size-sm);line-height:1.4;color:var(--cl-danger);", entry.messageEl = el6;
-    }
-    let el5 = entry.messageEl;
-    if (el5.style.flexBasis = fullRow ? "100%" : "", el5.style.gridColumn = fullRow ? "1 / -1" : "", after) {
-      let parent = after.parentNode;
-      return parent ? (after.nextSibling !== el5 && parent.insertBefore(el5, after.nextSibling), !0) : (el5.remove(), !1);
-    }
-    return container ? ((el5.parentNode !== container || container.lastChild !== el5) && container.appendChild(el5), !0) : (el5.remove(), !1);
-  }
-  function setFieldError(owner, message, {
-    target,
-    visual,
-    container,
-    after,
-    fullRow = !1,
-    display = !0
-  } = {}) {
-    if (!owner) return owner;
-    let text5 = message == null ? "" : String(message);
-    if (!text5) return clearFieldError(owner);
-    let targets = toList(target);
-    if (!targets.length) return owner;
-    let visuals = visual === void 0 ? targets : toList(visual), entry = state(owner);
-    if (mark(entry, targets, visuals), display === !1)
-      return removeMessage(entry), owner;
-    let placed = placeMessage(entry, {
-      container: container || targets[0].parentElement,
-      after,
-      fullRow
-    });
-    return entry.messageEl.textContent = text5, targets.forEach((t2) => placed ? addDescribedBy(t2, entry.messageEl.id) : removeDescribedBy(t2, entry.messageEl.id)), owner;
-  }
-  function clearFieldError(owner) {
-    let entry = owner?.__fieldError;
-    return entry && (removeMessage(entry), unmark(entry)), owner;
-  }
-  var FIELD_ERROR_CONTRACT, fieldErrorSeq, toList, init_field_error = __esm({
-    "lib/ui_components/utils/field-error.js"() {
-      FIELD_ERROR_CONTRACT = /* @__PURE__ */ Symbol.for("bricks4agent.fieldErrorContract"), fieldErrorSeq = 0, toList = (value2) => (Array.isArray(value2) ? value2 : [value2]).filter(Boolean);
-    }
-  });
-
-  // lib/ui_components/form/TextArea/TextArea.js
-  function preferredTextAreaSizing() {
-    let saved = sizingStore.get();
-    return TEXTAREA_SIZING_MODES.includes(saved) ? saved : "fixed";
-  }
-  var TEXTAREA_SIZING_MODES, TEXTAREA_SIZING_STORAGE_KEY, SIZING_LABELS, sizingStore, TextArea, TextArea_default, init_TextArea = __esm({
-    "lib/ui_components/form/TextArea/TextArea.js"() {
-      init_component_state();
-      init_i18n();
-      init_field_error();
-      TEXTAREA_SIZING_MODES = Object.freeze(["fixed", "auto"]), TEXTAREA_SIZING_STORAGE_KEY = "b4a-textarea-sizing", SIZING_LABELS = Object.freeze({
-        fixed: { icon: "⇕", title: (rows) => i18n_default.t("textArea.sizingFixedTitle", { rows }) },
-        auto: { icon: "⇳", title: (rows) => i18n_default.t("textArea.sizingAutoTitle", { rows }) }
-      }), sizingStore = {
-        get() {
-          try {
-            return localStorage.getItem(TEXTAREA_SIZING_STORAGE_KEY);
-          } catch {
-            return null;
-          }
-        },
-        set(value2) {
-          try {
-            localStorage.setItem(TEXTAREA_SIZING_STORAGE_KEY, value2);
-          } catch {
-          }
-        }
-      };
-      TextArea = class {
-        constructor(options = {}) {
-          this.options = {
-            label: "",
-            value: "",
-            placeholder: "",
-            rows: 5,
-            disabled: !1,
-            readonly: !1,
-            maxLength: null,
-            width: "100%",
-            monospace: !1,
-            resize: "none",
-            // none | vertical | horizontal | both(高度由 sizing 管理,預設不可拖拉)
-            sizing: null,
-            // 'fixed' | 'auto';null = 使用者上次的選擇(預設 fixed)
-            sizingToggle: !0,
-            // 框內右下角的固定/自動切換鈕
-            autoResize: !1,
-            // 舊參數:true 等同 sizing:'auto'
-            required: !1,
-            // 0626 Textarea 相容(合併統一為單一 TextArea)
-            onChange: null,
-            onInput: null,
-            onBlur: null,
-            // 0626 Textarea 相容
-            onSizingChange: null,
-            ...options
-          };
-          let rows = Number(this.options.rows);
-          this.options.rows = Number.isInteger(rows) && rows > 0 ? rows : 5;
-          let requested = this.options.sizing || (this.options.autoResize ? "auto" : null);
-          this._sizing = TEXTAREA_SIZING_MODES.includes(requested) ? requested : preferredTextAreaSizing(), this.textarea = null, this.toggle = null, this.element = this._create(), this._state = createComponentState({
-            lifecycle: "created",
-            visibility: "visible",
-            availability: this.options.disabled ? "disabled" : "enabled",
-            readonly: !!this.options.readonly,
-            value: String(this.options.value ?? "")
-          }, {
-            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
-            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" }),
-            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
-            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
-            SET_VALUE: (s3, p) => ({ ...s3, value: String(p?.value ?? "") }),
-            CLEAR: (s3) => ({ ...s3, value: "" }),
-            SET_DISABLED: (s3, p) => ({ ...s3, availability: p?.disabled ? "disabled" : "enabled" }),
-            SET_READONLY: (s3, p) => ({ ...s3, readonly: !!p?.readonly })
-          }), this._apply();
-        }
-        // 依 maxLength 設定截斷輸入值(未設定或非法時原樣返回)
-        _limitInputValue(value2) {
-          let text5 = String(value2 ?? ""), configured = this.options.maxLength;
-          if (configured == null || configured === "") return text5;
-          let limit2 = Number(configured);
-          return Number.isInteger(limit2) && limit2 >= 0 && text5.length > limit2 ? text5.slice(0, limit2) : text5;
-        }
-        _create() {
-          let { label: label5, placeholder, rows, maxLength, width: width2, monospace, resize, sizingToggle } = this.options, container = document.createElement("div");
-          if (container.className = "cl-textarea", container.style.cssText = `display:flex; flex-direction:column; gap:4px; width:${width2};`, label5) {
-            let l = document.createElement("label");
-            l.style.cssText = "font-size:var(--cl-font-size-md); color:var(--cl-text-secondary);", l.textContent = label5, container.appendChild(l);
-          }
-          let box3 = document.createElement("div");
-          box3.className = "cl-textarea__box", box3.style.cssText = "position:relative; display:block; width:100%; min-width:0;";
-          let ta = document.createElement("textarea");
-          ta.className = "cl-textarea__field", ta.rows = rows, placeholder && (ta.placeholder = placeholder), maxLength != null && (ta.maxLength = maxLength), this.options.required && (ta.required = !0);
-          let fontStack = monospace ? "var(--cl-font-family-mono)" : "var(--cl-font-family-cjk), var(--cl-font-family)";
-          if (ta.style.cssText = `
-            display:block; width:100%; box-sizing:border-box; padding:8px ${sizingToggle ? "30px" : "12px"} 8px 12px;
-            font-family:${fontStack};
-            font-size:var(--cl-font-size-md); line-height:1.5;
-            color:var(--cl-text); background:var(--cl-bg); border:1px solid var(--cl-border);
-            border-radius:var(--cl-radius-md); resize:${resize}; transition:border-color var(--cl-transition);
-        `, ta.addEventListener("focus", () => {
-            ta.style.borderColor = "var(--cl-primary)";
-          }), ta.addEventListener("blur", () => {
-            ta.style.borderColor = "var(--cl-border)", typeof this.options.onBlur == "function" && this.options.onBlur(ta.value);
-          }), ta.addEventListener("input", () => {
-            let limitedValue = this._limitInputValue(ta.value);
-            limitedValue !== ta.value && (ta.value = limitedValue), this._resizeToContent(), this._state.replace({ ...this._state.snapshot(), value: limitedValue }), typeof this.options.onInput == "function" && this.options.onInput(limitedValue);
-          }), ta.addEventListener("change", () => {
-            typeof this.options.onChange == "function" && this.options.onChange(ta.value);
-          }), this.textarea = ta, box3.appendChild(ta), sizingToggle) {
-            let toggle = document.createElement("button");
-            toggle.type = "button", toggle.className = "cl-textarea__sizing", toggle.tabIndex = -1, toggle.style.cssText = `
-                position:absolute; right:4px; bottom:4px; width:22px; height:22px; padding:0;
-                display:inline-flex; align-items:center; justify-content:center;
-                border:1px solid var(--cl-border); border-radius:var(--cl-radius-sm);
-                background:var(--cl-bg); color:var(--cl-primary); font-size:var(--cl-font-size-md); line-height:1;
-                cursor:pointer; opacity:0.75; z-index:1;
-            `, toggle.addEventListener("mousedown", (e) => e.preventDefault()), toggle.addEventListener("mouseenter", () => {
-              toggle.style.opacity = "1";
-            }), toggle.addEventListener("mouseleave", () => {
-              toggle.style.opacity = this._sizing === "auto" ? "1" : "0.75";
-            }), toggle.addEventListener("click", () => {
-              let next = this._sizing === "auto" ? "fixed" : "auto";
-              sizingStore.set(next), this.setSizing(next);
-            }), this.toggle = toggle, box3.appendChild(toggle);
-          }
-          return container.appendChild(box3), this._applySizing(), container;
-        }
-        _applySizing() {
-          let ta = this.textarea;
-          if (!ta) return;
-          let mode = this._sizing, rows = this.options.rows;
-          if (ta.rows = rows, ta.dataset.sizing = mode, mode === "fixed" ? (ta.style.height = "", ta.style.maxHeight = "", ta.style.overflowY = "auto") : (ta.style.maxHeight = "none", ta.style.overflowY = "hidden"), this.toggle) {
-            let label5 = SIZING_LABELS[mode];
-            this.toggle.textContent = label5.icon, this.toggle.title = label5.title(rows), this.toggle.setAttribute("aria-label", label5.title(rows)), this.toggle.setAttribute("aria-pressed", String(mode === "auto")), this.toggle.style.opacity = mode === "auto" ? "1" : "0.75";
-          }
-          this._resizeToContent();
-        }
-        /** 自動模式:高度跟著內容,但不小於 rows 行。 */
-        _resizeToContent() {
-          let ta = this.textarea;
-          if (!ta || this._sizing !== "auto") return;
-          ta.style.height = "";
-          let minHeight = ta.getBoundingClientRect().height, cs = getComputedStyle(ta), border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
-          ta.scrollHeight > 0 && (ta.style.height = `${Math.max(minHeight, ta.scrollHeight + border)}px`);
-        }
-        getSizing() {
-          return this._sizing;
-        }
-        setSizing(mode) {
-          return this._sizing = TEXTAREA_SIZING_MODES.includes(mode) ? mode : "fixed", this._applySizing(), typeof this.options.onSizingChange == "function" && this.options.onSizingChange(this._sizing), this;
-        }
-        _apply() {
-          let s3 = this._state.snapshot();
-          this.textarea && (this.textarea.value !== s3.value && (this.textarea.value = s3.value), this.textarea.disabled = s3.availability === "disabled", this.textarea.readOnly = s3.readonly, this.toggle && (this.toggle.style.display = s3.availability === "disabled" || s3.readonly ? "none" : ""), this._resizeToContent()), this.element.style.display = s3.visibility === "hidden" ? "none" : "flex";
-        }
-        getValue() {
-          return this._state.snapshot().value;
-        }
-        setValue(value2) {
-          return this._state.send("SET_VALUE", { value: value2 }), this._apply(), this;
-        }
-        clear() {
-          return this._state.send("CLEAR"), this._apply(), this;
-        }
-        setDisabled(disabled) {
-          return this._state.send("SET_DISABLED", { disabled }), this._apply(), this;
-        }
-        /**
-         * 標示欄位錯誤；空訊息等同 clearError()。
-         * display:false 只標示錯誤狀態、不顯示文字，給自行顯示錯誤文字的外層（FormField、SearchForm）使用。
-         */
-        setError(message, { display = !0 } = {}) {
-          return setFieldError(this, message, { target: this.textarea, container: this.element, display }), this;
-        }
-        /** 清除 setError 的標示與文字。 */
-        clearError() {
-          return clearFieldError(this), this;
-        }
-        get [FIELD_ERROR_CONTRACT]() {
-          return !0;
-        }
-        setReadonly(readonly) {
-          return this._state.send("SET_READONLY", { readonly }), this._apply(), this;
-        }
-        focus() {
-          return this.textarea?.focus?.(), this;
-        }
-        show() {
-          return this._state.send("SHOW"), this._apply(), this;
-        }
-        hide() {
-          return this._state.send("HIDE"), this._apply(), this;
-        }
-        snapshot() {
-          return this._state.snapshot();
-        }
-        mount(container) {
-          let target = typeof container == "string" ? document.querySelector(container) : container;
-          return target && (target.appendChild(this.element), this._state.send("MOUNT"), this._resizeToContent()), this;
-        }
-        destroy() {
-          this._state.send("DESTROY"), this.element?.parentNode && this.element.remove();
-        }
-      }, TextArea_default = TextArea;
-    }
-  });
-
   // lib/ui_components/utils/theme-bus.js
   function ensureObserver() {
     observer || typeof MutationObserver > "u" || typeof document > "u" || (observer = new MutationObserver(() => schedule()), observer.observe(document.documentElement, {
@@ -2466,6 +2169,55 @@ Please ensure the file is saved in UTF-8 format.`
   var init_ActionButton2 = __esm({
     "lib/ui_components/common/ActionButton/index.js"() {
       init_ActionButton();
+    }
+  });
+
+  // lib/ui_components/utils/component-state.js
+  function cloneState(value2) {
+    return typeof structuredClone == "function" ? structuredClone(value2) : JSON.parse(JSON.stringify(value2));
+  }
+  function createComponentState(initialState, transitions = {}) {
+    let currentState = cloneState(initialState), listeners = /* @__PURE__ */ new Set();
+    function snapshot() {
+      return cloneState(currentState);
+    }
+    function can(event) {
+      return typeof transitions[event] == "function";
+    }
+    function replace(nextState) {
+      let previousState = snapshot();
+      currentState = cloneState(nextState);
+      let nextSnapshot = snapshot();
+      for (let listener of listeners)
+        listener(nextSnapshot, previousState, "REPLACE", null);
+      return nextSnapshot;
+    }
+    function send(event, payload = null) {
+      let transition = transitions[event];
+      if (typeof transition != "function")
+        throw new Error(`Unknown component state event: ${event}`);
+      let previousState = snapshot(), nextState = transition(snapshot(), payload);
+      if (!nextState || typeof nextState != "object")
+        throw new Error(`Transition "${event}" must return a state object.`);
+      currentState = cloneState(nextState);
+      let nextSnapshot = snapshot();
+      for (let listener of listeners)
+        listener(nextSnapshot, previousState, event, payload);
+      return nextSnapshot;
+    }
+    function subscribe(listener) {
+      return listeners.add(listener), () => listeners.delete(listener);
+    }
+    return {
+      snapshot,
+      send,
+      can,
+      replace,
+      subscribe
+    };
+  }
+  var init_component_state = __esm({
+    "lib/ui_components/utils/component-state.js"() {
     }
   });
 
@@ -3217,6 +2969,7 @@ Please ensure the file is saved in UTF-8 format.`
          * @param {string} options.customLabel - 自訂標籤文字
          * @param {boolean} options.disabled - 停用狀態
          * @param {boolean} options.loading - 載入狀態
+         * @param {'inline'|'stylesheet'} [options.styleMode='inline'] - stylesheet 需載入同目錄 BasicButton.theme.css
          * @param {boolean} options.fullWidth - 是否全寬
          */
         constructor(options = {}) {
@@ -3232,6 +2985,7 @@ Please ensure the file is saved in UTF-8 format.`
             disabled: !1,
             loading: !1,
             fullWidth: !1,
+            styleMode: "inline",
             ...options
           }, this.element = this._createElement();
         }
@@ -3271,8 +3025,8 @@ Please ensure the file is saved in UTF-8 format.`
         _createElement() {
           let { type, showIcon, customLabel, disabled, variant, fullWidth } = this.options, defaultIconConfig = _BasicButton.ICONS[type] || _BasicButton.ICONS.confirm, iconConfig = this.options.icon ? { ...defaultIconConfig, icon: this.options.icon } : defaultIconConfig, sizeStyles = this._getSizeStyles(), variantStyles = this._getVariantStyles(iconConfig), isIconOnly = variant === "icon", label5 = customLabel || iconConfig.label, button7 = document.createElement("button");
           button7.className = `basic-btn basic-btn--${type} basic-btn--${variant}`, button7.setAttribute("type", "button"), button7.setAttribute("title", label5), button7.setAttribute("aria-label", label5), button7.disabled = disabled;
-          let baseStyles = variantStyles.base;
-          if (button7.style.cssText = `
+          let baseStyles = variantStyles.base, stylesheet = this.options.styleMode === "stylesheet";
+          if (stylesheet ? (button7.classList.add("basic-btn--css"), button7.classList.toggle("basic-btn--wide", fullWidth), button7.dataset.buttonSize = this.options.size, button7.dataset.buttonVariant = variant, button7.style.setProperty("--cl-button-tone", iconConfig.color)) : button7.style.cssText = `
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -3301,7 +3055,7 @@ Please ensure the file is saved in UTF-8 format.`
             let labelSpan = document.createElement("span");
             labelSpan.className = "basic-btn__label", labelSpan.textContent = label5, button7.appendChild(labelSpan);
           }
-          return button7.addEventListener("mouseenter", () => {
+          return stylesheet || (button7.addEventListener("mouseenter", () => {
             button7.disabled || (Object.entries(variantStyles.hover).forEach(([key2, value2]) => {
               button7.style[key2] = value2;
             }), button7.style.transform = "translateY(-1px)", this._icon?.redraw());
@@ -3313,15 +3067,15 @@ Please ensure the file is saved in UTF-8 format.`
             button7.disabled || (button7.style.transform = "translateY(0) scale(0.97)");
           }), button7.addEventListener("mouseup", () => {
             button7.disabled || (button7.style.transform = "translateY(-1px)");
-          }), button7.addEventListener("click", (e) => {
-            button7.disabled || this.options.onClick && this.options.onClick(e, { type: this.options.type });
+          })), button7.addEventListener("click", (e) => {
+            !button7.disabled && this.options.onClick && this.options.onClick(e, { type: this.options.type });
           }), this.button = button7, button7;
         }
         setLoading(loading) {
           this.options.loading = loading, this.button.disabled = loading || this.options.disabled, this.button.classList.toggle("basic-btn--loading", loading);
         }
         setDisabled(disabled) {
-          this.options.disabled = disabled, this.button.disabled = disabled, this.button.style.opacity = disabled ? "0.5" : "1", this.button.style.cursor = disabled ? "not-allowed" : "pointer";
+          this.options.disabled = disabled, this.button.disabled = disabled, this.options.styleMode !== "stylesheet" && (this.button.style.opacity = disabled ? "0.5" : "1", this.button.style.cursor = disabled ? "not-allowed" : "pointer");
         }
         mount(container) {
           let target = typeof container == "string" ? document.querySelector(container) : container;
@@ -4002,9 +3756,92 @@ Please ensure the file is saved in UTF-8 format.`
     }
   });
 
+  // lib/ui_components/utils/field-error.js
+  function state(owner) {
+    return owner.__fieldError || (owner.__fieldError = { targets: [], visuals: [], messageEl: null, saved: /* @__PURE__ */ new Map() }), owner.__fieldError;
+  }
+  function addDescribedBy(target, id2) {
+    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean);
+    ids3.includes(id2) || ids3.push(id2), target.setAttribute("aria-describedby", ids3.join(" "));
+  }
+  function removeDescribedBy(target, id2) {
+    let ids3 = (target.getAttribute("aria-describedby") || "").split(/\s+/).filter((item) => item && item !== id2);
+    ids3.length ? target.setAttribute("aria-describedby", ids3.join(" ")) : target.removeAttribute("aria-describedby");
+  }
+  function remember(entry, element2) {
+    return entry.saved.has(element2) || entry.saved.set(element2, {
+      ariaInvalid: element2.getAttribute("aria-invalid"),
+      outline: element2.style.outline,
+      outlineOffset: element2.style.outlineOffset
+    }), entry.saved.get(element2);
+  }
+  function restore(entry, element2, { aria = !1, visual = !1 } = {}) {
+    let saved = entry.saved.get(element2);
+    saved && (aria && (saved.ariaInvalid === null ? element2.removeAttribute("aria-invalid") : element2.setAttribute("aria-invalid", saved.ariaInvalid)), visual && (element2.style.outline = saved.outline, element2.style.outlineOffset = saved.outlineOffset));
+  }
+  function unmark(entry) {
+    entry.messageEl && entry.targets.forEach((target) => removeDescribedBy(target, entry.messageEl.id)), entry.targets.forEach((target) => restore(entry, target, { aria: !0 })), entry.visuals.forEach((element2) => restore(entry, element2, { visual: !0 })), entry.targets = [], entry.visuals = [], entry.saved.clear();
+  }
+  function mark(entry, targets, visuals) {
+    let sameTargets = targets.length === entry.targets.length && targets.every((t2, i) => t2 === entry.targets[i]), sameVisuals = visuals.length === entry.visuals.length && visuals.every((v, i) => v === entry.visuals[i]);
+    (!sameTargets || !sameVisuals) && unmark(entry), targets.forEach((target) => {
+      remember(entry, target), target.setAttribute("aria-invalid", "true");
+    }), visuals.forEach((element2) => {
+      remember(entry, element2), element2.style.outline = "1px solid var(--cl-danger)", element2.style.outlineOffset = "-1px";
+    }), entry.targets = targets, entry.visuals = visuals;
+  }
+  function removeMessage(entry) {
+    entry.messageEl && (entry.targets.forEach((target) => removeDescribedBy(target, entry.messageEl.id)), entry.messageEl.remove(), entry.messageEl = null);
+  }
+  function placeMessage(entry, { container, after, fullRow }) {
+    if (!entry.messageEl) {
+      let el6 = document.createElement("div");
+      el6.className = "b4a-field-error", el6.id = `b4a-field-error-${++fieldErrorSeq}`, el6.setAttribute("role", "alert"), el6.style.cssText = "margin-top:4px;font-size:var(--cl-font-size-sm);line-height:1.4;color:var(--cl-danger);", entry.messageEl = el6;
+    }
+    let el5 = entry.messageEl;
+    if (el5.style.flexBasis = fullRow ? "100%" : "", el5.style.gridColumn = fullRow ? "1 / -1" : "", after) {
+      let parent = after.parentNode;
+      return parent ? (after.nextSibling !== el5 && parent.insertBefore(el5, after.nextSibling), !0) : (el5.remove(), !1);
+    }
+    return container ? ((el5.parentNode !== container || container.lastChild !== el5) && container.appendChild(el5), !0) : (el5.remove(), !1);
+  }
+  function setFieldError(owner, message, {
+    target,
+    visual,
+    container,
+    after,
+    fullRow = !1,
+    display = !0
+  } = {}) {
+    if (!owner) return owner;
+    let text5 = message == null ? "" : String(message);
+    if (!text5) return clearFieldError(owner);
+    let targets = toList(target);
+    if (!targets.length) return owner;
+    let visuals = visual === void 0 ? targets : toList(visual), entry = state(owner);
+    if (mark(entry, targets, visuals), display === !1)
+      return removeMessage(entry), owner;
+    let placed = placeMessage(entry, {
+      container: container || targets[0].parentElement,
+      after,
+      fullRow
+    });
+    return entry.messageEl.textContent = text5, targets.forEach((t2) => placed ? addDescribedBy(t2, entry.messageEl.id) : removeDescribedBy(t2, entry.messageEl.id)), owner;
+  }
+  function clearFieldError(owner) {
+    let entry = owner?.__fieldError;
+    return entry && (removeMessage(entry), unmark(entry)), owner;
+  }
+  var FIELD_ERROR_CONTRACT, fieldErrorSeq, toList, init_field_error = __esm({
+    "lib/ui_components/utils/field-error.js"() {
+      FIELD_ERROR_CONTRACT = /* @__PURE__ */ Symbol.for("bricks4agent.fieldErrorContract"), fieldErrorSeq = 0, toList = (value2) => (Array.isArray(value2) ? value2 : [value2]).filter(Boolean);
+    }
+  });
+
   // lib/ui_components/common/ColorPicker/ColorPicker.js
   var ColorPicker, init_ColorPicker = __esm({
     "lib/ui_components/common/ColorPicker/ColorPicker.js"() {
+      init_i18n();
       init_field_error();
       ColorPicker = class {
         /**
@@ -4013,12 +3850,31 @@ Please ensure the file is saved in UTF-8 format.`
          * @param {Function} options.onChange
          * @param {string} options.label
          * @param {boolean} options.showHex
+         * @param {boolean} options.controlOnly Render the input as the root for external labels.
+         * @param {boolean} options.disabled
          */
         constructor(options = {}) {
           this.value = this._normalizeColorValue(options.value || "var(--cl-text-dark)"), this.onChange = options.onChange || (() => {
-          }), this.label = options.label || "顏色", this.showHex = options.showHex !== !1, this._createElement();
+          }), this.options = {
+            controlOnly: !1,
+            disabled: !1,
+            ...options
+          }, this.label = options.label ?? i18n_default.t("colorPicker.label"), this.showHex = options.showHex !== !1, this._createElement(), this.setDisabled(this.options.disabled);
         }
         _createElement() {
+          if (this.colorInput = document.createElement("input"), this.colorInput.type = "color", this.colorInput.value = this.value, this.colorInput.className = "cl-color-picker__input", this.colorInput.style.cssText = this.options.controlOnly ? "cursor:pointer; border:1px solid var(--cl-border); border-radius:var(--cl-radius-sm);" : `
+            width: 40px;
+            height: 32px;
+            border: 1px solid var(--cl-border);
+            border-radius: var(--cl-radius-sm);
+            cursor: pointer;
+            padding: 2px;
+        `, this.colorInput.oninput = (event) => {
+            this.value = this._normalizeColorValue(event.target.value), this.hexInput && (this.hexInput.value = this.value), this.onChange(this.value);
+          }, this.options.controlOnly) {
+            this.element = this.colorInput, this.options.label && this.element.setAttribute("aria-label", this.options.label);
+            return;
+          }
           if (this.element = document.createElement("div"), this.element.className = "color-picker", this.element.style.cssText = `
             display: inline-flex;
             align-items: center;
@@ -4031,16 +3887,7 @@ Please ensure the file is saved in UTF-8 format.`
                 user-select: none;
             `, this.element.appendChild(label5);
           }
-          this.colorInput = document.createElement("input"), this.colorInput.type = "color", this.colorInput.value = this.value, this.colorInput.style.cssText = `
-            width: 40px;
-            height: 32px;
-            border: 1px solid var(--cl-border);
-            border-radius: var(--cl-radius-sm);
-            cursor: pointer;
-            padding: 2px;
-        `, this.colorInput.oninput = (event) => {
-            this.value = this._normalizeColorValue(event.target.value), this.hexInput && (this.hexInput.value = this.value), this.onChange(this.value);
-          }, this.element.appendChild(this.colorInput), this.showHex && (this.hexInput = document.createElement("input"), this.hexInput.type = "text", this.hexInput.value = this.value, this.hexInput.maxLength = 7, this.hexInput.placeholder = "#RRGGBB", this.hexInput.style.cssText = `
+          this.element.appendChild(this.colorInput), this.showHex && (this.hexInput = document.createElement("input"), this.hexInput.type = "text", this.hexInput.value = this.value, this.hexInput.maxLength = 7, this.hexInput.placeholder = "#RRGGBB", this.hexInput.style.cssText = `
                 width: 80px;
                 padding: 6px 8px;
                 border: 1px solid var(--cl-border);
@@ -4080,13 +3927,16 @@ Please ensure the file is saved in UTF-8 format.`
           return resolvedMatch ? `#${[resolvedMatch[1], resolvedMatch[2], resolvedMatch[3]].map((channel) => Number.parseInt(channel, 10).toString(16).padStart(2, "0")).join("")}` : null;
         }
         getValue() {
-          return this.value;
+          return this.options.controlOnly ? this.colorInput.value : this.value;
         }
         setValue(value2) {
-          this.value = this._normalizeColorValue(value2), this.colorInput.value = this.value, this.hexInput && (this.hexInput.value = this.value);
+          return this.value = this._normalizeColorValue(value2), this.colorInput.value = this.value, this.hexInput && (this.hexInput.value = this.value), this;
+        }
+        clear() {
+          return this.setValue(this.options.value || "var(--cl-text-dark)");
         }
         setDisabled(disabled) {
-          this.colorInput.disabled = disabled, this.hexInput && (this.hexInput.disabled = disabled);
+          return this.colorInput.disabled = disabled, this.hexInput && (this.hexInput.disabled = disabled), this;
         }
         /**
          * 標示欄位錯誤；空訊息等同 clearError()。錯誤文字顯示在元件正下方（元件外），元件需已掛載。
@@ -4104,10 +3954,10 @@ Please ensure the file is saved in UTF-8 format.`
         }
         mount(container) {
           let targetContainer = typeof container == "string" ? document.querySelector(container) : container;
-          targetContainer && targetContainer.appendChild(this.element);
+          return targetContainer && targetContainer.appendChild(this.element), this;
         }
         destroy() {
-          clearFieldError(this), this.element && this.element.parentNode && this.element.parentNode.removeChild(this.element);
+          clearFieldError(this), this.colorInput.oninput = null, this.hexInput && (this.hexInput.oninput = null), this.element && this.element.parentNode && this.element.parentNode.removeChild(this.element);
         }
       };
     }
@@ -4123,6 +3973,83 @@ Please ensure the file is saved in UTF-8 format.`
     "lib/ui_components/common/ColorPicker/index.js"() {
       init_ColorPicker();
       init_ColorPicker();
+    }
+  });
+
+  // lib/ui_components/common/Disclosure/Disclosure.js
+  var Disclosure, Disclosure_default, init_Disclosure = __esm({
+    "lib/ui_components/common/Disclosure/Disclosure.js"() {
+      Disclosure = class {
+        constructor({ summary = "", content, open: open3 = !1, name: name2, onToggle } = {}) {
+          this.element = document.createElement("details"), this.element.className = "cl-disclosure", this.summary = document.createElement("summary"), this.summary.className = "cl-disclosure__summary", this.setSummary(summary), this.element.appendChild(this.summary), content != null && this.element.append(content), name2 && this.element.setAttribute("name", name2), this.setOpen(open3), this._toggle = (event) => onToggle?.(this.element.open, event), this.element.addEventListener("toggle", this._toggle);
+        }
+        setSummary(summary) {
+          return this.summary.replaceChildren(summary ?? ""), this;
+        }
+        setOpen(open3) {
+          return this.element.open = !!open3, this;
+        }
+        toggle() {
+          return this.setOpen(!this.element.open);
+        }
+        mount(container) {
+          return (typeof container == "string" ? document.querySelector(container) : container)?.appendChild(this.element), this;
+        }
+        destroy() {
+          this.element.removeEventListener("toggle", this._toggle), this.element.remove();
+        }
+      }, Disclosure_default = Disclosure;
+    }
+  });
+
+  // lib/ui_components/common/Disclosure/index.js
+  var Disclosure_exports = {};
+  __export(Disclosure_exports, {
+    Disclosure: () => Disclosure,
+    default: () => Disclosure_default
+  });
+  var init_Disclosure2 = __esm({
+    "lib/ui_components/common/Disclosure/index.js"() {
+      init_Disclosure();
+    }
+  });
+
+  // lib/ui_components/common/NativeDialog/NativeDialog.js
+  var NativeDialog, NativeDialog_default, init_NativeDialog = __esm({
+    "lib/ui_components/common/NativeDialog/NativeDialog.js"() {
+      NativeDialog = class {
+        constructor({ content, label: label5, labelledBy, onCancel, onClose } = {}) {
+          let dialog = document.createElement("dialog");
+          dialog.className = "cl-native-dialog", labelledBy ? dialog.setAttribute("aria-labelledby", labelledBy) : label5 && dialog.setAttribute("aria-label", label5), content != null && dialog.append(content), this.element = dialog, this._cancel = (event) => onCancel?.(event), this._close = (event) => onClose?.(dialog.returnValue, event), dialog.addEventListener("cancel", this._cancel), dialog.addEventListener("close", this._close);
+        }
+        showModal() {
+          return this.element.showModal(), this;
+        }
+        show() {
+          return this.element.show(), this;
+        }
+        close(value2) {
+          return this.element.close(value2), this;
+        }
+        mount(container) {
+          return (typeof container == "string" ? document.querySelector(container) : container)?.appendChild(this.element), this;
+        }
+        destroy() {
+          this.element.removeEventListener("cancel", this._cancel), this.element.removeEventListener("close", this._close), this.element.open && this.close(), this.element.remove();
+        }
+      }, NativeDialog_default = NativeDialog;
+    }
+  });
+
+  // lib/ui_components/common/NativeDialog/index.js
+  var NativeDialog_exports = {};
+  __export(NativeDialog_exports, {
+    NativeDialog: () => NativeDialog,
+    default: () => NativeDialog_default
+  });
+  var init_NativeDialog2 = __esm({
+    "lib/ui_components/common/NativeDialog/index.js"() {
+      init_NativeDialog();
     }
   });
 
@@ -5253,17 +5180,17 @@ Please ensure the file is saved in UTF-8 format.`
         _applyStyles() {
           this.element.style.cssText = "display: block; text-decoration: none; color: inherit; height: 100%;";
           let container = this.element.querySelector(".feature-card__container");
-          this._containerEl = container, container && (container.style.cssText = "background: var(--cl-bg-inverse-soft); border: 1px solid var(--cl-divider-inverse); border-radius: var(--cl-radius-xl); padding: 24px; transition: transform var(--cl-transition-slow), box-shadow var(--cl-transition-slow), border-color var(--cl-transition-slow), background var(--cl-transition-slow); cursor: pointer; height: 100%; display: flex; flex-direction: column;", container.addEventListener("mouseenter", () => {
+          this._containerEl = container, container && (container.style.cssText = "background: var(--cl-bg-inverse-soft); border: 1px solid var(--cl-divider-inverse); border-radius: var(--cl-radius-xl); padding: var(--cl-feature-card-padding, 24px); transition: transform var(--cl-transition-slow), box-shadow var(--cl-transition-slow), border-color var(--cl-transition-slow), background var(--cl-transition-slow); cursor: pointer; height: 100%; display: flex; flex-direction: column;", container.addEventListener("mouseenter", () => {
             this._hovered = !0, this._applyContainerState();
           }), container.addEventListener("mouseleave", () => {
             this._hovered = !1, this._applyContainerState();
           }));
           let header = this.element.querySelector(".feature-card__header");
-          header && (header.style.cssText = "margin-bottom: 12px;");
+          header && (header.style.cssText = "margin-bottom: var(--cl-feature-card-gap, var(--cl-space-xl));");
           let title = this.element.querySelector(".feature-card__title");
-          title && (title.style.cssText = "font-size: 1.3rem; font-weight: 600; color: var(--cl-bg); margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;");
+          title && (title.style.cssText = "font-size: var(--cl-feature-card-title-size, 1.3rem); font-weight: var(--cl-feature-card-title-weight, 600); color: var(--cl-bg); margin: 0; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;");
           let desc = this.element.querySelector(".feature-card__description");
-          desc && (desc.style.cssText = "font-size: 0.95rem; color: var(--cl-purple-light); line-height: 1.6; margin: 0 0 16px 0; flex: 1;");
+          desc && (desc.style.cssText = "font-size: var(--cl-feature-card-description-size, 0.95rem); color: var(--cl-purple-light); line-height: 1.6; margin: var(--cl-feature-card-description-margin, 0 0 16px); flex: 1;");
           let tags = this.element.querySelector(".feature-card__tags");
           tags && (tags.style.cssText = "display: flex; gap: 8px; flex-wrap: wrap;");
           let badgeEl = this.element.querySelector(".feature-card__badge");
@@ -6635,6 +6562,7 @@ Please ensure the file is saved in UTF-8 format.`
          */
         constructor(options = {}) {
           this.options = {
+            controlOnly: !1,
             value: 0,
             max: 100,
             variant: "primary",
@@ -6654,6 +6582,11 @@ Please ensure the file is saved in UTF-8 format.`
         /* ------------------------------------------------------------------ */
         /** @private Build the element tree. */
         _create() {
+          if (this.options.controlOnly) {
+            let el5 = document.createElement("progress");
+            el5.max = Number(this.options.max) > 0 ? Number(this.options.max) : 100, this.options.max = el5.max, this.element = el5, this.setValue(this.options.value);
+            return;
+          }
           this.options.type === "circle" ? this._createCircle() : this._createBar();
         }
         /** @private Create linear bar DOM (no SVG — already compliant). */
@@ -6781,6 +6714,8 @@ Please ensure the file is saved in UTF-8 format.`
         setValue(value2) {
           let clamped = Math.max(0, Math.min(Number(value2) || 0, this.options.max));
           if (this.options.value = clamped, this._destroyed || this.options.indeterminate) return this;
+          if (this.options.controlOnly)
+            return this.element.value = clamped, this;
           let pct = this._pct();
           return this._segments ? (this._fill && (this._fill.style.width = `${pct}%`), this) : (this.options.type === "circle" ? (this._track.setAttribute("aria-valuenow", String(clamped)), this._drawCircle()) : (this._fill.style.width = `${pct}%`, this._track.setAttribute("aria-valuenow", String(clamped))), this._textEl && (this._textEl.textContent = `${Math.round(pct)}%`), this);
         }
@@ -6790,7 +6725,7 @@ Please ensure the file is saved in UTF-8 format.`
          * @returns {Progress} this
          */
         setVariant(variant) {
-          return VARIANT_MAP[variant] ? (this.options.variant = variant, this._destroyed ? this : (this.options.type === "circle" ? this._drawCircle() : this._fill.style.background = `var(${VARIANT_MAP[variant]})`, this)) : this;
+          return VARIANT_MAP[variant] ? (this.options.variant = variant, this._destroyed || this.options.controlOnly ? this : (this.options.type === "circle" ? this._drawCircle() : this._fill.style.background = `var(${VARIANT_MAP[variant]})`, this)) : this;
         }
         /**
          * Show stacked segments. An array (even empty) switches to segment mode;
@@ -6799,6 +6734,7 @@ Please ensure the file is saved in UTF-8 format.`
          * @returns {Progress} this
          */
         setSegments(segments) {
+          if (this.options.controlOnly) return this;
           let list = Array.isArray(segments) ? segments : null;
           if (this.options.segments = list, this._destroyed || !this.element) return this;
           if (list) {
@@ -10424,13 +10360,13 @@ Please ensure the file is saved in UTF-8 format.`
   });
 
   // lib/ui_components/form/Dropdown/Dropdown.js
-  var Dropdown, Dropdown_default, init_Dropdown = __esm({
+  var listboxSequence, Dropdown, Dropdown_default, init_Dropdown = __esm({
     "lib/ui_components/form/Dropdown/Dropdown.js"() {
       init_i18n();
       init_component_state();
       init_Icon2();
       init_field_error();
-      Dropdown = class _Dropdown {
+      listboxSequence = 0, Dropdown = class _Dropdown {
         static VARIANTS = {
           BASIC: "basic",
           SEARCHABLE: "searchable"
@@ -10555,15 +10491,15 @@ Please ensure the file is saved in UTF-8 format.`
             display: flex;
             align-items: center;
             gap: 8px;
-            min-height: ${sizeStyles.height};
+            min-height: var(--cl-dropdown-min-height, ${sizeStyles.height});
             box-sizing: border-box;
             min-width: 0;
-            padding: ${sizeStyles.padding};
+            padding: var(--cl-dropdown-padding, ${sizeStyles.padding});
             background: var(--cl-bg);
             border: 1px solid var(--cl-border);
-            border-radius: var(--cl-radius-md);
+            border-radius: var(--cl-control-radius, var(--cl-radius-md));
             cursor: ${disabled ? "not-allowed" : "pointer"};
-            transition: all var(--cl-transition);
+            transition: border-color var(--cl-transition), background-color var(--cl-transition), box-shadow var(--cl-transition);
             opacity: ${disabled ? "0.6" : "1"};
         `, isSearchable) {
             let input3 = document.createElement("input");
@@ -10574,7 +10510,7 @@ Please ensure the file is saved in UTF-8 format.`
                 box-sizing: border-box;
                 border: none;
                 outline: none;
-                font-size: ${sizeStyles.fontSize};
+                font-size: var(--cl-dropdown-font-size, ${sizeStyles.fontSize});
                 color: var(--cl-text);
                 background: transparent;
                 cursor: ${disabled ? "not-allowed" : "text"};
@@ -10584,7 +10520,7 @@ Please ensure the file is saved in UTF-8 format.`
             display.className = "dropdown__display", display.textContent = placeholder, display.style.cssText = `
                 flex: 1;
                 min-width: 0;
-                font-size: ${sizeStyles.fontSize};
+                font-size: var(--cl-dropdown-font-size, ${sizeStyles.fontSize});
                 color: var(--cl-text-placeholder);
                 overflow: hidden;
                 text-overflow: ellipsis;
@@ -10618,14 +10554,18 @@ Please ensure the file is saved in UTF-8 format.`
             overflow-y: auto;
             z-index: 1000;
             display: none;
-        `, container.appendChild(selector), container.appendChild(menu), this.container = container, this.selector = selector, this.menu = menu, this.arrow = arrow, container;
+        `, isSearchable || (this._listId = "cl-listbox-" + ++listboxSequence, selector.setAttribute("role", "combobox"), selector.setAttribute("aria-controls", this._listId), menu.id = this._listId, menu.setAttribute("role", "listbox")), container.appendChild(selector), this.options.name && (this.formInput = document.createElement("input"), this.formInput.type = "hidden", this.formInput.name = this.options.name, container.appendChild(this.formInput)), container.appendChild(menu), this.container = container, this.selector = selector, this.menu = menu, this.arrow = arrow, container;
         }
         _syncLegacyFields(state3) {
           this.isOpen = state3.open, this.selectedValue = state3.selectedValue, this.filteredItems = [...state3.filteredItems], this.highlightIndex = state3.highlightIndex, this.filterQuery = state3.filterQuery, this.options.disabled = state3.availability === "disabled";
         }
         _applyState() {
           let state3 = this.snapshot();
-          if (this._syncLegacyFields(state3), this.container && (this.container.style.display = state3.visibility === "hidden" ? "none" : "inline-block"), this.selector && (this.selector.style.cursor = state3.availability === "disabled" ? "not-allowed" : "pointer", this.selector.style.opacity = state3.availability === "disabled" ? "0.6" : "1", this.selector.style.background = state3.availability === "disabled" ? "var(--cl-bg-secondary)" : "var(--cl-bg)", this.selector.style.borderColor = state3.open ? "var(--cl-primary)" : "var(--cl-border)"), this.input) {
+          if (this._syncLegacyFields(state3), this.container && (this.container.style.display = state3.visibility === "hidden" ? "none" : "inline-block"), this.formInput && (this.formInput.disabled = state3.availability === "disabled", this.formInput.value = String(state3.selectedValue ?? "")), this._listId) {
+            let disabled = state3.availability === "disabled";
+            this.selector.tabIndex = disabled ? -1 : 0, this.selector.setAttribute("aria-disabled", String(disabled)), this.selector.setAttribute("aria-expanded", String(state3.open)), state3.open && state3.highlightIndex >= 0 ? this.selector.setAttribute("aria-activedescendant", this._listId + "-" + state3.highlightIndex) : this.selector.removeAttribute("aria-activedescendant");
+          }
+          if (this.selector && (this.selector.style.cursor = state3.availability === "disabled" ? "not-allowed" : "pointer", this.selector.style.opacity = state3.availability === "disabled" ? "0.6" : "1", this.selector.style.background = state3.availability === "disabled" ? "var(--cl-bg-secondary)" : "var(--cl-bg)", this.selector.style.borderColor = state3.open ? "var(--cl-primary)" : "var(--cl-border)"), this.input) {
             this.input.disabled = state3.availability === "disabled", this.input.style.cursor = state3.availability === "disabled" ? "not-allowed" : "text";
             let selectedItem = this._findItem(state3.selectedValue);
             this.input.value = state3.filterQuery || selectedItem?.label || "";
@@ -10681,7 +10621,7 @@ Please ensure the file is saved in UTF-8 format.`
             let option = document.createElement("div");
             option.className = "dropdown__option", option.dataset.value = item.value, option.dataset.index = String(index);
             let isSelected = this._valuesEqual(item.value, state3.selectedValue), isDisabled = !!item.disabled, isHighlighted = index === state3.highlightIndex;
-            option.style.cssText = `
+            this._listId && (option.id = this._listId + "-" + index, option.setAttribute("role", "option"), option.setAttribute("aria-selected", String(isSelected)), option.setAttribute("aria-disabled", String(isDisabled))), option.style.cssText = `
                 padding: 10px 12px;
                 cursor: ${isDisabled ? "not-allowed" : "pointer"};
                 transition: background var(--cl-transition-fast);
@@ -10717,8 +10657,33 @@ Please ensure the file is saved in UTF-8 format.`
         _clearSelection() {
           this.send("CLEAR"), this.options.onChange && this.options.onChange(null, null);
         }
+        _navigateSelect(event) {
+          let { key: key2 } = event, state3 = this.snapshot();
+          if (state3.availability === "disabled") return;
+          if (key2 === "Tab") {
+            this.close();
+            return;
+          }
+          if (key2 === "Escape" && state3.open) {
+            event.preventDefault(), this.close();
+            return;
+          }
+          if (!["Enter", " ", "ArrowDown", "ArrowUp", "Home", "End"].includes(key2)) return;
+          event.preventDefault();
+          let choose = key2 === "Enter" || key2 === " ";
+          if (choose && state3.open && state3.highlightIndex >= 0) {
+            let item = state3.filteredItems[state3.highlightIndex];
+            item && !item.disabled && this._selectItem(item);
+            return;
+          }
+          state3.open || this.open();
+          let items = this.snapshot().filteredItems, indices = items.map((_, i) => i).filter((i) => !items[i].disabled);
+          if (!indices.length) return;
+          let index = indices.indexOf(state3.highlightIndex);
+          choose ? index = indices.findIndex((i) => this._valuesEqual(items[i].value, state3.selectedValue)) : key2 === "Home" ? index = 0 : key2 === "End" ? index = indices.length - 1 : index += key2 === "ArrowUp" ? -1 : 1, this.send("SET_HIGHLIGHT", { index: indices[Math.max(0, Math.min(index, indices.length - 1))] }), this._scrollToHighlight();
+        }
         _bindEvents() {
-          this.selector.addEventListener("click", () => {
+          this._listId && this.selector.addEventListener("keydown", (event) => this._navigateSelect(event)), this.selector.addEventListener("click", () => {
             this.snapshot().availability !== "disabled" && (this.options.variant === _Dropdown.VARIANTS.SEARCHABLE && this.snapshot().open || this.toggle());
           }), this.options.variant === _Dropdown.VARIANTS.SEARCHABLE && this.input && (this.input.addEventListener("input", (event) => {
             this.snapshot().availability !== "disabled" && this._filterItems(event.target.value);
@@ -14057,6 +14022,8 @@ Please ensure the file is saved in UTF-8 format.`
       init_ButtonGroup2();
       init_CodeBlock2();
       init_ColorPicker2();
+      init_Disclosure2();
+      init_NativeDialog2();
       init_Dialog();
       init_Divider2();
       init_DownloadButton2();
@@ -17701,10 +17668,10 @@ Please ensure the file is saved in UTF-8 format.`
             display: flex;
             align-items: stretch;
             border: 1px solid var(--cl-border);
-            border-radius: var(--cl-radius-md);
+            border-radius: var(--cl-control-radius, var(--cl-radius-md));
             overflow: hidden;
-            height: ${sizeStyles.height};
-            transition: all var(--cl-transition);
+            height: var(--cl-input-height, ${sizeStyles.height});
+            transition: border-color var(--cl-transition), background-color var(--cl-transition), box-shadow var(--cl-transition);
             background: ${disabled ? "var(--cl-bg-secondary)" : "var(--cl-bg)"};
         `, showButtons) {
             let decreaseBtn = this._createButton("-", () => this._decrease());
@@ -17717,7 +17684,7 @@ Please ensure the file is saved in UTF-8 format.`
             border: none;
             outline: none;
             text-align: center;
-            font-size: ${sizeStyles.fontSize};
+            font-size: var(--cl-input-font-size, ${sizeStyles.fontSize});
             font-family: inherit;
             background: transparent;
             color: ${disabled ? "var(--cl-text-placeholder)" : "var(--cl-text)"};
@@ -17765,12 +17732,8 @@ Please ensure the file is saved in UTF-8 format.`
         }
         _adjustFontSize(valueString) {
           if (!this.input) return;
-          let len = valueString.length, sizeStyles = this._getSizeStyles(), baseSize = Number.parseInt(sizeStyles.fontSize, 10);
-          if (len > 12) {
-            let reduction = Math.ceil((len - 12) / 2), nextSize = Math.max(8, baseSize - reduction);
-            this.input.style.fontSize = `${nextSize}px`;
-          } else
-            this.input.style.fontSize = sizeStyles.fontSize;
+          let len = valueString.length, baseSize = `var(--cl-input-font-size, ${this._getSizeStyles().fontSize})`;
+          this.input.style.fontSize = len > 12 ? `max(var(--cl-font-size-2xs), calc(${baseSize} - ${Math.ceil((len - 12) / 2)}px))` : baseSize;
         }
         _clampValue(value2) {
           return Math.max(this.options.min, Math.min(this.options.max, value2));
@@ -21258,6 +21221,215 @@ ${childContent.trim()}
     }
   });
 
+  // lib/ui_components/form/TextArea/TextArea.js
+  function preferredTextAreaSizing() {
+    let saved = sizingStore.get();
+    return TEXTAREA_SIZING_MODES.includes(saved) ? saved : "fixed";
+  }
+  var TEXTAREA_SIZING_MODES, TEXTAREA_SIZING_STORAGE_KEY, SIZING_LABELS, sizingStore, TextArea, TextArea_default, init_TextArea = __esm({
+    "lib/ui_components/form/TextArea/TextArea.js"() {
+      init_component_state();
+      init_i18n();
+      init_field_error();
+      TEXTAREA_SIZING_MODES = Object.freeze(["fixed", "auto"]), TEXTAREA_SIZING_STORAGE_KEY = "b4a-textarea-sizing", SIZING_LABELS = Object.freeze({
+        fixed: { icon: "⇕", title: (rows) => i18n_default.t("textArea.sizingFixedTitle", { rows }) },
+        auto: { icon: "⇳", title: (rows) => i18n_default.t("textArea.sizingAutoTitle", { rows }) }
+      }), sizingStore = {
+        get() {
+          try {
+            return localStorage.getItem(TEXTAREA_SIZING_STORAGE_KEY);
+          } catch {
+            return null;
+          }
+        },
+        set(value2) {
+          try {
+            localStorage.setItem(TEXTAREA_SIZING_STORAGE_KEY, value2);
+          } catch {
+          }
+        }
+      };
+      TextArea = class {
+        constructor(options = {}) {
+          this.options = {
+            label: "",
+            value: "",
+            placeholder: "",
+            rows: 5,
+            disabled: !1,
+            readonly: !1,
+            maxLength: null,
+            width: "100%",
+            monospace: !1,
+            resize: "none",
+            // none | vertical | horizontal | both(高度由 sizing 管理,預設不可拖拉)
+            sizing: null,
+            // 'fixed' | 'auto';null = 使用者上次的選擇(預設 fixed)
+            sizingToggle: !0,
+            // 框內右下角的固定/自動切換鈕
+            autoResize: !1,
+            // 舊參數:true 等同 sizing:'auto'
+            required: !1,
+            // 0626 Textarea 相容(合併統一為單一 TextArea)
+            onChange: null,
+            onInput: null,
+            onBlur: null,
+            // 0626 Textarea 相容
+            onSizingChange: null,
+            ...options
+          };
+          let rows = Number(this.options.rows);
+          this.options.rows = Number.isInteger(rows) && rows > 0 ? rows : 5;
+          let requested = this.options.sizing || (this.options.autoResize ? "auto" : null);
+          this._sizing = TEXTAREA_SIZING_MODES.includes(requested) ? requested : preferredTextAreaSizing(), this.textarea = null, this.toggle = null, this.element = this._create(), this._state = createComponentState({
+            lifecycle: "created",
+            visibility: "visible",
+            availability: this.options.disabled ? "disabled" : "enabled",
+            readonly: !!this.options.readonly,
+            value: String(this.options.value ?? "")
+          }, {
+            MOUNT: (s3) => ({ ...s3, lifecycle: "mounted" }),
+            DESTROY: (s3) => ({ ...s3, lifecycle: "destroyed" }),
+            SHOW: (s3) => ({ ...s3, visibility: "visible" }),
+            HIDE: (s3) => ({ ...s3, visibility: "hidden" }),
+            SET_VALUE: (s3, p) => ({ ...s3, value: String(p?.value ?? "") }),
+            CLEAR: (s3) => ({ ...s3, value: "" }),
+            SET_DISABLED: (s3, p) => ({ ...s3, availability: p?.disabled ? "disabled" : "enabled" }),
+            SET_READONLY: (s3, p) => ({ ...s3, readonly: !!p?.readonly })
+          }), this._apply();
+        }
+        // 依 maxLength 設定截斷輸入值(未設定或非法時原樣返回)
+        _limitInputValue(value2) {
+          let text5 = String(value2 ?? ""), configured = this.options.maxLength;
+          if (configured == null || configured === "") return text5;
+          let limit2 = Number(configured);
+          return Number.isInteger(limit2) && limit2 >= 0 && text5.length > limit2 ? text5.slice(0, limit2) : text5;
+        }
+        _create() {
+          let { label: label5, placeholder, rows, maxLength, width: width2, monospace, resize, sizingToggle } = this.options, container = document.createElement("div");
+          if (container.className = "cl-textarea", container.style.cssText = `display:flex; flex-direction:column; gap:4px; width:${width2};`, label5) {
+            let l = document.createElement("label");
+            l.style.cssText = "font-size:var(--cl-font-size-md); color:var(--cl-text-secondary);", l.textContent = label5, container.appendChild(l);
+          }
+          let box3 = document.createElement("div");
+          box3.className = "cl-textarea__box", box3.style.cssText = "position:relative; display:block; width:100%; min-width:0;";
+          let ta = document.createElement("textarea");
+          ta.className = "cl-textarea__field", ta.rows = rows, placeholder && (ta.placeholder = placeholder), maxLength != null && (ta.maxLength = maxLength), this.options.required && (ta.required = !0);
+          let fontStack = monospace ? "var(--cl-font-family-mono)" : "var(--cl-font-family-cjk), var(--cl-font-family)";
+          if (ta.style.cssText = `
+            display:block; width:100%; box-sizing:border-box; padding:8px ${sizingToggle ? "30px" : "12px"} 8px 12px;
+            font-family:${fontStack};
+            font-size:var(--cl-input-font-size, var(--cl-font-size-md)); line-height:var(--cl-textarea-line-height, 1.5);
+            color:var(--cl-text); background:var(--cl-bg); border:1px solid var(--cl-border);
+            border-radius:var(--cl-control-radius, var(--cl-radius-md)); resize:${resize}; transition:border-color var(--cl-transition);
+        `, ta.addEventListener("focus", () => {
+            ta.style.borderColor = "var(--cl-primary)";
+          }), ta.addEventListener("blur", () => {
+            ta.style.borderColor = "var(--cl-border)", typeof this.options.onBlur == "function" && this.options.onBlur(ta.value);
+          }), ta.addEventListener("input", () => {
+            let limitedValue = this._limitInputValue(ta.value);
+            limitedValue !== ta.value && (ta.value = limitedValue), this._resizeToContent(), this._state.replace({ ...this._state.snapshot(), value: limitedValue }), typeof this.options.onInput == "function" && this.options.onInput(limitedValue);
+          }), ta.addEventListener("change", () => {
+            typeof this.options.onChange == "function" && this.options.onChange(ta.value);
+          }), this.textarea = ta, box3.appendChild(ta), sizingToggle) {
+            let toggle = document.createElement("button");
+            toggle.type = "button", toggle.className = "cl-textarea__sizing", toggle.tabIndex = -1, toggle.style.cssText = `
+                position:absolute; right:4px; bottom:4px; width:22px; height:22px; padding:0;
+                display:inline-flex; align-items:center; justify-content:center;
+                border:1px solid var(--cl-border); border-radius:var(--cl-radius-sm);
+                background:var(--cl-bg); color:var(--cl-primary); font-size:var(--cl-font-size-md); line-height:1;
+                cursor:pointer; opacity:0.75; z-index:1;
+            `, toggle.addEventListener("mousedown", (e) => e.preventDefault()), toggle.addEventListener("mouseenter", () => {
+              toggle.style.opacity = "1";
+            }), toggle.addEventListener("mouseleave", () => {
+              toggle.style.opacity = this._sizing === "auto" ? "1" : "0.75";
+            }), toggle.addEventListener("click", () => {
+              let next = this._sizing === "auto" ? "fixed" : "auto";
+              sizingStore.set(next), this.setSizing(next);
+            }), this.toggle = toggle, box3.appendChild(toggle);
+          }
+          return container.appendChild(box3), this._applySizing(), container;
+        }
+        _applySizing() {
+          let ta = this.textarea;
+          if (!ta) return;
+          let mode = this._sizing, rows = this.options.rows;
+          if (ta.rows = rows, ta.dataset.sizing = mode, mode === "fixed" ? (ta.style.height = "", ta.style.maxHeight = "", ta.style.overflowY = "auto") : (ta.style.maxHeight = "none", ta.style.overflowY = "hidden"), this.toggle) {
+            let label5 = SIZING_LABELS[mode];
+            this.toggle.textContent = label5.icon, this.toggle.title = label5.title(rows), this.toggle.setAttribute("aria-label", label5.title(rows)), this.toggle.setAttribute("aria-pressed", String(mode === "auto")), this.toggle.style.opacity = mode === "auto" ? "1" : "0.75";
+          }
+          this._resizeToContent();
+        }
+        /** 自動模式:高度跟著內容,但不小於 rows 行。 */
+        _resizeToContent() {
+          let ta = this.textarea;
+          if (!ta || this._sizing !== "auto") return;
+          ta.style.height = "";
+          let minHeight = ta.getBoundingClientRect().height, cs = getComputedStyle(ta), border = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+          ta.scrollHeight > 0 && (ta.style.height = `${Math.max(minHeight, ta.scrollHeight + border)}px`);
+        }
+        getSizing() {
+          return this._sizing;
+        }
+        setSizing(mode) {
+          return this._sizing = TEXTAREA_SIZING_MODES.includes(mode) ? mode : "fixed", this._applySizing(), typeof this.options.onSizingChange == "function" && this.options.onSizingChange(this._sizing), this;
+        }
+        _apply() {
+          let s3 = this._state.snapshot();
+          this.textarea && (this.textarea.value !== s3.value && (this.textarea.value = s3.value), this.textarea.disabled = s3.availability === "disabled", this.textarea.readOnly = s3.readonly, this.toggle && (this.toggle.style.display = s3.availability === "disabled" || s3.readonly ? "none" : ""), this._resizeToContent()), this.element.style.display = s3.visibility === "hidden" ? "none" : "flex";
+        }
+        getValue() {
+          return this._state.snapshot().value;
+        }
+        setValue(value2) {
+          return this._state.send("SET_VALUE", { value: value2 }), this._apply(), this;
+        }
+        clear() {
+          return this._state.send("CLEAR"), this._apply(), this;
+        }
+        setDisabled(disabled) {
+          return this._state.send("SET_DISABLED", { disabled }), this._apply(), this;
+        }
+        /**
+         * 標示欄位錯誤；空訊息等同 clearError()。
+         * display:false 只標示錯誤狀態、不顯示文字，給自行顯示錯誤文字的外層（FormField、SearchForm）使用。
+         */
+        setError(message, { display = !0 } = {}) {
+          return setFieldError(this, message, { target: this.textarea, container: this.element, display }), this;
+        }
+        /** 清除 setError 的標示與文字。 */
+        clearError() {
+          return clearFieldError(this), this;
+        }
+        get [FIELD_ERROR_CONTRACT]() {
+          return !0;
+        }
+        setReadonly(readonly) {
+          return this._state.send("SET_READONLY", { readonly }), this._apply(), this;
+        }
+        focus() {
+          return this.textarea?.focus?.(), this;
+        }
+        show() {
+          return this._state.send("SHOW"), this._apply(), this;
+        }
+        hide() {
+          return this._state.send("HIDE"), this._apply(), this;
+        }
+        snapshot() {
+          return this._state.snapshot();
+        }
+        mount(container) {
+          let target = typeof container == "string" ? document.querySelector(container) : container;
+          return target && (target.appendChild(this.element), this._state.send("MOUNT"), this._resizeToContent()), this;
+        }
+        destroy() {
+          this._state.send("DESTROY"), this.element?.parentNode && this.element.remove();
+        }
+      }, TextArea_default = TextArea;
+    }
+  });
+
   // lib/ui_components/form/TextArea/index.js
   var TextArea_exports = {};
   __export(TextArea_exports, {
@@ -21911,6 +22083,71 @@ ${childContent.trim()}
   var init_DatePicker2 = __esm({
     "lib/ui_components/form/DatePicker/index.js"() {
       init_DatePicker();
+    }
+  });
+
+  // lib/ui_components/form/FileInput/FileInput.js
+  var FileInput, FileInput_default, init_FileInput = __esm({
+    "lib/ui_components/form/FileInput/FileInput.js"() {
+      init_field_error();
+      FileInput = class {
+        constructor({
+          accept = "",
+          multiple = !1,
+          directory = !1,
+          capture = !1,
+          disabled = !1,
+          required = !1,
+          onChange,
+          onCancel
+        } = {}) {
+          let input3 = document.createElement("input");
+          input3.type = "file", input3.className = "cl-file-input", accept && (input3.accept = accept), directory && input3.setAttribute("webkitdirectory", ""), capture && input3.setAttribute("capture", capture === !0 ? "" : capture), input3.multiple = !!(multiple || directory), input3.required = !!required, input3.disabled = !!disabled, this.element = input3, this._change = (event) => onChange?.(this.getValue(), event), this._cancel = (event) => onCancel?.(event), input3.addEventListener("change", this._change), input3.addEventListener("cancel", this._cancel);
+        }
+        getValue() {
+          return this.element.files;
+        }
+        /** Only a FileList from the browser or an empty selection is accepted. */
+        setValue(value2) {
+          return value2 == null || value2 === "" ? this.clear() : (this.element.files = value2, this);
+        }
+        clear() {
+          return this.element.value = "", this;
+        }
+        setDisabled(disabled) {
+          return this.element.disabled = !!disabled, this;
+        }
+        setRequired(required) {
+          return this.element.required = !!required, this;
+        }
+        setError(message, { display = !0 } = {}) {
+          return setFieldError(this, message, { target: this.element, after: this.element, display }), this;
+        }
+        clearError() {
+          return clearFieldError(this), this;
+        }
+        get [FIELD_ERROR_CONTRACT]() {
+          return !0;
+        }
+        mount(container) {
+          return (typeof container == "string" ? document.querySelector(container) : container)?.appendChild(this.element), this;
+        }
+        destroy() {
+          this.element.removeEventListener("change", this._change), this.element.removeEventListener("cancel", this._cancel), this.clearError(), this.clear(), this.element.remove();
+        }
+      }, FileInput_default = FileInput;
+    }
+  });
+
+  // lib/ui_components/form/FileInput/index.js
+  var FileInput_exports = {};
+  __export(FileInput_exports, {
+    FileInput: () => FileInput,
+    default: () => FileInput_default
+  });
+  var init_FileInput2 = __esm({
+    "lib/ui_components/form/FileInput/index.js"() {
+      init_FileInput();
     }
   });
 
@@ -22893,14 +23130,14 @@ ${childContent.trim()}
           if (input3.className = "text-input", input3.type = type, input3.placeholder = placeholder, input3.value = value2, input3.disabled = disabled, input3.readOnly = readonly, autocomplete && (input3.autocomplete = autocomplete), maxLength && (input3.maxLength = maxLength), input3.style.cssText = `
             box-sizing: border-box;
             width: 100%;
-            height: ${sizeStyles.height};
-            padding: ${sizeStyles.padding};
-            font-size: ${sizeStyles.fontSize};
+            height: var(--cl-input-height, ${sizeStyles.height});
+            padding: var(--cl-input-padding, ${sizeStyles.padding});
+            font-size: var(--cl-input-font-size, ${sizeStyles.fontSize});
             font-family: inherit;
             border: 1px solid ${error ? "var(--cl-danger)" : "var(--cl-border)"};
-            border-radius: var(--cl-radius-md);
+            border-radius: var(--cl-control-radius, var(--cl-radius-md));
             outline: none;
-            transition: all var(--cl-transition);
+            transition: border-color var(--cl-transition), background-color var(--cl-transition), box-shadow var(--cl-transition);
             background: ${disabled ? "var(--cl-bg-secondary)" : "var(--cl-bg)"};
             color: ${disabled ? "var(--cl-text-placeholder)" : "var(--cl-text)"};
         `, input3.addEventListener("focus", () => {
@@ -23296,7 +23533,6 @@ ${childContent.trim()}
   // lib/ui_components/form/Slider/Slider.js
   var Slider, Slider_default, init_Slider = __esm({
     "lib/ui_components/form/Slider/Slider.js"() {
-      init_security();
       init_component_state();
       init_field_error();
       Slider = class {
@@ -23309,6 +23545,12 @@ ${childContent.trim()}
             step: 1,
             disabled: !1,
             showValue: !0,
+            controlOnly: !1,
+            // Expose the native range as .element for an external label.
+            handleOnly: !1,
+            // Standalone accessible handle; host owns positioning and drag.
+            orientation: "horizontal",
+            keyboard: !0,
             unit: "",
             width: "100%",
             onInput: null,
@@ -23334,33 +23576,81 @@ ${childContent.trim()}
           return Number.isFinite(v) ? Math.min(this.options.max, Math.max(this.options.min, v)) : this.options.min;
         }
         _create() {
-          let { label: label5, min, max, step, width: width2, unit, showValue } = this.options, container = document.createElement("div");
+          let { label: label5, min, max, step, width: width2, showValue, controlOnly, handleOnly } = this.options;
+          if (handleOnly) {
+            let handle = document.createElement("div");
+            return handle.className = "cl-slider__handle", handle.setAttribute("role", "slider"), handle.setAttribute("aria-orientation", this.options.orientation === "vertical" ? "vertical" : "horizontal"), label5 && handle.setAttribute("aria-label", label5), this.options.keyboard && (this._key = (event) => this._moveHandle(event), handle.addEventListener("keydown", this._key)), handle;
+          }
+          let input3 = document.createElement("input");
+          if (input3.type = "range", input3.className = "cl-slider__input", input3.min = String(min), input3.max = String(max), input3.step = String(step), input3.style.cssText = "accent-color:var(--cl-primary); cursor:pointer;", this._input = () => {
+            this._state.send("SET_VALUE", { value: input3.value }), this._syncLabel(), typeof this.options.onInput == "function" && this.options.onInput(this.getValue());
+          }, this._change = () => {
+            typeof this.options.onChange == "function" && this.options.onChange(this.getValue());
+          }, input3.addEventListener("input", this._input), input3.addEventListener("change", this._change), this.input = input3, controlOnly)
+            return label5 && input3.setAttribute("aria-label", label5), input3;
+          input3.style.flex = "1";
+          let container = document.createElement("div");
           if (container.className = "cl-slider", container.style.cssText = `display:flex; flex-direction:column; gap:4px; width:${width2};`, label5) {
             let l = document.createElement("label");
             l.className = "cl-slider__label", l.style.cssText = "font-size:var(--cl-font-size-md); color:var(--cl-text-secondary);", l.textContent = label5, container.appendChild(l);
           }
           let row2 = document.createElement("div");
-          row2.style.cssText = "display:flex; align-items:center; gap:10px;";
-          let input3 = document.createElement("input");
-          if (input3.type = "range", input3.className = "cl-slider__input", input3.min = String(min), input3.max = String(max), input3.step = String(step), input3.style.cssText = "flex:1; accent-color:var(--cl-primary); cursor:pointer;", input3.addEventListener("input", () => {
-            this._state.send("SET_VALUE", { value: input3.value }), this._syncLabel(), typeof this.options.onInput == "function" && this.options.onInput(this.getValue());
-          }), input3.addEventListener("change", () => {
-            typeof this.options.onChange == "function" && this.options.onChange(this.getValue());
-          }), this.input = input3, row2.appendChild(input3), showValue) {
+          if (row2.style.cssText = "display:flex; align-items:center; gap:10px;", row2.appendChild(input3), showValue) {
             let v = document.createElement("span");
             v.className = "cl-slider__value", v.style.cssText = "min-width:48px; text-align:right; font-size:var(--cl-font-size-md); color:var(--cl-text); font-variant-numeric:tabular-nums;", this.valueLabel = v, row2.appendChild(v);
           }
           return container.appendChild(row2), container;
         }
+        _moveHandle(event) {
+          if (this._state.snapshot().availability === "disabled") return;
+          let { min, max } = this.options, step = Number(this.options.step) || 1, current = this.getValue(), value2;
+          switch (event.key) {
+            case "Home":
+              value2 = min;
+              break;
+            case "End":
+              value2 = max;
+              break;
+            case "ArrowRight":
+            case "ArrowUp":
+              value2 = current + step;
+              break;
+            case "ArrowLeft":
+            case "ArrowDown":
+              value2 = current - step;
+              break;
+            default:
+              return;
+          }
+          event.preventDefault(), this.setValue(value2), this.getValue() !== current && (this.options.onInput?.(this.getValue()), this.options.onChange?.(this.getValue()));
+        }
         _syncLabel() {
-          this.valueLabel && (this.valueLabel.textContent = `${this.getValue()}${escapeHtml(String(this.options.unit || ""))}`);
+          this.valueLabel && (this.valueLabel.textContent = String(this.getValue()) + (this.options.unit || ""));
         }
         _apply() {
-          let s3 = this._state.snapshot();
-          this.input && (this.input.value = String(s3.value), this.input.disabled = s3.availability === "disabled"), this.element.style.display = s3.visibility === "hidden" ? "none" : "flex", this.element.style.opacity = s3.availability === "disabled" ? "0.6" : "1", this._syncLabel();
+          let s3 = this._state.snapshot(), disabled = s3.availability === "disabled";
+          if (this.options.handleOnly) {
+            let { min, max, unit } = this.options;
+            this.element.tabIndex = disabled ? -1 : 0, this.element.hidden = s3.visibility === "hidden", this.element.setAttribute("aria-disabled", String(disabled)), this.element.setAttribute("aria-valuemin", min), this.element.setAttribute("aria-valuemax", max), this.element.setAttribute("aria-valuenow", s3.value), unit && this.element.setAttribute("aria-valuetext", String(s3.value) + unit);
+            return;
+          }
+          if (this.input.value = String(s3.value), this.input.disabled = disabled, this.options.controlOnly) {
+            this.input.hidden = s3.visibility === "hidden";
+            return;
+          }
+          this.element.style.display = s3.visibility === "hidden" ? "none" : "flex", this.element.style.opacity = s3.availability === "disabled" ? "0.6" : "1", this._syncLabel();
+        }
+        /** Keep the same focused handle when the valid interval changes. */
+        setBounds(min, max, value2 = this.getValue()) {
+          if (!Number.isFinite(min) || !Number.isFinite(max) || min > max)
+            throw new RangeError("Invalid slider bounds");
+          return this.options.min = min, this.options.max = max, this.input && (this.input.min = String(min), this.input.max = String(max)), this.setValue(value2);
+        }
+        clear() {
+          return this.setValue(this.options.value);
         }
         getValue() {
-          return this._state.snapshot().value;
+          return this.options.controlOnly && this.input ? this.input.valueAsNumber : this._state.snapshot().value;
         }
         setValue(value2) {
           return this._state.send("SET_VALUE", { value: value2 }), this._apply(), this;
@@ -23379,7 +23669,8 @@ ${childContent.trim()}
          * display:false 只標示錯誤狀態、不顯示文字，給自行顯示錯誤文字的外層（FormField、SearchForm）使用。
          */
         setError(message, { display = !0 } = {}) {
-          return setFieldError(this, message, { target: this.input, container: this.element, display }), this;
+          let placement = this.options.controlOnly || this.options.handleOnly ? { target: this.element, after: this.element } : { target: this.input, container: this.element };
+          return setFieldError(this, message, { ...placement, display }), this;
         }
         /** 清除 setError 的標示與文字。 */
         clearError() {
@@ -23396,7 +23687,7 @@ ${childContent.trim()}
           return target && (target.appendChild(this.element), this._state.send("MOUNT")), this;
         }
         destroy() {
-          this._state.send("DESTROY"), this.element?.parentNode && this.element.remove();
+          this.clearError(), this._key && this.element.removeEventListener("keydown", this._key), this.input?.removeEventListener("input", this._input), this.input?.removeEventListener("change", this._change), this._state.send("DESTROY"), this.element?.parentNode && this.element.remove();
         }
       }, Slider_default = Slider;
     }
@@ -27547,6 +27838,7 @@ ${description}` : label5)
       init_CommandComposer2();
       init_DatePicker2();
       init_Dropdown2();
+      init_FileInput2();
       init_FormField2();
       init_MultiSelectDropdown2();
       init_NumberInput2();
@@ -45618,6 +45910,1183 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   });
 
+  // lib/ui_components/binding/ComponentBinder.js
+  var init_ComponentBinder = __esm({
+    "lib/ui_components/binding/ComponentBinder.js"() {
+      init_ComponentFactory();
+      init_security();
+    }
+  });
+
+  // lib/ui_components/binding/LazyComponentFactory.js
+  var loaders, init_LazyComponentFactory = __esm({
+    "lib/ui_components/binding/LazyComponentFactory.js"() {
+      loaders = new Map(Object.entries({
+        // Viz
+        BarChart: () => Promise.resolve().then(() => (init_BarChart(), BarChart_exports)).then((m) => m.BarChart),
+        CanvasMap: () => Promise.resolve().then(() => (init_CanvasMap(), CanvasMap_exports)).then((m) => m.CanvasMap),
+        FlameChart: () => Promise.resolve().then(() => (init_FlameChart(), FlameChart_exports)).then((m) => m.FlameChart),
+        HierarchyChart: () => Promise.resolve().then(() => (init_HierarchyChart(), HierarchyChart_exports)).then((m) => m.HierarchyChart),
+        LeafletMap: () => Promise.resolve().then(() => (init_LeafletMap(), LeafletMap_exports)).then((m) => m.LeafletMap),
+        LineChart: () => Promise.resolve().then(() => (init_LineChart(), LineChart_exports)).then((m) => m.LineChart),
+        MapEditor: () => Promise.resolve().then(() => (init_MapEditor(), MapEditor_exports)).then((m) => m.MapEditor),
+        MapEditorV2: () => Promise.resolve().then(() => (init_MapEditorV2(), MapEditorV2_exports)).then((m) => m.MapEditorV2),
+        OrgChart: () => Promise.resolve().then(() => (init_OrgChart(), OrgChart_exports)).then((m) => m.OrgChart),
+        PieChart: () => Promise.resolve().then(() => (init_PieChart(), PieChart_exports)).then((m) => m.PieChart),
+        RelationChart: () => Promise.resolve().then(() => (init_RelationChart(), RelationChart_exports)).then((m) => m.RelationChart),
+        RoseChart: () => Promise.resolve().then(() => (init_RoseChart(), RoseChart_exports)).then((m) => m.RoseChart),
+        Sparkline: () => Promise.resolve().then(() => (init_Sparkline(), Sparkline_exports)).then((m) => m.Sparkline),
+        SankeyChart: () => Promise.resolve().then(() => (init_SankeyChart(), SankeyChart_exports)).then((m) => m.SankeyChart),
+        SunburstChart: () => Promise.resolve().then(() => (init_SunburstChart(), SunburstChart_exports)).then((m) => m.SunburstChart),
+        TimelineChart: () => Promise.resolve().then(() => (init_TimelineChart(), TimelineChart_exports)).then((m) => m.TimelineChart),
+        OSMMapEditor: () => Promise.resolve().then(() => (init_OSMMapEditor2(), OSMMapEditor_exports)).then((m) => m.OSMMapEditor),
+        TGOSMapEditor: () => Promise.resolve().then(() => (init_TGOSMapEditor2(), TGOSMapEditor_exports)).then((m) => m.TGOSMapEditor),
+        HeatmapChart: () => Promise.resolve().then(() => (init_HeatmapChart(), HeatmapChart_exports)).then((m) => m.HeatmapChart),
+        ScatterChart: () => Promise.resolve().then(() => (init_ScatterChart(), ScatterChart_exports)).then((m) => m.ScatterChart),
+        ClusterGraph: () => Promise.resolve().then(() => (init_ClusterGraph(), ClusterGraph_exports)).then((m) => m.ClusterGraph),
+        DrawingBoard: () => Promise.resolve().then(() => (init_DrawingBoard2(), DrawingBoard_exports)).then((m) => m.DrawingBoard),
+        WebPainter: () => Promise.resolve().then(() => (init_WebPainter2(), WebPainter_exports)).then((m) => m.WebPainter),
+        // Layout
+        DataTable: () => Promise.resolve().then(() => (init_DataTable2(), DataTable_exports)).then((m) => m.DataTable),
+        DocumentWall: () => Promise.resolve().then(() => (init_DocumentWall2(), DocumentWall_exports)).then((m) => m.DocumentWall),
+        FormDesigner: () => Promise.resolve().then(() => (init_FormDesigner2(), FormDesigner_exports)).then((m) => m.FormDesigner),
+        FormRow: () => Promise.resolve().then(() => (init_FormRow2(), FormRow_exports)).then((m) => m.FormRow),
+        FunctionMenu: () => Promise.resolve().then(() => (init_FunctionMenu2(), FunctionMenu_exports)).then((m) => m.FunctionMenu),
+        InfoPanel: () => Promise.resolve().then(() => (init_InfoPanel2(), InfoPanel_exports)).then((m) => m.InfoPanel),
+        PanelManager: () => Promise.resolve().then(() => (init_Panel(), Panel_exports)).then((m) => m.PanelManager),
+        PhotoWall: () => Promise.resolve().then(() => (init_PhotoWall2(), PhotoWall_exports)).then((m) => m.PhotoWall),
+        SideMenu: () => Promise.resolve().then(() => (init_SideMenu2(), SideMenu_exports)).then((m) => m.SideMenu),
+        Stepper: () => Promise.resolve().then(() => (init_Stepper2(), Stepper_exports)).then((m) => m.Stepper),
+        TabContainer: () => Promise.resolve().then(() => (init_TabContainer2(), TabContainer_exports)).then((m) => m.TabContainer),
+        WorkflowPanel: () => Promise.resolve().then(() => (init_WorkflowPanel2(), WorkflowPanel_exports)).then((m) => m.WorkflowPanel),
+        EditableTable: () => Promise.resolve().then(() => (init_EditableTable2(), EditableTable_exports)).then((m) => m.EditableTable),
+        // Form
+        BatchUploader: () => Promise.resolve().then(() => (init_BatchUploader2(), BatchUploader_exports)).then((m) => m.BatchUploader),
+        Checkbox: () => Promise.resolve().then(() => (init_Checkbox2(), Checkbox_exports)).then((m) => m.Checkbox),
+        CommandComposer: () => Promise.resolve().then(() => (init_CommandComposer2(), CommandComposer_exports)).then((m) => m.CommandComposer),
+        DatePicker: () => Promise.resolve().then(() => (init_DatePicker2(), DatePicker_exports)).then((m) => m.DatePicker),
+        Dropdown: () => Promise.resolve().then(() => (init_Dropdown2(), Dropdown_exports)).then((m) => m.Dropdown),
+        FileInput: () => Promise.resolve().then(() => (init_FileInput2(), FileInput_exports)).then((m) => m.FileInput),
+        FormField: () => Promise.resolve().then(() => (init_FormField2(), FormField_exports)).then((m) => m.FormField),
+        MultiSelectDropdown: () => Promise.resolve().then(() => (init_MultiSelectDropdown2(), MultiSelectDropdown_exports)).then((m) => m.MultiSelectDropdown),
+        NumberInput: () => Promise.resolve().then(() => (init_NumberInput2(), NumberInput_exports)).then((m) => m.NumberInput),
+        Radio: () => Promise.resolve().then(() => (init_Radio2(), Radio_exports)).then((m) => m.Radio),
+        SearchForm: () => Promise.resolve().then(() => (init_SearchForm2(), SearchForm_exports)).then((m) => m.SearchForm),
+        Slider: () => Promise.resolve().then(() => (init_Slider2(), Slider_exports)).then((m) => m.Slider),
+        TextArea: () => Promise.resolve().then(() => (init_TextArea2(), TextArea_exports)).then((m) => m.TextArea),
+        TextInput: () => Promise.resolve().then(() => (init_TextInput2(), TextInput_exports)).then((m) => m.TextInput),
+        TimePicker: () => Promise.resolve().then(() => (init_TimePicker2(), TimePicker_exports)).then((m) => m.TimePicker),
+        ToggleSwitch: () => Promise.resolve().then(() => (init_ToggleSwitch2(), ToggleSwitch_exports)).then((m) => m.ToggleSwitch),
+        Rating: () => Promise.resolve().then(() => (init_Rating2(), Rating_exports)).then((m) => m.Rating),
+        Form: () => Promise.resolve().then(() => (init_Form2(), Form_exports)).then((m) => m.Form),
+        TagInput: () => Promise.resolve().then(() => (init_TagInput2(), TagInput_exports)).then((m) => m.TagInput),
+        // Input
+        AddressInput: () => Promise.resolve().then(() => (init_AddressInput2(), AddressInput_exports)).then((m) => m.AddressInput),
+        AddressListInput: () => Promise.resolve().then(() => (init_AddressListInput2(), AddressListInput_exports)).then((m) => m.AddressListInput),
+        ChainedInput: () => Promise.resolve().then(() => (init_ChainedInput2(), ChainedInput_exports)).then((m) => m.ChainedInput),
+        DateTimeInput: () => Promise.resolve().then(() => (init_DateTimeInput2(), DateTimeInput_exports)).then((m) => m.DateTimeInput),
+        ListInput: () => Promise.resolve().then(() => (init_ListInput2(), ListInput_exports)).then((m) => m.ListInput),
+        OrganizationInput: () => Promise.resolve().then(() => (init_OrganizationInput2(), OrganizationInput_exports)).then((m) => m.OrganizationInput),
+        PersonInfoList: () => Promise.resolve().then(() => (init_PersonInfoList2(), PersonInfoList_exports)).then((m) => m.PersonInfoList),
+        PhoneListInput: () => Promise.resolve().then(() => (init_PhoneListInput2(), PhoneListInput_exports)).then((m) => m.PhoneListInput),
+        SocialMediaList: () => Promise.resolve().then(() => (init_SocialMediaList2(), SocialMediaList_exports)).then((m) => m.SocialMediaList),
+        StudentInput: () => Promise.resolve().then(() => (init_StudentInput2(), StudentInput_exports)).then((m) => m.StudentInput),
+        // Common
+        ActionButton: () => Promise.resolve().then(() => (init_ActionButton2(), ActionButton_exports)).then((m) => m.ActionButton),
+        AuthButton: () => Promise.resolve().then(() => (init_AuthButton2(), AuthButton_exports)).then((m) => m.AuthButton),
+        Badge: () => Promise.resolve().then(() => (init_Badge2(), Badge_exports)).then((m) => m.Badge),
+        BasicButton: () => Promise.resolve().then(() => (init_BasicButton2(), BasicButton_exports)).then((m) => m.BasicButton),
+        Breadcrumb: () => Promise.resolve().then(() => (init_Breadcrumb2(), Breadcrumb_exports)).then((m) => m.Breadcrumb),
+        ButtonGroup: () => Promise.resolve().then(() => (init_ButtonGroup2(), ButtonGroup_exports)).then((m) => m.ButtonGroup),
+        ColorPicker: () => Promise.resolve().then(() => (init_ColorPicker2(), ColorPicker_exports)).then((m) => m.ColorPicker),
+        Disclosure: () => Promise.resolve().then(() => (init_Disclosure2(), Disclosure_exports)).then((m) => m.Disclosure),
+        NativeDialog: () => Promise.resolve().then(() => (init_NativeDialog2(), NativeDialog_exports)).then((m) => m.NativeDialog),
+        SimpleDialog: () => Promise.resolve().then(() => (init_Dialog(), Dialog_exports)).then((m) => m.SimpleDialog),
+        Divider: () => Promise.resolve().then(() => (init_Divider2(), Divider_exports)).then((m) => m.Divider),
+        DownloadButton: () => Promise.resolve().then(() => (init_DownloadButton2(), DownloadButton_exports)).then((m) => m.DownloadButton),
+        EditorButton: () => Promise.resolve().then(() => (init_EditorButton2(), EditorButton_exports)).then((m) => m.EditorButton),
+        FeatureCard: () => Promise.resolve().then(() => (init_FeatureCard2(), FeatureCard_exports)).then((m) => m.FeatureCard),
+        Icon: () => Promise.resolve().then(() => (init_Icon2(), Icon_exports)).then((m) => m.Icon),
+        ImageViewer: () => Promise.resolve().then(() => (init_ImageViewer2(), ImageViewer_exports)).then((m) => m.ImageViewer),
+        LoadingSpinner: () => Promise.resolve().then(() => (init_LoadingSpinner2(), LoadingSpinner_exports)).then((m) => m.LoadingSpinner),
+        Notification: () => Promise.resolve().then(() => (init_Notification2(), Notification_exports)).then((m) => m.Notification),
+        Pagination: () => Promise.resolve().then(() => (init_Pagination2(), Pagination_exports)).then((m) => m.Pagination),
+        PhotoCard: () => Promise.resolve().then(() => (init_PhotoCard2(), PhotoCard_exports)).then((m) => m.PhotoCard),
+        Progress: () => Promise.resolve().then(() => (init_Progress2(), Progress_exports)).then((m) => m.Progress),
+        SortButton: () => Promise.resolve().then(() => (init_SortButton2(), SortButton_exports)).then((m) => m.SortButton),
+        Tag: () => Promise.resolve().then(() => (init_Tag2(), Tag_exports)).then((m) => m.Tag),
+        Tooltip: () => Promise.resolve().then(() => (init_Tooltip2(), Tooltip_exports)).then((m) => m.Tooltip),
+        TreeList: () => Promise.resolve().then(() => (init_TreeList2(), TreeList_exports)).then((m) => m.TreeList),
+        UploadButton: () => Promise.resolve().then(() => (init_UploadButton2(), UploadButton_exports)).then((m) => m.UploadButton),
+        // Social
+        Avatar: () => Promise.resolve().then(() => (init_Avatar2(), Avatar_exports)).then((m) => m.Avatar),
+        ConnectionCard: () => Promise.resolve().then(() => (init_ConnectionCard2(), ConnectionCard_exports)).then((m) => m.ConnectionCard),
+        FeedCard: () => Promise.resolve().then(() => (init_FeedCard2(), FeedCard_exports)).then((m) => m.FeedCard),
+        StatCard: () => Promise.resolve().then(() => (init_StatCard2(), StatCard_exports)).then((m) => m.StatCard),
+        Timeline: () => Promise.resolve().then(() => (init_Timeline2(), Timeline_exports)).then((m) => m.Timeline),
+        // Editor
+        WebTextEditor: () => Promise.resolve().then(() => (init_WebTextEditor2(), WebTextEditor_exports)).then((m) => m.WebTextEditor),
+        // Data
+        RegionMap: () => Promise.resolve().then(() => (init_RegionMap2(), RegionMap_exports)).then((m) => m.RegionMap),
+        // Analytics
+        DataExplorer: () => Promise.resolve().then(() => (init_DataExplorer(), DataExplorer_exports)).then((m) => m.DataExplorer),
+        // Foundation atoms (common)
+        Text: () => Promise.resolve().then(() => (init_Text2(), Text_exports)).then((m) => m.Text),
+        Heading: () => Promise.resolve().then(() => (init_Heading2(), Heading_exports)).then((m) => m.Heading),
+        Link: () => Promise.resolve().then(() => (init_Link2(), Link_exports)).then((m) => m.Link),
+        Skeleton: () => Promise.resolve().then(() => (init_Skeleton2(), Skeleton_exports)).then((m) => m.Skeleton),
+        MediaPlayer: () => Promise.resolve().then(() => (init_MediaPlayer2(), MediaPlayer_exports)).then((m) => m.MediaPlayer),
+        CodeBlock: () => Promise.resolve().then(() => (init_CodeBlock2(), CodeBlock_exports)).then((m) => m.CodeBlock),
+        Alert: () => Promise.resolve().then(() => (init_Alert2(), Alert_exports)).then((m) => m.Alert),
+        EmptyState: () => Promise.resolve().then(() => (init_EmptyState2(), EmptyState_exports)).then((m) => m.EmptyState),
+        // Retrieval / list composites (common)
+        ResultList: () => Promise.resolve().then(() => (init_ResultList2(), ResultList_exports)).then((m) => m.ResultList),
+        List: () => Promise.resolve().then(() => (init_List2(), List_exports)).then((m) => m.List),
+        DescriptionList: () => Promise.resolve().then(() => (init_DescriptionList2(), DescriptionList_exports)).then((m) => m.DescriptionList),
+        FilterBar: () => Promise.resolve().then(() => (init_FilterBar2(), FilterBar_exports)).then((m) => m.FilterBar),
+        StatGrid: () => Promise.resolve().then(() => (init_StatGrid2(), StatGrid_exports)).then((m) => m.StatGrid),
+        CardGrid: () => Promise.resolve().then(() => (init_CardGrid2(), CardGrid_exports)).then((m) => m.CardGrid),
+        StepIndicator: () => Promise.resolve().then(() => (init_StepIndicator2(), StepIndicator_exports)).then((m) => m.StepIndicator),
+        DropdownMenu: () => Promise.resolve().then(() => (init_DropdownMenu2(), DropdownMenu_exports)).then((m) => m.DropdownMenu),
+        // Sections
+        PageHeader: () => Promise.resolve().then(() => (init_PageHeader2(), PageHeader_exports)).then((m) => m.PageHeader),
+        PageFooter: () => Promise.resolve().then(() => (init_PageFooter2(), PageFooter_exports)).then((m) => m.PageFooter),
+        BannerSection: () => Promise.resolve().then(() => (init_BannerSection2(), BannerSection_exports)).then((m) => m.BannerSection),
+        ContentSection: () => Promise.resolve().then(() => (init_ContentSection2(), ContentSection_exports)).then((m) => m.ContentSection),
+        // 通用元件擴充（2026-09）
+        TimeGrid: () => Promise.resolve().then(() => (init_TimeGrid2(), TimeGrid_exports)).then((m) => m.TimeGrid),
+        DataGrid: () => Promise.resolve().then(() => (init_DataGrid2(), DataGrid_exports)).then((m) => m.DataGrid),
+        ImportWizard: () => Promise.resolve().then(() => (init_ImportWizard2(), ImportWizard_exports)).then((m) => m.ImportWizard),
+        PrintLayout: () => Promise.resolve().then(() => (init_PrintLayout2(), PrintLayout_exports)).then((m) => m.PrintLayout),
+        RemoteSelect: () => Promise.resolve().then(() => (init_RemoteSelect2(), RemoteSelect_exports)).then((m) => m.RemoteSelect),
+        DateRangePicker: () => Promise.resolve().then(() => (init_DateRangePicker2(), DateRangePicker_exports)).then((m) => m.DateRangePicker),
+        TimeRangePicker: () => Promise.resolve().then(() => (init_TimeRangePicker2(), TimeRangePicker_exports)).then((m) => m.TimeRangePicker),
+        Transfer: () => Promise.resolve().then(() => (init_Transfer2(), Transfer_exports)).then((m) => m.Transfer),
+        ConditionBuilder: () => Promise.resolve().then(() => (init_ConditionBuilder2(), ConditionBuilder_exports)).then((m) => m.ConditionBuilder),
+        DateTimeRangePicker: () => Promise.resolve().then(() => (init_DateTimeRangePicker2(), DateTimeRangePicker_exports)).then((m) => m.DateTimeRangePicker),
+        Popover: () => Promise.resolve().then(() => (init_Popover2(), Popover_exports)).then((m) => m.Popover),
+        Countdown: () => Promise.resolve().then(() => (init_Countdown2(), Countdown_exports)).then((m) => m.Countdown),
+        IssueList: () => Promise.resolve().then(() => (init_IssueList2(), IssueList_exports)).then((m) => m.IssueList),
+        ApprovalTimeline: () => Promise.resolve().then(() => (init_ApprovalTimeline2(), ApprovalTimeline_exports)).then((m) => m.ApprovalTimeline),
+        NotificationCenter: () => Promise.resolve().then(() => (init_NotificationCenter2(), NotificationCenter_exports)).then((m) => m.NotificationCenter),
+        ConflictNotice: () => Promise.resolve().then(() => (init_ConflictNotice2(), ConflictNotice_exports)).then((m) => m.ConflictNotice)
+      }));
+    }
+  });
+
+  // lib/ui_components/binding/index.js
+  var init_binding = __esm({
+    "lib/ui_components/binding/index.js"() {
+      init_ComponentBinder();
+      init_ComponentFactory();
+      init_LazyComponentFactory();
+    }
+  });
+
+  // lib/ui_components/utils/GeolocationService.js
+  var init_GeolocationService = __esm({
+    "lib/ui_components/utils/GeolocationService.js"() {
+    }
+  });
+
+  // lib/ui_components/utils/WeatherService.js
+  var init_WeatherService = __esm({
+    "lib/ui_components/utils/WeatherService.js"() {
+    }
+  });
+
+  // lib/ui_components/utils/permission-gate.locale.js
+  var init_permission_gate_locale = __esm({
+    "lib/ui_components/utils/permission-gate.locale.js"() {
+      init_i18n();
+      i18n_default.register("zh-TW", "permissionGate", {
+        deniedReason: "您沒有執行此操作的權限"
+      });
+      i18n_default.register("en", "permissionGate", {
+        deniedReason: "You do not have permission to perform this action"
+      });
+    }
+  });
+
+  // lib/ui_components/utils/permission-gate.js
+  var MODES, NEVER, init_permission_gate = __esm({
+    "lib/ui_components/utils/permission-gate.js"() {
+      init_i18n();
+      init_permission_gate_locale();
+      MODES = Object.freeze(["hide", "disable"]), NEVER = Object.freeze({ allOf: Object.freeze([]), anyOf: Object.freeze([]), never: !0 });
+    }
+  });
+
+  // lib/ui_components/utils/dirty-guard.locale.js
+  var init_dirty_guard_locale = __esm({
+    "lib/ui_components/utils/dirty-guard.locale.js"() {
+      init_i18n();
+      i18n_default.register("zh-TW", "dirtyGuard", {
+        title: "尚未儲存的變更",
+        message: "您有尚未儲存的變更。確定要離開嗎？離開後這些變更將會遺失。",
+        leave: "離開",
+        stay: "留在此頁"
+      });
+      i18n_default.register("en", "dirtyGuard", {
+        title: "Unsaved changes",
+        message: "You have unsaved changes. Leave anyway? Your changes will be lost.",
+        leave: "Leave",
+        stay: "Stay on this page"
+      });
+    }
+  });
+
+  // lib/ui_components/utils/dirty-guard.js
+  var init_dirty_guard = __esm({
+    "lib/ui_components/utils/dirty-guard.js"() {
+      init_i18n();
+      init_Panel();
+      init_uid();
+      init_dirty_guard_locale();
+    }
+  });
+
+  // lib/ui_components/utils/index.js
+  var init_utils = __esm({
+    "lib/ui_components/utils/index.js"() {
+      init_GeolocationService();
+      init_WeatherService();
+      init_SimpleZip();
+      init_uid();
+      init_field_error();
+      init_security();
+      init_theme_bus();
+      init_color_scale();
+      init_aggregation_engine();
+      init_quadtree();
+      init_force_engine();
+      init_permission_gate();
+      init_dirty_guard();
+    }
+  });
+
+  // lib/ui_components/index.js
+  var init_ui_components = __esm({
+    "lib/ui_components/index.js"() {
+      init_common();
+      init_data();
+      init_editor();
+      init_form();
+      init_layout();
+      init_input();
+      init_social();
+      init_binding();
+      init_utils();
+      init_viz();
+      init_sections();
+      init_i18n();
+      init_analytics();
+    }
+  });
+
+  // js/i18n/catalogs.js
+  var toolText, ids, catalogs, fields, common, supportedLanguages, widgetNamespaces, init_catalogs = __esm({
+    "js/i18n/catalogs.js"() {
+      init_zh_TW();
+      init_en();
+      toolText = {
+        "zh-TW": [
+          ["合併 PDF", "多份文件，整合成一份井然有序的 PDF。"],
+          ["分割 PDF", "依頁碼或固定頁數，把文件分得剛剛好。"],
+          ["圖片轉 PDF", "合併 PNG、JPG，或手動加分割線將一張圖分成多頁。"],
+          ["PDF 轉圖片", "將每頁轉為清晰 PNG 或 JPG，輕鬆分享。"],
+          ["擷取頁面", "只留下需要的部分，另存一份新文件。"],
+          ["頁面排序", "預覽每一頁，調整順序或一鍵倒序。"],
+          ["刪除頁面", "移除多餘的頁面，讓重點更集中。"],
+          ["旋轉頁面", "橫了、倒了？把頁面轉回舒服的方向。"],
+          ["加入浮水印", "用文字或圖片，為文件加上專屬標記。"],
+          ["加入頁碼", "自訂樣式與位置，翻閱查找更方便。"],
+          ["PDF 加密", "設定開啟密碼，使用 AES-256 保護文件。"],
+          ["解除加密", "輸入原密碼，另存為無密碼的 PDF。"]
+        ],
+        en: [
+          ["Merge PDF", "Combine documents in exactly the order you need."],
+          ["Split PDF", "Separate pages by range or a fixed number per file."],
+          ["Images to PDF", "Combine PNG and JPG images or split an image into pages with manual cuts."],
+          ["PDF to images", "Export PDF pages as clear PNG or JPG images."],
+          ["Extract pages", "Save only the pages you need as a new document."],
+          ["Reorder pages", "Preview, move, or reverse the page order."],
+          ["Delete pages", "Remove unwanted pages and keep the essentials."],
+          ["Rotate pages", "Turn selected pages to the right orientation."],
+          ["Add watermark", "Mark your document with text or an image."],
+          ["Add page numbers", "Choose numbering, format, and position."],
+          ["Encrypt PDF", "Protect your document with an AES-256 password."],
+          ["Decrypt PDF", "Use the original password to save an unlocked PDF."]
+        ],
+        ja: [
+          ["PDF を結合", "複数の文書を必要な順序で一つにまとめます。"],
+          ["PDF を分割", "ページ範囲や指定枚数で文書を分割します。"],
+          ["画像を PDF に変換", "PNG・JPG の結合や、分割線を使った画像の複数ページ化ができます。"],
+          ["PDF を画像に変換", "各ページを PNG または JPG で保存します。"],
+          ["ページを抽出", "必要なページだけを新しい文書に保存します。"],
+          ["ページを並べ替え", "プレビューで順序を変更したり逆順にします。"],
+          ["ページを削除", "不要なページを取り除きます。"],
+          ["ページを回転", "選択したページの向きを変更します。"],
+          ["透かしを追加", "文字や画像で文書に印を付けます。"],
+          ["ページ番号を追加", "番号の形式と位置を指定します。"],
+          ["PDF を暗号化", "AES-256 パスワードで文書を保護します。"],
+          ["暗号化を解除", "元のパスワードで保護を解除して保存します。"]
+        ]
+      }, ids = ["merge", "split", "images", "pdf-images", "extract", "reorder", "delete", "rotate", "watermark", "page-numbers", "encrypt", "decrypt"], catalogs = {};
+      for (let [lang, values] of Object.entries(toolText)) catalogs[lang] = { tools: Object.fromEntries(ids.map((id2, i) => [id2, { title: values[i][0], description: values[i][1] }])) };
+      fields = {
+        "zh-TW": {
+          range: "處理頁碼",
+          rangePlaceholder: "全部頁面，例如 1-3,5",
+          rangeHint: "留白代表全部頁面；頁碼從 1 開始，不可重複。",
+          deleteRange: "要刪除的頁碼",
+          mergeHelp: "依清單順序合併。每份文件可指定頁碼，使用 ↑ ↓ 調整檔案順序。",
+          splitMode: "分割方式",
+          splitEach: "每頁一份 PDF",
+          splitEvery: "每 N 頁一份 PDF",
+          splitRanges: "自訂多組範圍",
+          every: "每份頁數",
+          ranges: "分割範圍",
+          rangesHint: "用分號分開每一份；未指定的頁面不會輸出。",
+          zipHelp: "多份結果可一次打包為 ZIP。",
+          paper: "紙張尺寸",
+          a4: "A4",
+          a5: "A5",
+          letter: "Letter",
+          original: "依原圖尺寸（96 dpi）",
+          orientation: "方向",
+          portrait: "直向",
+          landscape: "橫向",
+          margin: "邊界（pt）",
+          fit: "圖片配置",
+          contain: "完整置入，保留比例",
+          cover: "填滿頁面，裁切超出部分",
+          imagesHelp: "預設一圖一頁。啟用分割後，每格獨立套用紙張和邊界。原圖尺寸依各格比例決定。",
+          imageFormat: "圖片格式",
+          png: "PNG · 無損圖片",
+          jpg: "JPG · 較小檔案",
+          resolution: "輸出解析度",
+          dpi72: "72 dpi · 較小",
+          dpi108: "108 dpi · 一般",
+          dpi144: "144 dpi · 清晰",
+          dpi216: "216 dpi · 高解析",
+          quality: "JPG 品質",
+          quality65: "65%",
+          quality85: "85%",
+          quality95: "95%",
+          pdfImagesHelp: "逐頁輸出圖片；多張結果可打包 ZIP。手機建議使用一般解析度。",
+          reorderHelp: "使用縮圖的前後移動按鈕或「反向排序」。所有頁面都會保留。",
+          deleteHelp: "勾選代表刪除，至少必須保留一頁。",
+          rotation: "順時針旋轉",
+          deg90: "90°",
+          deg180: "180°",
+          deg270: "270°",
+          watermarkType: "浮水印類型",
+          text: "文字",
+          image: "PNG／JPG 圖片",
+          watermarkText: "文字",
+          defaultWatermark: "僅供參考",
+          fontSize: "字級",
+          angle: "角度",
+          watermarkImage: "浮水印圖片",
+          opacity: "透明度",
+          opacity15: "15%",
+          opacity25: "25%",
+          opacity50: "50%",
+          opacity100: "100%",
+          position: "位置",
+          center: "中央",
+          top: "上方",
+          bottom: "下方",
+          watermarkHelp: "預覽使用與輸出相同的 PDF 引擎。繁體中文字型已隨程式打包。",
+          pageFormat: "頁碼格式",
+          pageFormatHint: "{page} 是連續編號，{total} 是文件總頁數；{page:6} 會補零到 6 位，可用於 Bates 編號（例如 ACME-{page:6}）。",
+          mergeOrder: "合併順序",
+          orderAppend: "依序接在後面",
+          orderAlternate: "交錯（第 1 份第 1 頁、第 2 份第 1 頁…）",
+          orderAlternateReverse: "交錯，後面的檔案倒序（雙面掃描的背面）",
+          allowPrint: "允許列印",
+          printFull: "可高品質列印",
+          printLow: "只能低解析度列印",
+          printNone: "不可列印",
+          allowModify: "允許修改",
+          modifyAll: "全部允許",
+          modifyAnnotate: "只能加註解與填表",
+          modifyForm: "只能填寫表單",
+          modifyAssembly: "只能重組頁面",
+          modifyNone: "不可修改",
+          allowCopy: "允許複製文字與圖片",
+          permissionsHint: "權限要靠閱讀軟體遵守，知道擁有者密碼或使用不遵守的軟體仍可繞過；需要保密時請設定開啟密碼。",
+          start: "起始編號",
+          bottomCenter: "下方置中",
+          bottomLeft: "左下",
+          bottomRight: "右下",
+          topCenter: "上方置中",
+          topLeft: "左上",
+          topRight: "右上",
+          password: "開啟密碼",
+          confirmPassword: "再次輸入密碼",
+          ownerPassword: "管理密碼（選填）",
+          passwordHint: "請使用不易猜測的密碼，並妥善保管。",
+          ownerPasswordHint: "留白會自動產生隨機管理密碼；仍可用開啟密碼解除加密。",
+          encryptHelp: "採用 AES-256。密碼只用於這次處理，不會儲存。",
+          originalPassword: "原密碼",
+          originalPasswordHint: "輸入開啟密碼或管理密碼。沒有開啟密碼的權限文件可留白。",
+          decryptHelp: "解除後另存新檔。密碼錯誤時會提示重新輸入。",
+          outputName: "輸出檔名",
+          outputNamePlaceholder: "輸入檔名，不必加副檔名"
+        },
+        en: {
+          range: "Page range",
+          rangePlaceholder: "All pages, e.g. 1-3,5",
+          rangeHint: "Leave blank for all pages. Pages start at 1; duplicates are not allowed.",
+          deleteRange: "Pages to delete",
+          mergeHelp: "Merge in list order. Choose a range for each file and use the arrow buttons to reorder files.",
+          splitMode: "Split mode",
+          splitEach: "One PDF per page",
+          splitEvery: "Every N pages",
+          splitRanges: "Custom ranges",
+          every: "Pages per file",
+          ranges: "Split ranges",
+          rangesHint: "Separate output files with semicolons. Pages not listed are excluded.",
+          zipHelp: "Multiple results can be downloaded together as a ZIP.",
+          paper: "Paper size",
+          a4: "A4",
+          a5: "A5",
+          letter: "Letter",
+          original: "Original image size (96 dpi)",
+          orientation: "Orientation",
+          portrait: "Portrait",
+          landscape: "Landscape",
+          margin: "Margin (pt)",
+          fit: "Image placement",
+          contain: "Fit entire image; keep proportions",
+          cover: "Fill page; crop overflow",
+          imagesHelp: "One page per image or per split region. Paper and margins apply to each page. Original size follows the region.",
+          imageFormat: "Image format",
+          png: "PNG · lossless",
+          jpg: "JPG · smaller files",
+          resolution: "Output resolution",
+          dpi72: "72 dpi · compact",
+          dpi108: "108 dpi · standard",
+          dpi144: "144 dpi · clear",
+          dpi216: "216 dpi · high resolution",
+          quality: "JPG quality",
+          quality65: "65%",
+          quality85: "85%",
+          quality95: "95%",
+          pdfImagesHelp: "Export each page as an image; download multiple images as ZIP. Standard resolution is recommended on phones.",
+          reorderHelp: "Move pages using the thumbnail buttons, or reverse the order. All pages are retained.",
+          deleteHelp: "Checked pages will be deleted. Keep at least one page.",
+          rotation: "Rotate clockwise",
+          deg90: "90°",
+          deg180: "180°",
+          deg270: "270°",
+          watermarkType: "Watermark type",
+          text: "Text",
+          image: "PNG / JPG image",
+          watermarkText: "Text",
+          defaultWatermark: "FOR REFERENCE",
+          fontSize: "Font size",
+          angle: "Angle",
+          watermarkImage: "Watermark image",
+          opacity: "Opacity",
+          opacity15: "15%",
+          opacity25: "25%",
+          opacity50: "50%",
+          opacity100: "100%",
+          position: "Position",
+          center: "Center",
+          top: "Top",
+          bottom: "Bottom",
+          watermarkHelp: "The preview and export use the same PDF engine. The CJK font is included locally.",
+          pageFormat: "Number format",
+          pageFormatHint: "{page} is the sequence number; {total} is the document page count. {page:6} pads to 6 digits for Bates numbers (e.g. ACME-{page:6}).",
+          mergeOrder: "Merge order",
+          orderAppend: "One after another",
+          orderAlternate: "Alternate (file 1 page 1, file 2 page 1, …)",
+          orderAlternateReverse: "Alternate, later files reversed (duplex scan backs)",
+          allowPrint: "Printing",
+          printFull: "High-quality printing",
+          printLow: "Low-resolution printing only",
+          printNone: "No printing",
+          allowModify: "Changes",
+          modifyAll: "All changes",
+          modifyAnnotate: "Comments and form filling only",
+          modifyForm: "Form filling only",
+          modifyAssembly: "Page assembly only",
+          modifyNone: "No changes",
+          allowCopy: "Allow copying text and images",
+          permissionsHint: "Permissions depend on the reader honoring them; the owner password or a non-compliant reader can bypass them. Use an opening password for confidentiality.",
+          start: "Starting number",
+          bottomCenter: "Bottom center",
+          bottomLeft: "Bottom left",
+          bottomRight: "Bottom right",
+          topCenter: "Top center",
+          topLeft: "Top left",
+          topRight: "Top right",
+          password: "Opening password",
+          confirmPassword: "Confirm password",
+          ownerPassword: "Owner password (optional)",
+          passwordHint: "Choose a strong password and keep it safe.",
+          ownerPasswordHint: "A random owner password is generated if blank. The opening password can still decrypt the file.",
+          encryptHelp: "AES-256 encryption. Passwords are used for this operation only and are not stored.",
+          originalPassword: "Original password",
+          originalPasswordHint: "Enter the opening or owner password. Leave blank for a permissions-only document with no opening password.",
+          decryptHelp: "Save an unlocked copy. An incorrect password shows an error.",
+          outputName: "Output filename",
+          outputNamePlaceholder: "Filename without extension"
+        },
+        ja: {
+          range: "ページ範囲",
+          rangePlaceholder: "すべてのページ（例：1-3,5）",
+          rangeHint: "空欄は全ページです。番号は 1 からで、重複はできません。",
+          deleteRange: "削除するページ",
+          mergeHelp: "一覧の順番で結合します。各ファイルの範囲を指定し、矢印で順序を変更できます。",
+          splitMode: "分割方法",
+          splitEach: "1 ページずつ",
+          splitEvery: "N ページごと",
+          splitRanges: "範囲を指定",
+          every: "ファイルごとのページ数",
+          ranges: "分割範囲",
+          rangesHint: "出力ごとにセミコロンで区切ります。指定しないページは出力されません。",
+          zipHelp: "複数の結果を ZIP にまとめて保存できます。",
+          paper: "用紙サイズ",
+          a4: "A4",
+          a5: "A5",
+          letter: "Letter",
+          original: "元の画像サイズ（96 dpi）",
+          orientation: "向き",
+          portrait: "縦",
+          landscape: "横",
+          margin: "余白（pt）",
+          fit: "画像の配置",
+          contain: "縦横比を保って全体を表示",
+          cover: "ページを埋めてはみ出しを切り抜く",
+          imagesHelp: "画像または分割領域ごとに用紙と余白を適用します。元のサイズでは各領域の比率を保持します。",
+          imageFormat: "画像形式",
+          png: "PNG · 可逆圧縮",
+          jpg: "JPG · 小さいファイル",
+          resolution: "出力解像度",
+          dpi72: "72 dpi · 小サイズ",
+          dpi108: "108 dpi · 標準",
+          dpi144: "144 dpi · 高画質",
+          dpi216: "216 dpi · 高解像度",
+          quality: "JPG 品質",
+          quality65: "65%",
+          quality85: "85%",
+          quality95: "95%",
+          pdfImagesHelp: "各ページを画像で出力し、複数は ZIP にできます。スマートフォンでは標準解像度を推奨します。",
+          reorderHelp: "サムネイルの矢印か逆順ボタンで並べ替えます。すべてのページを保持します。",
+          deleteHelp: "選択したページを削除します。最低 1 ページは残してください。",
+          rotation: "時計回りに回転",
+          deg90: "90°",
+          deg180: "180°",
+          deg270: "270°",
+          watermarkType: "透かしの種類",
+          text: "文字",
+          image: "PNG / JPG 画像",
+          watermarkText: "文字",
+          defaultWatermark: "参考用",
+          fontSize: "文字サイズ",
+          angle: "角度",
+          watermarkImage: "透かし画像",
+          opacity: "不透明度",
+          opacity15: "15%",
+          opacity25: "25%",
+          opacity50: "50%",
+          opacity100: "100%",
+          position: "位置",
+          center: "中央",
+          top: "上",
+          bottom: "下",
+          watermarkHelp: "プレビューと保存には同じ PDF エンジンを使用します。日本語・中国語フォントを同梱しています。",
+          pageFormat: "番号の形式",
+          pageFormatHint: "{page} は連番、{total} は文書の総ページ数です。{page:6} は 6 桁にゼロ埋めし、ベイツ番号に使えます（例：ACME-{page:6}）。",
+          mergeOrder: "結合の順序",
+          orderAppend: "順番につなげる",
+          orderAlternate: "交互（ファイル1の1ページ、ファイル2の1ページ…）",
+          orderAlternateReverse: "交互、後のファイルは逆順（両面スキャンの裏面）",
+          allowPrint: "印刷",
+          printFull: "高品質で印刷可",
+          printLow: "低解像度のみ印刷可",
+          printNone: "印刷不可",
+          allowModify: "変更",
+          modifyAll: "すべて許可",
+          modifyAnnotate: "注釈とフォーム入力のみ",
+          modifyForm: "フォーム入力のみ",
+          modifyAssembly: "ページの組み替えのみ",
+          modifyNone: "変更不可",
+          allowCopy: "文字と画像のコピーを許可",
+          permissionsHint: "権限は閲覧ソフトが守る前提で、所有者パスワードや権限を無視するソフトでは回避できます。機密性が必要なら開くためのパスワードを設定してください。",
+          start: "開始番号",
+          bottomCenter: "下中央",
+          bottomLeft: "左下",
+          bottomRight: "右下",
+          topCenter: "上中央",
+          topLeft: "左上",
+          topRight: "右上",
+          password: "開くためのパスワード",
+          confirmPassword: "パスワードの確認",
+          ownerPassword: "管理者パスワード（任意）",
+          passwordHint: "推測されにくいパスワードを安全に保管してください。",
+          ownerPasswordHint: "空欄ではランダムな管理者パスワードを作成します。開くためのパスワードでも解除できます。",
+          encryptHelp: "AES-256 を使用します。パスワードは今回だけ使用し、保存しません。",
+          originalPassword: "元のパスワード",
+          originalPasswordHint: "開くためのパスワードか管理者パスワードを入力します。開くためのパスワードがない権限制限文書は空欄にできます。",
+          decryptHelp: "保護を解除したコピーを保存します。間違ったパスワードにはエラーを表示します。",
+          outputName: "出力ファイル名",
+          outputNamePlaceholder: "拡張子を除いたファイル名"
+        }
+      }, common = {
+        "zh-TW": { language: "語言", popular: "常用", closeNotification: "關閉通知", required: "此欄位為必填。", number: "請輸入有效的數字。", bounds: "請輸入 {min} 至 {max} 之間的數值。", integer: "請輸入整數。", search: "搜尋工具", searchPlaceholder: "搜尋工具…", chooseFile: "選擇檔案", noFile: "尚未選擇檔案" },
+        en: { language: "Language", popular: "Popular", closeNotification: "Close notification", required: "This field is required.", number: "Enter a valid number.", bounds: "Enter a value from {min} to {max}.", integer: "Enter a whole number.", search: "Search tools", searchPlaceholder: "Search tools…", chooseFile: "Choose file", noFile: "No file selected" },
+        ja: { language: "言語", popular: "よく使う", closeNotification: "通知を閉じる", required: "入力が必要です。", number: "有効な数値を入力してください。", bounds: "{min} から {max} の値を入力してください。", integer: "整数を入力してください。", search: "ツールを検索", searchPlaceholder: "ツールを検索…", chooseFile: "ファイルを選択", noFile: "ファイルが選択されていません" }
+      };
+      for (let language2 of Object.keys(catalogs))
+        catalogs[language2].fields = fields[language2], catalogs[language2].common = common[language2];
+      supportedLanguages = [{ value: "zh-TW", label: "繁體中文" }, { value: "en", label: "English" }, { value: "ja", label: "日本語" }], widgetNamespaces = ["basicButton", "dropdown", "notification", "progress"];
+      for (let namespace of widgetNamespaces)
+        catalogs["zh-TW"][namespace] = { ...zh_TW_default[namespace] }, catalogs.en[namespace] = { ...en_default[namespace] };
+      Object.assign(catalogs.ja, {
+        basicButton: { delete: "削除", confirm: "確認", yes: "はい", cancel: "キャンセル", no: "いいえ", done: "完了", close: "閉じる", search: "検索", clear: "クリア", reset: "リセット", save: "保存", apply: "適用", copy: "コピー", refresh: "更新", addRow: "行を追加", selectAll: "すべて選択", deselectAll: "選択を解除", back: "戻る", next: "次へ", prev: "前へ", expandAll: "すべて展開", collapseAll: "すべて折りたたむ", confirmLabel: "確認", cancelLabel: "キャンセル" },
+        dropdown: { placeholder: "選択してください", emptyText: "一致する項目がありません" },
+        notification: { success: "成功", error: "エラー", warning: "警告", info: "お知らせ" },
+        progress: { segmentSummary: "{label}：{percent}%", segmentSeparator: "、", segmentFallbackLabel: "区間 {index}", noSegments: "データがありません", legendValue: "{value}（{percent}%）" }
+      });
+    }
+  });
+
+  // js/ocr-settings.js
+  var init_ocr_settings = __esm({
+    "js/ocr-settings.js"() {
+      globalThis.Pdf4AgentOcrScales = Object.freeze({ print: 1.5, handwriting: 3, glm: 1.5 });
+    }
+  });
+
+  // js/advanced-config.js
+  var defaultOcrScales, additionalTools, f, n, tx, ch, h, range, box, image, documentType, fileEdition, office, additionalSchemas, init_advanced_config = __esm({
+    "js/advanced-config.js"() {
+      init_ocr_settings();
+      defaultOcrScales = globalThis.Pdf4AgentOcrScales, additionalTools = [
+        ["compress", "pages"],
+        ["crop", "edit"],
+        ["edit", "edit"],
+        ["sign", "security"],
+        ["redact", "security"],
+        ["redact-raster", "security"],
+        ["repair", "pages"],
+        ["compare", "edit"],
+        ["extract-text", "pages"],
+        ["pdf-markdown", "pages"],
+        ["forms", "edit"],
+        ["ocr", "pages"],
+        ["html", "images"],
+        ["scan", "images"],
+        ["docx-pdf", "convert"],
+        ["xlsx-pdf", "convert"],
+        ["pptx-pdf", "convert"],
+        ["optimize", "pages"],
+        ["metadata", "edit"],
+        ["sanitize", "security"],
+        ["bookmarks", "edit"],
+        ["attachments", "edit"],
+        ["layout", "pages"],
+        ["resize", "pages"],
+        ["blank-pages", "pages"],
+        ["pdfa", "convert"]
+      ].map(([id2, category]) => ({
+        id: id2,
+        category,
+        titleKey: `${id2.endsWith("x-pdf") ? "office" : "advanced"}.tools.${id2}.title`,
+        descriptionKey: `${id2.endsWith("x-pdf") ? "office" : "advanced"}.tools.${id2}.description`,
+        input: ["docx-pdf", "xlsx-pdf", "pptx-pdf"].includes(id2) ? id2.split("-")[0] : id2 === "html" ? "html" : id2 === "scan" ? "images" : id2 === "compare" ? "pdf-pair" : "pdf",
+        multiple: ["scan", "compare"].includes(id2),
+        explicit: ["ocr", "repair", "docx-pdf", "xlsx-pdf", "pptx-pdf", "optimize", "sanitize", "attachments", "blank-pages", "pdfa"].includes(id2),
+        engine: id2.endsWith("x-pdf") ? "office" : id2 === "ocr" ? "ocr" : id2 === "html" ? "html" : id2 === "scan" ? "core" : id2 === "optimize" ? "security" : "advanced"
+      })), f = (name2, component, label5, extra = {}) => ({ name: name2, component, labelKey: "advanced." + label5, ...extra }), n = (name2, label5, value2, min, max) => f(name2, "NumberInput", label5, { value: value2, min, max, step: 1 }), tx = (name2, label5, extra = {}) => f(name2, "TextInput", label5, { value: "", ...extra }), ch = (name2, label5, items, value2) => f(name2, "Dropdown", label5, { value: value2, items: items.map(([value3, label6]) => ({ value: value3, labelKey: "advanced." + label6 })) }), h = (key2) => ({ component: "Text", textKey: "advanced." + key2 }), range = () => ({ name: "range", component: "TextInput", labelKey: "fields.range", value: "", placeholderKey: "fields.rangePlaceholder", hintKey: "fields.rangeHint" }), box = () => [n("x", "x", 10, 0, 99), n("y", "y", 10, 0, 99), n("width", "width", 40, 1, 100), n("height", "height", 15, 1, 100), h("boxHelp")], image = (name2, label5) => f(name2, "File", label5, { accept: ".png,.jpg,.jpeg,image/png,image/jpeg" }), documentType = ch("ocrMode", "ocrMode", [["print", "ocrPrint"], ["handwriting", "ocrHand"]], "print"), fileEdition = globalThis.location?.protocol === "file:", office = () => {
+        let items = [{ value: "light", labelKey: "office.officeLight" }];
+        return fileEdition || items.push({ value: "full", labelKey: "office.officeFull" }), [
+          { name: "officeMode", component: "Dropdown", labelKey: "office.officeMode", value: fileEdition ? "light" : "", required: !0, items },
+          { component: "Text", textKey: "office.officeHelp" }
+        ];
+      }, additionalSchemas = {
+        compress: [ch("scale", "scale", [["1", "dpi72"], ["1.5", "dpi108"], ["2", "dpi144"]], "1.5"), ch("quality", "quality", [["0.5", "q50"], ["0.75", "q75"], ["0.9", "q90"]], "0.75"), h("compressHelp")],
+        crop: [range(), n("left", "left", 20, 0, 2e3), n("right", "right", 20, 0, 2e3), n("top", "top", 20, 0, 2e3), n("bottom", "bottom", 20, 0, 2e3), h("cropHelp")],
+        edit: [range(), ch("kind", "kind", [["text", "text"], ["image", "image"], ["rectangle", "rectangle"]], "text"), tx("text", "text", { value: "PDF", maxLength: 1e3, visibleWhen: { kind: "text" }, required: !0 }), n("fontSize", "fontSize", 20, 4, 200), tx("color", "color", { value: "#184e77", maxLength: 7 }), { ...image("editImage", "image"), visibleWhen: { kind: "image" } }, ...box(), h("editHelp")],
+        sign: [range(), image("signatureImage", "signatureImage"), ...box(), h("signHelp")],
+        redact: [range(), ...box(), ch("scale", "scale", [["1", "dpi72"], ["1.5", "dpi108"], ["2", "dpi144"]], "2"), h("redactContentHelp")],
+        "redact-raster": [range(), ...box(), ch("scale", "scale", [["1", "dpi72"], ["1.5", "dpi108"], ["2", "dpi144"]], "1.5"), h("redactHelp")],
+        repair: [h("repairHelp")],
+        compare: [h("compareHelp")],
+        "extract-text": [range(), h("textHelp")],
+        "pdf-markdown": [range(), h("markdownHelp")],
+        forms: [ch("flatten", "flatten", [["false", "keepFields"], ["true", "flattenYes"]], "false"), h("formsHelp")],
+        ocr: [
+          // The API uses one mode. The form first selects the document type, then the handwriting model.
+          { ...documentType, items: [...documentType.items, { value: "glm", labelKey: "advanced.ocrGlm" }], ui: { items: documentType.items } },
+          { ...ch("handwritingModel", "handwritingModel", [["pp", "ocrPp"], ["glm", "ocrGlm"]], "pp"), uiOnly: !0, visibleWhen: { ocrMode: "handwriting" } },
+          f("smartCorrection", "Checkbox", "smartCorrection", {
+            value: !0,
+            hintKey: "advanced.smartCorrectionHint",
+            visibleWhen: { ocrMode: "handwriting" },
+            ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "pp" } }
+          }),
+          { ...ch("language", "ocrLanguage", [["eng", "english"], ["chi_tra", "traditional"], ["jpn", "japanese"]], "chi_tra"), visibleWhen: { ocrMode: "print" } },
+          { ...ch("layout", "ocrLayout", [["auto", "layoutAuto"], ["block", "layoutBlock"], ["line", "layoutLine"]], "auto"), visibleWhen: { ocrMode: "print" } },
+          f("glmPack", "File", "glmPack", { accept: ".zip,application/zip", visibleWhen: { ocrMode: "glm" }, ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "glm" } }, warningKey: "advanced.glmWarning", hintKey: "advanced.glmHelp", download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip", labelKey: "advanced.downloadGlmPack" } }),
+          f("handwritingPack", "File", "handwritingPack", { accept: ".zip,application/zip", hintKey: "advanced.handwritingHelp", visibleWhen: { ocrMode: "handwriting" }, ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "pp" } }, download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip", labelKey: "advanced.downloadHandwritingPack" } }),
+          f("scale", "Dropdown", "scale", { value: String(defaultOcrScales.print), items: ["1", "1.5", "2", "3"].map((value2) => ({ value: value2, labelKey: "fields.dpi" + Number(value2) * 72 })) }),
+          h("ocrHelp")
+        ],
+        html: [h("htmlHelp")],
+        scan: [],
+        "docx-pdf": office(),
+        "xlsx-pdf": office(),
+        "pptx-pdf": office(),
+        optimize: [f("linearize", "Checkbox", "linearize", { value: !1 }), h("optimizeHelp")],
+        metadata: [
+          ch("metadataMode", "metadataMode", [["update", "metaUpdate"], ["clear", "metaClear"]], "update"),
+          ...["title", "author", "subject", "keywords", "creator", "producer"].map((name2) => tx(name2, "meta_" + name2, { maxLength: 1e3, visibleWhen: { metadataMode: "update" } })),
+          tx("removeFields", "metaRemove", { maxLength: 1e3, hintKey: "advanced.metaRemoveHint", visibleWhen: { metadataMode: "update" } }),
+          h("metadataHelp")
+        ],
+        sanitize: [...[["removeScripts", !0], ["removeAttachments", !0], ["removeXfa", !0], ["removeMetadata", !0], ["removeLinks", !1], ["removeAnnotations", !1]].map(([name2, value2]) => f(name2, "Checkbox", name2, { value: value2 })), h("sanitizeHelp")],
+        bookmarks: [
+          ch("bookmarkMode", "bookmarkMode", [["replace", "bookmarkReplace"], ["remove", "bookmarkRemove"]], "replace"),
+          tx("outline", "outline", { maxLength: 1e5, placeholderKey: "advanced.outlinePlaceholder", hintKey: "advanced.outlineHint", visibleWhen: { bookmarkMode: "replace" } }),
+          h("bookmarksHelp")
+        ],
+        attachments: [
+          ch("attachmentMode", "attachmentMode", [["extract", "attExtract"], ["remove", "attRemove"], ["add", "attAdd"]], "extract"),
+          f("attachmentFile", "File", "attachmentFile", { accept: "*/*", visibleWhen: { attachmentMode: "add" } }),
+          tx("attachmentDescription", "attachmentDescription", { maxLength: 1e3, visibleWhen: { attachmentMode: "add" } }),
+          h("attachmentsHelp")
+        ],
+        layout: [
+          ch("layoutMode", "layoutMode", [["nup", "nup"], ["booklet", "booklet"]], "nup"),
+          { ...ch("perSheet", "perSheet", [["2", "up2"], ["4", "up4"], ["6", "up6"], ["8", "up8"], ["9", "up9"], ["16", "up16"]], "4"), visibleWhen: { layoutMode: "nup" } },
+          ch("paper", "sheetPaper", [["A4", "paperA4"], ["A3", "paperA3"], ["A5", "paperA5"], ["Letter", "paperLetter"], ["Legal", "paperLegal"], ["Tabloid", "paperTabloid"], ["auto", "paperAuto"]], "A4"),
+          { ...ch("orientation", "sheetOrientation", [["auto", "orientAuto"], ["portrait", "orientPortrait"], ["landscape", "orientLandscape"]], "auto"), visibleWhen: { layoutMode: "nup" } },
+          { ...ch("order", "nupOrder", [["ltr", "orderLtr"], ["rtl", "orderRtl"], ["column", "orderColumn"], ["column-rtl", "orderColumnRtl"]], "ltr"), visibleWhen: { layoutMode: "nup" } },
+          { ...ch("binding", "binding", [["left", "bindLeft"], ["right", "bindRight"]], "left"), visibleWhen: { layoutMode: "booklet" } },
+          n("margin", "sheetMargin", 18, 0, 144),
+          n("gap", "gap", 6, 0, 144),
+          f("border", "Checkbox", "border", { value: !1 }),
+          h("layoutHelp")
+        ],
+        resize: [
+          ch("paper", "sheetPaper", [["A4", "paperA4"], ["A3", "paperA3"], ["A5", "paperA5"], ["Letter", "paperLetter"], ["Legal", "paperLegal"], ["Tabloid", "paperTabloid"]], "A4"),
+          ch("orientation", "sheetOrientation", [["auto", "orientAuto"], ["portrait", "orientPortrait"], ["landscape", "orientLandscape"]], "auto"),
+          ch("fit", "resizeFit", [["fit", "fitScale"], ["none", "fitNone"]], "fit"),
+          h("resizeHelp")
+        ],
+        "blank-pages": [ch("sensitivity", "sensitivity", [["strict", "blankStrict"], ["normal", "blankNormal"], ["loose", "blankLoose"]], "normal"), h("blankHelp")],
+        pdfa: [h("pdfaHelp")]
+      };
+    }
+  });
+
+  // js/office-export-config.js
+  var formats, exportTools, exportSchemas, init_office_export_config = __esm({
+    "js/office-export-config.js"() {
+      formats = ["docx", "xlsx", "pptx"], exportTools = formats.map((format2) => ({
+        id: "pdf-" + format2,
+        titleKey: "reverse." + format2 + "Title",
+        descriptionKey: "reverse." + format2 + "Description",
+        category: "convert",
+        input: "pdf",
+        multiple: !1,
+        explicit: !0,
+        engine: "officeExport"
+      })), exportSchemas = Object.fromEntries(
+        formats.map((format2) => [
+          "pdf-" + format2,
+          [
+            {
+              name: "range",
+              component: "TextInput",
+              labelKey: "fields.range",
+              value: "",
+              placeholderKey: "fields.rangePlaceholder",
+              hintKey: "fields.rangeHint"
+            },
+            {
+              name: "ocrMode",
+              component: "Dropdown",
+              labelKey: "reverse.source",
+              value: "off",
+              items: [
+                { value: "off", labelKey: "reverse.textLayer" },
+                { value: "auto", labelKey: "reverse.recognize" }
+              ]
+            },
+            {
+              name: "language",
+              component: "Dropdown",
+              labelKey: "advanced.ocrLanguage",
+              value: "chi_tra",
+              visibleWhen: { ocrMode: "auto" },
+              items: [
+                { value: "chi_tra", labelKey: "advanced.traditional" },
+                { value: "eng", labelKey: "advanced.english" },
+                { value: "jpn", labelKey: "advanced.japanese" }
+              ]
+            },
+            { component: "Text", textKey: "reverse." + format2 + "Help" }
+          ]
+        ])
+      );
+    }
+  });
+
+  // js/tool-config.js
+  var actionSymbols, toolDefinitions, field, text, number, choice, help, range2, position, pagePositions, toolSchemas, outputNameField, init_tool_config = __esm({
+    "js/tool-config.js"() {
+      init_advanced_config();
+      init_office_export_config();
+      actionSymbols = Object.freeze({ up: "↑", down: "↓", remove: "×", moveEarlier: "←", moveLater: "→" }), toolDefinitions = [
+        ["merge", "pages", !0],
+        ["split", "pages"],
+        ["images", "images", !0],
+        ["pdf-images", "images"],
+        ["extract", "pages"],
+        ["reorder", "edit"],
+        ["delete", "edit"],
+        ["rotate", "edit"],
+        ["watermark", "edit"],
+        ["page-numbers", "edit"],
+        ["encrypt", "security"],
+        ["decrypt", "security"]
+      ].map(([id2, category, popular = !1]) => Object.freeze({ id: id2, category, popular, titleKey: `tools.${id2}.title`, descriptionKey: `tools.${id2}.description`, input: id2 === "images" ? "images" : "pdf", multiple: ["images", "merge"].includes(id2), explicit: ["encrypt", "decrypt"].includes(id2), engine: ["encrypt", "decrypt"].includes(id2) ? "security" : "core" })).concat(additionalTools, exportTools), field = (name2, component, labelKey, extra = {}) => ({ name: name2, component, labelKey: `fields.${labelKey}`, ...extra }), text = (name2, label5, extra = {}) => field(name2, "TextInput", label5, extra), number = (name2, label5, value2, min, max, extra = {}) => field(name2, "NumberInput", label5, { value: value2, min, max, step: 1, ...extra }), choice = (name2, label5, items, value2, extra = {}) => field(name2, "Dropdown", label5, { items: items.map(([value3, label6]) => ({ value: value3, labelKey: `fields.${label6}` })), value: value2, ...extra }), help = (key2) => ({ component: "Text", textKey: `fields.${key2}` }), range2 = () => text("range", "range", { value: "", placeholderKey: "fields.rangePlaceholder", hintKey: "fields.rangeHint" }), position = () => choice("position", "position", [["center", "center"], ["top", "top"], ["bottom", "bottom"]], "center"), pagePositions = [["bottom-center", "bottomCenter"], ["bottom-left", "bottomLeft"], ["bottom-right", "bottomRight"], ["top-center", "topCenter"], ["top-left", "topLeft"], ["top-right", "topRight"]], toolSchemas = Object.freeze({
+        ...additionalSchemas,
+        ...exportSchemas,
+        merge: [choice("order", "mergeOrder", [["append", "orderAppend"], ["alternate", "orderAlternate"], ["alternate-reverse", "orderAlternateReverse"]], "append"), help("mergeHelp")],
+        split: [choice("splitMode", "splitMode", [["each", "splitEach"], ["every", "splitEvery"], ["ranges", "splitRanges"]], "each"), number("every", "every", 2, 1, 1e5, { visibleWhen: { splitMode: "every" } }), text("ranges", "ranges", { value: "", placeholder: "1-3;4-6;7", hintKey: "fields.rangesHint", visibleWhen: { splitMode: "ranges" }, required: !0 }), help("zipHelp")],
+        images: [choice("paper", "paper", [["A4", "a4"], ["A5", "a5"], ["Letter", "letter"], ["original", "original"]], "A4"), choice("orientation", "orientation", [["portrait", "portrait"], ["landscape", "landscape"]], "portrait"), number("margin", "margin", 20, 0, 100), choice("fit", "fit", [["contain", "contain"], ["cover", "cover"]], "contain"), help("imagesHelp")],
+        "pdf-images": [range2(), choice("format", "imageFormat", [["png", "png"], ["jpeg", "jpg"]], "png"), choice("scale", "resolution", [["1", "dpi72"], ["1.5", "dpi108"], ["2", "dpi144"], ["3", "dpi216"]], "1.5"), choice("quality", "quality", [["0.65", "quality65"], ["0.85", "quality85"], ["0.95", "quality95"]], "0.85", { visibleWhen: { format: "jpeg" } }), help("pdfImagesHelp")],
+        extract: [range2()],
+        delete: [{ ...range2(), labelKey: "fields.deleteRange" }, help("deleteHelp")],
+        rotate: [range2(), choice("rotation", "rotation", [["90", "deg90"], ["180", "deg180"], ["270", "deg270"]], "90")],
+        reorder: [help("reorderHelp")],
+        watermark: [range2(), choice("watermarkType", "watermarkType", [["text", "text"], ["image", "image"]], "text"), text("text", "watermarkText", { defaultKey: "fields.defaultWatermark", maxLength: 80, required: !0, visibleWhen: { watermarkType: "text" } }), number("size", "fontSize", 40, 4, 200, { visibleWhen: { watermarkType: "text" } }), number("angle", "angle", -35, -180, 180, { visibleWhen: { watermarkType: "text" } }), field("watermarkImage", "File", "watermarkImage", { accept: ".png,.jpg,.jpeg,image/png,image/jpeg", visibleWhen: { watermarkType: "image" } }), choice("opacity", "opacity", [["0.15", "opacity15"], ["0.25", "opacity25"], ["0.5", "opacity50"], ["1", "opacity100"]], "0.25"), position(), help("watermarkHelp")],
+        "page-numbers": [range2(), text("format", "pageFormat", { value: "{page} / {total}", hintKey: "fields.pageFormatHint", maxLength: 80, required: !0 }), number("start", "start", 1, 0, 999999), number("size", "fontSize", 11, 4, 200), choice("position", "position", pagePositions, "bottom-center")],
+        encrypt: [text("password", "password", { type: "password", value: "", required: !0, maxLength: 100, autocomplete: "new-password", hintKey: "fields.passwordHint" }), text("confirmPassword", "confirmPassword", { type: "password", value: "", required: !0, maxLength: 100, autocomplete: "new-password" }), text("ownerPassword", "ownerPassword", { type: "password", value: "", maxLength: 100, autocomplete: "new-password", hintKey: "fields.ownerPasswordHint" }), choice("allowPrint", "allowPrint", [["full", "printFull"], ["low", "printLow"], ["none", "printNone"]], "full"), choice("allowModify", "allowModify", [["all", "modifyAll"], ["annotate", "modifyAnnotate"], ["form", "modifyForm"], ["assembly", "modifyAssembly"], ["none", "modifyNone"]], "all"), field("allowCopy", "Checkbox", "allowCopy", { value: !0, hintKey: "fields.permissionsHint" }), help("encryptHelp")],
+        decrypt: [text("password", "originalPassword", { type: "password", value: "", maxLength: 100, autocomplete: "off", hintKey: "fields.originalPasswordHint" }), help("decryptHelp")],
+        scan: [choice("paper", "paper", [["A4", "a4"], ["A5", "a5"], ["Letter", "letter"], ["original", "original"]], "A4"), choice("orientation", "orientation", [["portrait", "portrait"], ["landscape", "landscape"]], "portrait"), number("margin", "margin", 20, 0, 100), choice("fit", "fit", [["contain", "contain"], ["cover", "cover"]], "contain"), { component: "Text", textKey: "scan.settings" }]
+      }), outputNameField = text("outputName", "outputName", { value: "", placeholderKey: "fields.outputNamePlaceholder", maxLength: 100 });
+    }
+  });
+
+  // js/bricks-ui.js
+  function indexSources(object, prefix2 = "") {
+    for (let [key2, value2] of Object.entries(object)) {
+      let path = prefix2 ? prefix2 + "." + key2 : key2;
+      typeof value2 == "string" && !sourceKeys.has(value2) ? sourceKeys.set(value2, path) : value2 && typeof value2 == "object" && indexSources(value2, path);
+    }
+  }
+  function registerMessages(lang, namespace, messages8) {
+    i18n_default.register(lang, namespace, messages8), lang === "zh-TW" && indexSources(messages8, namespace);
+  }
+  function t(key2, params) {
+    let source = String(key2 ?? "");
+    return i18n_default.t(sourceKeys.get(source) || source, params);
+  }
+  function themeValue(name2) {
+    return getComputedStyle(document.documentElement).getPropertyValue("--cl-" + name2).trim();
+  }
+  function getLanguage() {
+    return language;
+  }
+  function setLanguage(value2) {
+    if (!(!supportedLanguages.some((item) => item.value === value2) || language === value2)) {
+      language = value2, i18n_default.setLang(value2), document.documentElement.lang = value2 === "zh-TW" ? "zh-Hant" : value2;
+      try {
+        localStorage.setItem("pdfToolbox.language", value2);
+      } catch {
+      }
+      translateDOM(document.body), refreshLanguageControl(), window.dispatchEvent(new CustomEvent("app-language-changed", { detail: { language: value2 } }));
+    }
+  }
+  function track(instance, type, element2 = instance.element, extra = {}) {
+    return element2.dataset.bricksMounted = type, records.set(element2, { element: element2, instance, type, ...extra }), instance;
+  }
+  function mountComponent(name2, host2, options = {}) {
+    let Constructor = Object.hasOwn(constructors, name2) && constructors[name2];
+    if (!Constructor || typeof Constructor.prototype.mount != "function") throw new Error("Unsupported Bricks4Agent component: " + name2);
+    let instance = new Constructor(name2 === "BasicButton" ? { ...options, styleMode: "stylesheet" } : options);
+    return instance.mount(host2), track(instance, name2, instance.element, { input: instance.input || null });
+  }
+  function getComponentDiagnostics() {
+    return Array.from(records.values()).filter((record) => record.element.isConnected).map(({ element: element2, instance, type }) => ({ element: element2, instance, type, connected: !0 }));
+  }
+  function componentRoots() {
+    return getComponentDiagnostics().map(({ type, element: element2, instance }) => ({
+      type,
+      element: element2,
+      constructorName: instance.constructor.name,
+      isRegistered: instance instanceof constructors[type],
+      ownsRoot: instance.element === element2,
+      canDestroy: typeof instance.destroy == "function"
+    }));
+  }
+  function destroyWithin(root, includeRoot = !1) {
+    let targets = [...records.values()].filter(({ element: element2 }) => element2 === root ? includeRoot : root.contains(element2));
+    for (let { element: element2, instance } of targets.reverse())
+      typeof instance.destroy == "function" ? instance.destroy() : instance.close?.(), records.delete(element2);
+  }
+  function setDisabled(element2, disabled) {
+    let record = records.get(element2) || Array.from(records.values()).find((record2) => record2.input === element2);
+    record && typeof record.instance.setDisabled == "function" ? record.instance.setDisabled(disabled) : element2 && (element2.disabled = disabled);
+  }
+  function copyAttributes(slot, element2) {
+    for (let { name: name2, value: value2 } of slot.attributes)
+      name2 === "class" ? element2.classList.add(...slot.classList) : (["id", "title", "hidden", "tabindex", "lang", "translate", "name"].includes(name2) || name2.startsWith("aria-") || name2.startsWith("data-") && name2 !== "data-bricks-mounted") && element2.setAttribute(name2, value2);
+  }
+  function replaceButton(slot, source) {
+    let accessible = slot.cloneNode(!0);
+    accessible.querySelectorAll('[aria-hidden="true"]').forEach((element3) => element3.remove());
+    let key2 = source?.key || slot.dataset.i18n || accessible.textContent.trim(), params = source?.params, primary = slot.classList.contains("primary"), { element: element2 } = mountComponent("BasicButton", slot.parentNode, {
+      type: primary ? "confirm" : "custom",
+      variant: primary ? "primary" : slot.classList.contains("secondary") ? "secondary" : "plain",
+      fullWidth: primary,
+      showIcon: !1,
+      customLabel: t(key2, params),
+      disabled: slot.hasAttribute("disabled")
+    });
+    return copyAttributes(slot, element2), element2.onclick = slot.onclick, element2.setAttribute("aria-label", slot.dataset.i18nAriaLabel ? t(slot.dataset.i18nAriaLabel) : t(key2, params)), slot.replaceWith(element2), destroyWithin(slot, !0), buttonSources.set(element2, { key: key2, params }), element2;
+  }
+  function setButtonLabel(element2, key2, params) {
+    return replaceButton(element2, { key: key2, params });
+  }
+  function mountSlots(root) {
+    for (let slot of root.querySelectorAll("b4a-slot")) {
+      let type = slot.getAttribute("component");
+      if (type === "BasicButton") {
+        replaceButton(slot);
+        continue;
+      }
+      let attr = (key2) => slot.getAttribute(key2), has = (key2) => slot.hasAttribute(key2), options;
+      switch (type) {
+        case "FileInput":
+          options = { multiple: has("multiple"), accept: attr("accept"), directory: has("webkitdirectory"), capture: attr("capture") || has("capture") };
+          break;
+        case "Progress":
+          options = { controlOnly: !0, max: Number(attr("max")) || 1, indeterminate: !has("value"), value: Number(attr("value")) };
+          break;
+        case "Slider":
+          options = { controlOnly: !0, min: Number(attr("min")), max: Number(attr("max") || 100), step: Number(attr("step") || 1) };
+          break;
+        case "Disclosure":
+          options = { open: has("open") };
+          break;
+        case "NativeDialog":
+          options = {};
+          break;
+        default:
+          throw new Error("Unknown Bricks4Agent slot: " + type);
+      }
+      let component = mountComponent(type, slot.parentNode, options), el5 = component.element;
+      if (copyAttributes(slot, el5), type === "Disclosure") {
+        let summary = slot.querySelector(":scope > b4a-summary");
+        copyAttributes(summary, component.summary), component.summary.replaceChildren(...summary.childNodes), summary.remove();
+      }
+      (type === "Disclosure" || type === "NativeDialog") && el5.append(...slot.childNodes), slot.replaceWith(el5);
+    }
+  }
+  function setHTML(root, markup3) {
+    destroyWithin(root), root.innerHTML = raw(markup3).__html, translateDOM(root), mountSlots(root);
+  }
+  function featureCard(root, tool, onClick) {
+    let component = new FeatureCard({ title: t(tool.titleKey || tool.title), description: t(tool.descriptionKey || tool.desc), elevated: !1, onClick: () => onClick(tool.id), customData: { tool: tool.id } });
+    return component.element.classList.add("tool-card"), component.element.dataset.tool = tool.id, component.element.dataset.bricksMounted = "FeatureCard", component.element.setAttribute("aria-label", t(tool.titleKey || tool.title)), component.setLightMode(!0), component.mount(root), track(component, "FeatureCard"), component;
+  }
+  function notify(message) {
+    notification && notification.close();
+    let element2;
+    notification = new Notification({ message: t(message), position: "bottom-center", duration: 4500, onClose: () => {
+      element2 && records.delete(element2);
+    } }), notification.show(), element2 = notification.element, element2.setAttribute("role", "status"), element2.setAttribute("aria-live", "polite"), track(notification, "Notification", element2);
+  }
+  function translateDOM(root = document.body) {
+    let nodes = [];
+    root.matches?.("[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]") && nodes.push(root), nodes.push(...root.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]"));
+    for (let element2 of nodes) {
+      if (element2.dataset.i18n) {
+        if (records.get(element2)?.type === "BasicButton") {
+          setButtonLabel(element2, element2.dataset.i18n);
+          continue;
+        }
+        element2.dataset.bricksMounted || (element2.textContent = t(element2.dataset.i18n));
+      }
+      for (let [attribute, key2] of [["placeholder", "i18nPlaceholder"], ["aria-label", "i18nAriaLabel"], ["title", "i18nTitle"]]) element2.dataset[key2] && element2.setAttribute(attribute, t(element2.dataset[key2]));
+    }
+  }
+  function refreshLanguageControl() {
+    languageComponent && (languageComponent.setValue(language), languageComponent.selector.setAttribute("aria-label", t("common.language")));
+  }
+  function mountLanguageSelector(container) {
+    if (container)
+      return languageComponent && languageHost === container ? (refreshLanguageControl(), languageComponent) : (destroyWithin(container), container.replaceChildren(), languageHost = container, languageComponent = new Dropdown({ items: supportedLanguages, value: language, width: "100%", clearable: !1, onChange: setLanguage }), languageComponent.selector.id = "language-select", languageComponent.selector.setAttribute("aria-label", t("common.language")), languageComponent.element.dataset.bricksMounted = "Dropdown", languageComponent.mount(container), track(languageComponent, "Dropdown"), languageComponent);
+  }
+  function numericDraft(record) {
+    let raw3 = record.input.value.trim();
+    return /^[+-]?\d+$/.test(raw3) ? Number(raw3) : raw3;
+  }
+  function validNumericDraft(record) {
+    let raw3 = record.input.value.trim(), value2 = numericDraft(record);
+    return raw3 !== "" && /^[+-]?\d+$/.test(raw3) && Number.isFinite(value2) && Number.isInteger(value2) && value2 >= record.schema.min && value2 <= record.schema.max;
+  }
+  function valueOf(record) {
+    return record.schema.component === "File" ? record.input.files?.[0] || record.file || null : record.schema.component === "Dropdown" ? record.input.value : record.schema.component === "NumberInput" ? numericDraft(record) : record.instance.getValue();
+  }
+  function readToolOptions(container) {
+    let form = forms.get(container);
+    if (!form) return {};
+    let result = Object.fromEntries(form.fields.map((record) => [record.schema.name, valueOf(record)]));
+    return result.watermarkImage && (result.imageFile = result.watermarkImage), result;
+  }
+  function applyConditions(container) {
+    let form = forms.get(container);
+    if (!form) return;
+    let values = readToolOptions(container);
+    for (let record of form.fields) {
+      let condition = record.schema.visibleWhen;
+      record.hidden = !!condition && !Object.entries(condition).every(([key2, value2]) => String(values[key2]) === String(value2)), record.host.classList.toggle("hidden", record.hidden);
+      let disabled = form.disabled || record.hidden;
+      record.disabled !== disabled && (record.disabled = disabled, record.input.disabled = disabled, record.instance?.setDisabled(disabled));
+    }
+  }
+  function emitChange(container, event) {
+    applyConditions(container), forms.get(container)?.onChange?.(readToolOptions(container), event);
+  }
+  function renderToolOptions(container, tool, { values = {}, onChange, extraFields = [] } = {}) {
+    let previous = forms.get(container);
+    previous && (container.removeEventListener("input", previous.handler), container.removeEventListener("change", previous.handler)), destroyWithin(container), container.replaceChildren();
+    let form = { fields: [], disabled: !1, onChange, handler: (event) => emitChange(container, event) };
+    forms.set(container, form);
+    for (let field3 of [...toolSchemas[tool] || [], ...extraFields, outputNameField]) {
+      let definition = field3.ui ? { ...field3, ...field3.ui } : field3;
+      if (tool === "ocr" && definition.name === "ocrMode" && !hasModule("packs") && (definition = { ...definition, items: definition.items.filter((item) => item.value === "print"), value: "print" }), definition.component === "Text") {
+        let help2 = document.createElement("p");
+        help2.className = "help", help2.textContent = definition.text ?? t(definition.textKey), container.append(help2);
+        continue;
+      }
+      let host2 = document.createElement("div");
+      host2.className = "tool-field field", host2.dataset.field = definition.name, container.append(host2);
+      let value2 = Object.prototype.hasOwnProperty.call(values, definition.name) ? values[definition.name] : definition.defaultKey ? t(definition.defaultKey) : definition.value ?? "", label5 = definition.label ?? t(definition.labelKey), hint = definition.hintKey ? t(definition.hintKey) : "", record = { schema: definition, host: host2, instance: null, input: null, hidden: !1, file: null, disabled: !1 };
+      if (definition.component === "File") {
+        let labelElement = document.createElement("label");
+        labelElement.textContent = label5, labelElement.htmlFor = definition.name, host2.append(labelElement), record.instance = mountComponent("FileInput", host2, { accept: definition.accept });
+        let input3 = record.instance.element;
+        if (input3.name = input3.id = definition.name, input3.setAttribute("aria-label", label5), record.input = input3, record.file = value2 instanceof File ? value2 : null, definition.warningKey) {
+          let warning = document.createElement("p");
+          warning.className = "model-warning", warning.id = definition.name + "-warning", warning.textContent = t(definition.warningKey), host2.insertBefore(warning, input3), input3.setAttribute("aria-describedby", warning.id);
+        }
+        if (definition.download && !globalThis.Pdf4AgentPrivacy?.sensitive) {
+          let link = document.createElement("a");
+          link.className = "field-download", link.href = definition.download.href, link.textContent = t(definition.download.labelKey), link.target = "_blank", link.rel = "noopener", definition.warningKey && link.setAttribute("aria-describedby", definition.name + "-warning"), host2.append(link);
+        }
+        if (record.file) {
+          try {
+            let selected2 = new DataTransfer();
+            selected2.items.add(record.file), input3.files = selected2.files;
+          } catch {
+          }
+          if (!input3.files.length) {
+            let filename = document.createElement("span");
+            filename.className = "help", filename.dataset.userContent = "", filename.textContent = record.file.name, host2.append(filename), input3.addEventListener("change", () => filename.remove(), { once: !0 });
+          }
+        }
+        input3.addEventListener("change", () => {
+          record.file = input3.files[0] || null;
+        });
+      } else if (definition.component === "Checkbox") {
+        let component = new Checkbox({ label: label5, checked: value2 });
+        component.input.id = component.input.name = definition.name, component.element.dataset.bricksMounted = "Checkbox", component.mount(host2), record.input = component.input, record.instance = component, track(component, "Checkbox", component.element, { input: component.input });
+      } else if (definition.component === "Dropdown") {
+        let labelElement = document.createElement("label");
+        labelElement.id = "label-" + definition.name, labelElement.textContent = label5, host2.append(labelElement);
+        let component = new Dropdown({ name: definition.name, items: definition.items.map((item) => ({ value: item.value, label: item.label ?? t(item.labelKey) })), value: String(value2), clearable: !1, width: "100%", onChange: (next) => {
+          record.input.value = String(next ?? ""), record.input.dispatchEvent(new Event("change", { bubbles: !0 }));
+        } });
+        component.selector.id = "select-" + definition.name, component.selector.setAttribute("aria-label", label5), component.selector.setAttribute("aria-labelledby", labelElement.id), component.mount(host2);
+        let input3 = component.formInput;
+        input3.id = definition.name, record.input = input3, record.instance = component, track(component, "Dropdown", component.element, { input: input3 });
+      } else {
+        let options = { label: label5, value: value2, placeholder: definition.placeholderKey ? t(definition.placeholderKey) : definition.placeholder || "", disabled: !1, width: "100%" }, component = definition.component === "NumberInput" ? new NumberInput({ ...options, min: definition.min, max: definition.max, step: definition.step, precision: 0, preserveInvalidDraft: !0, showButtons: !0, onChange: () => record.input.dispatchEvent(new Event("change", { bubbles: !0 })) }) : new TextInput({ ...options, type: definition.type || "text", required: !!definition.required, hint, maxLength: definition.maxLength, autocomplete: definition.autocomplete, enableSecurity: !1 });
+        component.input.id = component.input.name = definition.name, component.input.setAttribute("aria-label", label5), component.input.dataset.bricksMounted = definition.component, definition.required && (component.input.required = !0), definition.component === "NumberInput" && (component.input.inputMode = "numeric");
+        let labelElement = component.element.querySelector("label");
+        labelElement && (labelElement.htmlFor = definition.name), component.element.dataset.bricksMounted = definition.component, component.mount(host2), record.instance = component, record.input = component.input, track(component, definition.component, component.element, { input: record.input }), definition.component === "NumberInput" && (component.input.value = String(value2 ?? ""), component.input.addEventListener("input", () => {
+          validNumericDraft(record) && component.setValue(numericDraft(record));
+        }));
+      }
+      if (hint && definition.component !== "TextInput") {
+        let help2 = document.createElement("p");
+        help2.className = "help", help2.textContent = hint, host2.append(help2);
+      }
+      form.fields.push(record);
+    }
+    return container.addEventListener("input", form.handler), container.addEventListener("change", form.handler), applyConditions(container), form;
+  }
+  function setFormDisabled(container, disabled) {
+    let form = forms.get(container);
+    form && (form.disabled = disabled, applyConditions(container));
+  }
+  function validateToolOptions(container) {
+    let form = forms.get(container);
+    if (!form) return !0;
+    let valid2 = !0;
+    for (let record of form.fields) {
+      if (record.instance?.clearError?.(), record.hidden) continue;
+      let value2 = valueOf(record), error = "";
+      if (record.schema.required && (value2 === null || String(value2).length === 0) && (error = t("common.required")), record.schema.component === "NumberInput") {
+        let number4 = Number(value2);
+        value2 === null || value2 === "" || typeof value2 == "string" || !Number.isFinite(number4) ? error = t("common.number") : number4 < record.schema.min || number4 > record.schema.max ? error = t("common.bounds", { min: record.schema.min, max: record.schema.max }) : Number.isInteger(number4) || (error = t("common.integer"));
+      }
+      error && (record.instance?.setError?.(error), valid2 = !1);
+    }
+    return valid2;
+  }
+  function setControlValue(name2, value2, root = document) {
+    let entry = Array.from(records.values()).find((record) => record.input?.name === name2 && (root === document || root.contains(record.element)));
+    if (entry) {
+      entry.instance.setValue(value2), entry.input.type === "hidden" && (entry.input.value = String(value2 ?? ""));
+      return;
+    }
+    let input3 = root.querySelector(`[name="${CSS.escape(name2)}"]`);
+    input3 && (input3.value = value2 ?? "");
+  }
+  function mountProgress(container) {
+    if (container)
+      return destroyWithin(container), container.replaceChildren(), progressComponent = new Progress({ value: 0, max: 100, showText: !1 }), progressComponent.mount(container), track(progressComponent, "Progress"), progressComponent;
+  }
+  function setProgress(value2) {
+    progressComponent?.setValue(Number(value2) || 0);
+  }
+  function initializeUI() {
+    document.documentElement.lang = language === "zh-TW" ? "zh-Hant" : language, translateDOM(document.body), mountSlots(document.body), mountLanguageSelector(document.getElementById("languageControl")), window.addEventListener("pagehide", (event) => {
+      event.persisted || (destroyWithin(document.body), Notification.closeAll(), notification = null);
+    });
+  }
+  var records, forms, sourceKeys, buttonSources, notification, languageComponent, languageHost, progressComponent, language, constructors, init_bricks_ui = __esm({
+    "js/bricks-ui.js"() {
+      init_tier();
+      init_ui_components();
+      init_catalogs();
+      init_tool_config();
+      records = /* @__PURE__ */ new Map(), forms = /* @__PURE__ */ new WeakMap(), sourceKeys = /* @__PURE__ */ new Map(), buttonSources = /* @__PURE__ */ new WeakMap(), notification = null, languageComponent = null, languageHost = null, progressComponent = null, language = "zh-TW";
+      try {
+        let saved = localStorage.getItem("pdfToolbox.language");
+        supportedLanguages.some((item) => item.value === saved) && (language = saved);
+      } catch {
+      }
+      for (let [lang, namespaces] of Object.entries(catalogs)) for (let [namespace, messages8] of Object.entries(namespaces)) registerMessages(lang, namespace, messages8);
+      i18n_default.setLang(language);
+      constructors = { BasicButton, FeatureCard, Notification, TextInput, NumberInput, Dropdown, Checkbox, Slider, Progress, TextArea, FileInput, ColorPicker, NativeDialog, Disclosure };
+    }
+  });
+
   // js/office-export-writers.js
   var office_export_writers_exports = {};
   __export(office_export_writers_exports, {
@@ -46317,10 +47786,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   });
   function chooseReleaseDirectory() {
     return new Promise((resolve, reject) => {
-      let picker = document.createElement("input");
-      picker.type = "file", picker.webkitdirectory = !0, picker.hidden = !0;
+      let picker = mountComponent("FileInput", document.body, { directory: !0 }).element;
+      picker.hidden = !0;
       let finish = (callback, value2) => {
-        picker.remove(), callback(value2);
+        destroyWithin(picker, !0), callback(value2);
       };
       picker.oncancel = () => finish(reject, new DOMException("Directory selection cancelled", "AbortError")), picker.onchange = () => {
         let files = /* @__PURE__ */ new Map();
@@ -46329,7 +47798,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           files.set(relative.slice(relative.indexOf("/") + 1), file);
         }
         finish(resolve, files);
-      }, document.body.append(picker), picker.click();
+      }, picker.click();
     });
   }
   async function buildFromDirectory(onProgress) {
@@ -46388,6 +47857,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   var base, cacheName, init_self_package = __esm({
     "js/self-package.js"() {
+      init_bricks_ui();
       init_release_archive();
       base = location.protocol === "file:" ? new URL("./", document.baseURI) : new URL("../", new URL("js/self-package.js", document.baseURI).href), cacheName = "Pdf4Agent-distribution-" + base.href;
     }
@@ -47086,998 +48556,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   });
 
-  // js/bricks-ui.js
-  init_TextArea();
-
-  // lib/ui_components/index.js
-  init_common();
-  init_data();
-  init_editor();
-  init_form();
-  init_layout();
-  init_input();
-  init_social();
-
-  // lib/ui_components/binding/ComponentBinder.js
-  init_ComponentFactory();
-  init_security();
-
-  // lib/ui_components/binding/index.js
-  init_ComponentFactory();
-
-  // lib/ui_components/binding/LazyComponentFactory.js
-  var loaders = new Map(Object.entries({
-    // Viz
-    BarChart: () => Promise.resolve().then(() => (init_BarChart(), BarChart_exports)).then((m) => m.BarChart),
-    CanvasMap: () => Promise.resolve().then(() => (init_CanvasMap(), CanvasMap_exports)).then((m) => m.CanvasMap),
-    FlameChart: () => Promise.resolve().then(() => (init_FlameChart(), FlameChart_exports)).then((m) => m.FlameChart),
-    HierarchyChart: () => Promise.resolve().then(() => (init_HierarchyChart(), HierarchyChart_exports)).then((m) => m.HierarchyChart),
-    LeafletMap: () => Promise.resolve().then(() => (init_LeafletMap(), LeafletMap_exports)).then((m) => m.LeafletMap),
-    LineChart: () => Promise.resolve().then(() => (init_LineChart(), LineChart_exports)).then((m) => m.LineChart),
-    MapEditor: () => Promise.resolve().then(() => (init_MapEditor(), MapEditor_exports)).then((m) => m.MapEditor),
-    MapEditorV2: () => Promise.resolve().then(() => (init_MapEditorV2(), MapEditorV2_exports)).then((m) => m.MapEditorV2),
-    OrgChart: () => Promise.resolve().then(() => (init_OrgChart(), OrgChart_exports)).then((m) => m.OrgChart),
-    PieChart: () => Promise.resolve().then(() => (init_PieChart(), PieChart_exports)).then((m) => m.PieChart),
-    RelationChart: () => Promise.resolve().then(() => (init_RelationChart(), RelationChart_exports)).then((m) => m.RelationChart),
-    RoseChart: () => Promise.resolve().then(() => (init_RoseChart(), RoseChart_exports)).then((m) => m.RoseChart),
-    Sparkline: () => Promise.resolve().then(() => (init_Sparkline(), Sparkline_exports)).then((m) => m.Sparkline),
-    SankeyChart: () => Promise.resolve().then(() => (init_SankeyChart(), SankeyChart_exports)).then((m) => m.SankeyChart),
-    SunburstChart: () => Promise.resolve().then(() => (init_SunburstChart(), SunburstChart_exports)).then((m) => m.SunburstChart),
-    TimelineChart: () => Promise.resolve().then(() => (init_TimelineChart(), TimelineChart_exports)).then((m) => m.TimelineChart),
-    OSMMapEditor: () => Promise.resolve().then(() => (init_OSMMapEditor2(), OSMMapEditor_exports)).then((m) => m.OSMMapEditor),
-    TGOSMapEditor: () => Promise.resolve().then(() => (init_TGOSMapEditor2(), TGOSMapEditor_exports)).then((m) => m.TGOSMapEditor),
-    HeatmapChart: () => Promise.resolve().then(() => (init_HeatmapChart(), HeatmapChart_exports)).then((m) => m.HeatmapChart),
-    ScatterChart: () => Promise.resolve().then(() => (init_ScatterChart(), ScatterChart_exports)).then((m) => m.ScatterChart),
-    ClusterGraph: () => Promise.resolve().then(() => (init_ClusterGraph(), ClusterGraph_exports)).then((m) => m.ClusterGraph),
-    DrawingBoard: () => Promise.resolve().then(() => (init_DrawingBoard2(), DrawingBoard_exports)).then((m) => m.DrawingBoard),
-    WebPainter: () => Promise.resolve().then(() => (init_WebPainter2(), WebPainter_exports)).then((m) => m.WebPainter),
-    // Layout
-    DataTable: () => Promise.resolve().then(() => (init_DataTable2(), DataTable_exports)).then((m) => m.DataTable),
-    DocumentWall: () => Promise.resolve().then(() => (init_DocumentWall2(), DocumentWall_exports)).then((m) => m.DocumentWall),
-    FormDesigner: () => Promise.resolve().then(() => (init_FormDesigner2(), FormDesigner_exports)).then((m) => m.FormDesigner),
-    FormRow: () => Promise.resolve().then(() => (init_FormRow2(), FormRow_exports)).then((m) => m.FormRow),
-    FunctionMenu: () => Promise.resolve().then(() => (init_FunctionMenu2(), FunctionMenu_exports)).then((m) => m.FunctionMenu),
-    InfoPanel: () => Promise.resolve().then(() => (init_InfoPanel2(), InfoPanel_exports)).then((m) => m.InfoPanel),
-    PanelManager: () => Promise.resolve().then(() => (init_Panel(), Panel_exports)).then((m) => m.PanelManager),
-    PhotoWall: () => Promise.resolve().then(() => (init_PhotoWall2(), PhotoWall_exports)).then((m) => m.PhotoWall),
-    SideMenu: () => Promise.resolve().then(() => (init_SideMenu2(), SideMenu_exports)).then((m) => m.SideMenu),
-    Stepper: () => Promise.resolve().then(() => (init_Stepper2(), Stepper_exports)).then((m) => m.Stepper),
-    TabContainer: () => Promise.resolve().then(() => (init_TabContainer2(), TabContainer_exports)).then((m) => m.TabContainer),
-    WorkflowPanel: () => Promise.resolve().then(() => (init_WorkflowPanel2(), WorkflowPanel_exports)).then((m) => m.WorkflowPanel),
-    EditableTable: () => Promise.resolve().then(() => (init_EditableTable2(), EditableTable_exports)).then((m) => m.EditableTable),
-    // Form
-    BatchUploader: () => Promise.resolve().then(() => (init_BatchUploader2(), BatchUploader_exports)).then((m) => m.BatchUploader),
-    Checkbox: () => Promise.resolve().then(() => (init_Checkbox2(), Checkbox_exports)).then((m) => m.Checkbox),
-    CommandComposer: () => Promise.resolve().then(() => (init_CommandComposer2(), CommandComposer_exports)).then((m) => m.CommandComposer),
-    DatePicker: () => Promise.resolve().then(() => (init_DatePicker2(), DatePicker_exports)).then((m) => m.DatePicker),
-    Dropdown: () => Promise.resolve().then(() => (init_Dropdown2(), Dropdown_exports)).then((m) => m.Dropdown),
-    FormField: () => Promise.resolve().then(() => (init_FormField2(), FormField_exports)).then((m) => m.FormField),
-    MultiSelectDropdown: () => Promise.resolve().then(() => (init_MultiSelectDropdown2(), MultiSelectDropdown_exports)).then((m) => m.MultiSelectDropdown),
-    NumberInput: () => Promise.resolve().then(() => (init_NumberInput2(), NumberInput_exports)).then((m) => m.NumberInput),
-    Radio: () => Promise.resolve().then(() => (init_Radio2(), Radio_exports)).then((m) => m.Radio),
-    SearchForm: () => Promise.resolve().then(() => (init_SearchForm2(), SearchForm_exports)).then((m) => m.SearchForm),
-    Slider: () => Promise.resolve().then(() => (init_Slider2(), Slider_exports)).then((m) => m.Slider),
-    TextArea: () => Promise.resolve().then(() => (init_TextArea2(), TextArea_exports)).then((m) => m.TextArea),
-    TextInput: () => Promise.resolve().then(() => (init_TextInput2(), TextInput_exports)).then((m) => m.TextInput),
-    TimePicker: () => Promise.resolve().then(() => (init_TimePicker2(), TimePicker_exports)).then((m) => m.TimePicker),
-    ToggleSwitch: () => Promise.resolve().then(() => (init_ToggleSwitch2(), ToggleSwitch_exports)).then((m) => m.ToggleSwitch),
-    Rating: () => Promise.resolve().then(() => (init_Rating2(), Rating_exports)).then((m) => m.Rating),
-    Form: () => Promise.resolve().then(() => (init_Form2(), Form_exports)).then((m) => m.Form),
-    TagInput: () => Promise.resolve().then(() => (init_TagInput2(), TagInput_exports)).then((m) => m.TagInput),
-    // Input
-    AddressInput: () => Promise.resolve().then(() => (init_AddressInput2(), AddressInput_exports)).then((m) => m.AddressInput),
-    AddressListInput: () => Promise.resolve().then(() => (init_AddressListInput2(), AddressListInput_exports)).then((m) => m.AddressListInput),
-    ChainedInput: () => Promise.resolve().then(() => (init_ChainedInput2(), ChainedInput_exports)).then((m) => m.ChainedInput),
-    DateTimeInput: () => Promise.resolve().then(() => (init_DateTimeInput2(), DateTimeInput_exports)).then((m) => m.DateTimeInput),
-    ListInput: () => Promise.resolve().then(() => (init_ListInput2(), ListInput_exports)).then((m) => m.ListInput),
-    OrganizationInput: () => Promise.resolve().then(() => (init_OrganizationInput2(), OrganizationInput_exports)).then((m) => m.OrganizationInput),
-    PersonInfoList: () => Promise.resolve().then(() => (init_PersonInfoList2(), PersonInfoList_exports)).then((m) => m.PersonInfoList),
-    PhoneListInput: () => Promise.resolve().then(() => (init_PhoneListInput2(), PhoneListInput_exports)).then((m) => m.PhoneListInput),
-    SocialMediaList: () => Promise.resolve().then(() => (init_SocialMediaList2(), SocialMediaList_exports)).then((m) => m.SocialMediaList),
-    StudentInput: () => Promise.resolve().then(() => (init_StudentInput2(), StudentInput_exports)).then((m) => m.StudentInput),
-    // Common
-    ActionButton: () => Promise.resolve().then(() => (init_ActionButton2(), ActionButton_exports)).then((m) => m.ActionButton),
-    AuthButton: () => Promise.resolve().then(() => (init_AuthButton2(), AuthButton_exports)).then((m) => m.AuthButton),
-    Badge: () => Promise.resolve().then(() => (init_Badge2(), Badge_exports)).then((m) => m.Badge),
-    BasicButton: () => Promise.resolve().then(() => (init_BasicButton2(), BasicButton_exports)).then((m) => m.BasicButton),
-    Breadcrumb: () => Promise.resolve().then(() => (init_Breadcrumb2(), Breadcrumb_exports)).then((m) => m.Breadcrumb),
-    ButtonGroup: () => Promise.resolve().then(() => (init_ButtonGroup2(), ButtonGroup_exports)).then((m) => m.ButtonGroup),
-    ColorPicker: () => Promise.resolve().then(() => (init_ColorPicker2(), ColorPicker_exports)).then((m) => m.ColorPicker),
-    SimpleDialog: () => Promise.resolve().then(() => (init_Dialog(), Dialog_exports)).then((m) => m.SimpleDialog),
-    Divider: () => Promise.resolve().then(() => (init_Divider2(), Divider_exports)).then((m) => m.Divider),
-    DownloadButton: () => Promise.resolve().then(() => (init_DownloadButton2(), DownloadButton_exports)).then((m) => m.DownloadButton),
-    EditorButton: () => Promise.resolve().then(() => (init_EditorButton2(), EditorButton_exports)).then((m) => m.EditorButton),
-    FeatureCard: () => Promise.resolve().then(() => (init_FeatureCard2(), FeatureCard_exports)).then((m) => m.FeatureCard),
-    Icon: () => Promise.resolve().then(() => (init_Icon2(), Icon_exports)).then((m) => m.Icon),
-    ImageViewer: () => Promise.resolve().then(() => (init_ImageViewer2(), ImageViewer_exports)).then((m) => m.ImageViewer),
-    LoadingSpinner: () => Promise.resolve().then(() => (init_LoadingSpinner2(), LoadingSpinner_exports)).then((m) => m.LoadingSpinner),
-    Notification: () => Promise.resolve().then(() => (init_Notification2(), Notification_exports)).then((m) => m.Notification),
-    Pagination: () => Promise.resolve().then(() => (init_Pagination2(), Pagination_exports)).then((m) => m.Pagination),
-    PhotoCard: () => Promise.resolve().then(() => (init_PhotoCard2(), PhotoCard_exports)).then((m) => m.PhotoCard),
-    Progress: () => Promise.resolve().then(() => (init_Progress2(), Progress_exports)).then((m) => m.Progress),
-    SortButton: () => Promise.resolve().then(() => (init_SortButton2(), SortButton_exports)).then((m) => m.SortButton),
-    Tag: () => Promise.resolve().then(() => (init_Tag2(), Tag_exports)).then((m) => m.Tag),
-    Tooltip: () => Promise.resolve().then(() => (init_Tooltip2(), Tooltip_exports)).then((m) => m.Tooltip),
-    TreeList: () => Promise.resolve().then(() => (init_TreeList2(), TreeList_exports)).then((m) => m.TreeList),
-    UploadButton: () => Promise.resolve().then(() => (init_UploadButton2(), UploadButton_exports)).then((m) => m.UploadButton),
-    // Social
-    Avatar: () => Promise.resolve().then(() => (init_Avatar2(), Avatar_exports)).then((m) => m.Avatar),
-    ConnectionCard: () => Promise.resolve().then(() => (init_ConnectionCard2(), ConnectionCard_exports)).then((m) => m.ConnectionCard),
-    FeedCard: () => Promise.resolve().then(() => (init_FeedCard2(), FeedCard_exports)).then((m) => m.FeedCard),
-    StatCard: () => Promise.resolve().then(() => (init_StatCard2(), StatCard_exports)).then((m) => m.StatCard),
-    Timeline: () => Promise.resolve().then(() => (init_Timeline2(), Timeline_exports)).then((m) => m.Timeline),
-    // Editor
-    WebTextEditor: () => Promise.resolve().then(() => (init_WebTextEditor2(), WebTextEditor_exports)).then((m) => m.WebTextEditor),
-    // Data
-    RegionMap: () => Promise.resolve().then(() => (init_RegionMap2(), RegionMap_exports)).then((m) => m.RegionMap),
-    // Analytics
-    DataExplorer: () => Promise.resolve().then(() => (init_DataExplorer(), DataExplorer_exports)).then((m) => m.DataExplorer),
-    // Foundation atoms (common)
-    Text: () => Promise.resolve().then(() => (init_Text2(), Text_exports)).then((m) => m.Text),
-    Heading: () => Promise.resolve().then(() => (init_Heading2(), Heading_exports)).then((m) => m.Heading),
-    Link: () => Promise.resolve().then(() => (init_Link2(), Link_exports)).then((m) => m.Link),
-    Skeleton: () => Promise.resolve().then(() => (init_Skeleton2(), Skeleton_exports)).then((m) => m.Skeleton),
-    MediaPlayer: () => Promise.resolve().then(() => (init_MediaPlayer2(), MediaPlayer_exports)).then((m) => m.MediaPlayer),
-    CodeBlock: () => Promise.resolve().then(() => (init_CodeBlock2(), CodeBlock_exports)).then((m) => m.CodeBlock),
-    Alert: () => Promise.resolve().then(() => (init_Alert2(), Alert_exports)).then((m) => m.Alert),
-    EmptyState: () => Promise.resolve().then(() => (init_EmptyState2(), EmptyState_exports)).then((m) => m.EmptyState),
-    // Retrieval / list composites (common)
-    ResultList: () => Promise.resolve().then(() => (init_ResultList2(), ResultList_exports)).then((m) => m.ResultList),
-    List: () => Promise.resolve().then(() => (init_List2(), List_exports)).then((m) => m.List),
-    DescriptionList: () => Promise.resolve().then(() => (init_DescriptionList2(), DescriptionList_exports)).then((m) => m.DescriptionList),
-    FilterBar: () => Promise.resolve().then(() => (init_FilterBar2(), FilterBar_exports)).then((m) => m.FilterBar),
-    StatGrid: () => Promise.resolve().then(() => (init_StatGrid2(), StatGrid_exports)).then((m) => m.StatGrid),
-    CardGrid: () => Promise.resolve().then(() => (init_CardGrid2(), CardGrid_exports)).then((m) => m.CardGrid),
-    StepIndicator: () => Promise.resolve().then(() => (init_StepIndicator2(), StepIndicator_exports)).then((m) => m.StepIndicator),
-    DropdownMenu: () => Promise.resolve().then(() => (init_DropdownMenu2(), DropdownMenu_exports)).then((m) => m.DropdownMenu),
-    // Sections
-    PageHeader: () => Promise.resolve().then(() => (init_PageHeader2(), PageHeader_exports)).then((m) => m.PageHeader),
-    PageFooter: () => Promise.resolve().then(() => (init_PageFooter2(), PageFooter_exports)).then((m) => m.PageFooter),
-    BannerSection: () => Promise.resolve().then(() => (init_BannerSection2(), BannerSection_exports)).then((m) => m.BannerSection),
-    ContentSection: () => Promise.resolve().then(() => (init_ContentSection2(), ContentSection_exports)).then((m) => m.ContentSection),
-    // 通用元件擴充（2026-09）
-    TimeGrid: () => Promise.resolve().then(() => (init_TimeGrid2(), TimeGrid_exports)).then((m) => m.TimeGrid),
-    DataGrid: () => Promise.resolve().then(() => (init_DataGrid2(), DataGrid_exports)).then((m) => m.DataGrid),
-    ImportWizard: () => Promise.resolve().then(() => (init_ImportWizard2(), ImportWizard_exports)).then((m) => m.ImportWizard),
-    PrintLayout: () => Promise.resolve().then(() => (init_PrintLayout2(), PrintLayout_exports)).then((m) => m.PrintLayout),
-    RemoteSelect: () => Promise.resolve().then(() => (init_RemoteSelect2(), RemoteSelect_exports)).then((m) => m.RemoteSelect),
-    DateRangePicker: () => Promise.resolve().then(() => (init_DateRangePicker2(), DateRangePicker_exports)).then((m) => m.DateRangePicker),
-    TimeRangePicker: () => Promise.resolve().then(() => (init_TimeRangePicker2(), TimeRangePicker_exports)).then((m) => m.TimeRangePicker),
-    Transfer: () => Promise.resolve().then(() => (init_Transfer2(), Transfer_exports)).then((m) => m.Transfer),
-    ConditionBuilder: () => Promise.resolve().then(() => (init_ConditionBuilder2(), ConditionBuilder_exports)).then((m) => m.ConditionBuilder),
-    DateTimeRangePicker: () => Promise.resolve().then(() => (init_DateTimeRangePicker2(), DateTimeRangePicker_exports)).then((m) => m.DateTimeRangePicker),
-    Popover: () => Promise.resolve().then(() => (init_Popover2(), Popover_exports)).then((m) => m.Popover),
-    Countdown: () => Promise.resolve().then(() => (init_Countdown2(), Countdown_exports)).then((m) => m.Countdown),
-    IssueList: () => Promise.resolve().then(() => (init_IssueList2(), IssueList_exports)).then((m) => m.IssueList),
-    ApprovalTimeline: () => Promise.resolve().then(() => (init_ApprovalTimeline2(), ApprovalTimeline_exports)).then((m) => m.ApprovalTimeline),
-    NotificationCenter: () => Promise.resolve().then(() => (init_NotificationCenter2(), NotificationCenter_exports)).then((m) => m.NotificationCenter),
-    ConflictNotice: () => Promise.resolve().then(() => (init_ConflictNotice2(), ConflictNotice_exports)).then((m) => m.ConflictNotice)
-  }));
-
-  // lib/ui_components/utils/index.js
-  init_SimpleZip();
-  init_uid();
-  init_field_error();
-  init_security();
-  init_theme_bus();
-  init_color_scale();
-  init_aggregation_engine();
-  init_quadtree();
-  init_force_engine();
-
-  // lib/ui_components/utils/permission-gate.js
-  init_i18n();
-
-  // lib/ui_components/utils/permission-gate.locale.js
-  init_i18n();
-  i18n_default.register("zh-TW", "permissionGate", {
-    deniedReason: "您沒有執行此操作的權限"
-  });
-  i18n_default.register("en", "permissionGate", {
-    deniedReason: "You do not have permission to perform this action"
-  });
-
-  // lib/ui_components/utils/permission-gate.js
-  var MODES = Object.freeze(["hide", "disable"]);
-  var NEVER = Object.freeze({ allOf: Object.freeze([]), anyOf: Object.freeze([]), never: !0 });
-
-  // lib/ui_components/utils/dirty-guard.js
-  init_i18n();
-  init_Panel();
-  init_uid();
-
-  // lib/ui_components/utils/dirty-guard.locale.js
-  init_i18n();
-  i18n_default.register("zh-TW", "dirtyGuard", {
-    title: "尚未儲存的變更",
-    message: "您有尚未儲存的變更。確定要離開嗎？離開後這些變更將會遺失。",
-    leave: "離開",
-    stay: "留在此頁"
-  });
-  i18n_default.register("en", "dirtyGuard", {
-    title: "Unsaved changes",
-    message: "You have unsaved changes. Leave anyway? Your changes will be lost.",
-    leave: "Leave",
-    stay: "Stay on this page"
-  });
-
-  // lib/ui_components/index.js
-  init_viz();
-  init_sections();
-  init_i18n();
-  init_analytics();
-
-  // js/i18n/catalogs.js
-  init_zh_TW();
-  init_en();
-  var toolText = {
-    "zh-TW": [
-      ["合併 PDF", "多份文件，整合成一份井然有序的 PDF。"],
-      ["分割 PDF", "依頁碼或固定頁數，把文件分得剛剛好。"],
-      ["圖片轉 PDF", "合併 PNG、JPG，或手動加分割線將一張圖分成多頁。"],
-      ["PDF 轉圖片", "將每頁轉為清晰 PNG 或 JPG，輕鬆分享。"],
-      ["擷取頁面", "只留下需要的部分，另存一份新文件。"],
-      ["頁面排序", "預覽每一頁，調整順序或一鍵倒序。"],
-      ["刪除頁面", "移除多餘的頁面，讓重點更集中。"],
-      ["旋轉頁面", "橫了、倒了？把頁面轉回舒服的方向。"],
-      ["加入浮水印", "用文字或圖片，為文件加上專屬標記。"],
-      ["加入頁碼", "自訂樣式與位置，翻閱查找更方便。"],
-      ["PDF 加密", "設定開啟密碼，使用 AES-256 保護文件。"],
-      ["解除加密", "輸入原密碼，另存為無密碼的 PDF。"]
-    ],
-    en: [
-      ["Merge PDF", "Combine documents in exactly the order you need."],
-      ["Split PDF", "Separate pages by range or a fixed number per file."],
-      ["Images to PDF", "Combine PNG and JPG images or split an image into pages with manual cuts."],
-      ["PDF to images", "Export PDF pages as clear PNG or JPG images."],
-      ["Extract pages", "Save only the pages you need as a new document."],
-      ["Reorder pages", "Preview, move, or reverse the page order."],
-      ["Delete pages", "Remove unwanted pages and keep the essentials."],
-      ["Rotate pages", "Turn selected pages to the right orientation."],
-      ["Add watermark", "Mark your document with text or an image."],
-      ["Add page numbers", "Choose numbering, format, and position."],
-      ["Encrypt PDF", "Protect your document with an AES-256 password."],
-      ["Decrypt PDF", "Use the original password to save an unlocked PDF."]
-    ],
-    ja: [
-      ["PDF を結合", "複数の文書を必要な順序で一つにまとめます。"],
-      ["PDF を分割", "ページ範囲や指定枚数で文書を分割します。"],
-      ["画像を PDF に変換", "PNG・JPG の結合や、分割線を使った画像の複数ページ化ができます。"],
-      ["PDF を画像に変換", "各ページを PNG または JPG で保存します。"],
-      ["ページを抽出", "必要なページだけを新しい文書に保存します。"],
-      ["ページを並べ替え", "プレビューで順序を変更したり逆順にします。"],
-      ["ページを削除", "不要なページを取り除きます。"],
-      ["ページを回転", "選択したページの向きを変更します。"],
-      ["透かしを追加", "文字や画像で文書に印を付けます。"],
-      ["ページ番号を追加", "番号の形式と位置を指定します。"],
-      ["PDF を暗号化", "AES-256 パスワードで文書を保護します。"],
-      ["暗号化を解除", "元のパスワードで保護を解除して保存します。"]
-    ]
-  }, ids = ["merge", "split", "images", "pdf-images", "extract", "reorder", "delete", "rotate", "watermark", "page-numbers", "encrypt", "decrypt"], catalogs = {};
-  for (let [lang, values] of Object.entries(toolText)) catalogs[lang] = { tools: Object.fromEntries(ids.map((id2, i) => [id2, { title: values[i][0], description: values[i][1] }])) };
-  var fields = {
-    "zh-TW": {
-      range: "處理頁碼",
-      rangePlaceholder: "全部頁面，例如 1-3,5",
-      rangeHint: "留白代表全部頁面；頁碼從 1 開始，不可重複。",
-      deleteRange: "要刪除的頁碼",
-      mergeHelp: "依清單順序合併。每份文件可指定頁碼，使用 ↑ ↓ 調整檔案順序。",
-      splitMode: "分割方式",
-      splitEach: "每頁一份 PDF",
-      splitEvery: "每 N 頁一份 PDF",
-      splitRanges: "自訂多組範圍",
-      every: "每份頁數",
-      ranges: "分割範圍",
-      rangesHint: "用分號分開每一份；未指定的頁面不會輸出。",
-      zipHelp: "多份結果可一次打包為 ZIP。",
-      paper: "紙張尺寸",
-      a4: "A4",
-      a5: "A5",
-      letter: "Letter",
-      original: "依原圖尺寸（96 dpi）",
-      orientation: "方向",
-      portrait: "直向",
-      landscape: "橫向",
-      margin: "邊界（pt）",
-      fit: "圖片配置",
-      contain: "完整置入，保留比例",
-      cover: "填滿頁面，裁切超出部分",
-      imagesHelp: "預設一圖一頁。啟用分割後，每格獨立套用紙張和邊界。原圖尺寸依各格比例決定。",
-      imageFormat: "圖片格式",
-      png: "PNG · 無損圖片",
-      jpg: "JPG · 較小檔案",
-      resolution: "輸出解析度",
-      dpi72: "72 dpi · 較小",
-      dpi108: "108 dpi · 一般",
-      dpi144: "144 dpi · 清晰",
-      dpi216: "216 dpi · 高解析",
-      quality: "JPG 品質",
-      quality65: "65%",
-      quality85: "85%",
-      quality95: "95%",
-      pdfImagesHelp: "逐頁輸出圖片；多張結果可打包 ZIP。手機建議使用一般解析度。",
-      reorderHelp: "使用縮圖的前後移動按鈕或「反向排序」。所有頁面都會保留。",
-      deleteHelp: "勾選代表刪除，至少必須保留一頁。",
-      rotation: "順時針旋轉",
-      deg90: "90°",
-      deg180: "180°",
-      deg270: "270°",
-      watermarkType: "浮水印類型",
-      text: "文字",
-      image: "PNG／JPG 圖片",
-      watermarkText: "文字",
-      defaultWatermark: "僅供參考",
-      fontSize: "字級",
-      angle: "角度",
-      watermarkImage: "浮水印圖片",
-      opacity: "透明度",
-      opacity15: "15%",
-      opacity25: "25%",
-      opacity50: "50%",
-      opacity100: "100%",
-      position: "位置",
-      center: "中央",
-      top: "上方",
-      bottom: "下方",
-      watermarkHelp: "預覽使用與輸出相同的 PDF 引擎。繁體中文字型已隨程式打包。",
-      pageFormat: "頁碼格式",
-      pageFormatHint: "{page} 是連續編號，{total} 是文件總頁數。",
-      start: "起始編號",
-      bottomCenter: "下方置中",
-      bottomLeft: "左下",
-      bottomRight: "右下",
-      topCenter: "上方置中",
-      topLeft: "左上",
-      topRight: "右上",
-      password: "開啟密碼",
-      confirmPassword: "再次輸入密碼",
-      ownerPassword: "管理密碼（選填）",
-      passwordHint: "請使用不易猜測的密碼，並妥善保管。",
-      ownerPasswordHint: "留白會自動產生隨機管理密碼；仍可用開啟密碼解除加密。",
-      encryptHelp: "採用 AES-256。密碼只用於這次處理，不會儲存。",
-      originalPassword: "原密碼",
-      originalPasswordHint: "輸入開啟密碼或管理密碼。沒有開啟密碼的權限文件可留白。",
-      decryptHelp: "解除後另存新檔。密碼錯誤時會提示重新輸入。",
-      outputName: "輸出檔名",
-      outputNamePlaceholder: "輸入檔名，不必加副檔名"
-    },
-    en: {
-      range: "Page range",
-      rangePlaceholder: "All pages, e.g. 1-3,5",
-      rangeHint: "Leave blank for all pages. Pages start at 1; duplicates are not allowed.",
-      deleteRange: "Pages to delete",
-      mergeHelp: "Merge in list order. Choose a range for each file and use the arrow buttons to reorder files.",
-      splitMode: "Split mode",
-      splitEach: "One PDF per page",
-      splitEvery: "Every N pages",
-      splitRanges: "Custom ranges",
-      every: "Pages per file",
-      ranges: "Split ranges",
-      rangesHint: "Separate output files with semicolons. Pages not listed are excluded.",
-      zipHelp: "Multiple results can be downloaded together as a ZIP.",
-      paper: "Paper size",
-      a4: "A4",
-      a5: "A5",
-      letter: "Letter",
-      original: "Original image size (96 dpi)",
-      orientation: "Orientation",
-      portrait: "Portrait",
-      landscape: "Landscape",
-      margin: "Margin (pt)",
-      fit: "Image placement",
-      contain: "Fit entire image; keep proportions",
-      cover: "Fill page; crop overflow",
-      imagesHelp: "One page per image or per split region. Paper and margins apply to each page. Original size follows the region.",
-      imageFormat: "Image format",
-      png: "PNG · lossless",
-      jpg: "JPG · smaller files",
-      resolution: "Output resolution",
-      dpi72: "72 dpi · compact",
-      dpi108: "108 dpi · standard",
-      dpi144: "144 dpi · clear",
-      dpi216: "216 dpi · high resolution",
-      quality: "JPG quality",
-      quality65: "65%",
-      quality85: "85%",
-      quality95: "95%",
-      pdfImagesHelp: "Export each page as an image; download multiple images as ZIP. Standard resolution is recommended on phones.",
-      reorderHelp: "Move pages using the thumbnail buttons, or reverse the order. All pages are retained.",
-      deleteHelp: "Checked pages will be deleted. Keep at least one page.",
-      rotation: "Rotate clockwise",
-      deg90: "90°",
-      deg180: "180°",
-      deg270: "270°",
-      watermarkType: "Watermark type",
-      text: "Text",
-      image: "PNG / JPG image",
-      watermarkText: "Text",
-      defaultWatermark: "FOR REFERENCE",
-      fontSize: "Font size",
-      angle: "Angle",
-      watermarkImage: "Watermark image",
-      opacity: "Opacity",
-      opacity15: "15%",
-      opacity25: "25%",
-      opacity50: "50%",
-      opacity100: "100%",
-      position: "Position",
-      center: "Center",
-      top: "Top",
-      bottom: "Bottom",
-      watermarkHelp: "The preview and export use the same PDF engine. The CJK font is included locally.",
-      pageFormat: "Number format",
-      pageFormatHint: "{page} is the sequence number; {total} is the document page count.",
-      start: "Starting number",
-      bottomCenter: "Bottom center",
-      bottomLeft: "Bottom left",
-      bottomRight: "Bottom right",
-      topCenter: "Top center",
-      topLeft: "Top left",
-      topRight: "Top right",
-      password: "Opening password",
-      confirmPassword: "Confirm password",
-      ownerPassword: "Owner password (optional)",
-      passwordHint: "Choose a strong password and keep it safe.",
-      ownerPasswordHint: "A random owner password is generated if blank. The opening password can still decrypt the file.",
-      encryptHelp: "AES-256 encryption. Passwords are used for this operation only and are not stored.",
-      originalPassword: "Original password",
-      originalPasswordHint: "Enter the opening or owner password. Leave blank for a permissions-only document with no opening password.",
-      decryptHelp: "Save an unlocked copy. An incorrect password shows an error.",
-      outputName: "Output filename",
-      outputNamePlaceholder: "Filename without extension"
-    },
-    ja: {
-      range: "ページ範囲",
-      rangePlaceholder: "すべてのページ（例：1-3,5）",
-      rangeHint: "空欄は全ページです。番号は 1 からで、重複はできません。",
-      deleteRange: "削除するページ",
-      mergeHelp: "一覧の順番で結合します。各ファイルの範囲を指定し、矢印で順序を変更できます。",
-      splitMode: "分割方法",
-      splitEach: "1 ページずつ",
-      splitEvery: "N ページごと",
-      splitRanges: "範囲を指定",
-      every: "ファイルごとのページ数",
-      ranges: "分割範囲",
-      rangesHint: "出力ごとにセミコロンで区切ります。指定しないページは出力されません。",
-      zipHelp: "複数の結果を ZIP にまとめて保存できます。",
-      paper: "用紙サイズ",
-      a4: "A4",
-      a5: "A5",
-      letter: "Letter",
-      original: "元の画像サイズ（96 dpi）",
-      orientation: "向き",
-      portrait: "縦",
-      landscape: "横",
-      margin: "余白（pt）",
-      fit: "画像の配置",
-      contain: "縦横比を保って全体を表示",
-      cover: "ページを埋めてはみ出しを切り抜く",
-      imagesHelp: "画像または分割領域ごとに用紙と余白を適用します。元のサイズでは各領域の比率を保持します。",
-      imageFormat: "画像形式",
-      png: "PNG · 可逆圧縮",
-      jpg: "JPG · 小さいファイル",
-      resolution: "出力解像度",
-      dpi72: "72 dpi · 小サイズ",
-      dpi108: "108 dpi · 標準",
-      dpi144: "144 dpi · 高画質",
-      dpi216: "216 dpi · 高解像度",
-      quality: "JPG 品質",
-      quality65: "65%",
-      quality85: "85%",
-      quality95: "95%",
-      pdfImagesHelp: "各ページを画像で出力し、複数は ZIP にできます。スマートフォンでは標準解像度を推奨します。",
-      reorderHelp: "サムネイルの矢印か逆順ボタンで並べ替えます。すべてのページを保持します。",
-      deleteHelp: "選択したページを削除します。最低 1 ページは残してください。",
-      rotation: "時計回りに回転",
-      deg90: "90°",
-      deg180: "180°",
-      deg270: "270°",
-      watermarkType: "透かしの種類",
-      text: "文字",
-      image: "PNG / JPG 画像",
-      watermarkText: "文字",
-      defaultWatermark: "参考用",
-      fontSize: "文字サイズ",
-      angle: "角度",
-      watermarkImage: "透かし画像",
-      opacity: "不透明度",
-      opacity15: "15%",
-      opacity25: "25%",
-      opacity50: "50%",
-      opacity100: "100%",
-      position: "位置",
-      center: "中央",
-      top: "上",
-      bottom: "下",
-      watermarkHelp: "プレビューと保存には同じ PDF エンジンを使用します。日本語・中国語フォントを同梱しています。",
-      pageFormat: "番号の形式",
-      pageFormatHint: "{page} は連番、{total} は文書の総ページ数です。",
-      start: "開始番号",
-      bottomCenter: "下中央",
-      bottomLeft: "左下",
-      bottomRight: "右下",
-      topCenter: "上中央",
-      topLeft: "左上",
-      topRight: "右上",
-      password: "開くためのパスワード",
-      confirmPassword: "パスワードの確認",
-      ownerPassword: "管理者パスワード（任意）",
-      passwordHint: "推測されにくいパスワードを安全に保管してください。",
-      ownerPasswordHint: "空欄ではランダムな管理者パスワードを作成します。開くためのパスワードでも解除できます。",
-      encryptHelp: "AES-256 を使用します。パスワードは今回だけ使用し、保存しません。",
-      originalPassword: "元のパスワード",
-      originalPasswordHint: "開くためのパスワードか管理者パスワードを入力します。開くためのパスワードがない権限制限文書は空欄にできます。",
-      decryptHelp: "保護を解除したコピーを保存します。間違ったパスワードにはエラーを表示します。",
-      outputName: "出力ファイル名",
-      outputNamePlaceholder: "拡張子を除いたファイル名"
-    }
-  }, common = {
-    "zh-TW": { language: "語言", popular: "常用", closeNotification: "關閉通知", required: "此欄位為必填。", number: "請輸入有效的數字。", bounds: "請輸入 {min} 至 {max} 之間的數值。", integer: "請輸入整數。", search: "搜尋工具", searchPlaceholder: "搜尋工具…", chooseFile: "選擇檔案", noFile: "尚未選擇檔案" },
-    en: { language: "Language", popular: "Popular", closeNotification: "Close notification", required: "This field is required.", number: "Enter a valid number.", bounds: "Enter a value from {min} to {max}.", integer: "Enter a whole number.", search: "Search tools", searchPlaceholder: "Search tools…", chooseFile: "Choose file", noFile: "No file selected" },
-    ja: { language: "言語", popular: "よく使う", closeNotification: "通知を閉じる", required: "入力が必要です。", number: "有効な数値を入力してください。", bounds: "{min} から {max} の値を入力してください。", integer: "整数を入力してください。", search: "ツールを検索", searchPlaceholder: "ツールを検索…", chooseFile: "ファイルを選択", noFile: "ファイルが選択されていません" }
-  };
-  for (let language2 of Object.keys(catalogs))
-    catalogs[language2].fields = fields[language2], catalogs[language2].common = common[language2];
-  var supportedLanguages = [{ value: "zh-TW", label: "繁體中文" }, { value: "en", label: "English" }, { value: "ja", label: "日本語" }], widgetNamespaces = ["basicButton", "dropdown", "notification", "progress"];
-  for (let namespace of widgetNamespaces)
-    catalogs["zh-TW"][namespace] = { ...zh_TW_default[namespace] }, catalogs.en[namespace] = { ...en_default[namespace] };
-  Object.assign(catalogs.ja, {
-    basicButton: { delete: "削除", confirm: "確認", yes: "はい", cancel: "キャンセル", no: "いいえ", done: "完了", close: "閉じる", search: "検索", clear: "クリア", reset: "リセット", save: "保存", apply: "適用", copy: "コピー", refresh: "更新", addRow: "行を追加", selectAll: "すべて選択", deselectAll: "選択を解除", back: "戻る", next: "次へ", prev: "前へ", expandAll: "すべて展開", collapseAll: "すべて折りたたむ", confirmLabel: "確認", cancelLabel: "キャンセル" },
-    dropdown: { placeholder: "選択してください", emptyText: "一致する項目がありません" },
-    notification: { success: "成功", error: "エラー", warning: "警告", info: "お知らせ" },
-    progress: { segmentSummary: "{label}：{percent}%", segmentSeparator: "、", segmentFallbackLabel: "区間 {index}", noSegments: "データがありません", legendValue: "{value}（{percent}%）" }
-  });
-
-  // js/ocr-settings.js
-  globalThis.Pdf4AgentOcrScales = Object.freeze({ print: 1.5, handwriting: 3, glm: 1.5 });
-
-  // js/advanced-config.js
-  var defaultOcrScales = globalThis.Pdf4AgentOcrScales, additionalTools = [
-    ["compress", "pages"],
-    ["crop", "edit"],
-    ["edit", "edit"],
-    ["sign", "security"],
-    ["redact-raster", "security"],
-    ["repair", "pages"],
-    ["compare", "edit"],
-    ["extract-text", "pages"],
-    ["pdf-markdown", "pages"],
-    ["forms", "edit"],
-    ["ocr", "pages"],
-    ["html", "images"],
-    ["scan", "images"],
-    ["docx-pdf", "convert"],
-    ["xlsx-pdf", "convert"],
-    ["pptx-pdf", "convert"]
-  ].map(([id2, category]) => ({
-    id: id2,
-    category,
-    titleKey: `${id2.endsWith("x-pdf") ? "office" : "advanced"}.tools.${id2}.title`,
-    descriptionKey: `${id2.endsWith("x-pdf") ? "office" : "advanced"}.tools.${id2}.description`,
-    input: ["docx-pdf", "xlsx-pdf", "pptx-pdf"].includes(id2) ? id2.split("-")[0] : id2 === "html" ? "html" : id2 === "scan" ? "images" : id2 === "compare" ? "pdf-pair" : "pdf",
-    multiple: ["scan", "compare"].includes(id2),
-    explicit: ["ocr", "repair", "docx-pdf", "xlsx-pdf", "pptx-pdf"].includes(id2),
-    engine: id2.endsWith("x-pdf") ? "office" : id2 === "ocr" ? "ocr" : id2 === "html" ? "html" : id2 === "scan" ? "core" : "advanced"
-  })), f = (name2, component, label5, extra = {}) => ({ name: name2, component, labelKey: "advanced." + label5, ...extra }), n = (name2, label5, value2, min, max) => f(name2, "NumberInput", label5, { value: value2, min, max, step: 1 }), tx = (name2, label5, extra = {}) => f(name2, "TextInput", label5, { value: "", ...extra }), ch = (name2, label5, items, value2) => f(name2, "Dropdown", label5, { value: value2, items: items.map(([value3, label6]) => ({ value: value3, labelKey: "advanced." + label6 })) }), h = (key2) => ({ component: "Text", textKey: "advanced." + key2 }), range = () => ({ name: "range", component: "TextInput", labelKey: "fields.range", value: "", placeholderKey: "fields.rangePlaceholder", hintKey: "fields.rangeHint" }), box = () => [n("x", "x", 10, 0, 99), n("y", "y", 10, 0, 99), n("width", "width", 40, 1, 100), n("height", "height", 15, 1, 100), h("boxHelp")], image = (name2, label5) => f(name2, "File", label5, { accept: ".png,.jpg,.jpeg,image/png,image/jpeg" }), documentType = ch("ocrMode", "ocrMode", [["print", "ocrPrint"], ["handwriting", "ocrHand"]], "print"), fileEdition = globalThis.location?.protocol === "file:", office = () => {
-    let items = [{ value: "light", labelKey: "office.officeLight" }];
-    return fileEdition || items.push({ value: "full", labelKey: "office.officeFull" }), [
-      { name: "officeMode", component: "Dropdown", labelKey: "office.officeMode", value: fileEdition ? "light" : "", required: !0, items },
-      { component: "Text", textKey: "office.officeHelp" }
-    ];
-  }, additionalSchemas = {
-    compress: [ch("scale", "scale", [["1", "dpi72"], ["1.5", "dpi108"], ["2", "dpi144"]], "1.5"), ch("quality", "quality", [["0.5", "q50"], ["0.75", "q75"], ["0.9", "q90"]], "0.75"), h("compressHelp")],
-    crop: [range(), n("left", "left", 20, 0, 2e3), n("right", "right", 20, 0, 2e3), n("top", "top", 20, 0, 2e3), n("bottom", "bottom", 20, 0, 2e3), h("cropHelp")],
-    edit: [range(), ch("kind", "kind", [["text", "text"], ["image", "image"], ["rectangle", "rectangle"]], "text"), tx("text", "text", { value: "PDF", maxLength: 1e3, visibleWhen: { kind: "text" }, required: !0 }), n("fontSize", "fontSize", 20, 4, 200), tx("color", "color", { value: "#184e77", maxLength: 7 }), { ...image("editImage", "image"), visibleWhen: { kind: "image" } }, ...box(), h("editHelp")],
-    sign: [range(), image("signatureImage", "signatureImage"), ...box(), h("signHelp")],
-    "redact-raster": [range(), ...box(), ch("scale", "scale", [["1", "dpi72"], ["1.5", "dpi108"], ["2", "dpi144"]], "1.5"), h("redactHelp")],
-    repair: [h("repairHelp")],
-    compare: [h("compareHelp")],
-    "extract-text": [range(), h("textHelp")],
-    "pdf-markdown": [range(), h("markdownHelp")],
-    forms: [ch("flatten", "flatten", [["false", "keepFields"], ["true", "flattenYes"]], "false"), h("formsHelp")],
-    ocr: [
-      // The API uses one mode. The form first selects the document type, then the handwriting model.
-      { ...documentType, items: [...documentType.items, { value: "glm", labelKey: "advanced.ocrGlm" }], ui: { items: documentType.items } },
-      { ...ch("handwritingModel", "handwritingModel", [["pp", "ocrPp"], ["glm", "ocrGlm"]], "pp"), uiOnly: !0, visibleWhen: { ocrMode: "handwriting" } },
-      f("smartCorrection", "Checkbox", "smartCorrection", {
-        value: !0,
-        hintKey: "advanced.smartCorrectionHint",
-        visibleWhen: { ocrMode: "handwriting" },
-        ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "pp" } }
-      }),
-      { ...ch("language", "ocrLanguage", [["eng", "english"], ["chi_tra", "traditional"], ["jpn", "japanese"]], "chi_tra"), visibleWhen: { ocrMode: "print" } },
-      { ...ch("layout", "ocrLayout", [["auto", "layoutAuto"], ["block", "layoutBlock"], ["line", "layoutLine"]], "auto"), visibleWhen: { ocrMode: "print" } },
-      f("glmPack", "File", "glmPack", { accept: ".zip,application/zip", visibleWhen: { ocrMode: "glm" }, ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "glm" } }, warningKey: "advanced.glmWarning", hintKey: "advanced.glmHelp", download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip", labelKey: "advanced.downloadGlmPack" } }),
-      f("handwritingPack", "File", "handwritingPack", { accept: ".zip,application/zip", hintKey: "advanced.handwritingHelp", visibleWhen: { ocrMode: "handwriting" }, ui: { visibleWhen: { ocrMode: "handwriting", handwritingModel: "pp" } }, download: { href: "https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip", labelKey: "advanced.downloadHandwritingPack" } }),
-      f("scale", "Dropdown", "scale", { value: String(defaultOcrScales.print), items: ["1", "1.5", "2", "3"].map((value2) => ({ value: value2, labelKey: "fields.dpi" + Number(value2) * 72 })) }),
-      h("ocrHelp")
-    ],
-    html: [h("htmlHelp")],
-    scan: [],
-    "docx-pdf": office(),
-    "xlsx-pdf": office(),
-    "pptx-pdf": office()
-  };
-
-  // js/office-export-config.js
-  var formats = ["docx", "xlsx", "pptx"], exportTools = formats.map((format2) => ({
-    id: "pdf-" + format2,
-    titleKey: "reverse." + format2 + "Title",
-    descriptionKey: "reverse." + format2 + "Description",
-    category: "convert",
-    input: "pdf",
-    multiple: !1,
-    explicit: !0,
-    engine: "officeExport"
-  })), exportSchemas = Object.fromEntries(
-    formats.map((format2) => [
-      "pdf-" + format2,
-      [
-        {
-          name: "range",
-          component: "TextInput",
-          labelKey: "fields.range",
-          value: "",
-          placeholderKey: "fields.rangePlaceholder",
-          hintKey: "fields.rangeHint"
-        },
-        {
-          name: "ocrMode",
-          component: "Dropdown",
-          labelKey: "reverse.source",
-          value: "off",
-          items: [
-            { value: "off", labelKey: "reverse.textLayer" },
-            { value: "auto", labelKey: "reverse.recognize" }
-          ]
-        },
-        {
-          name: "language",
-          component: "Dropdown",
-          labelKey: "advanced.ocrLanguage",
-          value: "chi_tra",
-          visibleWhen: { ocrMode: "auto" },
-          items: [
-            { value: "chi_tra", labelKey: "advanced.traditional" },
-            { value: "eng", labelKey: "advanced.english" },
-            { value: "jpn", labelKey: "advanced.japanese" }
-          ]
-        },
-        { component: "Text", textKey: "reverse." + format2 + "Help" }
-      ]
-    ])
-  );
-
-  // js/tool-config.js
-  var actionSymbols = Object.freeze({ up: "↑", down: "↓", remove: "×", moveEarlier: "←", moveLater: "→" }), toolDefinitions = [
-    ["merge", "pages", !0],
-    ["split", "pages"],
-    ["images", "images", !0],
-    ["pdf-images", "images"],
-    ["extract", "pages"],
-    ["reorder", "edit"],
-    ["delete", "edit"],
-    ["rotate", "edit"],
-    ["watermark", "edit"],
-    ["page-numbers", "edit"],
-    ["encrypt", "security"],
-    ["decrypt", "security"]
-  ].map(([id2, category, popular = !1]) => Object.freeze({ id: id2, category, popular, titleKey: `tools.${id2}.title`, descriptionKey: `tools.${id2}.description`, input: id2 === "images" ? "images" : "pdf", multiple: ["images", "merge"].includes(id2), explicit: ["encrypt", "decrypt"].includes(id2), engine: ["encrypt", "decrypt"].includes(id2) ? "security" : "core" })).concat(additionalTools, exportTools), field = (name2, component, labelKey, extra = {}) => ({ name: name2, component, labelKey: `fields.${labelKey}`, ...extra }), text = (name2, label5, extra = {}) => field(name2, "TextInput", label5, extra), number = (name2, label5, value2, min, max, extra = {}) => field(name2, "NumberInput", label5, { value: value2, min, max, step: 1, ...extra }), choice = (name2, label5, items, value2, extra = {}) => field(name2, "Dropdown", label5, { items: items.map(([value3, label6]) => ({ value: value3, labelKey: `fields.${label6}` })), value: value2, ...extra }), help = (key2) => ({ component: "Text", textKey: `fields.${key2}` }), range2 = () => text("range", "range", { value: "", placeholderKey: "fields.rangePlaceholder", hintKey: "fields.rangeHint" }), position = () => choice("position", "position", [["center", "center"], ["top", "top"], ["bottom", "bottom"]], "center"), pagePositions = [["bottom-center", "bottomCenter"], ["bottom-left", "bottomLeft"], ["bottom-right", "bottomRight"], ["top-center", "topCenter"], ["top-left", "topLeft"], ["top-right", "topRight"]], toolSchemas = Object.freeze({
-    ...additionalSchemas,
-    ...exportSchemas,
-    merge: [help("mergeHelp")],
-    split: [choice("splitMode", "splitMode", [["each", "splitEach"], ["every", "splitEvery"], ["ranges", "splitRanges"]], "each"), number("every", "every", 2, 1, 1e5, { visibleWhen: { splitMode: "every" } }), text("ranges", "ranges", { value: "", placeholder: "1-3;4-6;7", hintKey: "fields.rangesHint", visibleWhen: { splitMode: "ranges" }, required: !0 }), help("zipHelp")],
-    images: [choice("paper", "paper", [["A4", "a4"], ["A5", "a5"], ["Letter", "letter"], ["original", "original"]], "A4"), choice("orientation", "orientation", [["portrait", "portrait"], ["landscape", "landscape"]], "portrait"), number("margin", "margin", 20, 0, 100), choice("fit", "fit", [["contain", "contain"], ["cover", "cover"]], "contain"), help("imagesHelp")],
-    "pdf-images": [range2(), choice("format", "imageFormat", [["png", "png"], ["jpeg", "jpg"]], "png"), choice("scale", "resolution", [["1", "dpi72"], ["1.5", "dpi108"], ["2", "dpi144"], ["3", "dpi216"]], "1.5"), choice("quality", "quality", [["0.65", "quality65"], ["0.85", "quality85"], ["0.95", "quality95"]], "0.85", { visibleWhen: { format: "jpeg" } }), help("pdfImagesHelp")],
-    extract: [range2()],
-    delete: [{ ...range2(), labelKey: "fields.deleteRange" }, help("deleteHelp")],
-    rotate: [range2(), choice("rotation", "rotation", [["90", "deg90"], ["180", "deg180"], ["270", "deg270"]], "90")],
-    reorder: [help("reorderHelp")],
-    watermark: [range2(), choice("watermarkType", "watermarkType", [["text", "text"], ["image", "image"]], "text"), text("text", "watermarkText", { defaultKey: "fields.defaultWatermark", maxLength: 80, required: !0, visibleWhen: { watermarkType: "text" } }), number("size", "fontSize", 40, 4, 200, { visibleWhen: { watermarkType: "text" } }), number("angle", "angle", -35, -180, 180, { visibleWhen: { watermarkType: "text" } }), field("watermarkImage", "File", "watermarkImage", { accept: ".png,.jpg,.jpeg,image/png,image/jpeg", visibleWhen: { watermarkType: "image" } }), choice("opacity", "opacity", [["0.15", "opacity15"], ["0.25", "opacity25"], ["0.5", "opacity50"], ["1", "opacity100"]], "0.25"), position(), help("watermarkHelp")],
-    "page-numbers": [range2(), text("format", "pageFormat", { value: "{page} / {total}", hintKey: "fields.pageFormatHint", maxLength: 80, required: !0 }), number("start", "start", 1, 0, 999999), number("size", "fontSize", 11, 4, 200), choice("position", "position", pagePositions, "bottom-center")],
-    encrypt: [text("password", "password", { type: "password", value: "", required: !0, maxLength: 100, autocomplete: "new-password", hintKey: "fields.passwordHint" }), text("confirmPassword", "confirmPassword", { type: "password", value: "", required: !0, maxLength: 100, autocomplete: "new-password" }), text("ownerPassword", "ownerPassword", { type: "password", value: "", maxLength: 100, autocomplete: "new-password", hintKey: "fields.ownerPasswordHint" }), help("encryptHelp")],
-    decrypt: [text("password", "originalPassword", { type: "password", value: "", maxLength: 100, autocomplete: "off", hintKey: "fields.originalPasswordHint" }), help("decryptHelp")],
-    scan: [choice("paper", "paper", [["A4", "a4"], ["A5", "a5"], ["Letter", "letter"], ["original", "original"]], "A4"), choice("orientation", "orientation", [["portrait", "portrait"], ["landscape", "landscape"]], "portrait"), number("margin", "margin", 20, 0, 100), choice("fit", "fit", [["contain", "contain"], ["cover", "cover"]], "contain"), { component: "Text", textKey: "scan.settings" }]
-  }), outputNameField = text("outputName", "outputName", { value: "", placeholderKey: "fields.outputNamePlaceholder", maxLength: 100 });
-
-  // js/bricks-ui.js
-  var records = /* @__PURE__ */ new Map(), forms = /* @__PURE__ */ new WeakMap(), sourceKeys = /* @__PURE__ */ new Map(), buttonSources = /* @__PURE__ */ new WeakMap(), notification = null, languageComponent = null, languageHost = null, progressComponent = null, language = "zh-TW";
-  try {
-    let saved = localStorage.getItem("pdfToolbox.language");
-    supportedLanguages.some((item) => item.value === saved) && (language = saved);
-  } catch {
-  }
-  function indexSources(object, prefix2 = "") {
-    for (let [key2, value2] of Object.entries(object)) {
-      let path = prefix2 ? prefix2 + "." + key2 : key2;
-      typeof value2 == "string" && !sourceKeys.has(value2) ? sourceKeys.set(value2, path) : value2 && typeof value2 == "object" && indexSources(value2, path);
-    }
-  }
-  function registerMessages(lang, namespace, messages8) {
-    i18n_default.register(lang, namespace, messages8), lang === "zh-TW" && indexSources(messages8, namespace);
-  }
-  for (let [lang, namespaces] of Object.entries(catalogs)) for (let [namespace, messages8] of Object.entries(namespaces)) registerMessages(lang, namespace, messages8);
-  i18n_default.setLang(language);
-  function t(key2, params) {
-    let source = String(key2 ?? "");
-    return i18n_default.t(sourceKeys.get(source) || source, params);
-  }
-  function getLanguage() {
-    return language;
-  }
-  function setLanguage(value2) {
-    if (!(!supportedLanguages.some((item) => item.value === value2) || language === value2)) {
-      language = value2, i18n_default.setLang(value2), document.documentElement.lang = value2 === "zh-TW" ? "zh-Hant" : value2;
-      try {
-        localStorage.setItem("pdfToolbox.language", value2);
-      } catch {
-      }
-      translateDOM(document.body), refreshLanguageControl(), window.dispatchEvent(new CustomEvent("app-language-changed", { detail: { language: value2 } }));
-    }
-  }
-  var listboxId = 0;
-  function connectListbox(component) {
-    let { selector, menu, input: input3 } = component;
-    if (!selector || !menu || input3 || selector.hasAttribute("tabindex")) return;
-    let id2 = "desk-listbox-" + ++listboxId;
-    menu.id = id2, menu.setAttribute("role", "listbox"), selector.setAttribute("role", "combobox"), selector.setAttribute("aria-controls", id2);
-    let item = (index) => menu.querySelector('[data-index="' + index + '"]'), sync = () => {
-      let state3 = component.snapshot();
-      if (selector.tabIndex = state3.availability === "disabled" ? -1 : 0, selector.setAttribute("aria-expanded", String(state3.open)), selector.setAttribute("aria-disabled", String(selector.tabIndex < 0)), selector.removeAttribute("aria-activedescendant"), !!state3.open)
-        for (let opt of menu.querySelectorAll("[data-index]"))
-          opt.id = id2 + "-" + opt.dataset.index, opt.setAttribute("role", "option"), opt.setAttribute("aria-selected", String(opt.dataset.value === String(component.getValue()))), Number(opt.dataset.index) === state3.highlightIndex && state3.highlightIndex >= 0 && selector.setAttribute("aria-activedescendant", opt.id);
-    };
-    new MutationObserver(sync).observe(menu, { childList: !0, attributes: !0, attributeFilter: ["style"] }), sync(), selector.addEventListener("keydown", (event) => {
-      let state3 = component.snapshot(), key2 = event.key;
-      if (state3.availability === "disabled") return;
-      if (key2 === "Tab") {
-        component.close();
-        return;
-      }
-      if (key2 === "Escape" && state3.open) {
-        event.preventDefault(), component.close();
-        return;
-      }
-      if (!["Enter", " ", "ArrowDown", "ArrowUp", "Home", "End"].includes(key2)) return;
-      event.preventDefault();
-      let choose = key2 === "Enter" || key2 === " ";
-      if (choose && state3.open && state3.highlightIndex >= 0) {
-        item(state3.highlightIndex)?.click();
-        return;
-      }
-      state3.open || component.open();
-      let items = component.snapshot().filteredItems, indices = items.map((_, i) => i).filter((i) => !items[i].disabled);
-      if (!indices.length) return;
-      let index = indices.indexOf(state3.highlightIndex);
-      choose ? index = indices.findIndex((i) => items[i].value === component.getValue()) : key2 === "Home" ? index = 0 : key2 === "End" ? index = indices.length - 1 : index += key2 === "ArrowUp" ? -1 : 1;
-      let next = indices[Math.max(0, Math.min(index, indices.length - 1))];
-      component.send("SET_HIGHLIGHT", { index: next }), item(next)?.scrollIntoView({ block: "nearest" });
-    });
-  }
-  function track(instance, type, element2 = instance.element, extra = {}) {
-    return type === "Dropdown" && connectListbox(instance), records.set(element2, { element: element2, instance, type, ...extra }), instance;
-  }
-  var constructors = { BasicButton, FeatureCard, Notification, TextInput, NumberInput, Dropdown, Checkbox, Slider, Progress, TextArea };
-  function mountComponent(name2, host2, options = {}) {
-    let Constructor = constructors[name2];
-    if (!Constructor || typeof Constructor.prototype.mount != "function") throw new Error("Unsupported mountable Bricks4Agent component: " + name2);
-    let instance = new Constructor(options);
-    return instance.mount(host2), instance.element.dataset.bricksMounted = name2, track(instance, name2, instance.element, { input: instance.input || null }), instance;
-  }
-  function getComponentDiagnostics() {
-    return Array.from(records.values()).filter((record) => record.element.isConnected).map((record) => ({ element: record.element, instance: record.instance, type: record.type, connected: record.element.isConnected }));
-  }
-  function destroyWithin(root) {
-    for (let [element2, record] of records) (element2 === root || root.contains(element2)) && (typeof record.instance.destroy == "function" ? record.instance.destroy() : record.instance.close?.(), records.delete(element2));
-  }
-  function setDisabled(element2, disabled) {
-    let record = records.get(element2) || Array.from(records.values()).find((record2) => record2.input === element2);
-    record && typeof record.instance.setDisabled == "function" ? record.instance.setDisabled(disabled) : element2 && (element2.disabled = disabled);
-  }
-  function buttonOptions(original, label5) {
-    let classes = original.classList;
-    return { type: classes.contains("primary") ? "confirm" : "custom", variant: classes.contains("primary") ? "primary" : classes.contains("secondary") ? "secondary" : "plain", fullWidth: classes.contains("primary"), showIcon: !1, customLabel: label5, disabled: original.disabled };
-  }
-  function replaceButton(original, source) {
-    let accessible = original.cloneNode(!0);
-    accessible.querySelectorAll('[aria-hidden="true"]').forEach((element3) => element3.remove());
-    let key2 = source?.key || original.dataset.i18n || accessible.textContent.trim(), params = source?.params, component = new BasicButton(buttonOptions(original, t(key2, params))), element2 = component.element;
-    for (let attribute of original.attributes) ["class", "style", "type", "data-bricks-mounted"].includes(attribute.name) || element2.setAttribute(attribute.name, attribute.value);
-    element2.classList.add(...original.classList), element2.dataset.bricksMounted = "BasicButton", element2.onclick = original.onclick, element2.setAttribute("aria-label", original.dataset.i18nAriaLabel ? t(original.dataset.i18nAriaLabel) : t(key2, params)), component.mount(original.parentNode), original.replaceWith(element2);
-    let old = records.get(original);
-    return old && (old.instance.destroy(), records.delete(original)), buttonSources.set(element2, { key: key2, params }), track(component, "BasicButton"), element2;
-  }
-  function mountButtons(root) {
-    let buttons2 = Array.from(root.querySelectorAll("button:not([data-bricks-mounted])"));
-    root.matches?.("button:not([data-bricks-mounted])") && buttons2.unshift(root), buttons2.forEach((original) => replaceButton(original));
-  }
-  function setButtonLabel(element2, key2, params) {
-    return replaceButton(element2, { key: key2, params });
-  }
-  function setHTML(root, markup3) {
-    destroyWithin(root), root.innerHTML = raw(markup3).__html, translateDOM(root), mountButtons(root), mountCheckboxes(root);
-  }
-  function mountCheckboxes(root) {
-    for (let original of Array.from(root.querySelectorAll('input[type="checkbox"]:not([data-bricks-mounted])'))) {
-      let labelKey = original.dataset.i18nAriaLabel || original.getAttribute("aria-label") || "", component = new Checkbox({ label: "", checked: original.checked, disabled: original.disabled }), input3 = component.input;
-      for (let attribute of original.attributes) ["class", "style", "type", "checked", "disabled"].includes(attribute.name) || input3.setAttribute(attribute.name, attribute.value);
-      input3.dataset.bricksMounted = "Checkbox", input3.setAttribute("aria-label", t(labelKey)), component.mount(original.parentNode), original.replaceWith(component.element), track(component, "Checkbox", component.element, { input: input3 });
-    }
-  }
-  function featureCard(root, tool, onClick) {
-    let component = new FeatureCard({ title: t(tool.titleKey || tool.title), description: t(tool.descriptionKey || tool.desc), elevated: !1, onClick: () => onClick(tool.id), customData: { tool: tool.id } });
-    return component.element.classList.add("tool-card"), component.element.dataset.tool = tool.id, component.element.dataset.bricksMounted = "FeatureCard", component.element.setAttribute("aria-label", t(tool.titleKey || tool.title)), component.setLightMode(!0), component.mount(root), track(component, "FeatureCard"), component;
-  }
-  function notify(message) {
-    notification && notification.close();
-    let element2;
-    notification = new Notification({ message: t(message), position: "bottom-center", duration: 4500, onClose: () => {
-      element2 && records.delete(element2);
-    } }), notification.show(), element2 = notification.element, element2.setAttribute("role", "status"), element2.setAttribute("aria-live", "polite"), track(notification, "Notification", element2);
-  }
-  function translateDOM(root = document.body) {
-    let nodes = [];
-    root.matches?.("[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]") && nodes.push(root), nodes.push(...root.querySelectorAll("[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]"));
-    for (let element2 of nodes) {
-      if (element2.dataset.i18n) {
-        if (records.get(element2)?.type === "BasicButton") {
-          setButtonLabel(element2, element2.dataset.i18n);
-          continue;
-        }
-        element2.dataset.bricksMounted || (element2.textContent = t(element2.dataset.i18n));
-      }
-      for (let [attribute, key2] of [["placeholder", "i18nPlaceholder"], ["aria-label", "i18nAriaLabel"], ["title", "i18nTitle"]]) element2.dataset[key2] && element2.setAttribute(attribute, t(element2.dataset[key2]));
-    }
-  }
-  function refreshLanguageControl() {
-    languageComponent && (languageComponent.setValue(language), languageComponent.selector.setAttribute("aria-label", t("common.language")));
-  }
-  function mountLanguageSelector(container) {
-    if (container)
-      return languageComponent && languageHost === container ? (refreshLanguageControl(), languageComponent) : (destroyWithin(container), container.replaceChildren(), languageHost = container, languageComponent = new Dropdown({ items: supportedLanguages, value: language, width: "100%", clearable: !1, onChange: setLanguage }), languageComponent.selector.id = "language-select", languageComponent.selector.setAttribute("aria-label", t("common.language")), languageComponent.element.dataset.bricksMounted = "Dropdown", languageComponent.mount(container), track(languageComponent, "Dropdown"), languageComponent);
-  }
-  function numericDraft(record) {
-    let raw3 = record.input.value.trim();
-    return /^[+-]?\d+$/.test(raw3) ? Number(raw3) : raw3;
-  }
-  function validNumericDraft(record) {
-    let raw3 = record.input.value.trim(), value2 = numericDraft(record);
-    return raw3 !== "" && /^[+-]?\d+$/.test(raw3) && Number.isFinite(value2) && Number.isInteger(value2) && value2 >= record.schema.min && value2 <= record.schema.max;
-  }
-  function valueOf(record) {
-    return record.schema.component === "File" ? record.input.files?.[0] || record.file || null : record.schema.component === "Dropdown" ? record.input.value : record.schema.component === "NumberInput" ? numericDraft(record) : record.instance.getValue();
-  }
-  function readToolOptions(container) {
-    let form = forms.get(container);
-    if (!form) return {};
-    let result = Object.fromEntries(form.fields.map((record) => [record.schema.name, valueOf(record)]));
-    return result.watermarkImage && (result.imageFile = result.watermarkImage), result;
-  }
-  function applyConditions(container) {
-    let form = forms.get(container);
-    if (!form) return;
-    let values = readToolOptions(container);
-    for (let record of form.fields) {
-      let condition = record.schema.visibleWhen;
-      record.hidden = !!condition && !Object.entries(condition).every(([key2, value2]) => String(values[key2]) === String(value2)), record.host.classList.toggle("hidden", record.hidden);
-      let disabled = form.disabled || record.hidden;
-      record.disabled !== disabled && (record.disabled = disabled, record.input.disabled = disabled, record.instance?.setDisabled(disabled));
-    }
-  }
-  function emitChange(container, event) {
-    applyConditions(container), forms.get(container)?.onChange?.(readToolOptions(container), event);
-  }
-  function renderToolOptions(container, tool, { values = {}, onChange, extraFields = [] } = {}) {
-    let previous = forms.get(container);
-    previous && (container.removeEventListener("input", previous.handler), container.removeEventListener("change", previous.handler)), destroyWithin(container), container.replaceChildren();
-    let form = { fields: [], disabled: !1, onChange, handler: (event) => emitChange(container, event) };
-    forms.set(container, form);
-    for (let field3 of [...toolSchemas[tool] || [], ...extraFields, outputNameField]) {
-      let definition = field3.ui ? { ...field3, ...field3.ui } : field3;
-      if (definition.component === "Text") {
-        let help2 = document.createElement("p");
-        help2.className = "help", help2.textContent = definition.text ?? t(definition.textKey), container.append(help2);
-        continue;
-      }
-      let host2 = document.createElement("div");
-      host2.className = "tool-field field", host2.dataset.field = definition.name, container.append(host2);
-      let value2 = Object.prototype.hasOwnProperty.call(values, definition.name) ? values[definition.name] : definition.defaultKey ? t(definition.defaultKey) : definition.value ?? "", label5 = definition.label ?? t(definition.labelKey), hint = definition.hintKey ? t(definition.hintKey) : "", record = { schema: definition, host: host2, instance: null, input: null, hidden: !1, file: null, disabled: !1 };
-      if (definition.component === "File") {
-        let labelElement = document.createElement("label");
-        labelElement.textContent = label5, labelElement.htmlFor = definition.name, host2.append(labelElement);
-        let input3 = document.createElement("input");
-        if (input3.type = "file", input3.accept = definition.accept, input3.name = input3.id = definition.name, input3.setAttribute("aria-label", label5), host2.append(input3), record.input = input3, record.file = value2 instanceof File ? value2 : null, definition.warningKey) {
-          let warning = document.createElement("p");
-          warning.className = "model-warning", warning.id = definition.name + "-warning", warning.textContent = t(definition.warningKey), host2.insertBefore(warning, input3), input3.setAttribute("aria-describedby", warning.id);
-        }
-        if (definition.download && !globalThis.Pdf4AgentPrivacy?.sensitive) {
-          let link = document.createElement("a");
-          link.className = "field-download", link.href = definition.download.href, link.textContent = t(definition.download.labelKey), link.target = "_blank", link.rel = "noopener", definition.warningKey && link.setAttribute("aria-describedby", definition.name + "-warning"), host2.append(link);
-        }
-        if (record.file) {
-          try {
-            let selected2 = new DataTransfer();
-            selected2.items.add(record.file), input3.files = selected2.files;
-          } catch {
-          }
-          if (!input3.files.length) {
-            let filename = document.createElement("span");
-            filename.className = "help", filename.dataset.userContent = "", filename.textContent = record.file.name, host2.append(filename), input3.addEventListener("change", () => filename.remove(), { once: !0 });
-          }
-        }
-        input3.addEventListener("change", () => {
-          record.file = input3.files[0] || null;
-        });
-      } else if (definition.component === "Checkbox") {
-        let component = new Checkbox({ label: label5, checked: value2 });
-        component.input.id = component.input.name = definition.name, component.element.dataset.bricksMounted = "Checkbox", component.mount(host2), record.input = component.input, record.instance = component, track(component, "Checkbox", component.element, { input: component.input });
-      } else if (definition.component === "Dropdown") {
-        let labelElement = document.createElement("label");
-        labelElement.id = "label-" + definition.name, labelElement.textContent = label5, host2.append(labelElement);
-        let component = new Dropdown({ items: definition.items.map((item) => ({ value: item.value, label: item.label ?? t(item.labelKey) })), value: String(value2), clearable: !1, width: "100%", onChange: (next) => {
-          record.input.value = String(next ?? ""), record.input.dispatchEvent(new Event("change", { bubbles: !0 }));
-        } });
-        component.selector.id = "select-" + definition.name, component.selector.setAttribute("aria-label", label5), component.selector.setAttribute("aria-labelledby", labelElement.id), component.mount(host2);
-        let input3 = document.createElement("input");
-        input3.type = "hidden", input3.name = input3.id = definition.name, input3.value = String(value2), host2.append(input3), record.input = input3, record.instance = component, track(component, "Dropdown", component.element, { input: input3 });
-      } else {
-        let options = { label: label5, value: value2, placeholder: definition.placeholderKey ? t(definition.placeholderKey) : definition.placeholder || "", disabled: !1, width: "100%" }, component = definition.component === "NumberInput" ? new NumberInput({ ...options, min: definition.min, max: definition.max, step: definition.step, precision: 0, preserveInvalidDraft: !0, showButtons: !0, onChange: () => record.input.dispatchEvent(new Event("change", { bubbles: !0 })) }) : new TextInput({ ...options, type: definition.type || "text", required: !!definition.required, hint, maxLength: definition.maxLength, autocomplete: definition.autocomplete, enableSecurity: !1 });
-        component.input.id = component.input.name = definition.name, component.input.setAttribute("aria-label", label5), component.input.dataset.bricksMounted = definition.component, definition.required && (component.input.required = !0), definition.component === "NumberInput" && (component.input.inputMode = "numeric");
-        let labelElement = component.element.querySelector("label");
-        labelElement && (labelElement.htmlFor = definition.name), component.element.dataset.bricksMounted = definition.component, component.mount(host2), record.instance = component, record.input = component.input, track(component, definition.component, component.element, { input: record.input }), definition.component === "NumberInput" && (component.input.value = String(value2 ?? ""), component.input.addEventListener("input", () => {
-          validNumericDraft(record) && component.setValue(numericDraft(record));
-        }));
-      }
-      if (hint && definition.component !== "TextInput") {
-        let help2 = document.createElement("p");
-        help2.className = "help", help2.textContent = hint, host2.append(help2);
-      }
-      form.fields.push(record);
-    }
-    return container.addEventListener("input", form.handler), container.addEventListener("change", form.handler), applyConditions(container), form;
-  }
-  function setFormDisabled(container, disabled) {
-    let form = forms.get(container);
-    form && (form.disabled = disabled, applyConditions(container));
-  }
-  function validateToolOptions(container) {
-    let form = forms.get(container);
-    if (!form) return !0;
-    let valid2 = !0;
-    for (let record of form.fields) {
-      if (record.instance?.clearError?.(), record.hidden) continue;
-      let value2 = valueOf(record), error = "";
-      if (record.schema.required && (value2 === null || String(value2).length === 0) && (error = t("common.required")), record.schema.component === "NumberInput") {
-        let number4 = Number(value2);
-        value2 === null || value2 === "" || typeof value2 == "string" || !Number.isFinite(number4) ? error = t("common.number") : number4 < record.schema.min || number4 > record.schema.max ? error = t("common.bounds", { min: record.schema.min, max: record.schema.max }) : Number.isInteger(number4) || (error = t("common.integer"));
-      }
-      error && (record.instance?.setError?.(error), valid2 = !1);
-    }
-    return valid2;
-  }
-  function setControlValue(name2, value2, root = document) {
-    let entry = Array.from(records.values()).find((record) => record.input?.name === name2 && (root === document || root.contains(record.element)));
-    if (entry) {
-      entry.instance.setValue(value2), entry.input.type === "hidden" && (entry.input.value = String(value2 ?? ""));
-      return;
-    }
-    let input3 = root.querySelector(`[name="${CSS.escape(name2)}"]`);
-    input3 && (input3.value = value2 ?? "");
-  }
-  function mountProgress(container) {
-    if (container)
-      return destroyWithin(container), container.replaceChildren(), progressComponent = new Progress({ value: 0, max: 100, showText: !1 }), progressComponent.mount(container), track(progressComponent, "Progress"), progressComponent;
-  }
-  function setProgress(value2) {
-    progressComponent?.setValue(Number(value2) || 0);
-  }
-  function initializeUI() {
-    document.documentElement.lang = language === "zh-TW" ? "zh-Hant" : language, translateDOM(document.body), mountButtons(document.body), mountLanguageSelector(document.getElementById("languageControl")), window.addEventListener("pagehide", (event) => {
-      event.persisted || (destroyWithin(document.body), Notification.closeAll(), notification = null);
-    });
-  }
-
   // js/app-copy.js
+  init_bricks_ui();
   var messages = {
     cutInvalid: ["圖片分割線設定無效。請依序放置分割線，避免重疊或超出邊界。", "Invalid cuts. Use distinct positions inside the image in ascending order.", "画像の内側で重ならない位置に順番に線を設定してください。"],
     cutLimit: ["每張圖片最多可分割成 100 頁。", "Each image can produce up to 100 pages.", "画像 1 枚につき 100 ページまで分割できます。"],
@@ -48210,6 +48690,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     duplicatePage: ["頁碼 {page} 重複，請調整範圍。", "Page {page} is repeated. Adjust the range.", "{page} ページが重複しています。範囲を修正してください。"],
     watermarkImageError: ["請選擇浮水印圖片。", "Choose a watermark image.", "透かし画像を選択してください。"],
     watermarkSizeError: ["浮水印圖片請小於 20 MB。", "Use a watermark image smaller than 20 MB.", "透かし画像は 20 MB 未満にしてください。"],
+    attachmentSizeError: ["附加檔案請小於 20 MB。", "Use an attachment smaller than 20 MB.", "添付ファイルは 20 MB 未満にしてください。"],
     busy: ["請等待目前操作完成，或先取消。", "Wait for the current operation or cancel it first.", "現在の処理が終わるまで待つか、キャンセルしてください。"],
     processing: ["正在處理…", "Processing…", "処理中…"],
     cancelled: ["已取消處理，原始檔案仍保留。", "Cancelled. Your source files are preserved.", "キャンセルしました。元のファイルは保持されています。"],
@@ -48244,7 +48725,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return t("work." + key2, { page: message.match(/頁碼\s*(\d+)/)?.[1] || "" });
   }
 
+  // js/block-editor.js
+  init_bricks_ui();
+
   // js/block-copy.js
+  init_bricks_ui();
   var copy = {
     add: ["新增內容", "Add content", "内容を追加"],
     mode: ["編輯原有區塊", "Edit existing blocks", "既存のブロックを編集"],
@@ -48303,6 +48788,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   for (let [i, lang] of ["zh-TW", "en", "ja"].entries())
     registerMessages(lang, "blocks", Object.fromEntries(Object.entries(copy).map(([key2, labels3]) => [key2, labels3[i]])));
   var tr = (key2, params) => t("blocks." + key2, params);
+
+  // js/block-writer.js
+  init_bricks_ui();
 
   // js/translation-native.js
   var stale = /* @__PURE__ */ new WeakMap(), sha = async (bytes2) => Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bytes2)), (v) => v.toString(16).padStart(2, "0")).join(""), requireSafe = (value2) => {
@@ -49211,8 +49699,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function asColor(root, id2, key2, value2, update) {
     let group3 = node(root, "div", "block-field");
     label(group3, id2, key2);
-    let input3 = node(group3, "input");
-    input3.id = "block" + id2, input3.type = "color", input3.value = value2, input3.oninput = () => update(input3.value);
+    let input3 = mountComponent("ColorPicker", group3, { controlOnly: !0, value: value2 }).element;
+    input3.id = "block" + id2, input3.oninput = () => update(input3.value);
   }
   function pin(item, box3, page2) {
     let { x, y, width: width2, height: height2 } = box3;
@@ -49408,8 +49896,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         });
       } else {
         label(detail, "Image", "pick");
-        let picker = node(detail, "input");
-        picker.id = "blockImage", picker.type = "file", picker.accept = "image/png,image/jpeg,.png,.jpg,.jpeg";
+        let picker = mountComponent("FileInput", detail, { accept: "image/png,image/jpeg,.png,.jpg,.jpeg" }).element;
+        picker.id = "blockImage";
         let name2 = node(detail, "span", "block-filename", draft.imageFile?.name || draft.fileName || "");
         picker.onchange = () => {
           picker.files[0] && (draft.imageFile = picker.files[0], name2.textContent = "", mark2());
@@ -49425,8 +49913,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         });
         fit2.selector.id = "blockFit", fit2.selector.setAttribute("aria-label", tr("fit"));
       }
-      let placement = node(root, "details", "block-placement");
-      node(placement, "summary", "", tr("bounds"));
+      let placement = mountComponent("Disclosure", root, { summary: tr("bounds") }).element;
+      placement.classList.add("block-placement");
       let coords3 = node(placement, "div", "block-grid");
       for (let k of keys) fields3[k] = asNumber(
         coords3,
@@ -49574,6 +50062,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       discard: () => notify(tr("discard"))
     };
   }
+
+  // js/image-cuts.js
+  init_bricks_ui();
 
   // js/image-gaps.js
   var difference = (pixels2, i, j) => Math.max(
@@ -49835,6 +50326,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let input3 = controls.position.input;
       input3.min = a, input3.max = b, input3.step = 1, controls.position.setValue(String(coords3(dir)[i]));
     }
+    let handles = /* @__PURE__ */ new WeakMap();
     function draw2() {
       if (!loaded) return;
       let { width: width2, height: height2 } = view, layer = find("Lines"), cells = find("Cells"), start2 = offset();
@@ -49843,11 +50335,21 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       for (let dir of ["y", "x"])
         coords3(dir).forEach((v, i) => {
           let key2 = dir + i, line = existing.get(key2);
-          line || (line = document.createElement("div"), line.tabIndex = 0, line.dataset.cutLine = dir, line.dataset.index = i, line.setAttribute("role", "slider"), line.setAttribute("aria-orientation", dir === "x" ? "horizontal" : "vertical"), line.setAttribute("aria-label", tr2("line", { axis: tr2(axisName(dir)), n: i + 1 })), line.append(document.createElement("i")), layer.append(line)), existing.delete(key2);
+          if (!line) {
+            let handle = mountComponent("Slider", layer, {
+              handleOnly: !0,
+              orientation: dir === "x" ? "horizontal" : "vertical",
+              label: tr2("line", { axis: tr2(axisName(dir)), n: i + 1 }),
+              unit: " px",
+              keyboard: !1
+            });
+            line = handle.element, handles.set(line, handle), line.dataset.cutLine = dir, line.dataset.index = i, line.append(document.createElement("i"));
+          }
+          existing.delete(key2);
           let [a, b] = bounds3(dir, i);
-          line.classList.toggle("chosen", selected2?.dir === dir && selected2.i === i), line.setAttribute("aria-valuemin", a), line.setAttribute("aria-valuemax", b), line.setAttribute("aria-valuenow", v), line.setAttribute("aria-valuetext", v + " px"), line.style[dir === "x" ? "left" : "top"] = 100 * v / size3(dir) + "%";
+          line.classList.toggle("chosen", selected2?.dir === dir && selected2.i === i), handles.get(line).setBounds(a, b, v), line.style[dir === "x" ? "left" : "top"] = 100 * v / size3(dir) + "%";
         });
-      for (let orphan of existing.values()) orphan.remove();
+      for (let orphan of existing.values()) destroyWithin(orphan, !0);
       (cells.childElementCount !== view.regions.length || cells.dataset.start !== String(start2)) && (destroyWithin(cells), cells.replaceChildren(), cells.dataset.start = String(start2), view.regions.forEach((_, index) => {
         let cell = document.createElement("div"), n2 = start2 + index + 1, badge = mountComponent("BasicButton", cell, {
           type: "custom",
@@ -49862,7 +50364,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }));
       for (let [index, region2] of view.regions.entries()) {
         let cell = cells.children[index];
-        cell.style.cssText = "left:" + region2.x / width2 * 100 + "%;top:" + region2.y / height2 * 100 + "%;width:" + region2.width / width2 * 100 + "%;height:" + region2.height / height2 * 100 + "%";
+        Object.assign(cell.style, { left: region2.x / width2 * 100 + "%", top: region2.y / height2 * 100 + "%", width: region2.width / width2 * 100 + "%", height: region2.height / height2 * 100 + "%" });
       }
       position2(), summary(), refresh2();
     }
@@ -50006,7 +50508,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (!current) return;
       discardDrag(), detection(), file = current, activeId = file.id, selected2 = null, zoom = 1, loaded = !1, targetPage = 0, entries.has(file) || entries.set(file, { cuts: empty(), undo: [] }), layout2 = entries.get(file), controls.order.setValue(layout2.cuts.order), controls.source.setValue(activeId), summary(), refresh2(), message("load");
       let img = new Image(), stage2 = find("Stage");
-      stage2.hidden = !0, img.draggable = !1, img.alt = file.name, img.dataset.userContent = "", find("Bitmap").replaceChildren(img), find("Lines").replaceChildren(), destroyWithin(find("Cells")), find("Cells").replaceChildren(), img.onload = () => {
+      stage2.hidden = !0, img.draggable = !1, img.alt = file.name, img.dataset.userContent = "", find("Bitmap").replaceChildren(img), destroyWithin(find("Lines")), find("Lines").replaceChildren(), destroyWithin(find("Cells")), find("Cells").replaceChildren(), img.onload = () => {
         img !== find("Bitmap")?.firstChild || !enabled || (view = { width: img.naturalWidth, height: img.naturalHeight }, loaded = !0, message(), stage2.hidden = !1, scale(), find("Surface").scrollTo(0, 0), draw2());
       }, img.onerror = () => {
         img === find("Bitmap")?.firstChild && message("failed");
@@ -50016,7 +50518,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       pending2 = null, drag && (layout2.cuts = drag.before), drag = null;
     }
     function build() {
-      if (root.innerHTML = `
+      if (setHTML(root, `
       <div class="cut-head"><div id="imageCutsToggle"></div><span id="imageCutsCount" role="status"></span></div>
       <div id="imageCutsEditor" hidden>
         <div class="cut-nav" id="imageCutsNav">
@@ -50047,7 +50549,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         </div>
         <div class="cut-row cut-order"><span id="imageCutsOrderLabel"></span><div id="imageCutsOrder"></div></div>
         <p id="imageCutsMessage" class="help" role="status" hidden></p>
-      </div>`, controls.toggle = mountComponent("Checkbox", find("Toggle"), { checked: enabled, label: tr2("enable"), onChange: (checked) => {
+      </div>`), controls.toggle = mountComponent("Checkbox", find("Toggle"), { checked: enabled, label: tr2("enable"), onChange: (checked) => {
         enabled = checked, render(!0), changed(), controls.toggle.input.focus({ preventScroll: !0 });
       } }), controls.toggle.input.id = "imageCutsEnabled", find("Count").textContent = tr2(enabled ? "choose" : "intro"), !enabled || !state3.files.length) return;
       find("Editor").hidden = !1, find("Hint").textContent = tr2("place"), find("OrderLabel").textContent = tr2("order");
@@ -50092,6 +50594,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/scan-copy.js
+  init_bricks_ui();
   var copy2 = {
     series: ["連拍", "Multi-shot", "連続撮影"],
     snap: ["拍一頁", "Capture", "撮影"],
@@ -50177,21 +50680,23 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     registerMessages(locale, "scan", Object.fromEntries(Object.entries(copy2).map(([key2, row2]) => [key2, row2[i]])));
 
   // js/scan-boundary.js
-  var $ = (id2) => document.getElementById(id2), s = (key2, params) => t("scan." + key2, params), action = (key2) => '<button type="button" data-boundary="' + key2 + '" data-i18n="scan.' + key2 + '"></button>', actions = (keys5) => keys5.map(action).join(""), byKey = (key2) => $("scanPage").querySelector('[data-boundary="' + key2 + '"]'), strengths = [0.5, 0.75, 1];
+  init_bricks_ui();
+  init_tier();
+  var $ = (id2) => document.getElementById(id2), s = (key2, params) => t("scan." + key2, params), action = (key2) => '<b4a-slot component="BasicButton" data-boundary="' + key2 + '" data-i18n="scan.' + key2 + '"></b4a-slot>', actions = (keys5) => keys5.map(action).join(""), byKey = (key2) => $("scanPage").querySelector('[data-boundary="' + key2 + '"]'), strengths = [0.5, 0.75, 1];
   function boundaryControls() {
     return `
-  <div id="scanBoundary" class="scan-choice">${actions(["straight", "bend", "ai"])}</div>
+  <div id="scanBoundary" class="scan-choice">${hasModule("packs") ? actions(["straight", "bend", "ai"]) : actions(["straight", "bend", "ai"]).replace('data-boundary="ai"', 'data-boundary="ai" class="hidden" disabled')}</div>
   <div id="uvPanel" hidden>
     <div class="scan-uv-heading"><strong>UVDoc</strong>
       <a id="uvDownload" rel="noopener noreferrer" target="_blank" data-i18n="scan.download" hidden></a>
     </div>
     <p id="uvSummary"></p>
-    <input id="uvPack" hidden type="file" accept=".zip,application/zip">
+    <b4a-slot component="FileInput" id="uvPack" hidden accept=".zip,application/zip"></b4a-slot>
     <p role="status" id="uvStatus"></p>
-    <progress id="uvProgress" aria-labelledby="uvStatus" max="1" hidden></progress>
+    <b4a-slot component="Progress" id="uvProgress" aria-labelledby="uvStatus" max="1" hidden></b4a-slot>
     <div id="uvLevels" role="group" data-i18n-aria-label="scan.uvStrength" hidden>
       <span data-i18n="scan.uvStrength"></span>
-      ${strengths.map((k) => '<button type="button" data-level="' + k + '">' + Math.round(k * 100) + "%</button>").join("")}
+      ${strengths.map((k) => '<b4a-slot component="BasicButton" data-level="' + k + '">' + Math.round(k * 100) + "%</b4a-slot>").join("")}
     </div>
     <div class="scan-lock-actions">${actions(["loadUV", "uvRun", "uvCompare", "uvResume", "uvUndo", "uvCancel"])}</div>
   </div>`;
@@ -50341,6 +50846,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/scan-book-copy.js
+  init_bricks_ui();
   var words = {
     live: ["即時翻書掃描", "Scan a book live", "本を連続撮影"],
     import: ["匯入影片", "Import video", "動画を選択"],
@@ -50402,6 +50908,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   };
   for (let [i, locale] of ["zh-TW", "en", "ja"].entries())
     registerMessages(locale, "book", Object.fromEntries(Object.entries(words).map(([k, v]) => [k, v[i]])));
+
+  // js/scan-book.js
+  init_bricks_ui();
 
   // js/scan-video-engine.js
   function check2(signal) {
@@ -50914,7 +51423,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/scan-book.js
-  var msg = (key2, params) => t("book." + key2, params), button2 = (key2) => '<button type="button" data-book="' + key2 + '" data-i18n="book.' + key2 + '"></button>', buttons = (...keys5) => keys5.map(button2).join("");
+  var msg = (key2, params) => t("book." + key2, params), button2 = (key2) => '<b4a-slot component="BasicButton" data-book="' + key2 + '" data-i18n="book.' + key2 + '"></b4a-slot>', buttons = (...keys5) => keys5.map(button2).join("");
   function clock(sec) {
     let cs = Math.round(sec * 100);
     return Math.floor(cs / 6e3) + ":" + (cs % 6e3 / 100).toFixed(2).padStart(5, "0");
@@ -50922,7 +51431,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   var selected = (p) => p.pick < 0 ? p : p.frames[p.pick], initial = () => ({ split: !1, spine: 50, rtl: !1 }), makePage = (p, settings) => ({ ...p, ...settings, pick: -1 }), budget = 180 * 1048576, size = (p) => Array.from(/* @__PURE__ */ new Set([p.image, ...p.frames.map((f2) => f2.image)])).reduce((sum, b) => sum + b.size, 0);
   function bookInputs() {
     return `<div class="book-inputs">${buttons("live", "import")}
-    <input id="bookFile" type="file" accept="video/*,.mp4,.webm,.mov" hidden>
+    <b4a-slot component="FileInput" id="bookFile" accept="video/*,.mp4,.webm,.mov" hidden></b4a-slot>
   </div>
   <p class="book-hint" data-i18n="book.intro"></p>`;
   }
@@ -50930,7 +51439,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return `<header><h2 id="bookTitle"></h2>${button2("cancel")}</header>
     <div class="book-body">
       <div class="book-summary"><strong id="bookStatus" role="status"></strong><span id="bookCount"></span></div>
-      <progress id="bookProgress" max="1" aria-labelledby="bookStatus"></progress>
+      <b4a-slot component="Progress" id="bookProgress" max="1" aria-labelledby="bookStatus"></b4a-slot>
       <div class="book-layout">
         <div id="bookStage">
           <video muted playsinline preload="auto" disablepictureinpicture></video>
@@ -50943,7 +51452,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           <div class="scan-choice">${buttons("single", "both")}</div>
           <div id="bookSplit" hidden>
             <label for="bookSpine"><span data-i18n="book.spine"></span><output id="bookPos"></output></label>
-            <input type="range" min="15" max="85" id="bookSpine">
+            <b4a-slot component="Slider" min="15" max="85" id="bookSpine"></b4a-slot>
             <div class="book-order"><span id="bookOrder"></span><label for="bookRtl" data-i18n="book.rtl"></label></div>
           </div>
           <div class="book-row">${buttons("all", "remove")}</div>
@@ -50951,7 +51460,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       </div>
       <div id="bookTimeline" hidden>
         <label for="bookTime"><span data-i18n="book.time"></span><output id="bookStamp"></output></label>
-        <input id="bookTime" type="range" min="0" step="0.02">
+        <b4a-slot component="Slider" id="bookTime" min="0" step="0.02"></b4a-slot>
         <div class="book-row">${buttons("back", "replace", "insert")}</div>
       </div>
       <p id="bookHelp"></p>
@@ -50976,8 +51485,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   }
   function mountBook(root, add, available, enabled) {
-    let dialog = document.createElement("dialog");
-    dialog.id = "scanBook", dialog.setAttribute("aria-labelledby", "bookTitle"), root.append(dialog), setHTML(dialog, markup());
+    let dialog = mountComponent("NativeDialog", root).element;
+    dialog.id = "scanBook", dialog.setAttribute("aria-labelledby", "bookTitle"), setHTML(dialog, markup());
     let $9 = (id2) => document.getElementById("book" + id2), btn2 = (key2) => root.querySelector('[data-book="' + key2 + '"]'), video = dialog.querySelector("video"), paper = $9("Paper"), image2 = $9("Frame"), privacy = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open", canSeek = () => video.readyState >= 1 && !!video.videoWidth && Number.isFinite(video.duration) && video.duration > 0, job, valid2 = (s3) => !!s3 && s3 === job && dialog.open && privacy(), active2 = () => job.pages[job.index], order = mountComponent("Checkbox", $9("Order"), { checked: !1, onChange: (checked) => {
       job && active2() && (active2().rtl = checked);
     } });
@@ -51216,16 +51725,17 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/scan-camera.js
+  init_bricks_ui();
   function mountCamera(dialog, add, remainingBytes) {
     let text5 = (key2, params) => t("scan." + key2, params);
     setHTML(dialog, `
     <div class="scan-camera-head"><h2 id="cameraHeading" data-i18n="scan.series"></h2>
-      <button data-action="close" data-i18n="work.cancel"></button></div>
+      <b4a-slot component="BasicButton" data-action="close" data-i18n="work.cancel"></b4a-slot></div>
     <video autoplay playsinline muted></video>
     <div class="scan-capture">
-      <button data-action="undo" data-i18n="scan.undo"></button>
-      <button data-action="snap" data-i18n="scan.snap"></button>
-      <button data-action="done" data-i18n="scan.done"></button>
+      <b4a-slot component="BasicButton" data-action="undo" data-i18n="scan.undo"></b4a-slot>
+      <b4a-slot component="BasicButton" data-action="snap" data-i18n="scan.snap"></b4a-slot>
+      <b4a-slot component="BasicButton" data-action="done" data-i18n="scan.done"></b4a-slot>
     </div>
     <p role="status"></p>`);
     let video = dialog.querySelector("video"), button7 = (name2) => dialog.querySelector('[data-action="' + name2 + '"]'), session;
@@ -51311,11 +51821,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/scan-editor.js
+  init_bricks_ui();
   var s2 = (key2, values) => t("scan." + key2, values), frame2 = () => [[0, 0], [1, 0], [1, 1], [0, 1]], filters = ["original", "enhance", "gray", "bw"], handlesByName = ["tl", "tr", "br", "bl", "top", "right", "bottom", "left"];
   function coords(file) {
     return file.scan.points.concat(file.scan.edges || []);
   }
-  var clamp6 = (n2) => Math.min(1, Math.max(0, n2)), button3 = (key2) => '<button type="button" data-scan="' + key2 + '" data-i18n="scan.' + key2 + '"></button>', group = (keys5) => keys5.map(button3).join("");
+  var clamp6 = (n2) => Math.min(1, Math.max(0, n2)), button3 = (key2) => '<b4a-slot component="BasicButton" data-scan="' + key2 + '" data-i18n="scan.' + key2 + '"></b4a-slot>', group = (keys5) => keys5.map(button3).join("");
   async function photo(file, edge = 1200) {
     let image2 = new Image();
     image2.src = file.url, await image2.decode();
@@ -51330,12 +51841,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let $9 = (id3) => document.getElementById(id3), root = $9("scanEditor"), command = (key2) => root.querySelector('[data-scan="' + key2 + '"]'), active2 = () => state3.files.find((f2) => f2.id === id2), id2, source, renderJob, detectJob, drag, replaceId, loading, mode = "raw", automatic = !0;
     setHTML(root, `
     <div class="scan-inputs">${group(["camera", "series", "album"])}
-      <input id="scanCamera" type="file" accept="image/jpeg,image/png" capture="environment" hidden>
+      <b4a-slot component="FileInput" id="scanCamera" accept="image/jpeg,image/png" capture="environment" hidden></b4a-slot>
     </div>
     ${bookInputs()}
     <div class="scan-auto"><span id="scanAuto"></span><label for="scanAutoInput" data-i18n="scan.auto"></label></div>
     <div id="scanBusy" hidden>
-      <span role="status" id="scanLoading"></span><progress id="scanProgress" max="1" aria-labelledby="scanLoading"></progress>
+      <span role="status" id="scanLoading"></span><b4a-slot component="Progress" id="scanProgress" max="1" aria-labelledby="scanLoading"></b4a-slot>
       ${button3("stop")}
     </div>
     <div id="scanPage" hidden>
@@ -51346,7 +51857,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       ${boundaryControls()}
       <div id="scanStage">
         <div id="scanSheet"><canvas id="scanSurface"></canvas>
-          ${handlesByName.map((key2, i) => '<button data-handle="' + i + '" type="button" data-i18n-aria-label="scan.' + key2 + '" aria-describedby="scanHelp"></button>').join("")}
+          ${handlesByName.map((key2, i) => '<b4a-slot component="BasicButton" data-handle="' + i + '" type="button" data-i18n-aria-label="scan.' + key2 + '" aria-describedby="scanHelp"></b4a-slot>').join("")}
         </div>
         <canvas id="scanLens" width="192" height="192" hidden aria-hidden="true"></canvas>
       </div>
@@ -51359,8 +51870,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       <div class="scan-order">${group(["earlier", "later", "retake", "remove"])}</div>
       ${button3("all")}
     </div>`);
-    let camera = document.createElement("dialog");
-    camera.id = "scanLive", camera.setAttribute("aria-labelledby", "cameraHeading"), root.append(camera);
+    let camera = mountComponent("NativeDialog", root).element;
+    camera.id = "scanLive", camera.setAttribute("aria-labelledby", "cameraHeading");
     let begin = mountCamera(camera, add, () => 200 * 1048576 - state3.files.reduce((n2, f2) => n2 + f2.bytes.length, 0)), book = mountBook(root, add, () => 200 * 1048576 - state3.files.reduce((sum, f2) => sum + f2.bytes.length, 0), () => !root.hidden && !busy());
     command("series").hidden = !navigator.mediaDevices?.getUserMedia;
     let toggle = mountComponent("Checkbox", $9("scanAuto"), { checked: !0, onChange: (value2) => {
@@ -51442,7 +51953,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       path.closePath();
       let mask = new Path2D(path);
-      mask.rect(0, 0, w8, h2), ctx.fillStyle = "rgba(4,21,27,.58)", ctx.fill(mask, "evenodd"), ctx.lineWidth = 2.4 * w8 / Math.max(1, sheet2.clientWidth), ctx.strokeStyle = f2.scanLocked ? "#f4bd55" : "#00bda1", ctx.stroke(path);
+      mask.rect(0, 0, w8, h2), ctx.fillStyle = themeValue("bg-overlay"), ctx.fill(mask, "evenodd"), ctx.lineWidth = 2.4 * w8 / Math.max(1, sheet2.clientWidth), ctx.strokeStyle = f2.scanLocked ? themeValue("amber-400") : themeValue("teal-400"), ctx.stroke(path);
       let values = coords(f2);
       handles().forEach((b, i) => {
         if (!values[i]) return;
@@ -51526,7 +52037,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let lens = $9("scanLens");
       lens.hidden = !1, lens.width = 192, lens.style.left = u > 0.5 ? "10px" : "auto", lens.style.right = u > 0.5 ? "auto" : "10px";
       let ctx = lens.getContext("2d"), k = 3 * rect3.width / source.width;
-      ctx.fillStyle = "#163137", ctx.fillRect(0, 0, 192, 192), ctx.drawImage(source, 96 - u * source.width * k, 96 - v * source.height * k, source.width * k, source.height * k), ctx.fillStyle = "#00bda1", ctx.fillRect(95, 0, 2, 192), ctx.fillRect(0, 95, 192, 2);
+      ctx.fillStyle = themeValue("blue-grey-900"), ctx.fillRect(0, 0, 192, 192), ctx.drawImage(source, 96 - u * source.width * k, 96 - v * source.height * k, source.width * k, source.height * k), ctx.fillStyle = themeValue("teal-400"), ctx.fillRect(95, 0, 2, 192), ctx.fillRect(0, 95, 192, 2);
     });
     function finish(e) {
       if (!drag || drag.pointer !== e.pointerId) return;
@@ -51603,6 +52114,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     };
   }
 
+  // js/desk.js
+  init_bricks_ui();
+
   // js/tool-icons.js
   var box2 = (x, y, w8, h2, r = 1.5) => `M${x + r} ${y}h${w8 - 2 * r}q${r} 0 ${r} ${r}v${h2 - 2 * r}q0 ${r} -${r} ${r}h-${w8 - 2 * r}q-${r} 0 -${r} -${r}v-${h2 - 2 * r}q0 -${r} ${r} -${r}Z`, ring = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${r * 2} 0a${r} ${r} 0 1 0 -${r * 2} 0Z`, sheet = "M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2ZM14 2v5h5", stack = box2(7, 6, 13, 15, 2) + "M4 17V5q0-2 2-2h10", lock = box2(4.5, 10, 15, 11, 2) + "M12 14.5V17", guard = "M12 2 20 5v6c0 5-3.6 8.6-8 11-4.4-2.4-8-6-8-11V5Z", picture = "M3 15 8 10l5 5 3-3 5 5" + ring(15.5, 8, 1.2), brackets = "M3 8V5q0-2 2-2h3M16 3h3q2 0 2 2v3M21 16v3q0 2-2 2h-3M8 21H5q-2 0-2-2v-3", out = "M15 16h7m-3.3-3.3L22 16l-3.3 3.3", into = "M22 16h-7m3.3-3.3L15 16l3.3 3.3", page = "M16 10V7l-5-5H5q-2 0-2 2v16q0 2 2 2h10M11 2v5h5", documentMark = page + "M6.5 10.5h6M6.5 14h4M6.5 17.5h3", tableMark = page + "M6 10.5h6.2v7H6ZM6 14h6.2M9.1 10.5v7", slideMark = page + "M6 10h6.5v5H6ZM9.25 15v2.5M6.75 19l2.5-1.5 2.5 1.5", imageMark = "M20 10V6q0-2-2-2H5q-2 0-2 2v12q0 2 2 2h7M3 15l4-4 4 4M10 14l3-3 1 1" + ring(10.5, 8, 1.1), paths = Object.freeze({
     merge: stack + "M10.5 13.5h6M13.5 10.5v6",
@@ -51621,6 +52135,16 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     crop: "M6 2v14q0 2 2 2h14M2 6h14q2 0 2 2v14M21 3l-3.5 3.5",
     edit: "M13 3H6q-2 0-2 2v14q0 2 2 2h12q2 0 2-2v-6M9 16l1-4L19 3l3 3-9 9ZM16.5 5.5l3 3",
     sign: "M2 17c6-1 12-13 8-14S5 19 9 17c2-1 3-6 4-5s-1 5 1 5 3-4 4-2 2 1 4 0M4 21h16",
+    redact: "M4 4h16M4 8h16M4 20h16" + box2(7, 11.5, 10, 5, 1) + "M4 14h2M18 14h2",
+    optimize: sheet + "M12 10v8M9 15l3 3 3-3M9 11h6",
+    metadata: sheet + "M8 11h3M8 14h8M8 17h6" + ring(15, 11, 1.2),
+    sanitize: guard + "M8.5 12l2.5 2.5 4.5-5",
+    bookmarks: "M7 3h10q2 0 2 2v16l-7-4-7 4V5q0-2 2-2ZM9 8h6M9 11h4",
+    attachments: "M20 11.5 12.5 19a5 5 0 0 1-7-7L13 4.5a3.3 3.3 0 0 1 4.7 4.7l-7.4 7.4a1.6 1.6 0 0 1-2.3-2.3L15 7.3",
+    layout: box2(2, 4, 20, 16, 2) + "M12 4v16M2 12h20",
+    resize: box2(3, 7, 12, 14, 1.5) + "M15 3h6v6M21 3l-7 7",
+    "blank-pages": box2(5, 2, 14, 20, 2) + "M9 10l6 6M15 10l-6 6",
+    pdfa: sheet + "M8.5 18l3.5-8 3.5 8M10 15h4",
     "redact-raster": "M4 4h10M4 8h16M4 20h12" + box2(3, 11.5, 18, 5, 1) + "M6 14h12",
     repair: "M20.8 6.5a6 6 0 0 1-7.7 7.7l-6.2 6.2a2.4 2.4 0 0 1-3.4-3.4l6.2-6.2A6 6 0 0 1 17.5 3l-4.1 4.1 3.4 3.4Z",
     compare: "M9 4H5q-2 0-2 2v12q0 2 2 2h4M15 4h4q2 0 2 2v12q0 2-2 2h-4M12 2v20M6 9h3M6 13h2M15 9h2M15 13h3",
@@ -51667,7 +52191,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let ctx = node4.getContext("2d");
     if (!ctx) return;
     let name2 = node4.dataset.icon;
-    ctx.setTransform(node4.width / 24, 0, 0, node4.height / 24, 0, 0), ctx.clearRect(0, 0, 24, 24), ctx.lineWidth = 1.7, ctx.lineCap = ctx.lineJoin = "round", ctx.strokeStyle = node4.isConnected && getComputedStyle(node4).color || "#006b60", ctx.stroke(new Path2D(Object.hasOwn(paths, name2) ? paths[name2] : sheet));
+    ctx.setTransform(node4.width / 24, 0, 0, node4.height / 24, 0, 0), ctx.clearRect(0, 0, 24, 24), ctx.lineWidth = 1.7, ctx.lineCap = ctx.lineJoin = "round", ctx.strokeStyle = getComputedStyle(node4.isConnected ? node4 : document.documentElement).color, ctx.stroke(new Path2D(Object.hasOwn(paths, name2) ? paths[name2] : sheet));
   }
   function icon(name2) {
     let node4 = document.createElement("canvas");
@@ -51678,6 +52202,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/desk.js
+  init_tool_config();
   var el2 = (id2) => document.getElementById(id2), shortList = ["merge", "split", "compress", "ocr", "images", "pdf-docx"], visibleTools = [...toolDefinitions].sort((a, b) => (shortList.includes(a.id) ? shortList.indexOf(a.id) : shortList.length) - (shortList.includes(b.id) ? shortList.indexOf(b.id) : shortList.length));
   function drawTool(component, tool) {
     let card = component.element;
@@ -51699,32 +52224,32 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function pipeline() {
     let canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-hidden", "true"), canvas.className = "flow-picture", canvas.width = 1020, canvas.height = 456;
+    canvas.setAttribute("aria-hidden", "true"), canvas.dataset.theme = document.documentElement.dataset.theme || "", canvas.className = "flow-picture", canvas.width = 1020, canvas.height = 456;
     let c = canvas.getContext("2d");
     if (!c) return canvas;
     c.scale(2.4, 2.4);
     let round2 = (x, y, w8, h2, r, color3) => {
       c.fillStyle = color3, c.beginPath(), c.roundRect(x, y, w8, h2, r), c.fill();
     }, shade = () => {
-      c.shadowColor = "rgba(0,25,22,.28)", c.shadowBlur = 34, c.shadowOffsetY = 19;
+      c.shadowColor = themeValue("bg-overlay-soft"), c.shadowBlur = 34, c.shadowOffsetY = 19;
     }, turn = (x, y, a, draw2) => {
       c.save(), c.translate(x, y), c.rotate(a), draw2(), c.restore();
     };
-    c.lineCap = "round", c.lineJoin = "round", c.save(), c.strokeStyle = "rgba(163,242,214,.67)", c.lineWidth = 1.4, c.setLineDash([3, 6]), c.beginPath(), c.moveTo(-20, 160), c.bezierCurveTo(62, 169, 9, 21, 125, 56), c.bezierCurveTo(302, 110, 246, 190, 362, 112), c.quadraticCurveTo(395, 79, 444, 86), c.stroke(), c.restore(), turn(211, 93, 0.25, () => {
-      shade(), round2(-42, -67, 111, 132, 9, "#66bca6");
+    c.lineCap = "round", c.lineJoin = "round", c.save(), c.strokeStyle = themeValue("teal-200"), c.lineWidth = 1.4, c.setLineDash([3, 6]), c.beginPath(), c.moveTo(-20, 160), c.bezierCurveTo(62, 169, 9, 21, 125, 56), c.bezierCurveTo(302, 110, 246, 190, 362, 112), c.quadraticCurveTo(395, 79, 444, 86), c.stroke(), c.restore(), turn(211, 93, 0.25, () => {
+      shade(), round2(-42, -67, 111, 132, 9, themeValue("teal-300"));
     }), turn(152, 94, -0.33, () => {
-      shade(), round2(-51, -60, 105, 128, 9, "#a1e3cc");
+      shade(), round2(-51, -60, 105, 128, 9, themeValue("teal-200"));
     }), turn(183, 94, -0.09, () => {
-      c.save(), shade(), c.fillStyle = "#fff", c.beginPath(), c.moveTo(-46, -68), c.lineTo(30, -68), c.lineTo(55, -43), c.lineTo(55, 59), c.arcTo(55, 68, 46, 68, 9), c.lineTo(-46, 68), c.arcTo(-55, 68, -55, 59, 9), c.lineTo(-55, -59), c.arcTo(-55, -68, -46, -68, 9), c.fill(), c.restore(), c.beginPath(), c.moveTo(30, -68), c.lineTo(30, -51), c.quadraticCurveTo(30, -43, 38, -43), c.lineTo(55, -43), c.fillStyle = "#c9e2dc", c.fill(), round2(-67, -48, 55, 27, 5, "#e76746"), c.fillStyle = "white", c.font = "bold 15px Arial", c.fillText("PDF", -55, -29), round2(-39, -7, 48, 6, 3, "#417269");
-      for (let [i, w8] of [78, 77, 54].entries()) round2(-39, 9 + i * 10, w8, 4, 2, "#c4d5d1");
-      for (let [i, h2] of [10, 18, 14, 23, 32].entries()) round2(-38 + i * 12, 55 - h2, 8, h2, 1.7, i === 4 ? "#008376" : "#7bcbb8");
+      c.save(), shade(), c.fillStyle = themeValue("paper"), c.beginPath(), c.moveTo(-46, -68), c.lineTo(30, -68), c.lineTo(55, -43), c.lineTo(55, 59), c.arcTo(55, 68, 46, 68, 9), c.lineTo(-46, 68), c.arcTo(-55, 68, -55, 59, 9), c.lineTo(-55, -59), c.arcTo(-55, -68, -46, -68, 9), c.fill(), c.restore(), c.beginPath(), c.moveTo(30, -68), c.lineTo(30, -51), c.quadraticCurveTo(30, -43, 38, -43), c.lineTo(55, -43), c.fillStyle = themeValue("teal-100"), c.fill(), round2(-67, -48, 55, 27, 5, themeValue("red-600")), c.fillStyle = themeValue("paper"), c.font = "bold " + themeValue("font-size-lg") + " " + themeValue("font-family"), c.fillText("PDF", -55, -29), round2(-39, -7, 48, 6, 3, themeValue("teal-800"));
+      for (let [i, w8] of [78, 77, 54].entries()) round2(-39, 9 + i * 10, w8, 4, 2, themeValue("blue-grey-100"));
+      for (let [i, h2] of [10, 18, 14, 23, 32].entries()) round2(-38 + i * 12, 55 - h2, 8, h2, 1.7, i === 4 ? themeValue("teal-700") : themeValue("teal-300"));
     }), turn(259, 130, 0, () => {
-      c.save(), shade(), round2(-26, -26, 52, 52, 26, "#b8f4ca"), c.restore(), c.strokeStyle = "#085948", c.lineWidth = 4, c.beginPath(), c.moveTo(-10, 1), c.lineTo(-3, 8), c.lineTo(11, -8), c.stroke();
+      c.save(), shade(), round2(-26, -26, 52, 52, 26, themeValue("green-100")), c.restore(), c.strokeStyle = themeValue("teal-900"), c.lineWidth = 4, c.beginPath(), c.moveTo(-10, 1), c.lineTo(-3, 8), c.lineTo(11, -8), c.stroke();
     }), turn(330, 51, 0.11, () => {
-      c.save(), shade(), round2(-21, -21, 42, 42, 11, "#d9faed"), c.restore(), c.lineWidth = 2.2, c.strokeStyle = "#086456", c.beginPath(), c.moveTo(-9, -8), c.lineTo(-9, 3), c.quadraticCurveTo(-9, 8, -3, 8), c.lineTo(7, 8), c.moveTo(-9, -1), c.lineTo(-4, -1), c.quadraticCurveTo(0, -1, 0, -6), c.lineTo(0, -8), c.lineTo(8, -8), c.stroke();
-      for (let [x, y] of [[-9, -8], [8, 8], [8, -8]]) round2(x - 3, y - 3, 6, 6, 2, "#086456");
+      c.save(), shade(), round2(-21, -21, 42, 42, 11, themeValue("teal-50")), c.restore(), c.lineWidth = 2.2, c.strokeStyle = themeValue("teal-800"), c.beginPath(), c.moveTo(-9, -8), c.lineTo(-9, 3), c.quadraticCurveTo(-9, 8, -3, 8), c.lineTo(7, 8), c.moveTo(-9, -1), c.lineTo(-4, -1), c.quadraticCurveTo(0, -1, 0, -6), c.lineTo(0, -8), c.lineTo(8, -8), c.stroke();
+      for (let [x, y] of [[-9, -8], [8, 8], [8, -8]]) round2(x - 3, y - 3, 6, 6, 2, themeValue("teal-800"));
     });
-    for (let [x, y] of [[89, 153], [280, 28], [365, 123], [54, 70]]) round2(x, y, 6, 6, 3, "#9ae8bf");
+    for (let [x, y] of [[89, 153], [280, 28], [365, 123], [54, 70]]) round2(x, y, 6, 6, 3, themeValue("teal-100"));
     return canvas;
   }
   function addGraphics() {
@@ -51738,8 +52263,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       [el2("privacyOpen"), "privacy"]
     ])
       node4 && !node4.querySelector(".desk-icon") && node4.prepend(icon(name2));
-    let studio = el2("studioLaunch");
-    if (!studio.querySelector(".flow-picture")) {
+    let studio = el2("studioLaunch"), drawing = studio.querySelector(".flow-picture");
+    if (drawing && drawing.dataset.theme !== theme3 && drawing.replaceWith(pipeline()), !drawing) {
       studio.append(pipeline());
       for (let [id2, name2] of [["new", "workflow"], ["forms", "fields"], ["terms", "dictionary"]])
         studio.querySelector('[data-flow="' + id2 + '"]')?.prepend(icon(name2));
@@ -51753,6 +52278,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/workroom.js
+  init_bricks_ui();
   function initWorkroom() {
     let room = document.getElementById("workspace"), find2 = (selector) => room.querySelector(selector), title = find2("#workTitle"), picker = find2("#fileInput"), target = find2("#dropzone");
     target.setAttribute("aria-labelledby", "uploadTitle"), target.setAttribute("aria-describedby", "fileHint"), picker.tabIndex = -1;
@@ -51781,6 +52307,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/translation-copy.js
+  init_bricks_ui();
   var lensCopy = {
     lensSave: ["下載譯文 PDF", "Download translated PDF", "翻訳 PDF を保存"],
     lensName: ["翻譯透視鏡", "Translation lens", "翻訳レンズ"],
@@ -52055,6 +52582,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   };
   for (let [i, locale] of ["zh-TW", "en", "ja"].entries())
     registerMessages(locale, "trans", Object.fromEntries(Object.entries(copy4).map(([k, v]) => [k, v[i]])));
+
+  // js/translation-desk.js
+  init_bricks_ui();
+
+  // js/translation-protection.js
+  init_bricks_ui();
 
   // js/translation-crypto.js
   var magic = new TextEncoder().encode("P4A-ENC"), version = 1, saltStart = magic.length + 1, ivStart = saltStart + 16, headerSize = ivStart + 12, tagSize = 16, maxArchive = 96 * 1024 * 1024 + 4096, keys2 = /* @__PURE__ */ new WeakMap();
@@ -53321,7 +53854,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     <bdi id="mtProjectName" translate="no" data-user-content></bdi>
     ${projectControls(btn2)}
     <small id="mtProjectNote"></small>
-    <input type="file" id="mtProject" hidden accept=".p4a,application/zip">
+    <b4a-slot component="FileInput" id="mtProject" hidden accept=".p4a,application/zip"></b4a-slot>
   </div>
   ${protectionMarkup(btn2)}
   <section id="mtReplace" hidden aria-labelledby="mtReplaceLabel">
@@ -53335,7 +53868,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     <div id="mtLibraryWorkspace">
       <section id="mtShelf">
         <div class="mt-actions">${btn2("libraryImport")}${btn2("libraryExport")}</div>
-        <input type="file" id="mtLibraryFile" hidden accept=".json,application/json">
+        <b4a-slot component="FileInput" id="mtLibraryFile" hidden accept=".json,application/json"></b4a-slot>
         <small data-i18n="trans.libraryNote"></small>
         <div id="mtFilter"></div><div id="mtEntries"></div>
         ${btn2("moreEntries")}
@@ -53369,7 +53902,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function projectDesk(s3, { command, work, page: page2, current, dialog, refresh: refresh2, status: status2, download: download3, names: names2 }) {
     let pending2 = null, library = !1, fields3, kind = "term", scope = "current", selected2 = null, undo = null, deleted = null, plan = null, matches2 = 0, shown = 0, filtered = [], last = null, here = () => current(s3), route = () => ({ from: s3.from, to: s3.to }), sameRoute = (e) => e.from === s3.from && e.to === s3.to, on = (key2, checked) => command(key2).setAttribute("aria-pressed", String(checked)), go = (id2) => $3(id2).scrollIntoView({ block: "nearest", behavior: "instant" }), memory = (source, target) => upsertEntry(s3.library, { ...route(), kind: "memory", source, target });
     function clearPlan() {
-      plan = null, matches2 = 0, $3("Matches").replaceChildren(), $3("MatchCount").textContent = $3("Skip").textContent = "", command("applyMatches").hidden = command("moreMatches").hidden = !0;
+      plan = null, matches2 = 0, destroyWithin($3("Matches")), $3("Matches").replaceChildren(), $3("MatchCount").textContent = $3("Skip").textContent = "", command("applyMatches").hidden = command("moreMatches").hidden = !0;
     }
     function clearLibraryView() {
       if (clearPlan(), destroyWithin($3("Entries")), $3("Entries").replaceChildren(), filtered = [], shown = 0, fields3) {
@@ -53494,12 +54027,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let { page: page3, index, before, after } = plan.changes[matches2], row2 = document.createElement("div");
         if (row2.dataset.match = matches2, row2.append(textElement("strong", s3.preserve ? w2("regionPage", { i: page3 + 1, j: index + 1 }) : w2("page", { i: page3 + 1, n: s3.pages.length }))), before.length + after.length <= 92) excerpt(row2, (before || "—") + " → " + after);
         else {
-          let box3 = document.createElement("details"), offset = 0;
+          let offset = 0;
           for (; offset < before.length && before[offset] === after[offset]; ) offset++;
-          let context2 = (text5) => (offset > 20 ? "…" : "") + text5.slice(Math.max(0, offset - 20), offset + 32) + (text5.length > offset + 32 ? "…" : "");
-          box3.append(textElement("summary", (context2(before) || "—") + " → " + context2(after))), box3.setAttribute("translate", "no"), box3.dataset.userContent = "", box3.addEventListener("toggle", () => {
+          let context2 = (text5) => (offset > 20 ? "…" : "") + text5.slice(Math.max(0, offset - 20), offset + 32) + (text5.length > offset + 32 ? "…" : ""), box3 = mountComponent("Disclosure", row2, { summary: (context2(before) || "—") + " → " + context2(after) }).element;
+          box3.setAttribute("translate", "no"), box3.dataset.userContent = "", box3.addEventListener("toggle", () => {
             box3.open && box3.childElementCount === 1 && box3.append(textElement("p", before || "—"), textElement("p", after));
-          }), row2.append(box3);
+          });
         }
         $3("Matches").append(row2);
       }
@@ -53628,7 +54161,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return { action: action3, refresh: update, escape: escape2, invalidate, memory, vault };
   }
 
+  // js/translation-editor.js
+  init_bricks_ui();
+
   // js/translation-lens.js
+  init_bricks_ui();
   var modes = ["lensTranslation", "lensOriginal", "lensOcr", "lensCompare"], w3 = (key2) => t("trans." + key2), raw2 = (b) => b.ocrText ?? b.text ?? b.originalText ?? b.source, clamp7 = (v, a, b) => Math.max(a, Math.min(b, v));
   function lensMarkup(btn2) {
     return `<div id="mtLensTools" hidden>
@@ -53782,6 +54319,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return { refresh: refresh2, action: action3, reset: reset2, escape: escape2 };
   }
+
+  // js/translation-review.js
+  init_bricks_ui();
 
   // js/translation-quality.js
   var clean = (text5) => (text5 || "").normalize("NFKC").replace(/[‐‑−]/gu, "-").replace(/\s+/gu, " ").trim();
@@ -54695,7 +55235,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         <div id="mtRegionFrom"></div><small id="mtConfidence" role="status"></small><div id="mtReviewed" hidden></div>
         <div class="mt-actions"><label for="mtRegionText" data-i18n="trans.regionText"></label>${btn2("regionTranslate")}${btn2("pickModel")}</div>
         <div id="mtRegionTo"></div>
-        <details id="mtPivotBox" hidden><summary data-i18n="trans.english"></summary><span id="mtPivotText" lang="en" translate="no" data-user-content></span></details>
+        <b4a-slot component="Disclosure" id="mtPivotBox" hidden><b4a-summary data-i18n="trans.english"></b4a-summary><span id="mtPivotText" lang="en" translate="no" data-user-content></span></b4a-slot>
         <div id="mtRegionKeep"></div><div id="mtRemember"></div>
         <div id="mtPositionFields">${["Size", "X", "Y"].map((field3) => `<div><label for="mtRegion${field3}" data-i18n="trans.region${field3}"></label><div id="mtInput${field3}"></div></div>`).join("")}</div>
         ${btn2("resetPlacement")}
@@ -54955,24 +55495,25 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/translation-ui.js
-  var $6 = (id2) => document.getElementById("mt" + id2), w6 = (key2, params) => t("trans." + key2, params), names = { "zh-Hant": "繁體中文", en: "English", ja: "日本語" }, btn = (key2) => '<button type="button" data-mt="' + key2 + '" data-i18n="trans.' + key2 + '"></button>', plain = (key2, label5) => '<button type="button" data-mt="' + key2 + '">' + label5 + "</button>", row = () => ({ page: 1, source: "", ocr: !1 }), secure = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open";
+  init_bricks_ui();
+  var $6 = (id2) => document.getElementById("mt" + id2), w6 = (key2, params) => t("trans." + key2, params), names = { "zh-Hant": "繁體中文", en: "English", ja: "日本語" }, btn = (key2) => '<b4a-slot component="BasicButton" data-mt="' + key2 + '" data-i18n="trans.' + key2 + '"></b4a-slot>', plain = (key2, label5) => '<b4a-slot component="BasicButton" data-mt="' + key2 + '">' + label5 + "</b4a-slot>", row = () => ({ page: 1, source: "", ocr: !1 }), secure = () => !globalThis.Pdf4AgentPrivacy?.sensitive || !navigator.onLine && document.documentElement.dataset.privacyGate === "open";
   function markup2() {
     return `<header><h2 id="mtTitle" data-i18n="trans.title"></h2>${btn("close")}</header>
     <div class="mt-body">
       ${projectMarkup(btn)}
       <section id="mtEdit">
         <div class="mt-route">
-          <div id="mtFrom"></div><button type="button" data-mt="swap" data-i18n-aria-label="trans.swap">⇄</button>
+          <div id="mtFrom"></div><b4a-slot component="BasicButton" data-mt="swap" data-i18n-aria-label="trans.swap">⇄</b4a-slot>
           <div id="mtTo"></div>
         </div>
         <div id="mtVia" data-i18n="trans.via" hidden></div>
         <div id="mtPackRow">
           <div class="mt-model-title"><strong id="mtPackLabel"></strong><a id="mtDownload" target="_blank" rel="noreferrer noopener" hidden></a></div>
           <div class="mt-pack-controls"><small id="mtPackIntro"></small>${btn("select")}</div>
-          <input type="file" accept=".zip,application/zip" id="mtPack" hidden>
+          <b4a-slot component="FileInput" accept=".zip,application/zip" id="mtPack" hidden></b4a-slot>
         </div>
         <div class="mt-row mt-inputs">
-          ${btn("upload")}<input type="file" accept=".pdf,application/pdf" id="mtFile" hidden>
+          ${btn("upload")}<b4a-slot component="FileInput" accept=".pdf,application/pdf" id="mtFile" hidden></b4a-slot>
           <div id="mtOcr"></div>
           ${btn("reset")}
         </div>
@@ -54987,7 +55528,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           <section><div class="mt-row"><label for="mtTranslation" data-i18n="trans.target"></label>${btn("copy")}</div><div id="mtResult"></div></section>
         </div>
         <div class="mt-actions" id="mtMemoryBar">${btn("remember")}<div id="mtSuggestions" hidden></div></div>
-        <details id="mtIntermediate" hidden open><summary data-i18n="trans.english"></summary><pre id="mtEnglish" lang="en" data-user-content></pre></details>
+        <b4a-slot component="Disclosure" id="mtIntermediate" hidden open><b4a-summary data-i18n="trans.english"></b4a-summary><pre id="mtEnglish" lang="en" data-user-content></pre></b4a-slot>
         <div class="mt-row" id="mtExports" hidden>
           <div id="mtBilingual"></div>${plain("txt", "TXT")}${plain("json", "JSON")}${btn("preview")}
         </div>
@@ -55000,13 +55541,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         ${editorMarkup(btn)}
       </section>
     </div>
-    <footer><div class="mt-message"><div role="status" id="mtStatus"></div><progress id="mtProgress" max="1" aria-labelledby="mtStatus" hidden></progress></div>
+    <footer><div class="mt-message"><div role="status" id="mtStatus"></div><b4a-slot component="Progress" id="mtProgress" max="1" aria-labelledby="mtStatus" hidden></b4a-slot></div>
       ${btn("cancel")}${btn("applyRegion")}${btn("discardRegion")}${btn("run")}${btn("editing")}${btn("save")}
     </footer>`;
   }
   function createTranslator() {
-    let d = document.createElement("dialog");
-    d.id = "translationDialog", d.setAttribute("aria-labelledby", "mtTitle"), document.body.append(d);
+    let d = mountComponent("NativeDialog", document.body).element;
+    d.id = "translationDialog", d.setAttribute("aria-labelledby", "mtTitle");
     let selectors = (key2) => Array.from(d.querySelectorAll('[data-mt="' + key2 + '"]')), command = (key2) => selectors(key2)[0], session, current = (s3) => s3.preserve ? s3.pages[s3.index].blocks[s3.block] : s3.pages[s3.index], units3 = (s3) => s3.preserve ? s3.pages.flatMap((p) => p.blocks) : s3.pages;
     function dismiss() {
       let s3 = session;
@@ -55216,6 +55757,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return open3;
   }
+
+  // js/studio.js
+  init_bricks_ui();
+  init_advanced_config();
 
   // js/field-extraction.js
   init_office_export_writers();
@@ -55782,6 +56327,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/field-editor.js
+  init_bricks_ui();
   var copy5 = {
     fitWidth: ["符合寬度", "Fit width", "幅に合わせる"],
     mode: ["擷取方式", "Field source", "抽出方法"],
@@ -56096,8 +56642,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       release2(), spec = validate(options.getTemplate?.()), spec.mode === "regions" && (draft = spec), selected2 >= spec.fields.length && (selected2 = 0);
       let top3 = node2(host2, "div", "field-top");
       select(top3, "mode", spec.mode, ["acroform", "regions"], changeMode);
-      let toolbar = node2(top3, "div", "field-actions"), picker = node2(toolbar, "input");
-      if (picker.hidden = !0, picker.type = "file", picker.accept = ".json,application/json", picker.setAttribute("aria-label", label2("import")), picker.onchange = async () => {
+      let toolbar = node2(top3, "div", "field-actions"), picker = mountComponent("FileInput", toolbar, { accept: ".json,application/json" }).element;
+      if (picker.hidden = !0, picker.setAttribute("aria-label", label2("import")), picker.onchange = async () => {
         let file = picker.files[0];
         if (file) {
           picker.value = "";
@@ -56128,7 +56674,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     } };
   }
 
+  // js/personal-dictionary.js
+  init_bricks_ui();
+
   // js/personal-copy.js
+  init_bricks_ui();
   var labels2 = {
     sensitive: ["敏感文件模式只使用內建校正規則，不讀取或記錄個人詞庫。", "Sensitive mode uses built-in corrections only. Your dictionary stays unread and unchanged.", "機密文書モードでは内蔵の補正規則のみを使用し、個人辞書の読み書きは行いません。"],
     title: ["個人校正詞庫", "Personal dictionary", "個人補正辞書"],
@@ -56326,12 +56876,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return component.input.id = id2, component;
   }
   function modal(id2, title) {
-    let root = el3("dialog", document.body, "personal-dialog");
-    root.id = id2;
+    let root = mountComponent("NativeDialog", document.body).element;
+    root.classList.add("personal-dialog"), root.id = id2;
     let header = block(root, "personal-row"), heading = el3("h2", header, "", personalLabel(title));
     heading.id = id2 + "Title", root.setAttribute("aria-labelledby", heading.id), button5(header, personalLabel("close"), id2 + "Close", () => root.close());
     let closed = new Promise((resolve) => root.addEventListener("close", () => {
-      destroyWithin(root), root.remove(), resolve();
+      destroyWithin(root, !0), resolve();
     }, { once: !0 }));
     return { root, closed };
   }
@@ -56357,8 +56907,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     memory.hidden = !0, memory.classList.add("personal-warning");
     let enabled = check6(root, "enable", "personalEnabled", !1, (value2) => commit(() => setPersonalEnabled(value2)));
     note(root, "intro");
-    let privacy = note(root, "privacy"), toolbar = block(root, "personal-row"), pick2 = el3("input", toolbar);
-    pick2.type = "file", pick2.accept = ".json,application/json", pick2.hidden = !0, pick2.id = "personalFile";
+    let privacy = note(root, "privacy"), toolbar = block(root, "personal-row"), pick2 = mountComponent("FileInput", toolbar, { accept: ".json,application/json" }).element;
+    pick2.hidden = !0, pick2.id = "personalFile";
     let status2 = notice(root);
     button5(toolbar, personalLabel("import"), "personalImport", () => pick2.click()), pick2.onchange = async () => {
       let [file] = pick2.files;
@@ -56486,6 +57036,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/studio-copy.js
+  init_bricks_ui();
   var words2 = {
     hub: ["批次工作流程", "Batch workflows", "一括ワークフロー"],
     intro: ["多份 PDF，一次完成辨識、分割、命名與歸檔。", "Read, split, name and organize multiple PDFs in one run.", "複数の PDF をまとめて認識・分割・命名・整理します。"],
@@ -56627,8 +57178,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     steps: (mode === "forms" ? ["extract"] : ["split", "rename", "folder"]).map((type) => defaults[type]())
   });
   function initStudio() {
-    let sensitive2 = globalThis.Pdf4AgentPrivacy?.sensitive === !0, launch = document.getElementById("studioLaunch"), dialog = el4(document.body, "dialog", "flow-dialog");
-    dialog.id = "flowDialog", dialog.setAttribute("aria-labelledby", "flowTitle");
+    let sensitive2 = globalThis.Pdf4AgentPrivacy?.sensitive === !0, launch = document.getElementById("studioLaunch"), dialog = mountComponent("NativeDialog", document.body).element;
+    dialog.classList.add("flow-dialog"), dialog.id = "flowDialog", dialog.setAttribute("aria-labelledby", "flowTitle");
     let active2, editor, controller, dragged, area2, detail, nav, inputs, log, status2, actions2, progress3, stale2, attemptId = 0, sessions = /* @__PURE__ */ new Map();
     function menu() {
       clear3(launch);
@@ -56661,8 +57212,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       title.id = "flowTitle";
       let lang = el4(head, "div", "flow-language");
       select2(lang, "locale", t("common.language"), getLanguage(), localeItems, setLanguage), button6(head, "close", "×", () => dialog.close(), { aria: copy6("close") }), area2 = el4(dialog, "div", "flow-scroll");
-      let tools2 = el4(area2, "div", "flow-actions flow-plans"), load = el4(tools2, "input");
-      load.type = "file", load.accept = ".json,application/json", load.hidden = !0, load.id = "planInput", load.onchange = () => {
+      let tools2 = el4(area2, "div", "flow-actions flow-plans"), load = mountComponent("FileInput", tools2, { accept: ".json,application/json" }).element;
+      load.hidden = !0, load.id = "planInput", load.onchange = () => {
         let file = load.files[0];
         load.value = "", file && readPlan(file);
       }, button6(tools2, "load", copy6(sensitive2 ? "openPlan" : "open"), () => load.click()), button6(tools2, "save", copy6("save"), () => savePlan(!1)), sensitive2 || button6(tools2, "profile", copy6("profile"), () => savePlan(!0)), button6(tools2, "reset", copy6("reset"), () => {
@@ -56671,7 +57222,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let layout2 = el4(area2, "div", "flow-layout");
       nav = el4(layout2, "section", "flow-panel flow-nav"), detail = el4(layout2, "section", "flow-panel flow-detail"), log = el4(area2, "section", "flow-log"), el4(area2, "p", "flow-tip", copy6("saved"));
       let foot = el4(dialog, "div", "flow-foot"), notices = el4(foot, "div", "flow-notices");
-      status2 = el4(notices, "span", "", copy6("waiting")), status2.id = "flowStatus", status2.setAttribute("role", "status"), progress3 = el4(notices, "progress"), progress3.hidden = !0, progress3.max = 1, actions2 = el4(foot, "div", "flow-actions"), renderFiles2(), renderSteps(), renderResults2(), renderActions();
+      status2 = el4(notices, "span", "", copy6("waiting")), status2.id = "flowStatus", status2.setAttribute("role", "status"), progress3 = mountComponent("Progress", notices, { controlOnly: !0, max: 1 }).element, progress3.hidden = !0, actions2 = el4(foot, "div", "flow-actions"), renderFiles2(), renderSteps(), renderResults2(), renderActions();
     }
     function renderActions() {
       if (clear3(actions2), controller) {
@@ -56682,8 +57233,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function renderFiles2() {
       clear3(inputs);
-      let top3 = el4(inputs, "div", "flow-files"), label5 = el4(top3, "label", "flow-drop"), picker = el4(label5, "input");
-      picker.type = "file", picker.multiple = !0, picker.accept = ".pdf,application/pdf", picker.id = "flowFiles", picker.setAttribute("aria-label", copy6("inputs")), el4(label5, "strong", "", "＋ " + copy6("pick"));
+      let top3 = el4(inputs, "div", "flow-files"), label5 = el4(top3, "label", "flow-drop"), picker = mountComponent("FileInput", label5, { multiple: !0, accept: ".pdf,application/pdf" }).element;
+      picker.id = "flowFiles", picker.setAttribute("aria-label", copy6("inputs")), el4(label5, "strong", "", "＋ " + copy6("pick"));
       let total = active2.files.reduce((sum, file) => sum + file.size, 0), size3 = total < MiB3 ? Math.ceil(total / 1024) + " KiB" : (total / MiB3).toFixed(2) + " MiB";
       el4(top3, "span", "flow-tip", active2.files.length ? active2.files.length + " PDF · " + size3 : copy6("limit"));
       function assign(files) {
@@ -56781,8 +57332,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           glm && el4(detail, "p", "flow-caution", t(config.warningKey));
           let picker = el4(detail, "label", "flow-drop");
           el4(picker, "strong", "", copy6("pack"));
-          let file = el4(picker, "input");
-          file.type = "file", file.accept = ".zip,application/zip", file.id = "flowPack";
+          let file = mountComponent("FileInput", picker, { accept: ".zip,application/zip" }).element;
+          file.id = "flowPack";
           let packLabel = el4(detail, "p", "flow-tip", active2.packs[key2]?.name || "");
           if (file.onchange = () => {
             file.files.length && (active2.packs[key2] = file.files[0], packLabel.textContent = file.files[0].name, changed());
@@ -56856,8 +57407,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           for (let error of a.errors) el4(panel, "p", "flow-error", error.name + " · " + error.message);
           for (let warning of a.warnings) el4(panel, "p", "flow-caution", warning);
           if (a.entries.length) {
-            let summary = el4(panel, "details", "flow-info");
-            summary.open = !0, el4(summary, "summary", "", copy6("archive") + " · " + a.entries.length), el4(summary, "pre", "flow-entries", a.entries.join(`
+            let summary = mountComponent("Disclosure", panel, { summary: copy6("archive") + " · " + a.entries.length, open: !0 }).element;
+            summary.classList.add("flow-info"), el4(summary, "pre", "flow-entries", a.entries.join(`
 `));
           }
           if (a.rows.length) {
@@ -56874,8 +57425,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           el4(panel, "h4", "", copy6("preview"));
           let host2 = el4(panel, "div", "flow-preview");
           for (let p of a.previews) {
-            let section2 = el4(host2, "details", "flow-info");
-            section2.dataset.preview = p.type, el4(section2, "summary", "", p.name + " · " + (p.step + 1) + " " + copy6(p.type)), section2.ontoggle = async () => {
+            let section2 = mountComponent("Disclosure", host2, { summary: p.name + " · " + (p.step + 1) + " " + copy6(p.type) }).element;
+            section2.classList.add("flow-info"), section2.dataset.preview = p.type, section2.ontoggle = async () => {
               if (!(!section2.open || section2.childElementCount > 1) && (el4(section2, "pre", "flow-entries", [p.paths.join(`
 `), p.text, p.rows].filter(Boolean).join(`
 
@@ -56956,6 +57507,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/privacy-copy.js
+  init_bricks_ui();
   var messages6 = {
     open: ["隱私檢查", "Privacy check", "プライバシー"],
     title: ["隱私與執行環境", "Privacy and environment", "プライバシーと実行環境"],
@@ -57001,7 +57553,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   for (let [i, locale] of ["zh-TW", "en", "ja"].entries())
     registerMessages(locale, "privacy", Object.fromEntries(Object.entries(messages6).map(([key2, row2]) => [key2, row2[i]])));
 
+  // js/privacy-ui.js
+  init_bricks_ui();
+
   // js/progress-meter.js
+  init_bricks_ui();
   function createMeter(host2, labelId, barId) {
     let component, track2, determinate;
     function clear4() {
@@ -57112,6 +57668,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/advanced-copy.js
+  init_bricks_ui();
   var tools = {
     "zh-TW": [
       ["影像壓縮 PDF", "以 JPEG 重新建立文件；適合掃描檔，會失去文字層。"],
@@ -57126,11 +57683,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       ["填寫 PDF 表單", "偵測既有表單欄位、填寫並選擇是否平面化。"],
       ["OCR 文字辨識", "離線辨識掃描頁面，建立可搜尋的 PDF。"],
       ["HTML 轉 PDF", "將本機 HTML 的安全內容轉為影像 PDF。"],
-      ["掃描轉 PDF", "拍照、即時翻書或匯入影片，自動選幀、固定邊界、攤平書頁並合併。"]
+      ["掃描轉 PDF", "拍照、即時翻書或匯入影片，自動選幀、固定邊界、攤平書頁並合併。"],
+      ["遮蔽並保留文字層", "刪除方框內的文字、影像與圖形，頁面其餘內容仍可搜尋與複製。"]
     ],
-    en: [["Raster compress PDF", "Rebuild as JPEG pages; best for scans, removes the text layer."], ["Crop PDF", "Adjust visible page margins and preview the actual crop."], ["Edit PDF", "Select, edit or replace text and images, or add new content."], ["Sign PDF", "Place a signature image as a visual signature."], ["Permanent redaction", "Cover a region and rebuild image-only pages without original objects."], ["Repair PDF", "Use local QPDF to try recovering document structure."], ["Compare PDF", "Compare two documents side by side with visual differences."], ["PDF to text", "Extract the existing text layer to a TXT file."], ["PDF to Markdown", "Extract text and page breaks as simple Markdown."], ["Fill PDF forms", "Detect and fill existing form fields; optionally flatten."], ["OCR PDF", "Recognize scanned pages offline and create a searchable PDF."], ["HTML to PDF", "Convert safe content from a local HTML file to an image PDF."], ["Scan to PDF", "Capture photos or book pages, extract frames from video and flatten pages."]],
-    ja: [["画像圧縮 PDF", "JPEG ページとして再構築します。文字レイヤーは失われます。"], ["PDF を切り抜く", "表示範囲を変更し、実際の結果を確認します。"], ["PDF を編集", "元のテキストや画像の編集・置換、内容の追加ができます。"], ["PDF に署名", "署名画像を配置する視覚的な署名です。"], ["永久墨消し", "領域を塗り、元のオブジェクトを含まない画像 PDF に再構築します。"], ["PDF を修復", "ローカル QPDF で構造の回復を試みます。"], ["PDF を比較", "文書を並べて表示し、視覚的な違いを示します。"], ["PDF をテキストに", "既存の文字レイヤーを TXT に抽出します。"], ["PDF を Markdown に", "文字と改ページを簡易 Markdown に変換します。"], ["PDF フォームに入力", "既存のフォームに入力し、必要ならフラット化します。"], ["OCR 文字認識", "スキャンをオフラインで認識し検索可能な PDF にします。"], ["HTML を PDF に", "ローカル HTML の安全な内容を画像 PDF にします。"], ["スキャンを PDF に", "写真・動画や本の連続撮影からページを選び、湾曲を補正してまとめます。"]]
-  }, ids2 = ["compress", "crop", "edit", "sign", "redact-raster", "repair", "compare", "extract-text", "pdf-markdown", "forms", "ocr", "html", "scan"], copy7 = {
+    en: [["Raster compress PDF", "Rebuild as JPEG pages; best for scans, removes the text layer."], ["Crop PDF", "Adjust visible page margins and preview the actual crop."], ["Edit PDF", "Select, edit or replace text and images, or add new content."], ["Sign PDF", "Place a signature image as a visual signature."], ["Permanent redaction", "Cover a region and rebuild image-only pages without original objects."], ["Repair PDF", "Use local QPDF to try recovering document structure."], ["Compare PDF", "Compare two documents side by side with visual differences."], ["PDF to text", "Extract the existing text layer to a TXT file."], ["PDF to Markdown", "Extract text and page breaks as simple Markdown."], ["Fill PDF forms", "Detect and fill existing form fields; optionally flatten."], ["OCR PDF", "Recognize scanned pages offline and create a searchable PDF."], ["HTML to PDF", "Convert safe content from a local HTML file to an image PDF."], ["Scan to PDF", "Capture photos or book pages, extract frames from video and flatten pages."], ["Redact and keep text", "Remove the text, images and shapes inside boxes; the rest of the page stays searchable."]],
+    ja: [["画像圧縮 PDF", "JPEG ページとして再構築します。文字レイヤーは失われます。"], ["PDF を切り抜く", "表示範囲を変更し、実際の結果を確認します。"], ["PDF を編集", "元のテキストや画像の編集・置換、内容の追加ができます。"], ["PDF に署名", "署名画像を配置する視覚的な署名です。"], ["永久墨消し", "領域を塗り、元のオブジェクトを含まない画像 PDF に再構築します。"], ["PDF を修復", "ローカル QPDF で構造の回復を試みます。"], ["PDF を比較", "文書を並べて表示し、視覚的な違いを示します。"], ["PDF をテキストに", "既存の文字レイヤーを TXT に抽出します。"], ["PDF を Markdown に", "文字と改ページを簡易 Markdown に変換します。"], ["PDF フォームに入力", "既存のフォームに入力し、必要ならフラット化します。"], ["OCR 文字認識", "スキャンをオフラインで認識し検索可能な PDF にします。"], ["HTML を PDF に", "ローカル HTML の安全な内容を画像 PDF にします。"], ["スキャンを PDF に", "写真・動画や本の連続撮影からページを選び、湾曲を補正してまとめます。"], ["墨消し（テキスト保持）", "枠内の文字・画像・図形を削除し、ページの残りは検索・コピーできるまま残します。"]]
+  }, ids2 = ["compress", "crop", "edit", "sign", "redact-raster", "repair", "compare", "extract-text", "pdf-markdown", "forms", "ocr", "html", "scan", "redact"], copy7 = {
     "zh-TW": { x: "左側位置（%）", y: "上側位置（%）", width: "區域寬度（%）", height: "區域高度（%）", boxHelp: "座標以顯示頁面的左上角為原點；輸出預覽就是儲存結果。", scale: "解析度", dpi72: "72 dpi", dpi108: "108 dpi", dpi144: "144 dpi", quality: "JPEG 品質", q50: "50%", q75: "75%", q90: "90%", left: "左邊裁切（pt）", right: "右邊裁切（pt）", top: "上邊裁切（pt）", bottom: "下邊裁切（pt）", kind: "加入內容", text: "文字", image: "PNG / JPG 圖片", rectangle: "實心色塊", fontSize: "文字大小（pt）", color: "顏色（#RRGGBB）", signatureImage: "簽名圖片（PNG 可透明）", flatten: "表單輸出", keepFields: "保留可填寫欄位", flattenYes: "平面化為頁面內容", ocrLanguage: "辨識語言", english: "英文", traditional: "繁體中文", japanese: "日文", compressHelp: "所有頁面轉為 JPEG，文字、表單、向量與連結會消失。輸出不保證比原檔小，請比較檔案大小。", cropHelp: "只改變 CropBox 顯示範圍；被裁掉的內容仍存在。移除敏感內容請使用「永久遮蔽」。", editHelp: "新增內容會覆蓋在原頁面上；此功能不會修改原有文字，也不是永久遮蔽。", signHelp: "這是簽名圖片，並非憑證數位簽章。調整座標與大小後檢查輸出預覽。", redactHelp: "以黑色覆蓋選定頁面的區域，再將全部頁面重建為 PNG 影像。原始文字、註解、附件與表單都不會保留；請逐頁檢查。", repairHelp: "嘗試重建損壞的交叉參照與文件結構；遺失的內容無法憑空恢復。請保留原檔。", compareHelp: "請選取兩份 PDF。結果是並排的視覺比較報告，不會判定文字語意或法律差異。", textHelp: "僅擷取既有文字層，掃描文件請先執行 OCR。閱讀順序由原始 PDF 決定。", markdownHelp: "輸出簡易文字與分頁標題，無 AI 推論；不重建複雜表格或版面。", formsHelp: "載入文件後會列出既有的文字、勾選與選項欄位。不建立新欄位，不簽署憑證。", ocrHelp: "首次請等待本機模型載入。逐頁辨識；手機建議 108 dpi。完成前可取消，辨識文字請自行校對。", htmlHelp: "選取本機 .html 檔。僅保留文字、標題、清單、表格及內嵌 PNG/JPG；不執行程式或讀取外部資源。外觀採本工具的列印樣式。", selectHtml: "選取 HTML 檔案", htmlHint: ".html / .htm · 本機檔案", explicitHint: "按「產生結果檔案」開始本機處理，完成後可檢查輸出預覽。", noForms: "未找到可支援的既有表單欄位。", field: "欄位", formTrue: "已勾選", formFalse: "未勾選", formUnsupported: "以下欄位只保留，不支援編輯：{names}", offlinePreparing: "正在準備離線資源…", offlineReady: "離線資源已就緒", offlineFailed: "離線快取未完成；仍可從本機伺服器離線使用。" },
     en: { x: "Left position (%)", y: "Top position (%)", width: "Region width (%)", height: "Region height (%)", boxHelp: "Coordinates start at the top left of the displayed page. The preview is the saved result.", scale: "Resolution", dpi72: "72 dpi", dpi108: "108 dpi", dpi144: "144 dpi", quality: "JPEG quality", q50: "50%", q75: "75%", q90: "90%", left: "Crop left (pt)", right: "Crop right (pt)", top: "Crop top (pt)", bottom: "Crop bottom (pt)", kind: "Content", text: "Text", image: "PNG / JPG image", rectangle: "Filled rectangle", fontSize: "Font size (pt)", color: "Color (#RRGGBB)", signatureImage: "Signature image (transparent PNG supported)", flatten: "Form output", keepFields: "Keep editable fields", flattenYes: "Flatten into page content", ocrLanguage: "Recognition language", english: "English", traditional: "Traditional Chinese", japanese: "Japanese", compressHelp: "Every page becomes JPEG. Text, forms, vectors and links are removed. The file may be larger; compare sizes.", cropHelp: "Changes the CropBox only; cropped content still exists. Use permanent redaction for sensitive data.", editHelp: "Adds overlays; it does not edit existing text or permanently redact content.", signHelp: "This is an image signature, not a certificate-based digital signature. Check the output preview.", redactHelp: "Paints black over the selected region, then rebuilds ALL pages as PNG images. Original text, annotations, attachments and forms are discarded. Check every page.", repairHelp: "Tries rebuilding damaged cross references and structure. Missing content cannot be recovered from nothing. Keep your original.", compareHelp: "Select two PDFs. The output is a visual comparison report; it does not judge semantic or legal differences.", textHelp: "Extracts existing text only. Run OCR first for scans. Reading order depends on the source PDF.", markdownHelp: "Simple text and page headings, without AI inference or complex table/layout reconstruction.", formsHelp: "Existing text, checkbox and choice fields appear after loading. Does not create new fields or certificate signatures.", ocrHelp: "Allow time for local models to load. Processes pages sequentially; 108 dpi is recommended on phones. Cancel any time and proofread recognized text.", htmlHelp: "Choose a local .html file. Keeps text, headings, lists, tables and embedded PNG/JPG only. Scripts and external resources are excluded. Uses the toolbox print style.", selectHtml: "Choose an HTML file", htmlHint: ".html / .htm · local file", explicitHint: "Select Generate results to start local processing, then inspect the output preview.", noForms: "No supported existing form fields were found.", field: "Field", formTrue: "Checked", formFalse: "Unchecked", formUnsupported: "These fields are preserved without editing: {names}", offlinePreparing: "Preparing offline resources…", offlineReady: "Offline resources ready", offlineFailed: "Offline cache incomplete; the local server still works without internet." },
     ja: { x: "左位置（%）", y: "上位置（%）", width: "領域の幅（%）", height: "領域の高さ（%）", boxHelp: "表示ページの左上を原点とします。プレビューと保存結果は同じです。", scale: "解像度", dpi72: "72 dpi", dpi108: "108 dpi", dpi144: "144 dpi", quality: "JPEG 品質", q50: "50%", q75: "75%", q90: "90%", left: "左を切り抜く（pt）", right: "右を切り抜く（pt）", top: "上を切り抜く（pt）", bottom: "下を切り抜く（pt）", kind: "追加する内容", text: "文字", image: "PNG / JPG 画像", rectangle: "塗りつぶし長方形", fontSize: "文字サイズ（pt）", color: "色（#RRGGBB）", signatureImage: "署名画像（透明 PNG 対応）", flatten: "フォームの出力", keepFields: "編集可能な欄を保持", flattenYes: "ページにフラット化", ocrLanguage: "認識言語", english: "英語", traditional: "繁体字中国語", japanese: "日本語", compressHelp: "全ページを JPEG にします。文字、フォーム、ベクトル、リンクは失われます。サイズが増える場合もあります。", cropHelp: "CropBox のみを変更します。切り抜いた内容は残ります。機密情報には永久墨消しを使用してください。", editHelp: "内容を重ねます。既存の文字の編集や永久墨消しではありません。", signHelp: "画像による署名で、証明書付きの電子署名ではありません。プレビューを確認してください。", redactHelp: "選択領域を黒で塗り、全ページを PNG として再構築します。元の文字、注釈、添付、フォームは保持しません。全ページを確認してください。", repairHelp: "壊れた相互参照と構造の再構築を試みます。失われた内容は復元できません。原本を保存してください。", compareHelp: "PDF を 2 つ選択します。視覚比較レポートを作成し、意味や法的な違いは判定しません。", textHelp: "既存の文字のみを抽出します。スキャンには先に OCR を実行してください。読み順は原本に依存します。", markdownHelp: "文字とページ見出しの簡易出力です。AI 推論や複雑な表・レイアウトの再現はしません。", formsHelp: "読込後に既存の文字、チェック、選択欄を表示します。新規欄や証明書署名は作成しません。", ocrHelp: "ローカルモデルの読込をお待ちください。順次認識します。スマートフォンでは 108 dpi を推奨します。結果を校正してください。", htmlHelp: "ローカル .html を選択します。文字、見出し、リスト、表、埋込 PNG/JPG のみ保持します。スクリプトや外部資源は読み込みません。独自の印刷スタイルを使います。", selectHtml: "HTML を選択", htmlHint: ".html / .htm · ローカルファイル", explicitHint: "「結果を作成」でローカル処理を開始します。完了後に出力を確認できます。", noForms: "対応する既存のフォーム欄がありません。", field: "欄", formTrue: "選択", formFalse: "未選択", formUnsupported: "これらの欄は編集せず保持します：{names}", offlinePreparing: "オフライン資源を準備中…", offlineReady: "オフライン資源の準備完了", offlineFailed: "キャッシュ未完了です。ローカルサーバーはインターネットなしで使用できます。" }
@@ -57163,10 +57721,268 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       smartCorrection: "スマート文字補正（繁体字中国語）",
       smartCorrectionHint: "後続の文字を優先して候補を選び、繁体字に変換します。人名・地名や異体字はプレビューで確認し、1 文字ずつ元に戻せます。"
     }
+  }, redactCopy = {
+    "zh-TW": { redactContentHelp: "刪除方框內的字元、影像像素與圖形，並清除碰到方框的註解、表單欄位，以及附件、XFA 與腳本。只被方框擦到邊（覆蓋不到三成）的字元會保留，並列在報告中。無法逐字處理的頁面（Type3 或直排字型、方框內的內嵌影像或表單物件）會整頁改成影像，此時才用到「解析度」。字型子集與字元間距仍可能透露被刪文字的長度；送出前請看報告並逐頁檢查。" },
+    en: { redactContentHelp: "Removes the characters, image pixels and shapes inside the boxes, plus annotations and form fields that touch a box, and all attachments, XFA and scripts. Characters a box only grazes (under 30% covered) are kept and listed in the report. Pages that cannot be edited glyph by glyph (Type3 or vertical fonts, inline images or form objects under a box) become a full-page image; only then is the resolution used. Font subsets and character spacing can still hint at the length of removed text. Review the report and every page before sharing." },
+    ja: { redactContentHelp: "枠内の文字・画像ピクセル・図形を削除し、枠に触れる注釈とフォームフィールド、すべての添付・XFA・スクリプトも削除します。枠にわずかに触れるだけ（30% 未満）の文字は残し、レポートに記載します。文字単位で処理できないページ（Type3 や縦書きフォント、枠内のインライン画像やフォームオブジェクト）はページ全体を画像にします。解像度はその場合にのみ使います。フォントのサブセットや字間から削除した文字の長さが推測される可能性があります。共有前にレポートと全ページを確認してください。" }
+  }, docIds = ["optimize", "metadata", "sanitize", "bookmarks", "attachments", "layout", "resize", "blank-pages", "pdfa"], docTools = {
+    "zh-TW": [["無損最佳化 PDF", "重新壓縮結構與資料流、移除未使用的資源；畫質不變，可選快速網頁檢視。"], ["編輯文件資訊", "修改或清除標題、作者、主旨、關鍵字等文件資訊，並同步 XMP。"], ["清除隱藏內容", "移除腳本、自動動作、附件、XFA、中繼資料等分享前不該留下的內容。"], ["編輯書籤", "用一行文字建立多層書籤（目錄），或移除既有書籤。"], ["PDF 附件", "取出、加入或移除 PDF 內嵌的附件檔案。"], ["N 合 1／小冊子", "把多頁排到同一張紙上，或排成可對折裝訂的小冊子。"], ["調整頁面尺寸", "把每頁縮放到 A4、Letter 等指定紙張，內容與連結一起移動。"], ["移除空白頁", "自動找出沒有文字、圖形或深色像素的頁面並刪除。"], ["轉成 PDF/A-2b", "修正常見問題後轉為長期保存格式，並在本機自我檢查。"]],
+    en: [["Lossless optimize PDF", "Recompress structure and streams and drop unused resources; quality is unchanged. Optional fast web view."], ["Edit document info", "Change or clear title, author, subject, keywords and other document info, kept in sync with XMP."], ["Remove hidden content", "Remove scripts, automatic actions, attachments, XFA and metadata before sharing."], ["Edit bookmarks", "Create nested bookmarks from one line of text, or remove the existing ones."], ["PDF attachments", "Extract, add or remove files embedded in a PDF."], ["N-up / booklet", "Put several pages on one sheet, or impose pages as a fold-and-staple booklet."], ["Change page size", "Scale every page to A4, Letter or another paper size; links move with the content."], ["Remove blank pages", "Find and delete pages with no text, shapes or dark pixels."], ["Convert to PDF/A-2b", "Fix common problems and convert for long-term archiving, with a local self-check."]],
+    ja: [["ロスレス最適化", "構造とストリームを再圧縮し、未使用のリソースを削除します。画質は変わりません。高速 Web 表示も選べます。"], ["文書情報を編集", "タイトル・作成者・サブタイトル・キーワードなどを変更または消去し、XMP も同期します。"], ["隠しデータを削除", "共有前に、スクリプト・自動アクション・添付ファイル・XFA・メタデータを削除します。"], ["しおりを編集", "1 行のテキストから階層付きのしおりを作成、または既存のしおりを削除します。"], ["PDF の添付ファイル", "PDF に埋め込まれたファイルを取り出し・追加・削除します。"], ["N アップ／小冊子", "複数ページを 1 枚に並べる、または二つ折りの小冊子に面付けします。"], ["ページサイズを変更", "全ページを A4・Letter などに拡大縮小し、リンクも内容と一緒に移動します。"], ["空白ページを削除", "文字・図形・濃いピクセルのないページを見つけて削除します。"], ["PDF/A-2b に変換", "よくある問題を修正して長期保存用に変換し、ローカルで自己チェックします。"]]
+  }, docCopy = {
+    "zh-TW": {
+      noPreview: "這個檔案類型不提供預覽，請直接下載。",
+      linearize: "快速網頁檢視（線性化）",
+      optimizeHelp: "只做無損處理：重新壓縮資料流、合併物件、移除沒有用到的資源，不改變畫質與文字。若檔案沒有變小，會保留原檔並告知。要縮小掃描影像請改用「影像壓縮 PDF」。",
+      metadataMode: "處理方式",
+      metaUpdate: "修改",
+      metaClear: "全部清除",
+      meta_title: "標題",
+      meta_author: "作者",
+      meta_subject: "主旨",
+      meta_keywords: "關鍵字",
+      meta_creator: "建立程式",
+      meta_producer: "產生程式",
+      metaRemove: "要移除的欄位",
+      metaRemoveHint: "以逗號分隔欄位名稱，例如 Author, Company。留白的欄位會保留原值。",
+      metadataHelp: "修改文件資訊（Info）；原檔若有 XMP，會一併改寫以保持一致。「全部清除」會移除 Info 與所有 XMP，原本宣告的 PDF/A 也會因此失效。",
+      removeScripts: "移除腳本與自動動作",
+      removeAttachments: "移除附件",
+      removeXfa: "移除 XFA 表單資料",
+      removeMetadata: "移除文件資訊與 XMP",
+      removeLinks: "移除所有連結",
+      removeAnnotations: "移除註解（保留表單欄位）",
+      sanitizeHelp: "會移除 JavaScript、開檔動作、啟動外部程式、送出表單等動作，以及多媒體註解。完成後會重新開檔自我檢查，若仍有腳本則不產生檔案。頁面上看得到的內容不會被改動。",
+      bookmarkMode: "處理方式",
+      bookmarkReplace: "建立／取代書籤",
+      bookmarkRemove: "移除所有書籤",
+      outline: "書籤",
+      outlinePlaceholder: "1:封面; 2:第一章; >3:1.1 節; 10:第二章",
+      outlineHint: "格式為「頁碼:標題」，以分號或換行分隔；每多一個 > 就往下一層。",
+      bookmarksHelp: "會取代原有書籤，並在開檔時顯示書籤面板。API 也可用 bookmarks 陣列（title、page、children）。",
+      attachmentMode: "處理方式",
+      attExtract: "取出全部附件",
+      attRemove: "移除全部附件",
+      attAdd: "加入一個附件",
+      attachmentFile: "要附加的檔案",
+      attachmentDescription: "附件說明",
+      attachmentsHelp: "包含文件層級附件與頁面上的附件註解。附件只會被取出或寫入，不會被開啟或執行；取出的檔案請以防毒軟體檢查後再開啟。",
+      layoutMode: "排版方式",
+      nup: "N 合 1",
+      booklet: "小冊子",
+      perSheet: "每張頁數",
+      up2: "2 頁",
+      up4: "4 頁",
+      up6: "6 頁",
+      up8: "8 頁",
+      up9: "9 頁",
+      up16: "16 頁",
+      sheetPaper: "紙張",
+      paperA4: "A4",
+      paperA3: "A3",
+      paperA5: "A5",
+      paperLetter: "Letter",
+      paperLegal: "Legal",
+      paperTabloid: "Tabloid",
+      paperAuto: "依原始頁面",
+      sheetOrientation: "方向",
+      orientAuto: "自動",
+      orientPortrait: "直向",
+      orientLandscape: "橫向",
+      nupOrder: "排列順序",
+      orderLtr: "由左至右、由上而下",
+      orderRtl: "由右至左、由上而下",
+      orderColumn: "由上而下、由左至右",
+      orderColumnRtl: "由上而下、由右至左",
+      binding: "裝訂邊",
+      bindLeft: "左翻（橫書）",
+      bindRight: "右翻（直書）",
+      sheetMargin: "紙張邊距",
+      gap: "頁面間距",
+      border: "加上頁框",
+      layoutHelp: "小冊子會補到 4 的倍數頁，以雙面、短邊翻頁列印後對折即可。註解與表單欄位不會帶到新頁面。",
+      resizeFit: "縮放方式",
+      fitScale: "等比縮放並置中",
+      fitNone: "不縮放、只置中",
+      resizeHelp: "內容以向量方式縮放，文字仍可搜尋；連結與註解的位置一併調整。",
+      sensitivity: "判定標準",
+      blankStrict: "嚴格（幾乎全白才算）",
+      blankNormal: "一般",
+      blankLoose: "寬鬆（容許掃描雜點）",
+      blankHelp: "沒有文字、沒有深色圖形，且影像深色像素比例低於門檻的頁面會被刪除。結果會列出刪掉的頁碼，請確認後再使用。",
+      pdfaHelp: "會內嵌可替換的標準字型、加入 sRGB 色彩設定、移除腳本與附件、修正註解，並同步 XMP。無法修正的項目（例如無法替換的未內嵌字型）會列出原因且不產生檔案。產出會通過本機自我檢查，但正式驗證（例如 veraPDF）未在本機執行。"
+    },
+    en: {
+      noPreview: "No preview for this file type. Download it instead.",
+      linearize: "Fast web view (linearize)",
+      optimizeHelp: "Lossless only: recompress streams, pack objects and drop unused resources. Image quality and text are unchanged. If the file does not get smaller, the original is kept and you are told. To shrink scanned images, use Raster compress PDF.",
+      metadataMode: "Action",
+      metaUpdate: "Edit",
+      metaClear: "Clear all",
+      meta_title: "Title",
+      meta_author: "Author",
+      meta_subject: "Subject",
+      meta_keywords: "Keywords",
+      meta_creator: "Creator",
+      meta_producer: "Producer",
+      metaRemove: "Fields to remove",
+      metaRemoveHint: "Comma-separated names, e.g. Author, Company. Blank fields keep their current value.",
+      metadataHelp: "Edits the document info. If the file has XMP, it is rewritten to match. Clear all removes the info and every XMP packet, which also ends any PDF/A claim.",
+      removeScripts: "Remove scripts and automatic actions",
+      removeAttachments: "Remove attachments",
+      removeXfa: "Remove XFA form data",
+      removeMetadata: "Remove document info and XMP",
+      removeLinks: "Remove all links",
+      removeAnnotations: "Remove annotations (keep form fields)",
+      sanitizeHelp: "Removes JavaScript, open actions, launch, submit-form and similar actions, and media annotations. The output is re-opened and checked; if a script remains, no file is produced. Visible page content is not changed.",
+      bookmarkMode: "Action",
+      bookmarkReplace: "Create / replace bookmarks",
+      bookmarkRemove: "Remove all bookmarks",
+      outline: "Bookmarks",
+      outlinePlaceholder: "1:Cover; 2:Chapter 1; >3:Section 1.1; 10:Chapter 2",
+      outlineHint: 'Use "page:title", separated by semicolons or new lines. Each > goes one level deeper.',
+      bookmarksHelp: "Replaces existing bookmarks and opens the bookmark panel. The API also accepts a bookmarks array (title, page, children).",
+      attachmentMode: "Action",
+      attExtract: "Extract all attachments",
+      attRemove: "Remove all attachments",
+      attAdd: "Add one attachment",
+      attachmentFile: "File to attach",
+      attachmentDescription: "Description",
+      attachmentsHelp: "Covers document attachments and file-attachment annotations. Attachments are only copied in or out, never opened or run. Scan extracted files before opening them.",
+      layoutMode: "Layout",
+      nup: "N-up",
+      booklet: "Booklet",
+      perSheet: "Pages per sheet",
+      up2: "2 pages",
+      up4: "4 pages",
+      up6: "6 pages",
+      up8: "8 pages",
+      up9: "9 pages",
+      up16: "16 pages",
+      sheetPaper: "Paper",
+      paperA4: "A4",
+      paperA3: "A3",
+      paperA5: "A5",
+      paperLetter: "Letter",
+      paperLegal: "Legal",
+      paperTabloid: "Tabloid",
+      paperAuto: "Same as source",
+      sheetOrientation: "Orientation",
+      orientAuto: "Automatic",
+      orientPortrait: "Portrait",
+      orientLandscape: "Landscape",
+      nupOrder: "Order",
+      orderLtr: "Left to right, top to bottom",
+      orderRtl: "Right to left, top to bottom",
+      orderColumn: "Top to bottom, left to right",
+      orderColumnRtl: "Top to bottom, right to left",
+      binding: "Binding",
+      bindLeft: "Left (horizontal text)",
+      bindRight: "Right (vertical text)",
+      sheetMargin: "Sheet margin",
+      gap: "Gap between pages",
+      border: "Draw page borders",
+      layoutHelp: "Booklets are padded to a multiple of 4 pages. Print double-sided, flipping on the short edge, then fold. Annotations and form fields are not carried over.",
+      resizeFit: "Scaling",
+      fitScale: "Fit and center",
+      fitNone: "No scaling, center only",
+      resizeHelp: "Content is scaled as vectors, so text stays searchable; links and annotations move with it.",
+      sensitivity: "Threshold",
+      blankStrict: "Strict (almost pure white)",
+      blankNormal: "Normal",
+      blankLoose: "Loose (tolerates scan noise)",
+      blankHelp: "Pages with no text, no dark shapes and few dark image pixels are deleted. The result lists the deleted pages; check them before use.",
+      pdfaHelp: "Embeds replaceable standard fonts, adds an sRGB output intent, removes scripts and attachments, fixes annotations and syncs XMP. Problems it cannot fix (such as a non-embedded font with no replacement) are listed and no file is produced. The output passes a local self-check; formal validation (such as veraPDF) is not run here."
+    },
+    ja: {
+      noPreview: "このファイル形式はプレビューできません。ダウンロードしてください。",
+      linearize: "高速 Web 表示（線形化）",
+      optimizeHelp: "ロスレス処理のみ：ストリームの再圧縮、オブジェクトの集約、未使用リソースの削除を行い、画質と文字は変わりません。小さくならない場合は元のファイルを返し、その旨を表示します。スキャン画像を小さくするには「画像圧縮 PDF」を使ってください。",
+      metadataMode: "処理",
+      metaUpdate: "編集",
+      metaClear: "すべて消去",
+      meta_title: "タイトル",
+      meta_author: "作成者",
+      meta_subject: "サブタイトル",
+      meta_keywords: "キーワード",
+      meta_creator: "作成アプリ",
+      meta_producer: "PDF 変換",
+      metaRemove: "削除する項目",
+      metaRemoveHint: "カンマ区切りで項目名を入力（例：Author, Company）。空欄の項目は元の値を保ちます。",
+      metadataHelp: "文書情報を編集します。XMP がある場合は内容を合わせて書き直します。「すべて消去」は文書情報とすべての XMP を削除するため、PDF/A の宣言も無効になります。",
+      removeScripts: "スクリプトと自動アクションを削除",
+      removeAttachments: "添付ファイルを削除",
+      removeXfa: "XFA フォームデータを削除",
+      removeMetadata: "文書情報と XMP を削除",
+      removeLinks: "すべてのリンクを削除",
+      removeAnnotations: "注釈を削除（フォームフィールドは残す）",
+      sanitizeHelp: "JavaScript、開いたときのアクション、外部プログラムの起動、フォーム送信などのアクションとメディア注釈を削除します。出力を開き直して確認し、スクリプトが残っていればファイルは作成しません。表示される内容は変更しません。",
+      bookmarkMode: "処理",
+      bookmarkReplace: "しおりを作成／置換",
+      bookmarkRemove: "すべてのしおりを削除",
+      outline: "しおり",
+      outlinePlaceholder: "1:表紙; 2:第1章; >3:1.1 節; 10:第2章",
+      outlineHint: "「ページ:タイトル」をセミコロンまたは改行で区切ります。> を 1 つ付けるごとに 1 階層下がります。",
+      bookmarksHelp: "既存のしおりを置き換え、開いたときにしおりパネルを表示します。API では bookmarks 配列（title、page、children）も使えます。",
+      attachmentMode: "処理",
+      attExtract: "すべて取り出す",
+      attRemove: "すべて削除",
+      attAdd: "1 つ追加",
+      attachmentFile: "添付するファイル",
+      attachmentDescription: "説明",
+      attachmentsHelp: "文書の添付ファイルとページ上の添付ファイル注釈が対象です。添付ファイルはコピーするだけで、開いたり実行したりしません。取り出したファイルはウイルス対策ソフトで確認してから開いてください。",
+      layoutMode: "レイアウト",
+      nup: "N アップ",
+      booklet: "小冊子",
+      perSheet: "1 枚あたりのページ数",
+      up2: "2 ページ",
+      up4: "4 ページ",
+      up6: "6 ページ",
+      up8: "8 ページ",
+      up9: "9 ページ",
+      up16: "16 ページ",
+      sheetPaper: "用紙",
+      paperA4: "A4",
+      paperA3: "A3",
+      paperA5: "A5",
+      paperLetter: "Letter",
+      paperLegal: "Legal",
+      paperTabloid: "Tabloid",
+      paperAuto: "元のページと同じ",
+      sheetOrientation: "向き",
+      orientAuto: "自動",
+      orientPortrait: "縦",
+      orientLandscape: "横",
+      nupOrder: "並び順",
+      orderLtr: "左から右、上から下",
+      orderRtl: "右から左、上から下",
+      orderColumn: "上から下、左から右",
+      orderColumnRtl: "上から下、右から左",
+      binding: "とじ方",
+      bindLeft: "左とじ（横書き）",
+      bindRight: "右とじ（縦書き）",
+      sheetMargin: "用紙の余白",
+      gap: "ページ間隔",
+      border: "ページ枠を付ける",
+      layoutHelp: "小冊子は 4 の倍数ページになるよう空白ページを補います。短辺とじの両面印刷で印刷し、半分に折ってください。注釈とフォームフィールドは引き継がれません。",
+      resizeFit: "拡大縮小",
+      fitScale: "比率を保って中央に配置",
+      fitNone: "拡大縮小せず中央に配置",
+      resizeHelp: "内容はベクターのまま拡大縮小するため、文字は検索できます。リンクと注釈も一緒に移動します。",
+      sensitivity: "判定基準",
+      blankStrict: "厳格（ほぼ真っ白のみ）",
+      blankNormal: "標準",
+      blankLoose: "ゆるめ（スキャンのノイズを許容）",
+      blankHelp: "文字も濃い図形もなく、画像の濃いピクセルが少ないページを削除します。結果に削除したページ番号を表示するので、確認してから使ってください。",
+      pdfaHelp: "置き換え可能な標準フォントの埋め込み、sRGB 出力インテントの追加、スクリプトと添付ファイルの削除、注釈の修正、XMP の同期を行います。修正できない問題（置き換えのない未埋め込みフォントなど）は理由を表示し、ファイルは作成しません。出力はローカルの自己チェックに合格しますが、正式な検証（veraPDF など）はここでは実行していません。"
+    }
   };
-  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy7[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...correctionCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id2, i) => [id2, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
+  ids2.push(...docIds);
+  for (let lang of Object.keys(tools)) tools[lang].push(...docTools[lang]);
+  for (let lang of Object.keys(tools)) registerMessages(lang, "advanced", { ...copy7[lang], ...redactCopy[lang], ...docCopy[lang], ...repairCopy[lang], ...layoutCopy[lang], ...handwritingCopy[lang], ...correctionCopy[lang], ...glmCopy[lang], tools: Object.fromEntries(ids2.map((id2, i) => [id2, { title: tools[lang][i][0], description: tools[lang][i][1] }])) });
 
   // js/office-copy.js
+  init_bricks_ui();
   var copy8 = {
     "zh-TW": { officeMode: "轉換模式", officeLight: "輕量模式 · 基本文字、表格與圖片", officeFull: "完整模式 · LibreOffice 排版引擎", officeHelp: "兩種模式在按確認後才載入。輕量模式適用簡單文件，複雜圖表、圖案或版面可能省略；完整模式首次需載入較大的 Office 引擎，仍可能與 Microsoft Office 的字型與排版不同。完成後請檢查實際 PDF 預覽。", selectOffice: "選取 {format} 文件", officeHint: "一份 {format} 檔案 · 選擇模式後再開始轉換", officeFailed: "Office 轉換失敗，請檢查文件或改用另一種模式。", officeUnavailable: "無法載入所選的本機轉換引擎。請確認離線資源完整。", officeIsolation: "完整模式首次啟用需要重新整理頁面，再重新選擇文件。本機使用請重新啟動隨附的伺服器。", tools: { "docx-pdf": { title: "Word 轉 PDF", description: "DOCX 文件轉 PDF，並列提供輕量及完整排版模式。" }, "xlsx-pdf": { title: "Excel 轉 PDF", description: "XLSX 工作表轉 PDF，依需求選擇輕量或完整模式。" }, "pptx-pdf": { title: "PowerPoint 轉 PDF", description: "PPTX 投影片轉 PDF，選擇模式後才載入轉換引擎。" } } },
     en: { officeMode: "Conversion mode", officeLight: "Light mode · basic text, tables and images", officeFull: "Full mode · LibreOffice layout engine", officeHelp: "Each engine loads only after you confirm. Light mode suits simple files; complex charts, drawings or layout may be omitted. Full mode requires a larger initial download and can still differ from Microsoft Office fonts and layout. Inspect the actual PDF preview.", selectOffice: "Choose a {format} document", officeHint: "One {format} file · select a mode before converting", officeFailed: "Office conversion failed. Check the file or try the other mode.", officeUnavailable: "The selected local engine could not be loaded. Check the offline resources.", officeIsolation: "Full mode needs a page refresh before its first use; select the document again afterwards. For local use, restart the included server.", tools: { "docx-pdf": { title: "Word to PDF", description: "Convert DOCX using light or full layout mode." }, "xlsx-pdf": { title: "Excel to PDF", description: "Convert XLSX sheets using light or full mode." }, "pptx-pdf": { title: "PowerPoint to PDF", description: "Convert PPTX slides; load the selected engine only when needed." } } },
@@ -57193,6 +58009,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/office-export-copy.js
+  init_bricks_ui();
   var messages7 = {
     "zh-TW": {
       docxTitle: "PDF 轉 Word",
@@ -57304,6 +58121,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/offline.js
+  init_bricks_ui();
   if ("serviceWorker" in navigator && location.protocol !== "file:") {
     let render = function() {
       environment.removeAttribute("data-i18n"), environment.textContent = t(counts ? "work.offlineCount" : phase, counts);
@@ -57347,8 +58165,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
 
   // js/app.js
+  init_bricks_ui();
+  init_tool_config();
+  init_advanced_config();
+  init_tier();
   var sensitive = globalThis.Pdf4AgentPrivacy?.sensitive === !0;
   initializeUI();
+  window.pdfToolboxComponentRoots = componentRoots;
   var $8 = (id2) => document.getElementById(id2);
   mountProgress($8("progressArea"));
   var w7 = (key2, params) => t(key2.includes(".") ? key2 : "work." + key2, params), resourceMeter = createMeter($8("resourceProgressTrack"), "resourceProgressLabel", "resourceProgressBar"), runningResource;
@@ -57462,7 +58285,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function refresh() {
     scanner.sync(), imageCuts.refresh(), setDisabled($8("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($8("clearBtn"), state2.busy || state2.loading || !state2.files.length), $8("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $8("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $8("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($8("toolOptions"), state2.busy), setDisabled($8("reverseBtn"), state2.busy || state2.loading);
     let ocr = state2.tool === "ocr";
-    setDisabled($8("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $8("translateOcr").classList.toggle("hidden", !ocr || state2.busy || state2.loading || state2.previewRevision !== state2.revision || !state2.candidate[0]?.ocrTextPages?.length), $8("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $8("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $8("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController)), ocr && $8("personalOpen") && (setDisabled($8("personalOpen"), state2.busy || state2.loading), $8("personalRerun").classList.toggle("hidden", state2.busy || state2.loading || !state2.options.smartCorrection || state2.previewRevision !== state2.revision)), blocks.refresh();
+    setDisabled($8("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $8("translateOcr").classList.toggle("hidden", !hasModule("packs") || !ocr || state2.busy || state2.loading || state2.previewRevision !== state2.revision || !state2.candidate[0]?.ocrTextPages?.length), $8("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $8("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $8("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController)), ocr && $8("personalOpen") && (setDisabled($8("personalOpen"), state2.busy || state2.loading), $8("personalRerun").classList.toggle("hidden", state2.busy || state2.loading || !state2.options.smartCorrection || state2.previewRevision !== state2.revision)), blocks.refresh();
     for (let button7 of document.querySelectorAll("#ocrReview button, [data-save]"))
       setDisabled(button7, state2.busy || state2.loading || button7.hasAttribute("data-no-change"));
   }
@@ -57481,7 +58304,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     destroyWithin($8("toolGrid")), $8("toolGrid").replaceChildren();
     let query = state2.query.trim().toLocaleLowerCase(), filtered = visibleTools.filter((tool) => (state2.category === "all" || tool.category === state2.category) && [t(tool.titleKey), t(tool.descriptionKey), tool.id, tool.id === "images" ? "PNG JPG JPEG" : ""].join(" ").toLocaleLowerCase().includes(query));
     filtered.forEach((tool) => drawTool(featureCard($8("toolGrid"), tool, openTool), tool));
-    let translationHit = !!query && !filtered.length && ["翻譯", "翻訳", "translate", "translation", t("trans.open").toLowerCase()].some((k) => k.includes(query));
+    let translationHit = hasModule("packs") && !!query && !filtered.length && ["翻譯", "翻訳", "translate", "translation", t("trans.open").toLowerCase()].some((k) => k.includes(query));
     $8("translateOpen").classList.toggle("search-match", translationHit), refreshDesk(state2.category, query, filtered.length + Number(translationHit)), $8("emptySearch").classList.toggle("hidden", filtered.length > 0 || translationHit);
   }
   function updateHeadings() {
@@ -57705,6 +58528,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let key2 = state2.tool === "sign" ? "signature" : "image";
       options[key2 + "Bytes"] = new Uint8Array(await image2.arrayBuffer()), options[key2 + "Type"] = image2.type || (/\.png$/i.test(image2.name) ? "image/png" : "image/jpeg");
     }
+    if (state2.tool === "attachments") {
+      let file = values.attachmentFile;
+      if (delete options.attachmentFile, options.attachmentMode === "add" && file instanceof File) {
+        if (file.size > 20 * 1048576) throw new Error(w7("attachmentSizeError"));
+        options.attachmentBytes = new Uint8Array(await file.arrayBuffer()), options.attachmentName = file.name, options.attachmentMime = file.type || "application/octet-stream";
+      }
+    }
     return state2.tool === "forms" && (options.formValues = Object.fromEntries(editableFields().map((field3, index) => [field3.name, field3.type === "checkbox" ? values["form-" + index] === "true" : values["form-" + index]])), options.flatten = values.flatten === "true"), options;
   }
   function scheduleCandidate() {
@@ -57863,6 +58693,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         label4($8("previewEmpty"), "protectedPreview"), previewStatus("protectedPreview"), $8("previewPageLabel").textContent = "", setDisabled($8("previewPrevBtn"), !0), setDisabled($8("previewNextBtn"), !0), state2.rendered = null;
         return;
       }
+      if (state2.tool === "attachments" && state2.options.attachmentMode === "extract") {
+        label4($8("previewEmpty"), "advanced.noPreview"), previewStatus("previewReady"), $8("previewPageLabel").textContent = "", setDisabled($8("previewPrevBtn"), !0), setDisabled($8("previewNextBtn"), !0), state2.rendered = null;
+        return;
+      }
       let pdf = result.mime === "application/pdf";
       if (state2.tool === "ocr") {
         let pageCount = result.ocrTextPages.length, pageIndex2 = Math.min(state2.pageIndex, pageCount - 1), text5 = result.ocrTextPages[pageIndex2], hasText2 = text5.trim().length > 0, textView = $8("resultPreviewText");
@@ -57875,6 +58709,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (result.mime.startsWith("text/")) {
         let text5 = new TextDecoder().decode(result.bytes);
         $8("resultPreviewText").textContent = text5, $8("resultPreviewText").classList.remove("hidden"), $8("previewEmpty").classList.add("hidden"), state2.rendered = { resultIndex: state2.outputIndex, pageIndex: 0, text: text5 }, $8("previewPageLabel").textContent = "", setDisabled($8("previewPrevBtn"), !0), setDisabled($8("previewNextBtn"), !0), previewStatus("previewReady");
+        return;
+      }
+      if (!pdf && !result.mime.startsWith("image/")) {
+        label4($8("previewEmpty"), "advanced.noPreview"), previewStatus("previewReady"), $8("previewPageLabel").textContent = "", setDisabled($8("previewPrevBtn"), !0), setDisabled($8("previewNextBtn"), !0), state2.rendered = null;
         return;
       }
       let info = pdf ? await PDFTools.inspectPDF(result.bytes) : { pageCount: 1 }, pageIndex = Math.min(state2.pageIndex, info.pageCount - 1), scale = blocks.active() ? 1.5 : 1, url;
@@ -58056,7 +58894,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   updateHeadings();
   renderTools();
   refresh();
-  initStudio();
+  hasModule("pipeline") ? initStudio() : $8("studioLaunch").classList.add("hidden");
+  $8("translateOpen").classList.toggle("hidden", !hasModule("packs"));
   var openTranslation = createTranslator();
   $8("translateOpen").onclick = () => openTranslation();
   $8("translateOcr").onclick = () => {

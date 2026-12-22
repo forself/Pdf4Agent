@@ -18,7 +18,7 @@ export function projectMarkup(btn){
     <bdi id="mtProjectName" translate="no" data-user-content></bdi>
     ${projectControls(btn)}
     <small id="mtProjectNote"></small>
-    <input type="file" id="mtProject" hidden accept=".p4a,application/zip">
+    <b4a-slot component="FileInput" id="mtProject" hidden accept=".p4a,application/zip"></b4a-slot>
   </div>
   ${protectionMarkup(btn)}
   <section id="mtReplace" hidden aria-labelledby="mtReplaceLabel">
@@ -32,7 +32,7 @@ export function projectMarkup(btn){
     <div id="mtLibraryWorkspace">
       <section id="mtShelf">
         <div class="mt-actions">${btn('libraryImport')}${btn('libraryExport')}</div>
-        <input type="file" id="mtLibraryFile" hidden accept=".json,application/json">
+        <b4a-slot component="FileInput" id="mtLibraryFile" hidden accept=".json,application/json"></b4a-slot>
         <small data-i18n="trans.libraryNote"></small>
         <div id="mtFilter"></div><div id="mtEntries"></div>
         ${btn('moreEntries')}
@@ -76,7 +76,7 @@ export function projectDesk(s,{command,work,page,current,dialog,refresh,status,d
   const memory=(source,target)=>upsertEntry(s.library,{...route(),kind:'memory',source,target});
   function clearPlan(){
     plan=null;matches=0;
-    $('Matches').replaceChildren();$('MatchCount').textContent=$('Skip').textContent='';
+    destroyWithin($('Matches'));$('Matches').replaceChildren();$('MatchCount').textContent=$('Skip').textContent='';
     command('applyMatches').hidden=command('moreMatches').hidden=true;
   }
   function clearLibraryView(){
@@ -229,17 +229,15 @@ export function projectDesk(s,{command,work,page,current,dialog,refresh,status,d
       row.append(textElement('strong',s.preserve?w('regionPage',{i:page+1,j:index+1}):w('page',{i:page+1,n:s.pages.length})));
       if(before.length+after.length<=92)excerpt(row,(before||'—')+' → '+after);
       else{
-        const box=document.createElement('details');
         let offset=0;
         while(offset<before.length&&before[offset]===after[offset])offset++;
         const context=text=>(offset>20?'…':'')+text.slice(Math.max(0,offset-20),offset+32)+(text.length>offset+32?'…':'');
-        box.append(textElement('summary',(context(before)||'—')+' → '+context(after)));
+        const box=mountComponent('Disclosure',row,{summary:(context(before)||'—')+' → '+context(after)}).element;
         box.setAttribute('translate','no');box.dataset.userContent='';
         // Expand full texts only on request so reviewing many long pages stays cheap.
         box.addEventListener('toggle',()=>{
           if(box.open&&box.childElementCount===1)box.append(textElement('p',before||'—'),textElement('p',after));
         });
-        row.append(box);
       }
       $('Matches').append(row);
     }

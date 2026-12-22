@@ -1,128 +1,79 @@
-/* The batch editor and dictionary use the same surfaces as the main desk.
-   Bricks4Agent renders component defaults inline, so scope overrides to the dialogs. */
+/* Batch editor and dictionary share the Bricks4Agent control sizing contract. */
 :is(#flowDialog,.personal-dialog) {
-  --cl-bg:var(--desk-panel);
-  --cl-bg-secondary:var(--desk-ground);
-  --cl-bg-tertiary:var(--desk-ground);
-  --cl-text:var(--desk-ink);
-  --cl-text-secondary:var(--desk-muted);
-  --cl-border-light:var(--desk-line);
-  --cl-border:color-mix(in srgb,var(--desk-line),var(--desk-muted) 22%);
-  --cl-primary:var(--desk-accent);
-  --cl-primary-dark:var(--desk-accent);
-  --cl-primary-light:var(--desk-soft);
-  --cl-border-focus:var(--desk-accent);
-  --form-inverse:white;
-  --form-danger:#aa3027;
+  --cl-input-height:46px;
+  --cl-input-font-size:var(--cl-font-size-xl);
+  --cl-border:color-mix(in srgb,var(--cl-border-light),var(--cl-text-secondary) 22%);
   --form-gap:clamp(16px,2vw,26px);
-  font-size:15px;
+  font-size:var(--cl-font-size-xl);
   line-height:1.55;
-  border:1px solid var(--desk-line);
-  border-radius:16px;
-  color:var(--desk-ink);
-  box-shadow:0 18px 70px #071f2b30;
+  border:1px solid var(--cl-border-light);
+  border-radius:var(--cl-radius-xl);
+  color:var(--cl-text);
+  box-shadow:var(--cl-shadow-lg);
   overflow-wrap:anywhere;
 }
-[data-theme=dark] :is(#flowDialog,.personal-dialog) {
-  --form-inverse:#062f2a;
-  --form-danger:#ffada6;
-}
-:is(#flowDialog,.personal-dialog)::backdrop {background:rgb(11 32 40 / 48%)}
+
+:is(#flowDialog,.personal-dialog)::backdrop {background:var(--cl-bg-overlay)}
 :is(#flowDialog,.personal-dialog) [data-bricks-mounted=BasicButton] {
-  min-height:44px;
   min-width:44px;
-  padding:8px 14px!important;
-  border:1px solid var(--cl-border)!important;
-  border-radius:10px!important;
-  font-size:14px!important;
-  font-weight:550!important;
   line-height:1.35;
-  background:var(--desk-panel)!important;
-  color:var(--desk-ink)!important;
-  white-space:normal!important;
-  overflow-wrap:anywhere;
-  transition:transform .16s,background-color .16s,border-color .16s!important;
+  font-weight:550;
 }
 :is(#flowDialog,.personal-dialog) [data-bricks-mounted=BasicButton]:is(.flow-primary,#personalRemember,#personalApply,[aria-pressed=true]):not([data-flow=step]) {
-  border-color:transparent!important;
-  background:var(--desk-accent)!important;
-  color:var(--form-inverse)!important;
-  font-weight:650!important;
+  border-color:transparent;
+  background:var(--cl-primary);
+  color:var(--cl-text-inverse);
+  font-weight:650;
 }
-:is(#flowDialog,.personal-dialog) :is(
-  [data-bricks-mounted=Dropdown] :is([data-flow],[data-field-control],[data-value]),
-  [data-bricks-mounted=TextInput] input,
-  [data-bricks-mounted=Checkbox]
-) {
-  min-height:44px!important;
-  transition-property:background-color,border-color,box-shadow!important;
+:is(#flowDialog,.personal-dialog) [data-bricks-mounted=Checkbox] {min-height:44px}
+#flowDialog [data-bricks-mounted=NumberInput] button {min-width:44px}
+:is(#flowDialog,.personal-dialog) :is(.flow-title,.field-item-title) {
+  font-size:var(--cl-font-size-lg);font-weight:600;line-height:1.45;
 }
-:is(#flowDialog,.personal-dialog) :is(
-  [data-bricks-mounted=TextInput] input,
-  [data-bricks-mounted=NumberInput] :has(> input),
-  [data-bricks-mounted=Dropdown] :is([data-flow],[data-field-control])
-) {
-  border-radius:10px!important;
-}
-#flowDialog [data-bricks-mounted=NumberInput] :has(> input) {
-  height:46px!important;
-  transition-property:background-color,border-color,box-shadow!important;
-}
-#flowDialog [data-bricks-mounted=NumberInput] :has(> input) button {min-width:44px}
-#flowDialog [data-bricks-mounted=NumberInput] :has(> input) input {min-width:0;width:0}
-:is(#flowDialog,.personal-dialog) :is(.flow-title,[data-bricks-mounted=TextInput] label,[data-bricks-mounted=NumberInput] label,.field-item-title) {
-  font-size:14px!important;
-  color:var(--desk-ink)!important;
-  font-weight:600!important;
-  line-height:1.45;
-}
-:is(#flowDialog,.personal-dialog) :is([data-bricks-mounted=TextInput],[data-bricks-mounted=NumberInput]) {gap:7px!important;min-width:0}
-:is(#flowDialog,.personal-dialog) :is([data-bricks-mounted=TextInput] input,[data-bricks-mounted=NumberInput] :has(> input) input) {font-size:16px!important}
-:is(#flowDialog,.personal-dialog) :is(button:focus-visible,summary:focus-visible,[data-bricks-mounted=Dropdown] :is([data-flow],[data-field-control]):focus-visible,
-  [data-bricks-mounted=TextInput] input:focus-visible,[data-bricks-mounted=NumberInput] :has(> input):focus-within,[data-bricks-mounted=Checkbox]:focus-within,.flow-drop:focus-within) {
-  outline:2px solid var(--desk-accent)!important;
+:is(#flowDialog,.personal-dialog) :is(summary:focus-visible,[data-bricks-mounted=NumberInput]:focus-within,[data-bricks-mounted=Checkbox]:focus-within,.flow-drop:focus-within) {
+  outline:2px solid var(--cl-border-focus);
   outline-offset:2px;
 }
 :is(#flowDialog,.personal-dialog) :is(.flow-tip,.personal-note,.field-editor .help) {
-  font-size:14px;
+  font-size:var(--cl-font-size-lg);
   line-height:1.6;
 }
-:is(#flowDialog,.personal-dialog) :is(.flow-error,.personal-warning,.field-error) {color:var(--form-danger)}
-:is(#flowDialog,.personal-dialog) h2 {font-size:21px;font-weight:700;line-height:1.35}
+:is(#flowDialog,.personal-dialog) :is(.flow-error,.personal-warning,.field-error) {color:var(--cl-danger)}
+:is(#flowDialog,.personal-dialog) h2 {font-size:var(--cl-font-size-3xl);font-weight:700;line-height:1.35}
 
 /* Keep the file, the step sequence and the selected step on the same canvas. */
-#flowDialog {width:min(1200px,96vw);background:var(--desk-ground)}
-#flowDialog :is(.flow-head,.flow-foot) {padding:14px var(--form-gap);background:var(--desk-panel)}
-#flowDialog .flow-head [data-bricks-mounted=BasicButton] {font-size:22px!important;padding:4px!important}
+#flowDialog {width:min(1200px,96vw);background:var(--cl-bg-secondary)}
+#flowDialog :is(.flow-head,.flow-foot) {padding:14px var(--form-gap);background:var(--cl-bg)}
+#flowDialog .flow-head [data-bricks-mounted=BasicButton] {font-size:var(--cl-font-size-3xl);padding:4px}
 #flowDialog .flow-scroll {padding:18px var(--form-gap);scroll-padding-block:16px}
 #flowDialog .flow-plans {margin-bottom:8px}
-#flowDialog [data-flow=reset] {margin-inline-start:auto;background:transparent!important;border-color:transparent!important}
+#flowDialog [data-flow=reset] {margin-inline-start:auto;background:transparent;border-color:transparent}
 #flowDialog .flow-inputs {
   margin:16px 0;
   padding:14px 16px;
-  border:1px dashed color-mix(in srgb,var(--desk-accent),var(--desk-line) 55%);
-  background:var(--desk-panel);
+  border:1px dashed color-mix(in srgb,var(--cl-primary),var(--cl-border-light) 55%);
+  background:var(--cl-bg);
 }
-#flowDialog .flow-drop {border-radius:10px;font-size:15px;padding:9px 16px}
+#flowDialog .flow-drop {border-radius:var(--cl-radius-pill);font-size:var(--cl-font-size-xl);padding:9px 16px}
 #flowDialog .flow-files {gap:14px}
 #flowDialog .flow-files .flow-tip {margin:0}
 #flowDialog .flow-files [data-bricks-mounted=BasicButton] {margin-inline-start:auto}
 #flowDialog .flow-file-list {gap:8px;max-height:152px}
 #flowDialog .flow-chip {gap:4px;flex-wrap:nowrap;padding-inline-start:12px}
 #flowDialog .flow-chip > span {min-width:0;max-width:320px}
-#flowDialog .flow-chip [data-bricks-mounted=BasicButton] {min-width:44px!important;min-height:44px;width:44px;flex:none;font-size:19px!important}
+#flowDialog .flow-chip [data-bricks-mounted=BasicButton] {min-width:44px;min-height:44px;width:44px;flex:none;font-size:var(--cl-font-size-2xl)}
 #flowDialog .flow-layout {
   grid-template-columns:clamp(295px,32%,370px) minmax(0,1fr);
   align-items:stretch;
   gap:0;
-  background:var(--desk-panel);
-  border:1px solid var(--desk-line);
-  border-radius:14px;
+  background:var(--cl-bg);
+  border:1px solid var(--cl-border-light);
+  border-radius:var(--cl-radius-xl);
 }
 #flowDialog .flow-panel {padding:var(--form-gap)}
 #flowDialog .flow-layout .flow-panel {background:none;border:0;border-radius:0}
-#flowDialog .flow-layout .flow-nav {padding:18px;border-inline-end:1px solid var(--desk-line)}
-#flowDialog h3 {font-size:17px;line-height:1.4}
+#flowDialog .flow-layout .flow-nav {padding:18px;border-inline-end:1px solid var(--cl-border-light)}
+#flowDialog h3 {font-size:var(--cl-font-size-xl);line-height:1.4}
 #flowDialog .flow-nav > .flow-tip {margin:6px 0 14px}
 #flowDialog .flow-row {
   grid-template-columns:minmax(0,1fr) repeat(3,44px);
@@ -132,90 +83,90 @@
   border-color:transparent;
   font-variant-numeric:tabular-nums;
 }
-#flowDialog .flow-row.chosen {background:var(--desk-soft);color:var(--desk-accent);border-color:var(--desk-accent)}
+#flowDialog .flow-row.chosen {background:var(--cl-primary-light);color:var(--cl-primary);border-color:var(--cl-primary)}
 #flowDialog .flow-row [data-bricks-mounted=BasicButton] {
   min-height:44px;
-  border:0!important;
-  padding:4px 2px!important;
-  background:transparent!important;
-  color:inherit!important;
+  border:0;
+  padding:4px 2px;
+  background:transparent;
+  color:inherit;
 }
-#flowDialog .flow-row [data-flow=step] {font-weight:650!important;text-align:left;justify-content:flex-start!important;white-space:pre-wrap!important}
-#flowDialog .flow-row [data-bricks-mounted=BasicButton]:not([data-flow=step]) {font-size:18px!important}
-#flowDialog .flow-archive {padding:4px 0 16px 12px;margin:6px 0 16px;border-bottom:1px solid var(--desk-line)}
+#flowDialog .flow-row [data-flow=step] {font-weight:650;text-align:left;justify-content:flex-start;white-space:pre-wrap}
+#flowDialog .flow-row [data-bricks-mounted=BasicButton]:not([data-flow=step]) {font-size:var(--cl-font-size-2xl)}
+#flowDialog .flow-archive {padding:4px 0 16px 12px;margin:6px 0 16px;border-bottom:1px solid var(--cl-border-light)}
 #flowDialog .flow-nav .flow-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#flowDialog .flow-nav .flow-actions [data-bricks-mounted=BasicButton] {padding-inline:7px!important}
+#flowDialog .flow-nav .flow-actions [data-bricks-mounted=BasicButton] {padding-inline:7px}
 #flowDialog .flow-detail > .flow-heading {margin-bottom:8px}
-#flowDialog .flow-id {background:var(--desk-soft);color:var(--desk-accent);font-variant-numeric:tabular-nums}
+#flowDialog .flow-id {background:var(--cl-primary-light);color:var(--cl-primary);font-variant-numeric:tabular-nums}
 #flowDialog .flow-settings {grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:0 16px}
 #flowDialog .flow-detail .flow-link {display:inline-flex;min-height:44px;align-items:center}
 #flowDialog .flow-scroll > .flow-tip:last-child {margin:12px 0 4px}
-#flowDialog .flow-notices {color:var(--desk-muted);font-size:14px}
+#flowDialog .flow-notices {color:var(--cl-text-secondary);font-size:var(--cl-font-size-lg)}
 #flowDialog .flow-foot .flow-primary {min-width:144px;min-height:46px}
 #flowDialog .flow-info summary {min-height:44px;padding-block:8px}
-#flowDialog .flow-table th {color:var(--desk-accent)}
+#flowDialog .flow-table th {color:var(--cl-primary)}
 #flowDialog .flow-entries {line-height:1.65}
 #flowDialog .field-editor {padding:6px 0;gap:12px}
 #flowDialog .field-top {gap:14px}
-#flowDialog .field-preview:not(:empty) {background:var(--desk-ground);padding:14px;border-radius:12px}
-#flowDialog [data-field-action="fitWidth"][aria-pressed="true"] {background:var(--desk-soft)!important;color:var(--desk-accent)!important;border-color:currentColor!important}
-#flowDialog .field-board {outline-color:var(--desk-line);box-shadow:var(--desk-shadow)}
-#flowDialog .field-results {border-radius:10px}
+#flowDialog .field-preview:not(:empty) {background:var(--cl-bg-secondary);padding:14px;border-radius:var(--cl-radius-xl)}
+#flowDialog [data-field-action="fitWidth"][aria-pressed="true"] {background:var(--cl-primary-light);color:var(--cl-primary);border-color:currentColor}
+#flowDialog .field-board {outline-color:var(--cl-border-light);box-shadow:var(--cl-shadow-sm)}
+#flowDialog .field-results {border-radius:var(--cl-radius-pill)}
 
-.personal-dialog {background:var(--desk-panel);width:min(620px,calc(100% - 24px));padding:var(--form-gap)}
+.personal-dialog {background:var(--cl-bg);width:min(620px,calc(100% - 24px));padding:var(--form-gap)}
 .personal-dialog > .personal-row:first-child {
   padding-bottom:14px;
-  border-bottom:1px solid var(--desk-line);
+  border-bottom:1px solid var(--cl-border-light);
 }
 .personal-dialog .personal-row {gap:8px;margin:14px 0}
-.personal-dialog .personal-add {padding:16px 0 10px;margin:16px 0;border-block:1px solid var(--desk-line)}
+.personal-dialog .personal-add {padding:16px 0 10px;margin:16px 0;border-block:1px solid var(--cl-border-light)}
 .personal-dialog .personal-grid {gap:14px}
 .personal-dialog .personal-note {margin:6px 0}
 .personal-dialog .personal-list {font-variant-numeric:tabular-nums}
 .personal-dialog .personal-list .personal-row {margin-bottom:0}
-.personal-dialog .personal-entry small {font-size:13px}
+.personal-dialog .personal-entry small {font-size:var(--cl-font-size-md)}
 .personal-dialog #personalClear {margin-inline-start:auto}
-.personal-dialog :is(#personalClear,[data-personal-remove]):enabled {color:var(--form-danger)!important}
-.personal-dialog .personal-letters [data-bricks-mounted=BasicButton] {padding-inline:8px!important}
+.personal-dialog :is(#personalClear,[data-personal-remove]):enabled {color:var(--cl-danger)}
+.personal-dialog .personal-letters [data-bricks-mounted=BasicButton] {padding-inline:8px}
 
 @media (hover:hover) {
   :is(#flowDialog,.personal-dialog) :is([data-bricks-mounted=BasicButton]:not(:disabled),.flow-drop):hover {
-    border-color:var(--desk-accent)!important;
+    border-color:var(--cl-primary);
     transform:translateY(-1px);
   }
-  #flowDialog .flow-row:not(.chosen):hover {background:var(--desk-ground)}
-  #flowDialog .flow-row [data-bricks-mounted=BasicButton]:not([data-flow=step]):enabled:hover {background:var(--desk-panel)!important}
-  #flowDialog :is([data-flow=reset],[data-flow=remove],[data-flow=remove-file]):enabled:hover {color:var(--form-danger)!important}
+  #flowDialog .flow-row:not(.chosen):hover {background:var(--cl-bg-secondary)}
+  #flowDialog .flow-row [data-bricks-mounted=BasicButton]:not([data-flow=step]):enabled:hover {background:var(--cl-bg)}
+  #flowDialog :is([data-flow=reset],[data-flow=remove],[data-flow=remove-file]):enabled:hover {color:var(--cl-danger)}
 }
 :is(#flowDialog,.personal-dialog) :is([data-bricks-mounted=BasicButton]:enabled,.flow-drop):active {transform:translateY(1px)}
 @media (max-width:960px) {
   #flowDialog .flow-layout .flow-nav {padding:14px}
-  #flowDialog .flow-plans [data-bricks-mounted=BasicButton] {padding-inline:10px!important}
+  #flowDialog .flow-plans [data-bricks-mounted=BasicButton] {padding-inline:10px}
 }
 @media (max-width:760px) {
   #flowDialog {width:100%;border:0;border-radius:0;--form-gap:14px}
   #flowDialog .flow-head {padding-block:max(9px,env(safe-area-inset-top)) 9px;gap:8px}
-  #flowDialog .flow-head h2 {flex:1;min-width:0;font-size:17px}
+  #flowDialog .flow-head h2 {flex:1;min-width:0;font-size:var(--cl-font-size-xl)}
   #flowDialog .flow-language {width:108px}
   #flowDialog .flow-plans {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #flowDialog .flow-plans [data-bricks-mounted=BasicButton] {padding-inline:6px!important;margin-inline:0}
+  #flowDialog .flow-plans [data-bricks-mounted=BasicButton] {padding-inline:6px;margin-inline:0}
   #flowDialog .flow-plans [data-bricks-mounted=BasicButton]:only-child {grid-column:1/-1}
   #flowDialog .flow-scroll {padding-block:12px}
   #flowDialog .flow-inputs {padding:12px;margin:12px 0}
   #flowDialog .flow-files {gap:8px}
   #flowDialog .flow-layout {grid-template-columns:minmax(0,1fr)}
-  #flowDialog .flow-layout .flow-nav {border-inline-end:0;border-bottom:1px solid var(--desk-line)}
+  #flowDialog .flow-layout .flow-nav {border-inline-end:0;border-bottom:1px solid var(--cl-border-light)}
   #flowDialog .flow-row {margin:3px 0}
   #flowDialog .flow-nav > .flow-tip {margin:4px 0 8px}
   #flowDialog .flow-archive {margin:4px 0 10px;padding-block:4px 10px}
   #flowDialog .field-preview:not(:empty) {padding:10px}
   #flowDialog .flow-foot {padding-block:8px max(10px,env(safe-area-inset-bottom))}
-  #flowDialog .flow-foot [data-bricks-mounted=BasicButton] {flex:1 1 auto;padding-inline:9px!important}
+  #flowDialog .flow-foot [data-bricks-mounted=BasicButton] {flex:1 1 auto;padding-inline:9px}
   #flowDialog .flow-foot .flow-primary {min-width:0}
   #flowDialog .flow-log .flow-primary {width:100%}
   .personal-dialog .personal-row:has(#personalImport) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
   .personal-dialog #personalClear {grid-column:1/-1;margin:0}
-  .personal-dialog [data-bricks-mounted=BasicButton] {padding-inline:10px!important}
+  .personal-dialog [data-bricks-mounted=BasicButton] {padding-inline:10px}
   .personal-dialog :is(#personalRemember,#personalApply) {width:100%}
   .personal-dialog .personal-grid {gap:12px}
 }
@@ -224,5 +175,5 @@
   #flowDialog .flow-scroll {overflow:visible}
 }
 @media (prefers-reduced-motion:reduce) {
-  :is(#flowDialog,.personal-dialog) :is(button,.flow-drop) {transition:none!important;transform:none!important}
+  :is(#flowDialog,.personal-dialog) :is(button,.flow-drop) {transition:none;transform:none}
 }

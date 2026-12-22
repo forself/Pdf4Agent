@@ -1,37 +1,11 @@
 {
   "version": 2,
   "source": ".",
-  "tree": "7fc5ed33b056b00dff3e8bddf96f17b630e3344f",
-  "pinnedAtUtc": "2026-11-28T19:35:59.284Z",
-  "localPatches": [
-    {
-      "id": "dropdown-position-populated-menu",
-      "path": "ui_components/form/Dropdown/Dropdown.js",
-      "reason": "Measure the populated menu on first open so options near the viewport bottom are placed above the selector and remain clickable.",
-      "baseSha256": "7fbe958ab0552d3a563349197a19ae6980c90ff9c867aec18bc924168b74c1ef",
-      "resultSha256": "1536583c19c997dbda92736e5e20f6251d4b1a1c91e2abfe8b74db24b59e1c05",
-      "definition": "scripts/bricks/patches/dropdown-first-open-position.json",
-      "definitionSha256": "446fc2e2c337f12492c62f7173b5acaf7aee5b403fc8f63857d1209a216ef583"
-    },
-    {
-      "id": "feature-card-public-light-mode",
-      "path": "ui_components/common/FeatureCard/FeatureCard.js",
-      "reason": "Make the public setLightMode API update internal theme state and apply styles, removing the need for application-side private CSS overrides.",
-      "baseSha256": "7b50daf88155a6acf6afe6a6e9a57cb97b3a1cde9e745adf1e602821aa6bca1f",
-      "resultSha256": "769b288057d620726472566a72e6d261f1444cafc44eaadcb894efccca5182e3",
-      "definition": "scripts/bricks/patches/feature-card-light-mode.json",
-      "definitionSha256": "7e0d43b37bbcf34e2198b87ed72531a4295edf4271936327cddf6cc07f3d0972"
-    },
-    {
-      "id": "number-input-preserve-invalid-draft",
-      "path": "ui_components/form/NumberInput/NumberInput.js",
-      "reason": "Provide a public opt-in for hosts with live previews to preserve invalid visible drafts, and avoid overwriting text on focus-only state transitions. Default numeric normalization stays compatible.",
-      "baseSha256": "b288034192dd3178c338a954e8da67e72646dea34e57fa1910bb102f8bdb3d61",
-      "resultSha256": "1e90b43382b0085dbd862d7993c0340dd54d66aaa53aa84795a987cb09785f57",
-      "definition": "scripts/bricks/patches/number-input-preserve-draft.json",
-      "definitionSha256": "76484555af4bb055d047a27237749546c8897ea174f91c59ab59c502d15b39df"
-    }
-  ],
+  "tree": "6baf7873aaf19cc7c3b66ae2e50d7ff05e4dd477",
+  "repositoryCommit": "2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a",
+  "contentDigest": "3fb1b0492651983945737835fd2f5b05dcd4f665446f2bea6b1d51792d95e24f",
+  "pinnedAtUtc": "2026-12-22T02:07:04.012Z",
+  "localPatches": [],
   "distributionExclusions": {
     "version": 1,
     "policy": "scripts/bricks/distribution-exclusions.json",

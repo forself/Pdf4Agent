@@ -124,7 +124,9 @@ Node.js、npm、Playwright 是開發或測試環境工具；這份 ZIP 不散布
 
 fontkit 的 CFF 子集編碼有兩個經原生 PDF 引擎確認的缺陷：header 的 `offSize` 超出有效範圍，以及返回先前 FontDict 時選錯子常式集合。交付保留原 MIT 標頭與全文，回移官方上游固定提交中的兩項通用修正，沒有依字元硬編碼。修改前後 SHA、四段精確差異、來源提交與 CFF 規格記錄於 `licenses/fontkit-patch.json`；`scripts/patch-fontkit.mjs` 可離線核對及重建。其他第三方處理原檔保持原樣。
 
-應用的設定、WASM 載入與 Worker 程式為整合碼。Bricks4Agent 公開元件 API 的修正列於 reviewed patch 清單與快照 provenance，沒有混入來源其他未提交變更。
+應用的設定、WASM 載入與 Worker 程式為整合碼。Bricks4Agent 的元件修正已包含於上游提交，來源與排除清單見 BRICKS4AGENT.md。
+
+The Bricks4Agent snapshot contains committed upstream controls with no local code patches. See BRICKS4AGENT.md for the pinned source and excluded assets.
 
 離線執行 `npm run verify:licenses` 可核對必需的授權／NOTICE、通知檔雜湊、已知供應商檔案及 112 項素材排除。授權全文是適用條件的原始依據，本清單用於查找與散布核對，不取代原文。
 

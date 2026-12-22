@@ -1,8 +1,31 @@
 # Pdf4Agent
 
-Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／English／日本語介面、靜態 JavaScript API 與本機 MCP。入口是 `index.html`，介面使用隨附的 Bricks4Agent 元件。
+Pdf4Agent 在瀏覽器內處理 PDF，提供 41 項工具、繁體中文／English／日本語介面、靜態 JavaScript API 與本機 MCP。入口是 `index.html`，介面使用隨附的 Bricks4Agent 元件。
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
+
+## v1.24 共用元件與驗證 / Shared controls and verification
+
+網頁版和解壓後直接開啟的 `index.html` 使用同一份 [Bricks4Agent 來源](https://github.com/forself/Bricks4Agent/commit/2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a)。選檔、選色、分割線、進度、對話框和展開區塊都透過元件庫建立。桌面和觸控裝置共用主題與鍵盤操作。下載 ZIP 後請完整解壓，保留 `lib/` 和 `portable/`。一般使用不必安裝 Node.js。
+
+The hosted and offline editions use the same committed Bricks4Agent controls. Extract the whole ZIP and open `index.html`. The interface works offline without installing Node.js. Keep the optional model packs locally for tools that need them. Developers can run `npm run verify:ui` to check the library snapshot and application source.
+
+## 文件處理與部署層級 / Document tools and deployment tiers
+
+**遮蔽工具的 API 名稱已變更。** 如需保留原本整份轉成圖片的行為，請把舊流程的 `redact` 改為 `redact-raster`。新的 `redact` 會盡量保留框外的可搜尋文字。只碰到框邊的字可能留下，請檢查警告、逐頁核對並搜尋敏感字詞。JavaScript API 回傳的 `redaction.removedText` 包含移除的文字，請勿將報告與遮蔽後的文件一起分享或記錄到日誌。
+
+**API migration.** Use `redact-raster` to keep the previous image-only behavior. The current `redact` preserves searchable text where possible. Review edge warnings and every page. Keep the API report private because it may contain removed text.
+
+預設發行 **Tier 3**，網頁、離線 ZIP、JavaScript API 與 MCP 共用[部署設定](api/deployment-profile.js)。層級由部署者選定，使用者開啟 ZIP 後無須設定。獨立模型包需另行下載。
+
+| 層級 | 可用範圍 |
+| --- | --- |
+| Tier 1 · core | 41 項工具，含印刷 OCR、一般掃描和輕量 Office 轉檔 |
+| Tier 2 · packs | 再加入手寫 OCR、GLM-OCR、UVDoc 攤平與文件翻譯 |
+| Tier 3 · pipeline | 再加入批次工作流程和表單欄位擷取，涵蓋目前所有純前端功能 |
+| Tier 4、5 | 預留給尚未實作的伺服器功能 |
+
+The default Tier 3 includes all 41 tools, optional model support, translation and workflows. Download the model packs separately. The site, extracted ZIP, API and MCP use the same deployment profile. Tiers 4 and 5 are reserved.
 
 ## v1.23 文字與圖片區塊置換 / Edit text and image blocks
 
@@ -15,7 +38,7 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 31 項工具、繁體中文／Engli
 
 優先移除所選物件在該頁的繪製指令。手動框選或無法安全分離時，受影響頁面的原內容會轉為影像，原有文字不再可搜尋或選取。新增的文字仍可搜尋。原字型、粗細與圖層次序可能改變，請核對重疊處。這是編輯功能，涉及機密資料請使用「永久遮蔽」。本次區塊操作在網頁編輯器提供，既有 `edit` API 和 MCP 仍用於新增內容。
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.23.0/Pdf4Agent.zip)，斷網開啟 `index.html` 即可使用。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.24.0/Pdf4Agent.zip)，斷網開啟 `index.html` 即可使用。
 
 Open **Edit PDF → Edit existing blocks**. Select a text or image outline, edit its contents, move or resize the box and choose **Apply change**. You can switch between text and images, remove an object, undo, redo or restore a single change. Hide outlines to check the actual PDF before downloading. Switching to **Add content** shows a separate overlay preview. Return to the block editor to export block changes.
 
@@ -27,7 +50,7 @@ For a scan, drag **Select area** across the content to replace and choose the fi
 2. 確認圖片上的頁碼與分割線。拖曳或輸入像素調整位置，點頁碼預覽，最後產生 PDF。「復原」可一次撤回剛加入的整組線。
 3. 多張圖請逐張偵測。再次偵測會保留已調整的位置、手動畫的線及出頁順序。想重新開始，可以先按「清除分割線」。
 
-適合長截圖、並排文件與間隔對齊的多頁圖片。分割線放在間隔中間，原圖像素會保留，頁邊可能包含部分間隔。找不到明顯間隔時請手動加線。每張最多分成 100 頁。解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.23.0/Pdf4Agent.zip) 後可斷網開啟 `index.html`，不需模型包。
+適合長截圖、並排文件與間隔對齊的多頁圖片。分割線放在間隔中間，原圖像素會保留，頁邊可能包含部分間隔。找不到明顯間隔時請手動加線。每張最多分成 100 頁。解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.24.0/Pdf4Agent.zip) 後可斷網開啟 `index.html`，不需模型包。
 
 In **Images to PDF**, enable **Split images into pages** and choose **Detect page gaps** for the current image. Review the page numbers, drag a guide or enter its pixel position, then tap a number to preview. Undo removes the last set of added guides in one step. Detect again to fill missing gaps without moving existing guides. Clear lines first for a fresh start.
 
@@ -35,7 +58,7 @@ Detection runs locally, including offline. It works best with straight gaps that
 
 ## v1.21 一張圖片分成多頁 / Split one image into multiple PDF pages
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.23.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。可直接斷網操作。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.24.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。可直接斷網操作。
 
 1. 選「圖片轉 PDF」，加入 PNG 或 JPG，勾選「一張圖片分成多頁」。未勾選時保留每張圖片一頁。
 2. **長截圖**選「水平線」，在每個換頁處點一下。**書本跨頁**選「垂直線」，點在書脊或按「對半分」。一條水平線加一條垂直線會分成四頁。
@@ -46,7 +69,7 @@ Open **Images to PDF**, add a PNG or JPEG and enable **Split images into pages**
 
 ## v1.20 專案密碼、自動儲存與復原 / Project passwords, autosave and recovery
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.23.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。開啟或復原專案不需要 Node.js，也不用重新下載模型。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.24.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。開啟或復原專案不需要 Node.js，也不用重新下載模型。
 
 1. **加密與開啟**　按「設定密碼」，輸入兩次至少 8 個字元的密碼。按「套用密碼」後，再按「儲存 .p4a」下載加密檔。開啟時輸入密碼，後續儲存會沿用加密。舊版未加密的 .p4a 仍可使用。
 2. **自動儲存**　一般模式下，勾選「自動儲存」才會在此瀏覽器保留副本。需要保密時請先設定密碼。等到顯示「已存於本機」再離開。取消勾選會刪除目前副本。
@@ -61,7 +84,7 @@ Enable **Autosave** for a local recovery copy, encrypted if the project is prote
 
 ## v1.19 可攜式翻譯專案、術語庫與翻譯記憶 / Portable projects, glossary and translation memory
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.23.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.24.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
 
 1. **帶走進度**　按「儲存 .p4a」下載專案。純文字草稿尚未翻譯也能存。PDF 預覽中請先套用或取消目前修改。到另一台裝置按「開啟專案」即可回到儲存的頁面。若已有工作，會先讓你選擇是否取代。
 2. **記住已確認的句子**　在文件編輯頁按「記住這組譯文」，或在 PDF 預覽勾選「套用時記住這組譯文」。遇到同方向、完整原文相同的區塊，可從建議採用。也可在「術語與記憶」按「比對全文件記憶」，一次預覽多組已確認譯文。
@@ -76,7 +99,7 @@ Protect your project as needed. It may include the original PDF, previous wordin
 
 ## v1.18 翻譯透視鏡與品質檢查 / Translation lens and quality review
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.23.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.24.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
 
 - **隨手核對**　滑鼠停留、鍵盤移到區塊或手指長按，可查看原稿局部、辨識文字與譯文。點一下即可編輯。
 - **翻譯透視鏡**　切換「原稿」、「譯文」、「辨識文字」或「滑動對照」。拖動分隔線，或選取滑桿後用方向鍵調整原稿比例。左側顯示原稿，右側顯示譯文。
@@ -89,7 +112,7 @@ In **Document translation**, enable **Keep PDF layout** and preview your transla
 
 ## v1.17 直接在預覽中校對 / Edit translations in the PDF preview
 
-下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.23.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
+下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.24.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
 
 1. **修改譯文**　點選頁面上的文字方框，直接改譯文。若原文有錯，可按「重新 OCR」或手動校對，再按「翻譯此區」。
 2. **補上漏讀文字**　按「框選 OCR」，在沒有既有方框的地方拖曳圈住文字。即使先前關閉整頁 OCR，也會讀取原始 PDF 的這一區。檢查辨識文字後翻譯或直接輸入譯文。與既有區塊重疊時，請點選既有區塊重試。
@@ -115,7 +138,7 @@ Select **Keep PDF layout** before opening a PDF or switch after translation. Rev
 
 ## v1.15 離線翻譯 / Offline translation
 
-1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.23.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
+1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.24.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
 2. 用近期 Chrome 或 Edge 開啟 `index.html`，選「PDF 與文字翻譯」，設定原文與譯文語言，再選取翻譯包。可貼上文字或讀入一份 PDF。已有 OCR 預覽時，直接選「翻譯辨識結果」。先校閱原文，尤其是掃描頁。
 3. 按「開始翻譯」。繁中 ↔ 英文、日文 ↔ 英文直接翻譯。繁中 ↔ 日文先翻成英文，再翻到目標語言。兩段依序執行，時間較長，展開「英文中介文字」可逐頁核對。
 4. 校對譯文後可複製、下載 TXT 或 JSON，或預覽並下載 PDF。PDF 與 TXT 可選擇是否附原文。預設的 PDF 會重新排版，並依語言嵌入 Noto Sans TC、JP 的字形。JSON 固定收錄原文、譯文與適用的中介文字。關閉視窗會結束本次作業。
@@ -237,13 +260,15 @@ UVDoc 在圈選範圍內估算頁面形狀，每頁有獨立的校正結果。�
 
 手機可用 HTTPS 網站，等待頁首顯示離線就緒再斷網重開。如需從網站快取使用 OCR，請先使用所選語言一次。
 
-Windows 桌面直接開檔已使用 Chrome 與 Edge 各測試 31 項工具。逐項輸出與行動版面檢查見[驗證紀錄](VALIDATION.md)。
+Windows 桌面直接開檔的 Chrome、Edge 測試項目、逐項輸出與行動版面檢查見[驗證紀錄](VALIDATION.md)。
 
 ## 網頁 API 與 MCP
 
-外部網站或瀏覽器代理可匯入 `api/client.js`，從 `api/catalog.json` 查詢工具，再將記憶體中的檔案交給 API。GitHub Pages 僅供應程式檔案，轉換在呼叫端瀏覽器執行。當基底網址指向本機部署，同一份 API 可在離線環境使用。詳見[網頁 API](api/README.md)。
+外部網站或瀏覽器代理可匯入 `api/client.js`，透過 `capabilities()` 與 `getCatalog()` 查詢目前部署支援的工具與選項，再將記憶體中的檔案交給 API。GitHub Pages 僅供應程式檔案，轉換在呼叫端瀏覽器執行。當基底網址指向本機部署，同一份 API 可在離線環境使用。詳見[網頁 API](api/README.md)。
 
 具備 MCP 的本機代理可透過 stdio 啟動隨附的 Node.js 轉接器，指定允許讀寫的工作目錄。轉接器會啟用本機 Chromium 系瀏覽器執行同一套引擎。啟動設定、工具探索與檔案轉換範例見 [MCP 文件](mcp/README.md)。
+
+`api/catalog.json` 列出完整工具與模組需求，超出目前層級的 API 請求會收到 `TIER_UNAVAILABLE`。MCP 的 `--tier` 只能降低目前部署的層級。部署者可用 `node scripts/set-tier.mjs 2` 等指令調整設定。請依序執行 `node scripts/build-portable.mjs`、`node scripts/build-integrity.mjs`、`node scripts/build-offline.mjs`、`npm run build` 及 `npm run verify:package`，讓直接開檔版與網站使用相同設定。詳見[部署層級](api/README.md#product-tiers--產品層級)。
 
 ## 網站如何打包自己
 
@@ -261,11 +286,11 @@ GLM-OCR 模型、量化權重、推論引擎與其相依套件的來源、授權
 
 Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其他隨附元件各自適用原授權與通知。再散布時請保留 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)、`licenses/`、`vendor/licenses/`、字型及各元件隨附的授權。Bricks4Agent 的快照來源、修改與排除素材記錄於 [BRICKS4AGENT.md](BRICKS4AGENT.md)。
 
-## 31 項工具
+## 41 項工具
 
 | 工具 | 支援功能 |
 | --- | --- |
-| 合併 PDF | 多檔、檔案排序、各檔指定頁碼 |
+| 合併 PDF | 可指定檔案順序與各檔頁碼，依序或交錯合併，雙面掃描可反轉背頁順序 |
 | 分割 PDF | 每頁、每 N 頁、自訂多組範圍 |
 | 圖片轉 PDF | PNG／JPG／JPEG 混合排序、逐圖自動偵測、手動分頁與頁序預覽；A4／A5／Letter／原圖尺寸；方向、邊界、完整置入／填滿裁切 |
 | PDF 轉圖片 | PNG／JPG；指定頁碼；解析度與 JPEG 品質 |
@@ -274,8 +299,8 @@ Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其
 | 刪除頁面 | 指定頁碼／縮圖勾選；至少保留一頁 |
 | 旋轉頁面 | 指定頁面順時針增加 90／180／270 度 |
 | 加入浮水印 | 繁體中文文字／PNG／JPG 圖片、透明度、位置；文字角度與字級 |
-| 加入頁碼 | 自訂起始編號、格式、位置與字級 |
-| PDF 加密 | AES-256，設定開啟密碼與選填管理密碼 |
+| 加入頁碼 | 自訂起始編號、格式、位置與字級，支援 `CASE-{page:5}` 等補零編號 |
+| PDF 加密 | AES-256，設定開啟密碼與選填管理密碼，控制列印、編輯與複製權限，執行效果依閱讀器而異 |
 | 解除加密 | 以提供的密碼解密，輸出可直接開啟的 PDF |
 | 影像壓縮 PDF | JPEG 逐頁重建，選擇解析度及品質；文字層、表單、向量會消失，不保證檔案更小 |
 | 裁切 PDF | 依頁碼調整顯示邊界，支援旋轉頁；CropBox 外的內容仍存在 |
@@ -296,22 +321,32 @@ Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其
 | PDF 轉 Word | 依文字位置重建可編輯段落，指定來源頁面及順序 |
 | PDF 轉 Excel | 將文字與數值分列、分欄，每個有文字的來源頁各建一張工作表 |
 | PDF 轉 PowerPoint | 每個有文字的來源頁建立一張投影片，可分別移動與修改文字方塊 |
+| 遮蔽並保留文字層 | 移除框內文字、圖像像素和圖形，保留可處理頁面的框外文字。無法逐字處理的頁面會轉成圖片 |
+| 無損最佳化 PDF | 以 QPDF 重壓資料流及移除未用資源，可選快速網頁檢視 |
+| 編輯文件資訊 | 修改標題、作者等欄位，指定移除欄位或清空 Info 和 XMP |
+| 清除隱藏內容 | 可移除腳本、自動動作、附件、XFA、文件資訊、連結或註解。頁面文字仍須另行檢查 |
+| 編輯書籤 | 以頁碼和標題建立多層書籤，或移除整份書籤 |
+| PDF 附件 | 取出文件及頁面註解內的附件、加入一個檔案或移除附件。取出時只提供下載，不預覽附件。開啟前請先檢查來源 |
+| N 合 1／小冊子 | 每面排 2、4、6、8、9 或 16 頁，也可依左裝訂或右裝訂重排成小冊子 |
+| 調整頁面尺寸 | 改為 A3、A4、A5、Letter、Legal 或 Tabloid，選擇等比縮放或原尺寸置中 |
+| 移除空白頁 | 三種靈敏度判定空白頁，列出刪除的原始頁碼供核對 |
+| 轉成 PDF/A-2b | 嘗試修正字型、色彩設定與中繼資料，通過本機自檢才輸出。正式歸檔前仍須另做合規驗證 |
 
 各功能的支援範圍與限制列在 [功能對照表](CAPABILITIES.md)。工具選項參考 [iLovePDF](https://www.ilovepdf.com/)。
 
-所有工具均可自訂輸出名稱。單檔結果採此名稱，多檔結果保留各頁／各組名稱，且可使用此名稱打包 ZIP。原始檔案不被覆寫。
+一般單檔可指定輸出名稱，多檔可打包 ZIP。取出 PDF 附件時會保留可用的附件檔名，移除路徑並處理同名衝突。原始檔案不被覆寫。
 
 頁碼從 1 開始，例如 `1-3,5,8`。分割自訂範圍使用分號，例如 `1-3;4-6;7`；未指定頁面不會輸出。重複、越界、倒置範圍會提示錯誤。擷取留白代表全部；刪除需要明確指定頁碼。
 
 ## 語言與所見即所得
 
-頁首使用 Bricks4Agent Dropdown 切換繁體中文、English、日本語。介面、表單、驗證、按鈕與實際使用元件的內建提示均由集中語系字典提供。語言切換保留目前工具、檔案、表單值及已選取的浮水印圖片，不會翻譯使用者輸入的文件內容。
+頁首使用 Bricks4Agent Dropdown 切換繁體中文、English、日本語。工具名稱、表單及操作說明支援三語。瀏覽器原生選檔視窗沿用系統語言，部分引擎訊息、技術欄位及錯誤細節會保留原文。語言切換保留目前工具、檔案、表單值及已選取的浮水印圖片，不會翻譯使用者輸入的文件內容。
 
 一般工具在檔案或設定變更後，會自動以實際 PDF 引擎建立新結果，再由 PDF.js 顯示。旋轉、排序、刪頁、擷取、紙張配置、浮水印與頁碼均會反映在「所見即所得」結果預覽。可切換結果檔與頁面；手機可按「查看即時結果」跳回預覽。
 
 「來源頁面與操作」是原始文件的操作區，與上方實際結果預覽分開。確認輸出直接使用已預覽的同一份位元組資料；設定改變會取消舊工作並停用舊結果，不會重新生成另一份看似相同的文件。即時預覽以 300ms 防抖避免每個按鍵都重做工作；一般 PDF 處理的取消在步驟間生效。
 
-密碼與修復工具須按確認才執行。解密後可預覽實際結果，加密後顯示保護狀態。文字／Markdown 顯示實際輸出文字。
+密碼、修復、無損最佳化、清除隱藏內容、附件、移除空白頁和 PDF/A-2b 轉換須按確認才執行。解密後可預覽實際結果，加密後顯示保護狀態。文字／Markdown 顯示實際輸出文字。
 
 ## 小型離線 OCR
 
@@ -370,18 +405,12 @@ Pdf4Agent 的原創程式採 [MIT](LICENSE)。PDF.js、QPDF、OCR、字型及其
 
 ## B4A／Bricks4Agent 整合
 
-整合與來源說明位於 [BRICKS4AGENT.md](BRICKS4AGENT.md)。使用實際 Bricks4Agent 元件，不是僅加上名稱：
+固定使用 [Bricks4Agent `2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a`](https://github.com/forself/Bricks4Agent/commit/2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a)。先在元件庫完成變更、測試、提交，再由 `scripts/vendor-bricks.mjs` 匯入。快照保留 766 個實體檔，排除 112 個未使用且來源授權未明的素材。沒有本機程式碼補丁。版本、內容摘要和排除清單見 [b4a.lock.json](b4a.lock.json) 與 [整合文件](BRICKS4AGENT.md)。
 
-- `lib/ui_components/index.js`：所有 UI 元件由官方 barrel 匯入。
-- `lib/ui_components/theme.css`：沿用 `--cl-*` 主題 token，支援明亮與深色主題。
-- `js/bricks-ui.js`：使用 BasicButton、FeatureCard、Notification、TextInput、NumberInput、Dropdown、Checkbox、Progress 與 Locale，處理元件生命週期。
-- `js/tool-config.js`：資料驅動的工具與欄位定義，無手刻表單元件 HTML。
-- `js/i18n/catalogs.js`、`js/app-copy.js`：三語字典，無雜湊假語系或元件中的中文字串。
-- `lib/`：自含實體檔案快照，沒有 junction，也不依賴交付電腦上的 `D:` 路徑。
-
-隨附的 Bricks4Agent 快照包含三項元件修正：FeatureCard 主題狀態、Dropdown 首次開啟位置、NumberInput 無效草稿保留與確認事件。各項修正均有回歸測試。交付快照以固定 Git 版本加上三項經核對的修正產生，記錄於 `scripts/bricks/patches/` 與 lock，不靠私有 CSS 或時間延遲補救。
-
-PDF 解析、轉換、ZIP 與加解密是應用的文件處理依賴，介面不採用第三方 UI 框架。根目錄入口是本工具的消費端，不是宣稱由 SPA 產生器直接輸出的頁面。
+- [介面整合](js/bricks-ui.js) 從官方 `ui_components/index.js` 載入公開元件，管理建立、掛載、語言切換及卸載。啟動進度另從 `common/Progress/index.js` 預先打包，以便其他資源還在載入時顯示進度。
+- [工具定義](js/tool-config.js) 描述工具及欄位。HTML 中的 `b4a-slot` 是掛載位置，實際的按鈕、選檔和對話框由元件建立。檔案權限和原生選色視窗沿用瀏覽器行為。
+- [主題](lib/ui_components/theme.css) 和 BasicButton 公開樣式提供外觀。應用 CSS 負責響應式排列及互動狀態。PDF 內容的顏色、字型、框選座標、縮放比例與文件預覽由文件引擎和編輯器處理。
+- `npm run verify:ui` 核對鎖定版本、元件來源、掛載位置、樣式與反例。測試及打包也會自動執行。瀏覽器驗證會在各工具輸入及產出後核對畫面和真實元件實例，並比對預覽及下載結果。詳見 [測試方式](VALIDATION.md)。
 
 ## 專案結構與開發
 
@@ -415,11 +444,10 @@ BRICKS4AGENT.md              B4A 來源、整合與快照說明
 
 ## 驗證
 
-- `npm test`：17 項實際 PDF 輸出測試，加上三語字典鍵、插值與程式引用完整性檢查。
-- 啟動本機服務，瀏覽 `http://127.0.0.1:8095/tests/browser.html`：圖片互轉、PDF.js 縮圖、本機繁體中文字型、ZIP、真實 AES-256、正確／錯誤密碼及取消。此頁使用與正式頁面相同的 CSP。
-- `tests/create-fixtures.cjs` 可重建測試 PDF；所有測試素材為專案自行產生。
-- UI 可透過 Playwright CLI 執行 `run-code --filename=tests/all-tools-ui.js`（已開啟首頁的 session），逐項操作 12 工具，下載並核對實際 PDF／圖片／ZIP，檢查預覽／下載 SHA-256 與獨立渲染畫面是否相同。
-- UI 測試截圖與結果記錄位於開發時的 `output/playwright/`；驗證摘要另見 `VALIDATION.md`。
+- `npm test` 會先執行介面稽核，再檢查 PDF 輸出與三語字典。
+- `npm run test:documents` 讀回遮蔽與文件處理的輸出，另測 QPDF 工作程序。`npm run test:tiers` 核對預設部署、各層工具目錄、API 和 MCP 的限制。
+- `npm run test:controls` 用瀏覽器直接開啟本機檔案，逐項測試 41 項工具。可用 `node tests/file-ui.mjs --root 解壓目錄` 測試解壓版，或用 `node tests/file-ui.mjs --url https://forself.github.io/Pdf4Agent/` 測試靜態網站。
+- `npm run test:ui` 測試桌面及手機版面。另有 `npm run test:privacy`、`npm run test:api`、`npm run test:mcp` 及 `npm run test:distribution`。詳見[驗證紀錄](VALIDATION.md)。
 
 執行 `node scripts/package.mjs` 可重建包含 Bricks4Agent 快照的 `dist/Pdf4Agent.zip`。
 

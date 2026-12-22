@@ -1,3 +1,4 @@
+import {themeValue} from './bricks-ui.js';
 import {icon,paintIcons} from './tool-icons.js';
 import {toolDefinitions} from './tool-config.js';
 
@@ -41,40 +42,41 @@ export function refreshDesk(category,query,count) {
 function pipeline() {
   const canvas=document.createElement('canvas');
   canvas.setAttribute('aria-hidden','true');
+  canvas.dataset.theme=document.documentElement.dataset.theme||'';
   canvas.className='flow-picture';canvas.width=1020;canvas.height=456;
   const c=canvas.getContext('2d');
   if(!c)return canvas;
   c.scale(2.4,2.4);
   const round=(x,y,w,h,r,color)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();};
-  const shade=()=>{c.shadowColor='rgba(0,25,22,.28)';c.shadowBlur=34;c.shadowOffsetY=19;};
+  const shade=()=>{c.shadowColor=themeValue('bg-overlay-soft');c.shadowBlur=34;c.shadowOffsetY=19;};
   const turn=(x,y,a,draw)=>{c.save();c.translate(x,y);c.rotate(a);draw();c.restore();};
   c.lineCap='round';c.lineJoin='round';
   c.save();
-  c.strokeStyle='rgba(163,242,214,.67)';c.lineWidth=1.4;c.setLineDash([3,6]);c.beginPath();
+  c.strokeStyle=themeValue('teal-200');c.lineWidth=1.4;c.setLineDash([3,6]);c.beginPath();
   c.moveTo(-20,160);c.bezierCurveTo(62,169,9,21,125,56);c.bezierCurveTo(302,110,246,190,362,112);c.quadraticCurveTo(395,79,444,86);c.stroke();c.restore();
-  turn(211,93,.25,()=>{shade();round(-42,-67,111,132,9,'#66bca6');});
-  turn(152,94,-.33,()=>{shade();round(-51,-60,105,128,9,'#a1e3cc');});
+  turn(211,93,.25,()=>{shade();round(-42,-67,111,132,9,themeValue('teal-300'));});
+  turn(152,94,-.33,()=>{shade();round(-51,-60,105,128,9,themeValue('teal-200'));});
   turn(183,94,-.09,()=>{
-    c.save();shade();c.fillStyle='#fff';c.beginPath();c.moveTo(-46,-68);c.lineTo(30,-68);c.lineTo(55,-43);
+    c.save();shade();c.fillStyle=themeValue('paper');c.beginPath();c.moveTo(-46,-68);c.lineTo(30,-68);c.lineTo(55,-43);
     c.lineTo(55,59);c.arcTo(55,68,46,68,9);c.lineTo(-46,68);c.arcTo(-55,68,-55,59,9);
     c.lineTo(-55,-59);c.arcTo(-55,-68,-46,-68,9);c.fill();c.restore();
-    c.beginPath();c.moveTo(30,-68);c.lineTo(30,-51);c.quadraticCurveTo(30,-43,38,-43);c.lineTo(55,-43);c.fillStyle='#c9e2dc';c.fill();
-    round(-67,-48,55,27,5,'#e76746');c.fillStyle='white';c.font='bold 15px Arial';c.fillText('PDF',-55,-29);
-    round(-39,-7,48,6,3,'#417269');
-    for (const [i,w] of [78,77,54].entries())round(-39,9+i*10,w,4,2,'#c4d5d1');
-    for (const [i,h] of [10,18,14,23,32].entries())round(-38+i*12,55-h,8,h,1.7,i===4?'#008376':'#7bcbb8');
+    c.beginPath();c.moveTo(30,-68);c.lineTo(30,-51);c.quadraticCurveTo(30,-43,38,-43);c.lineTo(55,-43);c.fillStyle=themeValue('teal-100');c.fill();
+    round(-67,-48,55,27,5,themeValue('red-600'));c.fillStyle=themeValue('paper');c.font='bold '+themeValue('font-size-lg')+' '+themeValue('font-family');c.fillText('PDF',-55,-29);
+    round(-39,-7,48,6,3,themeValue('teal-800'));
+    for (const [i,w] of [78,77,54].entries())round(-39,9+i*10,w,4,2,themeValue('blue-grey-100'));
+    for (const [i,h] of [10,18,14,23,32].entries())round(-38+i*12,55-h,8,h,1.7,i===4?themeValue('teal-700'):themeValue('teal-300'));
   });
   turn(259,130,0,()=>{
-    c.save();shade();round(-26,-26,52,52,26,'#b8f4ca');c.restore();
-    c.strokeStyle='#085948';c.lineWidth=4;c.beginPath();c.moveTo(-10,1);c.lineTo(-3,8);c.lineTo(11,-8);c.stroke();
+    c.save();shade();round(-26,-26,52,52,26,themeValue('green-100'));c.restore();
+    c.strokeStyle=themeValue('teal-900');c.lineWidth=4;c.beginPath();c.moveTo(-10,1);c.lineTo(-3,8);c.lineTo(11,-8);c.stroke();
   });
   turn(330,51,.11,()=>{
-    c.save();shade();round(-21,-21,42,42,11,'#d9faed');c.restore();
-    c.lineWidth=2.2;c.strokeStyle='#086456';c.beginPath();c.moveTo(-9,-8);c.lineTo(-9,3);c.quadraticCurveTo(-9,8,-3,8);c.lineTo(7,8);
+    c.save();shade();round(-21,-21,42,42,11,themeValue('teal-50'));c.restore();
+    c.lineWidth=2.2;c.strokeStyle=themeValue('teal-800');c.beginPath();c.moveTo(-9,-8);c.lineTo(-9,3);c.quadraticCurveTo(-9,8,-3,8);c.lineTo(7,8);
     c.moveTo(-9,-1);c.lineTo(-4,-1);c.quadraticCurveTo(0,-1,0,-6);c.lineTo(0,-8);c.lineTo(8,-8);c.stroke();
-    for(const [x,y] of [[-9,-8],[8,8],[8,-8]])round(x-3,y-3,6,6,2,'#086456');
+    for(const [x,y] of [[-9,-8],[8,8],[8,-8]])round(x-3,y-3,6,6,2,themeValue('teal-800'));
   });
-  for (const [x,y] of [[89,153],[280,28],[365,123],[54,70]])round(x,y,6,6,3,'#9ae8bf');
+  for (const [x,y] of [[89,153],[280,28],[365,123],[54,70]])round(x,y,6,6,3,themeValue('teal-100'));
   return canvas;
 }
 
@@ -87,7 +89,9 @@ function addGraphics() {
     if (node && !node.querySelector('.desk-icon'))node.prepend(icon(name));
   }
   const studio=el('studioLaunch');
-  if (!studio.querySelector('.flow-picture')) {
+  const drawing=studio.querySelector('.flow-picture');
+  if (drawing && drawing.dataset.theme!==theme) drawing.replaceWith(pipeline());
+  if (!drawing) {
     studio.append(pipeline());
     for(const [id,name] of [['new','workflow'],['forms','fields'],['terms','dictionary']]){
       studio.querySelector('[data-flow="'+id+'"]')?.prepend(icon(name));

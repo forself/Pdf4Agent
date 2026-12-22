@@ -66,7 +66,7 @@ export function editorMarkup(btn){
         <div id="mtRegionFrom"></div><small id="mtConfidence" role="status"></small><div id="mtReviewed" hidden></div>
         <div class="mt-actions"><label for="mtRegionText" data-i18n="trans.regionText"></label>${btn('regionTranslate')}${btn('pickModel')}</div>
         <div id="mtRegionTo"></div>
-        <details id="mtPivotBox" hidden><summary data-i18n="trans.english"></summary><span id="mtPivotText" lang="en" translate="no" data-user-content></span></details>
+        <b4a-slot component="Disclosure" id="mtPivotBox" hidden><b4a-summary data-i18n="trans.english"></b4a-summary><span id="mtPivotText" lang="en" translate="no" data-user-content></span></b4a-slot>
         <div id="mtRegionKeep"></div><div id="mtRemember"></div>
         <div id="mtPositionFields">${['Size','X','Y'].map(field=>`<div><label for="mtRegion${field}" data-i18n="trans.region${field}"></label><div id="mtInput${field}"></div></div>`).join('')}</div>
         ${btn('resetPlacement')}

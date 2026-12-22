@@ -2,7 +2,8 @@
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
-import {mkdir} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
+import {toolDefinitions} from '../js/tool-config.js';
 import {chromium} from 'playwright';
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const shots=path.join(repo,'output','desk');
@@ -16,10 +17,21 @@ try{
  page.on('pageerror',e=>errors.push(e.message));
  page.on('request',r=>{if(/^https?:/.test(r.url()))network.push(r.resourceType());});
  const go=process.argv[2]?path.resolve(process.argv[2]):repo;
+ const catalog=JSON.parse(await readFile(path.join(go,'api','catalog.json'),'utf8'));
+ const ids=catalog.tools.map(({id})=>id).sort();
+ assert.ok(ids.length>0,'The API catalog must contain tools');
+ assert.equal(new Set(ids).size,ids.length,'Duplicated API tool IDs');
+ assert.deepEqual(toolDefinitions.map(({id})=>id).sort(),ids,'UI definitions must match the API catalog');
+ const categories=[...new Set(toolDefinitions.map(({category})=>category))];
+ const renderedIds=()=>page.locator('#toolGrid [data-tool]').evaluateAll(cards=>cards.map(card=>card.dataset.tool).sort());
  await page.goto(pathToFileURL(path.join(go,'index.html')).href);
  await page.locator('#privacyBar[data-level=normal]').waitFor();
- assert.equal(await page.locator('#toolGrid [data-bricks-mounted=FeatureCard]').count(),31);
- assert.equal(await page.locator('#toolGrid .tool-mark canvas').count(),31);
+ await page.locator('#toolGrid [data-bricks-mounted=FeatureCard]').first().waitFor();
+ assert.deepEqual(await renderedIds(),ids);
+ assert.equal(await page.locator('#toolGrid [data-bricks-mounted=FeatureCard]').count(),ids.length);
+ assert.equal(await page.locator('#toolGrid .tool-mark canvas').count(),ids.length);
+ assert.equal(await page.locator('#toolCount').textContent(),String(ids.length));
+ console.log('PASS',ids.length,'catalog tools, cards and icons');
  for(const locale of ['zh-TW','en','ja']) {
    if(locale!=='zh-TW'){
      await page.locator('#language-select').focus();
@@ -61,14 +73,19 @@ try{
  await page.keyboard.press('Enter');
  await page.locator('#workspace:not(.hidden)').waitFor();
  await page.click('#backBtn');await page.click('#resetFilter');
- assert.equal(await page.locator('[data-tool]').count(),31);
- await page.locator('[data-category=convert]').tap();
- assert.equal(await page.locator('[data-tool]').count(),6);
+ assert.deepEqual(await renderedIds(),ids);
+ for(const category of categories){
+   await page.locator('#deskNav [data-category="'+category+'"]').tap();
+   const expected=toolDefinitions.filter(tool=>tool.category===category).map(({id})=>id).sort();
+   assert.deepEqual(await renderedIds(),expected,'Visible cards in '+category);
+   assert.equal(await page.locator('#toolCount').textContent(),String(expected.length));
+ }
  await page.click('#homeBtn');
  await page.fill('#toolSearch','zz-unknown');
  await page.locator('#emptySearch').waitFor();
  await page.keyboard.press('Escape');
- await page.waitForFunction(()=>document.querySelectorAll('[data-tool]').length===31);
+ await page.waitForFunction(count=>document.querySelectorAll('#toolGrid [data-tool]').length===count,ids.length);
+ assert.deepEqual(await renderedIds(),ids);
  assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
  assert.deepEqual(await page.evaluate(()=>Pdf4AgentMonitor.snapshot()),{supported:true,events:[],scripts:0,connections:0});
  console.log('PASS keyboard navigation, localized search, empty and reset, category switch, local only.');

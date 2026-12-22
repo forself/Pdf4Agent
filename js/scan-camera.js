@@ -6,12 +6,12 @@ export function mountCamera(dialog, add, remainingBytes) {
   const text=(key,params)=>t('scan.'+key,params);
   setHTML(dialog,`
     <div class="scan-camera-head"><h2 id="cameraHeading" data-i18n="scan.series"></h2>
-      <button data-action="close" data-i18n="work.cancel"></button></div>
+      <b4a-slot component="BasicButton" data-action="close" data-i18n="work.cancel"></b4a-slot></div>
     <video autoplay playsinline muted></video>
     <div class="scan-capture">
-      <button data-action="undo" data-i18n="scan.undo"></button>
-      <button data-action="snap" data-i18n="scan.snap"></button>
-      <button data-action="done" data-i18n="scan.done"></button>
+      <b4a-slot component="BasicButton" data-action="undo" data-i18n="scan.undo"></b4a-slot>
+      <b4a-slot component="BasicButton" data-action="snap" data-i18n="scan.snap"></b4a-slot>
+      <b4a-slot component="BasicButton" data-action="done" data-i18n="scan.done"></b4a-slot>
     </div>
     <p role="status"></p>`);
   const video=dialog.querySelector('video');

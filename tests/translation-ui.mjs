@@ -1,5 +1,6 @@
 // node tests/translation-ui.mjs [chrome|msedge] [extracted application root]
 // Uses the unmodified dist/Pdf4Agent-translation.zip and the application's own UI.
+import {auditBricks} from './bricks-runtime.mjs';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {once} from 'node:events';
@@ -95,7 +96,12 @@ async function exercise(browser,site,offline){
     if(offline)await at('html[data-privacy-gate="open"]').waitFor();
     await press('#translateOpen');
     await at('#translationDialog[open]').waitFor();
-    for(const type of ['Dropdown','Checkbox','TextArea'])assert.equal(await at('#translationDialog [data-bricks-mounted="'+type+'"]').count(),type==='Checkbox'?(offline?4:5):2);
+    const dialog=await auditBricks(page,'translation controls');
+    for(const [type,count] of Object.entries({Dropdown:2,Checkbox:offline?4:5,TextArea:2,FileInput:4,Disclosure:2,Progress:1,Slider:1})){
+      assert.ok(dialog.types[type]>0,type);
+      assert.equal(await at('#translationDialog [data-bricks-mounted="'+type+'"]').count(),count,type);
+    }
+    assert.equal(await at('#mtAutosaveInput').count(),offline?0:1);
     assert.equal(await at('#mtDownload').isVisible(),!offline);
     assert.equal(await result.isEditable(),false);
     if(offline)assert.equal(await at('#mtDownload').getAttribute('href'),null);

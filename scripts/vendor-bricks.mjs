@@ -1,11 +1,10 @@
 /**
  * Portable Bricks4Agent snapshot for an application whose entry is root index.html.
- * Export committed Git objects, then apply reviewed, hash-pinned local patches.
+ * Export committed Git objects, without any local code modifications.
  * Never copy unrelated changes from a dirty upstream working tree.
  *
  * node scripts/vendor-bricks.mjs --source <Bricks4Agent repository> [--ref <commit>]
  * node scripts/vendor-bricks.mjs --verify   # offline; no upstream repository needed
- * node scripts/vendor-bricks.mjs --refresh-patches # only approved patch targets may differ
  *
  * Consumer adapter, not an invocation of upstream create-project/publish.mjs.
  * Uses the upstream snapshot-integrity implementation and full-library layout.
@@ -25,40 +24,11 @@ const inventoryPath = 'tools/create-project/template/scripts/snapshot-integrity.
 const mechanismPath = 'tools/create-project/template/scripts/mechanism.json';
 const lib = path.join(root, 'lib');
 const helper = path.join(root, 'scripts/bricks/snapshot-integrity.mjs');
-const patchDirectory = path.join(root, 'scripts/bricks/patches');
 const exclusionsFile = path.join(root, 'scripts/bricks/distribution-exclusions.json');
 const args = process.argv.slice(2);
 const option = name => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : ''; };
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const readJSON = async file => JSON.parse(await fs.readFile(file, 'utf8'));
-async function localPatchDefinitions() {
-  let names=[];
-  try{names=(await fs.readdir(patchDirectory)).filter(name=>name.endsWith('.json')).sort();}catch(error){if(error.code!=='ENOENT')throw error;}
-  const definitions=[];
-  for(const name of names){
-    const definitionFile=path.join(patchDirectory,name), body=await fs.readFile(definitionFile);
-    const patch=JSON.parse(body.toString('utf8'));
-    const edits=patch.edits||[{from:patch.from,to:patch.to}];
-    if(!patch.id||!libraries.includes(patch.path?.split('/')[0])||patch.path.split('/').some(part=>!part||part==='.'||part==='..')||!/^([a-f0-9]{64})$/.test(patch.baseSha256)||!/^([a-f0-9]{64})$/.test(patch.resultSha256)||!Array.isArray(edits)||!edits.length||edits.some(edit=>typeof edit.from!=='string'||!edit.from||typeof edit.to!=='string'))throw new Error('Invalid reviewed patch '+name);
-    definitions.push({patch,record:{id:patch.id,path:patch.path,reason:patch.reason,baseSha256:patch.baseSha256,resultSha256:patch.resultSha256,definition:'scripts/bricks/patches/'+name,definitionSha256:hash(body)}});
-  }
-  if(new Set(definitions.map(value=>value.patch.path)).size!==definitions.length)throw new Error('Multiple reviewed patches target the same file.');
-  return definitions;
-}
-async function applyLocalPatches(candidate,definitions){
-  for(const {patch}of definitions){
-    const target=path.resolve(candidate,...patch.path.split('/'));
-    if(!target.startsWith(candidate+path.sep))throw new Error('Patch target escaped snapshot.');
-    const original=await fs.readFile(target), current=hash(original);
-    if(current===patch.resultSha256)continue;
-    if(current!==patch.baseSha256)throw new Error('Reviewed patch base hash mismatch: '+patch.path);
-    let text=original.toString('utf8');
-    for(const edit of patch.edits||[{from:patch.from,to:patch.to}]){if(text.split(edit.from).length!==2)throw new Error('Reviewed patch must match exactly once: '+patch.path);text=text.replace(edit.from,edit.to);}
-    const result=Buffer.from(text);
-    if(hash(result)!==patch.resultSha256)throw new Error('Reviewed patch result hash mismatch: '+patch.path);
-    await fs.writeFile(target,result);
-  }
-}
 async function distributionExclusions(){
   let body;try{body=await fs.readFile(exclusionsFile);}catch(error){if(error.code==='ENOENT')return null;throw error;}
   const policy=JSON.parse(body.toString('utf8'));
@@ -149,9 +119,9 @@ async function verify() {
     throw new Error('Bricks4Agent snapshot provenance/lock mismatch.');
   if (hash(await fs.readFile(helper)) !== snapshot.upstreamInventoryTool.sha256)
     throw new Error('Upstream inventory implementation changed.');
-  const patchRecords=(await localPatchDefinitions()).map(value=>value.record);
-  if(JSON.stringify(snapshot.localPatches||[])!==JSON.stringify(patchRecords)||JSON.stringify(lock.localPatches||[])!==JSON.stringify(patchRecords))throw new Error('Reviewed patch provenance/lock mismatch.');
-  for(const record of patchRecords)if(hash(await fs.readFile(path.join(lib,record.path)))!==record.resultSha256)throw new Error('Reviewed patch output mismatch: '+record.path);
+  if (!/^[a-f0-9]{40}$/.test(lock.repositoryCommit) || lock.repositoryCommit !== snapshot.bricks4agent.repositoryCommit ||
+      lock.contentDigest !== snapshot.content.combinedDigest || snapshot.localPatches?.length !== 0 || lock.localPatches?.length !== 0)
+    throw new Error('Expected a locked, unmodified Bricks4Agent commit.');
   const exclusions=await distributionExclusions();
   if(JSON.stringify(snapshot.distributionExclusions||null)!==JSON.stringify(exclusions)||JSON.stringify(lock.distributionExclusions||null)!==JSON.stringify(exclusions))throw new Error('Distribution exclusion provenance/lock mismatch.');
   for(const entry of exclusions?.entries||[]){try{await fs.lstat(path.join(lib,entry.path));throw new Error('Excluded asset is still distributed: '+entry.path);}catch(error){if(error.code!=='ENOENT')throw error;}}
@@ -177,43 +147,10 @@ async function verify() {
   for (const library of libraries) await collect(path.join(lib, library));
   const expectedFiles = libraries.flatMap(library => snapshot.content.libraries[library].entries.map(entry => `${library}/${entry.path}`));
   if (JSON.stringify(physical.sort()) !== JSON.stringify(expectedFiles.sort())) throw new Error('Unexpected or missing snapshot files.');
-  console.log(`PASS Bricks4Agent snapshot: ${snapshot.fileCount} files, ${(snapshot.totalBytes / 1048576).toFixed(1)} MB; base commit ${snapshot.bricks4agent.repositoryCommit}; reviewed patches ${patchRecords.length}; excluded assets ${exclusions?.entries.length||0}`);
+  console.log(`PASS Bricks4Agent snapshot: ${snapshot.fileCount} files, ${(snapshot.totalBytes / 1048576).toFixed(1)} MB; base commit ${snapshot.bricks4agent.repositoryCommit}; local patches 0; excluded assets ${exclusions?.entries.length||0}`);
 }
 
-if (args.includes('--refresh-patches')) {
-  await assertNoLinks(lib);
-  const snapshot=await readJSON(path.join(lib,'SNAPSHOT.json'));
-  const lock=await readJSON(path.join(root,'b4a.lock.json'));
-  const definitions=await localPatchDefinitions(), allowed=new Map(definitions.map(({patch})=>[patch.path,patch]));
-  const exclusions=await distributionExclusions(), omitted=new Map((exclusions?.entries||[]).map(entry=>[entry.path,entry]));
-  const current=await buildPortableContentManifest(lib);
-  for(const library of libraries){
-    const expected=new Map(snapshot.content.libraries[library].entries.map(entry=>[entry.path,entry]));
-    const actualPaths=new Set(current.libraries[library].entries.map(entry=>entry.path));
-    for(const original of expected.values())if(!actualPaths.has(original.path)&&!omitted.has(library+'/'+original.path))throw new Error('Unreviewed missing snapshot file '+original.path);
-    for(const actual of current.libraries[library].entries){
-      const original=expected.get(actual.path), patch=allowed.get(library+'/'+actual.path);
-      if(!original)throw new Error('Unreviewed added snapshot file '+actual.path);
-      if(patch){if(![patch.baseSha256,patch.resultSha256].includes(actual.sha256))throw new Error('Unreviewed patch target changes '+actual.path);}
-      else if(actual.sha256!==original.sha256||actual.bytes!==original.bytes)throw new Error('Unreviewed snapshot drift '+actual.path);
-    }
-  }
-  await applyLocalPatches(lib,definitions);
-  await applyDistributionExclusions(lib,exclusions);
-  snapshot.localPatches=definitions.map(value=>value.record);
-  snapshot.distributionExclusions=exclusions;
-  snapshot.adapter.version=3;
-  snapshot.adapter.description='Committed library snapshot with reviewed code patches and explicit hash-pinned asset omissions. Root index.html consumer adapter; official publisher not invoked.';
-  snapshot.content=await buildPortableContentManifest(lib);
-  snapshot.fileCount=libraries.reduce((sum,name)=>sum+snapshot.content.libraries[name].fileCount,0);
-  snapshot.totalBytes=libraries.reduce((sum,name)=>sum+snapshot.content.libraries[name].totalBytes,0);
-  snapshot.snapshotTimeUtc=new Date().toISOString();
-  lock.localPatches=snapshot.localPatches;
-  lock.distributionExclusions=exclusions;
-  await fs.writeFile(path.join(lib,'SNAPSHOT.json'),JSON.stringify(snapshot,null,2)+'\n');
-  await fs.writeFile(path.join(root,'b4a.lock.json'),JSON.stringify(lock,null,2)+'\n');
-  await verify();
-} else if (args.includes('--verify')) {
+if (args.includes('--verify')) {
   await verify();
 } else {
   const sourceArg = option('--source') || process.env.B4A_ROOT;
@@ -250,10 +187,8 @@ if (args.includes('--refresh-patches')) {
       await fs.writeFile(target, await entry.async('nodebuffer'));
     }
     await assertNoLinks(candidate);
-    const patchDefinitions=await localPatchDefinitions();
     const exclusions=await distributionExclusions();
     await applyDistributionExclusions(candidate,exclusions);
-    await applyLocalPatches(candidate,patchDefinitions);
     const inventoryCode = await archive.file(inventoryPath).async('nodebuffer');
     await fs.mkdir(path.dirname(helper), { recursive: true });
     await fs.writeFile(helper, inventoryCode);
@@ -265,19 +200,19 @@ if (args.includes('--refresh-patches')) {
     const libraryTrees = Object.fromEntries(libraries.map(name => [name, git(source, 'rev-parse', `${commit}:${browserPath}/${name}`)]));
     const snapshot = {
       schemaVersion: 1,
-      adapter: { name: 'root-index-committed-export', version: 3, officialPublishInvoked: false,
-        description: 'Committed library snapshot with reviewed code patches and explicit hash-pinned asset omissions. Root index.html consumer adapter; official publisher not invoked.' },
+      adapter: { name: 'root-index-committed-export', version: 4, officialPublishInvoked: false,
+        description: 'Committed library snapshot with unmodified source and explicit hash-pinned asset omissions. Root index.html consumer adapter; official publisher not invoked.' },
       mechanismVersion: mechanism.mechanismVersion,
       source: 'Bricks4Agent/' + browserPath,
       bricks4agent: { tree, repositoryCommit: commit, dirty: false, libraryTrees,
         sourceWorkingTreeDirtyAtExport: sourceDirty, uncommittedChangesIncluded: false },
       upstreamInventoryTool: { path: inventoryPath, sha256: hash(inventoryCode) },
-      localPatches:patchDefinitions.map(value=>value.record),
+      localPatches:[],
       distributionExclusions:exclusions,
       content, publishPolicy: null, snapshotTimeUtc: now, fileCount, totalBytes
     };
     await fs.writeFile(path.join(candidate, 'SNAPSHOT.json'), JSON.stringify(snapshot, null, 2) + '\n');
-    await fs.writeFile(path.join(candidate, 'UPSTREAM.md'), `# Bricks4Agent committed snapshot with reviewed patches\n\nBase commit: \`${commit}\`. Base root tree: \`${tree}\`.\n\nExported from committed Git objects; unrelated upstream uncommitted changes are excluded. Explicit reviewed local patches are applied after the committed export and recorded, with base/result SHA-256 and patch-definition SHA-256, in SNAPSHOT.json localPatches and b4a.lock.json. This is a root-index consumer adapter, not an invocation of official create-project/publish. No junctions, symlinks, or upstream machine paths are required at runtime.\n\n- HTML stylesheet: \`lib/ui_components/theme.css\` (imports adjacent palette.css).\n- JavaScript from js/: \`../lib/ui_components/index.js\`.\n- Generator: \`../lib/page-generator/index.js\`.\n- Custom component runtime: \`../lib/custom_components/index.js\`.\n\nVerify offline: \`node scripts/vendor-bricks.mjs --verify\`. Rebuild from committed source plus the same reviewed patches with \`--source <repo> --ref <commit>\`.\n\nThe library source, documentation, manifests and vendored upstream notices are preserved under the original directories. No third-party UI dependency has been added.\n`);
+    await fs.writeFile(path.join(candidate, 'UPSTREAM.md'), `# Bricks4Agent committed snapshot\n\nBase commit: \`${commit}\`. Base root tree: \`${tree}\`.\n\nExported from committed Git objects; unrelated upstream uncommitted changes are excluded. No local code patches are applied. The commit and content digest are locked in b4a.lock.json. This is a root-index consumer adapter, not an invocation of official create-project/publish. No junctions, symlinks, or upstream machine paths are required at runtime.\n\n- HTML stylesheet: \`lib/ui_components/theme.css\` (imports adjacent palette.css), followed by lib/ui_components/common/BasicButton/BasicButton.theme.css.\n- JavaScript from js/: \`../lib/ui_components/index.js\`.\n- Generator: \`../lib/page-generator/index.js\`.\n- Custom component runtime: \`../lib/custom_components/index.js\`.\n\nVerify offline: \`node scripts/vendor-bricks.mjs --verify\`. Rebuild from committed source with \`--source <repo> --ref <commit>\`.\n\nThe library source, documentation, manifests and vendored upstream notices are preserved under the original directories. No third-party UI dependency has been added.\n`);
     if(exclusions)await fs.appendFile(path.join(candidate,'UPSTREAM.md'),`\n## Explicit distribution exclusions\n\n${exclusions.entries.length} unused assets are not distributed. Policy: \`${exclusions.policy}\`; SHA-256: \`${exclusions.policySha256}\`. Reason: ${exclusions.reason}\n\nEvery omitted source path and SHA-256 is recorded in SNAPSHOT.json distributionExclusions. These omissions do not modify or delete upstream source assets. The effective included-file manifest is intentionally a reviewed subset of the committed base.\n`);
     // Replace only this project's exact lib directory. Refuse linked targets.
     requireInside(lib);
@@ -287,7 +222,7 @@ if (args.includes('--refresh-patches')) {
     try { await fs.rename(lib, backup); hadPrevious = true; } catch (error) { if (error.code !== 'ENOENT') throw error; }
     try { await fs.rename(candidate, lib); }
     catch (error) { if (hadPrevious) await fs.rename(backup, lib); throw error; }
-    await fs.writeFile(path.join(root, 'b4a.lock.json'), JSON.stringify({ version: 2, source: '.', tree, pinnedAtUtc: now,localPatches:patchDefinitions.map(value=>value.record),distributionExclusions:exclusions }, null, 2) + '\n');
+    await fs.writeFile(path.join(root, 'b4a.lock.json'), JSON.stringify({ version: 2, source: '.', tree, repositoryCommit:commit, contentDigest:content.combinedDigest, pinnedAtUtc: now,localPatches:[],distributionExclusions:exclusions }, null, 2) + '\n');
     await verify();
   } finally {
     // stage was created under the verified project-local output directory.

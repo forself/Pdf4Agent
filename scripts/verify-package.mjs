@@ -14,6 +14,11 @@ const json=async file=>JSON.parse((await bytes(file)).toString());
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const snapshot=await json('lib/SNAPSHOT.json');let componentFiles=0;
 for(const [library,manifest]of Object.entries(snapshot.content.libraries))for(const entry of manifest.entries){const name='lib/'+library+'/'+entry.path,content=await bytes(name);if(hash(content)!==entry.sha256)throw Error('ZIP component mismatch: '+name);componentFiles++;}
+const lock=await json('b4a.lock.json');
+if (lock.repositoryCommit!==snapshot.bricks4agent.repositoryCommit || lock.contentDigest!==snapshot.content.combinedDigest ||
+    lock.localPatches?.length!==0 || snapshot.localPatches?.length!==0 || componentFiles!==snapshot.fileCount)
+  throw Error('ZIP contains an untracked Bricks4Agent revision or local patches.');
+for (const f of ['scripts/audit-ui.mjs','tests/bricks-runtime.mjs','js/boot-meter.js','lib/ui_components/common/BasicButton/BasicButton.theme.css']) await bytes(f);
 const offline=await json('offline-manifest.json'),digest=createHash('sha256');
 const legalFileCount=await verifyArchivedNotices(bytes,offline.files);
 const descriptorBytes=await bytes(descriptor), release=await readDescriptor(descriptorBytes);
@@ -210,6 +215,18 @@ for (const reportFile of ['tests/file-ui-report.json','tests/file-edge-ui-report
   if (!direct.pass || direct.version!==release.version || direct.entryProtocol!=='file:' || !direct.networkOffline ||
       direct.cases.length!==catalog.tools.length || catalog.tools.some(t=>!direct.cases.some(c=>c.tool===t.id && c.pass && c.outputs?.length)) ||
       direct.networkRequests.length || direct.pageErrors.length) throw Error('Incomplete offline file UI verification: '+reportFile);
+  for (const tool of direct.cases) for(const phase of ['input','result']){
+    const stage=tool.bricks?.[phase];
+    if(!(stage?.controls>0 && stage.instances>0 && stage.types?.FileInput>0 && stage.types?.BasicButton>0))
+      throw Error('Missing live Bricks4Agent component checks: '+tool.tool+' '+phase);
+  }
+  for(const device of ['phone','desktop'])for(const panel of ['privacy','workflow','extraction','dictionary','translation']){
+    if(!direct.checks.some(c=>c.id===device+'-'+panel+'-bricks' && c.pass && c.bricks?.types.NativeDialog>0))
+      throw Error('Missing dialog audit: '+device+' '+panel);
+  }
+  if(!direct.checks.some(c=>c.id==='attachment-download-only'&&c.pass))throw Error('Missing attachment isolation test.');
+  if(!direct.checks.some(c=>c.id==='desktop-dark-html'&&c.pass&&c.outputs?.length))throw Error('Missing dark theme HTML conversion test.');
+  if(!direct.checks.some(c=>c.id==='unmounted-control-rejected'&&c.pass))throw Error('Missing counterfeit control test.');
   if (tested.length!==direct.testedAssets.count || runtimeHash!==direct.testedAssets.sha256) throw Error('ZIP portable assets differ from those tested: '+reportFile);
 }
 await bytes('start.cmd');

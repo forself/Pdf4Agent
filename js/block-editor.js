@@ -42,8 +42,8 @@ function asNumber(root,id,key,value,minimum,maximum,update){
 function asColor(root,id,key,value,update){
   const group=node(root,'div','block-field');
   label(group,id,key);
-  const input=node(group,'input');
-  input.id='block'+id;input.type='color';input.value=value;
+  const input=mountComponent('ColorPicker',group,{controlOnly:true,value}).element;
+  input.id='block'+id;
   input.oninput=()=>update(input.value);
 }
 function pin(item,box,page){
@@ -290,8 +290,8 @@ export function initBlockEditor({state,changed,refresh,clearResults}){
       asColor(row,'Color','color',draft.color,value=>{draft.color=value;mark();});
     }else{
       label(detail,'Image','pick');
-      const picker=node(detail,'input');
-      picker.id='blockImage';picker.type='file';picker.accept='image/png,image/jpeg,.png,.jpg,.jpeg';
+      const picker=mountComponent('FileInput',detail,{accept:'image/png,image/jpeg,.png,.jpg,.jpeg'}).element;
+      picker.id='blockImage';
       const name=node(detail,'span','block-filename',draft.imageFile?.name||draft.fileName||'');
       picker.onchange=()=>{
         if(!picker.files[0])return;
@@ -304,8 +304,8 @@ export function initBlockEditor({state,changed,refresh,clearResults}){
         onChange:value=>{if(value!==draft.fit){draft.fit=value;mark();}}});
       fit.selector.id='blockFit';fit.selector.setAttribute('aria-label',tr('fit'));
     }
-    const placement=node(root,'details','block-placement');
-    node(placement,'summary','',tr('bounds'));
+    const placement=mountComponent('Disclosure',root,{summary:tr('bounds')}).element;
+    placement.classList.add('block-placement');
     const coords=node(placement,'div','block-grid');
     for(const k of keys)fields[k]=asNumber(coords,k[0].toUpperCase()+k.slice(1),k,draft.box[k],
       k==='x'||k==='y'?0:.01,k==='x'||k==='width'?page.width:page.height,n=>{
