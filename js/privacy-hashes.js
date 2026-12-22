@@ -65,7 +65,7 @@
     ["js/office-full.js",10178,"028bba5bbbed114e878833207943528aeafbf5dcedaeed60bb84e2510ab55d67"],
     ["js/office-lite.js",47405,"376bc4032a3c60f1a489c28e86849096c77b1967230650dc91efeab45663f124"],
     ["js/office-word-graphics.js",36607,"65fc40cfd0e8f46afe668a54307b1a7476c4ab5742e1bdc96a8782b80289d197"],
-    ["js/office-word-layout.js",129287,"0997e17331fc945fd52218ee1cb41355cf66e76ebf66163a8a6b49aaaa6018d2"],
+    ["js/office-word-layout.js",131555,"ab9d393032b705b63b59bf6c3fc40719e6b82a755ad08b83126b98e04bf4062c"],
     ["js/office-word-writer.js",45899,"404443c089670d9ad22ebfec5416832f60e04a7eae010e3b6d7d599cb62e6c38"],
     ["js/offline.js",3802,"7c32a1112560f24cc440c67bd28589fcb2411f2a64abb7b4e1d6593f3297dd7f"],
     ["js/pdf-advanced.js",147737,"6f177920bde93cc7763cc0f3490a60d9dd7b09833f3ea53be9d0f12593718eb2"],

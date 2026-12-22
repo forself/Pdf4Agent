@@ -747,6 +747,28 @@ function keepLegible(items, page) {
   }
   return items;
 }
+/** Level lines whose Chinese letters each lie on their left side. Word has a
+ * cell direction for that, so the letters join the cell as level text. */
+function layDown(tables, turned) {
+  const lying = turned.filter((item) => Math.abs(item.rotation + 90) < 4 && [...item.text.trim()].length === 1 && CJK.test(item.text));
+  if (lying.length < 3) return;
+  for (const table of tables)
+    for (const cell of table.cells) {
+      const box = { x: table.xs[cell.column], y: table.ys[cell.row], width: table.xs[cell.column + cell.columnSpan] - table.xs[cell.column], height: table.ys[cell.row + cell.rowSpan] - table.ys[cell.row] },
+        own = lying.filter((item) => inside(box, { x: item.x, y: item.y, width: item.width, height: item.height }));
+      if (own.length < 3 || turned.filter((item) => inside(box, { x: item.x, y: item.y, width: item.width, height: item.height })).length > own.length * 1.2) continue;
+      // Text turned as a whole runs upwards. This text runs right or down.
+      const upwards = own.slice(1).filter((item, index) => Math.abs(item.x - own[index].x) < item.fontSize * 0.3 && item.y < own[index].y).length;
+      if (upwards > own.length * 0.3) continue;
+      cell.direction = 'lrTbV';
+      for (const item of own) {
+        const middle = item.y + item.height / 2,
+          base = middle + item.fontSize * 0.35;
+        item.lying = true;
+        cell.items.push({ ...item, rotation: 0, x: item.x + item.width / 2 - item.fontSize / 2, width: item.fontSize, y: middle - item.fontSize / 2, height: item.fontSize, base, top: base - item.fontSize * 0.85, low: base + item.fontSize * 0.2, baseline: [item.x, base], charX: null, spaceBefore: false, typedSpace: false });
+      }
+    }
+}
 function analysePage(page, context) {
   const area = page.width * page.height,
     all = keepLegible(prepare(page.items || []), page),
@@ -1074,7 +1096,9 @@ function analysePage(page, context) {
   }
   // Quarter-turned text inside a table cell keeps its direction there.
   const loose = [];
+  layDown(tables, turned);
   for (const item of turned) {
+    if (item.lying) continue;
     const cell = tables.flatMap((table) => table.cells.map((entry) => ({ entry, box: { x: table.xs[entry.column], y: table.ys[entry.row], width: table.xs[entry.column + entry.columnSpan] - table.xs[entry.column], height: table.ys[entry.row + entry.rowSpan] - table.ys[entry.row] } }))).find(({ box }) => item.x + item.width / 2 >= box.x && item.x + item.width / 2 <= right(box) && item.y + item.height / 2 >= box.y && item.y + item.height / 2 <= bottom(box));
     if (cell && !cell.entry.items.length && Math.abs(Math.abs(item.rotation) - 90) < 4) (cell.entry.turned ||= []).push(item);
     else if (cell) cell.entry.items.push({ ...item, rotation: 0 });
@@ -1273,6 +1297,8 @@ function wordWidth(line) {
   return (solid * units) / Math.max(1, total);
 }
 const wholeBold = (line) => line.items.every((item) => item.bold);
+/** Short lines of like length are entries. A paragraph that narrow is rare. */
+const wide = (lines, bounds, edge) => median(lines.map((line) => line.text.length)) > 28 || edge - bounds.left > median(lines.map((line) => line.size)) * 14 || edge > bounds.left + (bounds.right - bounds.left) * 0.5;
 function paragraphs(lines, bounds, context) {
   const output = [];
   if (!lines.length) return output;
@@ -1281,7 +1307,8 @@ function paragraphs(lines, bounds, context) {
   // Lines ending near a common edge show where the text was wrapped.
   const follows = (line, next) => next && next.base - line.base < Math.max(line.size * 1.95, (context.pitch(line.size) || 0) * 1.22);
   const near = lines.filter((line, index) => right(line) > edge - span * 0.08 && (follows(line, lines[index + 1]) || (index && follows(lines[index - 1], line)))).length;
-  const wrapped = near >= 3 || (near >= 2 && edge > bounds.left + span * 0.75) || edge > bounds.left + span * 0.92;
+  const prose = bounds.fixed || wide(lines, bounds, edge);
+  const wrapped = (near >= 3 && prose) || (near >= 2 && edge > bounds.left + span * 0.75) || edge > bounds.left + span * 0.92;
   const limit = wrapped || bounds.fixed ? (bounds.fixed ? Math.max(edge, bounds.right - bounds.pad) : edge) : Math.max(edge, bounds.right);
   // A line that reaches the edge was wrapped, so the step after it is the pitch
   // of this very text. The page as a whole may be set tighter.
@@ -1488,7 +1515,8 @@ function cellBlocks(table, context) {
     const bounds = { left: left + table.padding, right: end, pad: table.padding, fixed: true, centre: (left + end) / 2 };
     const stacked = table.ruled && stackedLines(cell, { x: left, y: top, width: end - left, height: low - top });
     if (stacked) {
-      cell.direction = 'tbRl';
+      // Upright letters. Plain tbRl would lay each of them on its side.
+      cell.direction = 'tbRlV';
       cell.side = { width: low - top, height: end - left };
       cell.blocks = paragraphs(stacked, { left: 2, right: low - top - 2, pad: 0, fixed: true, centre: (low - top) / 2 }, context);
       cell.valign = 'top';
@@ -1524,7 +1552,7 @@ function cellBlocks(table, context) {
       const [word] = rows;
       if (rows.length === 1 && word.length > 1 && word.every((item) => [...item.text.trim()].length === 1 && CJK.test(item.text))) {
         const step = (word.at(-1).y - word[0].y) / (word.length - 1);
-        cell.direction = step > 0 ? 'tbRl' : 'btLr';
+        cell.direction = step > 0 ? (clockwise ? 'tbRl' : 'tbRlV') : 'btLr';
         cell.turned = [{ ...word[0], text: word.map((item) => item.text.trim()).join(''), charX: null, tracking: Math.max(0, Math.abs(step) - word[0].fontSize) }];
       }
       cell.turned.sort((a, b) => (clockwise ? b.x + b.width / 2 - a.x - a.width / 2 : a.x + a.width / 2 - b.x - b.width / 2));
@@ -1717,7 +1745,7 @@ function regionBlocks(atoms, bounds, context) {
     if (group.float) {
       const after = group.lines.filter((line) => line.x >= right(group.float) - 1).length > group.lines.length / 2;
       area = after ? { ...bounds, left: Math.min(...group.lines.map((line) => line.x)), centre: -1 } : { ...bounds, right: group.float.x, centre: -1 };
-    } else if (plain.filter((line) => right(line) > edge - (bounds.right - bounds.left) * 0.08).length >= 3) area = { ...area, right: edge, fixed: true, pad: 0 };
+    } else if (plain.filter((line) => right(line) > edge - (bounds.right - bounds.left) * 0.08).length >= 3 && wide(plain, bounds, edge)) area = { ...area, right: edge, fixed: true, pad: 0 };
     blocks.push(...paragraphs(group.lines, area, context));
   }
   // A rule across a table without lines of its own belongs under its row.

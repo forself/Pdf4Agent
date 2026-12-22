@@ -298,8 +298,9 @@ await check('forms: blanks, small boxes, framed words and thick double borders',
   assert.match(xml, /<w:bdr [^>]*\/>.*?Form A/s); assert.equal(tables.length, 1); assert.equal(text.split('Registration').length, 2, 'stored once');
 });
 await check('a new page starts where the source starts one', async () => {
-  const {xml} = await convert(await pdf(({page}) => { for (const name of ['One', 'Two', 'Three']) { const p = page(); p.text('Part ' + name, 72, 90, {size: 18, font: 'bold'}); for (let row = 0; row < 4; row++) p.text('Short entry ' + (row + 1), 72, 130 + row * 24); } }));
+  const {xml, filled} = await convert(await pdf(({page}) => { for (const name of ['One', 'Two', 'Three']) { const p = page(); p.text('Part ' + name, 72, 90, {size: 18, font: 'bold'}); for (let row = 0; row < 4; row++) p.text('Short entry ' + (row + 1), 72, 130 + row * 24); } }));
   assert.equal(attributes(xml, 'w:pageBreakBefore').length, 2);
+  assert.equal(filled.length, 15, 'widely set short lines stay apart');
 });
 await check('boxes joined by arrows become one drawing', async () => {
   const {xml, tables} = await convert(await pdf(({page}) => {
@@ -331,8 +332,19 @@ await check('Chinese: letter spacing and vertical cells', async () => {
   }, {cjk: true}));
   assert.ok(text.includes('課程報名簡章目錄'), 'no spaces between spaced letters'); assert.match(xml, /<w:spacing w:val="80"\/>/);
   assert.match(xml, /<w:spacing w:val="-\d"\/>/, 'tight text keeps its width');
-  assert.equal(attributes(xml, 'w:textDirection').filter(value => value.includes('tbRl')).length, 2);
+  // Word lays every letter on its side with tbRl; tbRlV keeps them upright.
+  assert.deepEqual(attributes(xml, 'w:textDirection'), Array(2).fill('<w:textDirection w:val="tbRlV"/>'));
   assert.ok(text.indexOf('臺北市中山路一段') >= 0 && text.indexOf('臺北市中山路一段') < text.indexOf('學生服務中心收'), 'columns run from the right');
+});
+await check('letters lying on their side keep that direction', async () => {
+  const {tables, text} = await convert(await pdf(({page}) => {
+    const p = page(); for (const y of [100, 220]) p.line(72, y, 472, y); for (const x of [72, 380, 472]) p.line(x, 100, x, 220);
+    p.text('100-01', 100, 125);
+    [...'學生服務中心收件組'].forEach((char, index) => p.text(char, 100 + index * 26, 160, {size: 18, font: 'cjk', rotate: 90}));
+    [...'申請編號'].forEach((char, index) => p.text(char, 430, 125 + index * 25, {size: 14, font: 'cjk', rotate: 90}));
+  }, {cjk: true}));
+  assert.equal(tables.length, 1); assert.deepEqual(attributes(tables[0], 'w:textDirection'), Array(2).fill('<w:textDirection w:val="lrTbV"/>'));
+  assert.ok(text.includes('學生服務中心收件組') && text.includes('申請編號'));
 });
 await check('a wrong character table is repaired from the order of the font', async () => {
   const decoder = new TextDecoder('big5'), first = 900, names = {}, shown = {};
