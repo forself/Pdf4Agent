@@ -51,6 +51,8 @@ function families(item) {
     mono = /mono/i.test(generic) || /mono|courier|consol/i.test(name);
   let latin = known?.[1],
     asian = known?.[2];
+  // Symbol fonts only draw their own codes. Real characters show as empty boxes.
+  if (/wingdings|webdings|dingbats|^symbol/i.test(name) && !/[\uf000-\uf0ff]/.test(item.text)) latin = serif ? 'Times New Roman' : 'Arial';
   if (!latin) {
     const plain = name.replace(/[-,](?:regular|bold|italic|oblique|medium|light|semibold|black|roman|mt|ps).*$/i, '').replace(/(?:PS)?MT$/, '');
     // An unknown Latin family keeps its own name, spaced as people write it.
@@ -149,6 +151,7 @@ export async function writeWord(zip, source, state, context, tools) {
         }
         const style = styleOf(item);
         if (!loose) style.tracking = tight ? Math.floor(tight * 20) : 0;
+        if (paragraph.pull) style.tracking = (style.tracking || 0) - paragraph.pull;
         if (at) {
           const before = items[at - 1];
           if (stops?.has(item)) add('\t', style);
@@ -361,6 +364,8 @@ export async function writeWord(zip, source, state, context, tools) {
     for (let row = 0; row < table.ys.length - 1; row++) {
       const height = table.ys[row + 1] - table.ys[row],
         cells = [];
+      const fixed = table.cells.some((cell) => cell.side && cell.row === row && cell.rowSpan === 1);
+      let filled = false;
       for (let column = 0; column < widths.length; ) {
         const cell = table.cells.find((entry) => entry.row <= row && entry.row + entry.rowSpan > row && entry.column <= column && entry.column + entry.columnSpan > column) || { row, column, rowSpan: 1, columnSpan: 1, blocks: [], borders: {} };
         const { side } = cell,
@@ -372,6 +377,13 @@ export async function writeWord(zip, source, state, context, tools) {
           need = sumOf((cell.blocks || []).map((block) => block.height));
         // Row heights are fixed by the source. Tighten text that would push them.
         const squeeze = texts.length && need > room ? Math.max(0.72, (room - (need - sumOf(texts.map((block) => block.height)))) / sumOf(texts.map((block) => block.height))) : 1;
+        const extent = inner.right - inner.left + table.padding * 2;
+        // One line as wide as its cell. The rules take some of that width in Word.
+        const pulled = (block) => {
+          const over = block.width + 1 - extent,
+            letters = [...block.lines[0].text].length;
+          return !side && block.lines.length === 1 && over > 0 && over < block.width * 0.1 ? { ...block, pull: Math.ceil((over * 20) / Math.max(1, letters)) } : block;
+        };
         let spare = Math.max(0, room - need);
         let cursor = top + (cell.valign === 'top' ? 0 : height),
           content = '';
@@ -382,23 +394,32 @@ export async function writeWord(zip, source, state, context, tools) {
             pageStart = false;
             spare -= gap;
             const hung = (block.hung || []).map((figure) => '<w:r>' + figureXML(figure, { x: figure.x - inner.left, y: figure.y - block.y, own: true }) + '</w:r>').join('');
-            if (block.kind === 'p') content += paragraphXML(squeeze < 1 ? { ...block, pitch: Math.max(block.size * 1.02, block.pitch * squeeze) } : block, { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: true }).replace('</w:pPr>', '</w:pPr>' + hung);
+            if (block.kind === 'p') content += paragraphXML(squeeze < 1 ? { ...pulled(block), pitch: Math.max(block.size * 1.02, block.pitch * squeeze) } : pulled(block), { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: true }).replace('</w:pPr>', '</w:pPr>' + hung);
             else content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block.align === 'center' && !hung ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + hung + '<w:r>' + figureXML(block) + '</w:r></w:p>';
             cursor = bottom(block);
           }
         const borders = cell.borders || {};
+        // A row filled by its own lines needs no height. With one, Word moves
+        // the whole row to the next page instead of splitting it.
+        if (first && cell.rowSpan === 1 && !side && sumOf(texts.map((block) => block.lines.length)) > 2 && need > room * 0.93) filled = true;
+        // One line that fits its source cell with less margin than the others.
+        const line = first && !side ? Math.max(0, ...texts.filter((block) => block.lines.length === 1).map((block) => block.width + (block.align === 'left' ? Math.max(0, block.x - inner.left) : 0) + 1)) : 0,
+          margin = line > extent - table.padding * 2 ? Math.max(0, extent - line) : null,
+          centred = margin !== null && texts.some((block) => block.align === 'center'),
+          before = margin === null ? 0 : centred ? margin / 2 : Math.min(table.padding, margin);
         cells.push(
           '<w:tc><w:tcPr><w:tcW w:w="' + sumOf(widths.slice(cell.column, cell.column + cell.columnSpan)) + '" w:type="dxa"/>' +
             (cell.columnSpan > 1 ? '<w:gridSpan w:val="' + cell.columnSpan + '"/>' : '') +
             (cell.rowSpan > 1 ? (first ? '<w:vMerge w:val="restart"/>' : '<w:vMerge/>') : '') +
             '<w:tcBorders>' + border('top', borders.top) + border('left', borders.left) + border('bottom', borders.bottom) + border('right', borders.right) + ['tl2br', 'tr2bl'].map((name) => (borders[name] ? border(name, borders[name]) : '')).join('') + '</w:tcBorders>' +
             (cell.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color(cell.shade) + '"/>' : '') +
+            (margin === null ? '' : '<w:tcMar><w:left w:w="' + twips(before) + '" w:type="dxa"/><w:right w:w="' + twips(margin - before) + '" w:type="dxa"/></w:tcMar>') +
             (cell.direction ? '<w:textDirection w:val="' + cell.direction + '"/>' : '') +
             '<w:vAlign w:val="' + (cell.valign || 'top') + '"/></w:tcPr>' + (content || '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact"/></w:pPr></w:p>') + '</w:tc>',
         );
         column = cell.column + cell.columnSpan;
       }
-      rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(height - ruleAbove(row))) + '" w:hRule="' + (table.cells.some((cell) => cell.side && cell.row === row && cell.rowSpan === 1) ? 'exact' : 'atLeast') + '"/>' + (row < (table.headerRows || 0) ? '<w:tblHeader/>' : '') + '</w:trPr>' + cells.join('') + '</w:tr>');
+      rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(filled && !fixed ? 1 : height - ruleAbove(row))) + '" w:hRule="' + (fixed ? 'exact' : 'atLeast') + '"/>' + (row < (table.headerRows || 0) ? '<w:tblHeader/>' : '') + '</w:trPr>' + cells.join('') + '</w:tr>');
     }
     const pad = twips(table.padding);
     return (
@@ -411,6 +432,8 @@ export async function writeWord(zip, source, state, context, tools) {
   /* headers and footers */
   const { header, footer } = layout.furniture,
     notes = [];
+  // Word sets the number of a simple field in the paragraph font, not its own.
+  const field = (style, number) => ['<w:fldChar w:fldCharType="begin"/>', '<w:instrText xml:space="preserve"> PAGE </w:instrText>', '<w:fldChar w:fldCharType="separate"/>', '<w:t>' + number + '</w:t>', '<w:fldChar w:fldCharType="end"/>'].map((part) => '<w:r>' + style + part + '</w:r>').join('');
   const furnitureXML = (lines, area) =>
     lines.map((entry, at) => {
       const { line, roles, offset } = entry,
@@ -424,7 +447,7 @@ export async function writeWord(zip, source, state, context, tools) {
           before = index && parts.some((part) => part.items[0] === item) ? '<w:r><w:tab/></w:r>' : index && spaced(line.items[index - 1], item) ? '<w:r>' + style + '<w:t xml:space="preserve"> </w:t></w:r>' : '';
         return before + item.text.split(/(\d+)/).filter(Boolean).map((part) => {
           const role = /^\d+$/.test(part) ? roles[digit++] : null;
-          return role?.offset != null ? '<w:fldSimple w:instr=" PAGE "><w:r>' + style + '<w:t>' + part + '</w:t></w:r></w:fldSimple>' : '<w:r>' + style + '<w:t xml:space="preserve">' + escape(part) + '</w:t></w:r>';
+          return role?.offset != null ? field(style, part) : '<w:r>' + style + '<w:t xml:space="preserve">' + escape(part) + '</w:t></w:r>';
         }).join('');
       });
       const tabs = parts.slice(1).map((part, index) => {
@@ -453,10 +476,23 @@ export async function writeWord(zip, source, state, context, tools) {
   const breaks = layout.pages.slice(1).filter((entry) => entry.breakBefore).length,
     spareRoom = breaks >= (layout.pages.length - 1) * 0.2 && breaks > 0 ? layout.body * 3 : 0,
     footerTop = footer?.length ? Math.min(...footer.map((entry) => entry.line.y)) : null;
+  // Word drops the space above the first paragraph of a page. Pages that run on
+  // from one hard break share the top margin of the highest one instead.
+  const tops = new Map();
+  for (let at = 0; at < layout.pages.length; ) {
+    let end = at + 1;
+    while (end < layout.pages.length && !layout.pages[end].breakBefore) end++;
+    const run = layout.pages.slice(at, end),
+      top = Math.min(...run.map((entry) => entry.top)),
+      // The first paragraph of the document keeps its space.
+      most = at ? run[0].page.height * 0.6 : 108;
+    for (const entry of run) tops.set(entry, Number.isFinite(top) ? Math.min(most, Math.max(14, top - 2)) : 72);
+    at = end;
+  }
   const marginsOf = (entry, area, columns) => {
     const { page, frame } = entry,
       found = Number.isFinite(frame.top),
-      top = found ? Math.min(108, Math.max(14, frame.top - 2)) : 72,
+      top = tops.get(entry),
       low = found ? Math.min(90, Math.max(14, page.height - frame.bottom - 4)) : 72;
     const least = footerTop === null ? 14 : page.height - footerTop + 3,
       bottom = columns > 1 ? low : Math.max(Math.min(low, least), low - spareRoom);
@@ -495,7 +531,7 @@ export async function writeWord(zip, source, state, context, tools) {
       const lead = part.columns.find((column) => column.blocks.length)?.blocks[0],
         hard = partIndex === 0 && pageIndex > 0 && entry.breakBefore;
       let section = previous;
-      if (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || (partIndex && part.columns.length > 1) || (hard && lead?.kind !== 'p')) {
+      if (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || (partIndex && part.columns.length > 1) || (hard && (lead?.kind !== 'p' || Math.abs(tops.get(entry) - previous.margins.top) > 3))) {
         section = { entry, columns: part.columns, area, margins: marginsOf(entry, area, part.columns.length), content: [], fresh: !sameSize || hard };
         sections.push(section);
       }
@@ -623,7 +659,11 @@ export async function writeWord(zip, source, state, context, tools) {
     sizeXML = (style) => '<w:sz w:val="' + style.size + '"/><w:szCs w:val="' + style.size + '"/>';
   zip.file(
     'word/styles.xml',
-    XML + '<w:styles xmlns:w="' + NS.w + '"><w:docDefaults><w:rPrDefault><w:rPr>' + fontsXML(normal) + '<w:color w:val="000000"/>' + sizeXML(normal) + '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' +
+    XML + '<w:styles xmlns:w="' + NS.w + '"><w:docDefaults><w:rPrDefault><w:rPr>' + fontsXML(normal) + '<w:color w:val="000000"/>' + sizeXML(normal) + '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr>' +
+      // Gaps between Chinese and Latin text are already spaces. Automatic ones would widen each line.
+      '<w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/>' +
+      // Word ignores the East Asian font of the document defaults.
+      '<w:rPr>' + fontsXML(normal) + '</w:rPr></w:style>' +
       [...headings].map(([level, style]) => '<w:style w:type="paragraph" w:styleId="Heading' + level + '"><w:name w:val="heading ' + level + '"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:outlineLvl w:val="' + (level - 1) + '"/></w:pPr><w:rPr>' + fontsXML(style) + (style.bold ? '<w:b/>' : '') + (style.italic ? '<w:i/>' : '') + '<w:color w:val="' + style.color + '"/>' + sizeXML(style) + '</w:rPr></w:style>').join('') +
       '</w:styles>',
   );

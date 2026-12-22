@@ -60,8 +60,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "bytes": 74928,
-      "sha256": "2d59f3bd404ea6ae60fce94300b7a68d8aef8b60b725a431b502f0ef77dc0982"
+      "bytes": 75695,
+      "sha256": "9c0ba7719616667129c3e778deabe45b3c40da67b16d79ec80d53780fb2956a9"
     },
     {
       "path": "WORKFLOWS.md",
@@ -440,13 +440,13 @@
     },
     {
       "path": "js/office-word-layout.js",
-      "bytes": 131555,
-      "sha256": "ab9d393032b705b63b59bf6c3fc40719e6b82a755ad08b83126b98e04bf4062c"
+      "bytes": 131701,
+      "sha256": "8aefe7179a5c372430f1c4ad461dad5440908caf617433bd3a1be337b359578a"
     },
     {
       "path": "js/office-word-writer.js",
-      "bytes": 45899,
-      "sha256": "404443c089670d9ad22ebfec5416832f60e04a7eae010e3b6d7d599cb62e6c38"
+      "bytes": 49071,
+      "sha256": "4d1fa36e1768aa73dfc1098f40550d09dc4d4424f5c6dcff09841ac14bc93302"
     },
     {
       "path": "js/offline.js",
@@ -516,7 +516,7 @@
     {
       "path": "js/privacy-hashes.js",
       "bytes": 119316,
-      "sha256": "2cb4834f850fae0c636de9d97af79f7e22a09fab1030b497682664b4670d31d5"
+      "sha256": "13fdf674214cae635a3e705b66d6d0882b9de108d7aee34f0ba800b9b47a08e3"
     },
     {
       "path": "js/privacy-integrity.js",
@@ -5116,7 +5116,7 @@
     {
       "path": "offline-manifest.json",
       "bytes": 59065,
-      "sha256": "2f6e88b16948c08c2f1c3280c72ca68df563df38b9a3aba6e735d1119cf80be3"
+      "sha256": "cbd789f71e457e927c82b21e256554d4216eabf50dc007421295cdf115756a7c"
     },
     {
       "path": "package-lock.json",
@@ -5130,8 +5130,8 @@
     },
     {
       "path": "portable/app.js",
-      "bytes": 3615501,
-      "sha256": "3e310f4399080e854fec5dbd40b5f79a2f96d1ed4054471458574a0aa13b1eb1"
+      "bytes": 3617865,
+      "sha256": "500d90069b0ce5425fe9014094f3938898245b7985482b99fb95d40be15c614f"
     },
     {
       "path": "portable/chi_tra.js",
@@ -5396,7 +5396,7 @@
     {
       "path": "tests/api-cross-origin-report.json",
       "bytes": 971,
-      "sha256": "d3975b39c25b1452ec137a01bbcccfeca6186ef290786ecd5e8567f7a1e8204a"
+      "sha256": "f716345dd96deba2ab8f2466f7045e52fdac915f3475d3c4083b094cdc1dc7a0"
     },
     {
       "path": "tests/api-cross-origin.mjs",
@@ -5405,8 +5405,8 @@
     },
     {
       "path": "tests/api-verification-report.json",
-      "bytes": 34879,
-      "sha256": "89c5f7fe7b0d9174f49559decadb4ef2819349076e0c22a6b4fa24d2d39aaca8"
+      "bytes": 34877,
+      "sha256": "ca1d0c8ce7e8849d0df681242f7c35c89d98443ea2c002dc3c0603c93adca2c2"
     },
     {
       "path": "tests/block-editor-ui.mjs",
@@ -5575,8 +5575,8 @@
     },
     {
       "path": "tests/file-edge-ui-report.json",
-      "bytes": 74487,
-      "sha256": "678141d7839c48a08734d9665e12c9e923d956b22fb136979919d2d9df9ba6ca"
+      "bytes": 74518,
+      "sha256": "8787c5f60288d55511df38978c394d2484e0c69c9075a5e38af9fb4b65f7203b"
     },
     {
       "path": "tests/file-inspect.py",
@@ -5586,17 +5586,17 @@
     {
       "path": "tests/file-mobile-edge-ui-report.json",
       "bytes": 72625,
-      "sha256": "24f12ab5b1b1a933e27b6a01570cf0c7c62dc38c26f5617b84c47929e0daf075"
+      "sha256": "78b8f3908adc0df603101b7ecc075bf08dedc3ccc43d094128e3fc786d08a92a"
     },
     {
       "path": "tests/file-mobile-ui-report.json",
       "bytes": 72626,
-      "sha256": "9bcc8f207e8608948342392b7b44ce7b51d439fe2d8caa722d84eb782b522174"
+      "sha256": "a67cc380cb21e77bfbb23eb63d51a55d1725cfe5b858ba9c01407d7496eee349"
     },
     {
       "path": "tests/file-ui-report.json",
       "bytes": 74519,
-      "sha256": "d6a65f6bc6385a58ed80849a77f2257124274be83c6e2f5995f9f6a49ede0a1d"
+      "sha256": "371e126dd47153a3fbdcd4412ea7e9f6cf3c5a286268a421d77a396e2f1b5510"
     },
     {
       "path": "tests/file-ui.mjs",
@@ -5890,8 +5890,8 @@
     },
     {
       "path": "tests/handwriting-personal-regression-report.json",
-      "bytes": 11380,
-      "sha256": "23f9aedb4d0ee5605a062c15e0e5822a7d547f30e55ba59593a26d2301d489ed"
+      "bytes": 11393,
+      "sha256": "294a45d3cb4dd8cb0a4826de47ec1e2223acac8e0d043bcbe377e46e576b08ce"
     },
     {
       "path": "tests/handwriting-pp-ui-report.json",
@@ -5986,7 +5986,7 @@
     {
       "path": "tests/mcp-verification-report.json",
       "bytes": 8739,
-      "sha256": "0e229352a8b548425d9ebde6c1b401b4daa7c3a91c446d86ad0140c4bbaf60d2"
+      "sha256": "460c483cf891d369be3ff55e86443a9a7f6afe96a55790a7c184a754960bb8f1"
     },
     {
       "path": "tests/ocr-engine-ui.js",
@@ -6021,7 +6021,7 @@
     {
       "path": "tests/office-export-writers-verification-report.json",
       "bytes": 1974,
-      "sha256": "8a879a74981966d9900917929267d2df2e094ff7e5cb15879a8d0c1644413641"
+      "sha256": "4cea9d4cf5755b2e29b79ab402f3b5d7ef19406e01f435bf1e97cf6d496218eb"
     },
     {
       "path": "tests/office-export-writers.mjs",
@@ -6101,7 +6101,7 @@
     {
       "path": "tests/pdf-office-export-engine-report.json",
       "bytes": 2701,
-      "sha256": "700e484bbe86d269d518d2263e216868ead3fcdd7d7fd4c7c743c39908667ed0"
+      "sha256": "5e5ba94d5449e3a7ce7df961c1d97b3ac7a68406f35174d0ed10203b31dc28f3"
     },
     {
       "path": "tests/pdf-office-export-engine.js",
@@ -6151,7 +6151,7 @@
     {
       "path": "tests/privacy-report.json",
       "bytes": 1249,
-      "sha256": "8d0c711456da77ded7a838e4889356dd9b334966afa5cde17cb434e329b54ca2"
+      "sha256": "c606e257bca48cf297159391f39db776f29b8e0fe54e5eaa47d8bfbc8d407396"
     },
     {
       "path": "tests/privacy.mjs",
@@ -6221,7 +6221,7 @@
     {
       "path": "tests/reverse-office-independent-report.json",
       "bytes": 8406,
-      "sha256": "6ac85533871819d082b0945179f0ae2ffe62058c8113ae9e4fab175cb90f89c0"
+      "sha256": "fbc256b96278528bbe16dffb8d42cf2bbf866cd7e9de0452cf37b7804aff03ec"
     },
     {
       "path": "tests/reverse-office-independent.py",
@@ -6415,8 +6415,8 @@
     },
     {
       "path": "tests/word-layout.mjs",
-      "bytes": 31457,
-      "sha256": "adb65a8096754d421920aa0a6fecf0ae7b32210cd61f1894871ff3a34c02023d"
+      "bytes": 34539,
+      "sha256": "5b6cb0951959dffcbe2941504fdc25cac248a465b2a247f5cafcd0e8f87ed266"
     },
     {
       "path": "tests/workflow-agents-report.json",

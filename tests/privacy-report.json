@@ -1,6 +1,6 @@
 {
   "version": "1.25.0",
-  "baselineSHA256": "2cb4834f850fae0c636de9d97af79f7e22a09fab1030b497682664b4670d31d5",
+  "baselineSHA256": "13fdf674214cae635a3e705b66d6d0882b9de108d7aee34f0ba800b9b47a08e3",
   "cases": [
     {
       "channel": "chrome",

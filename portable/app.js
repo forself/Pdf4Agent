@@ -49036,8 +49036,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let wide2 = (block2) => block2.width > entry.page.width * 0.94, solids = [...entry.tables, ...entry.figures, ...entry.rules].filter((block2) => !wide2(block2)), text5 = entry.lines;
       for (let block2 of [...text5, ...solids])
         entry.frame.left = Math.min(entry.frame.left, block2.x), entry.frame.right = Math.max(entry.frame.right, right3(block2));
+      entry.top = 1 / 0;
       for (let block2 of [...text5, ...entry.tables, ...entry.figures])
-        entry.frame.top = Math.min(entry.frame.top, block2.y), entry.frame.bottom = Math.max(entry.frame.bottom, bottom(block2));
+        entry.top = Math.min(entry.top, block2.y), entry.frame.top = Math.min(entry.frame.top, block2.y), entry.frame.bottom = Math.max(entry.frame.bottom, bottom(block2));
       entry.frame.count++;
     }
     for (let { page: page2, frame: frame4, lines } of analysed) frame4.full = (frame4.full || 0) + lines.filter((line) => right3(line) > frame4.right - page2.width * 0.05 && line.width > page2.width * 0.35).length;
@@ -49068,7 +49069,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }), parts = keepAllText(entry, shaped, bounds3, context2);
       parts !== shaped && (context2.fallbacks = (context2.fallbacks || 0) + 1);
       let extras = entry.turned.length ? [{ kind: "figure", x: 0, y: 0, width: page2.width, height: page2.height, paths: [], pictures: [], items: entry.turned, note: !0 }] : [], upright = page2.upright && (page2.upright.paths?.length || page2.upright.images?.length) ? [{ kind: "figure", x: 0, y: 0, width: page2.height, height: page2.width, paths: page2.upright.paths || [], pictures: page2.upright.images || [], items: [] }] : [];
-      pages.push({ page: page2, parts, bounds: bounds3, behind: [...entry.behind, ...extras, ...upright], frame: frame4 });
+      pages.push({ page: page2, parts, bounds: bounds3, behind: [...entry.behind, ...extras, ...upright], frame: frame4, top: entry.top });
     }
     let words3 = /* @__PURE__ */ new Set();
     for (let { page: page2 } of pages) for (let item of page2.items || []) for (let word3 of String(item.text).toLowerCase().match(/[a-z]+/g) || []) words3.add(word3);
@@ -49138,7 +49139,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         "": "→",
         "": "➔",
         "": "❖"
-      }, WINGDINGS = { l: "●", n: "■", u: "◆", "§": "▪", Ø: "➢", ü: "✓", q: "□", o: "□", v: "❖", "·": "•" };
+      }, WINGDINGS = { "⚫": "●", "⚪": "○", "◼": "■", "◻": "□", l: "●", n: "■", u: "◆", "§": "▪", Ø: "➢", ü: "✓", q: "□", o: "□", v: "❖", "·": "•" };
       lineText = (items) => items.map((item, index) => (index && spaced(items[index - 1], item) ? " " : "") + item.text).join("");
       refresh = (item) => {
         let lead = item.text.length - item.text.trimStart().length, tail = item.text.trimEnd().length;
@@ -49169,7 +49170,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   // js/office-word-writer.js
   function families(item) {
     let name2 = String(item.fontName || item.fontFamily || "").replace(/^[A-Z]{6}\+/, ""), generic = String(item.genericFamily || item.fontFamily || ""), known = FAMILIES.find(([pattern2]) => pattern2.test(name2)), serif = /serif/i.test(generic) && !/sans/i.test(generic), mono = /mono/i.test(generic) || /mono|courier|consol/i.test(name2), latin = known?.[1], asian = known?.[2];
-    if (!latin) {
+    if (/wingdings|webdings|dingbats|^symbol/i.test(name2) && !/[\uf000-\uf0ff]/.test(item.text) && (latin = serif ? "Times New Roman" : "Arial"), !latin) {
       let plain2 = name2.replace(/[-,](?:regular|bold|italic|oblique|medium|light|semibold|black|roman|mt|ps).*$/i, "").replace(/(?:PS)?MT$/, "");
       latin = !known && /^[A-Za-z][A-Za-z ]{2,30}$/.test(plain2) && !/^(?:sans-serif|serif|monospace|g d)/i.test(plain2) && item.fontName && !CJK2.test(item.text) ? plain2.replace(/([a-z])([A-Z])/g, "$1 $2") : mono && !CJK2.test(item.text) ? "Courier New" : serif || /ming|song|mincho|kai/i.test(name2) ? "Times New Roman" : "Arial";
     }
@@ -49226,7 +49227,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             return;
           }
           let style = styleOf(item);
-          if (loose || (style.tracking = tight ? Math.floor(tight * 20) : 0), at) {
+          if (loose || (style.tracking = tight ? Math.floor(tight * 20) : 0), paragraph.pull && (style.tracking = (style.tracking || 0) - paragraph.pull), at) {
             let before = items[at - 1];
             if (stops?.has(item)) add("	", style);
             else if (before.figure || spaced(before, item)) {
@@ -49321,30 +49322,35 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function tableXML(table, area2, pageStart2) {
       let widths = table.xs.slice(1).map((x, index) => Math.max(20, twips(x) - twips(table.xs[index]))), rows = [], ruleAbove = (row2) => Math.max(0, ...table.cells.map((cell) => eighths(cell.row === row2 ? cell.borders?.top : cell.row + cell.rowSpan === row2 ? cell.borders?.bottom : null) / 8));
       for (let row2 = 0; row2 < table.ys.length - 1; row2++) {
-        let height2 = table.ys[row2 + 1] - table.ys[row2], cells = [];
+        let height2 = table.ys[row2 + 1] - table.ys[row2], cells = [], fixed = table.cells.some((cell) => cell.side && cell.row === row2 && cell.rowSpan === 1), filled = !1;
         for (let column = 0; column < widths.length; ) {
-          let cell = table.cells.find((entry) => entry.row <= row2 && entry.row + entry.rowSpan > row2 && entry.column <= column && entry.column + entry.columnSpan > column) || { row: row2, column, rowSpan: 1, columnSpan: 1, blocks: [], borders: {} }, { side } = cell, top3 = side ? 0 : table.ys[cell.row], inner = side ? { left: 0, right: side.width } : { left: table.xs[cell.column] + table.padding, right: table.xs[cell.column + cell.columnSpan] - table.padding }, first3 = cell.row === row2, room = side ? side.height : table.ys[cell.row + cell.rowSpan] - top3 - 0.6 - ruleAbove(cell.row), texts = (cell.blocks || []).filter((block2) => block2.kind === "p"), need = sumOf((cell.blocks || []).map((block2) => block2.height)), squeeze = texts.length && need > room ? Math.max(0.72, (room - (need - sumOf(texts.map((block2) => block2.height)))) / sumOf(texts.map((block2) => block2.height))) : 1, spare = Math.max(0, room - need), cursor2 = top3 + (cell.valign === "top" ? 0 : height2), content = "";
+          let cell = table.cells.find((entry) => entry.row <= row2 && entry.row + entry.rowSpan > row2 && entry.column <= column && entry.column + entry.columnSpan > column) || { row: row2, column, rowSpan: 1, columnSpan: 1, blocks: [], borders: {} }, { side } = cell, top3 = side ? 0 : table.ys[cell.row], inner = side ? { left: 0, right: side.width } : { left: table.xs[cell.column] + table.padding, right: table.xs[cell.column + cell.columnSpan] - table.padding }, first3 = cell.row === row2, room = side ? side.height : table.ys[cell.row + cell.rowSpan] - top3 - 0.6 - ruleAbove(cell.row), texts = (cell.blocks || []).filter((block2) => block2.kind === "p"), need = sumOf((cell.blocks || []).map((block2) => block2.height)), squeeze = texts.length && need > room ? Math.max(0.72, (room - (need - sumOf(texts.map((block2) => block2.height)))) / sumOf(texts.map((block2) => block2.height))) : 1, extent = inner.right - inner.left + table.padding * 2, pulled = (block2) => {
+            let over = block2.width + 1 - extent, letters = [...block2.lines[0].text].length;
+            return !side && block2.lines.length === 1 && over > 0 && over < block2.width * 0.1 ? { ...block2, pull: Math.ceil(over * 20 / Math.max(1, letters)) } : block2;
+          }, spare = Math.max(0, room - need), cursor2 = top3 + (cell.valign === "top" ? 0 : height2), content = "";
           if (first3)
             for (let block2 of cell.blocks || []) {
               let gap = Math.max(0, Math.min(spare, block2.y - cursor2)), start = pageStart2 || block2.pageStart;
               pageStart2 = !1, spare -= gap;
               let hung = (block2.hung || []).map((figure) => "<w:r>" + figureXML(figure, { x: figure.x - inner.left, y: figure.y - block2.y, own: !0 }) + "</w:r>").join("");
-              block2.kind === "p" ? content += paragraphXML(squeeze < 1 ? { ...block2, pitch: Math.max(block2.size * 1.02, block2.pitch * squeeze) } : block2, { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: !0 }).replace("</w:pPr>", "</w:pPr>" + hung) : content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block2.align === "center" && !hung ? '<w:jc w:val="center"/>' : "") + "</w:pPr>" + hung + "<w:r>" + figureXML(block2) + "</w:r></w:p>", cursor2 = bottom(block2);
+              block2.kind === "p" ? content += paragraphXML(squeeze < 1 ? { ...pulled(block2), pitch: Math.max(block2.size * 1.02, block2.pitch * squeeze) } : pulled(block2), { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: !0 }).replace("</w:pPr>", "</w:pPr>" + hung) : content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block2.align === "center" && !hung ? '<w:jc w:val="center"/>' : "") + "</w:pPr>" + hung + "<w:r>" + figureXML(block2) + "</w:r></w:p>", cursor2 = bottom(block2);
             }
           let borders = cell.borders || {};
+          first3 && cell.rowSpan === 1 && !side && sumOf(texts.map((block2) => block2.lines.length)) > 2 && need > room * 0.93 && (filled = !0);
+          let line = first3 && !side ? Math.max(0, ...texts.filter((block2) => block2.lines.length === 1).map((block2) => block2.width + (block2.align === "left" ? Math.max(0, block2.x - inner.left) : 0) + 1)) : 0, margin2 = line > extent - table.padding * 2 ? Math.max(0, extent - line) : null, centred = margin2 !== null && texts.some((block2) => block2.align === "center"), before = margin2 === null ? 0 : centred ? margin2 / 2 : Math.min(table.padding, margin2);
           cells.push(
-            '<w:tc><w:tcPr><w:tcW w:w="' + sumOf(widths.slice(cell.column, cell.column + cell.columnSpan)) + '" w:type="dxa"/>' + (cell.columnSpan > 1 ? '<w:gridSpan w:val="' + cell.columnSpan + '"/>' : "") + (cell.rowSpan > 1 ? first3 ? '<w:vMerge w:val="restart"/>' : "<w:vMerge/>" : "") + "<w:tcBorders>" + border("top", borders.top) + border("left", borders.left) + border("bottom", borders.bottom) + border("right", borders.right) + ["tl2br", "tr2bl"].map((name2) => borders[name2] ? border(name2, borders[name2]) : "").join("") + "</w:tcBorders>" + (cell.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color3(cell.shade) + '"/>' : "") + (cell.direction ? '<w:textDirection w:val="' + cell.direction + '"/>' : "") + '<w:vAlign w:val="' + (cell.valign || "top") + '"/></w:tcPr>' + (content || '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact"/></w:pPr></w:p>') + "</w:tc>"
+            '<w:tc><w:tcPr><w:tcW w:w="' + sumOf(widths.slice(cell.column, cell.column + cell.columnSpan)) + '" w:type="dxa"/>' + (cell.columnSpan > 1 ? '<w:gridSpan w:val="' + cell.columnSpan + '"/>' : "") + (cell.rowSpan > 1 ? first3 ? '<w:vMerge w:val="restart"/>' : "<w:vMerge/>" : "") + "<w:tcBorders>" + border("top", borders.top) + border("left", borders.left) + border("bottom", borders.bottom) + border("right", borders.right) + ["tl2br", "tr2bl"].map((name2) => borders[name2] ? border(name2, borders[name2]) : "").join("") + "</w:tcBorders>" + (cell.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color3(cell.shade) + '"/>' : "") + (margin2 === null ? "" : '<w:tcMar><w:left w:w="' + twips(before) + '" w:type="dxa"/><w:right w:w="' + twips(margin2 - before) + '" w:type="dxa"/></w:tcMar>') + (cell.direction ? '<w:textDirection w:val="' + cell.direction + '"/>' : "") + '<w:vAlign w:val="' + (cell.valign || "top") + '"/></w:tcPr>' + (content || '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact"/></w:pPr></w:p>') + "</w:tc>"
           ), column = cell.column + cell.columnSpan;
         }
-        rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(height2 - ruleAbove(row2))) + '" w:hRule="' + (table.cells.some((cell) => cell.side && cell.row === row2 && cell.rowSpan === 1) ? "exact" : "atLeast") + '"/>' + (row2 < (table.headerRows || 0) ? "<w:tblHeader/>" : "") + "</w:trPr>" + cells.join("") + "</w:tr>");
+        rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(filled && !fixed ? 1 : height2 - ruleAbove(row2))) + '" w:hRule="' + (fixed ? "exact" : "atLeast") + '"/>' + (row2 < (table.headerRows || 0) ? "<w:tblHeader/>" : "") + "</w:trPr>" + cells.join("") + "</w:tr>");
       }
       let pad3 = twips(table.padding);
       return '<w:tbl><w:tblPr><w:tblW w:w="' + sumOf(widths) + '" w:type="dxa"/><w:tblInd w:w="' + twips(table.x - area2.left) + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="' + pad3 + '" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="' + twips(table.paddingRight ?? Math.min(table.padding, 3)) + '" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + widths.map((width2) => '<w:gridCol w:w="' + width2 + '"/>').join("") + "</w:tblGrid>" + rows.join("") + "</w:tbl>";
     }
-    let sumOf = (list) => list.reduce((total, value2) => total + value2, 0), { header, footer } = layout2.furniture, notes = [], furnitureXML = (lines, area2) => lines.map((entry, at) => {
+    let sumOf = (list) => list.reduce((total, value2) => total + value2, 0), { header, footer } = layout2.furniture, notes = [], field3 = (style, number4) => ['<w:fldChar w:fldCharType="begin"/>', '<w:instrText xml:space="preserve"> PAGE </w:instrText>', '<w:fldChar w:fldCharType="separate"/>', "<w:t>" + number4 + "</w:t>", '<w:fldChar w:fldCharType="end"/>'].map((part) => "<w:r>" + style + part + "</w:r>").join(""), furnitureXML = (lines, area2) => lines.map((entry, at) => {
       let { line, roles, offset } = entry, parts = fragments(line, 2), middle = line.x + line.width / 2, centred = parts.length === 1 && Math.abs(middle - area2.centre) < 6, tail = parts.length === 1 && !centred && right3(line) > area2.right - 6 && line.x > area2.centre, digit = 0, runs = line.items.map((item, index) => {
         let style = properties(styleOf(item), normal);
-        return (index && parts.some((part) => part.items[0] === item) ? "<w:r><w:tab/></w:r>" : index && spaced(line.items[index - 1], item) ? "<w:r>" + style + '<w:t xml:space="preserve"> </w:t></w:r>' : "") + item.text.split(/(\d+)/).filter(Boolean).map((part) => (/^\d+$/.test(part) ? roles[digit++] : null)?.offset != null ? '<w:fldSimple w:instr=" PAGE "><w:r>' + style + "<w:t>" + part + "</w:t></w:r></w:fldSimple>" : "<w:r>" + style + '<w:t xml:space="preserve">' + escape2(part) + "</w:t></w:r>").join("");
+        return (index && parts.some((part) => part.items[0] === item) ? "<w:r><w:tab/></w:r>" : index && spaced(line.items[index - 1], item) ? "<w:r>" + style + '<w:t xml:space="preserve"> </w:t></w:r>' : "") + item.text.split(/(\d+)/).filter(Boolean).map((part) => (/^\d+$/.test(part) ? roles[digit++] : null)?.offset != null ? field3(style, part) : "<w:r>" + style + '<w:t xml:space="preserve">' + escape2(part) + "</w:t></w:r>").join("");
       }), tabs = parts.slice(1).map((part, index) => {
         let last = index === parts.length - 2 && right3(part) > area2.right - 6;
         return '<w:tab w:val="' + (last ? "right" : "left") + '" w:pos="' + Math.max(1, twips((last ? right3(part) : part.x) - area2.left)) + '"/>';
@@ -49356,8 +49362,16 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let root = zone === "header" ? "hdr" : "ftr";
       zip.file("word/" + zone + "1.xml", XML2 + "<w:" + root + ' xmlns:w="' + NS2.w + '" xmlns:r="' + NS2.r + '">' + furnitureXML(lines, first2.bounds) + "</w:" + root + ">"), relations.push({ id: "rId_" + zone, type: NS2.r + "/" + zone, target: zone + "1.xml" }), state3.overrides.push({ part: "/word/" + zone + "1.xml", type: "application/vnd.openxmlformats-officedocument.wordprocessingml." + zone + "+xml" }), notes.push("<w:" + zone + 'Reference w:type="default" r:id="rId_' + zone + '"/>');
     }
-    let furniture = [...header || [], ...footer || []], numbered = furniture.find((entry) => entry.offset != null), pageStart = numbered ? (first2.page.number ?? 1) + numbered.offset : null, titlePage = furniture.length > 0 && furniture.every((entry) => !entry.onFirst), breaks = layout2.pages.slice(1).filter((entry) => entry.breakBefore).length, spareRoom = breaks >= (layout2.pages.length - 1) * 0.2 && breaks > 0 ? layout2.body * 3 : 0, footerTop = footer?.length ? Math.min(...footer.map((entry) => entry.line.y)) : null, marginsOf = (entry, area2, columns) => {
-      let { page: page2, frame: frame4 } = entry, found = Number.isFinite(frame4.top), top3 = found ? Math.min(108, Math.max(14, frame4.top - 2)) : 72, low = found ? Math.min(90, Math.max(14, page2.height - frame4.bottom - 4)) : 72, least = footerTop === null ? 14 : page2.height - footerTop + 3, bottom2 = columns > 1 ? low : Math.max(Math.min(low, least), low - spareRoom);
+    let furniture = [...header || [], ...footer || []], numbered = furniture.find((entry) => entry.offset != null), pageStart = numbered ? (first2.page.number ?? 1) + numbered.offset : null, titlePage = furniture.length > 0 && furniture.every((entry) => !entry.onFirst), breaks = layout2.pages.slice(1).filter((entry) => entry.breakBefore).length, spareRoom = breaks >= (layout2.pages.length - 1) * 0.2 && breaks > 0 ? layout2.body * 3 : 0, footerTop = footer?.length ? Math.min(...footer.map((entry) => entry.line.y)) : null, tops = /* @__PURE__ */ new Map();
+    for (let at = 0; at < layout2.pages.length; ) {
+      let end = at + 1;
+      for (; end < layout2.pages.length && !layout2.pages[end].breakBefore; ) end++;
+      let run2 = layout2.pages.slice(at, end), top3 = Math.min(...run2.map((entry) => entry.top)), most = at ? run2[0].page.height * 0.6 : 108;
+      for (let entry of run2) tops.set(entry, Number.isFinite(top3) ? Math.min(most, Math.max(14, top3 - 2)) : 72);
+      at = end;
+    }
+    let marginsOf = (entry, area2, columns) => {
+      let { page: page2, frame: frame4 } = entry, found = Number.isFinite(frame4.top), top3 = tops.get(entry), low = found ? Math.min(90, Math.max(14, page2.height - frame4.bottom - 4)) : 72, least = footerTop === null ? 14 : page2.height - footerTop + 3, bottom2 = columns > 1 ? low : Math.max(Math.min(low, least), low - spareRoom);
       return { top: top3, bottom: bottom2, left: Math.max(0, area2.left), right: Math.max(0, page2.width - area2.right) };
     };
     function sectionXML(section, isFirst) {
@@ -49368,7 +49382,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let [pageIndex, entry] of layout2.pages.entries())
       (entry.parts.length ? entry.parts : [{ columns: [{ ...entry.bounds, blocks: [] }] }]).forEach((part, partIndex) => {
         let previous = sections.at(-1), area2 = part.columns.length > 1 ? { left: part.columns[0].left, right: part.columns.at(-1).right } : entry.bounds, sameSize = previous && previous.entry.page.width === entry.page.width && previous.entry.page.height === entry.page.height, lead = part.columns.find((column) => column.blocks.length)?.blocks[0], hard = partIndex === 0 && pageIndex > 0 && entry.breakBefore, section = previous;
-        (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || partIndex && part.columns.length > 1 || hard && lead?.kind !== "p") && (section = { entry, columns: part.columns, area: area2, margins: marginsOf(entry, area2, part.columns.length), content: [], fresh: !sameSize || hard }, sections.push(section)), section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
+        (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || partIndex && part.columns.length > 1 || hard && (lead?.kind !== "p" || Math.abs(tops.get(entry) - previous.margins.top) > 3)) && (section = { entry, columns: part.columns, area: area2, margins: marginsOf(entry, area2, part.columns.length), content: [], fresh: !sameSize || hard }, sections.push(section)), section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
       });
     for (let section of sections)
       for (let { part, entry, partIndex } of section.content) {
@@ -49434,7 +49448,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let fontsXML = (style) => '<w:rFonts w:ascii="' + escape2(style.latin) + '" w:hAnsi="' + escape2(style.latin) + '" w:eastAsia="' + escape2(style.asian) + '" w:cs="' + escape2(style.latin) + '"/>', sizeXML = (style) => '<w:sz w:val="' + style.size + '"/><w:szCs w:val="' + style.size + '"/>';
     zip.file(
       "word/styles.xml",
-      XML2 + '<w:styles xmlns:w="' + NS2.w + '"><w:docDefaults><w:rPrDefault><w:rPr>' + fontsXML(normal) + '<w:color w:val="000000"/>' + sizeXML(normal) + '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' + [...headings].map(([level, style]) => '<w:style w:type="paragraph" w:styleId="Heading' + level + '"><w:name w:val="heading ' + level + '"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:outlineLvl w:val="' + (level - 1) + '"/></w:pPr><w:rPr>' + fontsXML(style) + (style.bold ? "<w:b/>" : "") + (style.italic ? "<w:i/>" : "") + '<w:color w:val="' + style.color + '"/>' + sizeXML(style) + "</w:rPr></w:style>").join("") + "</w:styles>"
+      XML2 + '<w:styles xmlns:w="' + NS2.w + '"><w:docDefaults><w:rPrDefault><w:rPr>' + fontsXML(normal) + '<w:color w:val="000000"/>' + sizeXML(normal) + '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:autoSpaceDE w:val="0"/><w:autoSpaceDN w:val="0"/><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/><w:rPr>' + fontsXML(normal) + "</w:rPr></w:style>" + [...headings].map(([level, style]) => '<w:style w:type="paragraph" w:styleId="Heading' + level + '"><w:name w:val="heading ' + level + '"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:outlineLvl w:val="' + (level - 1) + '"/></w:pPr><w:rPr>' + fontsXML(style) + (style.bold ? "<w:b/>" : "") + (style.italic ? "<w:i/>" : "") + '<w:color w:val="' + style.color + '"/>' + sizeXML(style) + "</w:rPr></w:style>").join("") + "</w:styles>"
     ), zip.file(
       "word/settings.xml",
       XML2 + '<w:settings xmlns:w="' + NS2.w + '"><w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>'

@@ -28,7 +28,7 @@ const SYMBOLS = {
   '\uf0b7': '•', '\uf06c': '●', '\uf06e': '■', '\uf0a7': '▪', '\uf0d8': '➢', '\uf0fc': '✓', '\uf075': '◆', '\uf0a8': '□',
   '\uf071': '□', '\uf06f': '□', '\uf0fe': '☑', '\uf0e0': '→', '\uf0e8': '➔', '\uf076': '❖',
 };
-const WINGDINGS = { l: '●', n: '■', u: '◆', '§': '▪', 'Ø': '➢', 'ü': '✓', q: '□', o: '□', v: '❖', '·': '•' };
+const WINGDINGS = { '⚫': '●', '⚪': '○', '◼': '■', '◻': '□', l: '●', n: '■', u: '◆', '§': '▪', 'Ø': '➢', 'ü': '✓', q: '□', o: '□', v: '❖', '·': '•' };
 
 /* ---------- text lines ---------- */
 function prepare(source) {
@@ -2083,7 +2083,9 @@ export function layoutDocument(pagesIn) {
       entry.frame.left = Math.min(entry.frame.left, block.x);
       entry.frame.right = Math.max(entry.frame.right, right(block));
     }
+    entry.top = Infinity;
     for (const block of [...text, ...entry.tables, ...entry.figures]) {
+      entry.top = Math.min(entry.top, block.y);
       entry.frame.top = Math.min(entry.frame.top, block.y);
       entry.frame.bottom = Math.max(entry.frame.bottom, bottom(block));
     }
@@ -2130,7 +2132,7 @@ export function layoutDocument(pagesIn) {
     // Slanted or turned text has no place in the flow. It becomes a text box.
     const extras = entry.turned.length ? [{ kind: 'figure', x: 0, y: 0, width: page.width, height: page.height, paths: [], pictures: [], items: entry.turned, note: true }] : [];
     const upright = page.upright && (page.upright.paths?.length || page.upright.images?.length) ? [{ kind: 'figure', x: 0, y: 0, width: page.height, height: page.width, paths: page.upright.paths || [], pictures: page.upright.images || [], items: [] }] : [];
-    pages.push({ page, parts, bounds, behind: [...entry.behind, ...extras, ...upright], frame });
+    pages.push({ page, parts, bounds, behind: [...entry.behind, ...extras, ...upright], frame, top: entry.top });
   }
   const words = new Set();
   for (const { page } of pages) for (const item of page.items || []) for (const word of String(item.text).toLowerCase().match(/[a-z]+/g) || []) words.add(word);

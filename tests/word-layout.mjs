@@ -253,7 +253,9 @@ await check('paragraphs and tables continue across pages; headers become headers
   assert.ok(pages > 1); assert.equal(result.filled.length, 1, 'one paragraph across ' + pages + ' pages');
   assert.equal(attributes(result.xml, 'w:lastRenderedPageBreak').length, pages - 1);
   assert.equal(words(await result.zip.file('word/header1.xml').async('string')), 'Quarterly review');
-  assert.match(await result.zip.file('word/footer1.xml').async('string'), /w:instr=" PAGE "/);
+  // Word shows the number of a simple field in the paragraph font, so each part of the field carries the size.
+  const footer = await result.zip.file('word/footer1.xml').async('string'), field = footer.slice(footer.indexOf('fldCharType="begin"') - 200);
+  assert.match(footer, /<w:instrText[^>]*> PAGE <\/w:instrText>/); assert.ok(!footer.includes('fldSimple')); assert.ok(attributes(field, 'w:sz').filter(value => value.includes('"18"')).length >= 5, 'page number keeps its size');
   assert.ok(!result.text.includes('Quarterly review'));
   const long = await convert(await pdf(({page}) => {
     for (let part = 0; part < 2; part++) {
@@ -345,6 +347,31 @@ await check('letters lying on their side keep that direction', async () => {
   }, {cjk: true}));
   assert.equal(tables.length, 1); assert.deepEqual(attributes(tables[0], 'w:textDirection'), Array(2).fill('<w:textDirection w:val="lrTbV"/>'));
   assert.ok(text.includes('學生服務中心收件組') && text.includes('申請編號'));
+});
+await check('Word: fonts, page tops, full rows, tight labels and symbols', async () => {
+  const {zip, xml, tables, text} = await convert(await pdf(({page}) => {
+    page().text('Cover', 72, 200, {size: 20});
+    for (const top of [60, 150]) { const p = page(); for (let row = 0; row < 3; row++) p.text('一般測試段落文字' + (row + 1) + '。', 72, top + row * 40, {font: 'cjk'}); }
+    const p = page(), size = 14, wide = size * 3 + 0.6;
+    for (const y of [60, 80]) p.line(72, y, 72 + wide, y); for (const x of [72, 72 + wide]) p.line(x, 60, x, 80); p.text('標籤甲', 72.3, 75, {size, font: 'cjk'});
+    // A stacked label beside lines that fill their row: its height must stay.
+    for (const y of [120, 200]) p.line(72, y, 400, y); for (const x of [72, 100, 400]) p.line(x, 120, x, 200);
+    [...'直排標籤'].forEach((char, index) => p.text(char, 80, 137 + index * 15, {size: 14, font: 'cjk'}));
+    for (let row = 0; row < 5; row++) p.text('格內測試文字內容' + (row + 1), 106, 133 + row * 15.5, {size: 11, font: 'cjk'});
+  }, {cjk: true}));
+  const styles = await zip.file('word/styles.xml').async('string'), body = /<w:style [^>]*w:styleId="Normal">.*?<\/w:style>/s.exec(styles)[0], east = /w:eastAsia="([^"]*)"/;
+  assert.equal(east.exec(body)?.[1], east.exec(styles)[1], 'Word ignores the East Asian font of the defaults'); assert.match(styles, /<w:autoSpaceDE w:val="0"\/><w:autoSpaceDN w:val="0"\/>/);
+  const margins = [...xml.matchAll(/<w:pgMar w:top="(\d+)"/g)].map(match => +match[1]);
+  assert.ok(margins.some(value => Math.abs(value - 1000) < 120) && margins.some(value => value > 2600), 'each page keeps its own top: ' + margins.join());
+  assert.match(tables[0], /標籤甲/); assert.match(tables[0], /<w:spacing w:val="-\d+"\/>/, 'a label as wide as its cell stays on one line');
+  const fixed = [...xml.matchAll(/<w:trHeight w:val="(\d+)" w:hRule="exact"/g)].map(match => +match[1]);
+  assert.ok(fixed.length && fixed.every(value => value > 1000), 'a fixed row never hides its text: ' + fixed.join()); assert.ok(text.includes('格內測試文字內容5'));
+});
+await check('symbol fonts never name real characters', async () => {
+  const item = (value, x, y, fontName) => ({text: value, x, y: y - 9, width: value.length * 6, height: 12, fontSize: 12, fontName, baseline: [x, y]});
+  const bytes = await pdf(({page}) => { page().text('x', 72, 90); });
+  assert.ok(bytes.length); const laid = layoutDocument([{number: 1, width: 595, height: 842, images: [], items: [item('⚫', 72, 100, 'Wingdings-Regular'), item('First entry of the list', 90, 100, 'Helvetica')]}]);
+  assert.equal(laid.pages[0].parts[0].columns[0].blocks[0].marker?.bullet, '●');
 });
 await check('a wrong character table is repaired from the order of the font', async () => {
   const decoder = new TextDecoder('big5'), first = 900, names = {}, shown = {};
