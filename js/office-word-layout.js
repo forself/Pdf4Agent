@@ -761,12 +761,18 @@ function layDown(tables, turned) {
       const upwards = own.slice(1).filter((item, index) => Math.abs(item.x - own[index].x) < item.fontSize * 0.3 && item.y < own[index].y).length;
       if (upwards > own.length * 0.3) continue;
       cell.direction = 'lrTbV';
-      for (const item of own) {
+      const steps = own.slice(1).map((item, index) => (Math.abs(item.y - own[index].y) < item.fontSize * 0.2 ? item.x - own[index].x - item.fontSize : 0)).filter((step) => step > 0),
+        loose = steps.length > own.length / 2;
+      own.forEach((item, index) => {
+        // The space that follows each letter, as on the source page.
+        const next = [own[index + 1], own[index - 1]].find((other) => other && Math.abs(other.y - item.y) < item.fontSize * 0.2),
+          extra = next ? Math.abs(next.x - item.x) - item.fontSize : 0,
+          tracking = loose && extra > item.fontSize * 0.04 && extra < item.fontSize * 1.5 ? extra : 0;
         const middle = item.y + item.height / 2,
           base = middle + item.fontSize * 0.35;
         item.lying = true;
-        cell.items.push({ ...item, rotation: 0, x: item.x + item.width / 2 - item.fontSize / 2, width: item.fontSize, y: middle - item.fontSize / 2, height: item.fontSize, base, top: base - item.fontSize * 0.85, low: base + item.fontSize * 0.2, baseline: [item.x, base], charX: null, spaceBefore: false, typedSpace: false });
-      }
+        cell.items.push({ ...item, tracking, rotation: 0, x: item.x + item.width / 2 - item.fontSize / 2, width: item.fontSize, y: middle - item.fontSize / 2, height: item.fontSize, base, top: base - item.fontSize * 0.85, low: base + item.fontSize * 0.2, baseline: [item.x, base], charX: null, spaceBefore: false, typedSpace: false });
+      });
     }
 }
 function analysePage(page, context) {
@@ -1345,7 +1351,7 @@ function paragraphs(lines, bounds, context) {
       const centred = Math.abs(line.x + right(line) - previous.x - right(previous)) < 3 && Math.abs(line.x - previous.x) > 2;
       // Letter-spaced lines are titles. They were broken by hand.
       const title = [previous, line].every((entry) => entry.items.some((item) => item.tracking));
-      const spare = centred ? limit - bounds.left - previous.width : (title ? Math.max(limit, bounds.right) : limit) - right(previous),
+      const spare = centred ? limit - bounds.left - previous.width : (title ? Math.max(limit, bounds.right) : previous.width > size * 8 ? Math.min(limit, bounds.reach ?? limit) : limit) - right(previous),
         mixed = CJK.test(line.text.trimStart()[0]);
       const need = wordWidth(line) + (mixed ? 0 : size * 0.25);
       const slack = centred || title ? 0 : mixed ? size * 0.9 : size * 0.3;
@@ -1507,12 +1513,20 @@ function cellBlocks(table, context) {
   const cells = table.cells;
   const pads = cells.filter((cell) => cell.items.length).map((cell) => Math.min(...cell.items.map((item) => item.x)) - table.xs[cell.column]);
   table.padding = clamp(Math.min(...pads, 5.4), 0, 8);
+  // Without rules the cells do not show how wide their text may run. The
+  // longest lines of the column do.
+  const reach = new Map();
+  if (!table.ruled)
+    for (let column = 0; column < table.xs.length - 1; column++) {
+      const long = cells.filter((cell) => cell.column === column && cell.columnSpan === 1).map((cell) => buildLines(cell.items.map((item) => ({ ...item }))).filter((line) => line.width > line.size * 8)).filter((lines) => lines.length);
+      if (long.length > 1) reach.set(column, Math.max(...long.flat().map(right)));
+    }
   for (const cell of cells) {
     const left = table.xs[cell.column],
       end = table.xs[cell.column + cell.columnSpan],
       top = table.ys[cell.row],
       low = table.ys[cell.row + cell.rowSpan];
-    const bounds = { left: left + table.padding, right: end, pad: table.padding, fixed: true, centre: (left + end) / 2 };
+    const bounds = { left: left + table.padding, right: end, pad: table.padding, fixed: true, centre: (left + end) / 2, reach: cell.columnSpan === 1 ? reach.get(cell.column) : undefined };
     const stacked = table.ruled && stackedLines(cell, { x: left, y: top, width: end - left, height: low - top });
     if (stacked) {
       // Upright letters. Plain tbRl would lay each of them on its side.
@@ -1981,7 +1995,7 @@ function appendTable(first, second) {
   }
   const cells = second.cells.filter((cell) => cell.row >= skip).map((cell) => ({ ...cell, row: cell.row + offset - skip }));
   const lead = cells.filter((cell) => cell.row === offset).flatMap((cell) => cell.blocks).find((block) => block.kind === 'p');
-  if (lead) lead.pageStart = true;
+  if (lead) lead.pageStart = lead.newPage = true;
   first.cells.push(...cells);
   first.ys.push(...second.ys.slice(1 + skip).map((y) => y + shift - (second.ys[skip] - second.ys[0])));
   first.height = first.ys.at(-1) - first.ys[0];
@@ -2195,10 +2209,11 @@ export function layoutDocument(pagesIn) {
     } else if (open && continues(last, next)) {
       entry.breakBefore = false;
       entry.resume = bottom(next);
+      next.lines[0].newPage = true;
       joinParagraph(last, next);
       entry.tail = last;
       entry.parts[0].columns[0].blocks.shift();
-    } else if (!entry.breakBefore && next && !(next.kind === 'p' && continues(last, next)) && (next.kind === 'table' || next.heading || next.align === 'center' || low + needed(entry.parts[0].columns[0].blocks) < before.frame.bottom + 1)) entry.breakBefore = true;
+    } else if (next) entry.breakBefore = true; // Every page starts where the source starts it.
   }
   const ordered = pages.flatMap((entry) => entry.parts.flatMap((part) => part.columns.flatMap((column) => column.blocks))).filter((block) => block.kind === 'p');
   const lists = assignLists(ordered);

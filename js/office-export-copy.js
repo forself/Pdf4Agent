@@ -53,7 +53,7 @@ const warnings = {
   skippedPages: ['以下頁面沒有可擷取的文字，已略過：{pages}。','Pages without extractable text were skipped: {pages}.','文字を取得できずスキップしたページ：{pages}。'],
   ocrReview: ['部分文字來自 OCR，請核對辨識結果與數字。','Some text comes from OCR. Check the recognized words and numbers.','一部の文字は OCR の結果です。文字と数値をご確認ください。'],
   rotatedText: ['旋轉或直排文字的排列可能改變。','The orientation or order of rotated and vertical text can change.','回転文字や縦書きの向きと順序は変わる場合があります。'],
-  docxReflow: ['Word 會依段落、字型和紙張大小重新排版。','Word lays out each section using its paragraphs, fonts and paper size.','Word は段落、フォント、用紙サイズに合わせて文書を再配置します。'],
+  docxReflow: ['每頁從來源換頁的地方開始。加字或換字型後，Word 可能會多出頁面。','Each page starts where the source page starts. Added text or another font can make Word add pages.','各ページは元の改ページ位置から始まります。文字の追加やフォントの変更でページが増えることがあります。'],
   xlsxGridInferred: ['請核對依文字位置推算的列與欄。儲存格保留顯示值，原始公式無法從 PDF 還原。','Check the inferred rows and columns. Cells contain displayed values. Original formulas cannot be recovered from the PDF.','文字位置から推定した行と列をご確認ください。セルには表示値を保存します。PDF から元の数式は復元できません。'],
   pptxPageSizeScaled: ['不同大小的來源頁已等比例置中到相同投影片尺寸。','Pages with different sizes were scaled to fit one slide size.','異なるサイズの元ページを同じスライドサイズに合わせて中央に配置しました。']
 };

@@ -144,7 +144,7 @@ await check('three-line and borderless tables, with wrapped cells', async () => 
   assert.deepEqual(cells(result.tables[0])[3], ['Ours, no OCR', '0.95', '0.88']);
   assert.deepEqual(cells(result.tables[1]), [['North', '1,204', '88,120'], ['Central', '987', '61,004'], ['South', '1,530', '99,870'], ['East', '212', '12,300']]);
   assert.deepEqual(cells(result.tables[2])[0], ['Paragraphs', 'Lines that were wrapped by the page are joined so that the text can be edited.', 'done']);
-  assert.equal(cells(result.tables[2]).length, 3);
+  assert.equal(cells(result.tables[2]).length, 3); assert.equal(result.tables[2].split('<w:p>').length - 1, 9, 'a sentence of two lines is one paragraph');
 });
 await check('prose, forms and contents lines are not turned into tables', async () => {
   const bytes = await pdf(({page, fonts}) => {
@@ -205,7 +205,7 @@ await check('two columns read left then right inside a column section', async ()
   assert.deepEqual([...order].sort((a, b) => a - b), order); assert.equal(result.filled.length, 9); assert.equal(result.tables.length, 0);
   assert.match(result.filled[0].xml, /Heading1/);
 });
-await check('short columns break where the source does, full ones flow', async () => {
+await check('columns and pages break where the source does', async () => {
   const breaks = result => (result.xml.match(/<w:br w:type="column"\/>/g) || []).length;
   const equal = await convert(await pdf(({page, fonts}) => {
     const p = page();
@@ -222,7 +222,7 @@ await check('short columns break where the source does, full ones flow', async (
   const full = await convert(await pdf(({page, fonts}) => {
     for (let sheet = 0; sheet < 2; sheet++) { const p = page(); for (const x of [72, 312]) { let y = 80; for (let part = 0; part < 8; part++) { wrap('S' + sheet + part + ' ' + english, fonts.regular, 10, 212).forEach(line => { p.text(line, x, y, {size: 10}); y += 13; }); y += 8; } } }
   }));
-  assert.equal(breaks(full), 0, 'full columns flow by themselves');
+  assert.equal(breaks(full), 2, 'full columns as well'); assert.equal(attributes(full.xml, 'w:pageBreakBefore').length, 1);
 });
 await check('headings, numbered and bulleted lists', async () => {
   const bytes = await pdf(({page, fonts}) => {
@@ -252,6 +252,7 @@ await check('paragraphs and tables continue across pages; headers become headers
   const result = await convert(bytes), pages = (await P.PDFDocument.load(bytes)).getPageCount();
   assert.ok(pages > 1); assert.equal(result.filled.length, 1, 'one paragraph across ' + pages + ' pages');
   assert.equal(attributes(result.xml, 'w:lastRenderedPageBreak').length, pages - 1);
+  assert.equal((result.xml.match(/<w:br w:type="page"\/>/g) || []).length, pages - 1, 'each page starts with its own line, inside the paragraph');
   assert.equal(words(await result.zip.file('word/header1.xml').async('string')), 'Quarterly review');
   // Word shows the number of a simple field in the paragraph font, so each part of the field carries the size.
   const footer = await result.zip.file('word/footer1.xml').async('string'), field = footer.slice(footer.indexOf('fldCharType="begin"') - 200);
@@ -263,7 +264,7 @@ await check('paragraphs and tables continue across pages; headers become headers
       p.text('Code', 77, 96, {font: 'bold'}); p.text('State', 205, 96, {font: 'bold'}); for (let row = 1; row < rows; row++) { p.text('A' + (part * 30 + row), 77, 96 + row * 22); p.text('ready', 205, 96 + row * 22); }
     }
   }));
-  assert.equal(long.tables.length, 1); assert.equal(cells(long.tables[0]).length, 61, 'the repeated header row is stored once'); assert.match(long.tables[0], /<w:tblHeader\/>/);
+  assert.equal(long.tables.length, 1); assert.equal(cells(long.tables[0]).length, 61, 'the repeated header row is stored once'); assert.equal(attributes(long.tables[0], 'w:pageBreakBefore').length, 1, 'the row that starts a page'); assert.match(long.tables[0], /<w:pageBreakBefore\/>(?:(?!<\/w:p>).)*A31/); assert.match(long.tables[0], /<w:tblHeader\/>/);
   // Word adds the rule to the row height: 22 pt in the source is 21.25 + 0.75.
   assert.deepEqual([...new Set(attributes(long.tables[0], 'w:trHeight').map(value => Number(/w:val="(\d+)"/.exec(value)[1])))], [425]);
 });
@@ -345,7 +346,7 @@ await check('letters lying on their side keep that direction', async () => {
     [...'學生服務中心收件組'].forEach((char, index) => p.text(char, 100 + index * 26, 160, {size: 18, font: 'cjk', rotate: 90}));
     [...'申請編號'].forEach((char, index) => p.text(char, 430, 125 + index * 25, {size: 14, font: 'cjk', rotate: 90}));
   }, {cjk: true}));
-  assert.equal(tables.length, 1); assert.deepEqual(attributes(tables[0], 'w:textDirection'), Array(2).fill('<w:textDirection w:val="lrTbV"/>'));
+  assert.equal(tables.length, 1); assert.deepEqual(attributes(tables[0], 'w:textDirection'), Array(2).fill('<w:textDirection w:val="lrTbV"/>')); assert.match(tables[0], /<w:spacing w:val="160"\/>/, '26 pt from letter to letter at 18 pt');
   assert.ok(text.includes('學生服務中心收件組') && text.includes('申請編號'));
 });
 await check('Word: fonts, page tops, full rows, tight labels and symbols', async () => {

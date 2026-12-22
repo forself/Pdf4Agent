@@ -252,7 +252,7 @@ async function readWord(parts) {
         }
       for (const child of run.children) {
         if (child.localName === 't') parent.append(document.createTextNode(child.textContent));
-        else if (child.localName === 'br' && wordAttribute(child, 'type') !== 'column') parent.append(tag('br'));
+        else if (child.localName === 'br' && !['column', 'page'].includes(wordAttribute(child, 'type'))) parent.append(tag('br'));
         else if (child.localName === 'tab') parent.append(document.createTextNode('\t'));
         else if (child.localName === 'drawing' || child.localName === 'AlternateContent')
           for (const drawing of child.localName === 'drawing' ? [child] : elements(child, 'drawing')) {

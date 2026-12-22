@@ -135,7 +135,7 @@ export async function writeWord(zip, source, state, context, tools) {
     };
     paragraph.lines.forEach((line, index) => {
       const items = line.items;
-      if (line.pageStart && index) output.push({ text: '', style: styleOf(items[0]), mark: true });
+      if (line.pageStart && index) output.push({ text: '', style: styleOf(items[0]), mark: true, page: line.newPage });
       if (line.columnBreak && index) output.push({ text: '', style: styleOf(items[0]), column: true });
       if (index) {
         const last = output.findLast((piece) => piece.text),
@@ -239,7 +239,7 @@ export async function writeWord(zip, source, state, context, tools) {
     const xml = list.map((piece) => {
       if (piece.drawing) return '<w:r>' + piece.drawing + '</w:r>';
       if (!piece.text && !piece.mark && !piece.column) return '';
-      return '<w:r>' + properties(piece.style, base) + (piece.mark ? '<w:lastRenderedPageBreak/>' : '') + (piece.column ? '<w:br w:type="column"/>' : '') + textXML(piece.text) + '</w:r>';
+      return '<w:r>' + properties(piece.style, base) + (piece.page ? '<w:br w:type="page"/>' : '') + (piece.mark ? '<w:lastRenderedPageBreak/>' : '') + (piece.column ? '<w:br w:type="column"/>' : '') + textXML(piece.text) + '</w:r>';
     });
     return (
       '<w:p><w:pPr>' +
@@ -394,8 +394,8 @@ export async function writeWord(zip, source, state, context, tools) {
             pageStart = false;
             spare -= gap;
             const hung = (block.hung || []).map((figure) => '<w:r>' + figureXML(figure, { x: figure.x - inner.left, y: figure.y - block.y, own: true }) + '</w:r>').join('');
-            if (block.kind === 'p') content += paragraphXML(squeeze < 1 ? { ...pulled(block), pitch: Math.max(block.size * 1.02, block.pitch * squeeze) } : pulled(block), { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: true }).replace('</w:pPr>', '</w:pPr>' + hung);
-            else content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block.align === 'center' && !hung ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + hung + '<w:r>' + figureXML(block) + '</w:r></w:p>';
+            if (block.kind === 'p') content += paragraphXML(squeeze < 1 ? { ...pulled(block), pitch: Math.max(block.size * 1.02, block.pitch * squeeze) } : pulled(block), { before: gap < 1.5 ? 0 : gap, area: inner, breakPage: block.newPage, pageStart: start, inCell: true }).replace('</w:pPr>', '</w:pPr>' + hung);
+            else content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block.align === 'center' && !hung ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + (start ? '<w:r><w:lastRenderedPageBreak/></w:r>' : '') + hung + '<w:r>' + figureXML(block) + '</w:r></w:p>';
             cursor = bottom(block);
           }
         const borders = cell.borders || {};
@@ -471,10 +471,9 @@ export async function writeWord(zip, source, state, context, tools) {
     titlePage = furniture.length > 0 && furniture.every((entry) => !entry.onFirst);
 
   /* sections */
-  // Another font can make a page a line or two longer. Where pages end on a
-  // break, that would leave those lines alone on a page of their own.
-  const breaks = layout.pages.slice(1).filter((entry) => entry.breakBefore).length,
-    spareRoom = breaks >= (layout.pages.length - 1) * 0.2 && breaks > 0 ? layout.body * 3 : 0,
+  // Another font can make a page a line or two longer. Every page ends on a
+  // break, so those lines would stand alone on a page of their own.
+  const spareRoom = layout.pages.length > 1 ? layout.body * 3 : 0,
     footerTop = footer?.length ? Math.min(...footer.map((entry) => entry.line.y)) : null;
   // Word drops the space above the first paragraph of a page. Pages that run on
   // from one hard break share the top margin of the highest one instead.
@@ -489,13 +488,13 @@ export async function writeWord(zip, source, state, context, tools) {
     for (const entry of run) tops.set(entry, Number.isFinite(top) ? Math.min(most, Math.max(14, top - 2)) : 72);
     at = end;
   }
-  const marginsOf = (entry, area, columns) => {
+  const marginsOf = (entry, area) => {
     const { page, frame } = entry,
       found = Number.isFinite(frame.top),
       top = tops.get(entry),
       low = found ? Math.min(90, Math.max(14, page.height - frame.bottom - 4)) : 72;
     const least = footerTop === null ? 14 : page.height - footerTop + 3,
-      bottom = columns > 1 ? low : Math.max(Math.min(low, least), low - spareRoom);
+      bottom = Math.max(Math.min(low, least), low - spareRoom);
     return { top, bottom, left: Math.max(0, area.left), right: Math.max(0, page.width - area.right) };
   };
   function sectionXML(section, isFirst) {
@@ -532,27 +531,21 @@ export async function writeWord(zip, source, state, context, tools) {
         hard = partIndex === 0 && pageIndex > 0 && entry.breakBefore;
       let section = previous;
       if (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || (partIndex && part.columns.length > 1) || (hard && (lead?.kind !== 'p' || Math.abs(tops.get(entry) - previous.margins.top) > 3))) {
-        section = { entry, columns: part.columns, area, margins: marginsOf(entry, area, part.columns.length), content: [], fresh: !sameSize || hard };
+        section = { entry, columns: part.columns, area, margins: marginsOf(entry, area), content: [], fresh: !sameSize || hard };
         sections.push(section);
       }
       section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
     });
   }
-  // A column that stops short needs a break, or the next one would run up into
-  // it. A full one flows on by itself, also when the fonts differ.
+  // Columns end where they end in the source, as pages do.
   for (const section of sections)
-    for (const { part, entry, partIndex } of section.content) {
-      const floor = entry.page.height - section.margins.bottom;
+    for (const { part, entry, partIndex } of section.content)
       part.columns.forEach((column, index) => {
         const earlier = part.columns[index - 1];
         if (!earlier) return;
-        const end = column.reached ?? Math.max(earlier.resume || 0, (index === 1 && partIndex === 0 && entry.resume) || 0, ...earlier.blocks.map(bottom)),
-          lead = column.resume == null ? column.blocks[0] : null,
-          line = (lead?.kind === 'p' ? lead.size : layout.body) * 2.6;
-        column.starts = end > 0 && floor - end > Math.max(line, lead && lead.kind !== 'p' ? lead.height : 0);
+        column.starts = (column.reached ?? Math.max(earlier.resume || 0, (index === 1 && partIndex === 0 && entry.resume) || 0, ...earlier.blocks.map(bottom))) > 0;
         if (column.starts && column.resumeLine) column.resumeLine.columnBreak = true;
       });
-    }
   const body = [];
   // Position on the source page. null: the next block starts a fresh column.
   let cursor = null;
