@@ -52,20 +52,35 @@ try{
        });
        const info=await page.evaluate(()=>{
          const rect=s=>document.querySelector(s).getBoundingClientRect();
-         const controls=[...document.querySelectorAll('#mast button,#language-select,#deskNav button,#studioLaunch button,#toolSearch')];
+         const controls=[...document.querySelectorAll('#mast button,#language-select,#deskNav button,.quick-launch button,.view-switch button,#toolSearch')];
          return {overflow:document.documentElement.scrollWidth>innerWidth,
            small:controls.filter(el=>el.offsetWidth && (el.offsetHeight<44||el.offsetWidth<44)).map(el=>el.id||el.dataset.flow),
-           icons:document.querySelectorAll('#studioLaunch canvas.flow-picture').length,
+           icons:document.querySelectorAll('.desk-head canvas.flow-picture').length,
            outside:rect('#themeBtn').right>innerWidth || rect('#themeBtn').left<rect('#language-select').right-1 ||
                    rect('.brand').right>rect('.mast-actions').left+1,
            noSvg:!document.querySelector('svg')};
        });
-       assert.deepEqual(info,{overflow:false,small:[],icons:1,outside:false,noSvg:true},JSON.stringify({width,locale,theme,info}));
+       assert.deepEqual(info,{overflow:false,small:[],icons:2,outside:false,noSvg:true},JSON.stringify({width,locale,theme,info}));
+       const grid=page.locator('#toolGrid');
+       assert.ok(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length>=2));
+       await page.tap('#viewList');
+       assert.equal(await grid.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length),1);
+       assert.equal(await page.getAttribute('#viewList','aria-pressed'),'true');
+       assert.ok(await grid.evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+       await page.tap('#viewGrid');
+       await page.evaluate(()=>window.scrollTo(0,0));
        if(locale==='zh-TW'||(theme==='light' && [320,1024].includes(width)))await page.screenshot({path:path.join(shots,channel+'-'+locale+'-'+width+'-'+theme+'.png'),animations:'disabled'});
      }
    }
    console.log('PASS',locale,'6 widths x 2 themes, touch targets and no overflow');
  }
+ await page.keyboard.press('Control+k');
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'toolSearch');
+ const tail=page.locator('#toolGrid [data-tool]').last();
+ const last=await tail.getAttribute('data-tool');
+ await tail.tap();await page.tap('#backBtn');
+ assert.equal(await page.evaluate(()=>document.activeElement.dataset.tool),last);
+ assert.ok(await tail.evaluate(el=>el.getBoundingClientRect().top<innerHeight));
  await page.keyboard.press('/');
  assert.equal(await page.evaluate(()=>document.activeElement.id),'toolSearch');
  await page.keyboard.type('pdf-docx');

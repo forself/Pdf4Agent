@@ -71,9 +71,6 @@ export function initStudio() {
   const sessions=new Map();
   function menu(){
     clear(launch);
-    const lead=el(launch,'div','flow-lead');
-    el(lead,'strong','',w('hub'));
-    el(lead,'p','',w('intro'));
     const links=el(launch,'div','flow-actions');
     button(links,'new',w('create'),()=>open('batch'),{primary:true});
     button(links,'forms',w('forms'),()=>open('forms'));
@@ -112,6 +109,10 @@ export function initStudio() {
     select(lang,'locale',t('common.language'),getLanguage(),localeItems,setLanguage);
     button(head,'close','×',()=>dialog.close(),{aria:w('close')});
     area=el(dialog,'div','flow-scroll');
+    inputs=el(area,'section','flow-inputs');
+    const layout=el(area,'div','flow-layout');
+    nav=el(layout,'section','flow-panel flow-nav');
+    detail=el(layout,'section','flow-panel flow-detail');
     const tools=el(area,'div','flow-actions flow-plans');
     const load=mountComponent('FileInput',tools,{accept:'.json,application/json'}).element;load.hidden=true;
     load.id='planInput'; load.onchange=()=>{const file=load.files[0];load.value='';if(file) void readPlan(file);};
@@ -123,10 +124,6 @@ export function initStudio() {
       active=newSession(active.mode);sessions.set(active.mode,active);render();
     });
     el(area,'p','flow-tip',w('hint'));
-    inputs=el(area,'section','flow-inputs');
-    const layout=el(area,'div','flow-layout');
-    nav=el(layout,'section','flow-panel flow-nav');
-    detail=el(layout,'section','flow-panel flow-detail');
     log=el(area,'section','flow-log');
     el(area,'p','flow-tip',w('saved'));
     const foot=el(dialog,'div','flow-foot');

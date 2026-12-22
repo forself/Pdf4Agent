@@ -34,12 +34,12 @@
     {
       "path": "licenses/PROJECT-LICENSE-SCOPE.md",
       "bytes": 2385,
-      "sha256": "769531ac42aec352940a03ba18c06811d50a8b1d97f4e39d035ea277b44edec0"
+      "sha256": "ff5959721e0e41beb9d7d405fef764541d61bd4b6d9a1d9093e00c3d054ac0f6"
     },
     {
       "path": "licenses/PUBLICATION-AUDIT.md",
       "bytes": 9140,
-      "sha256": "905cb14938fff339223e0629dadb6540a9bd8c731ae2a47f4302f2a2f0bb0f1e"
+      "sha256": "aa116140883b1fa25d37e450f9a9e473602273ebcf186de213096c7d06c57301"
     },
     {
       "path": "licenses/bricks-third-party.json",

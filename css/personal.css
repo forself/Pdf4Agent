@@ -1,41 +1,55 @@
-/* Local PP handwriting dictionary */
-.personal-dialog {
-  width: min(38rem, calc(100% - 1.5rem));
-  max-width: none;
-  max-height: 90vh;
-  max-height: 90dvh;
-  overscroll-behavior: contain;
-  padding: clamp(.9rem, 3vw, 1.5rem);
-  background: var(--cl-bg);
-  font-size: var(--cl-font-size-sm);
-  line-height: 1.55;
-  overflow-wrap: anywhere;
+/* Local handwriting corrections. Keep the privacy reminder next to opt-in. */
+.personal-dialog .personal-note {
+  font-size:var(--cl-font-size-lg);
+  color:var(--cl-text-secondary);
+  margin:var(--cl-space-lg) 0;
+  line-height:1.65;
 }
-.personal-dialog h2 {
-  font-size: var(--cl-font-size-xl);
-  margin: 0;
+.personal-note:empty {display:none}
+.personal-dialog .personal-warning {color:var(--cl-danger)}
+.personal-dialog [data-bricks-mounted=Checkbox] {display:flex;align-items:center}
+#personalDictionary > [data-bricks-mounted=Checkbox] {
+  padding:var(--cl-space-md) var(--cl-space-xl);
+  border-radius:var(--cl-radius-md);
+  background:var(--panel-wash);
 }
-.personal-dialog .personal-note { font-size: var(--cl-font-size-sm); color: var(--cl-text-secondary); margin: .55rem 0; }
-.personal-note:empty { display:none; }
-.personal-dialog .personal-warning { color: var(--cl-danger); }
-.personal-dialog [data-bricks-mounted=BasicButton], #personalOpen, #personalRerun { min-height: 44px; white-space: normal; }
-.personal-dialog [data-bricks-mounted=Checkbox] { display: inline-flex; min-height: 44px; align-items: center; }
-.personal-dialog [data-bricks-mounted=Checkbox]:focus-within { outline: 2px solid var(--cl-primary); }
-.personal-row { display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; margin: .6rem 0; }
-.personal-row > :first-child { flex: 1 1 auto; min-width: 0; }
-.personal-dialog > .personal-row:first-child { margin-top: 0; }
-.personal-dialog > .personal-row:first-child > h2 { flex-basis: 10rem; }
-.personal-entry, .personal-add { border-top: 1px solid var(--cl-border-light); padding-top:.6rem; }
-.personal-entry > :first-child { flex-basis: 8rem; }
-.personal-entry small { display: block; color: var(--cl-text-secondary); }
-.personal-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: .65rem; margin: .85rem 0; }
-.personal-dialog input[type=text] { min-width: 0; font-size: var(--cl-font-size-xl); }
-.personal-letters { display: flex; flex-wrap: wrap; gap: .3rem; margin: 1rem auto; max-height: 30vh; overflow-y: auto; }
-.personal-letters [data-bricks-mounted=BasicButton] { min-width: 44px; padding-inline: .65rem; }
-.personal-letters [aria-pressed=true] { color: var(--cl-text-inverse); background: var(--cl-primary); }
-.personal-detail > [data-bricks-mounted=BasicButton] { display:flex; }
-#personalOpen, #personalRerun { margin-block: .2rem; max-width: 100%; }
-@media (max-width: 440px) {
-  .personal-grid { gap: .4rem; }
-  .personal-dialog [data-bricks-mounted=BasicButton] { padding-inline: .7rem; }
+#personalDictionary > [data-bricks-mounted=Checkbox]:has(:checked) {background:var(--cl-primary-light);color:var(--cl-primary)}
+.personal-row {display:flex;align-items:center;gap:var(--cl-space-lg);flex-wrap:wrap;margin:var(--panel-space) 0}
+.personal-row > :first-child {flex:1 1 auto;min-width:0}
+.personal-dialog > .personal-row:first-child > h2 {flex-basis:9rem}
+.personal-dialog #personalClear {margin-inline-start:auto}
+.personal-dialog :is(#personalClear,[data-personal-remove]):enabled {color:var(--cl-danger);border-color:var(--cl-border)}
+.personal-dialog :is(#personalImport,#personalExport) {border-color:var(--cl-border);color:var(--cl-text)}
+.personal-add {padding:var(--panel-space) 0 var(--cl-space-lg);margin:var(--panel-space) 0;border-block:var(--panel-line)}
+.personal-add .personal-note:first-child {margin-top:0}
+.personal-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  align-items:end;
+  gap:var(--cl-space-xl);
+  margin:var(--panel-space) 0;
+}
+.personal-list {font-variant-numeric:tabular-nums}
+.personal-list .personal-row {margin-bottom:0}
+.personal-entry {border-top:var(--panel-line);padding-top:var(--cl-space-xl)}
+.personal-entry > :first-child {flex-basis:8rem}
+.personal-entry small {display:block;color:var(--cl-text-secondary);font-size:var(--cl-font-size-lg)}
+.personal-dialog input[type=text] {min-width:0;font-size:var(--cl-font-size-xl)}
+.personal-letters {
+  display:flex;
+  flex-wrap:wrap;
+  gap:var(--cl-space-md);
+  margin:var(--panel-space) auto;
+  max-height:30dvh;
+  overflow-y:auto;
+}
+.personal-letters [data-bricks-mounted=BasicButton] {padding-inline:var(--cl-space-lg)}
+.personal-letters [aria-pressed=true] {color:var(--cl-text-inverse);background:var(--cl-primary)}
+.personal-detail > [data-bricks-mounted=BasicButton] {display:flex}
+#personalOpen,#personalRerun {margin-block:var(--cl-space-xs);max-width:100%;white-space:normal}
+@media (max-width:525px) {
+  .personal-dialog .personal-row:has(#personalImport) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .personal-dialog #personalClear {grid-column:1/-1;margin:0}
+  .personal-dialog [data-bricks-mounted=BasicButton] {padding-inline:var(--cl-space-lg)}
+  .personal-dialog :is(#personalRemember,#personalApply) {width:100%}
 }

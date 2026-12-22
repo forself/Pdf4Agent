@@ -32,7 +32,7 @@ export function previewLens(s,{canvas,zones,command,select}){
     node.setAttribute('translate','no');node.dataset.userContent='';
   }
   peek.setAttribute('role','tooltip');
-  const slider=mountComponent('Slider',handle,{min:0,max:100,value:50,showValue:false,onInput:split});
+  const slider=mountComponent('Slider',handle,{min:0,max:100,value:50,controlOnly:true,onInput:split});
   const divider=slider.input;
   divider.id='mtLensDivider';divider.setAttribute('aria-label',w('lensDivider'));
   let mode=modes[0],page=null,geometry=null,cache=null,painted=null;

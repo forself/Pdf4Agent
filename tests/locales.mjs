@@ -52,6 +52,21 @@ for(const {value:language}of supportedLanguages){
     assert.deepEqual(parameters(value),parameters(work['zh-TW'][key]),`${language}: interpolation parameters differ for work.${key}`);
   }
 }
+// Workspace navigation uses the same runtime registration as application copy.
+const rooms={};
+const roomSource=await readFile(new URL('../js/workroom.js',import.meta.url),'utf8');
+vm.runInNewContext(roomSource.replace(/^import[^\n]+\n/gm,'').replace(/export function /g,'function '),{
+  registerMessages(language,namespace,messages) {
+    assert.equal(namespace,'room');
+    rooms[language]=messages;
+    for(const [key,text] of Object.entries(messages)) {
+      assert.ok(typeof text==='string'&&text.trim(),language+': empty room.'+key);
+      flat[language]['room.'+key]=text;
+    }
+  }
+});
+for(const {value:language} of supportedLanguages)
+  assert.deepEqual(Object.keys(rooms[language]).sort(),Object.keys(rooms['zh-TW']).sort(),language+': room key set differs');
 const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
 for(const match of html.matchAll(/data-i18n(?:-placeholder|-aria-label|-title)?="([^"]+)"/g)){
   const key=match[1];

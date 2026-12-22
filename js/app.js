@@ -2,7 +2,7 @@ import './app-copy.js';
 import {initBlockEditor} from './block-editor.js';
 import {initImageCuts} from './image-cuts.js';
 import {initScanner} from './scan-editor.js';
-import {initDesk,drawTool,visibleTools,refreshDesk} from './desk.js';
+import {initDesk,toolGraphics,visibleTools,refreshDesk} from './desk.js';
 import {initWorkroom} from './workroom.js';
 import { createTranslator } from './translation-ui.js';
 import { initStudio } from './studio.js';
@@ -195,7 +195,7 @@ function renderTools() {
   const query = state.query.trim().toLocaleLowerCase();
   const filtered = visibleTools.filter(tool => (state.category === 'all' || tool.category === state.category) &&
     [t(tool.titleKey), t(tool.descriptionKey), tool.id, tool.id === 'images' ? 'PNG JPG JPEG' : ''].join(' ').toLocaleLowerCase().includes(query));
-  filtered.forEach(tool => drawTool(featureCard($('toolGrid'), tool, openTool),tool));
+  filtered.forEach(tool => featureCard($('toolGrid'), tool, openTool, toolGraphics(tool)));
   const translationHit = hasModule('packs') && !!query && !filtered.length && ['翻譯','翻訳','translate','translation',t('trans.open').toLowerCase()].some(k=>k.includes(query));
   $('translateOpen').classList.toggle('search-match', translationHit);
   refreshDesk(state.category,query,filtered.length + Number(translationHit));
@@ -209,18 +209,26 @@ function updateHeadings() {
     label($('toolsTitle'), state.category);
     $('breadcrumb').textContent = w('desk') + ' / ' + w(state.category);
   }
-  label($('uploadTitle'),officeFormat()?'office.selectOffice':currentTool()?.input==='html'?'advanced.selectHtml':isImages()?'selectImages':'selectPdf',{format:officeFormat()?.toUpperCase()});
+  setButtonLabel($('uploadTitle'),officeFormat()?'office.selectOffice':currentTool()?.input==='html'?'advanced.selectHtml':isImages()?'work.selectImages':'work.selectPdf',{format:officeFormat()?.toUpperCase()});
   label($('fileHint'),officeFormat()?'office.officeHint':currentTool()?.input==='html'?'advanced.htmlHint':isImages()?'imageHint':'pdfHint',{format:officeFormat()?.toUpperCase()});
   label($('previewHelp'), state.tool === 'reorder' ? 'reorderHelp' : ['extract', 'delete'].includes(state.tool) ? 'selectHelp' : 'sourceHelp');
   const previewHeading = state.tool === 'ocr' ? 'ocrPreviewTitle' : currentTool()?.engine === 'officeExport' ? 'reverse.previewTitle' : 'previewTitle';
   label($('previewTitle'), previewHeading);
 }
-function showHome(category = 'all') {
+let catalogueScroll=0;
+function showHome(category = 'all', restore = false) {
   if (state.busy || state.loading) { notify(w('busy')); return; }
+  const previous=state.tool;
   resetFiles(); state.tool = null; state.category = category;
   $('homeView').classList.remove('hidden'); $('workspace').classList.add('hidden');
   if(category==='all' && !state.query) $('deskNav').scrollLeft=0;
-  updateHeadings(); renderTools(); window.scrollTo(0, 0);
+  updateHeadings(); renderTools();
+  if (restore && previous) {
+    const target=Array.from($('toolGrid').children).find(node=>node.dataset.tool===previous);
+    window.scrollTo(0,catalogueScroll);
+    target?.focus({preventScroll:true});
+    target?.scrollIntoView({block:'nearest'});
+  } else if(previous || category==='all') window.scrollTo(0,0);
 }
 function renderSettings(values = {}) {
   const extraFields=state.tool==='forms'?editableFields().map((field,index)=>({
@@ -257,6 +265,7 @@ function renderSettings(values = {}) {
 }
 function openTool(id) {
   if (state.busy || state.loading) { notify(w('busy')); return; }
+  catalogueScroll=window.scrollY;
   resetFiles(); state.tool = id; state.options = {};
   explicitOcrScale = false;
   $('homeView').classList.add('hidden'); $('workspace').classList.remove('hidden');
@@ -268,6 +277,7 @@ function openTool(id) {
   setButtonLabel($('runBtn'),id==='scan'?'scan.output':'work.generate');
   $('reverseBtn').classList.toggle('hidden', id !== 'reorder');
   status(isExplicit() ? explicitHint() : 'startHint'); window.scrollTo(0, 0);
+  $('workTitle').tabIndex=-1; $('workTitle').focus({preventScroll:true});
 }
 async function addFiles(incoming,replaceId=null) {
   if (state.busy || state.loading || !state.tool) return;
@@ -768,7 +778,7 @@ async function saveZip() {
 function mountSearch() {
   destroyWithin($('searchControl')); $('searchControl').replaceChildren();
   searchControl = mountComponent('TextInput', $('searchControl'), { type: 'search', value: state.query, placeholder: w('search'), enableSecurity: false, onChange: value => { state.query = value; renderTools(); } });
-  searchControl.input.id = 'toolSearch'; searchControl.input.setAttribute('aria-label', w('search'));
+  searchControl.input.id = 'toolSearch'; searchControl.input.setAttribute('aria-keyshortcuts','/ Control+k Meta+k'); searchControl.input.setAttribute('aria-label', w('find'));
 }
 function applyTheme(theme) {
   document.documentElement.dataset.theme = theme;
@@ -787,7 +797,7 @@ function languageChanged() {
 $('resetFilter').onclick=()=>{
   state.query=''; mountSearch(); showHome(); $('toolSearch').focus({preventScroll:true});
 };
-$('homeBtn').onclick = () => {if (!state.busy&&!state.loading) {state.query='';mountSearch();}showHome();}; $('backBtn').onclick = () => showHome(); document.querySelector('.brand').onclick = event => { event.preventDefault(); showHome(); };
+$('homeBtn').onclick = () => {if (!state.busy&&!state.loading) {state.query='';mountSearch();}showHome();}; $('backBtn').onclick = () => showHome(state.category,true); document.querySelector('.brand').onclick = event => { event.preventDefault(); showHome(); };
 $('categoryNav').onclick = event => { const button = event.target.closest('[data-category]'); if (button) showHome(button.dataset.category); };
 $('fileInput').onchange = event => addFiles(event.target.files); $('clearBtn').onclick = () => { if (state.busy || state.loading) return; resetFiles(); imageCuts.render(); status('noFiles'); };
 $('dropzone').onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); $('fileInput').click(); } };
@@ -828,7 +838,7 @@ $('translateOcr').onclick = () => {
   }
 };
 initPrivacy();
-initWorkroom();
+initWorkroom(currentTool);
 initDesk();
 window.addEventListener('beforeunload', event => { if (state.busy || state.loading || state.results.length) { event.preventDefault(); event.returnValue = ''; } });
 window.pdfToolboxDiagnostics = async () => {

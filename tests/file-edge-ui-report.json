@@ -1,7 +1,7 @@
 {
   "suite": "direct-file-offline-ui",
-  "version": "1.24.0",
-  "started": "2026-12-22T05:47:35.393Z",
+  "version": "1.25.0",
+  "started": "2026-12-22T09:13:40.412Z",
   "entryProtocol": "file:",
   "networkOffline": true,
   "networkRequests": [],
@@ -12,10 +12,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 173,
-          "instances": 168,
+          "controls": 178,
+          "instances": 174,
           "types": {
-            "BasicButton": 101,
+            "BasicButton": 107,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -28,10 +28,10 @@
           }
         },
         "result": {
-          "controls": 174,
-          "instances": 169,
+          "controls": 179,
+          "instances": 175,
           "types": {
-            "BasicButton": 102,
+            "BasicButton": 108,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -50,7 +50,7 @@
         {
           "name": "sample-three-pages_merge.pdf",
           "bytes": 2208,
-          "sha256": "602ca7d9f72f1ff0cd15318f13b9ae9230ea602242e34cb4315ca6e0c4e4668d",
+          "sha256": "52349e3ffb8d4d82d8277a506d636381ecb7c5a909d96b895ecb7e3b9856c6b6",
           "verification": {
             "pages": 5,
             "sizes": [
@@ -91,10 +91,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 171,
-          "instances": 164,
+          "controls": 176,
+          "instances": 170,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -109,10 +109,10 @@
           }
         },
         "result": {
-          "controls": 175,
-          "instances": 167,
+          "controls": 180,
+          "instances": 173,
           "types": {
-            "BasicButton": 98,
+            "BasicButton": 104,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -133,7 +133,7 @@
         {
           "name": "sample-three-pages_split_001.pdf",
           "bytes": 1286,
-          "sha256": "457625e4f5de127edf807ce866fff67c46186e1528e93f918ff38f53e575f23c",
+          "sha256": "cd9ec28948947954ce5ba77c1e3224d8c3e7f37a9d8d89da3ba3e5fa064eda94",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -155,7 +155,7 @@
         {
           "name": "sample-three-pages_split_002.pdf",
           "bytes": 973,
-          "sha256": "885d60611049027396f9b2b232b91c69880938032d7312ef3e7c4a7e926b8c6d",
+          "sha256": "6a69d82e95a3ba0c38a3b4d545847fdef796bb7acc46067f19a4109d2db225ed",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -176,10 +176,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 182,
-          "instances": 171,
+          "controls": 187,
+          "instances": 177,
           "types": {
-            "BasicButton": 101,
+            "BasicButton": 107,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -194,10 +194,10 @@
           }
         },
         "result": {
-          "controls": 183,
-          "instances": 172,
+          "controls": 188,
+          "instances": 178,
           "types": {
-            "BasicButton": 102,
+            "BasicButton": 108,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -217,8 +217,8 @@
       "outputs": [
         {
           "name": "sample_images.pdf",
-          "bytes": 10444,
-          "sha256": "611e1d038b9a48833454d74897f7bf1e3899c1edae85b0bb7993ef750517d50c",
+          "bytes": 10443,
+          "sha256": "72aca52795453c71ec30f8f2927aa3807615b3d74c2624a0cf47b901c0414fb7",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -240,10 +240,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 174,
-          "instances": 165,
+          "controls": 179,
+          "instances": 171,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -257,10 +257,10 @@
           }
         },
         "result": {
-          "controls": 175,
-          "instances": 166,
+          "controls": 180,
+          "instances": 172,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -296,10 +296,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 168,
-          "instances": 165,
+          "controls": 173,
+          "instances": 171,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -313,10 +313,10 @@
           }
         },
         "result": {
-          "controls": 169,
-          "instances": 166,
+          "controls": 174,
+          "instances": 172,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -335,8 +335,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_extract.pdf",
-          "bytes": 1291,
-          "sha256": "b5f94d0917c7462da18795a7d548f5a93538e497bfb785cf7522f847306defbd",
+          "bytes": 1292,
+          "sha256": "04c54323827949894fd61e7b8f948fd9c07da7b82846dd4e798074bec6951de7",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -362,10 +362,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 170,
-          "instances": 167,
+          "controls": 175,
+          "instances": 173,
           "types": {
-            "BasicButton": 102,
+            "BasicButton": 108,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -379,10 +379,10 @@
           }
         },
         "result": {
-          "controls": 171,
-          "instances": 168,
+          "controls": 176,
+          "instances": 174,
           "types": {
-            "BasicButton": 103,
+            "BasicButton": 109,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -402,7 +402,7 @@
         {
           "name": "sample-three-pages_reorder.pdf",
           "bytes": 1600,
-          "sha256": "c47e8d8ce72ccde0069fb17a4cce52d79f9e97f68d6bf83dac430d186860d7c7",
+          "sha256": "e716ac69e90dc5865ea088ed1ef7c53e9f618182fd49436cece51291bdb045fb",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -433,10 +433,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 168,
-          "instances": 165,
+          "controls": 173,
+          "instances": 171,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -450,10 +450,10 @@
           }
         },
         "result": {
-          "controls": 169,
-          "instances": 166,
+          "controls": 174,
+          "instances": 172,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -473,7 +473,7 @@
         {
           "name": "sample-three-pages_delete.pdf",
           "bytes": 1292,
-          "sha256": "b24b6a6285a1530838f62c7981d2b544c2a8b22d6ab0b0848736806e93ebd9af",
+          "sha256": "fc5c9e93e1dfc3767f9fba25b0e203f8e1b1740f83f110d45647086f0993d764",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -499,10 +499,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 168,
-          "instances": 163,
+          "controls": 173,
+          "instances": 169,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -516,10 +516,10 @@
           }
         },
         "result": {
-          "controls": 169,
-          "instances": 164,
+          "controls": 174,
+          "instances": 170,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -539,7 +539,7 @@
         {
           "name": "sample-three-pages_rotate.pdf",
           "bytes": 1641,
-          "sha256": "0d52637f97487106da02e62526b290de3e93965bc78918133fa72c6e63121f3a",
+          "sha256": "3185e42a90042f68938baca9b05db0093742c444192c920267aa0403b0d84bd0",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -570,10 +570,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 182,
-          "instances": 169,
+          "controls": 187,
+          "instances": 175,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 6,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -588,10 +588,10 @@
           }
         },
         "result": {
-          "controls": 183,
-          "instances": 170,
+          "controls": 188,
+          "instances": 176,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 6,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -611,8 +611,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_watermark.pdf",
-          "bytes": 28405,
-          "sha256": "4e912b718cc11a8ac2f7fdd20bc1a38cc0d60b422196f34fd296a1af3777783a",
+          "bytes": 28402,
+          "sha256": "a159acae7ce0f1e300c10bfd1db569c6fad1ebade15c779032a36f7c32d2f91c",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -642,10 +642,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 175,
-          "instances": 166,
+          "controls": 180,
+          "instances": 172,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -660,10 +660,10 @@
           }
         },
         "result": {
-          "controls": 176,
-          "instances": 167,
+          "controls": 181,
+          "instances": 173,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -684,7 +684,7 @@
         {
           "name": "sample-three-pages_page-numbers.pdf",
           "bytes": 2508,
-          "sha256": "7eab37b94a901071b4bc790033f5ff59b61a4dea08d4f56944c2fa6887fc8cba",
+          "sha256": "9611221d14ac82705c1bd75eb7032fb6ca07ba821d706c16909c6560d043a33b",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -715,10 +715,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 174,
-          "instances": 167,
+          "controls": 179,
+          "instances": 173,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -732,10 +732,10 @@
           }
         },
         "result": {
-          "controls": 175,
-          "instances": 168,
+          "controls": 180,
+          "instances": 174,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -755,7 +755,7 @@
         {
           "name": "sample-three-pages_encrypt.pdf",
           "bytes": 2495,
-          "sha256": "5dc46e98513cd7871606cc254cad53448c2f5b1264b3e6fa0b1d409f73eab7cd",
+          "sha256": "b84867ea8d5876d5cb210e69d4b465de2235b59418ec4353a376f94b785fdfc4",
           "verification": {
             "encryption": "Standard V5 R6 256-bit AES",
             "pages": 3,
@@ -787,10 +787,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 165,
-          "instances": 162,
+          "controls": 170,
+          "instances": 168,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -804,10 +804,10 @@
           }
         },
         "result": {
-          "controls": 166,
-          "instances": 163,
+          "controls": 171,
+          "instances": 169,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -827,7 +827,7 @@
         {
           "name": "password-fixture_decrypt.pdf",
           "bytes": 2676,
-          "sha256": "492e2f722a5d5e44ec82d7522f6e25f6a44707c2c53d9986b923aae6229f6c75",
+          "sha256": "7be605ac339524a32c4491389ccf111a9e1adf008f84041cf6956fddf35eae18",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -858,10 +858,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 177,
-          "instances": 166,
+          "controls": 182,
+          "instances": 172,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -876,10 +876,10 @@
           }
         },
         "result": {
-          "controls": 178,
-          "instances": 167,
+          "controls": 183,
+          "instances": 173,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -921,10 +921,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 170,
-          "instances": 163,
+          "controls": 175,
+          "instances": 169,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -938,10 +938,10 @@
           }
         },
         "result": {
-          "controls": 171,
-          "instances": 164,
+          "controls": 176,
+          "instances": 170,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -960,8 +960,8 @@
       "outputs": [
         {
           "name": "advanced-source_compress.pdf",
-          "bytes": 9208,
-          "sha256": "d80584ca8142a7d38f2267d9ece16c86707e4136ddd24bc902a201246e29b633",
+          "bytes": 9209,
+          "sha256": "27244d05183ce7cd77b37677811f4e6a44eec78b11d9b37b0ffdafdf0a10567c",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -979,10 +979,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 164,
-          "instances": 161,
+          "controls": 169,
+          "instances": 167,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -996,10 +996,10 @@
           }
         },
         "result": {
-          "controls": 165,
-          "instances": 162,
+          "controls": 170,
+          "instances": 168,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1019,7 +1019,7 @@
         {
           "name": "advanced-missing-eof_repair.pdf",
           "bytes": 1195,
-          "sha256": "e752beed66eb66b5806da80a59e71344c972afb792f089779ab0a310c602718f",
+          "sha256": "7c090f6c78ad2350867fd24b88fabcbbada6656f068d00427cea29ba045a9823",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1040,10 +1040,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 188,
-          "instances": 173,
+          "controls": 193,
+          "instances": 179,
           "types": {
-            "BasicButton": 98,
+            "BasicButton": 104,
             "FileInput": 6,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1058,10 +1058,10 @@
           }
         },
         "result": {
-          "controls": 189,
-          "instances": 174,
+          "controls": 194,
+          "instances": 180,
           "types": {
-            "BasicButton": 99,
+            "BasicButton": 105,
             "FileInput": 6,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1104,10 +1104,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 178,
-          "instances": 167,
+          "controls": 183,
+          "instances": 173,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 6,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1122,10 +1122,10 @@
           }
         },
         "result": {
-          "controls": 179,
-          "instances": 168,
+          "controls": 184,
+          "instances": 174,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 6,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1165,10 +1165,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 180,
-          "instances": 167,
+          "controls": 185,
+          "instances": 173,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1183,10 +1183,10 @@
           }
         },
         "result": {
-          "controls": 181,
-          "instances": 168,
+          "controls": 186,
+          "instances": 174,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1207,7 +1207,7 @@
         {
           "name": "advanced-source_redact-raster.pdf",
           "bytes": 6629,
-          "sha256": "d03ceac740d93ee03040041ea0612311aaffd4eac8720246dafce89f5d0936e4",
+          "sha256": "363b0633e2ca05e40a27d46621e0cd21ece59081b19d1a4b208bad746036beb7",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1230,10 +1230,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 169,
-          "instances": 166,
+          "controls": 174,
+          "instances": 172,
           "types": {
-            "BasicButton": 101,
+            "BasicButton": 107,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1247,10 +1247,10 @@
           }
         },
         "result": {
-          "controls": 170,
-          "instances": 167,
+          "controls": 174,
+          "instances": 172,
           "types": {
-            "BasicButton": 102,
+            "BasicButton": 108,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1259,7 +1259,6 @@
             "Slider": 2,
             "Checkbox": 2,
             "TextInput": 2,
-            "Notification": 1,
             "FeatureCard": 41
           }
         }
@@ -1270,7 +1269,7 @@
         {
           "name": "advanced-source_compare.pdf",
           "bytes": 58986,
-          "sha256": "8bce513b3baabe514439bfc6ecd042fb73fea173d85dee7231a555ac20a17ac2",
+          "sha256": "28b9b0ddcf13a55c4db0984477aa464b44daf7fa4c9d2b8c667ebff22093f5ac",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1289,10 +1288,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 165,
-          "instances": 162,
+          "controls": 170,
+          "instances": 168,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1306,10 +1305,10 @@
           }
         },
         "result": {
-          "controls": 166,
-          "instances": 163,
+          "controls": 171,
+          "instances": 169,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1344,10 +1343,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 165,
-          "instances": 162,
+          "controls": 170,
+          "instances": 168,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1361,10 +1360,10 @@
           }
         },
         "result": {
-          "controls": 166,
-          "instances": 163,
+          "controls": 171,
+          "instances": 169,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1399,10 +1398,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 174,
-          "instances": 165,
+          "controls": 179,
+          "instances": 171,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1416,10 +1415,10 @@
           }
         },
         "result": {
-          "controls": 175,
-          "instances": 166,
+          "controls": 180,
+          "instances": 172,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1462,10 +1461,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 184,
-          "instances": 171,
+          "controls": 189,
+          "instances": 177,
           "types": {
-            "BasicButton": 98,
+            "BasicButton": 104,
             "FileInput": 7,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1479,10 +1478,10 @@
           }
         },
         "result": {
-          "controls": 185,
-          "instances": 172,
+          "controls": 190,
+          "instances": 178,
           "types": {
-            "BasicButton": 99,
+            "BasicButton": 105,
             "FileInput": 7,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1502,7 +1501,7 @@
         {
           "name": "advanced-scan_ocr.pdf",
           "bytes": 35746,
-          "sha256": "7a5d736f45d82ec3146ba8a79ef609983204774e04fc0da21afe32cbefc882cd",
+          "sha256": "5028c648919e8e5a3e87b296d83faef60f16ba8b5728254c93cbcdc73d945796",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1525,10 +1524,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 164,
-          "instances": 161,
+          "controls": 169,
+          "instances": 167,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1542,10 +1541,10 @@
           }
         },
         "result": {
-          "controls": 165,
-          "instances": 162,
+          "controls": 170,
+          "instances": 168,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1565,7 +1564,7 @@
         {
           "name": "advanced-local_html.pdf",
           "bytes": 7257,
-          "sha256": "8647f803c667d5e5ed1c17280382d1565f853d63e37fdf54db525656bba1d9ec",
+          "sha256": "d8838508f4265784059700772d9aeceb72368acfbdb104a6424ee6304d5a4768",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1584,10 +1583,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 183,
-          "instances": 172,
+          "controls": 188,
+          "instances": 178,
           "types": {
-            "BasicButton": 103,
+            "BasicButton": 109,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1602,10 +1601,10 @@
           }
         },
         "result": {
-          "controls": 185,
-          "instances": 174,
+          "controls": 190,
+          "instances": 180,
           "types": {
-            "BasicButton": 105,
+            "BasicButton": 111,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1625,8 +1624,8 @@
       "outputs": [
         {
           "name": "advanced-ocr_scan.pdf",
-          "bytes": 93736,
-          "sha256": "52607ef2a1be6d902b6923e6e2145c1dba5ee10a3d18a5624717a8b17d04840a",
+          "bytes": 93737,
+          "sha256": "4eccae302c0feb552c9e79d77920127c71fc305994f29350dedc1dde1882ad57",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1648,10 +1647,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 167,
-          "instances": 162,
+          "controls": 172,
+          "instances": 168,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1665,10 +1664,10 @@
           }
         },
         "result": {
-          "controls": 168,
-          "instances": 163,
+          "controls": 173,
+          "instances": 169,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1688,7 +1687,7 @@
         {
           "name": "office-sample_docx-pdf.pdf",
           "bytes": 34969,
-          "sha256": "7befa37a851f689013bb99b1d04bbd550e803890ea84bc0197cbf2a70eff6a2f",
+          "sha256": "30c8c9aa7727b985703085af3d653fef07011bf3bd9f3f5353ec7604c2e26347",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1715,10 +1714,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 167,
-          "instances": 162,
+          "controls": 172,
+          "instances": 168,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1732,10 +1731,10 @@
           }
         },
         "result": {
-          "controls": 168,
-          "instances": 163,
+          "controls": 173,
+          "instances": 169,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1755,7 +1754,7 @@
         {
           "name": "office-sample_xlsx-pdf.pdf",
           "bytes": 29785,
-          "sha256": "9d0aaea2b32f1f1e818d26a5db35b6f3f2b59d6bfa8058f9df92a7ddda08804a",
+          "sha256": "8c7ccb79a8e2c2e5dfa1ca3f60cd5598d34887ece301572ee4b2e053f5343a4c",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1782,10 +1781,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 167,
-          "instances": 162,
+          "controls": 172,
+          "instances": 168,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1799,10 +1798,10 @@
           }
         },
         "result": {
-          "controls": 168,
-          "instances": 163,
+          "controls": 173,
+          "instances": 169,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1821,8 +1820,8 @@
       "outputs": [
         {
           "name": "office-sample_pptx-pdf.pdf",
-          "bytes": 35193,
-          "sha256": "4a2bb9279aafd914552d26ed3446607e80454c423d0b813b1a8d4212d4277543",
+          "bytes": 35194,
+          "sha256": "b18a032620677375f1a35882a0e9aaf54b29b141ffe954ac42690bd62f0ada79",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1849,10 +1848,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 171,
-          "instances": 164,
+          "controls": 176,
+          "instances": 170,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1866,10 +1865,10 @@
           }
         },
         "result": {
-          "controls": 172,
-          "instances": 165,
+          "controls": 177,
+          "instances": 171,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1889,7 +1888,7 @@
         {
           "name": "reverse-office-source_pdf-docx.docx",
           "bytes": 4524,
-          "sha256": "4c44b7df002f6ae6dbd656326ff8b05b5cbebb2cf9b0e550b1cec16eb06e0749",
+          "sha256": "069645aca9af29e016dbe659f9788032ac479cf2780ce060f3cfab76b7e15666",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -1905,10 +1904,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 171,
-          "instances": 164,
+          "controls": 176,
+          "instances": 170,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1922,10 +1921,10 @@
           }
         },
         "result": {
-          "controls": 172,
-          "instances": 165,
+          "controls": 177,
+          "instances": 171,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1945,7 +1944,7 @@
         {
           "name": "reverse-office-source_pdf-xlsx.xlsx",
           "bytes": 4766,
-          "sha256": "c4e7c10afebf7f1d21ab0ec4ce5c59ead0edb5bc1eb985f47be735cf2d7201a7",
+          "sha256": "4f21e3f3ceecaf4be9dcb877565f38c5b7fd401847bfd557626b3299095b897e",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -1961,10 +1960,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 171,
-          "instances": 164,
+          "controls": 176,
+          "instances": 170,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -1978,10 +1977,10 @@
           }
         },
         "result": {
-          "controls": 172,
-          "instances": 165,
+          "controls": 177,
+          "instances": 171,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2000,8 +1999,8 @@
       "outputs": [
         {
           "name": "reverse-office-source_pdf-pptx.pptx",
-          "bytes": 23658,
-          "sha256": "9c0fcd64065a79853c977e301cc5fae79e91c01a3adbb0663af38233a091443d",
+          "bytes": 23657,
+          "sha256": "231a6389e63889cbedeb7dad127d0235a868364ccb49f9b75b4f3a53b2eaa3d5",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -2017,10 +2016,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 180,
-          "instances": 167,
+          "controls": 185,
+          "instances": 173,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2035,10 +2034,10 @@
           }
         },
         "result": {
-          "controls": 181,
-          "instances": 168,
+          "controls": 186,
+          "instances": 174,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2081,10 +2080,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 165,
-          "instances": 162,
+          "controls": 170,
+          "instances": 168,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2098,10 +2097,10 @@
           }
         },
         "result": {
-          "controls": 166,
-          "instances": 163,
+          "controls": 171,
+          "instances": 169,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2144,10 +2143,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 170,
-          "instances": 167,
+          "controls": 175,
+          "instances": 173,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2161,10 +2160,10 @@
           }
         },
         "result": {
-          "controls": 171,
-          "instances": 168,
+          "controls": 176,
+          "instances": 174,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2206,10 +2205,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 174,
-          "instances": 169,
+          "controls": 179,
+          "instances": 175,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2223,10 +2222,10 @@
           }
         },
         "result": {
-          "controls": 175,
-          "instances": 170,
+          "controls": 180,
+          "instances": 176,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2245,8 +2244,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_metadata.pdf",
-          "bytes": 1650,
-          "sha256": "89b1dedb8ac2115bcf1b90eed84090e75503f3308ca3d457ea4d92a106640f8c",
+          "bytes": 1652,
+          "sha256": "31f2f427253f2e5737f26e309ddce3041cda362be4264697947850213fb30a19",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2276,10 +2275,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 168,
-          "instances": 163,
+          "controls": 173,
+          "instances": 169,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2293,10 +2292,10 @@
           }
         },
         "result": {
-          "controls": 169,
-          "instances": 164,
+          "controls": 174,
+          "instances": 170,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2359,10 +2358,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 169,
-          "instances": 164,
+          "controls": 174,
+          "instances": 170,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 6,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2376,10 +2375,10 @@
           }
         },
         "result": {
-          "controls": 170,
-          "instances": 165,
+          "controls": 175,
+          "instances": 171,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 6,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2399,7 +2398,7 @@
         {
           "name": "sample-three-pages_attachments.pdf",
           "bytes": 3132,
-          "sha256": "63cd1da8e9ff2f1bd9d45395bcc08a11f4da16f64c39db542385209ae5964b5b",
+          "sha256": "ae472bc6d3dd18b693c715531d6eb185da57710c8263a3de3f67e830d79d15e0",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2430,10 +2429,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 189,
-          "instances": 170,
+          "controls": 194,
+          "instances": 176,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2448,10 +2447,10 @@
           }
         },
         "result": {
-          "controls": 190,
-          "instances": 171,
+          "controls": 195,
+          "instances": 177,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2472,7 +2471,7 @@
         {
           "name": "sample-three-pages_layout.pdf",
           "bytes": 3435,
-          "sha256": "63e486494a8b4c6315a189e2faaf6a5f4d88d7530cf7f70c1982776d832b12fd",
+          "sha256": "70eab10c68cca1520953e9e9cfa5d52e0bdc3ae94c81643bcf931a4da7704a4b",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -2495,10 +2494,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 173,
-          "instances": 164,
+          "controls": 178,
+          "instances": 170,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2512,10 +2511,10 @@
           }
         },
         "result": {
-          "controls": 174,
-          "instances": 165,
+          "controls": 179,
+          "instances": 171,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2566,10 +2565,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 167,
-          "instances": 162,
+          "controls": 172,
+          "instances": 168,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2583,10 +2582,10 @@
           }
         },
         "result": {
-          "controls": 168,
-          "instances": 163,
+          "controls": 173,
+          "instances": 169,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2606,7 +2605,7 @@
         {
           "name": "blank-page-fixture_blank-pages.pdf",
           "bytes": 1745,
-          "sha256": "d9163db3c0b14d2d8300fc1721ddf6d2f3118f1bfd7532408eef902c964edf49",
+          "sha256": "2beb1fc301545016f6fe82e9e204a400d12d6e3a5d761ff91df260e640a55045",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2637,10 +2636,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 164,
-          "instances": 161,
+          "controls": 169,
+          "instances": 167,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2654,10 +2653,10 @@
           }
         },
         "result": {
-          "controls": 165,
-          "instances": 162,
+          "controls": 170,
+          "instances": 168,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2677,7 +2676,7 @@
         {
           "name": "sample-three-pages_pdfa.pdf",
           "bytes": 99424,
-          "sha256": "f5bc8a9437a2fcdb6f8b3d6a964bc85d640857af715e597667188102bba52e17",
+          "sha256": "ef0894804db6e2425d410fdf3fb6109b6ae2a15ac7f3ad622ede3cee5f704c57",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2708,10 +2707,10 @@
       "id": "desktop-home-bricks",
       "pass": true,
       "bricks": {
-        "controls": 161,
-        "instances": 158,
+        "controls": 166,
+        "instances": 164,
         "types": {
-          "BasicButton": 95,
+          "BasicButton": 101,
           "FileInput": 5,
           "NativeDialog": 6,
           "Disclosure": 1,
@@ -2732,10 +2731,10 @@
       "id": "desktop-privacy-bricks",
       "pass": true,
       "bricks": {
-        "controls": 161,
-        "instances": 158,
+        "controls": 166,
+        "instances": 164,
         "types": {
-          "BasicButton": 95,
+          "BasicButton": 101,
           "FileInput": 5,
           "NativeDialog": 6,
           "Disclosure": 1,
@@ -2752,10 +2751,10 @@
       "id": "desktop-workflow-bricks",
       "pass": true,
       "bricks": {
-        "controls": 191,
-        "instances": 184,
+        "controls": 196,
+        "instances": 190,
         "types": {
-          "BasicButton": 115,
+          "BasicButton": 121,
           "FileInput": 7,
           "NativeDialog": 6,
           "Disclosure": 1,
@@ -2773,10 +2772,10 @@
       "id": "desktop-extraction-bricks",
       "pass": true,
       "bricks": {
-        "controls": 188,
-        "instances": 182,
+        "controls": 193,
+        "instances": 188,
         "types": {
-          "BasicButton": 112,
+          "BasicButton": 118,
           "FileInput": 8,
           "NativeDialog": 6,
           "Disclosure": 1,
@@ -2793,10 +2792,10 @@
       "id": "desktop-dictionary-bricks",
       "pass": true,
       "bricks": {
-        "controls": 174,
-        "instances": 171,
+        "controls": 179,
+        "instances": 177,
         "types": {
-          "BasicButton": 100,
+          "BasicButton": 106,
           "FileInput": 6,
           "NativeDialog": 7,
           "Disclosure": 1,
@@ -2813,10 +2812,10 @@
       "id": "desktop-translation-bricks",
       "pass": true,
       "bricks": {
-        "controls": 254,
-        "instances": 247,
+        "controls": 259,
+        "instances": 253,
         "types": {
-          "BasicButton": 167,
+          "BasicButton": 173,
           "FileInput": 9,
           "NativeDialog": 6,
           "Disclosure": 3,
@@ -2834,10 +2833,10 @@
       "id": "attachment-download-only",
       "pass": true,
       "bricks": {
-        "controls": 171,
-        "instances": 166,
+        "controls": 176,
+        "instances": 172,
         "types": {
-          "BasicButton": 97,
+          "BasicButton": 103,
           "FileInput": 6,
           "NativeDialog": 6,
           "Disclosure": 1,
@@ -2861,10 +2860,10 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 164,
-          "instances": 161,
+          "controls": 169,
+          "instances": 167,
           "types": {
-            "BasicButton": 96,
+            "BasicButton": 102,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2878,10 +2877,10 @@
           }
         },
         "result": {
-          "controls": 165,
-          "instances": 162,
+          "controls": 170,
+          "instances": 168,
           "types": {
-            "BasicButton": 97,
+            "BasicButton": 103,
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
@@ -2898,8 +2897,8 @@
       "outputs": [
         {
           "name": "advanced-local_html.pdf",
-          "bytes": 7257,
-          "sha256": "40b3d562863f1b2d38f3914f3e048e1a4f6f7d628766b7b847cc4d686a1b8f27",
+          "bytes": 7256,
+          "sha256": "bb5260500a6b853b487a4e9931fbe4cdb7a9d60cd5a2d9e3348206691fa48093",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -2917,10 +2916,10 @@
       "id": "phone-home-bricks",
       "pass": true,
       "bricks": {
-        "controls": 161,
-        "instances": 158,
+        "controls": 166,
+        "instances": 164,
         "types": {
-          "BasicButton": 95,
+          "BasicButton": 101,
           "FileInput": 5,
           "NativeDialog": 6,
           "Disclosure": 1,
@@ -2937,10 +2936,10 @@
       "id": "phone-privacy-bricks",
       "pass": true,
       "bricks": {
-        "controls": 161,
-        "instances": 158,
+        "controls": 166,
+        "instances": 164,
         "types": {
-          "BasicButton": 95,
+          "BasicButton": 101,
           "FileInput": 5,
           "NativeDialog": 6,
           "Disclosure": 1,
@@ -2957,10 +2956,10 @@
       "id": "phone-workflow-bricks",
       "pass": true,
       "bricks": {
-        "controls": 191,
-        "instances": 184,
+        "controls": 196,
+        "instances": 190,
         "types": {
-          "BasicButton": 115,
+          "BasicButton": 121,
           "FileInput": 7,
           "NativeDialog": 6,
           "Disclosure": 1,
@@ -2978,10 +2977,10 @@
       "id": "phone-extraction-bricks",
       "pass": true,
       "bricks": {
-        "controls": 188,
-        "instances": 182,
+        "controls": 193,
+        "instances": 188,
         "types": {
-          "BasicButton": 112,
+          "BasicButton": 118,
           "FileInput": 8,
           "NativeDialog": 6,
           "Disclosure": 1,
@@ -2998,10 +2997,10 @@
       "id": "phone-dictionary-bricks",
       "pass": true,
       "bricks": {
-        "controls": 174,
-        "instances": 171,
+        "controls": 179,
+        "instances": 177,
         "types": {
-          "BasicButton": 100,
+          "BasicButton": 106,
           "FileInput": 6,
           "NativeDialog": 7,
           "Disclosure": 1,
@@ -3018,10 +3017,10 @@
       "id": "phone-translation-bricks",
       "pass": true,
       "bricks": {
-        "controls": 254,
-        "instances": 247,
+        "controls": 259,
+        "instances": 253,
         "types": {
-          "BasicButton": 167,
+          "BasicButton": 173,
           "FileInput": 9,
           "NativeDialog": 6,
           "Disclosure": 3,
@@ -3046,15 +3045,15 @@
       ],
       "bricks": {
         "input": {
-          "controls": 173,
-          "instances": 168,
+          "controls": 178,
+          "instances": 174,
           "types": {
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
             "Dropdown": 2,
             "Progress": 4,
-            "BasicButton": 101,
+            "BasicButton": 107,
             "Slider": 2,
             "Checkbox": 2,
             "TextInput": 4,
@@ -3062,15 +3061,15 @@
           }
         },
         "result": {
-          "controls": 174,
-          "instances": 169,
+          "controls": 179,
+          "instances": 175,
           "types": {
             "FileInput": 5,
             "NativeDialog": 6,
             "Disclosure": 1,
             "Dropdown": 2,
             "Progress": 4,
-            "BasicButton": 102,
+            "BasicButton": 108,
             "Slider": 2,
             "Checkbox": 2,
             "TextInput": 4,
@@ -3082,7 +3081,7 @@
         {
           "name": "sample-three-pages_merge.pdf",
           "bytes": 2208,
-          "sha256": "675811ed2fe669119dfe579b5b53c79d8d6c084c58f9b79e09478f60eb4e9d76",
+          "sha256": "7b218cdc116e41c5ab47a69f0c6734c882151edc32d14a307ef6a8fb7f330cfe",
           "verification": {
             "pages": 5,
             "sizes": [
@@ -3116,10 +3115,23 @@
             ]
           }
         }
+      ],
+      "taps": 8,
+      "sections": [
+        "uploadPanel",
+        "previewPanel",
+        "workOptions",
+        "resultPanel"
       ]
     }
   ],
   "pass": true,
+  "device": {
+    "mobile": false,
+    "width": 1440,
+    "height": 960,
+    "hasTouch": false
+  },
   "testedAssets": {
     "algorithm": "SHA-256",
     "scope": [
@@ -3131,12 +3143,12 @@
       "fonts/",
       "lib/"
     ],
-    "count": 1245,
-    "sha256": "a21f0ace5138f2eaeba5943c632bcbff2e5dcfd6438f2b85ed8da63af38db7c7"
+    "count": 1246,
+    "sha256": "6006483eadce916adf3ebe1aa3ea196675f95ea24a48bb5e6d5105490b7d4a09"
   },
   "browser": {
     "channel": "msedge",
     "version": "159.0.4402.55"
   },
-  "finished": "2026-12-22T05:50:10.145Z"
+  "finished": "2026-12-22T09:16:25.016Z"
 }

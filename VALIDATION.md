@@ -1,5 +1,14 @@
 # 驗證紀錄
 
+## v1.25 工具箱與工作區
+
+- 本版鎖定 [Bricks4Agent 0420b3d](https://github.com/forself/Bricks4Agent/commit/0420b3d591e5db1d57f0452f74f56726f21326d0)，767 個來源檔，0 個本機補丁。新增的 FeatureCard 插槽與主題檔由上游提供。`npm run verify:ui` 同時檢查元件來源、控制項、公開樣式與 Canvas 色票。元件庫另執行 Vitest、CSP、樣式及瀏覽器檢查。
+- `node tests/desk.mjs` 測試三種語系、六種寬度（320、390、768、820、1024、1440）、明暗主題、觸控尺寸、卡片及清單、分類、快捷鍵及返回焦點。
+- Chrome 與 Edge 都執行 `node tests/file-ui.mjs --record` 和 `node tests/file-ui.mjs --mobile --record`。Edge 使用 `PDF4AGENT_BROWSER_CHANNEL=msedge`。每組核對 41 項工具輸出與實際掛載的元件。手機以 390 × 844 觸控瀏覽器模擬，包含選檔、預覽、執行、下載及合併後的分區導覽，未涵蓋實體手機或行動系統檔案管理器。
+- 重跑 ZIP 測試時改用 `--root <解壓目錄> --report <輸出路徑>`。網站測試使用 `--url https://forself.github.io/Pdf4Agent/ --report <輸出路徑>`，分別執行一般與 `--mobile` 模式。僅允許載入清單內的靜態資源。網頁本身以外的啟動注入會另外記錄，不算受信任的元件。
+- 封裝檢查讀取 tests/file-{mobile-,}{edge-,}ui-report.json 四份報告，核對發行版本、瀏覽器、操作模式、觸控紀錄與實際 ZIP 執行檔雜湊。以下保留過往版本驗證資料。
+
+
 ## PDF 轉 Word 重寫（2026-12-22）
 
 `js/office-word-graphics.js`、`js/office-word-layout.js`、`js/office-word-writer.js` 取代原本逐行輸出的 DOCX 寫法。Excel 與 PowerPoint 的輸出程式沒有改動，62 份對照輸出與改寫前相同。

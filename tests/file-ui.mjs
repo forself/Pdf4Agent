@@ -1,5 +1,5 @@
 /** Exercise a cold offline file:// origin or a static HTTP(S) installation.
- * node tests/file-ui.mjs [--root path/to/extracted/zip | --url https://host/path/] [--report path/to/result.json] [--record] [tool-id ...]
+ * node tests/file-ui.mjs [--mobile] [--root path/to/extracted/zip | --url https://host/path/] [--report path/to/result.json] [--record] [tool-id ...]
  * See file-inspect.py for the independent output-reader dependencies.
  */
 import assert from 'node:assert/strict';
@@ -14,16 +14,28 @@ import {auditBricks, verifyBricksGuard} from './bricks-runtime.mjs';
 
 const repo = path.resolve(fileURLToPath(new URL('../',import.meta.url)));
 const argv = process.argv.slice(2);
-let app = repo, record = false, reportPath, site;
+let app = repo, record = false, mobileRun = false, reportPath, site;
 const requested = new Set();
 for (let i=0;i<argv.length;i++) {
   if (argv[i]==='--root') app=path.resolve(argv[++i]);
   else if (argv[i]==='--url') site=new URL(argv[++i]);
   else if (argv[i]==='--record') record=true;
+  else if (argv[i]==='--mobile') mobileRun=true;
   else if (argv[i]==='--report') reportPath=path.resolve(argv[++i]);
   else requested.add(argv[i]);
 }
 assert.ok(!record || !requested.size, 'Record only a complete run');
+const browserChannel=process.env.PDF4AGENT_BROWSER_CHANNEL || 'chrome';
+const device=mobileRun?'phone':'desktop';
+const dimensions=mobile=>mobile?{width:390,height:844}:{width:1440,height:960};
+const recordFile=path.join(repo,'tests','file-'+(mobileRun?'mobile-':'')+(browserChannel==='msedge'?'edge-':'')+'ui-report.json');
+// A short or hosted run must never replace a release report.
+if(reportPath && path.dirname(reportPath).toLowerCase()===path.join(repo,'tests').toLowerCase()
+  && /^file-(mobile-)?(edge-)?ui-report\.json$/i.test(path.basename(reportPath))){
+  assert.ok(!site && !requested.size && reportPath.toLowerCase()===recordFile.toLowerCase(),'Wrong release report for this run');
+  record=true;
+  reportPath=undefined;
+}
 const staticURLs=new Set();
 if(site){
   assert.ok(!record && !argv.includes('--root'),'Hosted runs use local fixtures and --report, not --root or --record');
@@ -37,7 +49,7 @@ if(site){
 }
 const entry=site?.href || pathToFileURL(path.join(app,'index.html')).href;
 const fixtures=path.join(app,'tests/fixtures');
-const output=path.join(repo,'output/file-ui',new Date().toISOString().replace(/[:.]/g,'-'));
+const output=path.join(repo,'output/file-ui',[new Date().toISOString().replace(/[:.]/g,'-'),device,process.pid].join('-'));
 await mkdir(output,{recursive:true});
 const simple='sample-three-pages.pdf', advanced='advanced-source.pdf', source='reverse-office-source.pdf';
 const password='Local-ui-2026';
@@ -77,7 +89,7 @@ const selected=scenarios.filter(([id])=>!requested.size || requested.has(id));
 const report = {suite:site?'static-hosted-ui':'direct-file-offline-ui',version:JSON.parse(await readFile(path.join(app,'package.json'),'utf8')).version,
   started:new Date().toISOString(),entryProtocol:new URL(entry).protocol,networkOffline:!site,networkRequests:[],pageErrors:[],cases:[],checks:[],pass:false};
 if(site) report.hosted={url:entry,staticGets:0,blockedAtStartup:[],baseline:[]};
-const browserChannel=process.env.PDF4AGENT_BROWSER_CHANNEL || 'chrome';
+report.device={mobile:mobileRun,...dimensions(mobileRun),hasTouch:mobileRun};
 let browser;
 const safeError=err=>String(err?.message || err).split('\n')[0].replaceAll(repo,'<repo>').replaceAll(app,'<app>').replace(/file:\/\/\/\S+/g,'<file>');
 function python(args) {
@@ -101,9 +113,24 @@ async function fingerprint() {
   for(const file of files.sort())hash.update(file,'utf8').update(Buffer.from([0])).update(await readFile(path.join(app,file)));
   return {algorithm:'SHA-256',scope:['index.html',...directories.map(dir=>dir+'/')],count:files.length,sha256:hash.digest('hex')};
 }
+const touches=new WeakMap();
+async function activate(locator,options) {
+  const page=locator.page();
+  if(!touches.has(page))return locator.click(options);
+  await locator.tap(options);
+  touches.set(page,touches.get(page)+1);
+}
+async function choose(page,files,secondaryInput) {
+  const input=secondaryInput || page.locator('#fileInput');
+  // Older ZIPs use a label around the picker. Current workspaces have a dedicated button.
+  const trigger=secondaryInput || page.locator('button#uploadTitle, label#dropzone');
+  const [picker]=await Promise.all([page.waitForEvent('filechooser'),activate(trigger)]);
+  assert.ok(await input.evaluate((el,selected)=>el===selected,picker.element()),'Wrong file picker opened');
+  await picker.setFiles(files);
+}
 async function contextAt(mobile=false) {
   const context=await browser.newContext({
-    viewport:mobile?{width:390,height:844}:{width:1440,height:960},
+    viewport:dimensions(mobile),
     hasTouch:mobile,isMobile:mobile,deviceScaleFactor:1,offline:!site,
     acceptDownloads:true,bypassCSP:false,serviceWorkers:'block'
   });
@@ -132,6 +159,7 @@ async function contextAt(mobile=false) {
       report.pageErrors.push('HTTP '+response.status()+' '+response.url().slice(entry.length));
   });
   const page=await context.newPage();
+  if(mobile)touches.set(page,0);
   page.on('pageerror',err=>report.pageErrors.push(safeError(err)));
   page.on('console',msg=>{if(msg.type()==='error') console.error(safeError(msg.text()).slice(0,400));});
   page.setDefaultTimeout(site?90000:25000);
@@ -141,6 +169,15 @@ async function contextAt(mobile=false) {
   startup=false;
   assert.equal(page.url(),entry);
   assert.equal(await page.evaluate(()=>navigator.onLine),!!site);
+  const viewport=await page.evaluate(async()=>{
+    await document.fonts.ready;
+    return {width:innerWidth,height:innerHeight};
+  });
+  const actual=viewport.width+'x'+viewport.height;
+  assert.deepEqual(viewport,dimensions(mobile),'Unexpected '+(mobile?'phone':'desktop')+' viewport '+actual);
+  // A desktop can have a touch display even without touch emulation.
+  if(mobile)assert.ok(await page.evaluate(()=>navigator.maxTouchPoints>0 && matchMedia('(pointer: coarse)').matches),
+    'Mobile context is missing touch support');
   assert.deepEqual((await page.locator('[data-tool]').evaluateAll(els=>els.map(el=>el.dataset.tool))).sort(),[...ids].sort());
   if(site){
     const matches=await page.evaluate(hashes=>JSON.stringify(Pdf4AgentPins.hashes)===JSON.stringify(hashes),globalThis.Pdf4AgentPins.hashes);
@@ -156,7 +193,6 @@ async function contextAt(mobile=false) {
   return {context,page,baseline};
 }
 async function dialogs(page,mobile=false){
-  const press=locator=>mobile?locator.tap():locator.click();
   const device=mobile?'phone':'desktop';
   const panels=[
     ['privacy','#privacyOpen','#privacyDialog','#privacyClose'],
@@ -167,37 +203,47 @@ async function dialogs(page,mobile=false){
   ];
   for(const [id,trigger,root,close] of panels){
     const panel=page.locator(root);
-    await press(page.locator(trigger));
+    await activate(page.locator(trigger));
     await panel.waitFor({state:'visible'});
     const bricks=await auditBricks(page,device+' '+id);
     assert.ok(await panel.evaluate(el=>{
       const rect=el.getBoundingClientRect();
       return rect.left>=-1 && rect.right<=innerWidth+1 && el.scrollWidth<=el.clientWidth+1;
     }),device+' '+id+' overflows');
-    await press(panel.locator(close));
+    await activate(panel.locator(close));
     await panel.waitFor({state:'hidden'});
     if(root==='#flowDialog')await page.locator(root+' > *').first().waitFor({state:'detached'});
     report.checks.push({id:device+'-'+id+'-bricks',pass:true,bricks});
   }
 }
+const visibleOptions='[role="listbox"]:visible [role="option"]';
+async function languages(page) {
+  for(const language of ['en','ja','zh-TW']){
+    await activate(page.locator('#language-select'));
+    await activate(page.locator(visibleOptions+'[data-value="'+language+'"]'));
+    assert.equal(await page.locator('html').getAttribute('lang'),language==='zh-TW'?'zh-Hant':language);
+    await auditBricks(page,language+' home');
+  }
+}
 async function field(page,name,value) {
   const input=page.locator('[name="'+name+'"]').first();
   if(name==='signatureImage' || name==='attachmentFile') {
-    await input.setInputFiles(path.join(fixtures,value));
+    await choose(page,path.join(fixtures,value),input);
     return;
   }
   const select=page.locator('#select-'+name);
   if(await select.count()){
     if(name==='officeMode')assert.equal(await input.inputValue(),site?'':'light','Incorrect initial Office mode');
-    await select.click();
-    const item=page.locator('.dropdown__menu:visible .dropdown__option[data-value="'+value+'"]');
+    await activate(select);
+    const item=page.locator(visibleOptions+'[data-value="'+value+'"]');
     await item.waitFor({state:'visible'});
     if(name==='officeMode')assert.deepEqual(
-      await page.locator('.dropdown__menu:visible .dropdown__option[data-value]').evaluateAll(items=>items.map(item=>item.dataset.value).filter(Boolean)),
+      await page.locator(visibleOptions).evaluateAll(items=>items.map(item=>item.dataset.value).filter(Boolean)),
       site?['light','full']:['light'],'Wrong Office engines for this edition');
-    await item.click();
+    await activate(item);
     return;
   }
+  if(touches.has(page))await activate(input);
   await input.fill(String(value));
   await input.dispatchEvent('change');
 }
@@ -215,22 +261,43 @@ async function rendered(page,tool){
       view:d.rendered?.format ?? (d.rendered?'rendered':'password-protected')};
   });
 }
+async function checkSectionLinks(page){
+  if(await page.locator('label#dropzone').count())return [];
+  const sections=['uploadPanel','previewPanel','workOptions','resultPanel'];
+  for(const id of sections){
+    const link=page.locator('#workspace nav [aria-controls="'+id+'"]');
+    assert.ok(await link.isVisible(),'Missing phone navigation to '+id);
+    await activate(link);
+    // Scrolling updates the active section on the next rendered frame.
+    await page.waitForFunction(id=>document.querySelector('#workspace nav [aria-current="location"]')
+      ?.getAttribute('aria-controls')===id,id,{timeout:3000});
+    const heading=page.locator('#'+id+' h2').first();
+    assert.ok(await heading.evaluate(el=>{
+      const box=el.getBoundingClientRect();
+      const top=document.elementFromPoint(box.left+box.width/2,box.top+box.height/2);
+      return document.activeElement===el && box.top>=0 && box.bottom<=innerHeight && el.contains(top);
+    }),'Phone navigation did not focus and reveal '+id);
+    await page.screenshot({path:path.join(output,'phone-'+id+'.png'),animations:'disabled'});
+  }
+  return sections;
+}
 async function exercise(page,[tool,inputFiles,options={}],suffix=''){
-  if(await page.locator('#workspace').isVisible())await page.locator('#backBtn').click();
-  await page.locator('[data-tool="'+tool+'"]').click();
+  if(await page.locator('#workspace').isVisible())await activate(page.locator('#backBtn'));
+  const before=touches.get(page);
+  await activate(page.locator('[data-tool="'+tool+'"]'));
   const files=(Array.isArray(inputFiles)?inputFiles:[inputFiles]).map(name=>path.join(generated.has(name)?output:fixtures,name));
-  await page.locator('#fileInput').setInputFiles(files);
+  await choose(page,files);
   await page.waitForFunction(n=>document.querySelectorAll('#fileList .file-row').length===n&&!document.getElementById('fileInput').disabled,files.length);
-  if(tool==='reorder')await page.locator('#reverseBtn').click();
+  if(tool==='reorder')await activate(page.locator('#reverseBtn'));
   if(tool==='forms')await page.locator('[name="form-0"]').waitFor();
   if(tool==='decrypt'){
-    await field(page,'password','no such password');await page.locator('#runBtn').click();
+    await field(page,'password','no such password');await activate(page.locator('#runBtn'));
     await page.locator('#status.error').waitFor();
     assert.equal(await page.locator('[data-save]').count(),0);
   }
   for(const [name,value] of Object.entries(options))await field(page,name,value);
   const bricks={input:await auditBricks(page,tool+' input')};
-  await page.locator('#runBtn').click({timeout:30000});
+  await activate(page.locator('#runBtn'),{timeout:30000});
   await page.waitForFunction(()=>!document.getElementById('resultPanel').classList.contains('hidden') ||
     (document.getElementById('status').classList.contains('error')&&!document.getElementById('runBtn').disabled),null,{timeout:180000});
   assert.equal(await page.locator('#status.error').count(),0,await page.locator('#status').innerText());
@@ -250,7 +317,7 @@ async function exercise(page,[tool,inputFiles,options={}],suffix=''){
   assert.equal(count,tool==='split'?2:1);
   const outputs=[];
   for(let i=0;i<count;i++){
-    const [download]=await Promise.all([page.waitForEvent('download'),saves.nth(i).click()]);
+    const [download]=await Promise.all([page.waitForEvent('download'),activate(saves.nth(i))]);
     const name=download.suggestedFilename();
     const target=path.join(output,tool+suffix+'-'+i+path.extname(name));
     // Chromium may briefly keep its completed download locked on Windows.
@@ -274,22 +341,34 @@ async function exercise(page,[tool,inputFiles,options={}],suffix=''){
   if(tool==='attachments'){
     // Feed the exported PDF back into the default extraction path. The PNG
     // must round-trip without being opened by an image decoder in the UI.
-    await page.locator('#backBtn').click();
-    await page.locator('[data-tool="attachments"]').click();
-    await page.locator('#fileInput').setInputFiles(path.join(output,'attachments-0.pdf'));
+    await activate(page.locator('#backBtn'));
+    await activate(page.locator('[data-tool="attachments"]'));
+    await choose(page,path.join(output,'attachments-0.pdf'));
     await page.waitForFunction(()=>document.querySelectorAll('#fileList .file-row').length===1&&!document.getElementById('fileInput').disabled);
     await field(page,'attachmentMode','extract');
-    await page.locator('#runBtn').click();
+    await activate(page.locator('#runBtn'));
     const save=page.locator('[data-save]');
     await save.waitFor({state:'visible'});
     assert.ok(await page.locator('#resultPreviewImg').isHidden());
     assert.ok(await page.locator('#resultPreviewText').isHidden());
     assert.ok(await page.locator('#previewEmpty').isVisible());
-    const [download]=await Promise.all([page.waitForEvent('download'),save.click()]);
+    const [download]=await Promise.all([page.waitForEvent('download'),activate(save)]);
     assert.deepEqual(await readFile(await download.path()),await readFile(path.join(fixtures,'sample.png')));
     report.checks.push({id:'attachment-download-only',pass:true,bricks:await auditBricks(page,'attachment extract')});
   }
-  return {tool,pass:true,bricks,previewMatchesDownload:true,view:preview.view,outputs};
+  const result={tool,pass:true,bricks,previewMatchesDownload:true,view:preview.view,outputs};
+  if(touches.has(page)){
+    if(tool==='merge')result.sections=await checkSectionLinks(page);
+    result.taps=touches.get(page)-before;
+    assert.ok(result.taps>=4,'Incomplete touch interaction for '+tool);
+  }
+  return result;
+}
+async function phoneCheck(page,check) {
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.screenshot({path:path.join(output,'phone-merge.png')});
+  report.checks.push({id:'phone-touch-layout-and-merge',pass:true,width:390,languages:['en','ja','zh-TW'],bricks:check.bricks,
+    outputs:check.outputs,taps:check.taps,sections:check.sections});
 }
 try{
   if(!site)report.testedAssets=await fingerprint();
@@ -307,17 +386,21 @@ try{
   const command=await versionTab.locator('#command_line').innerText();
   assert.ok(!/--(?:allow-file-access-from-files|disable-web-security)(?:\s|=|$)/.test(command),'Browser security flags changed');
   await versionTab.context().close();
-  const {context,page,baseline}=await contextAt();
-  await page.screenshot({path:path.join(output,'desktop.png')});
+  const {context,page,baseline}=await contextAt(mobileRun);
+  await page.screenshot({path:path.join(output,mobileRun?'phone-home.png':'desktop.png'),animations:'disabled'});
   await verifyBricksGuard(page);
   report.checks.push({id:'unmounted-control-rejected',pass:true});
-  if(!requested.size)await dialogs(page);
+  if(!requested.size){
+    await dialogs(page,mobileRun);
+    if(mobileRun)await languages(page);
+  }
   for(const scenario of selected){
     const id=scenario[0];
     try {
       const completed=await exercise(page,scenario);
       const status=await page.evaluate(()=>Pdf4AgentMonitor.snapshot());
       assert.deepEqual(status,baseline,'Unexpected privacy signal during '+id+' '+JSON.stringify(status));
+      if(!requested.size && mobileRun && id==='merge')await phoneCheck(page,completed);
       report.cases.push(completed);
       console.log('PASS',id);
     }catch(err){
@@ -330,32 +413,26 @@ try{
     }
   }
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  report.checks.push({id:'desktop-layout',pass:true,width:1440});
+  report.checks.push({id:device+'-layout',pass:true,width:report.device.width});
   // html2canvas reads the page's computed colors. A theme can break this
   // conversion even when every control in the preview looks correct.
   if(!requested.size || requested.has('html')){
-    await page.locator('#themeBtn').click();
+    await activate(page.locator('#themeBtn'));
     assert.equal(await page.locator('html').getAttribute('data-theme'),'dark');
     const dark=await exercise(page,scenarios.find(([id])=>id==='html'),'-dark');
     assert.deepEqual(await page.evaluate(()=>Pdf4AgentMonitor.snapshot()),baseline);
-    report.checks.push({id:'desktop-dark-html',pass:true,bricks:dark.bricks,outputs:dark.outputs});
+    report.checks.push({id:device+'-dark-html',pass:true,bricks:dark.bricks,outputs:dark.outputs});
   }
   await context.close();
-  if(!requested.size){
+  if(!requested.size && !mobileRun){
     const {context:phone,page:mobile,baseline:phoneBaseline}=await contextAt(true);
     assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await mobile.screenshot({path:path.join(output,'phone-home.png')});
+    await mobile.screenshot({path:path.join(output,'phone-home.png'),animations:'disabled'});
     await dialogs(mobile,true);
-    for(const language of ['en','ja','zh-TW']){
-      await mobile.locator('#language-select').click();
-      await mobile.locator('.dropdown__menu:visible .dropdown__option[data-value="'+language+'"]').click();
-      assert.equal(await mobile.locator('html').getAttribute('lang'),language==='zh-TW'?'zh-Hant':language);
-    }
+    await languages(mobile);
     const check=await exercise(mobile,scenarios[0],'-phone');
     assert.deepEqual(await mobile.evaluate(()=>Pdf4AgentMonitor.snapshot()),phoneBaseline);
-    assert.ok(await mobile.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await mobile.screenshot({path:path.join(output,'phone-merge.png')});
-    report.checks.push({id:'phone-touch-layout-and-merge',pass:true,width:390,languages:['en','ja','zh-TW'],bricks:check.bricks,outputs:check.outputs});
+    await phoneCheck(mobile,check);
     await phone.close();
   }
   assert.equal(report.networkRequests.length,0,'Unexpected requests: '+JSON.stringify(report.networkRequests));
@@ -363,13 +440,19 @@ try{
   assert.ok(report.cases.length===selected.length&&report.cases.every(x=>x.pass),'One or more outputs failed');
   if(!site)assert.deepEqual(await fingerprint(),report.testedAssets,'Runtime resources changed during the test; rebuild and rerun');
   report.pass=true;
-}catch(err){report.error=safeError(err);console.error(report.error);process.exitCode=1;}
+}catch(err){
+  report.error=safeError(err);
+  console.error(report.error);
+  const active=browser?.contexts().at(-1)?.pages().at(-1);
+  if(active)await active.screenshot({path:path.join(output,'failed-ui.png')}).catch(()=>{});
+  process.exitCode=1;
+}
 finally{
   await browser?.close();
   report.finished=new Date().toISOString();
   const json=JSON.stringify(report,null,2)+'\n';
   await writeFile(path.join(output,'report.json'),json);
   if(reportPath){await mkdir(path.dirname(reportPath),{recursive:true});await writeFile(reportPath,json);}
-  if(record&&report.pass)await writeFile(path.join(repo,'tests/file-ui-report.json'),json);
+  if(record&&report.pass)await writeFile(recordFile,json);
   console.log(site?'Hosted UI:':'File UI:',report.cases.filter(c=>c.pass).length+'/'+selected.length,report.pass?'PASS':'FAIL');
 }

@@ -1,6 +1,8 @@
 <!doctype html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="zh-Hant" data-theme="light" data-type="software" data-radius="soft">
 <head>
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'sha256-UP0QZg7irvSMvOBz9mH2PIIE28+57UiavRfeVea0l3g='; img-src 'self' blob: data:; media-src blob:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
@@ -14,6 +16,7 @@
   <link rel="describedby" type="application/json" href="api/catalog.json" title="Pdf4Agent tool catalog">
   <link rel="stylesheet" href="lib/ui_components/theme.css">
   <link rel="stylesheet" href="lib/ui_components/common/BasicButton/BasicButton.theme.css">
+  <link rel="stylesheet" href="lib/ui_components/common/FeatureCard/FeatureCard.theme.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/editor.css">
   <link rel="stylesheet" href="css/studio.css">
@@ -49,34 +52,18 @@
 <body>
   <a class="desk-skip" href="#main" data-i18n="work.skip"></a>
   <header id="mast">
-    <a class="brand" href="#"><span class="brand-mark" aria-hidden="true"><i></i></span><span data-i18n="work.brand"></span></a>
+    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"><i></i></span><span data-i18n="work.brand"></span></a>
     <section id="privacyBar" aria-labelledby="privacyOpen">
       <div id="privacySummary"><span class="privacy-shield" aria-hidden="true"></span><span id="privacyState" role="status"></span></div>
       <b4a-slot component="BasicButton" id="privacyOpen" class="text-button" data-i18n="privacy.open" aria-haspopup="dialog"></b4a-slot>
     </section>
     <div class="mast-actions">
-      <div class="distribution"><b4a-slot component="BasicButton" id="packageBtn" class="secondary" data-i18n="work.downloadApp"></b4a-slot></div>
       <div id="languageControl"></div>
       <b4a-slot component="BasicButton" id="themeBtn" class="text-button" data-i18n="work.dark"></b4a-slot>
+      <div class="distribution"><b4a-slot component="BasicButton" id="packageBtn" class="secondary" data-i18n="work.downloadApp"></b4a-slot></div>
     </div>
   </header>
-  <aside class="sidebar">
-    <div id="deskNav">
-      <div class="nav-label" data-i18n="work.categories"></div>
-    <b4a-slot component="BasicButton" class="nav-home active" id="homeBtn" data-i18n="work.all"></b4a-slot>
-
-    <nav id="categoryNav" data-i18n-aria-label="work.categories">
-      <b4a-slot component="BasicButton" data-category="pages" data-i18n="work.pages"></b4a-slot><b4a-slot component="BasicButton" data-category="images" data-i18n="work.images"></b4a-slot><b4a-slot component="BasicButton" data-category="edit" data-i18n="work.edit"></b4a-slot><b4a-slot component="BasicButton" data-category="security" data-i18n="work.security"></b4a-slot><b4a-slot component="BasicButton" data-category="convert" data-i18n="work.convert"></b4a-slot>
-    </nav>
-    </div>
-    <div class="side-foot">
-      <a class="agent-docs" href="api/README.md" data-i18n="work.agentAPI"></a>
-      <b4a-slot component="BasicButton" id="helpBtn" class="footer-link" data-i18n="work.help"></b4a-slot>
-      <div class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></div>
-      <div class="sidebar-bottom">Pdf4Agent · v1.24</div>
-    </div>
-  </aside>
-  <main id="main" tabindex="-1">
+  <main id="main" class="wrap" tabindex="-1">
     <div id="startupStatus" class="startup-status" role="status">
       <span id="startupLabel">正在載入工具箱…</span>
       <span id="startupMeter"></span>
@@ -85,27 +72,56 @@
     <div id="offlineCacheProgress" class="cache-progress hidden"></div>
     <div class="breadcrumb" id="breadcrumb" data-i18n="work.desk"></div>
     <section id="homeView" aria-labelledby="deskTitle">
-      <div class="desk-head">
-        <div><h1 id="deskTitle" data-i18n="work.deskTitle"></h1><p data-i18n="work.deskLead"></p></div>
-        <div class="desk-find"><div id="searchControl"></div><kbd aria-hidden="true">/</kbd></div>
+      <div class="desk-head" data-enter>
+        <div class="desk-type">
+          <h1 id="deskTitle"><span>PDF</span> <span data-i18n="work.toolbox"></span></h1>
+          <p data-i18n="work.deskLead"></p>
+          <div class="desk-find" role="search"><label for="toolSearch" data-i18n="work.find"></label><div id="searchControl"></div><kbd aria-hidden="true">Ctrl K</kbd></div>
+        </div>
+        <div class="quick-launch">
+          <div id="studioLaunch"></div>
+          <b4a-slot component="BasicButton" id="translateOpen" type="button" data-i18n="trans.open" aria-haspopup="dialog"></b4a-slot>
+        </div>
       </div>
-      <div id="studioLaunch"></div>
       <div class="tools-heading">
-        <h2 id="toolsTitle" data-i18n="work.all"></h2>
-        <span id="toolCount" role="status"></span>
-        <b4a-slot component="BasicButton" class="text-button" id="resetFilter" data-i18n="work.resetFilter" hidden></b4a-slot>
-        <b4a-slot component="BasicButton" id="translateOpen" type="button" data-i18n="trans.open" aria-haspopup="dialog"></b4a-slot>
+        <div id="deskNav">
+          <b4a-slot component="BasicButton" class="nav-home active" id="homeBtn" data-i18n="work.tabAll"></b4a-slot>
+
+          <nav id="categoryNav" data-i18n-aria-label="work.categories">
+          <b4a-slot component="BasicButton" data-category="pages" data-i18n="work.tabPages"></b4a-slot><b4a-slot component="BasicButton" data-category="images" data-i18n="work.tabImages"></b4a-slot><b4a-slot component="BasicButton" data-category="edit" data-i18n="work.tabEdit"></b4a-slot><b4a-slot component="BasicButton" data-category="security" data-i18n="work.tabSecurity"></b4a-slot><b4a-slot component="BasicButton" data-category="convert" data-i18n="work.tabConvert"></b4a-slot>
+          </nav>
+        </div>
+        <div class="tools-display">
+          <div class="tools-count" aria-live="polite"><h2 id="toolsTitle" data-i18n="work.all"></h2> <span id="toolCount"></span></div>
+          <b4a-slot component="BasicButton" class="text-button" id="resetFilter" data-i18n="work.resetFilter" hidden></b4a-slot>
+          <div class="view-switch" role="group" data-i18n-aria-label="work.appearance">
+            <b4a-slot component="BasicButton" id="viewGrid" data-i18n="work.gridView" aria-pressed="true"></b4a-slot>
+            <b4a-slot component="BasicButton" id="viewList" data-i18n="work.listView" aria-pressed="false"></b4a-slot>
+          </div>
+        </div>
       </div>
       <div id="toolGrid" class="tool-grid"></div>
       <p id="emptySearch" class="empty hidden" data-i18n="work.noTools"></p>
     </section>
     <section id="workspace" class="hidden" aria-labelledby="workTitle">
       <b4a-slot component="BasicButton" class="back-link" id="backBtn" data-i18n="work.back"></b4a-slot>
-      <div class="work-heading"><div><span class="eyebrow" data-i18n="work.workspaceEyebrow"></span><h1 id="workTitle"></h1><p id="workDescription"></p></div><span class="work-badge" data-i18n="work.offline"></span></div>
+      <div class="work-heading"><div><h1 id="workTitle"></h1><p id="workDescription"></p></div></div>
       <div id="blockModes" class="block-switch" hidden></div>
+      <nav class="work-jump" data-i18n-aria-label="room.navigate">
+        <b4a-slot component="BasicButton" aria-controls="uploadPanel" data-i18n="room.files"></b4a-slot>
+        <b4a-slot component="BasicButton" aria-controls="previewPanel" data-i18n="room.preview"></b4a-slot>
+        <b4a-slot component="BasicButton" aria-controls="workOptions" data-i18n="room.settings"></b4a-slot>
+        <b4a-slot component="BasicButton" aria-controls="resultPanel" data-i18n="room.results"></b4a-slot>
+      </nav>
       <div class="workspace-grid"><div class="file-area">
-        <div class="panel upload-panel"><div class="section-title"><h2 data-i18n="work.addFiles"></h2><b4a-slot component="BasicButton" id="clearBtn" class="text-button" data-i18n="work.clear"></b4a-slot></div>
-          <label id="dropzone" class="dropzone" tabindex="0" role="button"><span class="upload-icon" aria-hidden="true">↥</span><strong id="uploadTitle" data-i18n="work.selectPdf"></strong><span data-i18n="work.drop"></span><span id="fileHint" class="file-hint" data-i18n="work.pdfHint"></span><b4a-slot component="FileInput" id="fileInput" accept=".pdf,application/pdf" multiple></b4a-slot></label>
+        <div class="panel upload-panel" id="uploadPanel"><div class="section-title"><h2 data-i18n="work.addFiles"></h2><b4a-slot component="BasicButton" id="clearBtn" class="text-button" data-i18n="work.clear"></b4a-slot></div>
+          <div id="dropzone" class="dropzone" role="group" aria-labelledby="uploadTitle" aria-describedby="fileHint">
+            <span class="upload-icon" aria-hidden="true"></span>
+            <b4a-slot component="BasicButton" class="primary" id="uploadTitle" data-i18n="work.selectPdf" aria-describedby="fileHint"></b4a-slot>
+            <span class="drop-hint" data-i18n="room.drop"></span>
+            <span id="fileHint" class="file-hint" data-i18n="work.pdfHint"></span>
+            <b4a-slot component="FileInput" id="fileInput" accept=".pdf,application/pdf" aria-labelledby="uploadTitle" multiple hidden></b4a-slot>
+          </div>
           <section id="scanEditor" hidden aria-labelledby="workTitle"></section>
           <div id="fileList" class="file-list"></div><div class="file-summary" id="fileSummary" data-i18n="work.noFiles"></div>
           <section id="imageCuts" hidden aria-labelledby="imageCutsToggle"></section>
@@ -125,7 +141,18 @@
       </div><aside class="settings-area"><div class="panel settings-panel"><div class="section-title"><h2 data-i18n="work.options"></h2></div><div id="blockInspector" hidden></div><form id="settingsForm"><div id="toolOptions"></div></form><div class="action-zone"><b4a-slot component="BasicButton" id="showPreviewBtn" class="secondary" data-i18n="work.showPreview"></b4a-slot><b4a-slot component="BasicButton" id="runBtn" class="primary" disabled data-i18n="work.generate"></b4a-slot><b4a-slot component="BasicButton" id="cancelBtn" class="secondary hidden" data-i18n="work.cancel"></b4a-slot><div class="progress hidden" id="progressArea"></div><p id="status" role="status" aria-live="polite" data-i18n="work.startHint"></p></div><p class="privacy-line" data-i18n="work.privacyBody"></p></div></aside></div>
       <section id="resultPanel" class="panel result-panel hidden" aria-labelledby="resultTitle"><div class="section-title"><h2 id="resultTitle" data-i18n="work.resultTitle"></h2><b4a-slot component="BasicButton" id="zipBtn" class="secondary hidden" data-i18n="work.zip"></b4a-slot></div><div id="resultList"></div><p class="help" data-i18n="work.resultHint"></p></section>
     </section>
-    <footer><span data-i18n="work.footer"></span><a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" data-i18n="advanced.licenses"></a><span data-i18n="work.footerPrivacy"></span></footer>
+    <footer>
+      <div class="footer-meta">
+        <strong>Pdf4Agent · v1.25</strong>
+        <div class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></div>
+        <span data-i18n="work.footerPrivacy"></span>
+      </div>
+      <div class="footer-links">
+        <b4a-slot component="BasicButton" id="helpBtn" class="footer-link" data-i18n="work.help"></b4a-slot>
+        <a class="agent-docs" href="api/README.md" data-i18n="work.agentAPI"></a>
+        <a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" data-i18n="advanced.licenses"></a>
+      </div>
+    </footer>
   </main>
   <b4a-slot component="NativeDialog" id="helpDialog"><div class="section-title"><h2 data-i18n="work.helpTitle"></h2><b4a-slot component="BasicButton" id="closeHelpBtn" class="icon-button" data-i18n="work.close"></b4a-slot></div><p data-i18n="work.helpFlow"></p><p data-i18n="work.helpPages"></p><p data-i18n="work.helpSecurity"></p><p data-i18n="work.helpPrivacy"></p><p data-i18n="work.helpLimit"></p></b4a-slot>
   <b4a-slot component="NativeDialog" id="privacyDialog" aria-labelledby="privacyTitle">

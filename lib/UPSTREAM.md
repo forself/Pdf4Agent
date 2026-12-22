@@ -1,10 +1,10 @@
 # Bricks4Agent committed snapshot
 
-Base commit: `2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a`. Base root tree: `6baf7873aaf19cc7c3b66ae2e50d7ff05e4dd477`.
+Base commit: `0420b3d591e5db1d57f0452f74f56726f21326d0`. Base root tree: `0e85d75f9c7be9b70acb1e5882a26cb1c0b75bae`.
 
 Exported from committed Git objects; unrelated upstream uncommitted changes are excluded. No local code patches are applied. The commit and content digest are locked in b4a.lock.json. This is a root-index consumer adapter, not an invocation of official create-project/publish. No junctions, symlinks, or upstream machine paths are required at runtime.
 
-- HTML stylesheet: `lib/ui_components/theme.css` (imports adjacent palette.css), followed by lib/ui_components/common/BasicButton/BasicButton.theme.css.
+- HTML stylesheet: `lib/ui_components/theme.css` (imports adjacent palette.css), followed by lib/ui_components/common/BasicButton/BasicButton.theme.css and lib/ui_components/common/FeatureCard/FeatureCard.theme.css.
 - JavaScript from js/: `../lib/ui_components/index.js`.
 - Generator: `../lib/page-generator/index.js`.
 - Custom component runtime: `../lib/custom_components/index.js`.

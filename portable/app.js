@@ -5146,10 +5146,18 @@ Please ensure the file is saved in UTF-8 format.`
          * @param {string} [options.url=''] - 點擊後跳轉的 URL
          * @param {Function} [options.onClick=null] - 點擊事件回調
          * @param {boolean} [options.elevated=true] - 是否有 hover 上升效果
+         * @param {'inline'|'stylesheet'} [options.styleMode='inline'] - 載入 FeatureCard.theme.css 後可選 stylesheet
+         * @param {Element} [options.leading] - 前置圖像，不應包含可互動控制項
+         * @param {Element} [options.trailing] - 後置圖像或補充資料
          * @param {Object} [options.customData={}] - 自訂資料
          */
         constructor(options = {}) {
-          this.title = options.title || "未命名卡片", this.description = options.description || "", this.tags = options.tags || [], this.badge = options.badge || "", this.badgeColor = options.badgeColor || "var(--cl-brand-discord)", this.url = options.url || "", this.onClick = options.onClick || null, this.elevated = options.elevated !== void 0 ? options.elevated : !0, this.customData = options.customData || {}, this.element = null, this._containerEl = null, this._light = !1, this._hovered = !1, this._init();
+          this.title = options.title || "未命名卡片", this.description = options.description || "", this.tags = options.tags || [], this.badge = options.badge || "", this.badgeColor = options.badgeColor || "var(--cl-brand-discord)", this.url = options.url || "", this.onClick = options.onClick || null, this.elevated = options.elevated !== void 0 ? options.elevated : !0, this.customData = options.customData || {}, this.options = {
+            styleMode: "inline",
+            leading: null,
+            trailing: null,
+            ...options
+          }, this.styleMode = this.options.styleMode === "stylesheet" ? "stylesheet" : "inline", this.leading = this.options.leading, this.trailing = this.options.trailing, this.element = null, this._containerEl = null, this._light = !1, this._hovered = !1, this._init();
         }
         /**
          * 初始化卡片元素
@@ -5171,7 +5179,7 @@ Please ensure the file is saved in UTF-8 format.`
                     </div>
                 ` : ""}
             </div>
-        `, this._applyStyles(), this._bindEvents();
+        `, this.leading?.nodeType === 1 && this.element.prepend(this.leading), this.trailing?.nodeType === 1 && this.element.append(this.trailing), this.styleMode === "stylesheet" ? (this.element.classList.add("feature-card--stylesheet"), this.element.classList.toggle("feature-card--no-elevation", !this.elevated)) : this._applyStyles(), this._bindEvents();
         }
         /**
          * 應用卡片樣式（元素層 CSSOM，CSP 相容）
@@ -5216,6 +5224,7 @@ Please ensure the file is saved in UTF-8 format.`
          * @private
          */
         _applyThemeStyles() {
+          if (this.styleMode === "stylesheet") return;
           let light = this._light, title = this.element.querySelector(".feature-card__title");
           title && (title.style.color = light ? "var(--cl-text)" : "var(--cl-bg)");
           let desc = this.element.querySelector(".feature-card__description");
@@ -5262,7 +5271,7 @@ Please ensure the file is saved in UTF-8 format.`
             let badgeHtml = this.badge ? `<span class="feature-card__badge">${this._escapeHtml(this.badge)}</span>` : "";
             titleEl.innerHTML = `${this._escapeHtml(title)} ${badgeHtml}`;
             let badgeEl = titleEl.querySelector(".feature-card__badge");
-            badgeEl && this._styleBadge(badgeEl);
+            badgeEl && this.styleMode !== "stylesheet" && this._styleBadge(badgeEl);
           }
         }
         /**
@@ -11771,8 +11780,8 @@ Please ensure the file is saved in UTF-8 format.`
             bottom: viewportHeight - anchorRect.bottom - offset - VIEWPORT_MARGIN,
             left: anchorRect.left - offset - VIEWPORT_MARGIN,
             right: viewportWidth - anchorRect.right - offset - VIEWPORT_MARGIN
-          }, side = preferredSide, needed = side === "top" || side === "bottom" ? panelHeight : panelWidth;
-          space2[side] < needed && space2[OPPOSITE[side]] > space2[side] && (side = OPPOSITE[side]);
+          }, side = preferredSide, needed2 = side === "top" || side === "bottom" ? panelHeight : panelWidth;
+          space2[side] < needed2 && space2[OPPOSITE[side]] > space2[side] && (side = OPPOSITE[side]);
           let left, top3;
           return side === "top" || side === "bottom" ? (top3 = side === "bottom" ? anchorRect.bottom + offset : anchorRect.top - offset - panelHeight, align3 === "start" ? left = anchorRect.left : align3 === "end" ? left = anchorRect.right - panelWidth : left = anchorRect.left + (anchorRect.width - panelWidth) / 2) : (left = side === "right" ? anchorRect.right + offset : anchorRect.left - offset - panelWidth, align3 === "start" ? top3 = anchorRect.top : align3 === "end" ? top3 = anchorRect.bottom - panelHeight : top3 = anchorRect.top + (anchorRect.height - panelHeight) / 2), left = clamp(left, VIEWPORT_MARGIN, viewportWidth - VIEWPORT_MARGIN - panelWidth), top3 = clamp(top3, VIEWPORT_MARGIN, viewportHeight - VIEWPORT_MARGIN - panelHeight), panel.style.left = `${Math.round(left)}px`, panel.style.top = `${Math.round(top3)}px`, panel.dataset.placement = align3 === "center" ? side : `${side}-${align3}`, this;
         }
@@ -26485,9 +26494,9 @@ ${description}` : label5)
         }
         /** 確保前 count 列已建立（以 CHUNK_SIZE 為單位附加）。 */
         _ensureRendered(side, count2, state3 = this._snap()) {
-          let view = this._views[side], needed = Math.min(view.visible.length, count2);
-          if (view.rendered >= needed) return;
-          let end = Math.min(view.visible.length, Math.max(needed, view.rendered + CHUNK_SIZE)), checked = new Set(state3.checked[side]), disabledAll = state3.availability === "disabled", fragment = document.createDocumentFragment();
+          let view = this._views[side], needed2 = Math.min(view.visible.length, count2);
+          if (view.rendered >= needed2) return;
+          let end = Math.min(view.visible.length, Math.max(needed2, view.rendered + CHUNK_SIZE)), checked = new Set(state3.checked[side]), disabledAll = state3.availability === "disabled", fragment = document.createDocumentFragment();
           for (let index = view.rendered; index < end; index += 1) {
             let row2 = this._createRow(view, view.visible[index], index, checked.has(view.visible[index].value), disabledAll);
             view.rows[index] = row2, fragment.appendChild(row2);
@@ -46897,9 +46906,18 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function setHTML(root, markup3) {
     destroyWithin(root), root.innerHTML = raw(markup3).__html, translateDOM(root), mountSlots(root);
   }
-  function featureCard(root, tool, onClick) {
-    let component = new FeatureCard({ title: t(tool.titleKey || tool.title), description: t(tool.descriptionKey || tool.desc), elevated: !1, onClick: () => onClick(tool.id), customData: { tool: tool.id } });
-    return component.element.classList.add("tool-card"), component.element.dataset.tool = tool.id, component.element.dataset.bricksMounted = "FeatureCard", component.element.setAttribute("aria-label", t(tool.titleKey || tool.title)), component.setLightMode(!0), component.mount(root), track(component, "FeatureCard"), component;
+  function featureCard(root, tool, onClick, { leading: leading2, trailing } = {}) {
+    let title = t(tool.titleKey || tool.title), component = mountComponent("FeatureCard", root, {
+      title,
+      description: t(tool.descriptionKey || tool.desc),
+      leading: leading2,
+      trailing,
+      styleMode: "stylesheet",
+      elevated: !1,
+      onClick: () => onClick(tool.id),
+      customData: { tool: tool.id }
+    });
+    return component.element.classList.add("tool-card"), component.element.dataset.tool = tool.id, component.element.dataset.group = tool.category, component.element.setAttribute("aria-label", title), component;
   }
   function notify(message) {
     notification && notification.close();
@@ -47104,6 +47122,48 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let [, value2] of stops) for (let i = 0; i < 3; i++) sum2[i] += parseInt(value2.slice(1 + i * 2, 3 + i * 2), 16);
     return sum2.map((value2) => Math.round(value2 / stops.length).toString(16).padStart(2, "0")).join("").toUpperCase();
   }
+  function glyphReader(font2) {
+    let names2 = font2?.toUnicode?._map, present = font2?.toFontChar;
+    if (!font2?.composite || !names2 || !present) return null;
+    let codes = Object.keys(names2).map(Number), text5 = (code) => typeof names2[code] == "number" ? String.fromCodePoint(names2[code]) : String(names2[code] ?? ""), absent = codes.filter((code) => present[code] == null && text5(code).trim()), unread = codes.filter((code) => present[code] != null && text5(code) === " "), ordered = big5Order(codes, text5), ideograph = (value2) => /[\u3400-\u9fff\uf900-\ufaff]/.test(value2), company = (code) => {
+      let near = codes.filter((other) => other !== code && text5(other).trim() && !absent.includes(other)).sort((a, b) => Math.abs(a - code) - Math.abs(b - code)).slice(0, 5);
+      return near.filter((other) => ideograph(text5(other))).length > near.length / 2;
+    }, meaning = new Map(absent.length > 3 || !ordered && !unread.length ? [] : absent.map((code) => [code, " "]));
+    for (let [code, value2] of ordered || []) present[code] != null && meaning.set(code, value2);
+    for (let code of ordered ? [] : meaning.keys()) {
+      let match2 = unread.find((other) => !meaning.has(other) && company(other) === ideograph(text5(code)));
+      match2 != null && meaning.set(match2, text5(code));
+    }
+    return !meaning.size && !unread.length ? null : (glyph) => meaning.get(glyph.originalCharCode) ?? (glyph.unicode === " " && glyph.width >= 800 && unread.includes(glyph.originalCharCode) ? UNREADABLE : glyph.unicode);
+  }
+  function big5Order(codes, text5) {
+    if (!big5) {
+      big5 = { chars: [], ranks: /* @__PURE__ */ new Map() };
+      let decoder3;
+      try {
+        decoder3 = new TextDecoder("big5", { fatal: !0 });
+      } catch {
+        return null;
+      }
+      for (let lead = 161; lead <= 249; lead++)
+        for (let trail = 64; trail <= 254; trail++) {
+          if (trail > 126 && trail < 161) continue;
+          let value2 = null;
+          try {
+            value2 = decoder3.decode(new Uint8Array([lead, trail]));
+          } catch {
+          }
+          value2 && !big5.ranks.has(value2) && big5.ranks.set(value2, big5.chars.length), big5.chars.push(value2);
+        }
+    }
+    let list = codes.sort((a, b) => a - b).map((code) => ({ code, shift: big5.ranks.has(text5(code)) ? big5.ranks.get(text5(code)) - code : null })).filter(({ code }) => big5.ranks.has(text5(code)) || !text5(code).trim());
+    if (list.length < 20) return null;
+    let wrong = [], kept = 0;
+    return list.forEach((entry, index) => {
+      let before = list.slice(Math.max(0, index - 4), index).map(({ shift: shift2 }) => shift2), after = list.slice(index + 1, index + 5).map(({ shift: shift2 }) => shift2), shift = [...before].reverse().find((value2) => value2 !== null && after.includes(value2)) ?? null, count2 = [...before, ...after].filter((value2) => value2 === shift).length;
+      entry.shift !== null && (entry.shift === shift || before.includes(entry.shift) || after.includes(entry.shift)) ? kept++ : shift !== null && count2 >= 3 && wrong.push([entry.code, big5.chars[entry.code + shift]]);
+    }), kept >= list.length * 0.8 ? wrong.filter(([, value2]) => value2) : null;
+  }
   function readGraphics(operators, OPS, viewport, { object = () => null, font: font2 = () => null } = {}) {
     let page2 = [0, 0, viewport.width, viewport.height], glyphs = [], notes = [], paths2 = [], images = [], fresh = () => ({
       ctm: viewport.transform.slice(),
@@ -47143,26 +47203,28 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let spacing = (glyph.isSpace ? state3.wordSpacing : 0) + state3.charSpacing, matrix2 = multiply(state3.ctm, state3.tm), from = apply(matrix2, state3.x, state3.y + state3.rise);
         info?.vertical ? state3.y += (glyph.vmetric ? glyph.vmetric[0] : -glyph.width) * size3 * unit - spacing : state3.x += (glyph.width * size3 * unit + spacing) * state3.scale * sign;
         let to = apply(matrix2, state3.x, state3.y + state3.rise);
-        if (!(masked || glyphs.length >= 2e5)) {
-          if (!String(glyph.unicode || "").trim()) {
-            typed ||= glyph.isSpace || !!glyph.unicode;
-            continue;
-          }
-          (annotation ? notes : glyphs).push({
-            text: glyph.unicode,
-            typed,
-            x: from[0],
-            y: from[1],
-            endX: to[0],
-            endY: to[1],
-            color: overWhite(state3.mode === 1 ? state3.stroke : state3.fill, state3.fillAlpha),
-            hidden: state3.mode === 3 || state3.mode === 7,
-            heavy: state3.mode === 2 || state3.mode === 6,
-            font: state3.font,
-            size: size3 * Math.hypot(matrix2[2], matrix2[3]),
-            order: paths2.length + images.length
-          }), typed = !1;
+        if (masked || glyphs.length >= 2e5) continue;
+        let shown = info?.read ? info.read(glyph) : glyph.unicode;
+        if (!String(glyph.unicode || "").trim() && !String(shown || "").trim()) {
+          typed ||= glyph.isSpace || !!glyph.unicode;
+          continue;
         }
+        (annotation ? notes : glyphs).push({
+          text: glyph.unicode,
+          shown,
+          typed,
+          x: from[0],
+          y: from[1],
+          endX: to[0],
+          endY: to[1],
+          advance: glyph.width * size3 * unit * state3.scale * Math.hypot(matrix2[0], matrix2[1]),
+          color: overWhite(state3.mode === 1 ? state3.stroke : state3.fill, state3.fillAlpha),
+          hidden: state3.mode === 3 || state3.mode === 7,
+          heavy: state3.mode === 2 || state3.mode === 6,
+          font: state3.font,
+          size: size3 * Math.hypot(matrix2[2], matrix2[3]),
+          order: paths2.length + images.length
+        }), typed = !String(shown || "").trim();
       }
     }
     function path(op, data) {
@@ -47362,8 +47424,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function glyphItems(glyphs) {
     let items = [], last = null;
-    for (let glyph of glyphs) {
-      let angle = Math.atan2(glyph.endY - glyph.y, glyph.endX - glyph.x), gap = last ? (glyph.x - last.endX) * Math.cos(last.angle) + (glyph.y - last.endY) * Math.sin(last.angle) : 0, drop = last ? Math.abs((glyph.y - last.endY) * Math.cos(last.angle) - (glyph.x - last.endX) * Math.sin(last.angle)) : 0;
+    for (let source of glyphs) {
+      let glyph = { ...source, text: source.shown || source.text }, angle = Math.atan2(glyph.endY - glyph.y, glyph.endX - glyph.x), gap = last ? (glyph.x - last.endX) * Math.cos(last.angle) + (glyph.y - last.endY) * Math.sin(last.angle) : 0, drop = last ? Math.abs((glyph.y - last.endY) * Math.cos(last.angle) - (glyph.x - last.endX) * Math.sin(last.angle)) : 0;
       if (glyph.hidden) continue;
       if (last && last.font === glyph.font && last.color === glyph.color && Math.abs(last.size - glyph.size) < 0.1 && Math.abs(angle - last.angle) < 0.02 && drop < glyph.size * 0.1 && gap > -glyph.size * 0.3 && gap < glyph.size * 1.2) {
         for (gap > glyph.size * 0.15 && (last.text += " ", last.charX.push(last.width + gap)), last.text += glyph.text, last.width = Math.hypot(glyph.endX - last.x, glyph.endY - last.y); last.charX.length <= last.text.length; ) last.charX.push(last.width);
@@ -47374,7 +47436,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       for (last = { ...glyph, angle, width: width2, charX: [0] }; last.charX.length <= last.text.length; ) last.charX.push(width2);
       items.push(last);
     }
-    return items.map(({ text: text5, x, y, width: width2, size: size3, color: color3, angle, charX, font: font2 }) => ({
+    return items.map(({ text: text5, x, y, width: width2, size: size3, color: color3, angle, charX, font: font2, heavy }) => ({
       text: text5,
       x,
       y: y - size3 * 0.8,
@@ -47387,7 +47449,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       charX,
       dir: "ltr",
       fontFamily: "sans-serif",
-      fontId: font2
+      fontId: font2,
+      heavy
     }));
   }
   function colorItems(items, glyphs) {
@@ -47402,7 +47465,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         for (let row2 = Math.floor(box3[1] / 24); row2 <= Math.floor(box3[3] / 24); row2++)
           for (let glyph of buckets.get(column + ":" + row2) || []) {
             let dx = glyph.x - originX, dy = glyph.y - originY, along = dx * cos + dy * sin;
-            Math.abs(dy * cos - dx * sin) <= item.fontSize * 0.2 && along >= -0.6 && along <= item.width + 0.3 && found.push({ glyph, along, end: (glyph.endX - originX) * cos + (glyph.endY - originY) * sin });
+            Math.abs(dy * cos - dx * sin) <= item.fontSize * 0.2 && along >= -0.6 && along < Math.max(0.3, item.width - 0.1) && found.push({ glyph, along, end: (glyph.endX - originX) * cos + (glyph.endY - originY) * sin });
           }
       if (!found.length) {
         result.push(item);
@@ -47413,17 +47476,23 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         continue;
       }
       found.sort((a, b) => a.along - b.along);
-      let charX = new Array(item.text.length + 1).fill(null), colors = new Array(item.text.length).fill(null), at = 0, complete = !0;
+      let letters = [...item.text].length === item.text.length ? item.text.split("") : null, charX = new Array(item.text.length + 1).fill(null), colors = new Array(item.text.length).fill(null), set = [], at = 0, complete = !0;
       for (let { glyph, along, end } of found) {
+        if (letters && !glyph.text.trim()) {
+          at < letters.length && !item.text[at].trim() && (letters[at] = glyph.shown, charX[at] = along, colors[at] = glyph.color || "000000", glyph.placed = !0, at++);
+          continue;
+        }
         for (; at < item.text.length && !item.text[at].trim(); ) at++;
+        if (at >= item.text.length) break;
         let options = [glyph.text, glyph.text.normalize("NFKC"), glyph.text.normalize("NFC")], match2 = options.find((value2) => value2 && item.text.startsWith(value2, at));
         if (!match2) {
-          if (at > 0 && options.some((value2) => value2 && item.text.slice(0, at).trimEnd().endsWith(value2))) continue;
+          if (at > 0 && options.some((value2) => value2 && item.text.slice(0, at).trimEnd().endsWith(value2)) || !at || !glyph.shown.trim()) continue;
           complete = !1;
           break;
         }
+        set.push({ at, along, advance: glyph.advance, typed: glyph.typed, heavy: glyph.heavy });
         for (let i = 0; i < match2.length; i++)
-          charX[at + i] = along + (end - along) * i / match2.length, colors[at + i] = glyph.color || "000000";
+          charX[at + i] = along + (end - along) * i / match2.length, colors[at + i] = glyph.color || "000000", letters && match2.length === 1 && glyph.shown !== glyph.text && (letters[at] = glyph.shown);
         at += match2.length, charX[at] = end;
       }
       if (!complete || item.text.slice(at).trim()) {
@@ -47432,19 +47501,45 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         result.push({
           ...item,
           color: [...totals].sort((a, b) => b[1] - a[1])[0][0] || "000000",
-          hidden: found.every(({ glyph }) => glyph.hidden)
+          hidden: found.every(({ glyph }) => glyph.hidden),
+          bold: item.bold || found.every(({ glyph }) => glyph.heavy)
         });
         continue;
       }
+      letters && (item.text = letters.join(""));
       for (let i = 1; i < charX.length; i++) charX[i] == null && (charX[i] = charX[i - 1] ?? 0);
       charX[0] ??= 0;
-      let unseen = found.every(({ glyph }) => glyph.hidden), colored = { ...item, charX, typedSpace: found[0].glyph.typed && !unseen, hidden: unseen, bold: item.bold || found.every(({ glyph }) => glyph.heavy) }, start = 0;
+      let tracking = closeUp(item, charX, colors, set);
+      tracking && (item.tracking = tracking);
+      let unseen = found.every(({ glyph }) => glyph.hidden), colored = { ...item, charX, typedSpace: found[0].glyph.typed && !unseen, hidden: unseen, bold: item.bold || set.length > 0 && set.every(({ heavy }) => heavy) }, start = 0;
       for (let i = 1; i <= item.text.length; i++) {
         let previous = colors.slice(start, i).find(Boolean);
-        i < item.text.length && (!colors[i] || !previous || colors[i] === previous) || (result.push({ ...cutItem(colored, start, i), color: unseen ? "000000" : previous || "000000" }), start = i);
+        if (i < item.text.length && (!colors[i] || !previous || colors[i] === previous)) continue;
+        let piece = item.text.slice(start, i), from = start + piece.length - piece.trimStart().length, to = start + piece.trimEnd().length;
+        to > from && result.push({ ...cutItem(colored, from, to), color: unseen ? "000000" : previous || "000000" }), start = i;
       }
     }
-    return result;
+    let lost = glyphItems(glyphs.filter((glyph) => !glyph.text.trim() && !glyph.placed));
+    for (let item of lost) {
+      let twin = items.find((other) => other.fontId === item.fontId);
+      if (twin) for (let key2 of ["fontName", "fontFamily", "genericFamily", "italic", "bold"]) item[key2] = twin[key2];
+      item.bold ||= item.heavy;
+      let next = result.find((other) => Math.abs(other.baseline[1] - item.baseline[1]) < item.fontSize * 0.2 && Math.abs(other.x - item.x - item.width) < item.fontSize * 0.3);
+      next && (next.spaceBefore = next.typedSpace = !1);
+    }
+    return [...result, ...lost];
+  }
+  function closeUp(item, charX, colors, set) {
+    let gaps = set.slice(1).map((next, index) => ({ gap: next.along - set[index].along - set[index].advance, from: set[index].at + 1, to: next.at, typed: next.typed })), loose = gaps.filter(({ from, to, typed }) => to === from + 1 && !typed && item.text[from] === " ");
+    if (!loose.length) return 0;
+    let every = gaps.length > 1 && loose.length === gaps.length && gaps.every(({ gap }) => gap > 0 && gap < item.fontSize * 0.3), closed = loose.filter(({ from, to, gap }) => gap < item.fontSize * 0.6 && (every || CJK.test(item.text[from - 1]) && CJK.test(item.text[to])));
+    if (!closed.length) return 0;
+    let text5 = item.text.split("");
+    for (let { from } of closed.reverse())
+      text5.splice(from, 1), charX.splice(from, 1), colors.splice(from, 1);
+    item.text = text5.join("");
+    let sizes = gaps.filter(({ typed }) => !typed).map(({ gap }) => gap).sort((a, b) => a - b), middle = sizes[Math.floor(sizes.length / 2)];
+    return closed.length >= gaps.length * 0.6 && middle > item.fontSize * 0.04 ? middle : 0;
   }
   function cutItem(item, from, to) {
     if (from <= 0 && to >= item.text.length) return item;
@@ -47602,7 +47697,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return { bytes: output, mime, ...place2, rotation: angle, order: image2.order };
   }
-  var IDENTITY, multiply, apply, hex, intersect, CRC, init_office_word_graphics = __esm({
+  var IDENTITY, multiply, apply, hex, intersect, big5, CJK, UNREADABLE, CRC, init_office_word_graphics = __esm({
     "js/office-word-graphics.js"() {
       IDENTITY = [1, 0, 0, 1, 0, 0], multiply = (a, b) => [
         a[0] * b[0] + a[2] * b[1],
@@ -47613,6 +47708,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         a[1] * b[4] + a[3] * b[5] + a[5]
       ], apply = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]], hex = (value2) => /^#[0-9a-f]{6}$/i.test(value2 || "") ? value2.slice(1).toUpperCase() : null;
       intersect = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+      CJK = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/, UNREADABLE = "�";
       CRC = (() => {
         let table = new Uint32Array(256);
         for (let n2 = 0; n2 < 256; n2++) {
@@ -47662,7 +47758,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function spaced(previous, item) {
     let gap = item.x - right3(previous), a = previous.text.at(-1), b = item.text[0];
-    return /\s/.test(a) || /\s/.test(b) ? !1 : CJK.test(a) && CJK.test(b) ? gap > item.fontSize * (item.typedSpace ? 0.12 : 0.9) : item.spaceBefore ? !0 : CJK.test(a) || CJK.test(b) ? gap > item.fontSize * 0.6 : gap > Math.max(1, item.fontSize * 0.15);
+    return /\s/.test(a) || /\s/.test(b) ? !1 : CJK2.test(a) && CJK2.test(b) ? gap > item.fontSize * (item.typedSpace ? 0.12 : 0.9) : item.spaceBefore ? !0 : CJK2.test(a) || CJK2.test(b) ? gap > item.fontSize * 0.6 : gap > Math.max(1, item.fontSize * 0.15);
   }
   function buildLines(items) {
     let lines = [];
@@ -47865,8 +47961,20 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       rest.text.trim() && lookup.get(row2 + ":" + index(xs, rest.x + rest.width / 2))?.items.push(rest);
     }
   }
+  function arrowStems({ horizontal, vertical, items }) {
+    let stems = /* @__PURE__ */ new Set();
+    if (horizontal.length + vertical.length > 400) return stems;
+    let seek2 = (rules, across, at, from, to) => {
+      for (let rule of rules) {
+        let middle = (rule[from] + rule[to]) / 2, ends = [rule[from], rule[to]].map((end) => across.some((other) => Math.abs((other.y ?? other.x) - end) < 2.5 && rule[at] > (other.x0 ?? other.y0) + 4 && rule[at] < (other.x1 ?? other.y1) - 4)), beside = rules.filter((other) => other !== rule && other[from] < middle && other[to] > middle && Math.abs(other[at] - rule[at]) < 400);
+        if (rule[to] - rule[from] < 8 || !ends.every(Boolean) || beside.length) continue;
+        [rule[from], rule[to]].every((end) => rules.filter((other) => other !== rule && (Math.abs(other[from] - end) < 2.5 || Math.abs(other[to] - end) < 2.5)).length > 1) && items.filter((item) => at === "x" ? item.base > rule[from] && item.base - item.fontSize * 0.5 < rule[to] : item.x < rule[to] && right3(item) > rule[from] && Math.abs(item.base - rule[at]) < 60).length < 2 && stems.add(rule);
+      }
+    };
+    return seek2(vertical, horizontal, "x", "y0", "y1"), seek2(horizontal, vertical, "y", "x0", "x1"), stems;
+  }
   function ruledTables(state3) {
-    let { horizontal, vertical } = state3;
+    let stems = arrowStems(state3), horizontal = state3.horizontal.filter((rule) => !stems.has(rule)), vertical = state3.vertical.filter((rule) => !stems.has(rule));
     if (!horizontal.length || !vertical.length || horizontal.length * vertical.length > 4e6) return [];
     let nodes = [...horizontal.map((line) => ({ line, flat: !0 })), ...vertical.map((line) => ({ line, flat: !1 }))], parent = nodes.map((_, index) => index), root = (id2) => {
       for (; parent[id2] !== id2; ) id2 = parent[id2] = parent[parent[id2]];
@@ -47894,15 +48002,25 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let filled = cells.filter((cell) => cell.items.length).length;
       if (cells.length === 1) {
         if (!filled || box3.width * box3.height > state3.width * state3.height * 0.5) continue;
-      } else if (filled < 2 || filled < cells.length * 0.08) continue;
+      } else if (filled < 2 ? !(filled && state3.turned?.some((item) => inside2(box3, item))) : filled < cells.length * 0.08) continue;
       let drawn = state3.shapes.filter((path) => path.box[0] >= box3.x - 1 && path.box[2] <= right3(box3) + 1 && path.box[1] >= box3.y - 1 && path.box[3] <= bottom(box3) + 1);
       if (!(cells.length > 1 && drawn.length > cells.length * 2)) {
         for (let cell of cells) {
           let last = cell.column + cell.columnSpan, end = cell.row + cell.rowSpan;
           cell.borders = { top: level(cell.row, cell.column), bottom: level(end, cell.column), left: upright(cell.row, cell.column), right: upright(cell.row, last) };
         }
-        tables.push(splitRows({ kind: "table", ...box3, xs, ys, cells, ruled: !0, items: own, frame: cells.length === 1 }));
+        tables.push({ ...splitRows({ kind: "table", ...box3, xs, ys, cells, ruled: !0, items: own, frame: cells.length === 1 }), grid: /* @__PURE__ */ new Set([...group3.horizontal, ...group3.vertical]) });
       }
+    }
+    for (let frame4 of tables.filter((table) => table.frame)) {
+      let inner = tables.filter((table2) => !table2.frame && inside2(frame4, { x: table2.x, y: table2.y, width: table2.width, height: table2.height }));
+      if (!inner.length) continue;
+      tables.splice(tables.indexOf(frame4), 1);
+      let [table] = inner;
+      if (inner.length > 1 || table.width * table.height < frame4.width * frame4.height * 0.8) continue;
+      let { borders } = frame4.cells[0];
+      for (let cell of table.cells)
+        !cell.row && borders.top && (cell.borders.top = borders.top), !cell.column && borders.left && (cell.borders.left = borders.left), cell.row + cell.rowSpan === table.ys.length - 1 && borders.bottom && (cell.borders.bottom = borders.bottom), cell.column + cell.columnSpan === table.xs.length - 1 && borders.right && (cell.borders.right = borders.right);
     }
     return tables.filter((table) => !tables.some((other) => other !== table && inside2(other, { x: table.x, y: table.y, width: table.width, height: table.height }) && other.width * other.height > table.width * table.height * 1.02 && other.cells.length > 1));
   }
@@ -47953,7 +48071,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let last = latest[column];
         if (!last || row2.base - last.base > leading2 * 1.35) return "fresh";
         if (/^[-+$€£¥(]*[\d.,]+[)%]*$/.test(last.text.trim())) return "ended";
-        let mixed = CJK.test(part.text.trimStart()[0]);
+        let mixed = CJK2.test(part.text.trimStart()[0]);
         return right3(last) + wordWidth(part) + (mixed ? 0 : size3 * 0.25) > limits2[column] - size3 * (mixed ? 0.9 : 0.3) && !(mixed && /[。！？]$/.test(last.text)) ? "wrapped" : "ended";
       }), lead = entries.findIndex((entry) => entry.slot[0] === 0), others = state3.filter((_, at) => at !== lead), begins = !previous;
       if (previous) {
@@ -47979,7 +48097,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         };
         if (Math.max(share((part) => part.x), share(right3), share((part) => part.x + part.width / 2)) < 0.6) return null;
       }
-      let texts = columns.map((_, index) => median(grid.flat().filter((entry) => entry.slot[0] === index).map(({ part }) => [...part.text].reduce((total, char) => total + (CJK.test(char) ? 2 : 1), 0))));
+      let texts = columns.map((_, index) => median(grid.flat().filter((entry) => entry.slot[0] === index).map(({ part }) => [...part.text].reduce((total, char) => total + (CJK2.test(char) ? 2 : 1), 0))));
       if (columns.length === 2 && texts.every((value2) => value2 > 34) || rows.filter((row2) => row2.parts.some((part) => LEADER.test(part.text))).length > rows.length * 0.3) return null;
     }
     let x = Math.min(...rows.flatMap((row2) => row2.parts.map((part) => part.x))), end = Math.max(...rows.flatMap((row2) => row2.parts.map(right3))), xs = [x - 5, ...columns.slice(1).map((column, index) => (column.x + columns[index].end) / 2), end + 5];
@@ -48024,7 +48142,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             let parts = fragments(head, 0.9), body = own.map((line) => fragments(line, 0.9)), slots = bands(body.filter((list) => list.length > 1).flat());
             parts.length > 1 && slots.length > 1 && parts.length <= slots.length && parts.every((part) => slots.filter((column) => part.x < column.end + 2 && right3(part) > column.x - 2).length <= 1) && own.unshift(head);
           }
-          if (own.length < 2 || group3[to2].y - group3[from].y > state3.height * 0.95) continue;
+          if (own.length < 2 || group3[to2].y - group3[from].y > state3.height * 0.95 || lines.some((line) => line.base > group3[from].y && line.base < group3[to2].y && right3(line) > group3[from].x1 + 4 && fragments(line, 0.9).some((part) => part.x < group3[from].x1 - line.size * 4 && right3(part) > group3[from].x1 + 4))) continue;
           let rules2 = group3.slice(from, to2 + 1).map((rule) => rule.y), table2 = alignedTable(own.map((line) => ({ parts: fragments(line, 0.9), base: line.base })), { rules: rules2, relaxed: !0, edge: group3[from].x1 });
           !table2 || own.some((line) => line.width > (group3[from].x1 - group3[from].x0) * 0.9 && fragments(line, 0.9).length === 1) || (found = { table: table2, to: to2 });
         }
@@ -48087,8 +48205,23 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return items;
   }
+  function layDown(tables, turned) {
+    let lying = turned.filter((item) => Math.abs(item.rotation + 90) < 4 && [...item.text.trim()].length === 1 && CJK2.test(item.text));
+    if (!(lying.length < 3))
+      for (let table of tables)
+        for (let cell of table.cells) {
+          let box3 = { x: table.xs[cell.column], y: table.ys[cell.row], width: table.xs[cell.column + cell.columnSpan] - table.xs[cell.column], height: table.ys[cell.row + cell.rowSpan] - table.ys[cell.row] }, own = lying.filter((item) => inside2(box3, { x: item.x, y: item.y, width: item.width, height: item.height }));
+          if (!(own.length < 3 || turned.filter((item) => inside2(box3, { x: item.x, y: item.y, width: item.width, height: item.height })).length > own.length * 1.2 || own.slice(1).filter((item, index) => Math.abs(item.x - own[index].x) < item.fontSize * 0.3 && item.y < own[index].y).length > own.length * 0.3)) {
+            cell.direction = "lrTbV";
+            for (let item of own) {
+              let middle = item.y + item.height / 2, base2 = middle + item.fontSize * 0.35;
+              item.lying = !0, cell.items.push({ ...item, rotation: 0, x: item.x + item.width / 2 - item.fontSize / 2, width: item.fontSize, y: middle - item.fontSize / 2, height: item.fontSize, base: base2, top: base2 - item.fontSize * 0.85, low: base2 + item.fontSize * 0.2, baseline: [item.x, base2], charX: null, spaceBefore: !1, typedSpace: !1 });
+            }
+          }
+        }
+  }
   function analysePage(page2, context2) {
-    let area2 = page2.width * page2.height, all = keepLegible(prepare2(page2.items || []), page2), turned = all.filter((item) => Math.abs(item.rotation || 0) > 3), state3 = { width: page2.width, height: page2.height, items: all.filter((item) => Math.abs(item.rotation || 0) <= 3) }, pictures = (page2.images || []).map((picture3, order) => ({ order, ...picture3 })), { horizontal, vertical, fills, shapes } = classify(page2.paths || []);
+    let area2 = page2.width * page2.height, all = keepLegible(prepare2(page2.items || []), page2), turned = all.filter((item) => Math.abs(item.rotation || 0) > 3), state3 = { width: page2.width, height: page2.height, turned: turned.map(({ x, y, width: width2, height: height2 }) => ({ x, y, width: width2, height: height2 })), items: all.filter((item) => Math.abs(item.rotation || 0) <= 3) }, pictures = (page2.images || []).map((picture3, order) => ({ order, ...picture3 })), { horizontal, vertical, fills, shapes } = classify(page2.paths || []);
     state3.shapes = shapes, state3.horizontal = joinRulings(horizontal, "y", "x0", "x1"), state3.vertical = joinRulings(vertical, "x", "y0", "y1");
     let usedRules = /* @__PURE__ */ new Set(), usedPaths = /* @__PURE__ */ new Set(), claim = (rule) => {
       usedRules.add(rule);
@@ -48097,12 +48230,28 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     furniture && (state3.items = state3.items.filter((item) => !furniture.has(item.text + "|" + Math.round(item.x) + "|" + Math.round(item.base))));
     let original = state3.items.map((item) => ({ ...item })), tables = ruledTables(state3), taken = new Set(tables.flatMap((table) => table.items));
     state3.items = state3.items.filter((item) => !taken.has(item));
+    let inner = [];
     for (let table of tables)
       for (let rule of [...state3.horizontal, ...state3.vertical]) {
         let x = rule.x ?? (rule.x0 + rule.x1) / 2, y = rule.y ?? (rule.y0 + rule.y1) / 2;
-        x >= table.x - 3 && x <= right3(table) + 3 && y >= table.y - 3 && y <= bottom(table) + 3 && claim(rule);
+        x >= table.x - 5 && x <= right3(table) + 5 && y >= table.y - 5 && y <= bottom(table) + 5 && (table.grid.has(rule) || rule.x != null || rule.y < table.y + 5 || rule.y > bottom(table) - 5 ? claim(rule) : inner.push(rule));
       }
     state3.horizontal = state3.horizontal.filter((rule) => !usedRules.has(rule)), state3.vertical = state3.vertical.filter((rule) => !usedRules.has(rule));
+    for (let path of page2.paths || []) {
+      let [x0, y0, x1, y1] = path.box;
+      path.fill && Math.max(x1 - x0, y1 - y0) <= 5 && tables.some((table) => x0 >= table.x - 5 && x1 <= right3(table) + 5 && y0 >= table.y - 5 && y1 <= bottom(table) + 5) && usedPaths.add(path);
+    }
+    for (let path of shapes) {
+      let [x0, y0, x1, y1] = path.box, points = path.commands.filter(([type]) => type !== "Z");
+      if (!(points.length > 5 || points.some(([type]) => type !== "M" && type !== "L") || !path.stroke && points.length < 4))
+        for (let table of tables)
+          for (let cell of table.cells) {
+            let edges = [table.xs[cell.column], table.ys[cell.row], table.xs[cell.column + cell.columnSpan], table.ys[cell.row + cell.rowSpan]];
+            if (![x0, y0, x1, y1].every((value2, index) => Math.abs(value2 - edges[index]) < 4)) continue;
+            let falling = points.some(([, x, y]) => x - x0 < 2 && y - y0 < 2);
+            cell.borders[falling ? "tl2br" : "tr2bl"] = { color: path.stroke || path.fill, width: Math.min(1, path.width || 0.5) }, usedPaths.add(path);
+          }
+    }
     let everything = [...state3.items, ...tables.flatMap((table) => table.cells.flatMap((cell) => cell.items))], marks = [];
     for (let rule of [...state3.horizontal]) {
       if (rule.width > 2.5) continue;
@@ -48111,6 +48260,28 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let from = Math.min(...hit.map((item) => item.x)), to = Math.max(...hit.map(right3)), size3 = hit[0].fontSize;
       rule.x0 < from - size3 * 0.8 || rule.x1 > to + size3 * 0.8 || (marks.push({ rule, hit }), claim(rule));
     }
+    state3.horizontal = state3.horizontal.filter((rule) => !usedRules.has(rule));
+    let blanks = [];
+    for (let rule of state3.horizontal) {
+      if (rule.width > 1.5 || rule.x1 - rule.x0 < 8 || [rule.x0, rule.x1].every((x) => state3.vertical.some((side) => Math.abs(side.x - x) < 1.5 && side.y0 < rule.y - 2 && side.y1 > rule.y - 1.5))) continue;
+      let cell = tables.flatMap((table) => table.cells.filter((entry) => (rule.x0 + rule.x1) / 2 > table.xs[entry.column] && (rule.x0 + rule.x1) / 2 < table.xs[entry.column + entry.columnSpan] && rule.y > table.ys[entry.row] && rule.y < table.ys[entry.row + entry.rowSpan]))[0], line = (cell ? cell.items : state3.items).filter((item) => rule.y > item.base - item.fontSize * 0.05 && rule.y < item.base + item.fontSize * 0.35), near = line.filter((item) => item.x < rule.x1 + item.fontSize * 3 && right3(item) > rule.x0 - item.fontSize * 3).sort((a, b) => a.x - b.x);
+      if (!near.length) continue;
+      let size3 = near[0].fontSize, over = near.filter((item) => Math.min(right3(item), rule.x1) - Math.max(item.x, rule.x0) > size3 * 0.3);
+      if (over.length && rule.x0 < near[0].x + 1 && rule.x1 > right3(near.at(-1)) + size3 * 1.5) continue;
+      let from = rule.x0, gaps = [];
+      for (let item of over)
+        gaps.push([from, item.x]), from = Math.max(from, right3(item));
+      gaps.push([from, rule.x1]);
+      for (let [x0, x1] of gaps) {
+        if (x1 - x0 < size3 * 0.6) continue;
+        let twin = near.reduce((best, item) => Math.abs(item.x - x1) < Math.abs(best.x - x1) ? item : best);
+        blanks.push({ cell, item: { ...twin, text: "_".repeat(Math.max(1, Math.round((x1 - x0) / (size3 * 0.5)))), x: x0, width: x1 - x0, charX: null, baseline: [x0, twin.base], fontSize: size3, bold: !1, underline: !1, shade: null, spaceBefore: !1, typedSpace: !1, color: twin.color } });
+      }
+      over.length && marks.push({ rule, hit: over }), claim(rule);
+    }
+    for (let { cell, item } of blanks) (cell ? cell.items : state3.items).push(item);
+    for (let rule of inner) claim(rule);
+    let drawn = blanks.map(({ item }) => ({ ...item }));
     state3.horizontal = state3.horizontal.filter((rule) => !usedRules.has(rule));
     let divide = (item, from, to, change) => {
       let output = [], start = 0, end = item.text.length, middle = (index) => item.x + (item.charX ? (item.charX[index] + item.charX[index + 1]) / 2 : item.width * (index + 0.5) / item.text.length);
@@ -48205,6 +48376,24 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         rules.push({ kind: "rule", x: rule.x0, y: rule.y, width: rule.x1 - rule.x0, height: 0.1, color: rule.color, weight: rule.width, dash: rule.dash });
         for (let part of rule.parts) lone.add(part.path);
       }
+    let charts = [];
+    {
+      let boxes2 = [...tables.filter((table) => table.frame), ...framed].filter((box3) => box3.cells[0].borders?.top || box3.path), links = rest.filter((path) => !lone.has(path) && path.box[2] - path.box[0] < page2.width * 0.6), nodes = [...boxes2.map((box3) => ({ box: box3, x: box3.x, y: box3.y, width: box3.width, height: box3.height })), ...links.map((path) => ({ path, x: path.box[0], y: path.box[1], width: path.box[2] - path.box[0], height: path.box[3] - path.box[1] }))], seen = /* @__PURE__ */ new Set();
+      for (let first2 of nodes.length < 600 ? nodes : []) {
+        if (!first2.box || seen.has(first2)) continue;
+        let group3 = [first2];
+        seen.add(first2);
+        for (let node4 of group3)
+          for (let other of nodes)
+            !seen.has(other) && !(node4.box && other.box) && other.x <= right3(node4) + 5 && right3(other) >= node4.x - 5 && other.y <= bottom(node4) + 5 && bottom(other) >= node4.y - 5 && (seen.add(other), group3.push(other));
+        if (group3.filter((node4) => node4.box).length < 2) continue;
+        let own = group3.filter((node4) => node4.box).map((node4) => node4.box), x = Math.min(...group3.map((node4) => node4.x)), y = Math.min(...group3.map((node4) => node4.y));
+        for (let list of [tables, framed]) for (let box3 of own) list.includes(box3) && list.splice(list.indexOf(box3), 1);
+        for (let node4 of group3) node4.path && usedPaths.add(node4.path);
+        charts.push({ kind: "figure", x, y, width: Math.max(...group3.map(right3)) - x, height: Math.max(...group3.map(bottom)) - y, pictures: [], items: own.flatMap((box3) => box3.items), paths: [...own.map((box3) => ({ ...box3.path || framePath(box3), fill: box3.cells[0].shade || null })), ...group3.filter((node4) => node4.path).map((node4) => node4.path)] });
+      }
+      if (charts.length) for (let index = rest.length - 1; index >= 0; index--) usedPaths.has(rest[index]) && rest.splice(index, 1);
+    }
     let cellPictures = [];
     pictures = pictures.filter((picture3) => {
       if (picture3.width < 3 || picture3.height < 3) return !1;
@@ -48240,17 +48429,38 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       figures.push(figure);
     }
+    figures.push(...charts);
+    for (let first2 = 0; first2 < figures.length; first2++)
+      for (let second = figures.length - 1; second > first2; second--) {
+        let [a, b] = [figures[first2], figures[second]];
+        if (!a.items.length || !b.items.length || Math.min(right3(a), right3(b)) - Math.max(a.x, b.x) < 3 || Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y) < 3) continue;
+        let x = Math.min(a.x, b.x), y = Math.min(a.y, b.y);
+        figures[first2] = { ...a, x, y, width: Math.max(right3(a), right3(b)) - x, height: Math.max(bottom(a), bottom(b)) - y, paths: [...a.paths, ...b.paths], pictures: [...a.pictures, ...b.pictures], items: [...a.items, ...b.items] }, figures.splice(second, 1), second = figures.length;
+      }
     for (let figure of [...figures])
       figure.items.length || ![...tables, ...banded, ...framed, ...figures.filter((other) => other.width * other.height > figure.width * figure.height)].some((other) => {
         let width2 = Math.min(right3(other), right3(figure)) - Math.max(other.x, figure.x), height2 = Math.min(bottom(other), bottom(figure)) - Math.max(other.y, figure.y);
         return other !== figure && width2 > 0 && height2 > 0 && width2 * height2 > figure.width * figure.height * 0.5;
       }) || (figures.splice(figures.indexOf(figure), 1), behind.push(figure));
     let loose = [];
+    layDown(tables, turned);
     for (let item of turned) {
+      if (item.lying) continue;
       let cell = tables.flatMap((table) => table.cells.map((entry) => ({ entry, box: { x: table.xs[entry.column], y: table.ys[entry.row], width: table.xs[entry.column + entry.columnSpan] - table.xs[entry.column], height: table.ys[entry.row + entry.rowSpan] - table.ys[entry.row] } }))).find(({ box: box3 }) => item.x + item.width / 2 >= box3.x && item.x + item.width / 2 <= right3(box3) && item.y + item.height / 2 >= box3.y && item.y + item.height / 2 <= bottom(box3));
-      cell && !cell.entry.items.length && Math.abs(Math.abs(item.rotation) - 90) < 4 ? (cell.entry.turned ||= []).push(item) : cell ? cell.entry.items.push({ ...item, rotation: 0 }) : loose.push(item);
+      cell && !cell.entry.items.length && Math.abs(Math.abs(item.rotation) - 90) < 4 ? (cell.entry.turned ||= []).push(item) : cell ? cell.entry.items.push({ ...item, rotation: 0 }) : figures.some((figure) => figure.paths.length && inside2(figure, { x: item.x, y: item.y, width: item.width, height: item.height }) && figure.items.push(item)) || loose.push(item);
     }
-    return { page: page2, original, items: state3.items, lines, tables: [...tables, ...banded, ...framed], figures, behind, rules, turned: loose };
+    for (let table of tables)
+      for (let cell of table.cells) {
+        let strips = levelStrips(cell, { x: table.xs[cell.column], y: table.ys[cell.row], width: table.xs[cell.column + cell.columnSpan] - table.xs[cell.column], height: table.ys[cell.row + cell.rowSpan] - table.ys[cell.row] });
+        if (strips.length) {
+          cell.items = cell.items.filter((item) => !strips.some((strip) => strip.includes(item)));
+          for (let strip of strips) {
+            let [first2] = strip, item = { ...first2, text: strip.map((part) => part.text).join(""), width: right3(strip.at(-1)) - first2.x, charX: null }, frame4 = (page2.paths || []).find((path) => path.stroke && path.box && path.box[0] < first2.x && path.box[2] > right3(item) && path.box[1] < first2.base - first2.fontSize * 0.5 && path.box[3] > first2.base && path.box[3] - path.box[1] < first2.fontSize * 4 && path.box[2] - path.box[0] < item.width * 2);
+            behind.push(frame4 ? { kind: "figure", x: frame4.box[0], y: frame4.box[1], width: frame4.box[2] - frame4.box[0], height: frame4.box[3] - frame4.box[1], paths: [frame4], pictures: [], items: [item] } : { kind: "figure", x: item.x, y: item.y, width: item.width, height: item.height, paths: [], pictures: [], items: strip.some((part) => part.fontSize !== first2.fontSize) ? strip : [item], note: !0 });
+          }
+        }
+      }
+    return { page: page2, original: [...original, ...drawn], items: state3.items, lines, tables: [...tables, ...banded, ...framed], figures, behind, rules, turned: loose };
   }
   function findGutter(atoms, asTable) {
     let flow = atoms.filter((atom) => atom.kind === "line");
@@ -48325,12 +48535,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function columnLike(left, other, size3) {
     let read2 = (side) => {
-      let lines = side.filter((atom) => atom.kind === "line"), wide = percentile(lines.map((line) => line.width), 0.9);
+      let lines = side.filter((atom) => atom.kind === "line"), wide2 = percentile(lines.map((line) => line.width), 0.9);
       return {
         lines,
-        wide,
-        full: lines.filter((line) => line.width > wide * 0.75).length / Math.max(1, lines.length),
-        units: median(lines.map((line) => [...line.text].reduce((total, char) => total + (CJK.test(char) ? 2 : 1), 0))),
+        wide: wide2,
+        full: lines.filter((line) => line.width > wide2 * 0.75).length / Math.max(1, lines.length),
+        units: median(lines.map((line) => [...line.text].reduce((total, char) => total + (CJK2.test(char) ? 2 : 1), 0))),
         digits: lines.filter((line) => /^[\s\d.,%$()+-]+$/.test(line.text)).length / Math.max(1, lines.length)
       };
     }, a = read2(left), b = read2(other);
@@ -48355,9 +48565,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function wordWidth(line) {
     let text5 = line.text.trimStart(), length = 1;
-    if (CJK.test(text5[0])) for (; length < text5.length && CLOSING.test(text5[length]); ) length++;
-    else for (; length < text5.length && !/\s/.test(text5[length]) && !CJK.test(text5[length]); ) length++;
-    let units3 = 0, unit = (char) => CJK.test(char) ? 1 : 0.5;
+    if (CJK2.test(text5[0])) for (; length < text5.length && CLOSING.test(text5[length]); ) length++;
+    else for (; length < text5.length && !/\s/.test(text5[length]) && !CJK2.test(text5[length]); ) length++;
+    let units3 = 0, unit = (char) => CJK2.test(char) ? 1 : 0.5;
     for (let char of text5.slice(0, length)) units3 += unit(char);
     let total = sum([...text5].map(unit));
     return sum(line.items.map((item) => item.width)) * units3 / Math.max(1, total);
@@ -48365,7 +48575,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function paragraphs(lines, bounds3, context2) {
     let output = [];
     if (!lines.length) return output;
-    let edge = Math.max(...lines.map(right3)), span = bounds3.right - bounds3.left, follows = (line, next) => next && next.base - line.base < Math.max(line.size * 1.95, (context2.pitch(line.size) || 0) * 1.22), near = lines.filter((line, index) => right3(line) > edge - span * 0.08 && (follows(line, lines[index + 1]) || index && follows(lines[index - 1], line))).length, limit2 = near >= 3 || near >= 2 && edge > bounds3.left + span * 0.75 || edge > bounds3.left + span * 0.92 || bounds3.fixed ? bounds3.fixed ? Math.max(edge, bounds3.right - bounds3.pad) : edge : Math.max(edge, bounds3.right), current = null, start = (line, marker) => {
+    let edge = Math.max(...lines.map(right3)), span = bounds3.right - bounds3.left, follows = (line, next) => next && next.base - line.base < Math.max(line.size * 1.95, (context2.pitch(line.size) || 0) * 1.22), near = lines.filter((line, index) => right3(line) > edge - span * 0.08 && (follows(line, lines[index + 1]) || index && follows(lines[index - 1], line))).length, prose = bounds3.fixed || wide(lines, bounds3, edge), limit2 = near >= 3 && prose || near >= 2 && edge > bounds3.left + span * 0.75 || edge > bounds3.left + span * 0.92 || bounds3.fixed ? bounds3.fixed ? Math.max(edge, bounds3.right - bounds3.pad) : edge : Math.max(edge, bounds3.right), wraps = lines.slice(1).map((line, index) => ({ size: line.size, step: line.base - lines[index].base, full: right3(lines[index]) > edge - line.size * 1.6 && Math.abs(lines[index].size - line.size) < 0.3 })).filter((entry) => entry.full && entry.step > entry.size * 0.9 && entry.step < entry.size * 2.4), pitchOf = (size3) => {
+      let own = wraps.filter((entry) => Math.abs(entry.size - size3) < 0.3).map((entry) => entry.step), best = own.map((step) => [step, own.filter((other) => Math.abs(other - step) < 0.6).length]).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+      return best?.[1] >= 2 ? best[0] : context2.pitch(size3);
+    }, current = null, start = (line, marker) => {
       current = { kind: "p", lines: [line], marker, limit: limit2, left: bounds3.left }, marker && (current.textX = markerEnd(line, marker)), output.push(current);
     };
     for (let line of lines) {
@@ -48374,10 +48587,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         start(line, marker);
         continue;
       }
-      let previous = current.lines.at(-1), size3 = Math.min(previous.size, line.size), pitch = line.base - previous.base, usual = current.lines.length > 1 ? current.lines[1].base - current.lines[0].base : context2.pitch(line.size), fresh = line.tabbed || previous.tabbed || previous.leader || Math.abs(line.size - previous.size) > size3 * 0.12 || pitch > (usual ? usual * 1.22 + 0.6 : size3 * (CJK.test(line.text) ? 1.95 : 1.7)) || pitch < size3 * 0.6 || wholeBold(previous) !== wholeBold(line) && (wholeBold(previous) ? current.lines.every(wholeBold) : !1) && !line.items[0].bold;
+      let previous = current.lines.at(-1), size3 = Math.min(previous.size, line.size), pitch = line.base - previous.base, usual = current.lines.length > 1 ? current.lines[1].base - current.lines[0].base : pitchOf(line.size), fresh = line.tabbed || previous.tabbed || previous.leader || Math.abs(line.size - previous.size) > size3 * 0.12 || pitch > (usual ? usual * 1.22 + 0.6 : size3 * (CJK2.test(line.text) ? 1.95 : 1.7)) || pitch < size3 * 0.6 || wholeBold(previous) !== wholeBold(line) && (wholeBold(previous) ? current.lines.every(wholeBold) : !1) && !line.items[0].bold;
       if (!fresh) {
-        let centred = Math.abs(line.x + right3(line) - previous.x - right3(previous)) < 3 && Math.abs(line.x - previous.x) > 2, spare = centred ? limit2 - bounds3.left - previous.width : limit2 - right3(previous), mixed = CJK.test(line.text.trimStart()[0]), need = wordWidth(line) + (mixed ? 0 : size3 * 0.25), slack = mixed ? size3 * 0.9 : size3 * 0.3;
-        (need < spare - slack || ENDING.test(previous.text) && spare > size3 * (mixed ? 1.1 : 0.6) && /[。！？]$/.test(previous.text)) && (fresh = !0);
+        let centred = Math.abs(line.x + right3(line) - previous.x - right3(previous)) < 3 && Math.abs(line.x - previous.x) > 2, title = [previous, line].every((entry) => entry.items.some((item) => item.tracking)), spare = centred ? limit2 - bounds3.left - previous.width : (title ? Math.max(limit2, bounds3.right) : limit2) - right3(previous), mixed = CJK2.test(line.text.trimStart()[0]), need = wordWidth(line) + (mixed ? 0 : size3 * 0.25), slack = centred || title ? 0 : mixed ? size3 * 0.9 : size3 * 0.3;
+        (title && !centred && spare > size3 * 0.6 || need < spare - slack || ENDING.test(previous.text) && spare > size3 * (mixed ? 1.1 : 0.6) && /[。！？]$/.test(previous.text)) && (fresh = !0);
         let listed = !!current.marker, bodyX = listed ? current.textX : current.lines.length > 1 ? current.lines[1].x : null;
         if (!fresh && marker) {
           let sameList = output.some((entry) => entry.marker && Math.abs(entry.lines[0].x - line.x) < 2);
@@ -48397,16 +48610,16 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function finish(paragraph, bounds3, context2) {
     let { lines, limit: limit2 } = paragraph, first2 = lines[0], size3 = first2.size, width2 = limit2 - bounds3.left;
     paragraph.size = size3, paragraph.x = Math.min(...lines.map((line) => line.x)), paragraph.width = Math.max(...lines.map(right3)) - paragraph.x;
-    let steps = lines.slice(1).map((line, index) => line.base - lines[index].base), usual = context2.pitch(size3), tight = lines.some((line) => CJK.test(line.text)) ? 1.45 : 1.2;
+    let steps = lines.slice(1).map((line, index) => line.base - lines[index].base), usual = context2.pitch(size3), tight = lines.some((line) => CJK2.test(line.text)) ? 1.45 : 1.2;
     paragraph.pitch = steps.length ? median(steps) : clamp9(usual || size3 * tight, size3 * 1.1, size3 * 1.8), paragraph.y = first2.base - paragraph.pitch * 0.8, paragraph.height = lines.at(-1).base + paragraph.pitch * 0.2 - paragraph.y, paragraph.text = lines.map((line) => line.text).join(`
 `);
     let lefts = lines.map((line) => line.x - bounds3.left), rights = lines.map((line) => limit2 - right3(line)), centre = bounds3.left + width2 / 2, middle = (line) => {
       let own = line.x + line.width / 2;
       return Math.abs(own - centre) < Math.max(2.5, width2 * 0.012) || Math.abs(own - bounds3.centre) < 2.5;
-    };
+    }, stepped = lines.length > 1 && lines.every(middle) && lines.some((line) => Math.abs(line.x - first2.x) > size3) && Math.max(...lefts) > size3 * 1.2;
     if (paragraph.align = "left", !paragraph.marker && !first2.tabbed && !first2.leader) {
       let inset = Math.min(...lefts);
-      lines.every(middle) && (bounds3.fixed ? inset > 3 : inset > Math.max(size3 * 1.2, width2 * 0.05)) && (lines.length === 1 || lines.some((line) => Math.abs(line.x - first2.x) > 1.5) || inset > width2 * 0.15) ? paragraph.align = "center" : rights.every((value2) => value2 < 2.5) && inset > Math.max(size3 * 2, width2 * 0.2) && (lines.length === 1 || Math.max(...lefts) - inset > 2) && (paragraph.align = "right");
+      stepped || lines.every(middle) && (bounds3.fixed ? inset > Math.max(3, width2 * 0.03) : inset > Math.max(size3 * 1.2, width2 * 0.05)) && (lines.length === 1 || lines.some((line) => Math.abs(line.x - first2.x) > 1.5) || inset > width2 * 0.15) ? paragraph.align = "center" : rights.every((value2) => value2 < 2.5) && inset > Math.max(size3 * 2, width2 * 0.2) && (lines.length === 1 || Math.max(...lefts) - inset > 2) && (paragraph.align = "right");
     }
     if (paragraph.align === "left" && lines.length > 1) {
       let full = rights.slice(0, -1);
@@ -48440,16 +48653,66 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return tables;
   }
+  function stackedLines(cell, box3) {
+    let items = cell.items;
+    if (items.length < 4 || cell.pictures?.length) return null;
+    let columns = [];
+    for (let item of [...items].sort((a, b) => a.base - b.base)) {
+      let middle = item.x + item.width / 2, column = [...item.text.trim()].length <= 2 && columns.find((entry) => Math.abs(entry.middle - middle) < item.fontSize * 0.3 && item.base - entry.items.at(-1).base > item.fontSize * 0.5);
+      column ? column.items.push(item) : columns.push({ middle, items: [item] });
+    }
+    let single = items.filter((item) => [...item.text.trim()].length === 1 && CJK2.test(item.text)).length, tall = columns.filter((column) => column.items.length > 2);
+    return single < items.length * 0.7 || sum(tall.map((column) => column.items.length)) < items.length * 0.7 || tall.filter((column) => median(column.items.slice(1).map((item, index) => item.base - column.items[index].base)) < column.items[0].fontSize * 1.35).length < tall.length * 0.7 ? null : buildLines(columns.flatMap((column) => column.items.map((item) => {
+      let base2 = right3(box3) - column.middle + item.fontSize * 0.35;
+      return { ...item, x: item.base - item.fontSize * 0.85 - box3.y, width: [...item.text.trim()].length * item.fontSize * (CJK2.test(item.text) ? 1 : 0.5), base: base2, top: base2 - item.fontSize * 0.85, low: base2 + item.fontSize * 0.2, baseline: [0, base2], charX: null, spaceBefore: !1, typedSpace: !1 };
+    })));
+  }
+  function levelStrips(cell, box3) {
+    if (cell.items.length < 8) return [];
+    let strips = [];
+    for (let item of cell.items) {
+      if ([...item.text.trim()].length < 3 || strips.some((strip2) => strip2.includes(item))) continue;
+      let strip = [item], row2 = cell.items.filter((other) => other !== item && Math.abs(other.base - item.base) < 1).sort((a, b) => a.x - b.x);
+      for (let other of row2) Math.abs(other.x - right3(strip.at(-1))) < item.fontSize * 0.12 && strip.push(other);
+      for (let other of row2.reverse()) Math.abs(right3(other) - strip[0].x) < item.fontSize * 0.12 && strip.unshift(other);
+      let middle = (strip[0].x + right3(strip.at(-1))) / 2;
+      cell.items.some((other) => !strip.includes(other) && Math.abs(other.x + other.width / 2 - middle) < other.fontSize * 0.3 && Math.abs(other.base - item.base) < other.fontSize * 1.6) || strips.push(strip);
+    }
+    let rest = cell.items.filter((item) => !strips.some((strip) => strip.includes(item)));
+    return strips.length && stackedLines({ items: rest, pictures: cell.pictures }, box3) ? strips : [];
+  }
   function cellBlocks(table, context2) {
     let cells = table.cells, pads = cells.filter((cell) => cell.items.length).map((cell) => Math.min(...cell.items.map((item) => item.x)) - table.xs[cell.column]);
     table.padding = clamp9(Math.min(...pads, 5.4), 0, 8);
     for (let cell of cells) {
-      let left = table.xs[cell.column], end = table.xs[cell.column + cell.columnSpan], top3 = table.ys[cell.row], low = table.ys[cell.row + cell.rowSpan], bounds3 = { left: left + table.padding, right: end, pad: table.padding, fixed: !0, centre: (left + end) / 2 }, lines = buildLines(cell.items);
+      let left = table.xs[cell.column], end = table.xs[cell.column + cell.columnSpan], top3 = table.ys[cell.row], low = table.ys[cell.row + cell.rowSpan], bounds3 = { left: left + table.padding, right: end, pad: table.padding, fixed: !0, centre: (left + end) / 2 }, stacked = table.ruled && stackedLines(cell, { x: left, y: top3, width: end - left, height: low - top3 });
+      if (stacked) {
+        cell.direction = "tbRlV", cell.side = { width: low - top3, height: end - left }, cell.blocks = paragraphs(stacked, { left: 2, right: low - top3 - 2, pad: 0, fixed: !0, centre: (low - top3) / 2 }, context2), cell.valign = "top", cell.shade == null && (cell.shade = cell.items.find((item) => item.rowShade)?.rowShade);
+        continue;
+      }
+      let lines = buildLines(cell.items);
       cell.blocks = paragraphs(lines, bounds3, context2);
       for (let picture3 of cell.pictures || []) cell.blocks.push({ kind: "figure", paths: [], pictures: [picture3], items: [], x: picture3.x, y: picture3.y, width: picture3.width, height: picture3.height, align: Math.abs(picture3.x + picture3.width / 2 - (left + end) / 2) < 4 ? "center" : "left" });
-      if (cell.blocks.push(...(cell.figures || []).map((figure) => ({ ...figure, align: "left" }))), cell.blocks.sort((a, b) => a.y - b.y), cell.turned?.length) {
+      cell.blocks.push(...(cell.figures || []).map((figure) => ({ ...figure, align: "left" }))), cell.blocks.sort((a, b) => a.y - b.y);
+      for (let block2 of [...cell.blocks]) {
+        if (block2.kind !== "figure" || block2.items.length) continue;
+        let level = (other) => Math.min(bottom(other), bottom(block2)) - Math.max(other.y, block2.y) > Math.min(other.height, block2.height) * 0.6 && (right3(other) <= block2.x + 2 || right3(block2) <= other.x + 2), host2 = cell.blocks.find((other) => other !== block2 && level(other) && (other.kind === "p" ? other.lines.length === 1 : cell.blocks.indexOf(other) < cell.blocks.indexOf(block2)));
+        !host2 || cell.blocks.some((other) => other !== host2 && other !== block2 && other.y < bottom(block2) && bottom(other) > block2.y && !level(other)) || ((host2.hung ||= []).push(block2, ...block2.hung || []), delete block2.hung, cell.blocks.splice(cell.blocks.indexOf(block2), 1));
+      }
+      if (cell.turned?.length) {
         let clockwise = cell.turned[0].rotation > 0;
-        cell.direction = clockwise ? "tbRl" : "btLr", cell.turned.sort((a, b) => clockwise ? b.x + b.width / 2 - a.x - a.width / 2 : a.x + a.width / 2 - b.x - b.width / 2);
+        cell.direction = clockwise ? "tbRl" : "btLr";
+        let middle = (item) => item.x + item.width / 2, rows = [];
+        for (let item of cell.turned) {
+          let row2 = rows.find(([first2]) => Math.abs(middle(first2) - middle(item)) < item.fontSize * 0.3);
+          row2 ? row2.push(item) : rows.push([item]);
+        }
+        let [word3] = rows;
+        if (rows.length === 1 && word3.length > 1 && word3.every((item) => [...item.text.trim()].length === 1 && CJK2.test(item.text))) {
+          let step = (word3.at(-1).y - word3[0].y) / (word3.length - 1);
+          cell.direction = step > 0 ? clockwise ? "tbRl" : "tbRlV" : "btLr", cell.turned = [{ ...word3[0], text: word3.map((item) => item.text.trim()).join(""), charX: null, tracking: Math.max(0, Math.abs(step) - word3[0].fontSize) }];
+        }
+        cell.turned.sort((a, b) => clockwise ? b.x + b.width / 2 - a.x - a.width / 2 : a.x + a.width / 2 - b.x - b.width / 2);
         for (let item of cell.turned) {
           let paragraph = { kind: "p", lines: [makeLine([{ ...item, rotation: 0 }])], limit: end, left };
           finish(paragraph, bounds3, context2), paragraph.align = "center", cell.blocks.push(paragraph);
@@ -48526,7 +48789,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let own = lines.filter((line) => !beside.has(line) && line.base > float2.y && line.base - line.size * 0.5 < bottom(float2));
       if (float2.height < own[0]?.size * 2.2 && own.length === 1) {
         let line = own[0];
-        float2.inline = !0, line.items.push({ figure: float2, text: "", x: float2.x, width: float2.width, fontSize: line.size, base: line.base, top: line.y, low: bottom(line), bold: line.items[0].bold, color: "000000" }), line.items.sort((a, b) => a.x - b.x), line.x = Math.min(line.x, float2.x), line.width = Math.max(line.width, right3(float2) - line.x);
+        float2.inline = !0;
+        let word3 = float2.items.length && float2.paths.length === 1 && !float2.pictures.length && buildLines(float2.items.map((item) => ({ ...item })));
+        word3?.length === 1 ? line.items.push(...word3[0].items.map((item) => ({ ...item, base: line.base, boxed: float2.paths[0].stroke || null, shade: float2.paths[0].fill || item.shade }))) : line.items.push({ figure: float2, text: "", x: float2.x, width: float2.width, fontSize: line.size, base: line.base, top: line.y, low: bottom(line), bold: line.items[0].bold, color: "000000" }), line.items.sort((a, b) => a.x - b.x), line.x = Math.min(line.x, float2.x), line.width = Math.max(line.width, right3(float2) - line.x);
         continue;
       }
       let after = own.every((line) => line.x >= right3(float2) - 1), ahead = own.every((line) => right3(line) <= float2.x + 1);
@@ -48559,7 +48824,17 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let plain2 = lines.filter((line) => !beside.has(line)), edge = plain2.length ? Math.max(...plain2.map(right3)) : bounds3.right;
     for (let group3 of groups2) {
       let area2 = { ...bounds3, seen: edge };
-      group3.float ? area2 = group3.lines.filter((line) => line.x >= right3(group3.float) - 1).length > group3.lines.length / 2 ? { ...bounds3, left: Math.min(...group3.lines.map((line) => line.x)), centre: -1 } : { ...bounds3, right: group3.float.x, centre: -1 } : plain2.filter((line) => right3(line) > edge - (bounds3.right - bounds3.left) * 0.08).length >= 3 && (area2 = { ...area2, right: edge, fixed: !0, pad: 0 }), blocks2.push(...paragraphs(group3.lines, area2, context2));
+      group3.float ? area2 = group3.lines.filter((line) => line.x >= right3(group3.float) - 1).length > group3.lines.length / 2 ? { ...bounds3, left: Math.min(...group3.lines.map((line) => line.x)), centre: -1 } : { ...bounds3, right: group3.float.x, centre: -1 } : plain2.filter((line) => right3(line) > edge - (bounds3.right - bounds3.left) * 0.08).length >= 3 && wide(plain2, bounds3, edge) && (area2 = { ...area2, right: edge, fixed: !0, pad: 0 }), blocks2.push(...paragraphs(group3.lines, area2, context2));
+    }
+    for (let rule of blocks2.filter((block2) => block2.kind === "rule")) {
+      let table = blocks2.find((block2) => block2.kind === "table" && !block2.ruled && rule.y > block2.y + 4 && rule.y < bottom(block2) - 4 && rule.x < block2.x + 12 && right3(rule) > right3(block2) - 12);
+      if (!table) continue;
+      let row2 = table.ys.reduce((best, y, index) => index && index < table.ys.length - 1 && (!best || Math.abs(y - rule.y) < Math.abs(table.ys[best] - rule.y)) ? index : best, 0);
+      if (!row2 || Math.abs(table.ys[row2] - rule.y) > 12) continue;
+      let edge2 = { color: rule.color, width: rule.weight, dash: rule.dash };
+      for (let cell of table.cells)
+        cell.row + cell.rowSpan === row2 && (cell.borders = { ...cell.borders, bottom: edge2 }), cell.row === row2 && (cell.borders = { ...cell.borders, top: edge2 });
+      blocks2.splice(blocks2.indexOf(rule), 1);
     }
     return blocks2.filter((block2) => !block2.inline).sort((a, b) => a.y - b.y || a.x - b.x);
   }
@@ -48651,7 +48926,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function assignHeadings(paragraphList, body) {
     let candidates = [];
     for (let paragraph of paragraphList) {
-      let text5 = paragraph.text.replace(/\n/g, " ").trim(), length = [...text5].reduce((total, char) => total + (CJK.test(char) ? 2 : 1), 0);
+      let text5 = paragraph.text.replace(/\n/g, " ").trim(), length = [...text5].reduce((total, char) => total + (CJK2.test(char) ? 2 : 1), 0);
       if (length < 2 || length > 160 || paragraph.lines.length > 3 || !/[\p{L}\p{N}]/u.test(text5) || paragraph.lines.some((line) => line.tabbed || line.leader) || paragraph.marker?.bullet || /[。；;，,]$/.test(text5) || /^[\d\s.,%$€£¥:/-]+$/.test(text5)) continue;
       let ratio = paragraph.size / body, bold = paragraph.lines.every(wholeBold);
       ratio >= 1.14 ? candidates.push({ paragraph, rank: Math.round(paragraph.size * 2) / 2 }) : bold && ratio >= 0.97 && length <= 80 && paragraph.lines.length === 1 && !/[.:：]$/.test(text5) && candidates.push({ paragraph, rank: 0 });
@@ -48686,7 +48961,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let lists = definitions.filter((definition) => definition.format === "bullet" || definition.members.length > 1);
     return lists.forEach((definition, index) => {
       for (let paragraph of definition.members) paragraph.list = index + 1;
-    }), lists.map(({ format: format2, pattern: pattern2, start }) => ({ format: format2, pattern: pattern2, start }));
+    }), lists.map(({ format: format2, pattern: pattern2, start, members }) => ({ format: format2, pattern: pattern2, start, gap: markerGap(members[0]) }));
+  }
+  function markerGap(paragraph) {
+    let { marker, lines } = paragraph, size3 = paragraph.size, width2 = sum([...marker.text.trim()].map((char) => CJK2.test(char) || /[（）、．]/.test(char) ? size3 : size3 * 0.5)), gap = paragraph.textX - lines[0].x - width2;
+    return gap > size3 * 0.4 ? "tab" : gap > size3 * 0.12 ? "space" : "nothing";
   }
   function tableTwin(first2, second) {
     if (first2.xs.length === second.xs.length && !first2.ruled && !second.ruled) {
@@ -48701,11 +48980,18 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let cells = second.cells.filter((cell) => cell.row >= skip).map((cell) => ({ ...cell, row: cell.row + offset - skip })), lead = cells.filter((cell) => cell.row === offset).flatMap((cell) => cell.blocks).find((block2) => block2.kind === "p");
     lead && (lead.pageStart = !0), first2.cells.push(...cells), first2.ys.push(...second.ys.slice(1 + skip).map((y) => y + shift - (second.ys[skip] - second.ys[0]))), first2.height = first2.ys.at(-1) - first2.ys[0];
   }
+  function needed(blocks2) {
+    let [first2, second] = blocks2;
+    if (first2.kind === "table") return first2.ys[Math.min(first2.ys.length - 1, 1 + (first2.headerRows || 0))] - first2.ys[0];
+    if (first2.kind !== "p") return first2.height;
+    let pitch = first2.height / first2.lines.length;
+    return first2.heading && second ? second.y - first2.y + needed([second]) : pitch * (first2.lines.length <= 3 ? first2.lines.length : 2);
+  }
   function continues(first2, second) {
     if (first2?.kind !== "p" || second?.kind !== "p" || first2.heading || second.heading || second.marker) return !1;
     let last = first2.lines.at(-1), next = second.lines[0];
     if (last.tabbed || next.tabbed || last.leader || Math.abs(first2.size - second.size) > 0.4 || first2.align === "center" || second.align === "center" || first2.align === "right" || second.align === "right" || last.items.at(-1).bold !== next.items[0].bold && wholeBold(last) !== wholeBold(next)) return !1;
-    let spare = first2.limit - right3(last), mixed = CJK.test(next.text.trimStart()[0]);
+    let spare = first2.limit - right3(last), mixed = CJK2.test(next.text.trimStart()[0]);
     if (wordWidth(next) < spare - first2.size * (mixed ? 0.9 : 0.3) || /[。！？]["”’」』）)]*$/.test(last.text) || /[.!?]["”’)]*$/.test(last.text) && !/^[a-z]/.test(next.text)) return !1;
     let offset = next.x - second.left, body = second.lines[1] ? second.lines[1].x - second.left : first2.lines[1] ? first2.indent : 0;
     return offset - body < first2.size * 0.8;
@@ -48721,13 +49007,15 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function layOnSide(page2) {
     let items = (page2.items || []).filter((item) => Math.abs(item.rotation || 0) <= 3);
     if (items.length < 8 && !items.some((item) => item.vertical)) return page2;
-    let single = items.filter((item) => item.vertical || [...item.text.trim()].length === 1 && CJK.test(item.text));
+    let single = items.filter((item) => item.vertical || [...item.text.trim()].length === 1 && CJK2.test(item.text));
     if (single.length < items.length * 0.8) return page2;
     let sorted = [...single].sort((a, b) => a.x - b.x || a.y - b.y), stacked = sorted.filter((item, index) => {
       let next = sorted[index + 1];
       return item.vertical || next && Math.abs(next.x - item.x) < 1.5 && next.y - item.y > item.fontSize * 0.7 && next.y - item.y < item.fontSize * 1.6;
     }).length, beside = sorted.filter((item) => !item.vertical && sorted.some((next) => next !== item && Math.abs(next.y - item.y) < 1 && next.x - right3(item) > -1 && next.x - right3(item) < item.fontSize * 0.35)).length;
-    return stacked < single.length * 0.7 || beside > stacked * 0.5 ? page2 : {
+    if (stacked < single.length * 0.7 || beside > stacked * 0.5) return page2;
+    let { horizontal, vertical, shapes } = classify(page2.paths || []);
+    return ruledTables({ width: page2.width, height: page2.height, shapes, items: prepare2(items), horizontal: joinRulings(horizontal, "y", "x0", "x1"), vertical: joinRulings(vertical, "x", "y0", "y1") }).some((table) => !table.frame && table.cells.length > 1 && table.items.length > items.length * 0.6) ? page2 : {
       ...page2,
       width: page2.height,
       height: page2.width,
@@ -48745,7 +49033,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let entry of analysed) {
       let key2 = Math.round(entry.page.width) + "x" + Math.round(entry.page.height);
       entry.frame = frames.get(key2) || { left: 1 / 0, right: -1 / 0, top: 1 / 0, bottom: -1 / 0, count: 0 }, frames.set(key2, entry.frame);
-      let wide = (block2) => block2.width > entry.page.width * 0.94, solids = [...entry.tables, ...entry.figures, ...entry.rules].filter((block2) => !wide(block2)), text5 = entry.lines;
+      let wide2 = (block2) => block2.width > entry.page.width * 0.94, solids = [...entry.tables, ...entry.figures, ...entry.rules].filter((block2) => !wide2(block2)), text5 = entry.lines;
       for (let block2 of [...text5, ...solids])
         entry.frame.left = Math.min(entry.frame.left, block2.x), entry.frame.right = Math.max(entry.frame.right, right3(block2));
       for (let block2 of [...text5, ...entry.tables, ...entry.figures])
@@ -48804,8 +49092,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let index = 1; index < pages.length; index++) {
       let before = pages[index - 1], entry = pages[index], same = before.page.width === entry.page.width && before.page.height === entry.page.height, depth = before.frame.bottom - before.frame.top, parts = before.parts.at(-1), ending = parts?.columns.findLast((column) => column.blocks.length || column.resume), low = ending ? Math.max(ending.resume || 0, ...ending.blocks.map(bottom)) : before.resume || 0, floor = Math.max(before.frame.bottom, before.page.height * 0.86);
       if (entry.breakBefore = !same || !parts || before.page.width > before.page.height * 1.05 || low < floor - Math.max(depth * 0.12, context2.body * 3), !same || !before.parts.length || !entry.parts.length) continue;
-      let last = lastOf(before), next = entry.parts[0].columns[0].blocks[0], wide = before.page.width > before.page.height * 1.05, open3 = !entry.breakBefore || wide && low >= floor - Math.max(depth * 0.12, context2.body * 3);
-      last?.kind === "table" && next?.kind === "table" && open3 && next.y < entry.frame.top + 40 && tableTwin(last, next) ? (entry.resume = bottom(next), appendTable(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift(), entry.breakBefore = !1) : open3 && continues(last, next) && (entry.breakBefore = !1, entry.resume = bottom(next), joinParagraph(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift());
+      let last = lastOf(before), next = entry.parts[0].columns[0].blocks[0], wide2 = before.page.width > before.page.height * 1.05, open3 = !entry.breakBefore || wide2 && low >= floor - Math.max(depth * 0.12, context2.body * 3);
+      last?.kind === "table" && next?.kind === "table" && open3 && next.y < entry.frame.top + 40 && tableTwin(last, next) ? (entry.resume = bottom(next), appendTable(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift(), entry.breakBefore = !1) : open3 && continues(last, next) ? (entry.breakBefore = !1, entry.resume = bottom(next), joinParagraph(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift()) : !entry.breakBefore && next && !(next.kind === "p" && continues(last, next)) && (next.kind === "table" || next.heading || next.align === "center" || low + needed(entry.parts[0].columns[0].blocks) < before.frame.bottom + 1) && (entry.breakBefore = !0);
     }
     let ordered = pages.flatMap((entry) => entry.parts.flatMap((part) => part.columns.flatMap((column) => column.blocks))).filter((block2) => block2.kind === "p"), lists = assignLists(ordered);
     return { pages, lists, furniture, words: words3, body: context2.body, fallbacks: context2.fallbacks || 0, warningKeys: [...warnings2] };
@@ -48824,9 +49112,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let head = /([a-z]+)-$/i.exec(before)[1].toLowerCase(), tail = /^[a-z]+/.exec(after)[0];
       return words3.has(head + tail) ? "soft" : "";
     }
-    return CJK.test(a) || CJK.test(b) ? "" : " ";
+    return CJK2.test(a) || CJK2.test(b) ? "" : " ";
   }
-  var right3, bottom, clamp9, sum, median, percentile, CJK, CLOSING, ENDING, LEADER, BULLET, NUMBERING, CHINESE, SYMBOLS, WINGDINGS, lineText, refresh, inside2, bands, narrowGap, luminance2, wholeBold, cutsBetween, solidLength, columnStarts, init_office_word_layout = __esm({
+  var right3, bottom, clamp9, sum, median, percentile, CJK2, CLOSING, ENDING, LEADER, BULLET, NUMBERING, CHINESE, SYMBOLS, WINGDINGS, lineText, refresh, inside2, bands, narrowGap, luminance2, wholeBold, wide, cutsBetween, solidLength, columnStarts, init_office_word_layout = __esm({
     "js/office-word-layout.js"() {
       init_office_word_graphics();
       right3 = (box3) => box3.x + box3.width, bottom = (box3) => box3.y + box3.height, clamp9 = (value2, low, high) => Math.min(high, Math.max(low, value2)), sum = (list) => list.reduce((total, value2) => total + value2, 0), median = (list) => {
@@ -48835,7 +49123,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }, percentile = (list, share) => {
         let sorted = [...list].sort((a, b) => a - b);
         return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))] : 0;
-      }, CJK = /[\u1100-\u11ff\u2e80-\u303f\u3040-\u30ff\u3100-\u31bf\u3200-\u9fff\ua960-\ua97f\uac00-\ud7ff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\u{20000}-\u{3ffff}]/u, CLOSING = /[、。，．：；！？）」』】〉》〕”’%‰℃,.:;!?)\]}]/, ENDING = /[。！？!?：:；;…]["”’」』）)]*$|[.]["”’)]*$/, LEADER = /(?:[.．·‧・…_]\s?){5,}\s*[\divxlc]*\s*$/i, BULLET = /^[•●○◦■□▪▫◆◇▶►➢➤✓✔✦‣⁃∙·‧－–—*-]$/, NUMBERING = /^(?:(\d{1,2})([.．)）、])(?![\d])|([（(])(\d{1,2}|[一二三四五六七八九十]{1,3}|[a-zA-Z]|[ivx]{1,4})([)）])|([一二三四五六七八九十]{1,3})(、)|([①-⑳])|([a-zA-Z])([.)])(?=\s|$))/, CHINESE = "一二三四五六七八九十", SYMBOLS = {
+      }, CJK2 = /[\u1100-\u11ff\u2e80-\u303f\u3040-\u30ff\u3100-\u31bf\u3200-\u9fff\ua960-\ua97f\uac00-\ud7ff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\u{20000}-\u{3ffff}]/u, CLOSING = /[、。，．：；！？）」』】〉》〕”’%‰℃,.:;!?)\]}]/, ENDING = /[。！？!?：:；;…]["”’」』）)]*$|[.]["”’)]*$/, LEADER = /(?:[.．·‧・…_]\s?){5,}\s*[\divxlc]*\s*$/i, BULLET = /^[•●○◦■□▪▫◆◇▶►➢➤✓✔✦‣⁃∙·‧－–—*-]$/, NUMBERING = /^(?:(\d{1,2})([.．)）、])(?![\d])|([（(])(\d{1,2}|[一二三四五六七八九十]{1,3}|[a-zA-Z]|[ivx]{1,4})([)）])|([一二三四五六七八九十]{1,3})(、)|([①-⑳])|([a-zA-Z])([.)])(?=\s|$))/, CHINESE = "一二三四五六七八九十", SYMBOLS = {
         "": "•",
         "": "●",
         "": "■",
@@ -48868,7 +49156,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         return result;
       }, narrowGap = (groups2, size3, least = Math.max(5, size3 * 0.75)) => groups2.some((group3, index) => index && group3.x - groups2[index - 1].end < least);
       luminance2 = (color3) => (0.2126 * parseInt(color3.slice(0, 2), 16) + 0.7152 * parseInt(color3.slice(2, 4), 16) + 0.0722 * parseInt(color3.slice(4, 6), 16)) / 255;
-      wholeBold = (line) => line.items.every((item) => item.bold);
+      wholeBold = (line) => line.items.every((item) => item.bold), wide = (lines, bounds3, edge) => median(lines.map((line) => line.text.length)) > 28 || edge - bounds3.left > median(lines.map((line) => line.size)) * 14 || edge > bounds3.left + (bounds3.right - bounds3.left) * 0.5;
       cutsBetween = (blocks2, first2, second) => blocks2.some((block2) => block2.kind !== "figure" && block2.y > first2.base && block2.y < second.base);
       solidLength = (text5) => text5.replace(/\s/g, "").length;
       columnStarts = (table) => table.xs.slice(0, -1).map((x, column) => {
@@ -48883,7 +49171,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let name2 = String(item.fontName || item.fontFamily || "").replace(/^[A-Z]{6}\+/, ""), generic = String(item.genericFamily || item.fontFamily || ""), known = FAMILIES.find(([pattern2]) => pattern2.test(name2)), serif = /serif/i.test(generic) && !/sans/i.test(generic), mono = /mono/i.test(generic) || /mono|courier|consol/i.test(name2), latin = known?.[1], asian = known?.[2];
     if (!latin) {
       let plain2 = name2.replace(/[-,](?:regular|bold|italic|oblique|medium|light|semibold|black|roman|mt|ps).*$/i, "").replace(/(?:PS)?MT$/, "");
-      latin = !known && /^[A-Za-z][A-Za-z ]{2,30}$/.test(plain2) && !/^(?:sans-serif|serif|monospace|g d)/i.test(plain2) && item.fontName && !CJK.test(item.text) ? plain2.replace(/([a-z])([A-Z])/g, "$1 $2") : mono && !CJK.test(item.text) ? "Courier New" : serif || /ming|song|mincho|kai/i.test(name2) ? "Times New Roman" : "Arial";
+      latin = !known && /^[A-Za-z][A-Za-z ]{2,30}$/.test(plain2) && !/^(?:sans-serif|serif|monospace|g d)/i.test(plain2) && item.fontName && !CJK2.test(item.text) ? plain2.replace(/([a-z])([A-Z])/g, "$1 $2") : mono && !CJK2.test(item.text) ? "Courier New" : serif || /ming|song|mincho|kai/i.test(name2) ? "Times New Roman" : "Arial";
     }
     return asian ||= /[\u3040-\u30ff]/.test(item.text) ? "Yu Gothic" : serif ? "PMingLiU" : "Microsoft JhengHei", { latin, asian };
   }
@@ -48895,7 +49183,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let key2 of layout2.warningKeys) state3.warningKeys.add(key2);
     let drawings = 0, styleOf = (item) => {
       let { latin, asian } = families(item);
-      return { latin, asian, size: Math.max(2, Math.round(item.fontSize * 2)), bold: !!item.bold, italic: !!item.italic, color: color3(item.color), underline: !!item.underline, strike: !!item.strike, shade: item.shade || null, raise: item.raise || null };
+      return { latin, asian, size: Math.max(2, Math.round(item.fontSize * 2)), bold: !!item.bold, italic: !!item.italic, color: color3(item.color), underline: !!item.underline, strike: !!item.strike, shade: item.shade || null, raise: item.raise || null, boxed: item.boxed || null, tracking: item.tracking ? Math.round(item.tracking * 4) * 5 : 0 };
     }, tally = (list) => {
       let totals = /* @__PURE__ */ new Map();
       for (let [key2, weight] of list) totals.set(key2, (totals.get(key2) || 0) + weight);
@@ -48903,8 +49191,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }, allText = layout2.pages.flatMap((page2) => page2.parts.flatMap((part) => part.columns.flatMap((column) => column.blocks))).filter((block2) => block2.kind === "p"), common3 = (blocks2, fallback2) => {
       let styles = blocks2.flatMap((block2) => block2.lines.flatMap((line) => line.items.filter((item) => item.text).map((item) => [styleOf(item), item.text]))), pick2 = (read2) => tally(styles.map(([style, text5]) => [read2(style, text5), text5.length]).filter(([value2]) => value2 !== null));
       return styles.length ? {
-        latin: pick2((style, text5) => CJK.test(text5) ? null : style.latin) || pick2((style) => style.latin),
-        asian: pick2((style, text5) => CJK.test(text5) ? style.asian : null) || fallback2.asian,
+        latin: pick2((style, text5) => CJK2.test(text5) ? null : style.latin) || pick2((style) => style.latin),
+        asian: pick2((style, text5) => CJK2.test(text5) ? style.asian : null) || fallback2.asian,
         size: pick2((style) => style.size),
         bold: pick2((style) => style.bold),
         italic: pick2((style) => style.italic),
@@ -48916,12 +49204,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       own.length && headings.set(level, common3(own, normal));
     }
     let toggle = (name2, value2, base2) => value2 === base2 ? "" : value2 ? "<w:" + name2 + "/>" : "<w:" + name2 + ' w:val="0"/>', properties = (style, base2) => {
-      let body2 = (style.latin === base2.latin && style.asian === base2.asian ? "" : '<w:rFonts w:ascii="' + escape2(style.latin) + '" w:hAnsi="' + escape2(style.latin) + '" w:eastAsia="' + escape2(style.asian) + '" w:cs="' + escape2(style.latin) + '"/>') + toggle("b", style.bold, base2.bold) + toggle("i", style.italic, base2.italic) + (style.strike ? "<w:strike/>" : "") + (style.color === base2.color ? "" : '<w:color w:val="' + style.color + '"/>') + (style.size === base2.size ? "" : '<w:sz w:val="' + style.size + '"/><w:szCs w:val="' + style.size + '"/>') + (style.underline ? '<w:u w:val="single"/>' : "") + (style.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color3(style.shade) + '"/>' : "") + (style.raise ? '<w:vertAlign w:val="' + style.raise + '"/>' : "");
+      let body2 = (style.latin === base2.latin && style.asian === base2.asian ? "" : '<w:rFonts w:ascii="' + escape2(style.latin) + '" w:hAnsi="' + escape2(style.latin) + '" w:eastAsia="' + escape2(style.asian) + '" w:cs="' + escape2(style.latin) + '"/>') + toggle("b", style.bold, base2.bold) + toggle("i", style.italic, base2.italic) + (style.strike ? "<w:strike/>" : "") + (style.color === base2.color ? "" : '<w:color w:val="' + style.color + '"/>') + (style.tracking ? '<w:spacing w:val="' + style.tracking + '"/>' : "") + (style.size === base2.size ? "" : '<w:sz w:val="' + style.size + '"/><w:szCs w:val="' + style.size + '"/>') + (style.underline ? '<w:u w:val="single"/>' : "") + (style.boxed ? '<w:bdr w:val="single" w:sz="4" w:space="0" w:color="' + color3(style.boxed) + '"/>' : "") + (style.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color3(style.shade) + '"/>' : "") + (style.raise ? '<w:vertAlign w:val="' + style.raise + '"/>' : "");
       return body2 && "<w:rPr>" + body2 + "</w:rPr>";
     }, textXML = (text5) => text5.split(/(\t|\n)/).filter(Boolean).map((part) => part === "	" ? "<w:tab/>" : part === `
 ` ? "<w:br/>" : '<w:t xml:space="preserve">' + escape2(part) + "</w:t>").join(""), sameStyle = (a, b) => a && b && Object.keys(a).every((key2) => a[key2] === b[key2]);
     function pieces(paragraph) {
-      let output = [], add = (text5, style, extra) => {
+      let output = [], loose = paragraph.lines.every((line) => line.items.some((item) => item.tracking)), letters = paragraph.lines.length === 1 && paragraph.lines[0].items.every((item) => !item.figure && !item.tracking && [...item.text].every((char) => CJK2.test(char))) ? paragraph.lines[0].items : [], natural = letters.reduce((total, item) => total + [...item.text].length * item.fontSize, 0), tight = natural > paragraph.width + 2 && natural < paragraph.width * 1.08 ? (paragraph.width - natural) / letters.reduce((total, item) => total + [...item.text].length, 0) : 0, add = (text5, style, extra) => {
         let last = output.at(-1);
         !extra && last && !last.drawing && sameStyle(last.style, style) ? last.text += text5 : output.push({ text: text5, style, ...extra });
       };
@@ -48938,7 +49226,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             return;
           }
           let style = styleOf(item);
-          if (at) {
+          if (loose || (style.tracking = tight ? Math.floor(tight * 20) : 0), at) {
             let before = items[at - 1];
             if (stops?.has(item)) add("	", style);
             else if (before.figure || spaced(before, item)) {
@@ -48985,7 +49273,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         dropStart(list, paragraph.marker.length), numbering = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="' + paragraph.list + '"/></w:numPr>';
       else if (paragraph.marker && !paragraph.heading && paragraph.first < -1) {
         let style = list[0]?.style;
-        dropStart(list, paragraph.marker.length), list.unshift({ text: paragraph.marker.text + "	", style });
+        dropStart(list, paragraph.marker.length), list.unshift({ text: paragraph.marker.text + { tab: "	", space: " ", nothing: "" }[markerGap(paragraph)], style });
       }
       let shades = new Set(list.filter((piece) => piece.text.trim()).map((piece) => piece.style.shade)), pitch = paragraph.pitch, size3 = paragraph.size, exact = !hasDrawing && pitch < size3 * 1.38, indent = paragraph.indent || 0, hanging = paragraph.first || 0, xml = list.map((piece) => piece.drawing ? "<w:r>" + piece.drawing + "</w:r>" : !piece.text && !piece.mark && !piece.column ? "" : "<w:r>" + properties(piece.style, base2) + (piece.mark ? "<w:lastRenderedPageBreak/>" : "") + (piece.column ? '<w:br w:type="column"/>' : "") + textXML(piece.text) + "</w:r>");
       return "<w:p><w:pPr>" + (paragraph.heading ? '<w:pStyle w:val="Heading' + paragraph.heading + '"/>' : "") + (breakPage ? "<w:pageBreakBefore/>" : "") + numbering + (tabs ? "<w:tabs>" + tabs + "</w:tabs>" : "") + '<w:spacing w:before="' + twips(before) + '" w:after="0" w:line="' + twips(pitch) + '" w:lineRule="' + (exact ? "exact" : "atLeast") + '"/>' + (indent || hanging || paragraph.list || paragraph.after > 0.5 ? '<w:ind w:left="' + twips(indent) + '"' + (paragraph.after > 0.5 ? ' w:right="' + twips(paragraph.after) + '"' : "") + (hanging > 0 ? ' w:firstLine="' + twips(hanging) + '"' : hanging < 0 ? ' w:hanging="' + twips(-hanging) + '"' : ' w:firstLine="0"') + "/>" : "") + (paragraph.align !== "left" ? '<w:jc w:val="' + paragraph.align + '"/>' : "") + sectionXML2 + "</w:pPr>" + (pageStart2 ? "<w:r><w:lastRenderedPageBreak/></w:r>" : "") + xml.join("") + "</w:p>";
@@ -48998,9 +49286,17 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let [left, top3, end, low] = path.box, width2 = Math.max(0.05, end - left), height2 = Math.max(0.05, low - top3), at = (px9, py) => '<a:pt x="' + emu(px9 - left) + '" y="' + emu(py - top3) + '"/>', commands = path.commands.map(([type, ...v]) => type === "M" ? "<a:moveTo>" + at(v[0], v[1]) + "</a:moveTo>" : type === "L" ? "<a:lnTo>" + at(v[0], v[1]) + "</a:lnTo>" : type === "C" ? "<a:cubicBezTo>" + at(v[0], v[1]) + at(v[2], v[3]) + at(v[4], v[5]) + "</a:cubicBezTo>" : type === "Q" ? "<a:quadBezTo>" + at(v[0], v[1]) + at(v[2], v[3]) + "</a:quadBezTo>" : "<a:close/>").join("");
       return '<wps:wsp><wps:cNvPr id="' + ++drawings + '" name="Shape ' + drawings + '"/><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="' + emu(left - x) + '" y="' + emu(top3 - y) + '"/><a:ext cx="' + emu(width2) + '" cy="' + emu(height2) + '"/></a:xfrm><a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="' + emu(width2) + '" h="' + emu(height2) + '">' + commands + "</a:path></a:pathLst></a:custGeom>" + (path.fill ? paint2(path.fill) : "<a:noFill/>") + (path.stroke ? '<a:ln w="' + Math.max(3175, emu(path.width)) + '">' + paint2(path.stroke) + (path.dash ? '<a:prstDash val="dash"/>' : "") + "</a:ln>" : "<a:ln><a:noFill/></a:ln>") + "</wps:spPr><wps:bodyPr/></wps:wsp>";
     }
+    let labelsOf = (items) => {
+      let flat = items.filter((item) => Math.abs(item.rotation || 0) <= 3);
+      return [...items.filter((item) => !flat.includes(item)), ...buildLines(flat.map((item) => ({ ...item }))).flatMap((line) => fragments(line)).map((line) => line.items.length === 1 ? line.items[0] : { ...line.items[0], x: line.x, width: line.width, fontSize: line.size, text: line.text, runs: line.items })];
+    };
     function labelXML(item, x, y) {
-      let style = styleOf(item), width2 = item.width + item.fontSize, height2 = item.fontSize * 1.3, turned = Math.abs(item.rotation || 0) > 3, cx = item.x + item.width / 2, cy = turned ? item.y + item.height / 2 : item.base - item.fontSize * 0.32;
-      return '<wps:wsp><wps:cNvPr id="' + ++drawings + '" name="Text ' + drawings + '"/><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm' + (turned ? ' rot="' + Math.round((item.rotation % 360 + 360) % 360 * 6e4) + '"' : "") + '><a:off x="' + emu(cx - width2 / 2 - x) + '" y="' + emu(cy - height2 / 2 - y) + '"/><a:ext cx="' + emu(width2) + '" cy="' + emu(height2) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="' + twips(height2) + '" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>' + properties(style, normal) + textXML(item.text) + '</w:r></w:p></w:txbxContent></wps:txbx><wps:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/></wps:wsp>';
+      let width2 = item.width * 1.12 + item.fontSize, height2 = item.fontSize * 1.3, turned = Math.abs(item.rotation || 0) > 3, long = !turned && item.text.length > 8, runs = (item.runs || [item]).map((run2, index, all) => "<w:r>" + properties({ ...styleOf(run2), tracking: snug(run2) }, normal) + textXML((index && spaced(all[index - 1], run2) ? " " : "") + run2.text) + "</w:r>").join(""), cx = item.x + item.width / 2, cy = turned ? item.y + item.height / 2 : item.base - item.fontSize * 0.32;
+      return '<wps:wsp><wps:cNvPr id="' + ++drawings + '" name="Text ' + drawings + '"/><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm' + (turned ? ' rot="' + Math.round((item.rotation % 360 + 360) % 360 * 6e4) + '"' : "") + '><a:off x="' + emu(long ? item.x - x : cx - width2 / 2 - x) + '" y="' + emu(cy - height2 / 2 - y) + '"/><a:ext cx="' + emu(width2) + '" cy="' + emu(height2) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="' + twips(height2) + '" w:lineRule="exact"/>' + (long ? "" : '<w:jc w:val="center"/>') + "</w:pPr>" + runs + '</w:p></w:txbxContent></wps:txbx><wps:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/></wps:wsp>';
+    }
+    function snug(item) {
+      let letters = [...item.text], over = letters.length * item.fontSize - item.width;
+      return letters.length > 1 && letters.every((char) => CJK2.test(char)) && over > item.width * 0.02 && over < item.width * 0.15 ? -Math.round(over / letters.length * 20) : styleOf(item).tracking;
     }
     function figureXML(figure, place2) {
       if (figure.note && figure.items.length > 1) return figure.items.map((item) => figureXML({ ...figure, items: [item] }, place2)).join("");
@@ -49013,7 +49309,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (single) graphic = '<a:graphic><a:graphicData uri="' + PIC + '">' + pictureXML(figure.pictures[0], 0, 0, () => 0) + "</a:graphicData></a:graphic>";
       else if (figure.note) graphic = '<a:graphic><a:graphicData uri="' + WPS + '">' + labelXML(figure.items[0], x, y).replace(/<wps:cNvPr [^>]*>/, "") + "</a:graphicData></a:graphic>";
       else {
-        let children = [...figure.paths.map((path) => ({ order: path.order, xml: () => shapeXML(path, x, y) })), ...figure.pictures.map((input3) => ({ order: input3.order, xml: () => pictureXML(input3, input3.x - x, input3.y - y, emu) }))].sort((a, b) => a.order - b.order).map((layer) => layer.xml()).join("") + figure.items.map((item) => labelXML(item, x, y)).join("");
+        let children = [...figure.paths.map((path) => ({ order: path.order, xml: () => shapeXML(path, x, y) })), ...figure.pictures.map((input3) => ({ order: input3.order, xml: () => pictureXML(input3, input3.x - x, input3.y - y, emu) }))].sort((a, b) => a.order - b.order).map((layer) => layer.xml()).join("") + labelsOf(figure.items).map((item) => labelXML(item, x, y)).join("");
         graphic = '<a:graphic><a:graphicData uri="' + WPG + '"><wpg:wgp><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/><a:chOff x="0" y="0"/><a:chExt cx="' + cx + '" cy="' + cy + '"/></a:xfrm></wpg:grpSpPr>' + children + "</wpg:wgp></a:graphicData></a:graphic>";
       }
       let id2 = ++drawings, extent = '<wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/>', name2 = '<wp:docPr id="' + id2 + '" name="' + (single ? "Picture " : "Drawing ") + id2 + '"/><wp:cNvGraphicFramePr/>';
@@ -49027,18 +49323,20 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       for (let row2 = 0; row2 < table.ys.length - 1; row2++) {
         let height2 = table.ys[row2 + 1] - table.ys[row2], cells = [];
         for (let column = 0; column < widths.length; ) {
-          let cell = table.cells.find((entry) => entry.row <= row2 && entry.row + entry.rowSpan > row2 && entry.column <= column && entry.column + entry.columnSpan > column) || { row: row2, column, rowSpan: 1, columnSpan: 1, blocks: [], borders: {} }, top3 = table.ys[cell.row], inner = { left: table.xs[cell.column] + table.padding, right: table.xs[cell.column + cell.columnSpan] - table.padding }, first3 = cell.row === row2, room = table.ys[cell.row + cell.rowSpan] - top3 - 0.6 - ruleAbove(cell.row), texts = (cell.blocks || []).filter((block2) => block2.kind === "p"), need = sumOf((cell.blocks || []).map((block2) => block2.height)), squeeze = texts.length && need > room ? Math.max(0.72, (room - (need - sumOf(texts.map((block2) => block2.height)))) / sumOf(texts.map((block2) => block2.height))) : 1, spare = Math.max(0, room - need), cursor2 = top3 + (cell.valign === "top" ? 0 : height2), content = "";
+          let cell = table.cells.find((entry) => entry.row <= row2 && entry.row + entry.rowSpan > row2 && entry.column <= column && entry.column + entry.columnSpan > column) || { row: row2, column, rowSpan: 1, columnSpan: 1, blocks: [], borders: {} }, { side } = cell, top3 = side ? 0 : table.ys[cell.row], inner = side ? { left: 0, right: side.width } : { left: table.xs[cell.column] + table.padding, right: table.xs[cell.column + cell.columnSpan] - table.padding }, first3 = cell.row === row2, room = side ? side.height : table.ys[cell.row + cell.rowSpan] - top3 - 0.6 - ruleAbove(cell.row), texts = (cell.blocks || []).filter((block2) => block2.kind === "p"), need = sumOf((cell.blocks || []).map((block2) => block2.height)), squeeze = texts.length && need > room ? Math.max(0.72, (room - (need - sumOf(texts.map((block2) => block2.height)))) / sumOf(texts.map((block2) => block2.height))) : 1, spare = Math.max(0, room - need), cursor2 = top3 + (cell.valign === "top" ? 0 : height2), content = "";
           if (first3)
             for (let block2 of cell.blocks || []) {
               let gap = Math.max(0, Math.min(spare, block2.y - cursor2)), start = pageStart2 || block2.pageStart;
-              pageStart2 = !1, spare -= gap, block2.kind === "p" ? content += paragraphXML(squeeze < 1 ? { ...block2, pitch: Math.max(block2.size * 1.02, block2.pitch * squeeze) } : block2, { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: !0 }) : content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block2.align === "center" ? '<w:jc w:val="center"/>' : "") + "</w:pPr><w:r>" + figureXML(block2) + "</w:r></w:p>", cursor2 = bottom(block2);
+              pageStart2 = !1, spare -= gap;
+              let hung = (block2.hung || []).map((figure) => "<w:r>" + figureXML(figure, { x: figure.x - inner.left, y: figure.y - block2.y, own: !0 }) + "</w:r>").join("");
+              block2.kind === "p" ? content += paragraphXML(squeeze < 1 ? { ...block2, pitch: Math.max(block2.size * 1.02, block2.pitch * squeeze) } : block2, { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: !0 }).replace("</w:pPr>", "</w:pPr>" + hung) : content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block2.align === "center" && !hung ? '<w:jc w:val="center"/>' : "") + "</w:pPr>" + hung + "<w:r>" + figureXML(block2) + "</w:r></w:p>", cursor2 = bottom(block2);
             }
           let borders = cell.borders || {};
           cells.push(
-            '<w:tc><w:tcPr><w:tcW w:w="' + sumOf(widths.slice(cell.column, cell.column + cell.columnSpan)) + '" w:type="dxa"/>' + (cell.columnSpan > 1 ? '<w:gridSpan w:val="' + cell.columnSpan + '"/>' : "") + (cell.rowSpan > 1 ? first3 ? '<w:vMerge w:val="restart"/>' : "<w:vMerge/>" : "") + "<w:tcBorders>" + border("top", borders.top) + border("left", borders.left) + border("bottom", borders.bottom) + border("right", borders.right) + "</w:tcBorders>" + (cell.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color3(cell.shade) + '"/>' : "") + (cell.direction ? '<w:textDirection w:val="' + cell.direction + '"/>' : "") + '<w:vAlign w:val="' + (cell.valign || "top") + '"/></w:tcPr>' + (content || '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact"/></w:pPr></w:p>') + "</w:tc>"
+            '<w:tc><w:tcPr><w:tcW w:w="' + sumOf(widths.slice(cell.column, cell.column + cell.columnSpan)) + '" w:type="dxa"/>' + (cell.columnSpan > 1 ? '<w:gridSpan w:val="' + cell.columnSpan + '"/>' : "") + (cell.rowSpan > 1 ? first3 ? '<w:vMerge w:val="restart"/>' : "<w:vMerge/>" : "") + "<w:tcBorders>" + border("top", borders.top) + border("left", borders.left) + border("bottom", borders.bottom) + border("right", borders.right) + ["tl2br", "tr2bl"].map((name2) => borders[name2] ? border(name2, borders[name2]) : "").join("") + "</w:tcBorders>" + (cell.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color3(cell.shade) + '"/>' : "") + (cell.direction ? '<w:textDirection w:val="' + cell.direction + '"/>' : "") + '<w:vAlign w:val="' + (cell.valign || "top") + '"/></w:tcPr>' + (content || '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact"/></w:pPr></w:p>') + "</w:tc>"
           ), column = cell.column + cell.columnSpan;
         }
-        rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(height2 - ruleAbove(row2))) + '" w:hRule="atLeast"/>' + (row2 < (table.headerRows || 0) ? "<w:tblHeader/>" : "") + "</w:trPr>" + cells.join("") + "</w:tr>");
+        rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(height2 - ruleAbove(row2))) + '" w:hRule="' + (table.cells.some((cell) => cell.side && cell.row === row2 && cell.rowSpan === 1) ? "exact" : "atLeast") + '"/>' + (row2 < (table.headerRows || 0) ? "<w:tblHeader/>" : "") + "</w:trPr>" + cells.join("") + "</w:tr>");
       }
       let pad3 = twips(table.padding);
       return '<w:tbl><w:tblPr><w:tblW w:w="' + sumOf(widths) + '" w:type="dxa"/><w:tblInd w:w="' + twips(table.x - area2.left) + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="' + pad3 + '" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="' + twips(table.paddingRight ?? Math.min(table.padding, 3)) + '" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + widths.map((width2) => '<w:gridCol w:w="' + width2 + '"/>').join("") + "</w:tblGrid>" + rows.join("") + "</w:tbl>";
@@ -49058,9 +49356,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let root = zone === "header" ? "hdr" : "ftr";
       zip.file("word/" + zone + "1.xml", XML2 + "<w:" + root + ' xmlns:w="' + NS2.w + '" xmlns:r="' + NS2.r + '">' + furnitureXML(lines, first2.bounds) + "</w:" + root + ">"), relations.push({ id: "rId_" + zone, type: NS2.r + "/" + zone, target: zone + "1.xml" }), state3.overrides.push({ part: "/word/" + zone + "1.xml", type: "application/vnd.openxmlformats-officedocument.wordprocessingml." + zone + "+xml" }), notes.push("<w:" + zone + 'Reference w:type="default" r:id="rId_' + zone + '"/>');
     }
-    let furniture = [...header || [], ...footer || []], numbered = furniture.find((entry) => entry.offset != null), pageStart = numbered ? (first2.page.number ?? 1) + numbered.offset : null, titlePage = furniture.length > 0 && furniture.every((entry) => !entry.onFirst), marginsOf = (entry, area2) => {
-      let { page: page2, frame: frame4 } = entry, found = Number.isFinite(frame4.top), top3 = found ? Math.min(108, Math.max(14, frame4.top - 2)) : 72, low = found ? Math.min(90, Math.max(14, page2.height - frame4.bottom - 4)) : 72;
-      return { top: top3, bottom: low, left: Math.max(0, area2.left), right: Math.max(0, page2.width - area2.right) };
+    let furniture = [...header || [], ...footer || []], numbered = furniture.find((entry) => entry.offset != null), pageStart = numbered ? (first2.page.number ?? 1) + numbered.offset : null, titlePage = furniture.length > 0 && furniture.every((entry) => !entry.onFirst), breaks = layout2.pages.slice(1).filter((entry) => entry.breakBefore).length, spareRoom = breaks >= (layout2.pages.length - 1) * 0.2 && breaks > 0 ? layout2.body * 3 : 0, footerTop = footer?.length ? Math.min(...footer.map((entry) => entry.line.y)) : null, marginsOf = (entry, area2, columns) => {
+      let { page: page2, frame: frame4 } = entry, found = Number.isFinite(frame4.top), top3 = found ? Math.min(108, Math.max(14, frame4.top - 2)) : 72, low = found ? Math.min(90, Math.max(14, page2.height - frame4.bottom - 4)) : 72, least = footerTop === null ? 14 : page2.height - footerTop + 3, bottom2 = columns > 1 ? low : Math.max(Math.min(low, least), low - spareRoom);
+      return { top: top3, bottom: bottom2, left: Math.max(0, area2.left), right: Math.max(0, page2.width - area2.right) };
     };
     function sectionXML(section, isFirst) {
       let { page: page2 } = section.entry, margins = section.margins, columns = section.columns, paper = page2.upright || page2, edges = page2.upright ? { top: margins.left, right: margins.top, bottom: margins.right, left: margins.bottom } : margins, headerAt = header?.length ? Math.max(10, header[0].line.y - 2) : Math.min(36, margins.top / 2), footerAt = footer?.length ? Math.max(10, page2.height - bottom(footer.at(-1).line) - 2) : Math.min(36, margins.bottom / 2);
@@ -49070,7 +49368,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let [pageIndex, entry] of layout2.pages.entries())
       (entry.parts.length ? entry.parts : [{ columns: [{ ...entry.bounds, blocks: [] }] }]).forEach((part, partIndex) => {
         let previous = sections.at(-1), area2 = part.columns.length > 1 ? { left: part.columns[0].left, right: part.columns.at(-1).right } : entry.bounds, sameSize = previous && previous.entry.page.width === entry.page.width && previous.entry.page.height === entry.page.height, lead = part.columns.find((column) => column.blocks.length)?.blocks[0], hard = partIndex === 0 && pageIndex > 0 && entry.breakBefore, section = previous;
-        (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || partIndex && part.columns.length > 1 || hard && lead?.kind !== "p") && (section = { entry, columns: part.columns, area: area2, margins: marginsOf(entry, area2), content: [], fresh: !sameSize || hard }, sections.push(section)), section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
+        (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || partIndex && part.columns.length > 1 || hard && lead?.kind !== "p") && (section = { entry, columns: part.columns, area: area2, margins: marginsOf(entry, area2, part.columns.length), content: [], fresh: !sameSize || hard }, sections.push(section)), section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
       });
     for (let section of sections)
       for (let { part, entry, partIndex } of section.content) {
@@ -49115,7 +49413,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               out2.push('<w:p><w:pPr><w:pBdr><w:top w:val="' + (block2.dash ? "dashed" : "single") + '" w:sz="' + Math.min(48, Math.max(2, Math.round(block2.weight * 8))) + '" w:space="0" w:color="' + color3(block2.color) + '"/></w:pBdr><w:spacing w:before="' + twips(before) + '" w:after="0" w:line="40" w:lineRule="exact"/><w:ind w:left="' + twips(block2.x - area2.left) + '" w:right="' + Math.max(0, twips(area2.right - right3(block2))) + '"/></w:pPr>' + (starts ? "<w:r><w:lastRenderedPageBreak/></w:r>" : "") + "</w:p>"), ending = "p";
             else {
               let middle = block2.x + block2.width / 2, centred = Math.abs(middle - (area2.left + area2.right) / 2) < 8 && block2.x - area2.left > 4, tail = !centred && right3(block2) > area2.right - 4 && block2.x - area2.left > 40, labelled = block2.items.length > 0;
-              labelled && (block2.from = area2.left), out2.push('<w:p><w:pPr><w:spacing w:before="' + twips(before) + '" w:after="0"' + (labelled ? ' w:line="' + twips(block2.height) + '" w:lineRule="exact"' : "") + "/>" + (labelled || centred || tail || block2.x - area2.left <= 1 ? "" : '<w:ind w:left="' + twips(block2.x - area2.left) + '"/>') + (labelled ? "" : centred ? '<w:jc w:val="center"/>' : tail ? '<w:jc w:val="right"/>' : "") + "</w:pPr><w:r>" + (starts ? "<w:lastRenderedPageBreak/>" : "") + figureXML(block2) + "</w:r></w:p>"), ending = "p";
+              labelled && (block2.from = area2.left), labelled && before >= 1 && (out2.push(spacer(before)), before = 0), out2.push('<w:p><w:pPr><w:spacing w:before="' + twips(before) + '" w:after="0"' + (labelled ? ' w:line="' + twips(block2.height) + '" w:lineRule="exact"' : "") + "/>" + (labelled || centred || tail || block2.x - area2.left <= 1 ? "" : '<w:ind w:left="' + twips(block2.x - area2.left) + '"/>') + (labelled ? "" : centred ? '<w:jc w:val="center"/>' : tail ? '<w:jc w:val="right"/>' : "") + "</w:pPr><w:r>" + (starts ? "<w:lastRenderedPageBreak/>" : "") + figureXML(block2) + "</w:r></w:p>"), ending = "p";
             }
             mustBreak = columnBreak = !1, cursor = Math.max(bottom(block2), (cursor ?? block2.y) + before + block2.height);
           }
@@ -49142,7 +49440,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       XML2 + '<w:settings xmlns:w="' + NS2.w + '"><w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>'
     ), layout2.lists.length && (zip.file(
       "word/numbering.xml",
-      XML2 + '<w:numbering xmlns:w="' + NS2.w + '">' + layout2.lists.map((list, index) => '<w:abstractNum w:abstractNumId="' + index + '"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="' + list.start + '"/><w:numFmt w:val="' + list.format + '"/><w:lvlText w:val="' + escape2(list.pattern) + '"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="420" w:hanging="420"/></w:pPr></w:lvl></w:abstractNum>').join("") + layout2.lists.map((_, index) => '<w:num w:numId="' + (index + 1) + '"><w:abstractNumId w:val="' + index + '"/></w:num>').join("") + "</w:numbering>"
+      XML2 + '<w:numbering xmlns:w="' + NS2.w + '">' + layout2.lists.map((list, index) => '<w:abstractNum w:abstractNumId="' + index + '"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="' + list.start + '"/><w:numFmt w:val="' + list.format + '"/>' + (list.gap === "tab" ? "" : '<w:suff w:val="' + list.gap + '"/>') + '<w:lvlText w:val="' + escape2(list.pattern) + '"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="420" w:hanging="420"/></w:pPr></w:lvl></w:abstractNum>').join("") + layout2.lists.map((_, index) => '<w:num w:numId="' + (index + 1) + '"><w:abstractNumId w:val="' + index + '"/></w:num>').join("") + "</w:numbering>"
     ), relations.push({ id: "rIdNumbering", type: NS2.r + "/numbering", target: "numbering.xml" }), state3.overrides.push({ part: "/word/numbering.xml", type: "application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml" })), zip.file("word/_rels/document.xml.rels", relationships2(relations));
     for (let [part, type] of [["document", "document.main"], ["styles", "styles"], ["settings", "settings"]])
       state3.overrides.push({ part: "/word/" + part + ".xml", type: "application/vnd.openxmlformats-officedocument.wordprocessingml." + type + "+xml" });
@@ -49994,7 +50292,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       standardFontDataUrl: asset2("vendor/pdfjs/standard_fonts/"),
       wasmUrl: asset2("vendor/pdfjs/wasm/"),
       // Word pictures are read as plain pixels, the same way in every runtime.
-      ...context2.format === "docx" ? { isOffscreenCanvasSupported: !1, isImageDecoderSupported: !1 } : {},
+      ...context2.format === "docx" ? { isOffscreenCanvasSupported: !1, isImageDecoderSupported: !1, fontExtraProperties: !0 } : {},
       ...globalThis.Pdf4AgentFileEngines?.pdfOptions
     }), stop = () => task.destroy().catch(() => {
     });
@@ -50083,9 +50381,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     };
   }
   async function wordLayer(page2, viewport, items, context2) {
-    let { OPS, AnnotationMode } = context2.library, operators = await abortable(page2.getOperatorList({ intent: "display", annotationMode: AnnotationMode.ENABLE }), context2.signal), store = (id2) => String(id2).startsWith("g_") ? page2.commonObjs : page2.objs, object = (id2) => typeof id2 == "string" && store(id2).has(id2) ? store(id2).get(id2) : null, fontOf = (id2) => {
+    let { OPS, AnnotationMode } = context2.library, operators = await abortable(page2.getOperatorList({ intent: "display", annotationMode: AnnotationMode.ENABLE }), context2.signal), store = (id2) => String(id2).startsWith("g_") ? page2.commonObjs : page2.objs, object = (id2) => typeof id2 == "string" && store(id2).has(id2) ? store(id2).get(id2) : null, known = /* @__PURE__ */ new Map(), fontOf = (id2) => {
       let font2 = object(id2);
-      return font2 && { fontMatrix: font2.fontMatrix, vertical: font2.vertical };
+      return font2 && !known.has(id2) && known.set(id2, { fontMatrix: font2.fontMatrix, vertical: font2.vertical, read: glyphReader(font2) }), known.get(id2) || null;
     }, pending2 = operators.fnArray.flatMap((fn, index) => fn === OPS.dependency ? operators.argsArray[index] : []), timer;
     await abortable(
       Promise.race([
@@ -50101,7 +50399,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       item.genericFamily = item.fontFamily, name2 && (item.fontName = name2.replace(/^[A-Z]{6}\+/, ""), item.bold ||= /bold|black|heavy|semibold|demi/i.test(item.fontName), item.italic ||= /italic|oblique/i.test(item.fontName));
     }
     let layer = { items: colorItems(items, glyphs), paths: paths2, images: [] };
-    if (context2.options.preserveGraphics === !1 || context2.options.preserveGraphics === "false") return { ...layer, paths: paths2.filter((path) => path.box[2] - path.box[0] < 3 || path.box[3] - path.box[1] < 3) };
+    if (layer.items.some((item) => item.text.includes(UNREADABLE)) && context2.warningKeys.add("reverse.warnings.unreadable"), context2.options.preserveGraphics === !1 || context2.options.preserveGraphics === "false") return { ...layer, paths: paths2.filter((path) => path.box[2] - path.box[0] < 3 || path.box[3] - path.box[1] < 3) };
     let hidden = layer.items.length > 0 && layer.items.filter((item) => item.hidden).length > layer.items.length / 2, partial = omitted > 0;
     for (let image2 of images) {
       let [x0, y0, x1, y1] = image2.shown;
@@ -50752,8 +51050,18 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     cutInvalid: ["圖片分割線設定無效。請依序放置分割線，避免重疊或超出邊界。", "Invalid cuts. Use distinct positions inside the image in ascending order.", "画像の内側で重ならない位置に順番に線を設定してください。"],
     cutLimit: ["每張圖片最多可分割成 100 頁。", "Each image can produce up to 100 pages.", "画像 1 枚につき 100 ページまで分割できます。"],
     skip: ["跳到主要內容", "Skip to content", "本文へ移動"],
-    deskTitle: ["PDF 工具箱", "PDF tools", "PDF ツール"],
-    deskLead: ["文件在你的裝置上處理，預覽後再儲存。", "Process files on this device. Preview before saving.", "この端末で処理して、結果を確認してから保存。"],
+    find: ["搜尋", "Search", "検索"],
+    toolbox: ["工具箱", "tools", "ツール"],
+    deskLead: ["合併、編輯或轉換文件，檔案全程留在你的裝置。", "Merge, edit or convert documents. Files stay on your device.", "結合や編集、変換はすべてこの端末内で完結します。"],
+    tabAll: ["全部工具", "All tools", "すべて"],
+    tabPages: ["頁面與文字", "Pages & text", "ページと文字"],
+    tabImages: ["圖片", "Images", "画像"],
+    tabEdit: ["整理與加註", "Organize", "整理と編集"],
+    tabSecurity: ["保護", "Security", "保護"],
+    tabConvert: ["Office 轉換", "Office", "Office 変換"],
+    appearance: ["顯示方式", "View", "表示形式"],
+    gridView: ["卡片", "Grid", "カード"],
+    listView: ["清單", "List", "リスト"],
     resetFilter: ["清除篩選", "Clear filters", "絞り込みを解除"],
     resourceCount: ["{loaded} / {total} 項", "{loaded} / {total} items", "{loaded} / {total} 件"],
     offlineCount: ["正在儲存離線資源 · {loaded} / {total} 項", "Saving offline resources · {loaded} / {total}", "オフライン用リソースを保存中 · {loaded} / {total} 件"],
@@ -50790,7 +51098,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     previewFirst: ["結果即時預覽", "Live result preview", "結果をすぐに確認"],
     findTool: ["找到你需要的工具", "Find your tool", "ツールを選択"],
     toolsHint: ["從一份文件，開始更順手的工作。", "A better workflow starts with one file.", "ひとつのファイルから、快適な作業へ。"],
-    search: ["搜尋工具，例如合併、OCR", "Search tools or formats", "ツールや形式を検索"],
+    search: ["合併、OCR、Word…", "Tools or formats…", "ツール名や形式…"],
     noTools: ["找不到工具，請試試其他關鍵字。", "No tools found. Try another keyword.", "ツールが見つかりません。別のキーワードをお試しください。"],
     workflowTitle: ["先看結果，再安心儲存。", "See the result before you save.", "結果を確認してから保存。"],
     workflowBody: ["加入檔案 → 調整設定 → 查看即時結果 → 匯出同一份檔案。", "Add files → adjust settings → preview → export the exact same file.", "ファイル追加 → 設定変更 → 結果確認 → 同じファイルを保存。"],
@@ -54357,6 +54665,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     security: guard + "M12 9v5",
     convert: "M3 8h17l-4-4M21 16H4l4 4",
     home: "M3 10l9-8 9 8v9q0 2-2 2h-4v-8H9v8H5q-2 0-2-2Z",
+    list: box2(3, 4, 3, 3, 0.6) + box2(3, 10.5, 3, 3, 0.6) + box2(3, 17, 3, 3, 0.6) + "M10 5.5h11M10 12h11M10 18.5h11",
+    translate: "M2 5h13M8.5 2v3M12 5c-1 6-4 9-9 11m2-8q2 4 6 6m0 8 5.5-14L22 22m-9-5h7",
     menu: "M3 6h18M3 12h18M3 18h18",
     close: "M5 5l14 14M5 19 19 5",
     search: ring(10.5, 10.5, 7.5) + "M16 16l5 5",
@@ -54394,106 +54704,178 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   // js/desk.js
   init_tool_config();
   var el2 = (id2) => document.getElementById(id2), shortList = ["merge", "split", "compress", "ocr", "images", "pdf-docx"], visibleTools = [...toolDefinitions].sort((a, b) => (shortList.includes(a.id) ? shortList.indexOf(a.id) : shortList.length) - (shortList.includes(b.id) ? shortList.indexOf(b.id) : shortList.length));
-  function drawTool(component, tool) {
-    let card = component.element;
-    card.dataset.group = tool.category;
-    let mark2 = document.createElement("span");
-    mark2.className = "tool-mark", mark2.append(icon(tool.id)), card.prepend(mark2), card.append(icon("chevron"));
+  function toolGraphics(tool) {
+    let leading2 = document.createElement("span");
+    return leading2.className = "tool-mark", leading2.append(icon(tool.id)), { leading: leading2, trailing: icon("chevron") };
   }
   function refreshDesk(category, query, count2) {
-    el2("toolCount").textContent = String(count2), el2("resetFilter").hidden = !query && category === "all", el2("homeView").classList.toggle("focused-tools", !!query || category !== "all");
+    el2("toolCount").textContent = String(count2), el2("resetFilter").hidden = !query && category === "all";
     for (let node4 of document.querySelectorAll("#deskNav button")) {
       let name2 = node4.dataset.category || "all", current = name2 === category;
-      if (node4.classList.toggle("active", current), node4.setAttribute("aria-pressed", String(current)), !node4.querySelector("canvas")) {
-        node4.prepend(icon({ edit: "edit-nav", images: "images-nav" }[name2] || name2));
-        let number4 = document.createElement("span");
-        number4.className = "desk-total", number4.setAttribute("aria-hidden", "true"), number4.textContent = String(visibleTools.filter((t2) => name2 === "all" || t2.category === name2).length), node4.append(number4);
-      }
+      node4.classList.toggle("active", current), node4.setAttribute("aria-pressed", String(current)), node4.querySelector("canvas") || node4.prepend(icon({ edit: "edit-nav", images: "images-nav" }[name2] || name2));
     }
     paintIcons(el2("deskNav")), paintIcons(el2("toolGrid"));
   }
-  function pipeline() {
+  function illustration(side) {
     let canvas = document.createElement("canvas");
-    canvas.setAttribute("aria-hidden", "true"), canvas.dataset.theme = document.documentElement.dataset.theme || "", canvas.className = "flow-picture", canvas.width = 1020, canvas.height = 456;
+    canvas.setAttribute("aria-hidden", "true"), canvas.className = "flow-picture " + side, canvas.width = 960, canvas.height = 702;
     let c = canvas.getContext("2d");
     if (!c) return canvas;
-    c.scale(2.4, 2.4);
-    let round2 = (x, y, w8, h2, r, color3) => {
-      c.fillStyle = color3, c.beginPath(), c.roundRect(x, y, w8, h2, r), c.fill();
-    }, shade = () => {
-      c.shadowColor = themeValue("bg-overlay-soft"), c.shadowBlur = 34, c.shadowOffsetY = 19;
-    }, turn = (x, y, a, draw2) => {
-      c.save(), c.translate(x, y), c.rotate(a), draw2(), c.restore();
-    };
-    c.lineCap = "round", c.lineJoin = "round", c.save(), c.strokeStyle = themeValue("teal-200"), c.lineWidth = 1.4, c.setLineDash([3, 6]), c.beginPath(), c.moveTo(-20, 160), c.bezierCurveTo(62, 169, 9, 21, 125, 56), c.bezierCurveTo(302, 110, 246, 190, 362, 112), c.quadraticCurveTo(395, 79, 444, 86), c.stroke(), c.restore(), turn(211, 93, 0.25, () => {
-      shade(), round2(-42, -67, 111, 132, 9, themeValue("teal-300"));
-    }), turn(152, 94, -0.33, () => {
-      shade(), round2(-51, -60, 105, 128, 9, themeValue("teal-200"));
-    }), turn(183, 94, -0.09, () => {
-      c.save(), shade(), c.fillStyle = themeValue("paper"), c.beginPath(), c.moveTo(-46, -68), c.lineTo(30, -68), c.lineTo(55, -43), c.lineTo(55, 59), c.arcTo(55, 68, 46, 68, 9), c.lineTo(-46, 68), c.arcTo(-55, 68, -55, 59, 9), c.lineTo(-55, -59), c.arcTo(-55, -68, -46, -68, 9), c.fill(), c.restore(), c.beginPath(), c.moveTo(30, -68), c.lineTo(30, -51), c.quadraticCurveTo(30, -43, 38, -43), c.lineTo(55, -43), c.fillStyle = themeValue("teal-100"), c.fill(), round2(-67, -48, 55, 27, 5, themeValue("red-600")), c.fillStyle = themeValue("paper"), c.font = "bold " + themeValue("font-size-lg") + " " + themeValue("font-family"), c.fillText("PDF", -55, -29), round2(-39, -7, 48, 6, 3, themeValue("teal-800"));
-      for (let [i, w8] of [78, 77, 54].entries()) round2(-39, 9 + i * 10, w8, 4, 2, themeValue("blue-grey-100"));
-      for (let [i, h2] of [10, 18, 14, 23, 32].entries()) round2(-38 + i * 12, 55 - h2, 8, h2, 1.7, i === 4 ? themeValue("teal-700") : themeValue("teal-300"));
-    }), turn(259, 130, 0, () => {
-      c.save(), shade(), round2(-26, -26, 52, 52, 26, themeValue("green-100")), c.restore(), c.strokeStyle = themeValue("teal-900"), c.lineWidth = 4, c.beginPath(), c.moveTo(-10, 1), c.lineTo(-3, 8), c.lineTo(11, -8), c.stroke();
-    }), turn(330, 51, 0.11, () => {
-      c.save(), shade(), round2(-21, -21, 42, 42, 11, themeValue("teal-50")), c.restore(), c.lineWidth = 2.2, c.strokeStyle = themeValue("teal-800"), c.beginPath(), c.moveTo(-9, -8), c.lineTo(-9, 3), c.quadraticCurveTo(-9, 8, -3, 8), c.lineTo(7, 8), c.moveTo(-9, -1), c.lineTo(-4, -1), c.quadraticCurveTo(0, -1, 0, -6), c.lineTo(0, -8), c.lineTo(8, -8), c.stroke();
-      for (let [x, y] of [[-9, -8], [8, 8], [8, -8]]) round2(x - 3, y - 3, 6, 6, 2, themeValue("teal-800"));
-    });
-    for (let [x, y] of [[89, 153], [280, 28], [365, 123], [54, 70]]) round2(x, y, 6, 6, 3, themeValue("teal-100"));
-    return canvas;
+    let ink2 = themeValue;
+    c.scale(3, 3), c.lineCap = c.lineJoin = "round";
+    function turn(x, y, rotation, draw2) {
+      c.save(), c.translate(x, y), c.rotate(rotation), draw2(), c.restore();
+    }
+    function shade(draw2, blur = 34, y = 21) {
+      c.save(), c.shadowColor = ink2("blue-grey-200"), c.shadowBlur = blur, c.shadowOffsetY = y, draw2(), c.restore();
+    }
+    function round2(x, y, w8, h2, r, fill) {
+      c.beginPath(), c.roundRect(x, y, w8, h2, r), c.fillStyle = fill, c.fill();
+    }
+    function wash(a, b) {
+      let g = c.createLinearGradient(-34, -48, 32, 77);
+      return g.addColorStop(0, ink2(a)), g.addColorStop(1, ink2(b)), g;
+    }
+    function path(d, color3, w8 = 0) {
+      w8 ? (c.strokeStyle = color3, c.lineWidth = w8, c.stroke(new Path2D(d))) : (c.fillStyle = color3, c.fill(new Path2D(d)));
+    }
+    function page2() {
+      shade(() => path("M-45-70H25L56-39V59Q56 70 45 70H-45Q-56 70-56 59V-59Q-56-70-45-70", wash("paper", "grey-50"))), path("M25-70V-49Q25-39 35-39H56Z", wash("blue-50", "blue-grey-200"));
+    }
+    function textRows(widths, y, color3) {
+      widths.forEach((width2, i) => round2(-36, y + i * 11, width2, 4, 2, ink2(color3)));
+    }
+    function spark(x, y, r, tone) {
+      turn(x, y, 0.09, () => {
+        c.scale(r, r), path("M0-1Q.1-.1 1 0Q.1.1 0 1Q-.1.1-1 0Q-.1-.1 0-1", ink2(tone));
+      });
+    }
+    return c.save(), c.setLineDash([3, 6]), path(side === "left" ? "M-5 167Q80 159 64 102C47 58-3 104 83 134S253 200 326 72" : "M0 138C77 197 267 163 286 87S203 102 328 126", ink2("blue-200"), 1.6), c.restore(), side === "left" ? (turn(129, 117, -0.31, () => {
+      shade(() => round2(-52, -67, 104, 134, 10, wash("blue-300", "indigo-700"))), textRows([55, 59, 42], -43, "blue-100");
+    }), turn(173, 112, 0.12, () => {
+      page2(), round2(-36, -44, 38, 6, 3, ink2("indigo-500")), textRows([72, 65, 42], -21, "blue-grey-100"), textRows([70, 56, 73, 41], 19, "blue-grey-100");
+    }), turn(124, 144, -0.11, () => {
+      shade(() => round2(-43, -21, 86, 42, 9, wash("red-400", "red-700")), 20, 10), c.fillStyle = ink2("paper"), c.font = "800 " + ink2("font-size-3xl") + " " + ink2("font-family"), c.textAlign = "center", c.fillText("PDF", 0, 9);
+    }), spark(65, 57, 11, "blue-400"), spark(84, 45, 5, "blue-200"), spark(252, 176, 8, "red-300")) : (turn(135, 105, -0.16, () => {
+      page2(), round2(-36, -46, 42, 7, 3, ink2("blue-700")), textRows([72, 64, 48], -24, "blue-grey-100");
+      for (let [i, h2] of [13, 20, 33, 24, 40].entries()) round2(-36 + i * 15, 52 - h2, 10, h2, 3, ink2(i === 4 ? "indigo-500" : "blue-200"));
+    }), turn(192, 134, 0.21, () => {
+      shade(() => round2(-56, -46, 112, 92, 11, ink2("paper"))), round2(-49, -39, 98, 78, 6, wash("blue-100", "cyan-50")), round2(13, -28, 19, 19, 10, ink2("amber-400")), path("M-49 5L-28-15Q-24-19-20-15L25 38H-43Q-49 38-49 32Z", wash("teal-300", "green-600")), path("M-42 39L8-5Q14-11 20-5L49 18V32Q49 39 43 39Z", wash("green-300", "teal-700"));
+    }), turn(111, 135, 0.1, () => {
+      c.save(), c.globalAlpha = 0.6, round2(-29, -29, 58, 58, 29, ink2("blue-50")), c.restore(), path("M-22 21L-48 48", ink2("indigo-900"), 13), path("M-28 28L-48 48", ink2("blue-700"), 14), path("M-31 0a31 31 0 1 0 62 0a31 31 0 1 0-62 0", wash("blue-400", "indigo-700"), 7), path("M-19-6Q-16-16-6-19", ink2("paper"), 4);
+    }), spark(232, 49, 12, "amber-500"), spark(247, 35, 5, "orange-300"), spark(40, 76, 7, "blue-400")), canvas;
   }
   function addGraphics() {
-    let action3 = el2("themeBtn"), theme3 = document.documentElement.dataset.theme;
+    let dark = document.documentElement.dataset.theme === "dark", control = (id2, name2) => [el2(id2), name2];
     for (let [node4, name2] of [
-      [action3, theme3 === "dark" ? "theme-light" : "theme-dark"],
-      [el2("helpBtn"), "help"],
-      [el2("packageBtn"), "download"],
+      control("themeBtn", dark ? "theme-light" : "theme-dark"),
+      control("helpBtn", "help"),
+      control("packageBtn", "download"),
       [document.querySelector(".agent-docs"), "code"],
       [document.querySelector(".desk-find"), "search"],
-      [el2("privacyOpen"), "privacy"]
+      control("privacyOpen", "privacy"),
+      control("viewGrid", "all"),
+      control("viewList", "list"),
+      control("translateOpen", "translate"),
+      ...[["new", "workflow"], ["forms", "fields"], ["terms", "dictionary"]].map(([id2, iconName]) => [el2("studioLaunch").querySelector('[data-flow="' + id2 + '"]'), iconName])
     ])
-      node4 && !node4.querySelector(".desk-icon") && node4.prepend(icon(name2));
-    let studio = el2("studioLaunch"), drawing = studio.querySelector(".flow-picture");
-    if (drawing && drawing.dataset.theme !== theme3 && drawing.replaceWith(pipeline()), !drawing) {
-      studio.append(pipeline());
-      for (let [id2, name2] of [["new", "workflow"], ["forms", "fields"], ["terms", "dictionary"]])
-        studio.querySelector('[data-flow="' + id2 + '"]')?.prepend(icon(name2));
-    }
+      node4 && (node4.querySelector(".desk-icon") || node4.prepend(icon(name2)), node4.hasAttribute("aria-label") && (node4.title = node4.getAttribute("aria-label")));
     paintIcons();
   }
   function initDesk() {
-    addGraphics(), window.addEventListener("app-language-changed", addGraphics), new MutationObserver(addGraphics).observe(el2("themeBtn").parentElement, { childList: !0 }), document.addEventListener("keydown", (event) => {
-      event.altKey || event.ctrlKey || event.metaKey || event.isComposing || document.querySelector("dialog[open]") || el2("homeView").classList.contains("hidden") || (event.key === "/" && !event.target.closest("input,textarea,select,[contenteditable]") ? (event.preventDefault(), el2("toolSearch").focus(), el2("toolSearch").select()) : event.key === "Escape" && event.target === el2("toolSearch") && el2("toolSearch").value ? (event.preventDefault(), el2("toolSearch").value = "", el2("toolSearch").dispatchEvent(new Event("input", { bubbles: !0 }))) : event.key === "Enter" && event.target === el2("toolSearch") && el2("toolGrid").childElementCount === 1 && (event.preventDefault(), el2("toolGrid").firstElementChild.click()));
+    let head = document.querySelector(".desk-head");
+    head.prepend(illustration("left"), illustration("right")), /mac/i.test(navigator.platform) && (head.querySelector("kbd").textContent = "⌘ K");
+    for (let id2 of ["viewList", "viewGrid"])
+      el2(id2).onclick = () => {
+        el2("toolGrid").classList.toggle("as-list", id2 === "viewList");
+        for (let button7 of document.querySelectorAll(".view-switch button")) button7.setAttribute("aria-pressed", String(button7.id === id2));
+        paintIcons(document.querySelector(".view-switch"));
+      };
+    addGraphics(), window.addEventListener("app-language-changed", addGraphics);
+    let observer2 = new MutationObserver(addGraphics);
+    for (let host2 of [el2("themeBtn").parentElement, el2("studioLaunch")]) observer2.observe(host2, { childList: !0 });
+    document.addEventListener("keydown", (event) => {
+      if (!(event.altKey || event.isComposing || document.querySelector("dialog[open]") || el2("homeView").classList.contains("hidden"))) {
+        if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" || event.key === "/" && !event.target.closest("input,textarea,select,[contenteditable]"))
+          event.preventDefault(), el2("toolSearch").focus(), el2("toolSearch").select();
+        else if (event.key === "Escape" && event.target === el2("toolSearch") && el2("toolSearch").value)
+          event.preventDefault(), el2("toolSearch").value = "", el2("toolSearch").dispatchEvent(new Event("input", { bubbles: !0 }));
+        else if (event.key === "Enter" && event.target === el2("toolSearch")) {
+          let target = el2("toolGrid").childElementCount === 1 ? el2("toolGrid").firstElementChild : document.querySelector("#translateOpen.search-match");
+          target && (event.preventDefault(), target.click());
+        }
+      }
     });
   }
 
   // js/workroom.js
   init_bricks_ui();
-  function initWorkroom() {
+  registerMessages("zh-TW", "room", {
+    navigate: "工作區快速導覽",
+    files: "檔案",
+    preview: "預覽",
+    settings: "設定",
+    results: "下載區",
+    drop: "或將檔案拖放到這裡"
+  });
+  registerMessages("en", "room", {
+    navigate: "Jump to a workspace section",
+    files: "Files",
+    preview: "Preview",
+    settings: "Settings",
+    results: "Results",
+    drop: "or drop files here"
+  });
+  registerMessages("ja", "room", {
+    navigate: "作業エリア内の移動",
+    files: "ファイル",
+    preview: "プレビュー",
+    settings: "設定",
+    results: "出力",
+    drop: "またはここにファイルをドロップ"
+  });
+  function initWorkroom(currentTool2) {
     let room = document.getElementById("workspace"), find2 = (selector) => room.querySelector(selector), title = find2("#workTitle"), picker = find2("#fileInput"), target = find2("#dropzone");
-    target.setAttribute("aria-labelledby", "uploadTitle"), target.setAttribute("aria-describedby", "fileHint"), picker.tabIndex = -1;
-    let syncPicker = () => target.setAttribute("aria-disabled", String(picker.disabled));
+    target.addEventListener("click", (event) => {
+      event.target !== picker && !picker.disabled && picker.click();
+    });
+    function syncPicker() {
+      target.setAttribute("aria-disabled", String(picker.disabled)), setDisabled(find2("#uploadTitle"), picker.disabled);
+    }
     new MutationObserver(syncPicker).observe(picker, { attributes: !0, attributeFilter: ["disabled"] }), syncPicker();
     let preview = find2("#resultPreview");
-    preview.setAttribute("role", "region"), preview.setAttribute("aria-labelledby", "previewTitle"), preview.tabIndex = 0, find2("#fileSummary").setAttribute("role", "status"), title.tabIndex = -1, new MutationObserver(() => {
-      room.classList.contains("hidden") || title.focus({ preventScroll: !0 });
-    }).observe(room, { attributes: !0, attributeFilter: ["class"] });
-    let settings = find2(".settings-panel"), heading = settings.querySelector("h2");
-    heading.tabIndex = -1, settings.id = "workOptions";
-    let shortcut = document.createElement("div");
-    shortcut.className = "work-shortcut", find2(".upload-panel").append(shortcut);
-    function renderShortcut() {
-      destroyWithin(shortcut), mountComponent("BasicButton", shortcut, {
-        type: "custom",
-        variant: "plain",
-        showIcon: !1,
-        customLabel: t("work.options"),
-        onClick: () => {
-          settings.scrollIntoView({ block: "start", behavior: "instant" }), heading.focus({ preventScroll: !0 });
-        }
-      }).element.setAttribute("aria-controls", settings.id);
+    preview.setAttribute("role", "region"), preview.setAttribute("aria-labelledby", "previewTitle"), preview.tabIndex = 0, find2("#fileSummary").setAttribute("role", "status"), title.tabIndex = -1;
+    let mark2 = find2(".upload-icon");
+    function refreshArtwork() {
+      let id2 = currentTool2()?.id;
+      id2 && mark2.firstElementChild?.dataset.icon !== id2 && mark2.replaceChildren(icon(id2));
+      let back = find2("#backBtn");
+      back.querySelector("canvas") || back.prepend(icon("back")), paintIcons(room);
     }
-    renderShortcut(), window.addEventListener("app-language-changed", renderShortcut);
+    let wasHidden = room.classList.contains("hidden");
+    new MutationObserver(() => {
+      let hidden = room.classList.contains("hidden");
+      wasHidden && !hidden && (refreshArtwork(), title.focus({ preventScroll: !0 }), find2(".settings-area").scrollTop = 0), wasHidden = hidden;
+    }).observe(room, { attributes: !0, attributeFilter: ["class"] }), window.addEventListener("app-language-changed", refreshArtwork), find2(".settings-panel").id = "workOptions";
+    let jump = find2(".work-jump"), sections = Array.from(
+      jump.querySelectorAll("[aria-controls]"),
+      (button7) => document.getElementById(button7.getAttribute("aria-controls"))
+    );
+    function markLocation() {
+      if (!jump.offsetHeight) return;
+      let line = scrollY + innerHeight >= document.scrollingElement.scrollHeight - 1 ? innerHeight : Math.max(innerHeight / 3, jump.getBoundingClientRect().bottom), current = sections.findLast((section) => section.offsetHeight && section.getBoundingClientRect().top <= line) || sections[0], active2 = jump.querySelector("[aria-current]"), button7 = jump.querySelector('[aria-controls="' + current.id + '"]');
+      button7 !== active2 && (active2?.removeAttribute("aria-current"), button7.setAttribute("aria-current", "location"));
+    }
+    new ResizeObserver(() => {
+      jump.offsetHeight ? (window.addEventListener("scroll", markLocation, { passive: !0 }), markLocation()) : window.removeEventListener("scroll", markLocation);
+    }).observe(room), jump.addEventListener("click", (event) => {
+      let button7 = event.target.closest("[aria-controls]");
+      if (!button7) return;
+      let section = document.getElementById(button7.getAttribute("aria-controls")), heading = section.querySelector("h2");
+      heading.tabIndex = -1, section.scrollIntoView({ block: "start", behavior: "instant" }), heading.focus({ preventScroll: !0 }), markLocation(), requestAnimationFrame(() => {
+        document.activeElement === heading && heading.getBoundingClientRect().top < jump.getBoundingClientRect().bottom && section.scrollIntoView({ block: "start", behavior: "instant" });
+      });
+    });
   }
 
   // js/translation-copy.js
@@ -56372,7 +56754,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let node4 of [ocr, source, target])
       node4.setAttribute("translate", "no"), node4.dataset.userContent = "";
     peek.setAttribute("role", "tooltip");
-    let slider = mountComponent("Slider", handle, { min: 0, max: 100, value: 50, showValue: !1, onInput: split }), divider = slider.input;
+    let slider = mountComponent("Slider", handle, { min: 0, max: 100, value: 50, controlOnly: !0, onInput: split }), divider = slider.input;
     divider.id = "mtLensDivider", divider.setAttribute("aria-label", w3("lensDivider"));
     let mode = modes[0], page2 = null, geometry2 = null, cache = null, painted = null, locked = !0, drag = null, press = null, over = null, timer = 0, suppress = 0, active2 = () => canvas.isConnected && !s3.controller && s3.pdf && s3.preserve && geometry2 && !locked, isSplit = () => mode === modes[3];
     function split(v) {
@@ -57690,7 +58072,6 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function markup2() {
     return `<header><h2 id="mtTitle" data-i18n="trans.title"></h2>${btn("close")}</header>
     <div class="mt-body">
-      ${projectMarkup(btn)}
       <section id="mtEdit">
         <div class="mt-route">
           <div id="mtFrom"></div><b4a-slot component="BasicButton" data-mt="swap" data-i18n-aria-label="trans.swap">⇄</b4a-slot>
@@ -57705,9 +58086,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         <div class="mt-row mt-inputs">
           ${btn("upload")}<b4a-slot component="FileInput" accept=".pdf,application/pdf" id="mtFile" hidden></b4a-slot>
           <div id="mtOcr"></div>
+          <div id="mtLayoutTools"><div id="mtLayout"></div><small id="mtLayoutHelp" data-i18n="trans.layoutHelp" hidden></small></div>
           ${btn("reset")}
         </div>
-        <div id="mtLayoutTools"><div id="mtLayout"></div><small id="mtLayoutHelp" data-i18n="trans.layoutHelp" hidden></small></div>
         <div class="mt-row mt-pages" id="mtNav" hidden>${btn("back")}<span id="mtPage"></span>${btn("next")}</div>
         <section id="mtBlocks" hidden>
           <div id="mtBlockNav" class="mt-row">${btn("prevBlock")}<strong id="mtPosition"></strong>${btn("nextBlock")}</div>
@@ -57730,6 +58111,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         <small id="mtGuide" data-i18n="trans.qaGuide" hidden></small>${btn("editOriginal")}
         ${editorMarkup(btn)}
       </section>
+      ${projectMarkup(btn)}
     </div>
     <footer><div class="mt-message"><div role="status" id="mtStatus"></div><b4a-slot component="Progress" id="mtProgress" max="1" aria-labelledby="mtStatus" hidden></b4a-slot></div>
       ${btn("cancel")}${btn("applyRegion")}${btn("discardRegion")}${btn("run")}${btn("editing")}${btn("save")}
@@ -58787,8 +59169,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let fit2 = "min(1024px, calc(max(280px, 90dvh - 214px) * " + canvas.width / canvas.height + "))";
         board.style.maxWidth = fit2;
         let widthButton = button4(nav, "fitWidth", () => {
-          let wide = widthButton.getAttribute("aria-pressed") !== "true";
-          widthButton.setAttribute("aria-pressed", String(wide)), board.style.maxWidth = wide ? "1024px" : fit2;
+          let wide2 = widthButton.getAttribute("aria-pressed") !== "true";
+          widthButton.setAttribute("aria-pressed", String(wide2)), board.style.maxWidth = wide2 ? "1024px" : fit2;
         }).element;
         widthButton.setAttribute("aria-pressed", "false"), canvas.setAttribute("aria-label", pageText), board.append(canvas), bindDrawing(board), showBoxes();
       } catch (e) {
@@ -59373,8 +59755,6 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let active2, editor, controller, dragged, area2, detail, nav, inputs, log, status2, actions2, progress3, stale2, attemptId = 0, sessions = /* @__PURE__ */ new Map();
     function menu() {
       clear3(launch);
-      let lead = el4(launch, "div", "flow-lead");
-      el4(lead, "strong", "", copy6("hub")), el4(lead, "p", "", copy6("intro"));
       let links = el4(launch, "div", "flow-actions");
       button6(links, "new", copy6("create"), () => open3("batch"), { primary: !0 }), button6(links, "forms", copy6("forms"), () => open3("forms")), sensitive2 || button6(links, "terms", copy6("terms"), () => openPersonalDictionary());
     }
@@ -59401,16 +59781,16 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let head = el4(dialog, "div", "flow-head"), title = el4(head, "h2", "", copy6(active2.mode === "forms" ? "forms" : "hub"));
       title.id = "flowTitle";
       let lang = el4(head, "div", "flow-language");
-      select2(lang, "locale", t("common.language"), getLanguage(), localeItems, setLanguage), button6(head, "close", "×", () => dialog.close(), { aria: copy6("close") }), area2 = el4(dialog, "div", "flow-scroll");
+      select2(lang, "locale", t("common.language"), getLanguage(), localeItems, setLanguage), button6(head, "close", "×", () => dialog.close(), { aria: copy6("close") }), area2 = el4(dialog, "div", "flow-scroll"), inputs = el4(area2, "section", "flow-inputs");
+      let layout2 = el4(area2, "div", "flow-layout");
+      nav = el4(layout2, "section", "flow-panel flow-nav"), detail = el4(layout2, "section", "flow-panel flow-detail");
       let tools2 = el4(area2, "div", "flow-actions flow-plans"), load = mountComponent("FileInput", tools2, { accept: ".json,application/json" }).element;
       load.hidden = !0, load.id = "planInput", load.onchange = () => {
         let file = load.files[0];
         load.value = "", file && readPlan(file);
       }, button6(tools2, "load", copy6(sensitive2 ? "openPlan" : "open"), () => load.click()), button6(tools2, "save", copy6("save"), () => savePlan(!1)), sensitive2 || button6(tools2, "profile", copy6("profile"), () => savePlan(!0)), button6(tools2, "reset", copy6("reset"), () => {
         active2.attempts.some((a) => a.output && !a.saved) && !confirm(copy6("discard")) || (active2 = newSession(active2.mode), sessions.set(active2.mode, active2), render());
-      }), el4(area2, "p", "flow-tip", copy6("hint")), inputs = el4(area2, "section", "flow-inputs");
-      let layout2 = el4(area2, "div", "flow-layout");
-      nav = el4(layout2, "section", "flow-panel flow-nav"), detail = el4(layout2, "section", "flow-panel flow-detail"), log = el4(area2, "section", "flow-log"), el4(area2, "p", "flow-tip", copy6("saved"));
+      }), el4(area2, "p", "flow-tip", copy6("hint")), log = el4(area2, "section", "flow-log"), el4(area2, "p", "flow-tip", copy6("saved"));
       let foot = el4(dialog, "div", "flow-foot"), notices = el4(foot, "div", "flow-notices");
       status2 = el4(notices, "span", "", copy6("waiting")), status2.id = "flowStatus", status2.setAttribute("role", "status"), progress3 = mountComponent("Progress", notices, { controlOnly: !0, max: 1 }).element, progress3.hidden = !0, actions2 = el4(foot, "div", "flow-actions"), renderFiles2(), renderSteps(), renderResults2(), renderActions();
     }
@@ -60277,6 +60657,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     graphicsBackground: ["投影片圖形已合成背景圖片，文字可以逐框編輯。", "Slide graphics are combined into a background image. Text boxes can be edited individually.", "図形を背景画像にまとめました。テキストボックスは個別に編集できます。"],
     graphicsOmitted: ["此格式僅匯出文字內容。", "This format exports text content only.", "この形式では文字のみを出力します。"],
     figureSkipped: ["部分圖形太複雜或格式無法讀取，已省略；文字仍保留。", "Some graphics were too complex or could not be read and are omitted. Their text is kept.", "複雑すぎる、または読み取れない図形を省略しました。文字は残しています。"],
+    unreadable: ["有些字在 PDF 裡沒有正確的文字對應，已標成 �，請對照原稿補上。", "Some characters have no readable text in the PDF and are marked with �. Please fill them in from the original.", "PDF に正しい文字情報がない文字を � で示しました。原本を見て補ってください。"],
     graphicsTextOnly: ["部分頁面的文字與圖形無法可靠分離，這些投影片只匯出文字。", "Some pages could not be separated into text and graphics. Those slides contain text only.", "文字と図形を分離できないページは、文字のみのスライドにしました。"],
     scanTextOnly: ["掃描頁以可編輯文字呈現，原始掃描影像已省略。", "Scanned pages contain editable text. The original scan image is omitted.", "スキャンページは編集可能な文字で表示します。元のスキャン画像は省略しました。"],
     imagePages: ["部分頁面只有圖片。", "Some pages contain only pictures.", "一部のページには画像だけが含まれます。"],
@@ -60494,7 +60875,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function renderTools() {
     destroyWithin($8("toolGrid")), $8("toolGrid").replaceChildren();
     let query = state2.query.trim().toLocaleLowerCase(), filtered = visibleTools.filter((tool) => (state2.category === "all" || tool.category === state2.category) && [t(tool.titleKey), t(tool.descriptionKey), tool.id, tool.id === "images" ? "PNG JPG JPEG" : ""].join(" ").toLocaleLowerCase().includes(query));
-    filtered.forEach((tool) => drawTool(featureCard($8("toolGrid"), tool, openTool), tool));
+    filtered.forEach((tool) => featureCard($8("toolGrid"), tool, openTool, toolGraphics(tool)));
     let translationHit = hasModule("packs") && !!query && !filtered.length && ["翻譯", "翻訳", "translate", "translation", t("trans.open").toLowerCase()].some((k) => k.includes(query));
     $8("translateOpen").classList.toggle("search-match", translationHit), refreshDesk(state2.category, query, filtered.length + Number(translationHit)), $8("emptySearch").classList.toggle("hidden", filtered.length > 0 || translationHit);
   }
@@ -60504,16 +60885,21 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       $8("workTitle").textContent = t(tool.titleKey), $8("workDescription").textContent = t(tool.descriptionKey), $8("breadcrumb").textContent = w7("desk") + " / " + t(tool.titleKey);
     } else
       label4($8("toolsTitle"), state2.category), $8("breadcrumb").textContent = w7("desk") + " / " + w7(state2.category);
-    label4($8("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "selectImages" : "selectPdf", { format: officeFormat()?.toUpperCase() }), label4($8("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label4($8("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp");
+    setButtonLabel($8("uploadTitle"), officeFormat() ? "office.selectOffice" : currentTool()?.input === "html" ? "advanced.selectHtml" : isImages() ? "work.selectImages" : "work.selectPdf", { format: officeFormat()?.toUpperCase() }), label4($8("fileHint"), officeFormat() ? "office.officeHint" : currentTool()?.input === "html" ? "advanced.htmlHint" : isImages() ? "imageHint" : "pdfHint", { format: officeFormat()?.toUpperCase() }), label4($8("previewHelp"), state2.tool === "reorder" ? "reorderHelp" : ["extract", "delete"].includes(state2.tool) ? "selectHelp" : "sourceHelp");
     let previewHeading = state2.tool === "ocr" ? "ocrPreviewTitle" : currentTool()?.engine === "officeExport" ? "reverse.previewTitle" : "previewTitle";
     label4($8("previewTitle"), previewHeading);
   }
-  function showHome(category = "all") {
+  var catalogueScroll = 0;
+  function showHome(category = "all", restore2 = !1) {
     if (state2.busy || state2.loading) {
       notify(w7("busy"));
       return;
     }
-    resetFiles(), state2.tool = null, state2.category = category, $8("homeView").classList.remove("hidden"), $8("workspace").classList.add("hidden"), category === "all" && !state2.query && ($8("deskNav").scrollLeft = 0), updateHeadings(), renderTools(), window.scrollTo(0, 0);
+    let previous = state2.tool;
+    if (resetFiles(), state2.tool = null, state2.category = category, $8("homeView").classList.remove("hidden"), $8("workspace").classList.add("hidden"), category === "all" && !state2.query && ($8("deskNav").scrollLeft = 0), updateHeadings(), renderTools(), restore2 && previous) {
+      let target = Array.from($8("toolGrid").children).find((node4) => node4.dataset.tool === previous);
+      window.scrollTo(0, catalogueScroll), target?.focus({ preventScroll: !0 }), target?.scrollIntoView({ block: "nearest" });
+    } else (previous || category === "all") && window.scrollTo(0, 0);
   }
   function renderSettings(values = {}) {
     let extraFields = state2.tool === "forms" ? editableFields().map((field3, index) => ({
@@ -60542,7 +60928,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       notify(w7("busy"));
       return;
     }
-    resetFiles(), state2.tool = id2, state2.options = {}, explicitOcrScale = !1, $8("homeView").classList.add("hidden"), $8("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), blocks.open(), $8("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", id2 === "scan" && ($8("fileInput").accept += ",video/*,.mp4,.webm,.mov"), $8("fileInput").multiple = !!currentTool().multiple, scanner.open(id2 === "scan"), imageCuts.render(), setButtonLabel($8("runBtn"), id2 === "scan" ? "scan.output" : "work.generate"), $8("reverseBtn").classList.toggle("hidden", id2 !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0);
+    catalogueScroll = window.scrollY, resetFiles(), state2.tool = id2, state2.options = {}, explicitOcrScale = !1, $8("homeView").classList.add("hidden"), $8("workspace").classList.remove("hidden"), renderSettings(), updateHeadings(), blocks.open(), $8("fileInput").accept = officeFormat() ? "." + officeFormat() : currentTool().input === "html" ? ".html,.htm,text/html" : isImages() ? ".png,.jpg,.jpeg,image/png,image/jpeg" : ".pdf,application/pdf", id2 === "scan" && ($8("fileInput").accept += ",video/*,.mp4,.webm,.mov"), $8("fileInput").multiple = !!currentTool().multiple, scanner.open(id2 === "scan"), imageCuts.render(), setButtonLabel($8("runBtn"), id2 === "scan" ? "scan.output" : "work.generate"), $8("reverseBtn").classList.toggle("hidden", id2 !== "reorder"), status(isExplicit() ? explicitHint() : "startHint"), window.scrollTo(0, 0), $8("workTitle").tabIndex = -1, $8("workTitle").focus({ preventScroll: !0 });
   }
   async function addFiles(incoming, replaceId = null) {
     if (state2.busy || state2.loading || !state2.tool) return;
@@ -60983,7 +61369,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function mountSearch() {
     destroyWithin($8("searchControl")), $8("searchControl").replaceChildren(), searchControl = mountComponent("TextInput", $8("searchControl"), { type: "search", value: state2.query, placeholder: w7("search"), enableSecurity: !1, onChange: (value2) => {
       state2.query = value2, renderTools();
-    } }), searchControl.input.id = "toolSearch", searchControl.input.setAttribute("aria-label", w7("search"));
+    } }), searchControl.input.id = "toolSearch", searchControl.input.setAttribute("aria-keyshortcuts", "/ Control+k Meta+k"), searchControl.input.setAttribute("aria-label", w7("find"));
   }
   function applyTheme(theme3) {
     document.documentElement.dataset.theme = theme3, setButtonLabel($8("themeBtn"), theme3 === "dark" ? "work.light" : "work.dark"), $8("themeBtn").setAttribute("aria-pressed", String(theme3 === "dark"));
@@ -61001,7 +61387,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   $8("homeBtn").onclick = () => {
     !state2.busy && !state2.loading && (state2.query = "", mountSearch()), showHome();
   };
-  $8("backBtn").onclick = () => showHome();
+  $8("backBtn").onclick = () => showHome(state2.category, !0);
   document.querySelector(".brand").onclick = (event) => {
     event.preventDefault(), showHome();
   };
@@ -61097,7 +61483,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   };
   initPrivacy();
-  initWorkroom();
+  initWorkroom(currentTool);
   initDesk();
   window.addEventListener("beforeunload", (event) => {
     (state2.busy || state2.loading || state2.results.length) && (event.preventDefault(), event.returnValue = "");

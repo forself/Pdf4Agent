@@ -1,106 +1,156 @@
-/* Portable projects live in the same translator dialog as the active PDF. */
-#mtProjectBar {margin-bottom:16px;border-bottom:1px solid var(--cl-border-light);padding-bottom:12px}
+/* Project controls sit beside the text editor when there is room.
+   A PDF preview keeps the full width for its pages and inspector. */
+#mtProjectBar {
+  min-width:0;
+  background:var(--panel-wash);
+  margin-top:var(--panel-space);
+  padding:var(--panel-space);
+  border-radius:var(--cl-radius-lg);
+}
 #mtProjectBar small,#mtShelf small,#mtEntryHint,#mtSkip,#mtSuggestions small {
-  display:block;color:var(--cl-text-secondary);font-size:var(--cl-font-size-md);line-height:1.55;margin:6px 0;overflow-wrap:anywhere
+  display:block;
+  color:var(--cl-text-secondary);
+  font-size:var(--cl-font-size-lg);
+  line-height:1.6;
+  margin:var(--cl-space-md) 0;
 }
-#mtProjectBar small {margin-bottom:0}
 #mtProjectBar [data-mt=library] {margin-inline-start:auto}
-#mtLibraryCount {font-size:var(--cl-font-size-md);color:var(--cl-primary)}
-#mtProjectBar [data-mt=saveProject]:enabled,#translationDialog #mtLibrary [aria-pressed=true],#translationDialog [data-mt=remember] {
-  color:var(--cl-primary);background:var(--cl-primary-light);border-color:var(--cl-primary)
+#mtProjectBar #mtProjectNote {
+  display:block;
+  padding-top:var(--cl-space-xl);
+  margin:var(--cl-space-xl) 0 0;
+  border-top:var(--panel-line);
 }
-#translationDialog [data-mt=applyMatches],#translationDialog [data-mt=replaceProject] {
-  background:var(--cl-primary);color:var(--cl-bg)
+#mtLibraryCount {font-size:var(--cl-font-size-lg);color:var(--cl-primary)}
+#mtProjectName:not(:empty) {display:block;margin-top:var(--cl-space-lg);font-size:var(--cl-font-size-lg);font-weight:600}
+#mtProjectName:empty,#mtLibraryCount:empty {display:none}
+#translationDialog footer [data-mt=preview] {margin-inline-start:auto}
+#mtProjectBar .mt-storage {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:var(--cl-space-md) var(--panel-space);
+  margin-top:var(--cl-space-xl);
 }
-#mtLibrary h3,#mtReplace h3,#mtLibrary h4 {font-size:var(--cl-font-size-xl);line-height:1.4;margin:0 0 5px}
+#mtProjectBar .mt-storage [data-mt] {color:var(--cl-primary)}
+#mtProjectBar [data-mt=recovery] {margin-inline-start:auto;border-color:var(--cl-primary)}
+#mtProjectBar #mtAutoState {flex:1 1 13rem;margin:0}
+#mtProjectBar #mtAutoState[data-state=ready] {color:var(--cl-primary)}
+#mtProjectBar [data-mt=saveProject]:enabled,
+#mtProjectBar [data-mt=protection][aria-pressed=true],
+#translationDialog #mtLibrary [aria-pressed=true],
+#translationDialog [data-mt=remember] {
+  color:var(--cl-primary);
+  background:var(--cl-primary-light);
+  border-color:var(--cl-primary);
+}
+@media (min-width:985px) {
+  #translationDialog .mt-body:has(#mtEdit:not([hidden])):has(#mtProjectBar:not([hidden])) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) clamp(15rem,24%,18rem);
+    gap:var(--panel-gutter);
+  }
+  #mtEdit:not([hidden]) ~ #mtProjectBar {margin:0}
+  #mtEdit:not([hidden]) ~ #mtProjectBar :is(.mt-actions,.mt-storage) {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:var(--cl-space-lg);
+  }
+  #mtEdit:not([hidden]) ~ #mtProjectBar [data-mt] {width:100%;margin:0}
+  #mtEdit:not([hidden]) ~ #mtProjectBar .mt-storage {
+    border-top:var(--panel-line);
+    margin-top:var(--panel-space);
+    padding-top:var(--panel-space);
+  }
+}
+
+/* Dictionary search and editor. */
+#mtLibrary h3,#mtReplace h3,#mtVault h3,#mtLibrary h4 {
+  font-size:var(--cl-font-size-2xl);
+  line-height:1.4;
+  margin:0 0 var(--cl-space-md);
+}
 #mtLibrary h4 {font-size:var(--cl-font-size-xl)}
-#mtLibrary p {font-size:var(--cl-font-size-lg);margin:6px 0}
-#mtReplace p,#mtLibraryRoute,#mtMatchCount {overflow-wrap:anywhere}
+#mtLibrary p {font-size:var(--cl-font-size-lg);margin:var(--cl-space-md) 0}
 #mtLibraryRoute,#mtMatchCount {color:var(--cl-primary);font-weight:600}
-#mtMemoryBar:not(:has(button:not([hidden]))) {display:none}
-#mtMemoryBar {margin-top:10px}
-#mtRemember label,#mtIncludeEdited label {display:flex;align-items:center;gap:8px;min-height:44px;font-size:var(--cl-font-size-lg)}
-#mtLibraryWorkspace {display:grid;grid-template-columns:minmax(0,37fr) minmax(0,63fr);gap:22px;margin-top:12px}
-#mtShelf,#mtTermEditor,#mtSuggestions {min-width:0;scroll-margin:76px 0 110px}
-#mtShelf {padding-inline-end:18px;border-inline-end:1px solid var(--cl-border-light)}
+/* Suggestions work independently of the action that saves a new memory. */
+#mtMemoryBar:not(:has(> :not([hidden]))) {display:none}
+#mtMemoryBar {margin-top:var(--cl-space-xl)}
+#mtLibraryWorkspace {
+  display:grid;
+  grid-template-columns:minmax(0,37fr) minmax(0,63fr);
+  gap:var(--panel-gutter);
+  margin-top:var(--cl-space-xl);
+}
+#mtShelf,#mtTermEditor,#mtSuggestions {min-width:0;scroll-margin-block:var(--panel-space)}
+#mtShelf {
+  padding:var(--panel-space);
+  background:var(--panel-wash);
+  border-radius:var(--cl-radius-lg);
+}
 #mtEntries {max-height:44dvh;overflow-y:auto}
 #mtSuggestions {width:100%}
 #mtSuggestions small {margin-top:0}
 #mtEntries [data-entry],#mtSuggestions [data-entry],#mtMatches [data-match] {
-  display:grid;grid-template-columns:auto minmax(0,1fr);width:100%;min-width:0;max-width:100%;
-  text-align:start;align-items:center;gap:10px;min-height:44px;height:auto;
-  padding:8px 4px;border:0;border-bottom:1px solid var(--cl-border-light);border-radius:0;
-  background:transparent;color:var(--cl-text);line-height:1.5;white-space:normal;font-size:var(--cl-font-size-lg)
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr);
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  text-align:start;
+  align-items:center;
+  gap:var(--cl-space-xl);
+  min-height:var(--panel-target);
+  height:auto;
+  padding:var(--cl-space-lg) var(--cl-space-sm);
+  border:0;
+  border-bottom:var(--panel-line);
+  border-radius:0;
+  background:transparent;
+  color:var(--cl-text);
+  line-height:1.5;
+  white-space:normal;
+  font-size:var(--cl-font-size-lg);
 }
 #translationDialog [data-entry] span,#mtMatches strong {font-size:var(--cl-font-size-md);color:var(--cl-primary)}
 #translationDialog [data-entry]:is(:hover,:focus-visible) {background:var(--cl-primary-light)}
-#translationDialog [data-entry] bdi,#mtMatches bdi {overflow-wrap:anywhere;white-space:pre-wrap}
-#mtFilter input {min-height:42px}
-#mtFilter {margin:10px 0}
-#mtLibrary .mt-fields {display:grid;gap:10px;margin:10px 0}
+#translationDialog [data-entry] bdi,#mtMatches bdi,#mtMatches details p {white-space:pre-wrap}
+#mtFilter {margin:var(--cl-space-xl) 0}
+#mtLibrary .mt-fields {display:grid;gap:var(--cl-space-xl);margin:var(--cl-space-xl) 0}
 #mtLibrary .mt-fields label {font-size:var(--cl-font-size-lg);font-weight:600}
-#mtLibrary .mt-fields textarea {height:68px;--cl-textarea-line-height:1.45}
-#mtBatch {margin-top:14px;padding-top:14px;border-top:1px solid var(--cl-border-light)}
-#mtMatches {max-height:32dvh;overflow:auto;margin:8px 0 12px}
-#mtMatchCount {scroll-margin:80px 0 190px}
+#mtLibrary .mt-fields textarea {height:5rem;--cl-textarea-line-height:1.5}
+#mtBatch {margin-top:var(--panel-space);padding-top:var(--panel-space);border-top:var(--panel-line)}
+#mtMatches {max-height:32dvh;overflow:auto;margin:var(--cl-space-lg) 0 var(--cl-space-xl)}
+#mtMatchCount {scroll-margin-block:var(--panel-space) 7rem}
 #mtMatchCount:empty,#mtSkip:empty,#mtMatches:empty {display:none}
-#translationDialog #mtLibrary [data-mt=deleteEntry] {color:var(--cl-danger)}
-#translationDialog:has(#mtLibrary:not([hidden])) footer:has(#mtStatus:empty):has(#mtProgress[hidden]),
-#translationDialog:has(#mtReplace:not([hidden])) footer:has(#mtStatus:empty):has(#mtProgress[hidden]) {display:none}
-@media (max-width:760px) {
-  #mtLibraryWorkspace {grid-template-columns:minmax(0,1fr);gap:14px}
-  #mtShelf {padding:0 0 12px;border:0;border-bottom:1px solid var(--cl-border-light)}
-  #mtEntries {max-height:23dvh}
-  #mtProjectBar [data-mt=library] {margin-inline-start:0}
-  #mtProjectBar .mt-actions [data-mt] {font-size:var(--cl-font-size-md);flex:1 1 auto;padding:5px 7px}
-  #mtLibrary .mt-actions [data-mt] {padding-inline:9px}
-  #mtMatches [data-match] {grid-template-columns:minmax(0,1fr);gap:1px}
-}
-#mtMatches details {min-width:0;overflow-wrap:anywhere}
-#mtMatches summary {cursor:pointer}
-#mtMatches details p {white-space:pre-wrap}
+#mtMatches details {min-width:0}
 #mtMatches details p:last-child {color:var(--cl-primary)}
-#mtProjectName:not(:empty) {display:block;margin-top:8px;font-size:var(--cl-font-size-lg);font-weight:600;overflow-wrap:anywhere}
-#mtProjectName:empty {display:none}
-#translationDialog footer [data-mt=preview] {margin-inline-start:auto}
+#translationDialog:has(:is(#mtLibrary,#mtReplace,#mtVault):not([hidden])) footer:has(#mtStatus:empty):has(#mtProgress[hidden]) {display:none}
 
-#mtProjectBar .mt-storage {
-  display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;margin-top:6px
-}
-#mtProjectBar .mt-storage [data-mt] {font-size:var(--cl-font-size-lg);color:var(--cl-primary)}
-#mtProjectBar [data-mt=protection] {padding-inline:8px;border-color:transparent;background:transparent}
-#mtProjectBar [data-mt=protection][aria-pressed=true] {background:var(--cl-primary-light)}
-#mtProjectBar [data-mt=recovery] {margin-inline-start:auto;border-color:var(--cl-primary)}
-#mtAutosave label {display:flex;align-items:center;gap:6px;font-size:var(--cl-font-size-lg);min-height:44px}
-#mtProjectBar #mtAutoState {flex:1 1 200px;margin:0}
-#mtProjectBar #mtAutoState[data-state=ready] {color:var(--cl-primary)}
-#mtProjectBar #mtProjectNote {margin-top:3px}
-#mtVault {max-width:660px;margin:8px auto;padding-block:4px 18px}
-#mtVault h3 {font-size:var(--cl-font-size-2xl);line-height:1.4;margin:0}
-#mtVaultInfo {color:var(--cl-text-secondary);font-size:var(--cl-font-size-xl);line-height:1.7;margin:10px 0 20px}
-#mtVault .mt-passwords {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px}
-#mtCredentials label {display:block;font-weight:600;font-size:var(--cl-font-size-lg);margin-bottom:6px}
-#mtCredentials input {--cl-input-font-size:var(--cl-font-size-2xl);--cl-input-height:46px;letter-spacing:.08em}
-#mtVaultActions {margin-top:22px}
-#mtVault #mtPasswordError {margin:12px 0;font-size:var(--cl-font-size-lg)}
-#mtVault :is([data-mt=unlockProject],[data-mt=applyPassword]){
-  color:var(--cl-bg);background:var(--cl-primary);border-color:var(--cl-primary)
-}
-#mtVault [data-mt=removePassword]{margin-inline-start:auto}
-#mtVault :is([data-mt=removePassword],[data-mt=deleteDraft],[data-mt^=confirm]),#mtPasswordError,
-#mtProjectBar #mtAutoState:is([data-state=error],[data-state=conflict],[data-state=unavailable]){
-  color:var(--cl-danger)
-}
-#mtDraftList>div {display:flex;flex-wrap:wrap;gap:5px 12px;align-items:center;padding:12px 0;border-top:1px solid var(--cl-border-light)}
+/* Protection, recovery and destructive actions. */
+#translationDialog:has(:is(#mtReplace,#mtVault):not([hidden])) {width:min(45rem,96vw)}
+#mtVaultInfo {color:var(--cl-text-secondary);font-size:var(--cl-font-size-xl);line-height:1.7;margin:var(--cl-space-xl) 0 var(--panel-space)}
+#mtVault .mt-passwords {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(15rem,100%),1fr));gap:var(--panel-space)}
+#mtCredentials label {display:block;font-weight:600;font-size:var(--cl-font-size-lg);margin-bottom:var(--cl-space-md)}
+#mtCredentials input {--cl-input-font-size:var(--cl-font-size-2xl);letter-spacing:.08em}
+#mtVaultActions {margin-top:var(--panel-gutter)}
+#mtVault #mtPasswordError {margin:var(--cl-space-xl) 0;font-size:var(--cl-font-size-lg)}
+#mtVault [data-mt=removePassword] {margin-inline-start:auto}
+#mtVault :is([data-mt=removePassword],[data-mt=deleteDraft],[data-mt^=confirm]),
+#translationDialog #mtLibrary [data-mt=deleteEntry],#mtPasswordError,
+#mtProjectBar #mtAutoState:is([data-state=error],[data-state=conflict],[data-state=unavailable]) {color:var(--cl-danger)}
+#mtDraftList > div {display:flex;flex-wrap:wrap;gap:var(--cl-space-md) var(--cl-space-xl);align-items:center;padding:var(--cl-space-xl) 0;border-top:var(--panel-line)}
 #mtDraftList strong {font-size:var(--cl-font-size-xl)}
 #mtDraftList small {margin-inline-end:auto}
-#translationDialog:has(#mtVault:not([hidden])) footer:has(#mtStatus:empty):has(#mtProgress[hidden]) {display:none}
-@media (max-width:650px){
-  #mtProjectBar .mt-storage {gap:3px 9px}
+@media (max-width:760px) {
+  #mtLibraryWorkspace {grid-template-columns:minmax(0,1fr);gap:var(--panel-space)}
+  #mtShelf,#mtProjectBar {padding:var(--cl-space-xl)}
+  #mtEntries {max-height:23dvh}
+  #mtProjectBar [data-mt=library],#mtVault [data-mt=removePassword] {margin-inline-start:0}
+  #mtProjectBar .mt-actions [data-mt],#mtLibrary .mt-actions [data-mt],#mtVaultActions [data-mt] {flex:1 1 auto}
+  #mtMatches [data-match] {grid-template-columns:minmax(0,1fr);gap:var(--cl-space-xs)}
+  #mtProjectBar .mt-storage {gap:var(--cl-space-xs) var(--cl-space-lg)}
   #mtProjectBar #mtAutoState {order:4;flex:1 0 100%}
-  #mtProjectBar .mt-storage [data-mt] {font-size:var(--cl-font-size-md);padding-inline:7px}
-  #mtProjectBar #mtAutosave label {font-size:var(--cl-font-size-md)}
   #mtDraftList strong {width:100%}
-  #mtVault {padding:0}
-  #mtVault [data-mt=removePassword]{margin-inline-start:0}
+  #translationDialog:has(:is(#mtReplace,#mtVault):not([hidden])) {width:100%}
 }

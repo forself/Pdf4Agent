@@ -1,179 +1,121 @@
-/* Batch editor and dictionary share the Bricks4Agent control sizing contract. */
-:is(#flowDialog,.personal-dialog) {
-  --cl-input-height:46px;
+/* Shared shell for the Bricks4Agent native dialogs. Keep document canvas
+   controls out of button layout rules: their bounds come from the PDF. */
+:where(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog)[open] {
+  --panel-space:calc(var(--cl-space-lg) * 2);
+  --panel-gutter:clamp(var(--panel-space),2.4vw,calc(var(--cl-space-xl) * 2));
+  --panel-inset:var(--cl-space-xl) var(--panel-gutter);
+  --panel-line:1px solid var(--cl-border-light);
+  --panel-wash:color-mix(in srgb,var(--cl-primary) 5%,var(--cl-bg));
+  --cl-button-min-height:var(--desk-target);
+  --panel-target:var(--cl-button-min-height);
+  --cl-border:color-mix(in srgb,var(--cl-border-light),var(--cl-text-secondary) 24%);
+  --cl-input-height:var(--panel-target);
   --cl-input-font-size:var(--cl-font-size-xl);
-  --cl-border:color-mix(in srgb,var(--cl-border-light),var(--cl-text-secondary) 22%);
-  --form-gap:clamp(16px,2vw,26px);
+  --cl-button-radius:var(--cl-radius-lg);
+  --cl-control-radius:var(--cl-radius-lg);
   font-size:var(--cl-font-size-xl);
   line-height:1.55;
-  border:1px solid var(--cl-border-light);
-  border-radius:var(--cl-radius-xl);
   color:var(--cl-text);
-  box-shadow:var(--cl-shadow-lg);
+  background:var(--cl-bg);
+  border:var(--panel-line);
+  border-radius:var(--cl-radius-xl);
+  box-shadow:var(--cl-shadow-md);
   overflow-wrap:anywhere;
+  overscroll-behavior:contain;
 }
-
-:is(#flowDialog,.personal-dialog)::backdrop {background:var(--cl-bg-overlay)}
-:is(#flowDialog,.personal-dialog) [data-bricks-mounted=BasicButton] {
-  min-width:44px;
-  line-height:1.35;
-  font-weight:550;
+body:has(dialog[open]) {overflow:hidden}
+:is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog)::backdrop {background:var(--cl-bg-overlay)}
+:is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) h2 {
+  min-width:0;
+  margin:0;
+  font-size:var(--cl-font-size-3xl);
+  font-weight:700;
+  line-height:1.3;
+  text-wrap:balance;
 }
-:is(#flowDialog,.personal-dialog) [data-bricks-mounted=BasicButton]:is(.flow-primary,#personalRemember,#personalApply,[aria-pressed=true]):not([data-flow=step]) {
-  border-color:transparent;
+:is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) :is(summary,[data-bricks-mounted=Checkbox]) {
+  min-height:var(--panel-target);
+}
+:is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) summary {
+  padding-block:var(--cl-space-lg);
+  cursor:pointer;
+}
+:is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) :is(summary:focus-visible,[data-bricks-mounted=NumberInput]:focus-within,[data-bricks-mounted=Checkbox]:focus-within,.flow-drop:focus-within) {
+  outline:2px solid var(--cl-border-focus);
+  outline-offset:var(--cl-space-xs);
+}
+:is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) :where([data-bricks-mounted=BasicButton]:not([data-zone])) {
+  min-height:var(--panel-target);
+  min-width:min(100%,var(--panel-target));
+  font-weight:600;
+  line-height:1.4;
+}
+:is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) :is(.flow-primary,#personalRemember,#personalApply,#privacyMode,[data-mt=run],[data-mt=save],[data-mt=applyRegion],[data-mt=applyMatches],[data-mt=replaceProject],[data-mt=applyPassword],[data-mt=unlockProject],[data-mt=storeEntry]) {
   background:var(--cl-primary);
   color:var(--cl-text-inverse);
-  font-weight:650;
-}
-:is(#flowDialog,.personal-dialog) [data-bricks-mounted=Checkbox] {min-height:44px}
-#flowDialog [data-bricks-mounted=NumberInput] button {min-width:44px}
-:is(#flowDialog,.personal-dialog) :is(.flow-title,.field-item-title) {
-  font-size:var(--cl-font-size-lg);font-weight:600;line-height:1.45;
-}
-:is(#flowDialog,.personal-dialog) :is(summary:focus-visible,[data-bricks-mounted=NumberInput]:focus-within,[data-bricks-mounted=Checkbox]:focus-within,.flow-drop:focus-within) {
-  outline:2px solid var(--cl-border-focus);
-  outline-offset:2px;
-}
-:is(#flowDialog,.personal-dialog) :is(.flow-tip,.personal-note,.field-editor .help) {
-  font-size:var(--cl-font-size-lg);
-  line-height:1.6;
-}
-:is(#flowDialog,.personal-dialog) :is(.flow-error,.personal-warning,.field-error) {color:var(--cl-danger)}
-:is(#flowDialog,.personal-dialog) h2 {font-size:var(--cl-font-size-3xl);font-weight:700;line-height:1.35}
-
-/* Keep the file, the step sequence and the selected step on the same canvas. */
-#flowDialog {width:min(1200px,96vw);background:var(--cl-bg-secondary)}
-#flowDialog :is(.flow-head,.flow-foot) {padding:14px var(--form-gap);background:var(--cl-bg)}
-#flowDialog .flow-head [data-bricks-mounted=BasicButton] {font-size:var(--cl-font-size-3xl);padding:4px}
-#flowDialog .flow-scroll {padding:18px var(--form-gap);scroll-padding-block:16px}
-#flowDialog .flow-plans {margin-bottom:8px}
-#flowDialog [data-flow=reset] {margin-inline-start:auto;background:transparent;border-color:transparent}
-#flowDialog .flow-inputs {
-  margin:16px 0;
-  padding:14px 16px;
-  border:1px dashed color-mix(in srgb,var(--cl-primary),var(--cl-border-light) 55%);
-  background:var(--cl-bg);
-}
-#flowDialog .flow-drop {border-radius:var(--cl-radius-pill);font-size:var(--cl-font-size-xl);padding:9px 16px}
-#flowDialog .flow-files {gap:14px}
-#flowDialog .flow-files .flow-tip {margin:0}
-#flowDialog .flow-files [data-bricks-mounted=BasicButton] {margin-inline-start:auto}
-#flowDialog .flow-file-list {gap:8px;max-height:152px}
-#flowDialog .flow-chip {gap:4px;flex-wrap:nowrap;padding-inline-start:12px}
-#flowDialog .flow-chip > span {min-width:0;max-width:320px}
-#flowDialog .flow-chip [data-bricks-mounted=BasicButton] {min-width:44px;min-height:44px;width:44px;flex:none;font-size:var(--cl-font-size-2xl)}
-#flowDialog .flow-layout {
-  grid-template-columns:clamp(295px,32%,370px) minmax(0,1fr);
-  align-items:stretch;
-  gap:0;
-  background:var(--cl-bg);
-  border:1px solid var(--cl-border-light);
-  border-radius:var(--cl-radius-xl);
-}
-#flowDialog .flow-panel {padding:var(--form-gap)}
-#flowDialog .flow-layout .flow-panel {background:none;border:0;border-radius:0}
-#flowDialog .flow-layout .flow-nav {padding:18px;border-inline-end:1px solid var(--cl-border-light)}
-#flowDialog h3 {font-size:var(--cl-font-size-xl);line-height:1.4}
-#flowDialog .flow-nav > .flow-tip {margin:6px 0 14px}
-#flowDialog .flow-row {
-  grid-template-columns:minmax(0,1fr) repeat(3,44px);
-  gap:0;
-  margin:4px 0;
-  padding:3px 2px 3px 10px;
   border-color:transparent;
-  font-variant-numeric:tabular-nums;
 }
-#flowDialog .flow-row.chosen {background:var(--cl-primary-light);color:var(--cl-primary);border-color:var(--cl-primary)}
-#flowDialog .flow-row [data-bricks-mounted=BasicButton] {
-  min-height:44px;
-  border:0;
-  padding:4px 2px;
-  background:transparent;
-  color:inherit;
+:is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) :is([data-flow=close],[data-mt=close],#privacyClose,#closeHelpBtn,.personal-row:first-child > [data-bricks-mounted=BasicButton]) {
+  color:var(--cl-primary);
+  border-color:transparent;
+  background:var(--panel-wash);
 }
-#flowDialog .flow-row [data-flow=step] {font-weight:650;text-align:left;justify-content:flex-start;white-space:pre-wrap}
-#flowDialog .flow-row [data-bricks-mounted=BasicButton]:not([data-flow=step]) {font-size:var(--cl-font-size-2xl)}
-#flowDialog .flow-archive {padding:4px 0 16px 12px;margin:6px 0 16px;border-bottom:1px solid var(--cl-border-light)}
-#flowDialog .flow-nav .flow-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-#flowDialog .flow-nav .flow-actions [data-bricks-mounted=BasicButton] {padding-inline:7px}
-#flowDialog .flow-detail > .flow-heading {margin-bottom:8px}
-#flowDialog .flow-id {background:var(--cl-primary-light);color:var(--cl-primary);font-variant-numeric:tabular-nums}
-#flowDialog .flow-settings {grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));align-items:end;gap:0 16px}
-#flowDialog .flow-detail .flow-link {display:inline-flex;min-height:44px;align-items:center}
-#flowDialog .flow-scroll > .flow-tip:last-child {margin:12px 0 4px}
-#flowDialog .flow-notices {color:var(--cl-text-secondary);font-size:var(--cl-font-size-lg)}
-#flowDialog .flow-foot .flow-primary {min-width:144px;min-height:46px}
-#flowDialog .flow-info summary {min-height:44px;padding-block:8px}
-#flowDialog .flow-table th {color:var(--cl-primary)}
-#flowDialog .flow-entries {line-height:1.65}
-#flowDialog .field-editor {padding:6px 0;gap:12px}
-#flowDialog .field-top {gap:14px}
-#flowDialog .field-preview:not(:empty) {background:var(--cl-bg-secondary);padding:14px;border-radius:var(--cl-radius-xl)}
-#flowDialog [data-field-action="fitWidth"][aria-pressed="true"] {background:var(--cl-primary-light);color:var(--cl-primary);border-color:currentColor}
-#flowDialog .field-board {outline-color:var(--cl-border-light);box-shadow:var(--cl-shadow-sm)}
-#flowDialog .field-results {border-radius:var(--cl-radius-pill)}
 
-.personal-dialog {background:var(--cl-bg);width:min(620px,calc(100% - 24px));padding:var(--form-gap)}
-.personal-dialog > .personal-row:first-child {
-  padding-bottom:14px;
-  border-bottom:1px solid var(--cl-border-light);
+/* Keep the dismissal control reachable in tall, single-column dialogs. */
+:is(#privacyDialog,#helpDialog,.personal-dialog) {
+  width:min(40rem,96vw);
+  max-width:none;
+  max-height:92vh;
+  max-height:92dvh;
+  padding:0 var(--panel-gutter) var(--panel-gutter);
+  scroll-padding-block:calc(var(--panel-target) + var(--panel-space) * 2) var(--panel-space);
 }
-.personal-dialog .personal-row {gap:8px;margin:14px 0}
-.personal-dialog .personal-add {padding:16px 0 10px;margin:16px 0;border-block:1px solid var(--cl-border-light)}
-.personal-dialog .personal-grid {gap:14px}
-.personal-dialog .personal-note {margin:6px 0}
-.personal-dialog .personal-list {font-variant-numeric:tabular-nums}
-.personal-dialog .personal-list .personal-row {margin-bottom:0}
-.personal-dialog .personal-entry small {font-size:var(--cl-font-size-md)}
-.personal-dialog #personalClear {margin-inline-start:auto}
-.personal-dialog :is(#personalClear,[data-personal-remove]):enabled {color:var(--cl-danger)}
-.personal-dialog .personal-letters [data-bricks-mounted=BasicButton] {padding-inline:8px}
-
+:is(#privacyDialog,#helpDialog,.personal-dialog) > :is(.privacy-head,.section-title,.personal-row):first-child {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:var(--cl-space-lg);
+  position:sticky;
+  inset-block-start:0;
+  z-index:5;
+  background:var(--cl-bg);
+  border-bottom:var(--panel-line);
+  margin:0 calc(-1 * var(--panel-gutter)) var(--panel-space);
+  padding:var(--panel-inset);
+}
+#helpDialog p {
+  margin:0;
+  font-size:var(--cl-font-size-xl);
+  line-height:1.75;
+  text-wrap:pretty;
+}
+#helpDialog p + p {
+  margin-top:var(--panel-space);
+  padding-top:var(--panel-space);
+  border-top:var(--panel-line);
+}
+#helpDialog p:first-of-type {color:var(--cl-primary);font-weight:600}
 @media (hover:hover) {
-  :is(#flowDialog,.personal-dialog) :is([data-bricks-mounted=BasicButton]:not(:disabled),.flow-drop):hover {
-    border-color:var(--cl-primary);
-    transform:translateY(-1px);
+  :is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) :is([data-bricks-mounted=BasicButton]:not([data-zone]):enabled,.flow-drop):hover {
+    border-color:var(--cl-border-focus);
   }
-  #flowDialog .flow-row:not(.chosen):hover {background:var(--cl-bg-secondary)}
-  #flowDialog .flow-row [data-bricks-mounted=BasicButton]:not([data-flow=step]):enabled:hover {background:var(--cl-bg)}
-  #flowDialog :is([data-flow=reset],[data-flow=remove],[data-flow=remove-file]):enabled:hover {color:var(--cl-danger)}
+  :is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) :is(.flow-primary,#personalRemember,#personalApply,#privacyMode,[data-mt=run],[data-mt=save],[data-mt=applyRegion],[data-mt=storeEntry]):enabled:hover {
+    background:color-mix(in srgb,var(--cl-primary),var(--cl-text) 16%);
+  }
 }
-:is(#flowDialog,.personal-dialog) :is([data-bricks-mounted=BasicButton]:enabled,.flow-drop):active {transform:translateY(1px)}
-@media (max-width:960px) {
-  #flowDialog .flow-layout .flow-nav {padding:14px}
-  #flowDialog .flow-plans [data-bricks-mounted=BasicButton] {padding-inline:10px}
+@media (prefers-reduced-motion:no-preference) {
+  :is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) :is([data-bricks-mounted=BasicButton]:not([data-zone]):enabled,.flow-drop):active {
+    transform:translateY(1px);
+  }
 }
 @media (max-width:760px) {
-  #flowDialog {width:100%;border:0;border-radius:0;--form-gap:14px}
-  #flowDialog .flow-head {padding-block:max(9px,env(safe-area-inset-top)) 9px;gap:8px}
-  #flowDialog .flow-head h2 {flex:1;min-width:0;font-size:var(--cl-font-size-xl)}
-  #flowDialog .flow-language {width:108px}
-  #flowDialog .flow-plans {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  #flowDialog .flow-plans [data-bricks-mounted=BasicButton] {padding-inline:6px;margin-inline:0}
-  #flowDialog .flow-plans [data-bricks-mounted=BasicButton]:only-child {grid-column:1/-1}
-  #flowDialog .flow-scroll {padding-block:12px}
-  #flowDialog .flow-inputs {padding:12px;margin:12px 0}
-  #flowDialog .flow-files {gap:8px}
-  #flowDialog .flow-layout {grid-template-columns:minmax(0,1fr)}
-  #flowDialog .flow-layout .flow-nav {border-inline-end:0;border-bottom:1px solid var(--cl-border-light)}
-  #flowDialog .flow-row {margin:3px 0}
-  #flowDialog .flow-nav > .flow-tip {margin:4px 0 8px}
-  #flowDialog .flow-archive {margin:4px 0 10px;padding-block:4px 10px}
-  #flowDialog .field-preview:not(:empty) {padding:10px}
-  #flowDialog .flow-foot {padding-block:8px max(10px,env(safe-area-inset-bottom))}
-  #flowDialog .flow-foot [data-bricks-mounted=BasicButton] {flex:1 1 auto;padding-inline:9px}
-  #flowDialog .flow-foot .flow-primary {min-width:0}
-  #flowDialog .flow-log .flow-primary {width:100%}
-  .personal-dialog .personal-row:has(#personalImport) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .personal-dialog #personalClear {grid-column:1/-1;margin:0}
-  .personal-dialog [data-bricks-mounted=BasicButton] {padding-inline:10px}
-  .personal-dialog :is(#personalRemember,#personalApply) {width:100%}
-  .personal-dialog .personal-grid {gap:12px}
+  :where(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog)[open] {
+    --panel-gutter:var(--cl-space-xl);
+    --panel-inset:var(--cl-space-lg) var(--panel-gutter);
+  }
+  :is(#flowDialog,.personal-dialog,#translationDialog,#privacyDialog,#helpDialog) h2 {font-size:var(--cl-font-size-2xl)}
+  :is(#privacyDialog,#helpDialog,.personal-dialog) {max-height:96dvh;width:calc(100% - var(--panel-space))}
 }
-@media (max-height:510px) {
-  #flowDialog[open] {display:block;overflow:auto;overscroll-behavior:contain}
-  #flowDialog .flow-scroll {overflow:visible}
-}
-@media (prefers-reduced-motion:reduce) {
-  :is(#flowDialog,.personal-dialog) :is(button,.flow-drop) {transition:none;transform:none}
+@media (max-height:400px) {
+  :is(#privacyDialog,#helpDialog,.personal-dialog) > :is(.privacy-head,.section-title,.personal-row):first-child {position:static}
 }

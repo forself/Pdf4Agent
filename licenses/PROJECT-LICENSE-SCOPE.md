@@ -2,7 +2,7 @@
 
 根目錄 [LICENSE](../LICENSE) 的 MIT 適用於本次發行的 Pdf4Agent 原創程式、原創文件、原創測試素材，以及專案擁有者有權授權且在本次發行隨附的 Bricks4Agent 原創程式碼與修正。專案擁有者明確表示 Bricks4Agent 是自己的專案，並授權本次新專案採 MIT。
 
-這是本次發行的授權範圍，不宣稱 [Bricks4Agent 上游整個專案](https://github.com/forself/Bricks4Agent) 已採 MIT。固定來源提交 `2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a` 的根目錄及 browser package 未附 LICENSE 或 license 欄位；本次授權依據是專案擁有者對其自有程式的指示，不能據此授權不屬於他的內容。未包含的來源檔案不在此次授權範圍。
+這是本次發行的授權範圍，不宣稱 [Bricks4Agent 上游整個專案](https://github.com/forself/Bricks4Agent) 已採 MIT。固定來源提交 `0420b3d591e5db1d57f0452f74f56726f21326d0` 的根目錄及 browser package 未附 LICENSE 或 license 欄位；本次授權依據是專案擁有者對其自有程式的指示，不能據此授權不屬於他的內容。未包含的來源檔案不在此次授權範圍。
 
 以下內容保留各自的原授權，不會因根目錄 LICENSE 改採 MIT：
 

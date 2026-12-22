@@ -210,8 +210,15 @@ const tested = release.files.map(e=>e.path).filter(f=>f==='index.html'||/^(?:por
 const testedHash = createHash('sha256');
 for (const f of tested) testedHash.update(f).update(Buffer.from([0])).update(await bytes(f));
 const runtimeHash=testedHash.digest('hex');
-for (const reportFile of ['tests/file-ui-report.json','tests/file-edge-ui-report.json']) {
+for (const reportFile of ['tests/file-ui-report.json','tests/file-edge-ui-report.json','tests/file-mobile-ui-report.json','tests/file-mobile-edge-ui-report.json']) {
   const direct=await json(reportFile);
+  const phone=reportFile.includes('-mobile-');
+  if (direct.browser?.channel!==(reportFile.includes('-edge-')?'msedge':'chrome') || direct.device?.mobile!==phone)
+    throw Error('Wrong device or browser report: '+reportFile);
+  if (phone && (!direct.device.hasTouch || direct.device.width!==390 || direct.device.height!==844 ||
+      direct.cases.some(c=>!(c.taps>=4)) || !direct.checks.some(c=>c.id==='phone-touch-layout-and-merge' &&
+        c.pass && ['uploadPanel','previewPanel','workOptions','resultPanel'].every(id=>c.sections?.includes(id)))))
+    throw Error('Incomplete phone touch coverage: '+reportFile);
   if (!direct.pass || direct.version!==release.version || direct.entryProtocol!=='file:' || !direct.networkOffline ||
       direct.cases.length!==catalog.tools.length || catalog.tools.some(t=>!direct.cases.some(c=>c.tool===t.id && c.pass && c.outputs?.length)) ||
       direct.networkRequests.length || direct.pageErrors.length) throw Error('Incomplete offline file UI verification: '+reportFile);
@@ -220,12 +227,12 @@ for (const reportFile of ['tests/file-ui-report.json','tests/file-edge-ui-report
     if(!(stage?.controls>0 && stage.instances>0 && stage.types?.FileInput>0 && stage.types?.BasicButton>0))
       throw Error('Missing live Bricks4Agent component checks: '+tool.tool+' '+phase);
   }
-  for(const device of ['phone','desktop'])for(const panel of ['privacy','workflow','extraction','dictionary','translation']){
+  for(const device of (phone?['phone']:['phone','desktop']))for(const panel of ['privacy','workflow','extraction','dictionary','translation']){
     if(!direct.checks.some(c=>c.id===device+'-'+panel+'-bricks' && c.pass && c.bricks?.types.NativeDialog>0))
       throw Error('Missing dialog audit: '+device+' '+panel);
   }
   if(!direct.checks.some(c=>c.id==='attachment-download-only'&&c.pass))throw Error('Missing attachment isolation test.');
-  if(!direct.checks.some(c=>c.id==='desktop-dark-html'&&c.pass&&c.outputs?.length))throw Error('Missing dark theme HTML conversion test.');
+  if(!direct.checks.some(c=>c.id===(phone?'phone':'desktop')+'-dark-html'&&c.pass&&c.outputs?.length))throw Error('Missing dark theme HTML conversion test.');
   if(!direct.checks.some(c=>c.id==='unmounted-control-rejected'&&c.pass))throw Error('Missing counterfeit control test.');
   if (tested.length!==direct.testedAssets.count || runtimeHash!==direct.testedAssets.sha256) throw Error('ZIP portable assets differ from those tested: '+reportFile);
 }

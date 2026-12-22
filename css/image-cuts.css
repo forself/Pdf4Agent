@@ -1,12 +1,12 @@
 /* Cut positions are expressed in oriented source pixels. The image and guides
    share the same box even when a long screenshot is panned or zoomed. */
-#imageCuts {border-top:1px solid var(--cl-border-light);margin-top:14px;padding-top:9px;min-width:0}
+#imageCuts {border-top:var(--desk-rule);margin-top:14px;padding-top:9px;min-width:0}
 
 #imageCuts :is(.cut-head,.cut-nav,.cut-bar,.cut-row,#imageCutsAxes,#imageCutsTools,#imageCutsZoom,#imageCutsAdjust,#imageCutsArrows,#imageCutsStep) {
   display:flex;align-items:center;flex-wrap:wrap;gap:6px;min-width:0
 }
 #imageCuts :is(.cut-head,.cut-bar,.cut-row) {justify-content:space-between;gap:5px 10px}
-#imageCutsToggle label {display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:var(--cl-font-size-xl);font-weight:650}
+#imageCutsToggle label {display:flex;align-items:center;gap:8px;min-height:var(--desk-target);cursor:pointer;font-size:var(--cl-font-size-xl);font-weight:650}
 #imageCutsCount {font-size:var(--cl-font-size-md);color:var(--cl-text-secondary);line-height:1.5}
 #imageCuts:has(#imageCutsEnabled:checked) #imageCutsCount {color:var(--cl-primary);font-weight:600}
 #imageCuts #imageCutsNav {gap:10px;flex-wrap:nowrap;margin:6px 0 12px}
@@ -31,14 +31,14 @@
 #workspace #imageCuts [data-cut=delete] {color:var(--cl-danger)}
 
 #workspace #imageCuts [data-cut=detect] {
-  width:100%;min-height:44px;background:var(--cl-primary-light);
+  width:100%;min-height:var(--desk-target);background:var(--cl-primary-light);
   border-color:var(--cl-border-light);color:var(--cl-primary);font-weight:650
 }
 #workspace #imageCuts [data-cut=detect]:is(:hover,:focus-visible) {border-color:var(--cl-primary)}
 #imageCutsDetection {color:var(--cl-primary)}
 #imageCutsHint,#imageCutsDetection {line-height:1.55;margin:8px 0 10px}
 #imageCutsSurface {
-  overflow:auto;max-height:66vh;max-height:66dvh;background:var(--cl-bg-secondary);border:1px solid var(--cl-border-light);
+  overflow:auto;max-height:66vh;max-height:66dvh;background:var(--cl-bg-secondary);border:var(--desk-rule);
   border-radius:var(--cl-radius-lg);position:relative;scroll-behavior:auto;overscroll-behavior-inline:contain
 }
 #imageCutsStage {position:relative;margin:0 auto;isolation:isolate;cursor:crosshair;touch-action:pan-x pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
@@ -62,7 +62,7 @@
 }
 #imageCutsLines [data-cut-line=x]::before {inset:0 calc(50% - 1px)}
 #imageCutsLines i {
-  position:absolute;border:2px solid var(--cl-paper);box-shadow:var(--cl-shadow-sm);border-radius:var(--cl-radius-pill);
+  position:absolute;border:2px solid var(--cl-paper);box-shadow:var(--cl-shadow-sm);border-radius:var(--cl-radius-md);
   background:linear-gradient(var(--cl-paper),var(--cl-paper)) 50% 40% / 14px 1px no-repeat,
              linear-gradient(var(--cl-paper),var(--cl-paper)) 50% 62% / 14px 1px no-repeat,var(--cut-color);
   width:31px;height:17px
@@ -70,7 +70,7 @@
 #imageCutsLines [data-cut-line=y] i {right:8%}
 #imageCutsLines [data-cut-line=x] i {bottom:8%;transform:rotate(90deg)}
 #imageCutsLines [data-cut-line]:focus-visible {outline:2px dashed var(--cut-color);outline-offset:-3px}
-#imageCuts .cut-row {margin-top:8px;min-height:44px;font-size:var(--cl-font-size-lg)}
+#imageCuts .cut-row {margin-top:8px;min-height:var(--desk-target);font-size:var(--cl-font-size-lg)}
 #imageCutsZoom {margin-inline-start:auto;color:var(--cl-text-secondary)}
 #imageCutsScale {min-width:26px;text-align:center;font-variant-numeric:tabular-nums}
 #imageCuts #imageCutsStep {flex-wrap:nowrap;gap:3px}

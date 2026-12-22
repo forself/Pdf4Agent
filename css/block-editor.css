@@ -1,15 +1,14 @@
 /* A guide lives in the same scaling surface as the rendered output page. */
 
-#workspace[data-block-edit] :is(#sourcePanel,.work-shortcut),
+#workspace[data-block-edit] #sourcePanel,
 #workspace[data-block-edit] #toolOptions>:not([data-field=outputName]) {display:none}
-#workspace[data-block-edit] #dropzone:has(~#fileList .file-row) {min-height:92px;padding:10px}
 #workspace[data-block-edit] #dropzone:has(~#fileList .file-row) :is(.upload-icon,#fileHint) {display:none}
 #workspace #blockModes {width:max-content;max-width:100%;margin-bottom:18px}
 #workspace :is(.block-switch,.block-row,.block-buttons) {display:flex;align-items:center;min-width:0;flex-wrap:wrap;gap:6px}
 #workspace .block-row {justify-content:space-between;gap:4px 10px}
-#workspace .block-switch {padding:4px;background:var(--cl-bg-secondary);border:1px solid var(--cl-border-light);border-radius:var(--cl-radius-xl);flex-wrap:nowrap}
+#workspace .block-switch {padding:4px;background:var(--cl-bg-secondary);border:var(--desk-rule);border-radius:var(--cl-radius-lg);flex-wrap:nowrap}
 #workspace :is(#blockModes,#blockInspector,#blockToolbar) button {
-  touch-action:manipulation;justify-content:center;min-height:42px;min-width:42px;white-space:normal;
+  touch-action:manipulation;justify-content:center;min-height:var(--desk-target);min-width:var(--desk-target);white-space:normal;
   padding:7px 11px;border-radius:var(--cl-radius-lg);font-size:var(--cl-font-size-lg);line-height:1.4
 }
 #workspace :is(#blockModes,#blockInspector) .block-switch button,
@@ -50,20 +49,20 @@
 }
 #workspace #blockLayer [data-grip=move] {cursor:move;left:-6px;top:-14px}
 #workspace #blockLayer [data-grip=resize] {cursor:nwse-resize;right:-6px;bottom:-14px}
-#workspace #blockInspector {scroll-margin-top:12px;margin:0 0 16px;padding-bottom:14px;border-bottom:1px solid var(--cl-border-light);min-width:0;overflow-wrap:anywhere}
+#workspace #blockInspector {scroll-margin-top:var(--room-offset);margin:0 0 16px;padding-bottom:14px;border-bottom:var(--desk-rule);min-width:0;overflow-wrap:anywhere}
 #workspace #blockInspector .block-lead {font-weight:600;line-height:1.5;color:var(--cl-text);margin:0 0 8px}
 #workspace #blockInspector .block-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
 #workspace #blockInspector :is(.block-field,.block-detail,[data-bricks-mounted]) {min-width:0;max-width:100%}
 #workspace #blockInspector .block-label {display:block;margin:12px 0 6px;color:var(--cl-text);font-size:var(--cl-font-size-lg);font-weight:600}
-#workspace #blockInspector :is(input,textarea) {width:100%;max-width:100%;min-width:0;min-height:42px;font-size:var(--cl-font-size-xl);box-sizing:border-box}
+#workspace #blockInspector :is(input,textarea) {width:100%;max-width:100%;min-width:0;min-height:var(--desk-target);font-size:var(--cl-font-size-xl);box-sizing:border-box}
 #workspace #blockInspector textarea {min-height:90px;max-height:230px;resize:vertical}
-#workspace #blockInspector input[type=color] {border-radius:var(--cl-radius-md);border:1px solid var(--cl-border-light);background:var(--cl-bg);padding:4px;cursor:pointer}
+#workspace #blockInspector input[type=color] {border-radius:var(--cl-radius-md);border:var(--desk-rule);background:var(--cl-bg);padding:4px;cursor:pointer}
 #workspace #blockInspector input[type=file] {font-size:var(--cl-font-size-lg)}
 #workspace #blockInspector .block-filename {color:var(--cl-text-secondary);font-size:var(--cl-font-size-md)}
 #workspace #blockInspector summary {cursor:pointer;font-size:var(--cl-font-size-lg);line-height:1.5;padding:12px 0;color:var(--cl-primary);font-weight:600}
 #workspace #blockInspector .block-placement {margin-top:8px}
 #workspace #blockInspector .block-main {margin-top:8px}
-#workspace #blockInspector #blockApply {background:var(--cl-primary);color:var(--cl-bg);flex:1}
+#workspace #blockInspector #blockApply {background:var(--cl-primary);color:var(--cl-text-inverse);flex:1}
 #workspace #blockInspector .block-extra {margin-top:4px}
 #workspace #blockInspector .block-extra button {border-color:transparent;padding-inline:6px}
 #workspace #blockInspector :is(#blockDelete,.block-error) {color:var(--cl-danger)}
@@ -72,7 +71,7 @@
 #workspace #blockInspector .block-error:empty {display:none}
 #blockInspector .block-list-title {font-size:var(--cl-font-size-xl);margin:12px 0 4px}
 #blockInspector .block-list {max-height:220px;overflow:auto}
-#blockInspector .block-list .block-row {font-size:var(--cl-font-size-lg);border-top:1px solid var(--cl-border-light);padding-block:6px}
+#blockInspector .block-list .block-row {font-size:var(--cl-font-size-lg);border-top:var(--desk-rule);padding-block:6px}
 @media(max-width:600px){
   #workspace #blockModes {width:100%}
   #workspace :is(#blockModes,#blockInspector,#blockToolbar) button {padding-inline:7px;font-size:var(--cl-font-size-md)}

@@ -1,19 +1,19 @@
 /* Original-page inspection. These layers never enter the downloadable PDF. */
 #mtLensTools {
-  display:flex;align-items:center;gap:12px;margin-top:8px;flex-wrap:wrap;
+  display:flex;align-items:center;gap:var(--cl-space-xl);margin-top:var(--cl-space-lg);flex-wrap:wrap;
   font-size:var(--cl-font-size-lg);color:var(--cl-text)
 }
 #mtLensTools [role=group] {
-  display:flex;min-width:0;align-items:center;gap:2px;padding:3px;
-  background:var(--cl-bg-secondary);border:1px solid var(--cl-border-light);border-radius:var(--cl-radius-pill)
+  display:flex;min-width:0;align-items:center;gap:var(--cl-space-xs);padding:var(--cl-space-xs);
+  background:var(--panel-wash);border:var(--panel-line);border-radius:var(--cl-radius-lg)
 }
 #translationDialog #mtLensTools [data-mt] {
   border:0;background:transparent;border-radius:var(--cl-radius-md);
-  line-height:1.25;padding:7px 13px;min-width:0;color:var(--cl-text-secondary)
+  line-height:1.25;padding:var(--cl-space-lg) var(--cl-space-xl);min-width:0;color:var(--cl-text-secondary)
 }
 #translationDialog #mtLensTools [data-mt]:where(:hover) {color:var(--cl-primary)}
 #translationDialog #mtLensTools [aria-pressed=true] {
-  color:var(--cl-bg);background:var(--cl-primary)
+  color:var(--cl-text-inverse);background:var(--cl-primary)
 }
 #mtLensOriginal,#mtLensOcr {
   position:absolute;inset:0;width:100%;height:100%;max-width:none;
@@ -23,56 +23,55 @@
 #mtLensOcr [data-recognized] {
   position:absolute;display:grid;align-content:center;cursor:pointer;
   font-family:var(--cl-font-family);line-height:1.12;white-space:pre;overflow:hidden;
-  color:var(--cl-blue-grey-900);background:var(--cl-paper);outline:1px solid color-mix(in srgb,var(--cl-teal-700) 63%,transparent)
+  color:var(--cl-blue-grey-900);background:var(--cl-paper);outline:1px solid color-mix(in srgb,var(--cl-blue-700) 63%,transparent)
 }
-#mtLensOcr [data-recognized]:hover {outline:2px solid var(--cl-teal-700)}
+#mtLensOcr [data-recognized]:hover {outline:2px solid var(--cl-blue-700)}
 #mtCanvas:has(#mtLensHandle:not([hidden])) {overflow:clip}
 #mtLensHandle {
-  position:absolute;top:0;bottom:0;width:42px;transform:translateX(-50%);
+  position:absolute;top:0;bottom:0;width:var(--panel-target);transform:translateX(-50%);
   display:grid;align-items:stretch;cursor:ew-resize;touch-action:none;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none
 }
 #mtLensHandle::before {
   content:'';position:absolute;inset:0 auto 0 calc(50% - 1.5px);width:3px;
-  background:var(--cl-teal-700);box-shadow:0 0 0 1px color-mix(in srgb,var(--cl-paper) 60%,transparent),var(--cl-shadow-md)
+  background:var(--cl-blue-700);box-shadow:0 0 0 1px color-mix(in srgb,var(--cl-paper) 60%,transparent),var(--cl-shadow-md)
 }
 #mtLensHandle::after {
   content:'↔';position:sticky;top:45%;bottom:45%;display:grid;place-items:center;align-self:start;
-  width:36px;height:36px;margin:auto 0;justify-self:center;box-sizing:border-box;
-  background:var(--cl-teal-700);color:var(--cl-paper);border-radius:var(--cl-radius-round);border:2px solid var(--cl-paper);
+  width:calc(var(--panel-target) - var(--cl-space-lg));height:calc(var(--panel-target) - var(--cl-space-lg));margin:auto 0;justify-self:center;box-sizing:border-box;
+  background:var(--cl-blue-700);color:var(--cl-paper);border-radius:var(--cl-radius-round);border:2px solid var(--cl-paper);
   font:600 var(--cl-font-size-2xl)/1 var(--cl-font-family);box-shadow:var(--cl-shadow-sm);pointer-events:none
 }
 #mtLensHandle:focus-within::after {outline:2px solid var(--cl-blue-grey-900);outline-offset:3px}
 #mtLensHandle [data-bricks-mounted=Slider] {position:absolute;inset:0;filter:opacity(0)}
-#mtLensHandle [data-bricks-mounted=Slider]>div {height:100%;min-width:0}
 #mtLensHandle #mtLensDivider {margin:0;width:100%;height:100%;min-width:0;touch-action:none}
 #mtLensPeek {
   position:absolute;box-sizing:border-box;pointer-events:none;overflow:hidden;
-  border:1px solid var(--cl-border-light);border-radius:var(--cl-radius-pill);padding:11px 14px;
-  color:var(--cl-text);background:var(--cl-bg);box-shadow:var(--cl-shadow-lg);
+  border:var(--panel-line);border-radius:var(--cl-radius-lg);padding:var(--cl-space-xl) var(--panel-space);
+  color:var(--cl-text);background:var(--cl-bg);box-shadow:var(--cl-shadow-md);
   font-size:var(--cl-font-size-xl);line-height:1.4;overflow-wrap:anywhere
 }
-#mtLensCrop {display:block;max-width:100%;max-height:54px;margin:0 0 6px;object-fit:contain}
-#mtLensPeek strong {font-size:var(--cl-font-size-sm);color:var(--cl-primary)}
+#mtLensCrop {display:block;max-width:100%;max-height:54px;margin:0 0 var(--cl-space-md);object-fit:contain}
+#mtLensPeek strong {font-size:var(--cl-font-size-md);color:var(--cl-primary)}
 #mtLensPeek div {display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 
 @media (max-width:700px) {
   #mtLensTitle {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
   #mtLensTools [role=group] {width:100%}
-  #translationDialog #mtLensTools [data-mt] {flex:1 1 auto;font-size:var(--cl-font-size-md);padding:5px 3px;white-space:normal;overflow-wrap:anywhere}
-  #mtLensPeek {font-size:var(--cl-font-size-lg);padding:8px 10px}
+  #translationDialog #mtLensTools [data-mt] {flex:1 1 auto;font-size:var(--cl-font-size-md);padding:var(--cl-space-md) var(--cl-space-xs);white-space:normal;overflow-wrap:anywhere}
+  #mtLensPeek {font-size:var(--cl-font-size-lg);padding:var(--cl-space-lg) var(--cl-space-xl)}
   #mtLensPeek div {-webkit-line-clamp:2}
 }
 /* Avoid splitting individual words in narrow English or Japanese controls. */
 @media (max-width:520px) {
   html:is([lang=en],[lang=ja]) #mtLensTools [role=group],
   #translationDialog.mt-preserving footer {
-    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cl-space-md)
   }
   #translationDialog.mt-preserving footer .mt-message {grid-column:1/-1;order:-1;text-align:center}
   #translationDialog.mt-preserving footer .mt-message:has(#mtStatus:empty):has(#mtProgress[hidden]) {display:none}
   #translationDialog.mt-preserving footer [data-mt] {
-    min-width:0;width:100%;white-space:normal;height:auto;align-self:stretch;padding:5px 6px
+    min-width:0;width:100%;white-space:normal;height:auto;align-self:stretch;padding:var(--cl-space-md)
   }
   #translationDialog.mt-preserving footer [data-mt=cancel] {grid-column:1/-1}
 }

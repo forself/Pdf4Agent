@@ -79,8 +79,15 @@ async function test(url,width,height) {
     await p.locator('#scanSheet').waitFor();
   };
   async function move(i,x,y) {
-    const box=await handle(i).boundingBox(),sheet=await p.locator('#scanSheet').boundingBox();
-    await p.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    // Tapping the curve control scrolls the toolbar into view. Raw mouse
+    // coordinates do not auto-scroll to a handle below the phone viewport.
+    const surface=p.locator('#scanSheet');
+    await surface.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+    const box=await handle(i).boundingBox(),sheet=await surface.boundingBox();
+    const start=[box.x+box.width/2,box.y+box.height/2];
+    assert.ok(await handle(i).evaluate((el,[cx,cy])=>el.contains(document.elementFromPoint(cx,cy)),start),
+      'Scan handle '+i+' must be visible and unobstructed at '+start.join(', '));
+    await p.mouse.move(...start);
     await p.mouse.down(); await p.mouse.move(sheet.x+x*sheet.width,sheet.y+y*sheet.height,{steps:7}); await p.mouse.up();
   }
   async function save() {

@@ -116,7 +116,18 @@ export function setHTML(root,markup){
   translateDOM(root);
   mountSlots(root);
 }
-export function featureCard(root,tool,onClick){const component=new FeatureCard({title:t(tool.titleKey||tool.title),description:t(tool.descriptionKey||tool.desc),elevated:false,onClick:()=>onClick(tool.id),customData:{tool:tool.id}});component.element.classList.add('tool-card');component.element.dataset.tool=tool.id;component.element.dataset.bricksMounted='FeatureCard';component.element.setAttribute('aria-label',t(tool.titleKey||tool.title));component.setLightMode(true);component.mount(root);track(component,'FeatureCard');return component;}
+export function featureCard(root,tool,onClick,{leading,trailing}={}) {
+  const title=t(tool.titleKey||tool.title);
+  const component=mountComponent('FeatureCard',root,{
+    title,description:t(tool.descriptionKey||tool.desc),leading,trailing,styleMode:'stylesheet',
+    elevated:false,onClick:()=>onClick(tool.id),customData:{tool:tool.id}
+  });
+  component.element.classList.add('tool-card');
+  component.element.dataset.tool=tool.id;
+  component.element.dataset.group=tool.category;
+  component.element.setAttribute('aria-label',title);
+  return component;
+}
 export function notify(message){if(notification)notification.close();let element;notification=new Notification({message:t(message),position:'bottom-center',duration:4500,onClose:()=>{if(element)records.delete(element);}});notification.show();element=notification.element;element.setAttribute('role','status');element.setAttribute('aria-live','polite');track(notification,'Notification',element);}
 export function translateDOM(root=document.body){const nodes=[];if(root.matches?.('[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]'))nodes.push(root);nodes.push(...root.querySelectorAll('[data-i18n],[data-i18n-placeholder],[data-i18n-aria-label],[data-i18n-title]'));for(const element of nodes){if(element.dataset.i18n){if(records.get(element)?.type==='BasicButton'){setButtonLabel(element,element.dataset.i18n);continue;}if(!element.dataset.bricksMounted)element.textContent=t(element.dataset.i18n);}for(const[attribute,key]of[['placeholder','i18nPlaceholder'],['aria-label','i18nAriaLabel'],['title','i18nTitle']])if(element.dataset[key])element.setAttribute(attribute,t(element.dataset[key]));}}
 export const localizeDOM=translateDOM;

@@ -17,7 +17,6 @@ const secure=()=>!globalThis.Pdf4AgentPrivacy?.sensitive ||
 function markup(){
   return `<header><h2 id="mtTitle" data-i18n="trans.title"></h2>${btn('close')}</header>
     <div class="mt-body">
-      ${projectMarkup(btn)}
       <section id="mtEdit">
         <div class="mt-route">
           <div id="mtFrom"></div><b4a-slot component="BasicButton" data-mt="swap" data-i18n-aria-label="trans.swap">⇄</b4a-slot>
@@ -32,9 +31,9 @@ function markup(){
         <div class="mt-row mt-inputs">
           ${btn('upload')}<b4a-slot component="FileInput" accept=".pdf,application/pdf" id="mtFile" hidden></b4a-slot>
           <div id="mtOcr"></div>
+          <div id="mtLayoutTools"><div id="mtLayout"></div><small id="mtLayoutHelp" data-i18n="trans.layoutHelp" hidden></small></div>
           ${btn('reset')}
         </div>
-        <div id="mtLayoutTools"><div id="mtLayout"></div><small id="mtLayoutHelp" data-i18n="trans.layoutHelp" hidden></small></div>
         <div class="mt-row mt-pages" id="mtNav" hidden>${btn('back')}<span id="mtPage"></span>${btn('next')}</div>
         <section id="mtBlocks" hidden>
           <div id="mtBlockNav" class="mt-row">${btn('prevBlock')}<strong id="mtPosition"></strong>${btn('nextBlock')}</div>
@@ -57,6 +56,7 @@ function markup(){
         <small id="mtGuide" data-i18n="trans.qaGuide" hidden></small>${btn('editOriginal')}
         ${editorMarkup(btn)}
       </section>
+      ${projectMarkup(btn)}
     </div>
     <footer><div class="mt-message"><div role="status" id="mtStatus"></div><b4a-slot component="Progress" id="mtProgress" max="1" aria-labelledby="mtStatus" hidden></b4a-slot></div>
       ${btn('cancel')}${btn('applyRegion')}${btn('discardRegion')}${btn('run')}${btn('editing')}${btn('save')}

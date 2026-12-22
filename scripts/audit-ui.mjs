@@ -17,13 +17,15 @@ assert.equal(lock.contentDigest,snapshot.content.combinedDigest);
 assert.deepEqual(lock.localPatches,[]);
 assert.deepEqual(snapshot.localPatches,[]);
 const main=await read('js/bricks-ui.js');
+assert.match(main,/mountComponent\('FeatureCard',root,\{[\s\S]*?leading,trailing,styleMode:'stylesheet'/);
+assert.doesNotMatch(await read('js/desk.js'),/card\.(prepend|append|replaceChildren)\(/);
 const registry=new Set(main.match(/const constructors=\{([^}]+)\}/)[1].split(',').map(x=>x.trim()));
 const imports=main.match(/import\s*\{([^}]+)\}\s*from\s*['"]\.\.\/lib\/ui_components\/index\.js['"]/)[1].split(',').map(x=>x.trim());
 for(const name of registry)assert.ok(available.has(name)&&imports.includes(name),'Unregistered or non-public constructor '+name);
 for(const name of ['BasicButton','FileInput','ColorPicker','Slider','Progress','Disclosure','NativeDialog','TextArea','FeatureCard'])
   assert.ok(registry.has(name),'Missing component '+name);
 const index=await read('index.html');
-for(const file of ['theme.css','common/BasicButton/BasicButton.theme.css']){
+for(const file of ['theme.css','common/BasicButton/BasicButton.theme.css','common/FeatureCard/FeatureCard.theme.css']){
   assert.ok(index.includes('href="lib/ui_components/'+file+'"'),'Missing official theme '+file);
 }
 assert.ok(index.includes('src="js/boot-meter.js"')&&main.includes("styleMode:'stylesheet'"));
@@ -33,6 +35,10 @@ const cssFiles=(await readdir(path.join(root,'css'),{recursive:true})).filter(f=
 const jsFiles=(await readdir(path.join(root,'js'),{recursive:true})).filter(f=>f.endsWith('.js')&&!['boot-meter.js','privacy-hashes.js'].includes(f)).map(f=>'js/'+f.replaceAll('\\','/'));
 const sheets=await Promise.all([...cssFiles,'lib/ui_components/theme.css','lib/ui_components/palette.css'].map(read));
 const tokens=new Set([...sheets.join('\n').matchAll(/(--[\w-]+)\s*:/g)].map(m=>m[1]));
+// The desk artwork reads palette tokens into Canvas, outside CSS var().
+const desk=await read('js/desk.js');
+for (const [,name] of desk.matchAll(/'((?:[a-z]+-)+[0-9]{2,3})'/g))
+  assert.ok(tokens.has('--cl-'+name),'Canvas palette token is missing: '+name);
 const problems=[];
 const tags='button|input|select|textarea|dialog|details|summary|progress|option';
 const rawControl=new RegExp('<\\s*(?:'+tags+')\\b|\\b(?:createElement(?:NS)?|node|el|textElement)\\s*\\(\\s*(?:[^,;\\n()]+,\\s*)?[\\x60\\x27"](?:'+tags+')[\\x60\\x27"]','i');

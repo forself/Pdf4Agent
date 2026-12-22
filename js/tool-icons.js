@@ -68,6 +68,8 @@ const paths = Object.freeze({
   security:guard + 'M12 9v5',
   convert:'M3 8h17l-4-4M21 16H4l4 4',
   home:'M3 10l9-8 9 8v9q0 2-2 2h-4v-8H9v8H5q-2 0-2-2Z',
+  list:box(3,4,3,3,.6)+box(3,10.5,3,3,.6)+box(3,17,3,3,.6)+'M10 5.5h11M10 12h11M10 18.5h11',
+  translate:'M2 5h13M8.5 2v3M12 5c-1 6-4 9-9 11m2-8q2 4 6 6m0 8 5.5-14L22 22m-9-5h7',
   menu:'M3 6h18M3 12h18M3 18h18',
   close:'M5 5l14 14M5 19 19 5',
   search:ring(10.5,10.5,7.5) + 'M16 16l5 5',

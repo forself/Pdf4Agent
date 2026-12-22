@@ -9,15 +9,15 @@
   "mechanismVersion": "2.3.0",
   "source": "Bricks4Agent/packages/javascript/browser",
   "bricks4agent": {
-    "tree": "6baf7873aaf19cc7c3b66ae2e50d7ff05e4dd477",
-    "repositoryCommit": "2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a",
+    "tree": "0e85d75f9c7be9b70acb1e5882a26cb1c0b75bae",
+    "repositoryCommit": "0420b3d591e5db1d57f0452f74f56726f21326d0",
     "dirty": false,
     "libraryTrees": {
-      "ui_components": "c2560863a5e957f76cc6d2d11f660afce26a4179",
+      "ui_components": "c9a44f64081cf6d6347d91eed5e6f4d692c4fd59",
       "page-generator": "5da48232365f1dcef3eebbd574a74de54075dd7f",
       "custom_components": "085574fd3082235b8100f332c096fc693a331e11"
     },
-    "sourceWorkingTreeDirtyAtExport": false,
+    "sourceWorkingTreeDirtyAtExport": true,
     "uncommittedChangesIncluded": false
   },
   "upstreamInventoryTool": {
@@ -595,12 +595,12 @@
   },
   "content": {
     "algorithm": "sha256",
-    "combinedDigest": "3fb1b0492651983945737835fd2f5b05dcd4f665446f2bea6b1d51792d95e24f",
+    "combinedDigest": "29784f1b0e3edf7ae69e258526ec4cd3ba9515cda885397fa1e158c51721b397",
     "libraries": {
       "ui_components": {
-        "fileCount": 735,
-        "totalBytes": 5371156,
-        "digest": "f3044c65b80d1c3237ebc58b1bf74e1b9997121ed26a9b81c0ec208887e84f9a",
+        "fileCount": 736,
+        "totalBytes": 5374459,
+        "digest": "26af41f892619a1886d0179af6f91cfcde837eeefa81e5ec380b3efc9b07dd75",
         "entries": [
           {
             "path": "DESIGN-SYSTEM.html",
@@ -1184,13 +1184,18 @@
           },
           {
             "path": "common/FeatureCard/FeatureCard.js",
-            "bytes": 11428,
-            "sha256": "4928ed10faa11f473bb25346fdf10c6b6b5e9febc4d3a7562d0dc97e757b9cbd"
+            "bytes": 12521,
+            "sha256": "d10447851e88c2d52539511acc4073e8262608584d167f7ae70ad2c853e2fa67"
+          },
+          {
+            "path": "common/FeatureCard/FeatureCard.theme.css",
+            "bytes": 1979,
+            "sha256": "d963396459a2808eb703ce78ffae04a8e4deb09c15b3645a7f71f443fb13b86c"
           },
           {
             "path": "common/FeatureCard/component.manifest.json",
-            "bytes": 759,
-            "sha256": "3fbb7d6557a37ef98cdea4465519b290830fce421f5d865dc59c7f96f78c0163"
+            "bytes": 782,
+            "sha256": "4a210a7b059aadabead250c6b7897d9d6be6990d0f48258f06ed1e2d38eeacb7"
           },
           {
             "path": "common/FeatureCard/demo.html",
@@ -3419,8 +3424,8 @@
           },
           {
             "path": "metadata/component-catalog.json",
-            "bytes": 150141,
-            "sha256": "1f9a854458464040a03e7175ee1d075c30ce344ce763cd5504fe2f4bfbae93e0"
+            "bytes": 150172,
+            "sha256": "5d3cac92e286ddf13b4a8d0937efbb5bcf2b1de6af6bd83bde8d6eca79c02c66"
           },
           {
             "path": "metadata/generator-support-matrix.json",
@@ -3679,8 +3684,8 @@
           },
           {
             "path": "theme.css",
-            "bytes": 8968,
-            "sha256": "2b02f30ff92d049d8c923562ebfc9833892e37e9adf1ce3f165745266ecb9a9c"
+            "bytes": 9145,
+            "sha256": "401de1e66cd218b7d6faac83e12c8cdd01ddd10e0028fab5e65972a4489814db"
           },
           {
             "path": "themes/default.css",
@@ -4451,7 +4456,7 @@
     }
   },
   "publishPolicy": null,
-  "snapshotTimeUtc": "2026-12-22T02:07:04.012Z",
-  "fileCount": 766,
-  "totalBytes": 5905288
+  "snapshotTimeUtc": "2026-12-22T08:58:05.102Z",
+  "fileCount": 767,
+  "totalBytes": 5908591
 }

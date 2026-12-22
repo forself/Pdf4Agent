@@ -1,6 +1,6 @@
 # Pdf4Agent 與 Bricks4Agent
 
-本版鎖定 [forself/Bricks4Agent @ 2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a](https://github.com/forself/Bricks4Agent/commit/2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a)。入口維持根目錄 `index.html`，直接使用元件 API。這個專案自行維護編輯器和工具設定，沒有透過 SPA 產生器輸出整個頁面。
+本版鎖定 [forself/Bricks4Agent @ 0420b3d591e5db1d57f0452f74f56726f21326d0](https://github.com/forself/Bricks4Agent/commit/0420b3d591e5db1d57f0452f74f56726f21326d0)。入口維持根目錄 `index.html`，直接使用元件 API。這個專案自行維護編輯器和工具設定，沒有透過 SPA 產生器輸出整個頁面。
 
 ## 介面責任
 
@@ -14,16 +14,16 @@
 
 [主要整合](js/bricks-ui.js) 透過公開匯出註冊實例。重繪時先釋放子元件，關閉可重用的對話框時保留外殼。下拉選單的鍵盤操作及表單值由 Dropdown 處理。數字欄位啟用 preserveInvalidDraft，避免輸入無效時以舊值匯出。啟動進度以獨立的 Progress 公開入口編譯到 `js/boot-meter.js`，載入後銷毀。應用程式匯入官方語系資料，補充繁中、英文及日文翻譯。
 
-主題沿用 `theme.css`、`palette.css`、`BasicButton.theme.css`。應用 CSS 保留布局、觸控尺寸、文件工作區和列印排版。Canvas 用於文件、圖示與幾何操作。元件庫建立瀏覽器原生控制項，檔案與資料夾權限仍由瀏覽器管理。Office 與 PDF 引擎在本機運作，授權範圍見 [說明](licenses/PROJECT-LICENSE-SCOPE.md)。
+主題沿用 `theme.css`、`palette.css`、`BasicButton.theme.css` 和 `FeatureCard.theme.css`。工具卡透過公開的 leading 和 trailing 插槽接收 Canvas 圖示，採用 styleMode 的 stylesheet 模式。元件主題控制字級、顏色及圓角。應用 CSS 保留布局、觸控尺寸、文件工作區和列印排版。Canvas 用於文件、圖示與幾何操作。元件庫建立瀏覽器原生控制項，檔案與資料夾權限仍由瀏覽器管理。Office 與 PDF 引擎在本機運作，授權範圍見 [說明](licenses/PROJECT-LICENSE-SCOPE.md)。
 
 ## 更新與稽核
 
 1. 缺少的共用行為先在 Bricks4Agent 新增，執行該專案的測試、元件目錄及樣式檢查後提交。
-2. 執行 `node scripts/vendor-bricks.mjs --source ../Bricks4Agent --ref 2196bcf5c0a6a4c9d7a18c1bc81b52f8b498da7a` 可重建本版。更新時改用通過測試的新提交，檢閱差異並同步更新說明與授權清單。
+2. 執行 `node scripts/vendor-bricks.mjs --source ../Bricks4Agent --ref 0420b3d591e5db1d57f0452f74f56726f21326d0` 可重建本版。更新時改用通過測試的新提交，檢閱差異並同步更新說明與授權清單。
 3. `npm run verify:ui` 會比對 `lib/SNAPSHOT.json`、`b4a.lock.json`、上游清單工具及實體檔案。只允許有雜湊記錄的素材排除，拒絕本機補丁、未知元件、手寫控制項、私有樣式選擇器、未定義變數和固定外觀。此專案使用根目錄專用稽核，沒有套用以 src/frontend/definitions 為前提的產生器檢查。
 4. 請依 [驗證記錄](VALIDATION.md) 執行實際瀏覽器測試。靜態掃描無法涵蓋任意動態程式碼，測試另核對 DOM 所屬實例、對話框中的子控制項與偽造標記。發布 ZIP 驗證會拒絕測試與交付檔案內容不一致的版本。
 
-共匯入 ui_components、page-generator、custom_components 的 766 個檔案，112 個未使用的地圖及圖示素材依雜湊排除。匯入只讀取 Git 已提交物件，使用上游 snapshot-integrity 清單實作，拒絕連結檔和額外檔案。一般使用者無需上游目錄或建置工具。
+共匯入 ui_components、page-generator、custom_components 的 767 個檔案，112 個未使用的地圖及圖示素材依雜湊排除。匯入只讀取 Git 已提交物件，使用上游 snapshot-integrity 清單實作，拒絕連結檔和額外檔案。一般使用者無需上游目錄或建置工具。
 
 ## English
 

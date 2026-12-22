@@ -1,6 +1,6 @@
 {
   "suite": "editable-ooxml-writers",
-  "recordedAt": "2026-12-22T05:47:45.610Z",
+  "recordedAt": "2026-12-22T09:09:57.272Z",
   "pass": true,
   "checks": 10,
   "reports": [
@@ -32,12 +32,12 @@
     {
       "name": "20,000 distinct rows without quadratic search",
       "pass": true,
-      "milliseconds": 168
+      "milliseconds": 139
     },
     {
       "name": "docx standard editable package",
       "pass": true,
-      "bytes": 6018,
+      "bytes": 6026,
       "warningKeys": [
         "reverse.warnings.docxReflow"
       ]
@@ -45,7 +45,7 @@
     {
       "name": "xlsx standard editable package",
       "pass": true,
-      "bytes": 7569,
+      "bytes": 7570,
       "warningKeys": [
         "reverse.warnings.xlsxGridInferred"
       ]

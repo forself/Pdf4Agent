@@ -1,10 +1,10 @@
 {
-  "version": "1.24.0",
+  "version": "1.25.0",
   "pass": true,
   "assets": {
     "js/field-extraction.js": "e445224a3ba445aa65afa01d1fd8067e9cdf624872249e862ad7881a9ea30a9c",
     "js/field-editor.js": "e4b782b8431f6bb9849b995cdf8b340549dcd26ea86142056a4965321442ef45",
-    "css/field-editor.css": "9583df1e8bf6dd48d1ddcac8ad0f3fbe644f72341843fffa65a1fbeb4fabe512",
+    "css/field-editor.css": "5179716b6556f748628d11e305c67905372384ec78746b45ea13c81909b7be17",
     "js/office-export-writers.js": "8753b0ad98bfb1ec77634e6448548c937f184c139e27179d2561a4b24f003da0"
   },
   "browser": "159.0.8154.108",
