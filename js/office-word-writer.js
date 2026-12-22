@@ -126,6 +126,7 @@ export async function writeWord(zip, source, state, context, tools) {
     paragraph.lines.forEach((line, index) => {
       const items = line.items;
       if (line.pageStart && index) output.push({ text: '', style: styleOf(items[0]), mark: true });
+      if (line.columnBreak && index) output.push({ text: '', style: styleOf(items[0]), column: true });
       if (index) {
         const last = output.findLast((piece) => piece.text),
           join = last && !items[0].figure ? lineJoin(last.text, items[0].text, layout.words) : ' ';
@@ -167,7 +168,7 @@ export async function writeWord(zip, source, state, context, tools) {
       }
     }
     if (list[0]) list[0].text = list[0].text.replace(/^\s+/, '');
-    while (list.length && !list[0].text && !list[0].drawing && !list[0].mark) {
+    while (list.length && !list[0].text && !list[0].drawing && !list[0].mark && !list[0].column) {
       list.shift();
       if (list[0]) list[0].text = list[0].text.replace(/^\s+/, '');
     }
@@ -225,8 +226,8 @@ export async function writeWord(zip, source, state, context, tools) {
       hanging = paragraph.first || 0;
     const xml = list.map((piece) => {
       if (piece.drawing) return '<w:r>' + piece.drawing + '</w:r>';
-      if (!piece.text && !piece.mark) return '';
-      return '<w:r>' + properties(piece.style, base) + (piece.mark ? '<w:lastRenderedPageBreak/>' : '') + textXML(piece.text) + '</w:r>';
+      if (!piece.text && !piece.mark && !piece.column) return '';
+      return '<w:r>' + properties(piece.style, base) + (piece.mark ? '<w:lastRenderedPageBreak/>' : '') + (piece.column ? '<w:br w:type="column"/>' : '') + textXML(piece.text) + '</w:r>';
     });
     return (
       '<w:p><w:pPr>' +
@@ -329,10 +330,13 @@ export async function writeWord(zip, source, state, context, tools) {
   }
 
   /* tables */
-  const border = (name, edge) => (edge ? '<w:' + name + ' w:val="' + (edge.dash ? 'dashed' : 'single') + '" w:sz="' + Math.min(48, Math.max(2, Math.round(edge.width * 8))) + '" w:space="0" w:color="' + color(edge.color) + '"/>' : '<w:' + name + ' w:val="nil"/>');
+  const eighths = (edge) => (edge ? Math.min(48, Math.max(2, Math.round(edge.width * 8))) : 0);
+  const border = (name, edge) => (edge ? '<w:' + name + ' w:val="' + (edge.dash ? 'dashed' : 'single') + '" w:sz="' + eighths(edge) + '" w:space="0" w:color="' + color(edge.color) + '"/>' : '<w:' + name + ' w:val="nil"/>');
   function tableXML(table, area, pageStart) {
     const widths = table.xs.slice(1).map((x, index) => Math.max(20, twips(x) - twips(table.xs[index]))),
       rows = [];
+    // Word adds the rule above a row to its height. The source rows include it.
+    const ruleAbove = (row) => Math.max(0, ...table.cells.map((cell) => eighths(cell.row === row ? cell.borders?.top : cell.row + cell.rowSpan === row ? cell.borders?.bottom : null) / 8));
     for (let row = 0; row < table.ys.length - 1; row++) {
       const height = table.ys[row + 1] - table.ys[row],
         cells = [];
@@ -341,7 +345,7 @@ export async function writeWord(zip, source, state, context, tools) {
         const top = table.ys[cell.row],
           inner = { left: table.xs[cell.column] + table.padding, right: table.xs[cell.column + cell.columnSpan] - table.padding },
           first = cell.row === row;
-        const room = table.ys[cell.row + cell.rowSpan] - top - 0.6,
+        const room = table.ys[cell.row + cell.rowSpan] - top - 0.6 - ruleAbove(cell.row),
           texts = (cell.blocks || []).filter((block) => block.kind === 'p'),
           need = sumOf((cell.blocks || []).map((block) => block.height));
         // Row heights are fixed by the source. Tighten text that would push them.
@@ -371,7 +375,7 @@ export async function writeWord(zip, source, state, context, tools) {
         );
         column = cell.column + cell.columnSpan;
       }
-      rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(height)) + '" w:hRule="atLeast"/>' + (row < (table.headerRows || 0) ? '<w:tblHeader/>' : '') + '</w:trPr>' + cells.join('') + '</w:tr>');
+      rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(height - ruleAbove(row))) + '" w:hRule="atLeast"/>' + (row < (table.headerRows || 0) ? '<w:tblHeader/>' : '') + '</w:trPr>' + cells.join('') + '</w:tr>');
     }
     const pad = twips(table.padding);
     return (
@@ -461,13 +465,28 @@ export async function writeWord(zip, source, state, context, tools) {
       const lead = part.columns.find((column) => column.blocks.length)?.blocks[0],
         hard = partIndex === 0 && pageIndex > 0 && entry.breakBefore;
       let section = previous;
-      if (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || (hard && lead?.kind !== 'p')) {
+      if (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || (partIndex && part.columns.length > 1) || (hard && lead?.kind !== 'p')) {
         section = { entry, columns: part.columns, area, margins: marginsOf(entry, area), content: [], fresh: !sameSize || hard };
         sections.push(section);
       }
       section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
     });
   }
+  // A column that stops short needs a break, or the next one would run up into
+  // it. A full one flows on by itself, also when the fonts differ.
+  for (const section of sections)
+    for (const { part, entry, partIndex } of section.content) {
+      const floor = entry.page.height - section.margins.bottom;
+      part.columns.forEach((column, index) => {
+        const earlier = part.columns[index - 1];
+        if (!earlier) return;
+        const end = column.reached ?? Math.max(earlier.resume || 0, (index === 1 && partIndex === 0 && entry.resume) || 0, ...earlier.blocks.map(bottom)),
+          lead = column.resume == null ? column.blocks[0] : null,
+          line = (lead?.kind === 'p' ? lead.size : layout.body) * 2.6;
+        column.starts = end > 0 && floor - end > Math.max(line, lead && lead.kind !== 'p' ? lead.height : 0);
+        if (column.starts && column.resumeLine) column.resumeLine.columnBreak = true;
+      });
+    }
   const body = [];
   // Position on the source page. null: the next block starts a fresh column.
   let cursor = null;
@@ -477,14 +496,13 @@ export async function writeWord(zip, source, state, context, tools) {
     for (const { part, entry, partIndex, breakPage } of section.content) {
       let mustBreak = breakPage;
       if (partIndex === 0) cursor = entry === layout.pages[0] || entry.breakBefore ? section.margins.top : (entry.resume ?? null);
+      const partTop = cursor;
       let behind = partIndex === 0 ? entry.behind : [];
       part.columns.forEach((column, columnIndex) => {
-        if (columnIndex) cursor = column.resume ?? null;
+        // After a break the column starts level with the first one.
+        if (columnIndex) cursor = column.resume ?? (column.starts ? partTop : null);
         const area = column;
-        const low = Math.max(...part.columns.flatMap((value) => value.blocks.map(bottom)), 0);
-        const earlier = columnIndex && part.columns[columnIndex - 1].blocks.at(-1);
-        // A short column needs its break. A full one flows on by itself.
-        let columnBreak = !!columnIndex && column.resume == null && earlier && low - bottom(earlier) > Math.max(36, entry.page.height * 0.06);
+        let columnBreak = !!column.starts && column.resume == null;
         const floats = column.blocks.filter((block) => block.float);
         const blocks = column.blocks.filter((block) => !block.float);
         if (floats.length && !blocks.some((block) => block.kind === 'p')) blocks.push(...floats.splice(0).map((block) => ({ ...block, float: false })));

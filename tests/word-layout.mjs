@@ -102,6 +102,11 @@ await check('first-line indents, short lines, addresses and hyphens', async () =
   assert.equal(result.filled.length, 5);
   assert.match(result.filled[0].xml, /w:firstLine="4[34]\d"/);
   assert.deepEqual(result.filled.slice(2).map(item => item.text), ['Example Trading Co.', '12F, No. 100', 'Taipei']);
+  const loose = await convert(await pdf(({page}) => {
+    const p = page(); p.text('繁體中文 日本語 測試', 72, 90, {font: 'cjk', size: 18}); [...'寬鬆排列'].forEach((char, index) => p.text(char, 72 + index * 22, 130, {font: 'cjk', size: 18}));
+    p.text('New paragraph: line one', 72, 185, {size: 16}); p.text('Second line, keep spaces.', 72, 216, {size: 16});
+  }, {cjk: true}));
+  assert.deepEqual(loose.filled.map(item => item.text), ['繁體中文 日本語 測試', '寬鬆排列', 'New paragraph: line one', 'Second line, keep spaces.']);
   const known = new Set(['example']);
   assert.equal(lineJoin('an exam-', 'ple of', known), 'soft'); assert.equal(lineJoin('a well-', 'known', known), ''); assert.equal(lineJoin('two', 'words', known), ' '); assert.equal(lineJoin('中文', '接續', known), '');
 });
@@ -200,6 +205,25 @@ await check('two columns read left then right inside a column section', async ()
   assert.deepEqual([...order].sort((a, b) => a - b), order); assert.equal(result.filled.length, 9); assert.equal(result.tables.length, 0);
   assert.match(result.filled[0].xml, /Heading1/);
 });
+await check('short columns break where the source does, full ones flow', async () => {
+  const breaks = result => (result.xml.match(/<w:br w:type="column"\/>/g) || []).length;
+  const equal = await convert(await pdf(({page, fonts}) => {
+    const p = page();
+    for (const [column, x] of [[0, 72], [1, 312]]) { let y = 110; for (let part = 0; part < 4; part++) { wrap((column ? 'RIGHT' : 'LEFT') + part + ' ' + english, fonts.regular, 10, 212).forEach(line => { p.text(line, x, y, {size: 10}); y += 14; }); y += 8; } }
+  }));
+  assert.equal(breaks(equal), 1, 'equal columns that end above the page bottom');
+  assert.match(equal.filled.find(item => item.text.startsWith('RIGHT0')).xml, /w:type="column"/);
+  const running = await convert(await pdf(({page, fonts}) => {
+    const p = page(), lines = Array.from({length: 5}, (_, part) => [...wrap('PART' + part + ' ' + english, fonts.regular, 10, 212), '']).flat(), half = Math.ceil(lines.length / 2);
+    lines.forEach((line, index) => { if (line) p.text(line, index < half ? 72 : 312, 110 + (index % half) * 14, {size: 10}); });
+  }));
+  assert.equal(running.filled.length, 5, 'the paragraph across the columns stays whole'); assert.equal(breaks(running), 1);
+  assert.match(running.filled.find(item => item.text.startsWith('PART2')).xml, /<\/w:t><\/w:r><w:r>.*w:type="column"/);
+  const full = await convert(await pdf(({page, fonts}) => {
+    for (let sheet = 0; sheet < 2; sheet++) { const p = page(); for (const x of [72, 312]) { let y = 80; for (let part = 0; part < 8; part++) { wrap('S' + sheet + part + ' ' + english, fonts.regular, 10, 212).forEach(line => { p.text(line, x, y, {size: 10}); y += 13; }); y += 8; } } }
+  }));
+  assert.equal(breaks(full), 0, 'full columns flow by themselves');
+});
 await check('headings, numbered and bulleted lists', async () => {
   const bytes = await pdf(({page, fonts}) => {
     const p = page(); let y = 80;
@@ -238,6 +262,8 @@ await check('paragraphs and tables continue across pages; headers become headers
     }
   }));
   assert.equal(long.tables.length, 1); assert.equal(cells(long.tables[0]).length, 61, 'the repeated header row is stored once'); assert.match(long.tables[0], /<w:tblHeader\/>/);
+  // Word adds the rule to the row height: 22 pt in the source is 21.25 + 0.75.
+  assert.deepEqual([...new Set(attributes(long.tables[0], 'w:trHeight').map(value => Number(/w:val="(\d+)"/.exec(value)[1])))], [425]);
 });
 await check('form field values, picked page order and page sizes', async () => {
   const doc = await P.PDFDocument.create(), first = doc.addPage([595, 842]), form = doc.getForm(), field = form.createTextField('name');

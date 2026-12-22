@@ -12,9 +12,10 @@
 | 圖片與彩色文字，1 頁 | 0 張圖片 | 2 張圖片，文字顏色與色塊保留，1 頁 |
 | 雙欄文章，2 頁 | 97 個段落，左右欄交錯，3 頁 | 25 個段落，使用 Word 分欄，2 頁 |
 
-- `npm run test:word` 的 13 項端對端檢查與 10 項寫入檢查通過。樣本另以 python-docx 讀回，並以 LibreOffice 24.2 開啟計算頁數。
+- 第一輪在另一台電腦以 Chrome 和 Microsoft Word 16 核對，瀏覽器測試通過，Word 開啟 21 份輸出無修復提示，但找到四個錯誤：等長的短欄會流到左欄、跨頁表格因框線加高而多一頁、中文之間輸入的空格消失、相隔較遠的兩個短行被接成一段。四項都已修正並加入回歸檢查，尚待在 Word 複測。
+- `npm run test:word` 的 14 項端對端檢查與 10 項寫入檢查通過。樣本另以 python-docx 讀回，並以 LibreOffice 24.2 開啟計算頁數。
 - 另有 27 份由其他文件產生或刻意設計的 PDF，包括旋轉頁、OCR 文字層、直排、密集數字表與 200 頁文件，轉換後逐字比對，除自動編號與目錄點線外沒有遺漏文字。
-- 這次只在 Node 執行。Chrome、Edge、Microsoft Word、離線單檔版與 ZIP 都尚未用新程式驗證，`portable/app.js` 和 `downloads/Pdf4Agent.zip` 仍是改寫前的內容。下列 1.24.0 的 Word 匯出結果也是改寫前的紀錄。
+- 修正後的程式目前只在 Node 執行。Chrome、Edge、Microsoft Word、離線單檔版與 ZIP 都待複測，`portable/app.js` 和 `downloads/Pdf4Agent.zip` 仍是改寫前的內容。下列 1.24.0 的 Word 匯出結果也是改寫前的紀錄。
 - 補驗步驟：`node scripts/build-portable.mjs`、`node scripts/build-integrity.mjs`、`node scripts/build-offline.mjs`，再執行 `tests/pdf-office-export-engine.js`、`tests/reverse-office-ui.js`、`tests/reverse-office-independent.py`、`node tests/file-ui.mjs`，最後 `node scripts/package.mjs`。
 
 ## 1.24.0 共用元件與 41 項工具（2026-12-22）

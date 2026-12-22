@@ -82,6 +82,7 @@ export function readGraphics(operators, OPS, viewport, { object = () => null, fo
     pendingClip = false,
     masked = 0,
     annotation = false,
+    typed = false,
     state = { ...fresh(), clip: page };
   const stack = [],
     groups = [];
@@ -117,9 +118,14 @@ export function readGraphics(operators, OPS, viewport, { object = () => null, fo
       if (info?.vertical) state.y += (glyph.vmetric ? glyph.vmetric[0] : -glyph.width) * size * unit - spacing;
       else state.x += (glyph.width * size * unit + spacing) * state.scale * sign;
       const to = apply(matrix, state.x, state.y + state.rise);
-      if (masked || glyphs.length >= MAX_GLYPHS || !String(glyph.unicode || '').trim()) continue;
+      if (masked || glyphs.length >= MAX_GLYPHS) continue;
+      if (!String(glyph.unicode || '').trim()) {
+        typed ||= glyph.isSpace || !!glyph.unicode;
+        continue;
+      }
       (annotation ? notes : glyphs).push({
         text: glyph.unicode,
+        typed,
         x: from[0],
         y: from[1],
         endX: to[0],
@@ -131,6 +137,7 @@ export function readGraphics(operators, OPS, viewport, { object = () => null, fo
         size: size * Math.hypot(matrix[2], matrix[3]),
         order: paths.length + images.length,
       });
+      typed = false;
     }
   }
   function path(op, data) {
@@ -410,7 +417,8 @@ export function colorItems(items, glyphs) {
     for (let i = 1; i < charX.length; i++) if (charX[i] == null) charX[i] = charX[i - 1] ?? 0;
     charX[0] ??= 0;
     const unseen = found.every(({ glyph }) => glyph.hidden);
-    const colored = { ...item, charX, hidden: unseen, bold: item.bold || found.every(({ glyph }) => glyph.heavy) };
+    // Text recognition puts a space after every character. Those are not typed.
+    const colored = { ...item, charX, typedSpace: found[0].glyph.typed && !unseen, hidden: unseen, bold: item.bold || found.every(({ glyph }) => glyph.heavy) };
     let start = 0;
     for (let i = 1; i <= item.text.length; i++) {
       const previous = colors.slice(start, i).find(Boolean);
@@ -437,6 +445,7 @@ export function cutItem(item, from, to) {
     baseline: item.baseline && [item.baseline[0] + Math.cos(angle) * left, item.baseline[1] + Math.sin(angle) * left],
     charX: item.charX?.slice(from, to + 1).map((value) => value - left),
     spaceBefore: from ? false : item.spaceBefore,
+    typedSpace: from ? false : item.typedSpace,
   };
 }
 

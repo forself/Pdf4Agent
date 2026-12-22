@@ -84,7 +84,8 @@ function spaced(previous, item) {
     a = previous.text.at(-1),
     b = item.text[0];
   if (/\s/.test(a) || /\s/.test(b)) return false;
-  if (CJK.test(a) && CJK.test(b)) return gap > item.fontSize * 0.9;
+  // Loosely set Chinese has gaps too, so a narrow one counts only when typed.
+  if (CJK.test(a) && CJK.test(b)) return gap > item.fontSize * (item.typedSpace ? 0.12 : 0.9);
   if (item.spaceBefore) return true;
   if (CJK.test(a) || CJK.test(b)) return gap > item.fontSize * 0.6;
   return gap > Math.max(1, item.fontSize * 0.15);
@@ -1131,7 +1132,8 @@ function paragraphs(lines, bounds, context) {
   const edge = Math.max(...lines.map(right)),
     span = bounds.right - bounds.left;
   // Lines ending near a common edge show where the text was wrapped.
-  const near = lines.filter((line) => right(line) > edge - span * 0.08).length;
+  const follows = (line, next) => next && next.base - line.base < Math.max(line.size * 1.95, (context.pitch(line.size) || 0) * 1.22);
+  const near = lines.filter((line, index) => right(line) > edge - span * 0.08 && (follows(line, lines[index + 1]) || (index && follows(lines[index - 1], line)))).length;
   const wrapped = near >= 3 || (near >= 2 && edge > bounds.left + span * 0.75) || edge > bounds.left + span * 0.92;
   const limit = wrapped || bounds.fixed ? (bounds.fixed ? Math.max(edge, bounds.right - bounds.pad) : edge) : Math.max(edge, bounds.right);
   let current = null;
@@ -1597,7 +1599,8 @@ function statistics(pages) {
       votes = new Map();
     for (const step of list) votes.set(Math.round(step * 2), (votes.get(Math.round(step * 2)) || 0) + 1);
     const top = [...votes].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
-    const value = top && (top[1] >= 2 || list.length === 1) ? top[0] / 2 : null;
+    // One wide step may as well be the gap between two paragraphs.
+    const value = top && (top[1] >= 2 || (list.length === 1 && top[0] / 2 < size * 1.7)) ? top[0] / 2 : null;
     cache.set(key, value);
     return value;
   };
@@ -1855,7 +1858,7 @@ export function layoutDocument(pagesIn) {
         const before = part.columns[index - 1].blocks,
           after = part.columns[index].blocks;
         if (continues(before.at(-1), after[0])) {
-          part.columns[index].resume = bottom(after[0]);
+          Object.assign(part.columns[index], { resume: bottom(after[0]), resumeLine: after[0].lines[0], reached: bottom(before.at(-1)) });
           joinParagraph(before.at(-1), after.shift());
         }
       }
@@ -1871,7 +1874,9 @@ export function layoutDocument(pagesIn) {
       same = before.page.width === entry.page.width && before.page.height === entry.page.height;
     const depth = before.frame.bottom - before.frame.top,
       parts = before.parts.at(-1),
-      low = parts ? Math.max(before.resume || 0, ...parts.columns.flatMap((column) => [column.resume || 0, ...column.blocks.map(bottom)])) : 0;
+      // Text runs on from the last column, however long the others are.
+      ending = parts?.columns.findLast((column) => column.blocks.length || column.resume),
+      low = ending ? Math.max(ending.resume || 0, ...ending.blocks.map(bottom)) : before.resume || 0;
     const floor = Math.max(before.frame.bottom, before.page.height * 0.86);
     entry.breakBefore = !same || !parts || before.page.width > before.page.height * 1.05 || low < floor - Math.max(depth * 0.12, context.body * 3);
     if (!same || !before.parts.length || !entry.parts.length) continue;
