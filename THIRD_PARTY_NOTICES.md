@@ -122,7 +122,7 @@ Node.js、npm、Playwright 是開發或測試環境工具；這份 ZIP 不散布
 
 ## 變更與核對
 
-fontkit 的 CFF 子集編碼有兩個經原生 PDF 引擎確認的缺陷：header 的 `offSize` 超出有效範圍，以及返回先前 FontDict 時選錯子常式集合。交付保留原 MIT 標頭與全文，回移官方上游固定提交中的兩項通用修正，沒有依字元硬編碼。修改前後 SHA、四段精確差異、來源提交與 CFF 規格記錄於 `licenses/fontkit-patch.json`；`scripts/patch-fontkit.mjs` 可離線核對及重建。其他第三方處理原檔保持原樣。
+fontkit 的 CFF 子集編碼有兩個經原生 PDF 引擎確認的缺陷：header 的 `offSize` 超出有效範圍，以及返回先前 FontDict 時選錯子常式集合。交付保留原 MIT 標頭與全文，回移官方上游固定提交中的兩項通用修正，另修正一處 FDSelect 範圍查找，讓每段範圍的第一個字形使用正確的子常式集合，沒有依字元硬編碼。修改前後 SHA、五段精確差異、來源提交與 CFF 規格記錄於 `licenses/fontkit-patch.json`；`scripts/patch-fontkit.mjs` 可離線核對及重建。其他第三方處理原檔保持原樣。
 
 應用的設定、WASM 載入與 Worker 程式為整合碼。Bricks4Agent 的元件修正已包含於上游提交，來源與排除清單見 BRICKS4AGENT.md。
 

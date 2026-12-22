@@ -15,6 +15,7 @@
     "test": "node tests/engine.cjs && node tests/locales.mjs",
     "test:tiers": "node tests/tiers.mjs",
     "test:word": "node tests/word-layout.mjs && node tests/office-export-writers.mjs",
+    "test:office": "node tests/office-lite.mjs",
     "test:documents": "node tests/redact-engine.mjs && node tests/document-tools.mjs && node tests/security-worker.mjs",
     "build": "node scripts/package.mjs",
     "test:privacy": "node scripts/build-integrity.mjs --check && node tests/integrity.mjs && node tests/privacy-monitor.mjs && node tests/privacy.mjs && node tests/privacy-processing.mjs",

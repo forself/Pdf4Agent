@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 16524,
-      "sha256": "5fee57b0a0e6eebb9490796f187e2644e08d1cd57ec3f26551c7fd0f761ec03a"
+      "bytes": 16630,
+      "sha256": "235cbc431505ad0a38cd01e147ee05e58d9123b61e801887ae11358a3768949e"
     },
     {
       "path": "fonts/OFL.txt",
@@ -53,8 +53,8 @@
     },
     {
       "path": "licenses/fontkit-patch.json",
-      "bytes": 3382,
-      "sha256": "135eb52cb179d5e22dc766485f0a51e5c7cfef025537bec1ecd6616695768fe7"
+      "bytes": 4266,
+      "sha256": "203f7e2af4b45ceb5f8cd8b0ab2ec975d093eac2ef88e2c1ed326911867f10b2"
     },
     {
       "path": "licenses/fontkit-upstream-CFFSubset.txt",
@@ -758,8 +758,8 @@
     },
     {
       "path": "vendor/licenses/fontkit-patch.txt",
-      "bytes": 687,
-      "sha256": "205b139eccae1851387ee3b42820599bf6045fe4a89213c0a85fb01fb3fd41a7"
+      "bytes": 829,
+      "sha256": "d33ef90794a5daea2e582a1a7ecaf058829cd3635e0e66ce09750c1f5df1840a"
     },
     {
       "path": "vendor/licenses/fontkit.txt",

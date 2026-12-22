@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "reviewedFixCount": 2,
+  "reviewedFixCount": 3,
   "package": "@pdf-lib/fontkit",
   "version": "1.1.1",
   "license": "MIT",
@@ -35,6 +35,10 @@
     {
       "before": "for(var u in s._usedSubrs)n[n.length-1][u]=!0",
       "after": "for(var u in s._usedSubrs)n[fdmap[o]][u]=!0"
+    },
+    {
+      "before": "if(!(i<n&&e>t[i+1].first))return t[i].fd",
+      "after": "if(!(i<n&&e>=t[i+1].first))return t[i].fd"
     }
   ],
   "patch": {
@@ -50,7 +54,7 @@
       "3 Data Types: OffSize is 1, 2, 3 or 4",
       "6 Header: offSize is the absolute-offset size"
     ],
-    "modificationNotice": "/*! Paperdesk modification: Backported CFF Header OffSize=4 and stable FDSelect/subroutine mapping. See licenses/fontkit-patch.json; original MIT notices remain in vendor/licenses/fontkit.txt. */"
+    "modificationNotice": "/*! Paperdesk modification: Backported CFF Header OffSize=4 and stable FDSelect/subroutine mapping. Corrected FDSelect range lookup. See licenses/fontkit-patch.json; original MIT notices remain in vendor/licenses/fontkit.txt. */"
   },
   "additionalFix": {
     "function": "CFFSubset.subsetFontdict",
@@ -58,10 +62,21 @@
     "sourceBefore": "topDict.FDSelect.fds.push(topDict.FDArray.length - 1); used_subrs[used_subrs.length - 1][subr] = true;",
     "sourceAfter": "fd_select[fd] = topDict.FDArray.length - 1; topDict.FDSelect.fds.push(fd_select[fd]); used_subrs[fd_select[fd]][subr] = true;"
   },
+  "rangeLookupFix": {
+    "function": "CFFFont.fdForGlyph",
+    "origin": "local",
+    "reason": "FDSelect formats 3 and 4 list ranges by their first glyph. The original binary search kept the first glyph of a range in the range before it, so that glyph was read with another subroutine set. In the bundled Noto Sans TC this left the full-width colon, the left single quotation mark and the Bopomofo letter B blank.",
+    "sourceBefore": "gid > ranges[mid + 1].first",
+    "sourceAfter": "gid >= ranges[mid + 1].first",
+    "specification": "https://adobe-type-tools.github.io/font-tech-notes/pdfs/5176.CFF.pdf",
+    "specificationSections": [
+      "19 FDSelect: Format 3 Range3 first glyph index in range"
+    ]
+  },
   "result": {
     "path": "vendor/fontkit.umd.min.js",
-    "bytes": 758647,
-    "sha256": "d645151928f7536c7c1f3f97402000de441c80564f501fb2a9beb5e6176c0036"
+    "bytes": 758681,
+    "sha256": "193798c160f3fbf490d23002775c309c647464ec99eeb35abb97e4c0bfdda8da"
   },
   "notices": [
     "vendor/licenses/fontkit.txt",
