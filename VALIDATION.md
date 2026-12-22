@@ -1,5 +1,22 @@
 # 驗證紀錄
 
+## PDF 轉 Word 重寫（2026-12-22，瀏覽器驗證待補）
+
+`js/office-word-graphics.js`、`js/office-word-layout.js`、`js/office-word-writer.js` 取代原本逐行輸出的 DOCX 寫法。Excel 與 PowerPoint 的輸出程式沒有改動，62 份對照輸出與改寫前相同。
+
+| 樣本 | 改寫前 | 改寫後 |
+| --- | --- | --- |
+| 中文報告，3 頁 | 70 個段落，Word 內 5 頁 | 24 個段落、5 個標題、6 個清單項目，3 頁 |
+| 英文長文，3 頁 | 111 個段落 | 24 個段落、6 個標題，3 頁 |
+| 有框線、橫線與跨頁表格，2 頁 | 0 個表格，3 頁 | 3 個表格，跨頁表格接成一個，2 頁 |
+| 圖片與彩色文字，1 頁 | 0 張圖片 | 2 張圖片，文字顏色與色塊保留，1 頁 |
+| 雙欄文章，2 頁 | 97 個段落，左右欄交錯，3 頁 | 25 個段落，使用 Word 分欄，2 頁 |
+
+- `npm run test:word` 的 13 項端對端檢查與 10 項寫入檢查通過。樣本另以 python-docx 讀回，並以 LibreOffice 24.2 開啟計算頁數。
+- 另有 27 份由其他文件產生或刻意設計的 PDF，包括旋轉頁、OCR 文字層、直排、密集數字表與 200 頁文件，轉換後逐字比對，除自動編號與目錄點線外沒有遺漏文字。
+- 這次只在 Node 執行。Chrome、Edge、Microsoft Word、離線單檔版與 ZIP 都尚未用新程式驗證，`portable/app.js` 和 `downloads/Pdf4Agent.zip` 仍是改寫前的內容。下列 1.24.0 的 Word 匯出結果也是改寫前的紀錄。
+- 補驗步驟：`node scripts/build-portable.mjs`、`node scripts/build-integrity.mjs`、`node scripts/build-offline.mjs`，再執行 `tests/pdf-office-export-engine.js`、`tests/reverse-office-ui.js`、`tests/reverse-office-independent.py`、`node tests/file-ui.mjs`，最後 `node scripts/package.mjs`。
+
 ## 1.24.0 共用元件與 41 項工具（2026-12-22）
 
 本次以預設第 3 級部署測試。版本與工具 ID 取自 `api/catalog.json`。之前版本的數量與測試結果保留在各歷史紀錄。

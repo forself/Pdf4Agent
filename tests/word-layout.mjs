@@ -1,0 +1,263 @@
+// PDF -> Word reconstruction in plain Node with the vendored pdf-lib, pdf.js and
+// JSZip. Each case draws a PDF, converts it with the real engine and reads the
+// DOCX back: paragraphs, tables, colours, pictures, columns, lists, page flow.
+// No browser and no network.
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+
+const root = fileURLToPath(new URL('../', import.meta.url));
+globalThis.window = globalThis; globalThis.self = globalThis;
+globalThis.DOMMatrix ??= class { constructor(m = [1, 0, 0, 1, 0, 0]) { [this.a, this.b, this.c, this.d, this.e, this.f] = m; } };
+const load = file => vm.runInThisContext(fs.readFileSync(path.join(root, file), 'utf8'), {filename: file});
+for (const file of ['vendor/jszip.min.js', 'vendor/pdf-lib.min.js', 'vendor/fontkit.umd.min.js', 'js/pdf-tools.js']) load(file);
+const P = globalThis.PDFLib;
+const pdfjs = await import(pathToFileURL(path.join(root, 'vendor/pdfjs/pdf.mjs')).href);
+const asset = dir => path.join(root, 'vendor/pdfjs', dir).split(path.sep).join('/') + '/';
+globalThis.Pdf4AgentFileEngines = {pdfjs: async () => pdfjs, pdfOptions: {cMapUrl: asset('cmaps'), cMapPacked: true, standardFontDataUrl: asset('standard_fonts'), wasmUrl: asset('wasm'), verbosity: 0}};
+const engine = await import('../js/pdf-office-export.js');
+const {layoutDocument, lineJoin} = await import('../js/office-word-layout.js');
+const {encodePNG} = await import('../js/office-word-graphics.js');
+
+const cjkFont = fs.readFileSync(path.join(root, 'fonts/NotoSansTC-Regular.otf'));
+const rgb = hex => P.rgb(...[0, 2, 4].map(at => parseInt(hex.slice(at, at + 2), 16) / 255));
+async function pdf(draw, {cjk = false} = {}) {
+  const doc = await P.PDFDocument.create(); doc.registerFontkit(globalThis.fontkit);
+  const fonts = {regular: await doc.embedFont(P.StandardFonts.Helvetica), bold: await doc.embedFont(P.StandardFonts.HelveticaBold)};
+  if (cjk) fonts.cjk = await doc.embedFont(cjkFont, {subset: true});
+  await draw({doc, fonts, page: () => {
+    const page = doc.addPage([595, 842]);
+    return {
+      page,
+      text: (value, x, y, {size = 11, font = 'regular', color = '000000', rotate = 0} = {}) => page.drawText(value, {x, y: 842 - y, size, font: fonts[font], color: rgb(color), rotate: P.degrees(rotate)}),
+      right: (value, x, y, options = {}) => { const size = options.size || 11, font = fonts[options.font || 'regular']; page.drawText(value, {x: x - font.widthOfTextAtSize(value, size), y: 842 - y, size, font}); },
+      line: (x0, y0, x1, y1, color = '000000', thickness = 0.7) => page.drawLine({start: {x: x0, y: 842 - y0}, end: {x: x1, y: 842 - y1}, color: rgb(color), thickness}),
+      box: (x, y, width, height, color) => page.drawRectangle({x, y: 842 - y - height, width, height, color: rgb(color)}),
+    };
+  }});
+  return doc.save();
+}
+/** Greedy wrapping, the way a word processor breaks lines. */
+function wrap(text, font, size, width, indent = 0) {
+  const words = text.match(/[\u2e80-\u9fff\uff00-\uffef]|[^\s\u2e80-\u9fff\uff00-\uffef]+\s*|\s+/g), lines = [''];
+  for (const word of words) {
+    if (lines.at(-1) && font.widthOfTextAtSize((lines.at(-1) + word).trimEnd(), size) > width - (lines.length === 1 ? indent : 0)) lines.push('');
+    lines[lines.length - 1] += word;
+  }
+  return lines.map(line => line.trimEnd());
+}
+const attributes = (xml, name) => [...xml.matchAll(new RegExp('<' + name + '(?: [^>]*)?/?>', 'g'))].map(match => match[0]);
+const unescape = value => value.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+const words = xml => unescape([...xml.matchAll(/<w:t(?: [^>]*)?>([^<]*)<\/w:t>/g)].map(match => match[1]).join(''));
+async function convert(bytes, options = {}) {
+  const before = bytes.slice(), [output] = await engine.process({format: 'docx', file: {name: 'case.pdf', bytes}, options});
+  assert.deepEqual(bytes, before, 'source bytes must stay unchanged');
+  const zip = await JSZip.loadAsync(output.bytes), xml = await zip.file('word/document.xml').async('string');
+  for (const name of Object.keys(zip.files)) if (/\.(?:xml|rels)$/.test(name)) balanced(await zip.file(name).async('string'), name);
+  const paragraphs = xml.split(/(?=<w:p>)/).filter(part => part.startsWith('<w:p>')).map(part => ({xml: part, text: words(part)}));
+  return {zip, xml, output, paragraphs, filled: paragraphs.filter(item => item.text.trim()), text: words(xml), tables: xml.match(/<w:tbl>.*?<\/w:tbl>/gs) || []};
+}
+function balanced(xml, name) {
+  const stack = [];
+  for (const [, close, tag, , self] of xml.matchAll(/<(\/?)([\w:]+)((?: [\w:]+="[^"<]*")*)\s*(\/?)>/g)) {
+    if (close) assert.equal(stack.pop(), tag, name + ': element order');
+    else if (!self) stack.push(tag);
+  }
+  assert.equal(stack.length, 0, name + ': open elements');
+}
+const compact = value => value.normalize('NFKC').replace(/\s/g, '');
+const checks = [];
+async function check(name, run) {
+  try { await run(); checks.push(name); console.log('PASS ' + name); }
+  catch (error) { console.error('FAIL ' + name); throw error; }
+}
+const english = 'Portable documents were designed to preserve appearance rather than structure, so a converter has to infer paragraphs, tables and reading order from glyph positions alone, and every inference can be wrong in ways that are expensive to notice later.';
+const chinese = '近年來生成式人工智慧快速發展，企業內部開始嘗試把語言模型接到既有的作業流程，希望減少重複性的文書工作。然而實際導入時，最常遇到的問題並不是模型能力不足，而是輸出結果不穩定。';
+
+await check('wrapped lines become one paragraph with real margins', async () => {
+  const bytes = await pdf(({page, fonts}) => {
+    const p = page(); let y = 90;
+    for (const [value, font] of [[english, 'regular'], [chinese, 'cjk'], [english, 'regular'], [chinese, 'cjk']]) {
+      for (const line of wrap(value, fonts[font], 11, 440)) { p.text(line, 72, y, {font}); y += 17; }
+      y += 12;
+    }
+  }, {cjk: true});
+  const result = await convert(bytes);
+  assert.equal(result.filled.length, 4, 'four paragraphs, not one per line');
+  assert.equal(result.filled[0].text, english);
+  assert.equal(result.filled[1].text, chinese, 'Chinese lines join without spaces');
+  const [margin] = attributes(result.xml, 'w:pgMar'), read = side => Number(new RegExp('w:' + side + '="(\\d+)"').exec(margin)[1]);
+  assert.ok(read('left') >= 1400 && read('left') <= 1460 && read('right') >= 1200 && read('top') > 700 && read('bottom') > 500, margin);
+});
+await check('first-line indents, short lines, addresses and hyphens', async () => {
+  const bytes = await pdf(({page, fonts}) => {
+    const p = page(); let y = 90;
+    for (let count = 0; count < 2; count++) wrap(chinese, fonts.cjk, 11, 440, 22).forEach((line, index) => { p.text(line, index ? 72 : 94, y, {font: 'cjk'}); y += 17; });
+    y += 14;
+    for (const line of ['Example Trading Co.', '12F, No. 100', 'Taipei']) { p.text(line, 72, y); y += 17; }
+  }, {cjk: true});
+  const result = await convert(bytes);
+  assert.equal(result.filled.length, 5);
+  assert.match(result.filled[0].xml, /w:firstLine="4[34]\d"/);
+  assert.deepEqual(result.filled.slice(2).map(item => item.text), ['Example Trading Co.', '12F, No. 100', 'Taipei']);
+  const known = new Set(['example']);
+  assert.equal(lineJoin('an exam-', 'ple of', known), 'soft'); assert.equal(lineJoin('a well-', 'known', known), ''); assert.equal(lineJoin('two', 'words', known), ' '); assert.equal(lineJoin('中文', '接續', known), '');
+});
+const cells = xml => xml.split('<w:tr>').slice(1).map(row => row.split('<w:tc>').slice(1).map(words));
+await check('ruled table with merged cells, shading and wrapped text', async () => {
+  const bytes = await pdf(({page}) => {
+    const p = page(), xs = [72, 172, 272, 420], ys = [100, 124, 148, 188, 212];
+    p.box(72, 100, 348, 24, '1F4E79');
+    for (const y of ys) p.line(72, y, 420, y);
+    for (const x of [72, 272, 420]) p.line(x, 100, x, 212);
+    p.line(172, 100, 172, 188);
+    ['Item', 'Price', 'Note'].forEach((value, index) => p.text(value, xs[index] + 5, 116, {font: 'bold', color: 'FFFFFF'}));
+    p.text('Server', 77, 140); p.right('125,000', 266, 140); p.text('Three years', 277, 140);
+    p.text('License', 77, 164); p.right('3,200', 266, 164); p.text('Renewed every calendar year', 277, 164); p.text('by the vendor', 277, 180);
+    p.text('Total', 77, 204); p.text('128,200', 277, 204);
+  });
+  const result = await convert(bytes);
+  assert.equal(result.tables.length, 1);
+  assert.deepEqual(cells(result.tables[0]), [['Item', 'Price', 'Note'], ['Server', '125,000', 'Three years'], ['License', '3,200', 'Renewed every calendar year by the vendor'], ['Total', '128,200']]);
+  assert.match(result.tables[0], /<w:gridSpan w:val="2"\/>/);
+  assert.ok(result.tables[0].includes('w:fill="1F4E79"') && result.tables[0].includes('w:val="FFFFFF"'), 'header shading keeps its white text');
+});
+await check('three-line and borderless tables, with wrapped cells', async () => {
+  const bytes = await pdf(({page}) => {
+    const p = page(); let y = 100;
+    for (const rule of [86, 106, 162]) p.line(72, rule, 420, rule);
+    for (const row of [['Method', 'Precision', 'Recall'], ['Baseline', '0.71', '0.64'], ['Ours', '0.93', '0.90'], ['Ours, no OCR', '0.95', '0.88']]) { row.forEach((value, index) => p.text(value, [76, 220, 340][index], y)); y += 18; }
+    y = 230; p.text(english.slice(0, 80), 72, 200);
+    for (const [a, b, c] of [['North', '1,204', '88,120'], ['Central', '987', '61,004'], ['South', '1,530', '99,870'], ['East', '212', '12,300']]) { p.text(a, 72, y); p.right(b, 260, y); p.right(c, 400, y); y += 20; }
+    y = 360;
+    for (const [a, lines, c] of [['Paragraphs', ['Lines that were wrapped by the page are', 'joined so that the text can be edited.'], 'done'], ['Tables', ['Rules or alignment decide the grid.'], 'done'], ['Pictures', ['Original pixels are kept together with', 'their clipping.'], 'open']]) { p.text(a, 72, y); p.text(c, 420, y); for (const line of lines) { p.text(line, 170, y); y += 15; } y += 8; }
+  });
+  const result = await convert(bytes);
+  assert.equal(result.tables.length, 3);
+  assert.deepEqual(cells(result.tables[0])[3], ['Ours, no OCR', '0.95', '0.88']);
+  assert.deepEqual(cells(result.tables[1]), [['North', '1,204', '88,120'], ['Central', '987', '61,004'], ['South', '1,530', '99,870'], ['East', '212', '12,300']]);
+  assert.deepEqual(cells(result.tables[2])[0], ['Paragraphs', 'Lines that were wrapped by the page are joined so that the text can be edited.', 'done']);
+  assert.equal(cells(result.tables[2]).length, 3);
+});
+await check('prose, forms and contents lines are not turned into tables', async () => {
+  const bytes = await pdf(({page, fonts}) => {
+    const p = page(); let y = 90;
+    for (const [a, b] of [['Applicant: Alex', 'Date: 2026-12-22'], ['Unit: Research', 'Number: 00123']]) { p.text(a, 72, y); p.text(b, 330, y); y += 20; }
+    y += 10;
+    for (const [title, number] of [['1 Introduction', '1'], ['2 Methods', '4'], ['3 Results', '12']]) { const dots = '.'.repeat(Math.floor((430 - fonts.regular.widthOfTextAtSize(title + number, 11)) / fonts.regular.widthOfTextAtSize('.', 11))); p.text(title + ' ' + dots + ' ' + number, 72, y); y += 17; }
+    y += 10;
+    for (const line of wrap(english, fonts.regular, 11, 440)) { p.text(line, 72, y); y += 16; }
+  });
+  const result = await convert(bytes);
+  assert.equal(result.tables.length, 0);
+  assert.equal(result.filled.length, 6);
+  assert.match(result.filled[0].xml, /<w:tab w:val="left"/);
+  assert.match(result.filled[3].xml, /w:leader="dot"/); assert.equal(result.filled[4].text, '3 Results12');
+});
+await check('text colours, highlight, underline and white text without a backdrop', async () => {
+  const bytes = await pdf(({page}) => {
+    const p = page();
+    p.text('Plain ', 72, 100); p.text('red ', 102, 100, {color: 'C00000'}); p.text('blue', 124, 100, {color: '005AB5'});
+    p.text('Underlined words', 72, 130); p.line(72, 132, 155, 132);
+    p.box(72, 148, 60, 14, 'FFFF00'); p.text('highlight', 74, 159); p.text('after', 140, 159);
+    p.text('WHITE ON PAPER', 72, 200, {color: 'FFFFFF'});
+  });
+  const result = await convert(bytes), run = value => result.xml.split('<w:r>').find(part => part.includes('>' + value));
+  assert.match(run('red'), /w:color w:val="C00000"/); assert.match(run('blue'), /w:color w:val="005AB5"/);
+  assert.match(run('Underlined'), /<w:u w:val="single"/); assert.match(run('highlight'), /w:fill="FFFF00"/); assert.ok(!/w:shd/.test(run('after')));
+  assert.ok(result.text.includes('WHITE ON PAPER') && !result.xml.includes('FFFFFF'), 'invisible text turns black instead of vanishing');
+});
+await check('pictures keep their pixels, size and place; drawings stay vectors', async () => {
+  const pixels = new Uint8Array(40 * 20 * 4); for (let i = 0; i < pixels.length; i += 4) pixels.set(i % 160 < 80 ? [200, 30, 30, 255] : [30, 30, 200, 255], i);
+  const png = (await encodePNG(pixels, 40, 20)).bytes;
+  const bytes = await pdf(async ({page, doc, fonts}) => {
+    const p = page(), image = await doc.embedPng(png); let y = 90;
+    for (const line of wrap(english, fonts.regular, 11, 440)) { p.text(line, 72, y); y += 16; }
+    p.page.drawImage(image, {x: 200, y: 842 - 300, width: 200, height: 100});
+    p.text('Figure 1. Two halves', 240, 320);
+    for (const [index, height] of [20, 45, 70, 90].entries()) { p.box(120 + index * 60, 480 - height, 40, height, '2F6FB2'); p.text('Q' + (index + 1), 132 + index * 60, 494, {size: 9}); }
+    for (const [index, value] of ['0', '50', '100'].entries()) { p.line(108, 480 - index * 45, 112, 480 - index * 45); p.right(value, 104, 483 - index * 45, {size: 9}); }
+    p.line(112, 380, 112, 480); p.line(112, 480, 360, 480);
+  });
+  const result = await convert(bytes), media = Object.keys(result.zip.files).filter(name => /^word\/media\/./.test(name));
+  assert.equal(media.length, 1);
+  const saved = await result.zip.file(media[0]).async('uint8array'); assert.deepEqual([...saved.slice(1, 4)], [80, 78, 71]); assert.equal(new DataView(saved.buffer, saved.byteOffset).getUint32(16), 40);
+  assert.match(result.xml, /<wp:inline[^>]*><wp:extent cx="2540000" cy="1270000"\/>/);
+  assert.ok(result.xml.indexOf('later.') < result.xml.indexOf('2540000') && result.xml.indexOf('2540000') < result.xml.indexOf('Figure 1'), 'picture stays between its neighbours');
+  assert.ok((result.xml.match(/<a:custGeom>/g) || []).length >= 6 && result.xml.includes('w:txbxContent'), 'chart bars and labels');
+  for (const label of ['Q1', 'Q4', '100']) assert.ok(result.text.includes(label), 'chart label ' + label);
+});
+await check('two columns read left then right inside a column section', async () => {
+  const bytes = await pdf(({page, fonts}) => {
+    const p = page(); p.text('A Two-Column Article', 190, 70, {size: 20, font: 'bold'});
+    for (const [column, x] of [[0, 72], [1, 312]]) { let y = 110; for (let part = 0; part < 4; part++) { wrap((column ? 'RIGHT' : 'LEFT') + part + ' ' + english, fonts.regular, 10, 212).forEach(line => { p.text(line, x, y, {size: 10}); y += 14; }); y += 8; } }
+  });
+  const result = await convert(bytes);
+  assert.match(result.xml, /<w:cols w:num="2"/); assert.match(result.xml, /<w:type w:val="continuous"\/>/);
+  const order = ['LEFT0', 'LEFT3', 'RIGHT0', 'RIGHT3'].map(value => result.text.indexOf(value));
+  assert.deepEqual([...order].sort((a, b) => a - b), order); assert.equal(result.filled.length, 9); assert.equal(result.tables.length, 0);
+  assert.match(result.filled[0].xml, /Heading1/);
+});
+await check('headings, numbered and bulleted lists', async () => {
+  const bytes = await pdf(({page, fonts}) => {
+    const p = page(); let y = 80;
+    const para = () => { for (const line of wrap(english, fonts.regular, 11, 440)) { p.text(line, 72, y); y += 16; } y += 10; };
+    p.text('Annual report', 72, y, {size: 22, font: 'bold'}); y += 34; para();
+    p.text('Findings', 72, y, {size: 15, font: 'bold'}); y += 24; para();
+    for (const [index, value] of ['Collect the records', 'Label every error', 'Compare the results'].entries()) { p.text(index + 1 + '.', 72, y); p.text(value, 92, y); y += 17; }
+    y += 8; for (const value of ['First point', 'Second point']) { p.text('•', 72, y); p.text(value, 90, y); y += 17; }
+    y += 8; p.text('7.', 72, y); p.text('A lone number stays as typed', 92, y);
+  });
+  const result = await convert(bytes), find = value => result.filled.find(item => item.text.includes(value));
+  assert.match(find('Annual report').xml, /Heading1/); assert.match(find('Findings').xml, /Heading2/); assert.ok(!/Heading/.test(find('Portable').xml));
+  assert.equal(result.filled.filter(item => item.xml.includes('<w:numPr>')).length, 5);
+  assert.equal(find('Collect').text, 'Collect the records'); assert.match(find('lone number').text, /^7\./);
+  const numbering = await result.zip.file('word/numbering.xml').async('string'); assert.match(numbering, /w:numFmt w:val="decimal"/); assert.match(numbering, /w:lvlText w:val="•"/);
+  assert.match(await result.zip.file('word/styles.xml').async('string'), /w:styleId="Heading2"/);
+});
+await check('paragraphs and tables continue across pages; headers become headers', async () => {
+  const bytes = await pdf(({page, fonts}) => {
+    const lines = wrap(Array(36).fill(english).join(' '), fonts.regular, 11, 440), size = 42;
+    for (let index = 0; index * size < lines.length; index++) {
+      const p = page(); p.text('Quarterly review', 72, 40, {size: 9}); p.text('Page ' + (index + 1), 280, 815, {size: 9});
+      lines.slice(index * size, (index + 1) * size).forEach((line, row) => p.text(line, 72, 90 + row * 16.5));
+    }
+  });
+  const result = await convert(bytes), pages = (await P.PDFDocument.load(bytes)).getPageCount();
+  assert.ok(pages > 1); assert.equal(result.filled.length, 1, 'one paragraph across ' + pages + ' pages');
+  assert.equal(attributes(result.xml, 'w:lastRenderedPageBreak').length, pages - 1);
+  assert.equal(words(await result.zip.file('word/header1.xml').async('string')), 'Quarterly review');
+  assert.match(await result.zip.file('word/footer1.xml').async('string'), /w:instr=" PAGE "/);
+  assert.ok(!result.text.includes('Quarterly review'));
+  const long = await convert(await pdf(({page}) => {
+    for (let part = 0; part < 2; part++) {
+      const p = page(), rows = 31; [72, 200, 420].forEach(x => p.line(x, 80, x, 80 + rows * 22)); for (let row = 0; row <= rows; row++) p.line(72, 80 + row * 22, 420, 80 + row * 22);
+      p.text('Code', 77, 96, {font: 'bold'}); p.text('State', 205, 96, {font: 'bold'}); for (let row = 1; row < rows; row++) { p.text('A' + (part * 30 + row), 77, 96 + row * 22); p.text('ready', 205, 96 + row * 22); }
+    }
+  }));
+  assert.equal(long.tables.length, 1); assert.equal(cells(long.tables[0]).length, 61, 'the repeated header row is stored once'); assert.match(long.tables[0], /<w:tblHeader\/>/);
+});
+await check('form field values, picked page order and page sizes', async () => {
+  const doc = await P.PDFDocument.create(), first = doc.addPage([595, 842]), form = doc.getForm(), field = form.createTextField('name');
+  first.drawText('Name', {x: 72, y: 700, size: 11}); field.setText('Alex Chen'); field.addToPage(first, {x: 120, y: 692, width: 200, height: 20});
+  doc.addPage([842, 595]).drawText('Second page', {x: 72, y: 500, size: 11});
+  const bytes = await doc.save(), result = await convert(bytes); assert.ok(result.text.includes('Alex Chen'));
+  const picked = await convert(bytes, {range: '2,1'}); assert.ok(picked.text.indexOf('Second page') < picked.text.indexOf('Name'));
+  assert.deepEqual(attributes(picked.xml, 'w:pgSz').map(value => /w:w="(\d+)"/.exec(value)[1]), ['16840', '11900']);
+});
+await check('no character is lost, even on crowded pages', async () => {
+  let seed = 7; const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647, pieces = ['alpha', '42', 'two words', '(a) x', '9.5%', 'Total', 'x', '2026-12-22'];
+  const placed = [], bytes = await pdf(({page}) => { for (let count = 0; count < 3; count++) { const p = page(); for (let index = 0; index < 160; index++) { const value = pieces[Math.floor(random() * pieces.length)]; placed.push(value); p.text(value, 20 + random() * 500, 60 + random() * 720, {size: [6, 9, 12, 18][Math.floor(random() * 4)]}); } for (let index = 0; index < 12; index++) { const y = 60 + random() * 700, x = 20 + random() * 300; p.line(x, y, x + random() * 250, y); p.line(x, y, x, y + random() * 200); } } });
+  const result = await convert(bytes), count = value => [...compact(value)].reduce((total, char) => total.set(char, (total.get(char) || 0) + 1), new Map()), have = count(result.text);
+  for (const [char, total] of count(placed.join(''))) assert.ok((have.get(char) || 0) >= total, `"${char}" ${have.get(char)} of ${total}`);
+});
+await check('model input without geometry, and cancellation', async () => {
+  const layout = layoutDocument([{number: 1, width: 600, height: 800, items: [{text: 'Only text', x: 40, y: 40, width: 60, height: 12, fontSize: 12}], images: []}]);
+  assert.equal(layout.pages[0].parts[0].columns[0].blocks[0].text, 'Only text'); assert.equal(layout.fallbacks, 0);
+  const bytes = await pdf(({page}) => page().text('Cancel me', 72, 90)), controller = new AbortController();
+  await assert.rejects(engine.process({format: 'docx', file: {name: 'x.pdf', bytes}, signal: controller.signal, onProgress: () => controller.abort()}), {name: 'AbortError'});
+});
+console.log(`${checks.length} Word layout checks passed`);
+process.exit(0);

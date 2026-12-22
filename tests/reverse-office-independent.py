@@ -45,14 +45,16 @@ for case in cases:
         if format_name == "docx":
             document = Document(path)
             paragraphs = [paragraph.text for paragraph in document.paragraphs]
+            marks = document.element.body.findall('.//{http://schemas.openxmlformats.org/wordprocessingml/2006/main}lastRenderedPageBreak')
             text = "\n".join(paragraphs + [cell.text for table in document.tables for record in table.rows for cell in record.cells])
-            page_count = len(document.sections)
+            page_count = 1 + len(marks)
             assert page_count == wanted_pages, "DOCX section/page count changed"
             candidates = [paragraph for paragraph in document.paragraphs if paragraph.text.strip()]
             assert candidates, "DOCX contains pictures but no editable paragraphs"
             if scenario == "all":
-                assert any("ITEM\tQTY\tPRICE" in paragraph for paragraph in paragraphs), "Simple table columns were not retained as editable tabbed text"
-                row["tableRepresentation"] = "editable paragraphs with tab stops (not a native Word table)"
+                grids = [[[cell.text for cell in record.cells] for record in table.rows] for table in document.tables]
+                assert any(grid[0] == ["ITEM", "QTY", "PRICE"] and grid[3] == ["00123", "=SUM(A1:A2)", "9007199254740993"] for grid in grids), "The ruled table is not a native Word table"
+                row["tableRepresentation"] = "native Word table"
             candidates[0].text = edited
             document.save(target)
             reopened = Document(target)

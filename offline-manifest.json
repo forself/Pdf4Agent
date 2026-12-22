@@ -1,6 +1,6 @@
 {
-  "version": "c9281110588e4de2ff36",
-  "bytes": 56452850,
+  "version": "c028e1053ea5f656f71c",
+  "bytes": 56639082,
   "files": [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
@@ -76,6 +76,9 @@
     "js/office-export-writers.js",
     "js/office-full.js",
     "js/office-lite.js",
+    "js/office-word-graphics.js",
+    "js/office-word-layout.js",
+    "js/office-word-writer.js",
     "js/offline.js",
     "js/pdf-advanced.js",
     "js/pdf-handwriting.js",

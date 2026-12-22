@@ -2,41 +2,41 @@ import {registerMessages} from './bricks-ui.js';
 
 const messages = {
   'zh-TW': {
-    docxTitle: 'PDF 轉 Word', docxDescription: '把 PDF 文字整理成可修改的 DOCX 段落。',
+    docxTitle: 'PDF 轉 Word', docxDescription: '把 PDF 重建成可修改的 DOCX，保留段落、表格、圖片與顏色。',
     xlsxTitle: 'PDF 轉 Excel', xlsxDescription: '把對齊的文字與數字轉成 XLSX 儲存格，每頁一張工作表。',
     pptxTitle: 'PDF 轉 PowerPoint', pptxDescription: '每頁建立一張 PPTX 投影片，可分別移動和修改文字方塊。',
     source: '文字來源', textLayer: '使用 PDF 文字層', recognize: '無文字的頁面使用 OCR',
-    docxHelp: 'Word 會依文字位置重組段落。多欄、直排或跨頁表格請核對閱讀順序。掃描文件可選用 OCR 並指定語言。',
+    docxHelp: '換行的文字會接成同一段，表格、分欄、標題與清單由位置推算，請核對沒有框線的表格。掃描文件可選用 OCR 並指定語言。',
     xlsxHelp: '工具依文字間距推算列與欄。請核對空欄、合併欄位及數值；PDF 通常只保存顯示的計算結果。',
     pptxHelp: '文字可在 PowerPoint 中編輯。各頁會配合簡報尺寸，圖表資料、投影片母片及動畫需另行建立。',
     previewTitle: 'Office 輸出內容預覽', preview: '內容取自即將下載的檔案。字型與分頁可能因 Office 軟體而異。', sheetScroll: '左右滑動或捲動表格可查看其餘欄位。內容取自即將下載的 XLSX。',
-    docxPage: '文件區段 {page}／{total}', xlsxPage: '工作表 {page}／{total} · {name}', pptxPage: '投影片 {page}／{total}',
+    docxPage: '文件第 {page}／{total} 部分', xlsxPage: '工作表 {page}／{total} · {name}', pptxPage: '投影片 {page}／{total}',
     emptyPage: '這一頁沒有可編輯文字。', unavailable: '無法開啟本機 Office 匯出元件，請檢查工具箱檔案。',
     failed: '無法匯出這份文件。', previewFailed: '無法讀回產生的 Office 檔案。'
   },
   en: {
-    docxTitle: 'PDF to Word', docxDescription: 'Reconstruct PDF text as editable DOCX paragraphs.',
+    docxTitle: 'PDF to Word', docxDescription: 'Rebuild a PDF as an editable DOCX with paragraphs, tables, pictures and colours.',
     xlsxTitle: 'PDF to Excel', xlsxDescription: 'Turn aligned text and numbers into XLSX cells, one worksheet per page.',
     pptxTitle: 'PDF to PowerPoint', pptxDescription: 'Create one PPTX slide per page with movable, editable text boxes.',
     source: 'Text source', textLayer: 'Use the PDF text layer', recognize: 'Run OCR on pages without text',
-    docxHelp: 'Word paragraphs are inferred from text positions. Check the reading order of columns, vertical writing and tables that span pages. Scans support optional OCR in the selected language.',
+    docxHelp: 'Wrapped lines are joined into paragraphs. Tables, columns, headings and lists are inferred from positions, so check tables without borders. Scans support optional OCR in the selected language.',
     xlsxHelp: 'Rows and columns are inferred from text spacing. Check empty columns, merged fields and numbers. PDFs generally contain only displayed formula results.',
     pptxHelp: 'Text can be edited in PowerPoint. Each page fits the presentation size. Chart data, slide masters and animations need to be recreated.',
     previewTitle: 'Office file preview', preview: 'This view reads the file you will download. Fonts and pagination can vary between Office applications.', sheetScroll: 'Scroll the table horizontally to see more columns. The cells come from the XLSX you will download.',
-    docxPage: 'Section {page} of {total}', xlsxPage: 'Sheet {page} of {total} · {name}', pptxPage: 'Slide {page} of {total}',
+    docxPage: 'Part {page} of {total}', xlsxPage: 'Sheet {page} of {total} · {name}', pptxPage: 'Slide {page} of {total}',
     emptyPage: 'This page contains no editable text.', unavailable: 'The local Office export module could not be loaded. Check the toolbox files.',
     failed: 'This document could not be exported.', previewFailed: 'The generated Office file could not be opened for preview.'
   },
   ja: {
-    docxTitle: 'PDF を Word に', docxDescription: 'PDF の文字から編集可能な DOCX の段落を作成します。',
+    docxTitle: 'PDF を Word に', docxDescription: 'PDF を段落、表、画像、色を保った編集可能な DOCX に作り直します。',
     xlsxTitle: 'PDF を Excel に', xlsxDescription: '並んだ文字と数値を XLSX のセルに変換し、ページごとにシートを作成します。',
     pptxTitle: 'PDF を PowerPoint に', pptxDescription: 'ページごとにスライドを作成し、テキストボックスを移動・編集できます。',
     source: 'テキストの取得方法', textLayer: 'PDF のテキスト層を使用', recognize: '文字のないページに OCR を使用',
-    docxHelp: '文字の位置から段落を組み立てます。段組み、縦書き、ページをまたぐ表の読み順をご確認ください。スキャンには言語を指定して OCR を使えます。',
+    docxHelp: '折り返した行は一つの段落にまとめます。表、段組み、見出し、リストは位置から推定するため、罫線のない表をご確認ください。スキャンには言語を指定して OCR を使えます。',
     xlsxHelp: '文字の間隔から行と列を推定します。空列、結合セル、数値をご確認ください。PDF に保存されるのは通常、数式の計算結果です。',
     pptxHelp: 'PowerPoint で文字を編集できます。各ページをスライドのサイズに合わせます。グラフの元データ、スライドマスター、アニメーションは再作成が必要です。',
     previewTitle: 'Office ファイルのプレビュー', preview: '保存するファイルの内容を表示しています。フォントや改ページは Office アプリによって異なります。', sheetScroll: '表を左右にスクロールすると残りの列を確認できます。保存する XLSX のセルを表示しています。',
-    docxPage: 'セクション {page}／{total}', xlsxPage: 'シート {page}／{total} · {name}', pptxPage: 'スライド {page}／{total}',
+    docxPage: '文書 {page}／{total}', xlsxPage: 'シート {page}／{total} · {name}', pptxPage: 'スライド {page}／{total}',
     emptyPage: 'このページには編集できる文字がありません。', unavailable: 'ローカルの Office 出力機能を読み込めません。ツールのファイルを確認してください。',
     failed: 'この文書を変換できませんでした。', previewFailed: '生成した Office ファイルをプレビューできませんでした。'
   }
@@ -44,6 +44,7 @@ const messages = {
 const warnings = {
   graphicsBackground: ['投影片圖形已合成背景圖片，文字可以逐框編輯。','Slide graphics are combined into a background image. Text boxes can be edited individually.','図形を背景画像にまとめました。テキストボックスは個別に編集できます。'],
   graphicsOmitted: ['此格式僅匯出文字內容。','This format exports text content only.','この形式では文字のみを出力します。'],
+  figureSkipped: ['部分圖形太複雜或格式無法讀取，已省略；文字仍保留。','Some graphics were too complex or could not be read and are omitted. Their text is kept.','複雑すぎる、または読み取れない図形を省略しました。文字は残しています。'],
   graphicsTextOnly: ['部分頁面的文字與圖形無法可靠分離，這些投影片只匯出文字。','Some pages could not be separated into text and graphics. Those slides contain text only.','文字と図形を分離できないページは、文字のみのスライドにしました。'],
   scanTextOnly: ['掃描頁以可編輯文字呈現，原始掃描影像已省略。','Scanned pages contain editable text. The original scan image is omitted.','スキャンページは編集可能な文字で表示します。元のスキャン画像は省略しました。'],
   imagePages: ['部分頁面只有圖片。','Some pages contain only pictures.','一部のページには画像だけが含まれます。'],

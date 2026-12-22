@@ -48,7 +48,7 @@ const metadata = {
   'docx-pdf': ['Word to PDF', 'Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.'],
   'xlsx-pdf': ['Excel to PDF', 'Convert XLSX sheets using explicit light or full mode. Light mode uses cached formula results.'],
   'pptx-pdf': ['PowerPoint to PDF', 'Convert PPTX using explicit light or full mode. Inspect the PDF for layout differences.'],
-  'pdf-docx': ['PDF to editable Word', 'Reconstruct actual PDF text as editable DOCX paragraphs with tab-aligned columns; this is an approximate reconstruction.'],
+  'pdf-docx': ['PDF to editable Word', 'Reconstruct a PDF as an editable DOCX with flowing paragraphs, native tables, pictures, colours, columns, headings and lists. Structure is inferred from positions, so review tables without borders.'],
   'pdf-xlsx': ['PDF to editable Excel', 'Infer rows and columns as real XLSX cells, preserving leading-zero identifiers and literal formula-like text.'],
   'pdf-pptx': ['PDF to editable PowerPoint', 'Create real editable text boxes. A verified text-free graphic layer may be retained; scans are text-only after optional OCR.'],
 };

@@ -27,7 +27,7 @@ for(const {value:language}of supportedLanguages){
   }
 }
 const references=new Set();
-for(const name of ['pdf-office-export.js','office-export-writers.js']){
+for(const name of ['pdf-office-export.js','office-export-writers.js','office-word-graphics.js','office-word-layout.js','office-word-writer.js']){
   const engine=await readFile(new URL('../js/'+name,import.meta.url),'utf8');
   for (const [key] of engine.matchAll(/reverse\.warnings\.\w+/g)) references.add(key);
   for (const [,code] of engine.matchAll(/['"]PDF_OFFICE_([A-Z_]+)['"]/g)) references.add('reverse.errors.'+code);

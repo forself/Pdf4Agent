@@ -64,7 +64,8 @@ footer a{color:var(--cl-primary);font-size:var(--cl-font-size-sm);min-height:44p
 #resultPreviewOffice.hidden{display:none}
 .office-document,.office-worksheet,.office-slide{color:var(--cl-blue-grey-900);background:var(--cl-paper)}
 .office-document{max-width:46rem;margin:0 auto;padding:clamp(1rem,4vw,3rem);line-height:1.6;overflow-wrap:anywhere}
-.office-document p{margin:0 0 .55em;white-space:pre-wrap;tab-size:4}
+.office-document :is(p,h3,h4,h5,h6){margin:0 0 .55em;font-weight:inherit;white-space:pre-wrap;tab-size:4}
+.office-document td p:last-child{margin-bottom:0}
 .office-worksheet{min-width:100%;width:max-content}
 .office-worksheet td,.office-worksheet th,.office-document td{padding:.35em .6em;border:1px solid var(--cl-blue-grey-100);vertical-align:top;white-space:pre-wrap}
 .office-worksheet td{max-width:25em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}

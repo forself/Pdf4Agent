@@ -26,10 +26,10 @@ async(page)=>{
     for(const name of parts.filter(name=>/\.xml$|\.rels$/.test(name))){const xml=new DOMParser().parseFromString(await zip.file(name).async('string'),'application/xml');if(xml.getElementsByTagName('parsererror').length)throw Error('Invalid OOXML '+name);xmls.set(name,xml);}
     const all=(node,name)=>Array.from(node?.getElementsByTagNameNS('*',name)||[]),first=(node,name)=>all(node,name)[0];
     const literal=node=>all(node,'t').map(value=>value.textContent).join('');
-    const wordText=node=>{let text='';function visit(item){if(item.nodeType!==1)return;if(item.localName==='t'){text+=item.textContent;return;}if(item.localName==='tab'){text+='\t';return;}if(item.localName==='br'){text+='\n';return;}for(const child of item.children)visit(child);}visit(node);return text;};
+    const wordText=node=>{let text='';function visit(item){if(item.nodeType!==1)return;if(item.localName==='t'){text+=item.textContent;return;}if(item.localName==='tab'){text+='\t';return;}if(item.localName==='br'){text+='\n';return;}if(item.localName==='lastRenderedPageBreak'){text+='\f';return;}if(item.localName==='Fallback')return;for(const child of item.children)visit(child);}visit(node);return text;};
     let pages=[];
     if(format==='docx'){
-      const body=first(xmls.get('word/document.xml'),'body');pages=[{text:''}];for(const block of body.children){if(block.localName==='sectPr')continue;pages.at(-1).text+=wordText(block)+'\n';if(first(block,'sectPr'))pages.push({text:''});}
+      const body=first(xmls.get('word/document.xml'),'body');pages=[...body.children].filter(block=>block.localName!=='sectPr').map(wordText).join('\n').split('\f').map(text=>({text}));
     }else if(format==='xlsx'){
       const shared=all(xmls.get('xl/sharedStrings.xml'),'si').map(literal),sheets=all(xmls.get('xl/workbook.xml'),'sheet'),relations=new Map(all(xmls.get('xl/_rels/workbook.xml.rels'),'Relationship').map(node=>[node.getAttribute('Id'),new URL(node.getAttribute('Target'),'https://package.invalid/xl/workbook.xml').pathname.slice(1)]));
       for(const sheet of sheets){const id=sheet.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),xml=xmls.get(relations.get(id)),cells=all(first(xml,'sheetData'),'c').map(cell=>{const type=cell.getAttribute('t'),value=first(cell,'v')?.textContent||'';return {ref:cell.getAttribute('r'),type,value:type==='inlineStr'?literal(cell):type==='s'?shared[Number(value)]:value};});pages.push({text:cells.map(cell=>cell.value).join('\n'),cells});}

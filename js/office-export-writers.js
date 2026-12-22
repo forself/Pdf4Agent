@@ -1,4 +1,6 @@
 /* Standard editable OOXML packages. Uses the already bundled JSZip only. */
+import { writeWord } from './office-word-writer.js';
+
 const NS = {
   r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
   a: 'http://schemas.openxmlformats.org/drawingml/2006/main',
@@ -433,188 +435,16 @@ async function tick(context) {
   await new Promise((resolve) => setTimeout(resolve, 0));
   check(context.signal);
 }
-function wordRun(item, text) {
-  const size = integer(item.fontSize * 2),
-    properties =
-      '<w:rPr><w:rFonts w:ascii="' +
-      escape(item.fontFamily) +
-      '" w:hAnsi="' +
-      escape(item.fontFamily) +
-      '" w:eastAsia="Noto Sans TC"/>' +
-      (item.bold ? '<w:b/>' : '') +
-      (item.italic ? '<w:i/>' : '') +
-      '<w:color w:val="' +
-      color(item.color) +
-      '"/><w:sz w:val="' +
-      size +
-      '"/><w:szCs w:val="' +
-      size +
-      '"/></w:rPr>';
-  return String(text ?? item.text)
-    .split(/(\n|\t)/)
-    .map(
-      (part) =>
-        '<w:r>' +
-        properties +
-        (part === '\n'
-          ? '<w:br/>'
-          : part === '\t'
-            ? '<w:tab/>'
-            : '<w:t xml:space="preserve">' + escape(part) + '</w:t>') +
-        '</w:r>',
-    )
-    .join('');
-}
-function section(page, last) {
-  return (
-    '<w:sectPr>' +
-    (last ? '' : '<w:type w:val="nextPage"/>') +
-    '<w:pgSz w:w="' +
-    integer(page.width * 20) +
-    '" w:h="' +
-    integer(page.height * 20) +
-    '"' +
-    (page.width > page.height ? ' w:orient="landscape"' : '') +
-    '/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>'
-  );
-}
-function wordPicture(image, relation) {
-  const cx = integer(image.width * EMU),
-    cy = integer(image.height * EMU);
-  return (
-    '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' +
-    cx +
-    '" cy="' +
-    cy +
-    '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="' +
-    image.id +
-    '" name="Image ' +
-    image.id +
-    '"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="' +
-    image.name +
-    '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' +
-    relation +
-    '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' +
-    cx +
-    '" cy="' +
-    cy +
-    '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>'
-  );
+/** Paragraphs or lines supplied without positions keep their given order. */
+function wordPage(page) {
+  if (page.items.some((item) => item.x || item.y)) return page;
+  let y = 0;
+  return { ...page, items: page.items.map((item) => ({ ...item, x: 36, y: (y += item.fontSize * 1.6) })) };
 }
 async function docx(zip, pages, state, context) {
   if (pages.some((page) => page.width > 1584 || page.height > 1584))
     fail('PDF_OFFICE_PAGE_SIZE', 'Word pages cannot exceed 31,680 twips (1,584 pt) on either side.');
-  const rels = [
-      { id: 'rIdStyles', type: NS.r + '/styles', target: 'styles.xml' },
-      { id: 'rIdSettings', type: NS.r + '/settings', target: 'settings.xml' },
-    ],
-    body = [];
-  for (let index = 0; index < pages.length; index++) {
-    const page = pages[index],
-      inferred = inferPage(page),
-      provided = page.paragraphs?.length ? page.paragraphs : page.lines?.length ? page.lines : inferred.paragraphs;
-    const blocks = provided.map((paragraph) => {
-      const value = typeof paragraph === 'string' ? { text: paragraph } : paragraph;
-      const runs = (value.runs || value.items || [value]).map(normalizeItem);
-      return { ...value, y: number(value.y), x: number(value.x), height: number(value.height, 12), runs };
-    });
-    for (const input of page.images) {
-      const image = picture(state, input),
-        relation = 'rIdImage' + image.id;
-      rels.push({ id: relation, type: NS.r + '/image', target: 'media/' + image.name });
-      blocks.push({ ...image, drawing: wordPicture(image, relation) });
-    }
-    blocks.sort((a, b) => a.y - b.y || a.x - b.x);
-    if (!blocks.length) blocks.push({ x: 0, y: 0, height: 1, runs: [] });
-    let bottom = 0;
-    blocks.forEach((block, blockIndex) => {
-      const before = Math.max(0, block.y - bottom),
-        indent = Math.max(0, block.x),
-        runs = block.runs || [];
-      const tabs = runs
-        .slice(1)
-        .filter((item, i) => item.x > runs[i].x + runs[i].width + Math.max(5, item.fontSize * 0.7))
-        .map((item) => '<w:tab w:val="left" w:pos="' + integer(item.x * 20) + '"/>')
-        .join('');
-      let text = '';
-      for (let run = 0; run < runs.length; run++) {
-        const item = runs[run],
-          previous = runs[run - 1];
-        if (previous) {
-          const gap = item.x - (previous.x + previous.width);
-          if (gap > Math.max(5, item.fontSize * 0.7)) text += wordRun(item, '\t');
-          else if (
-            gap > Math.max(1, item.fontSize * 0.12) &&
-            !/[\s]$/.test(previous.text) &&
-            !/^\s/.test(item.text)
-          )
-            text += wordRun(item, ' ');
-        }
-        text += wordRun(item);
-      }
-      const end = blockIndex === blocks.length - 1 && index < pages.length - 1 ? section(page, false) : '';
-      body.push(
-        '<w:p><w:pPr>' +
-          (tabs ? '<w:tabs>' + tabs + '</w:tabs>' : '') +
-          '<w:spacing w:before="' +
-          integer(before * 20) +
-          '" w:after="0"/><w:ind w:left="' +
-          integer(indent * 20) +
-          '"/>' +
-          end +
-          '</w:pPr>' +
-          (block.drawing || text) +
-          '</w:p>',
-      );
-      bottom = Math.max(bottom, block.y + block.height);
-    });
-    progress(context, index + 1, pages.length + 1);
-    await tick(context);
-  }
-  zip.file(
-    'word/document.xml',
-    XML +
-      '<w:document xmlns:w="' +
-      NS.w +
-      '" xmlns:r="' +
-      NS.r +
-      '" xmlns:a="' +
-      NS.a +
-      '" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' +
-      body.join('') +
-      section(pages.at(-1), true) +
-      '</w:body></w:document>',
-  );
-  zip.file('word/_rels/document.xml.rels', relationships(rels));
-  zip.file(
-    'word/styles.xml',
-    XML +
-      '<w:styles xmlns:w="' +
-      NS.w +
-      '"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Noto Sans TC"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>',
-  );
-  zip.file(
-    'word/settings.xml',
-    XML +
-      '<w:settings xmlns:w="' +
-      NS.w +
-      '"><w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/></w:settings>',
-  );
-  state.overrides.push(
-    {
-      part: '/word/document.xml',
-      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml',
-    },
-    {
-      part: '/word/styles.xml',
-      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml',
-    },
-    {
-      part: '/word/settings.xml',
-      type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml',
-    },
-  );
-  state.warningKeys.add('reverse.warnings.docxReflow');
+  await writeWord(zip, pages.map(wordPage), state, context, { NS, XML, escape, color, picture, relationships, progress, tick });
 }
 function columnName(index) {
   let value = index + 1,

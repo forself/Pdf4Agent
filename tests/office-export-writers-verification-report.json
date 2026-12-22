@@ -1,6 +1,6 @@
 {
   "suite": "editable-ooxml-writers",
-  "recordedAt": "2026-12-22T03:30:29.998Z",
+  "recordedAt": "2026-12-22T04:49:18.594Z",
   "pass": true,
   "checks": 10,
   "reports": [
@@ -32,12 +32,12 @@
     {
       "name": "20,000 distinct rows without quadratic search",
       "pass": true,
-      "milliseconds": 174
+      "milliseconds": 247
     },
     {
       "name": "docx standard editable package",
       "pass": true,
-      "bytes": 5412,
+      "bytes": 6018,
       "warningKeys": [
         "reverse.warnings.docxReflow"
       ]

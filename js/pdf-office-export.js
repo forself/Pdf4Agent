@@ -1,5 +1,7 @@
 /* PDF -> editable OOXML. Text is extracted into real Office text/cells; a
- * verified text-free graphic layer is optional for digital PPTX pages only. */
+ * verified text-free graphic layer is optional for digital PPTX pages only.
+ * DOCX pages also carry colours, rulings, shapes and individual pictures. */
+import { readGraphics, colorItems, readPicture } from './office-word-graphics.js';
 const MAX_BYTES = 64 * 1048576,
   MAX_PAGES = 200,
   MAX_ITEMS = 200000,
@@ -162,7 +164,7 @@ async function ocrEngine() {
   return ocrPromise;
 }
 async function openPDF(data, context) {
-  const library = await abortable(libraries(), context.signal);
+  const library = (context.library = await abortable(libraries(), context.signal));
   check(context.signal);
   const task = library.getDocument({
     data: data.slice(),
@@ -171,6 +173,8 @@ async function openPDF(data, context) {
     cMapPacked: true,
     standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'),
     wasmUrl: asset('vendor/pdfjs/wasm/'),
+    // Word pictures are read as plain pixels, the same way in every runtime.
+    ...(context.format === 'docx' ? { isOffscreenCanvasSupported: false, isImageDecoderSupported: false } : {}),
     ...globalThis.Pdf4AgentFileEngines?.pdfOptions,
   });
   const stop = () => task.destroy().catch(() => {});
@@ -215,8 +219,14 @@ async function textPage(pdf, index, sourceNumber, context) {
   );
   const content = await abortable(page.getTextContent({ includeMarkedContent: false }), context.signal),
     items = [];
+  let space = false;
   for (const item of content.items) {
-    if (typeof item.str !== 'string' || !item.str.trim()) continue;
+    if (typeof item.str !== 'string' || !item.str.trim()) {
+      space ||= !!item.str && !item.hasEOL;
+      continue;
+    }
+    const spaceBefore = space;
+    space = false;
     const value = clean(item.str);
     if (!value.trim()) continue;
     context.itemCount++;
@@ -269,18 +279,75 @@ async function textPage(pdf, index, sourceNumber, context) {
       baseline: [transform[4], transform[5]],
       naturalWidth: width,
       fontHeight: height,
+      ...(context.format === 'docx' ? { spaceBefore, vertical: !!style.vertical, fontId: item.fontName } : {}),
     });
   }
+  const extra = context.format === 'docx' ? await wordLayer(page, viewport, items, context) : { items };
   page.cleanup();
   return {
     number: sourceNumber,
     sourceIndex: index,
     width: viewport.width,
     height: viewport.height,
-    items,
     images: [],
+    ...extra,
     ocrApplied: false,
   };
+}
+/** Colours, font names, vector paths and pictures for one Word page. */
+async function wordLayer(page, viewport, items, context) {
+  const { OPS, AnnotationMode } = context.library,
+    operators = await abortable(page.getOperatorList({ intent: 'display', annotationMode: AnnotationMode.ENABLE }), context.signal),
+    store = (id) => (String(id).startsWith('g_') ? page.commonObjs : page.objs),
+    object = (id) => (typeof id === 'string' && store(id).has(id) ? store(id).get(id) : null);
+  const fontOf = (id) => {
+    const font = object(id);
+    return font && { fontMatrix: font.fontMatrix, vertical: font.vertical };
+  };
+  // Fonts and pictures arrive after the operator list. Wait for each of them.
+  const pending = operators.fnArray.flatMap((fn, index) => (fn === OPS.dependency ? operators.argsArray[index] : []));
+  let timer;
+  await abortable(
+    Promise.race([
+      Promise.all([...new Set(pending)].map((id) => new Promise((resolve) => store(id).get(id, resolve)))),
+      new Promise((resolve) => (timer = setTimeout(resolve, 15000))),
+    ]),
+    context.signal,
+  ).finally(() => clearTimeout(timer));
+  const { glyphs, paths, images, omitted, noteItems } = readGraphics(operators, OPS, viewport, { object, font: fontOf });
+  items.push(...noteItems.map((item) => ({ ...item, text: clean(item.text) })));
+  for (const item of items) {
+    const name = String(object(item.fontId)?.name || '');
+    item.genericFamily = item.fontFamily;
+    if (name) {
+      item.fontName = name.replace(/^[A-Z]{6}\+/, '');
+      item.bold ||= /bold|black|heavy|semibold|demi/i.test(item.fontName);
+      item.italic ||= /italic|oblique/i.test(item.fontName);
+    }
+  }
+  const layer = { items: colorItems(items, glyphs), paths, images: [] };
+  if (context.options.preserveGraphics === false || context.options.preserveGraphics === 'false') return { ...layer, paths: paths.filter((path) => path.box[2] - path.box[0] < 3 || path.box[3] - path.box[1] < 3) };
+  // Hidden text over a page-sized picture is an earlier OCR layer.
+  const hidden = layer.items.length > 0 && layer.items.filter((item) => item.hidden).length > layer.items.length / 2;
+  let partial = omitted > 0;
+  for (const image of images) {
+    const [x0, y0, x1, y1] = image.shown;
+    if (hidden && (x1 - x0) * (y1 - y0) > viewport.width * viewport.height * 0.5) {
+      context.warningKeys.add('reverse.warnings.scanTextOnly');
+      continue;
+    }
+    const picture = await readPicture(image, object);
+    if (!picture) {
+      partial = true;
+      continue;
+    }
+    context.imageBytes += picture.bytes.length;
+    ensure(context.imageBytes <= MAX_IMAGE_BYTES, 'PDF_OFFICE_LIMIT');
+    layer.images.push(picture);
+    await yieldControl(context.signal);
+  }
+  if (partial) context.warningKeys.add('reverse.warnings.figureSkipped');
+  return layer;
 }
 function graphicsSafety(operators, viewport, OPS) {
   let transform = [1, 0, 0, 1, 0, 0],
@@ -526,6 +593,7 @@ export async function extractDocument({ format = 'docx', file, files, options = 
   const ocrMode = options.ocrMode || 'off';
   ensure(['off', 'auto'].includes(ocrMode), 'PDF_OFFICE_INVALID_INPUT');
   const context = {
+    format,
     options,
     onProgress,
     signal,
@@ -541,7 +609,6 @@ export async function extractDocument({ format = 'docx', file, files, options = 
     check(signal);
     notify(context, 0, 'reader', {}, {phase:'office-reader'});
     opened = await openPDF(data, context);
-    context.library = opened.library;
     ensure(opened.pdf.numPages > 0 && opened.pdf.numPages <= 5000, 'PDF_OFFICE_LIMIT');
     ensure(globalThis.PDFTools?.parseRange, 'PDF_OFFICE_INVALID_INPUT');
     let indices;
@@ -572,7 +639,7 @@ export async function extractDocument({ format = 'docx', file, files, options = 
         await graphicBackground(opened.pdf, editable[index], context);
         await yieldControl(signal);
       }
-    else if (format !== 'pptx') context.warningKeys.add('reverse.warnings.graphicsOmitted');
+    else if (format === 'xlsx') context.warningKeys.add('reverse.warnings.graphicsOmitted');
     let info = {};
     try {
       info = (await opened.pdf.getMetadata()).info || {};

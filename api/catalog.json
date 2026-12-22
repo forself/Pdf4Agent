@@ -10025,7 +10025,7 @@
     {
       "id": "pdf-docx",
       "title": "PDF to editable Word",
-      "description": "Reconstruct actual PDF text as editable DOCX paragraphs with tab-aligned columns; this is an approximate reconstruction.",
+      "description": "Reconstruct a PDF as an editable DOCX with flowing paragraphs, native tables, pictures, colours, columns, headings and lists. Structure is inferred from positions, so review tables without borders.",
       "engine": "officeExport",
       "requires": [
         "core"
