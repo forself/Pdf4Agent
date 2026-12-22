@@ -269,56 +269,56 @@
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 5.218,
+      "seconds": 5.063,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.593,
+      "seconds": 5.494,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.485,
+      "seconds": 5.711,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 4.92,
+      "seconds": 5.108,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 4.95,
+      "seconds": 5.238,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.252,
+      "seconds": 5.709,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.64,
+      "seconds": 5.672,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 4.854,
+      "seconds": 5.261,
       "webRequests": [],
       "pageErrors": []
     }
@@ -343,7 +343,7 @@
       "cer": 0.19753086419753085,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 4.9350000000000005
+      "medianSeconds": 5.173
     },
     "after": {
       "errors": 4,
@@ -351,7 +351,7 @@
       "cer": 0.04938271604938271,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 5.539
+      "medianSeconds": 5.6905
     }
   },
   "pass": true

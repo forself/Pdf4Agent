@@ -1,7 +1,7 @@
 {
   "suite": "handwriting-api-mcp",
   "pass": true,
-  "browser": "159.0.8154.58",
+  "browser": "159.0.8154.108",
   "pack": {
     "bytes": 26958866,
     "sha256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9"
