@@ -125,7 +125,7 @@ export async function writeWord(zip, source, state, context, tools) {
     // Text set tighter than its size would wrap in a cell of the same width.
     const letters = paragraph.lines.length === 1 && paragraph.lines[0].items.every((item) => !item.figure && !item.tracking && [...item.text].every((char) => CJK.test(char))) ? paragraph.lines[0].items : [],
       natural = letters.reduce((total, item) => total + [...item.text].length * item.fontSize, 0),
-      tight = natural > paragraph.width * 1.01 + 1 && natural < paragraph.width * 1.08 ? (paragraph.width - natural) / letters.reduce((total, item) => total + [...item.text].length, 0) : 0;
+      tight = natural > paragraph.width + 2 && natural < paragraph.width * 1.08 ? (paragraph.width - natural) / letters.reduce((total, item) => total + [...item.text].length, 0) : 0;
     const add = (text, style, extra) => {
       const last = output.at(-1);
       if (!extra && last && !last.drawing && sameStyle(last.style, style)) last.text += text;

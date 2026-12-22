@@ -323,11 +323,14 @@ await check('Chinese: letter spacing and vertical cells', async () => {
   const {xml, text} = await convert(await pdf(({page, fonts}) => {
     const p = page(); p.page.pushOperators(P.setCharacterSpacing(4)); p.text('課程報名簡章目錄', 180, 90, {size: 20, font: 'cjk'}); p.page.pushOperators(P.setCharacterSpacing(0));
     for (const y of [130, 160, 420]) p.line(72, y, 472, y); for (const x of [72, 272, 472]) p.line(x, 130, x, 420);
-    p.text('地址', 80, 150, {font: 'cjk'}); p.text('備註', 280, 150, {font: 'cjk'});
+    // Set a little tighter than its size, with no room to spare.
+    p.page.pushOperators(P.setCharacterSpacing(-0.25)); p.text('報名資料寄送地址及收件人', 74, 152, {size: 16, font: 'cjk'}); p.page.pushOperators(P.setCharacterSpacing(0));
+    p.text('備註', 280, 150, {font: 'cjk'});
     const column = (value, x) => [...value].forEach((char, index) => p.text(char, x, 190 + index * 15, {size: 14, font: 'cjk'}));
     column('臺北市中山路一段', 230); column('學生服務中心收', 190); column('請附上回郵信封', 430); column('以便寄回文件', 400);
   }, {cjk: true}));
   assert.ok(text.includes('課程報名簡章目錄'), 'no spaces between spaced letters'); assert.match(xml, /<w:spacing w:val="80"\/>/);
+  assert.match(xml, /<w:spacing w:val="-\d"\/>/, 'tight text keeps its width');
   assert.equal(attributes(xml, 'w:textDirection').filter(value => value.includes('tbRl')).length, 2);
   assert.ok(text.indexOf('臺北市中山路一段') >= 0 && text.indexOf('臺北市中山路一段') < text.indexOf('學生服務中心收'), 'columns run from the right');
 });
