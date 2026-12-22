@@ -1,4 +1,5 @@
 /** Public Bricks4Agent APIs and declarative application controls. */
+import {hasModule} from './tier.js';
 import { TextArea } from '../lib/ui_components/form/TextArea/TextArea.js';
 import { BasicButton, FeatureCard, Notification, TextInput, NumberInput, Dropdown, Checkbox, Slider, Progress, Locale, escapeHtml, raw } from '../lib/ui_components/index.js';
 import { catalogs, supportedLanguages } from './i18n/catalogs.js';
@@ -97,7 +98,8 @@ export function renderToolOptions(container,tool,{values={},onChange,extraFields
  const previous=forms.get(container);if(previous){container.removeEventListener('input',previous.handler);container.removeEventListener('change',previous.handler);}destroyWithin(container);container.replaceChildren();
  const form={fields:[],disabled:false,onChange,handler:event=>emitChange(container,event)};forms.set(container,form);
  for(const field of [...(toolSchemas[tool]||[]),...extraFields,outputNameField]){
-  const definition=field.ui?{...field,...field.ui}:field;
+  let definition=field.ui?{...field,...field.ui}:field;
+  if(tool==='ocr'&&definition.name==='ocrMode'&&!hasModule('packs'))definition={...definition,items:definition.items.filter(item=>item.value==='print'),value:'print'};
   if(definition.component==='Text'){const help=document.createElement('p');help.className='help';help.textContent=definition.text??t(definition.textKey);container.append(help);continue;}
   const host=document.createElement('div');host.className='tool-field field';host.dataset.field=definition.name;container.append(host);
   const value=Object.prototype.hasOwnProperty.call(values,definition.name)?values[definition.name]:definition.defaultKey?t(definition.defaultKey):definition.value??'',label=definition.label??t(definition.labelKey),hint=definition.hintKey?t(definition.hintKey):'';

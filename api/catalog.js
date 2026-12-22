@@ -3,6 +3,7 @@ import { toolDefinitions, toolSchemas, outputNameField } from '../js/tool-config
 import { defaultOcrScales } from '../js/advanced-config.js';
 import {workflowSchema} from './workflow-schema.js';
 import { catalogs } from '../js/i18n/catalogs.js';
+import { TIERS, catalogRequirements } from './tiers.js';
 
 export const PROTOCOL_VERSION = 1;
 export const API_VERSION = '1.0.0';
@@ -182,18 +183,21 @@ export function getCatalog() {
     $schema: 'https://json-schema.org/draft/2020-12/schema', name: 'Pdf4Agent', apiVersion: API_VERSION, protocolVersion: PROTOCOL_VERSION, binaryTransport: 'transferable-arraybuffer', limits: LIMITS,
     methods: ['listTools', 'getCatalog', 'run', 'inspectPdf', 'capabilities', 'cancel'],
     source: { definitions: 'js/tool-config.js', options: ['js/tool-config.js', 'js/advanced-config.js', 'js/office-export-config.js'], generator: 'api/build-catalog.mjs' },
-    operations: [workflowSchema(LIMITS,copy(fileDefinition),optionsFor(toolDefinitions.find(t=>t.id==='ocr'))), translationOperation()],
+    tiers: Object.fromEntries(Object.entries(TIERS).map(([tier, modules]) => [tier, [...modules]])),
+    operations: [workflowSchema(LIMITS,copy(fileDefinition),optionsFor(toolDefinitions.find(t=>t.id==='ocr'))), translationOperation()].map(operation => ({...operation, requires: catalogRequirements(operation.id).requires})),
     tools: toolDefinitions.map(tool => {
       const [title, description] = metadata[tool.id] || [tool.id, tool.id], optionsSchema = optionsFor(tool), maxFiles = tool.input === 'pdf-pair' ? 2 : tool.multiple ? LIMITS.maxFiles : 1, minFiles = tool.input === 'pdf-pair' ? 2 : 1;
       const files = { type: 'array', minItems: minFiles, maxItems: maxFiles, items: { $ref: '#/$defs/file' } };
-      return { id: tool.id, title, description, engine: tool.engine, inputTypes: mimeByInput[tool.input] || ['application/pdf'], outputTypes: outputTypes(tool.id), fileConstraints: { minFiles, maxFiles, maxFileBytes: tool.id === 'html' ? 5 * 1048576 : tool.input === 'images' ? LIMITS.maxAttachmentBytes : LIMITS.maxFileBytes, maxTotalBytes: LIMITS.maxTotalBytes }, optionsSchema,
+      const needs = catalogRequirements(tool.id);
+      return { id: tool.id, title, description, engine: tool.engine, requires: needs.requires, inputTypes: mimeByInput[tool.input] || ['application/pdf'], outputTypes: outputTypes(tool.id), fileConstraints: { minFiles, maxFiles, maxFileBytes: tool.id === 'html' ? 5 * 1048576 : tool.input === 'images' ? LIMITS.maxAttachmentBytes : LIMITS.maxFileBytes, maxTotalBytes: LIMITS.maxTotalBytes }, optionsSchema,
         inputSchema: { type: 'object', additionalProperties: false, required: ['tool', 'files'], properties: { tool: { const: tool.id }, files, options: optionsSchema }, $defs: { file: copy(fileDefinition) } },
         ...(tool.id === 'ocr' ? {modeRequirements:{
-          print:{network:false}, handwriting:{network:false,attachment:'handwritingPack'},
-          glm:{network:false,attachment:'glmPack',webGPU:true,maxModelBytes:LIMITS.maxGlmPackBytes}
+          print:{network:false}, handwriting:{network:false,attachment:'handwritingPack',requires:needs.modeModules.handwriting},
+          glm:{network:false,attachment:'glmPack',webGPU:true,maxModelBytes:LIMITS.maxGlmPackBytes,requires:needs.modeModules.glm}
         }} : {}),
         ...(tool.engine === 'office' ? { modeRequirements: { light: { network: false }, full: { explicitNetworkOptIn: true, crossOriginIsolated: true, completeRuntimeCacheForOffline: true, initialRuntimeBytesApprox: 263000000 } } } : {}),
         ...(tool.id === 'compress' || tool.id === 'redact-raster' ? { rasterizesPages: true } : {}),
+        ...(needs.optionModules ? { optionRequirements: needs.optionModules } : {}),
       };
     })
   };

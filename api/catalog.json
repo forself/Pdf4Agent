@@ -31,6 +31,33 @@
     ],
     "generator": "api/build-catalog.mjs"
   },
+  "tiers": {
+    "1": [
+      "core"
+    ],
+    "2": [
+      "core",
+      "packs"
+    ],
+    "3": [
+      "core",
+      "packs",
+      "pipeline"
+    ],
+    "4": [
+      "core",
+      "packs",
+      "pipeline",
+      "library"
+    ],
+    "5": [
+      "core",
+      "packs",
+      "pipeline",
+      "library",
+      "review"
+    ]
+  },
   "operations": [
     {
       "id": "workflow",
@@ -885,7 +912,10 @@
             }
           }
         }
-      }
+      },
+      "requires": [
+        "pipeline"
+      ]
     },
     {
       "id": "translate",
@@ -1234,7 +1264,10 @@
             }
           }
         }
-      }
+      },
+      "requires": [
+        "packs"
+      ]
     }
   ],
   "tools": [
@@ -1243,6 +1276,9 @@
       "title": "Merge PDF",
       "description": "Combine PDFs in input order; each input may specify its own 1-based page range.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -1393,6 +1429,9 @@
       "title": "Split PDF",
       "description": "Produce one PDF per page, per fixed-size group, or per specified range.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -1613,6 +1652,9 @@
       "title": "Images to PDF",
       "description": "Combine PNG/JPEG files into a PDF. Optionally use imageCuts to split each image into pages before applying the paper and fitting settings.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "image/png",
         "image/jpeg"
@@ -1928,6 +1970,9 @@
       "title": "PDF to images",
       "description": "Render selected PDF pages into separate PNG/JPEG files.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -2165,6 +2210,9 @@
       "title": "Extract PDF pages",
       "description": "Copy selected pages into a new PDF.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -2335,6 +2383,9 @@
       "title": "Reorder PDF pages",
       "description": "Copy PDF pages in the order of the required zero-based indices array.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -2493,6 +2544,9 @@
       "title": "Delete PDF pages",
       "description": "Remove the specified pages; deleting every page is rejected.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -2663,6 +2717,9 @@
       "title": "Rotate PDF pages",
       "description": "Rotate selected pages relative to their current rotation.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -2855,6 +2912,9 @@
       "title": "Add watermark",
       "description": "Overlay text or a supplied PNG/JPEG image on selected PDF pages.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -3299,6 +3359,9 @@
       "title": "Add page numbers",
       "description": "Add page numbers; {page} and {total} are available in the format string, and {page:6} / {total:6} zero-pad to that many digits for Bates numbering.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -3553,6 +3616,9 @@
       "title": "Encrypt PDF",
       "description": "Protect a PDF with an AES-256 opening password and optional print/change/copy permissions; passwords remain in memory. Permissions are advisory: they depend on the reader honoring them.",
       "engine": "security",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -3807,6 +3873,9 @@
       "title": "Decrypt PDF",
       "description": "Remove PDF encryption using the supplied original password.",
       "engine": "security",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -3955,6 +4024,9 @@
       "title": "Raster PDF compression",
       "description": "Rebuild rendered pages as JPEG images; text layers, forms and vector objects are lost.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -4128,6 +4200,9 @@
       "title": "Crop PDF view",
       "description": "Change displayed crop margins in PDF points; this does not erase hidden page content.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -4346,6 +4421,9 @@
       "title": "Overlay PDF content",
       "description": "Place text, an image or a rectangle at a displayed-page percentage position.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -4834,6 +4912,9 @@
       "title": "Place signature image",
       "description": "Place a supplied signature image; this is a visual signature, not a certificate signature.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -5158,6 +5239,9 @@
       "title": "Redaction that keeps the text layer",
       "description": "Remove the text, image pixels and vector marks inside rectangles, plus annotations and fields that touch them and every attachment, XFA form and script. The rest of the page stays searchable. Pages that cannot be edited glyph by glyph become images; the result metadata lists them.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -5484,6 +5568,9 @@
       "title": "Permanent raster redaction",
       "description": "Cover a rectangle, then rebuild the page without the original objects or text layer.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -5725,6 +5812,9 @@
       "title": "Repair PDF",
       "description": "Use local QPDF WASM to repair readable structural damage.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -5853,6 +5943,9 @@
       "title": "Compare two PDFs",
       "description": "Produce a visual difference report PDF for exactly two PDFs.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -6005,6 +6098,9 @@
       "title": "Extract PDF text",
       "description": "Export the selected text-layer content as UTF-8 text.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -6151,6 +6247,9 @@
       "title": "PDF to Markdown",
       "description": "Export inferred text structure as UTF-8 Markdown.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -6297,6 +6396,9 @@
       "title": "Fill PDF forms",
       "description": "Fill supported AcroForm fields by name and optionally flatten the widgets. Use inspectPdf to discover fields.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -6503,6 +6605,9 @@
       "title": "Searchable PDF OCR",
       "description": "Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, use handwriting (PP-OCRv6, the default handwriting model) and its offline ZIP. To use GLM-OCR Q4 instead, select glm and supply its separate ZIP. GLM needs WebGPU and a high-performance computer. Allow substantially more time for downloading and recognition.",
       "engine": "ocr",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -6937,13 +7042,19 @@
         },
         "handwriting": {
           "network": false,
-          "attachment": "handwritingPack"
+          "attachment": "handwritingPack",
+          "requires": [
+            "packs"
+          ]
         },
         "glm": {
           "network": false,
           "attachment": "glmPack",
           "webGPU": true,
-          "maxModelBytes": 1073741824
+          "maxModelBytes": 1073741824,
+          "requires": [
+            "packs"
+          ]
         }
       }
     },
@@ -6952,6 +7063,9 @@
       "title": "Local HTML to PDF",
       "description": "Render restricted local HTML. Scripts, external links, styles and remote resources are omitted.",
       "engine": "html",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "text/html"
       ],
@@ -7080,6 +7194,9 @@
       "title": "Photos to PDF",
       "description": "Combine photos with optional local edge detection, perspective correction, rotation and shadow removal. No camera permission required.",
       "engine": "core",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "image/png",
         "image/jpeg"
@@ -7460,6 +7577,11 @@
             }
           }
         }
+      },
+      "optionRequirements": {
+        "uvdocPack": [
+          "packs"
+        ]
       }
     },
     {
@@ -7467,6 +7589,9 @@
       "title": "Word to PDF",
       "description": "Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.",
       "engine": "office",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
       ],
@@ -7630,6 +7755,9 @@
       "title": "Excel to PDF",
       "description": "Convert XLSX sheets using explicit light or full mode. Light mode uses cached formula results.",
       "engine": "office",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
       ],
@@ -7793,6 +7921,9 @@
       "title": "PowerPoint to PDF",
       "description": "Convert PPTX using explicit light or full mode. Inspect the PDF for layout differences.",
       "engine": "office",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/vnd.openxmlformats-officedocument.presentationml.presentation"
       ],
@@ -7956,6 +8087,9 @@
       "title": "Lossless PDF optimization",
       "description": "Recompress streams, generate object streams and drop unused resources with local QPDF WASM. Image quality and text are unchanged. If the result is not smaller, the original bytes are returned with a warning. linearize=true writes a fast-web-view file.",
       "engine": "security",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -8096,6 +8230,9 @@
       "title": "Edit document info",
       "description": "Change or clear Title, Author, Subject, Keywords, Creator and Producer. Existing XMP is rewritten to match; clearing removes Info and every XMP packet (ending any PDF/A claim). report holds the values before and after.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -8344,6 +8481,9 @@
       "title": "Remove hidden content",
       "description": "Remove JavaScript, open/launch/submit and similar actions, media annotations, attachments, XFA and metadata; links and annotations optionally. The output is re-opened and checked; if a script remains, no file is produced.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -8544,6 +8684,9 @@
       "title": "Edit bookmarks",
       "description": "Replace the outline from one line (\"1:Cover; 2:Chapter 1; >3:1.1\", each > one level deeper) or a bookmarks array, or remove all bookmarks.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -8784,6 +8927,9 @@
       "title": "PDF attachments",
       "description": "Extract every embedded file (document attachments and file-attachment annotations) as separate outputs, remove them all, or add one file from attachmentFile. Files are copied, never opened.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -9075,6 +9221,9 @@
       "title": "N-up and booklet",
       "description": "Place 2–16 pages per sheet, or impose a saddle-stitch booklet padded to a multiple of 4 pages. Annotations and form fields are not carried to the new sheets.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -9393,6 +9542,9 @@
       "title": "Change page size",
       "description": "Scale every page to a standard paper size as vectors; annotations and links move with the content.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -9591,6 +9743,9 @@
       "title": "Remove blank pages",
       "description": "Delete pages with no text, no dark vector marks and few dark image pixels. report.removedPages lists them; removing every page is refused.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -9741,6 +9896,9 @@
       "title": "Convert to PDF/A-2b",
       "description": "Fix common issues (scripts, attachments, annotation flags, missing output intent, replaceable non-embedded standard fonts, XMP) and write PDF/A-2b. The output is re-read and self-checked; unfixable problems fail with PDFA_UNSUPPORTED. Formal validation (veraPDF) is not run.",
       "engine": "advanced",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -9869,6 +10027,9 @@
       "title": "PDF to editable Word",
       "description": "Reconstruct actual PDF text as editable DOCX paragraphs with tab-aligned columns; this is an approximate reconstruction.",
       "engine": "officeExport",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -10057,6 +10218,9 @@
       "title": "PDF to editable Excel",
       "description": "Infer rows and columns as real XLSX cells, preserving leading-zero identifiers and literal formula-like text.",
       "engine": "officeExport",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],
@@ -10245,6 +10409,9 @@
       "title": "PDF to editable PowerPoint",
       "description": "Create real editable text boxes. A verified text-free graphic layer may be retained; scans are text-only after optional OCR.",
       "engine": "officeExport",
+      "requires": [
+        "core"
+      ],
       "inputTypes": [
         "application/pdf"
       ],

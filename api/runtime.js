@@ -1,5 +1,7 @@
 /** Same-origin browser runtime. Use client.js/host.html from another origin. */
-import { API_VERSION, PROTOCOL_VERSION, LIMITS, getCatalog, getTool, normalizeOptions } from './catalog.js';
+import { API_VERSION, PROTOCOL_VERSION, LIMITS, getCatalog as fullCatalog, getTool, normalizeOptions } from './catalog.js';
+import { resolveProfile, catalogFor, available, assertRequest } from './tiers.js';
+import { deploymentProfile } from './deployment-profile.js';
 const loading = new Map();
 const asset = path => new URL('../' + path, import.meta.url).href;
 export class Pdf4AgentError extends Error {
@@ -117,9 +119,11 @@ function publicResult(results, tool) {
   return { tool: tool.id, outputs, warnings: Array.from(new Set(outputs.flatMap(output => output.warnings || []))), warningKeys: Array.from(new Set(outputs.flatMap(output => output.warningKeys || []))) };
 }
 /** One active job per runtime. No uploads, analytics, or automatic downloads. */
-export function createRuntime({ allowNetwork = false } = {}) {
+export function createRuntime({ allowNetwork = false, profile = deploymentProfile } = {}) {
   let active = null, disposed = false;
-  const capabilities = () => ({ apiVersion: API_VERSION, protocolVersion: PROTOCOL_VERSION, worker: typeof Worker === 'function', webAssembly: typeof WebAssembly === 'object', webGpuApi: typeof globalThis.navigator?.gpu?.requestAdapter === 'function', crossOriginIsolated: globalThis.crossOriginIsolated === true, sharedArrayBuffer: typeof SharedArrayBuffer === 'function', maxConcurrentJobs: 1, allowNetwork: allowNetwork === true, fullOfficeEnabled: allowNetwork === true && globalThis.crossOriginIsolated === true, toolCount: getCatalog().tools.length });
+  const tier = resolveProfile(profile);
+  const visibleCatalog = () => catalogFor(copyCatalog(), tier);
+  const capabilities = () => ({ apiVersion: API_VERSION, protocolVersion: PROTOCOL_VERSION, worker: typeof Worker === 'function', webAssembly: typeof WebAssembly === 'object', webGpuApi: typeof globalThis.navigator?.gpu?.requestAdapter === 'function', crossOriginIsolated: globalThis.crossOriginIsolated === true, sharedArrayBuffer: typeof SharedArrayBuffer === 'function', maxConcurrentJobs: 1, allowNetwork: allowNetwork === true, fullOfficeEnabled: allowNetwork === true && globalThis.crossOriginIsolated === true, toolCount: visibleCatalog().tools.length, tier: tier.tier, modules: [...tier.modules] });
   async function exclusive(operation, signal) {
     ensure(!disposed, 'DISPOSED', 'This PDF runtime has been disposed.'); ensure(!active, 'BUSY', 'This runtime already has an active job; await it before starting another.'); abort(signal);
     const controller = new AbortController(), cancel = () => controller.abort(); signal?.addEventListener('abort', cancel, { once: true }); active = controller;
@@ -130,8 +134,10 @@ export function createRuntime({ allowNetwork = false } = {}) {
     return exclusive(async localSignal => {
       ensure(request && typeof request === 'object' && !Array.isArray(request), 'VALIDATION_ERROR', 'A run request must be an object.'); ensure(Object.keys(request).every(key => ['tool', 'files', 'options'].includes(key)), 'VALIDATION_ERROR', 'Unknown run request property.');
       const tool = getTool(request.tool); ensure(tool, 'UNKNOWN_TOOL', 'Unknown PDF tool: ' + String(request.tool));
+      ensure(available(tier, tool), 'TIER_UNAVAILABLE', 'This deployment is tier ' + tier.tier + '; ' + tool.id + ' needs the ' + tool.requires.join(', ') + ' module.', { tier: tier.tier, missing: tool.requires.filter(name => !tier.modules.includes(name)) });
       ensure(Array.isArray(request.files) && request.files.length >= tool.fileConstraints.minFiles && request.files.length <= tool.fileConstraints.maxFiles, 'VALIDATION_ERROR', 'Wrong file count for ' + tool.id);
       const options = normalizeOptions(tool.id, request.options || {}), total = { bytes: 0 }, files = [];
+      try { assertRequest(tier, tool, options); } catch (error) { throw new Pdf4AgentError(error.code, error.message, error.details); }
       if (options.imageCuts) ensure(options.imageCuts.length === request.files.length, 'VALIDATION_ERROR', 'Supply one imageCuts entry per input image, using null to keep the image whole.', { path: 'options.imageCuts' });
       if (options.officeMode === 'full') { ensure(allowNetwork === true, 'NETWORK_DISABLED', 'Full Office mode requires an explicit allowNetwork:true runtime/client policy. Use light mode for an offline-only call.'); ensure(globalThis.crossOriginIsolated === true && typeof SharedArrayBuffer === 'function', 'ISOLATION_REQUIRED', 'Full Office needs a cross-origin-isolated top-level page and iframe permissions.'); }
       for (const value of request.files) { abort(localSignal); const file = await inputFile(value, tool.fileConstraints.maxFileBytes, total); ensure(tool.inputTypes.includes(file.mime), 'VALIDATION_ERROR', 'Unsupported input type for ' + tool.id, { accepted: tool.inputTypes }); files.push(file); }
@@ -217,11 +223,11 @@ export function createRuntime({ allowNetwork = false } = {}) {
       abort(localSignal); return result;
     }, signal);
   }
-  return Object.freeze({ run, inspectPdf, getCatalog: () => copyCatalog(), listTools: () => copyCatalog().tools, capabilities, cancel: () => active?.abort(), dispose: () => { disposed = true; active?.abort(); } });
+  return Object.freeze({ run, inspectPdf, getCatalog: visibleCatalog, listTools: () => visibleCatalog().tools, capabilities, cancel: () => active?.abort(), dispose: () => { disposed = true; active?.abort(); } });
 }
-function copyCatalog() { return JSON.parse(JSON.stringify(getCatalog())); }
+function copyCatalog() { return JSON.parse(JSON.stringify(fullCatalog())); }
 export const runtime = createRuntime();
 export const run = runtime.run;
 export const inspectPdf = runtime.inspectPdf;
 export const listTools = runtime.listTools;
-export { getCatalog };
+export const getCatalog = runtime.getCatalog;

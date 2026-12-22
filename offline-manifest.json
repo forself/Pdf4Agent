@@ -1,6 +1,6 @@
 {
-  "version": "3dba924bf4183c337d06",
-  "bytes": 56380693,
+  "version": "e16418f13ac70ced4e3e",
+  "bytes": 56392143,
   "files": [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
@@ -9,6 +9,7 @@
     "api/catalog.js",
     "api/catalog.json",
     "api/client.js",
+    "api/deployment-profile.js",
     "api/examples/workflow.json",
     "api/host-policy.js",
     "api/host.css",
@@ -17,6 +18,7 @@
     "api/runner.html",
     "api/runner.js",
     "api/runtime.js",
+    "api/tiers.js",
     "api/workflow-schema.js",
     "css/app.css",
     "css/block-editor.css",
@@ -110,6 +112,7 @@
     "js/startup.js",
     "js/studio-copy.js",
     "js/studio.js",
+    "js/tier.js",
     "js/tool-config.js",
     "js/tool-icons.js",
     "js/translation-autosave.js",

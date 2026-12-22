@@ -5,6 +5,8 @@ import {fileURLToPath} from 'node:url';
 import {Workspace,PolicyError,limits} from './paths.mjs';
 import {BrowserEngine} from './browser.mjs';
 import {validate} from './schema.mjs';
+import {resolveProfile,catalogFor,assertRequest} from '../api/tiers.js';
+import {deploymentProfile} from '../api/deployment-profile.js';
 
 const modern='2026-07-28',legacy='2025-11-25';
 const serverInfo={name:'Pdf4Agent',version:'1.0.0'};
@@ -13,12 +15,12 @@ const metaPrefix='io.modelcontextprotocol/';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const args=process.argv.slice(2);
 if(args.includes('--help')){
-  process.stderr.write('Pdf4Agent stdio MCP (Node 22+ with native WebSocket).\nUsage: node mcp/server.mjs --workspace <existing-directory> [--browser <executable>] [--timeout <milliseconds>]\nWorkspace is required; no network, no file overwrite, no npm installation.\n');process.exit(0);
+  process.stderr.write('Pdf4Agent stdio MCP (Node 22+ with native WebSocket).\nUsage: node mcp/server.mjs --workspace <existing-directory> [--browser <executable>] [--timeout <milliseconds>] [--tier <1-5>]\n--tier can only lower the deployment tier in api/deployment-profile.js.\nWorkspace is required; no network, no file overwrite, no npm installation.\n');process.exit(0);
 }
 function arg(name,fallback){const i=args.indexOf(name);if(i<0)return fallback;if(i+1>=args.length||args[i+1].startsWith('--'))throw new Error(`Missing ${name} value.`);return args[i+1];}
 function output(packet){if(!closing)process.stdout.write(`${JSON.stringify(packet)}\n`);}
 function rpcError(id,code,message,data){output({jsonrpc:'2.0',...(id!==null&&id!==undefined?{id}:legacyStarted?{id:null}:{}),error:{code,message,...(data!==undefined?{data}:{})}});}
-let closing=false,engine,workspace,catalog,tools,legacyStarted=false,legacyReady=false;
+let closing=false,engine,workspace,catalog,tools,profile,legacyStarted=false,legacyReady=false;
 const pending=new Map();let queue=Promise.resolve();
 const abortError=()=>Object.assign(new Error('Request cancelled.'),{name:'AbortError'});
 function toolResult(value,isError=false){return {content:[{type:'text',text:isError?`${value.error.code}: ${value.error.message}`:`${value.outputs?`Created ${value.outputs.length} file(s) inside the configured workspace.`:'PDF inspection completed.'}\n${JSON.stringify(value,null,2)}`}],structuredContent:value,isError};}
@@ -42,6 +44,8 @@ async function executeCall(params,signal,progress){
   if(!definition)throw Object.assign(new Error('Unknown tool name.'),{rpcCode:-32602});
   try{validate(params.arguments||{},definition.inputSchema);}catch(error){throw Object.assign(error,{rpcCode:-32602});}
   const input=params.arguments||{};
+  const entry=[...catalog.tools,...catalog.operations].find(t=>`pdf4agent.${t.id}`===params.name);
+  if(entry){try{assertRequest(profile,entry,input.options||{});}catch(error){throw new PolicyError(error.code,error.message);}}
   let directory,model;
   try{
     signal.throwIfAborted();
@@ -141,11 +145,14 @@ async function shutdown(){if(closing)return;closing=true;for(const r of pending.
 try{
   const [nodeMajor,nodeMinor]=process.versions.node.split('.').map(Number);
   if(nodeMajor<22||nodeMajor===22&&nodeMinor<15||typeof WebSocket!=='function')throw new Error('Node.js 22.15 or newer with built-in WebSocket is required.');
-  const unknown=args.filter((a,i)=>a.startsWith('--')&&!['--workspace','--browser','--timeout'].includes(a));if(unknown.length)throw new Error(`Unknown option: ${unknown[0]}`);
+  const unknown=args.filter((a,i)=>a.startsWith('--')&&!['--workspace','--browser','--timeout','--tier'].includes(a));if(unknown.length)throw new Error(`Unknown option: ${unknown[0]}`);
   const directory=arg('--workspace',process.env.PDF4AGENT_WORKSPACE);if(!directory)throw new Error('An explicit --workspace directory (or PDF4AGENT_WORKSPACE) is required.');
   const timeout=Number(arg('--timeout','240000'));if(!Number.isInteger(timeout)||timeout<1000||timeout>600000)throw new Error('--timeout must be an integer from 1000 to 600000 milliseconds.');
+  const deployed=resolveProfile(deploymentProfile),requested=arg('--tier',process.env.PDF4AGENT_TIER);
+  profile=requested===undefined?deployed:resolveProfile({tier:/^\d+$/.test(requested)?Number(requested):NaN});
+  if(profile.tier>deployed.tier)throw new Error(`--tier ${profile.tier} exceeds this deployment's tier ${deployed.tier}.`);
   workspace=await new Workspace(directory).init();
-  catalog=JSON.parse(await fs.readFile(path.join(root,'api/catalog.json'),'utf8'));tools=[...catalog.tools.map(adaptTool),...catalog.operations.map(adaptTool),inspectTool].sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  catalog=catalogFor(JSON.parse(await fs.readFile(path.join(root,'api/catalog.json'),'utf8')),profile);tools=[...catalog.tools.map(adaptTool),...catalog.operations.map(adaptTool),inspectTool].sort((a,b)=>a.name.localeCompare(b.name,'en'));
   engine=new BrowserEngine({browser:arg('--browser',process.env.PDF4AGENT_BROWSER),timeout});
   // Buffer bytes, not JS string slices: UTF-8 characters may span stdin chunks.
   let buffer=Buffer.alloc(0),discard=false;

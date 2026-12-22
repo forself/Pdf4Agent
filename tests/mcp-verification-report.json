@@ -1,13 +1,13 @@
 {
-  "started": "2026-12-22T00:33:09.935Z",
-  "runtime": "v24.16.0",
+  "started": "2026-12-22T01:34:11.436Z",
+  "runtime": "v22.24.0",
   "transport": "stdio",
   "browser": "installed Chromium via native CDP",
   "cases": [
     {
       "name": "modern discovery without initialize",
       "status": "PASS",
-      "durationMs": 205,
+      "durationMs": 85,
       "details": {
         "supportedVersions": [
           "2026-07-28",
@@ -18,15 +18,15 @@
     {
       "name": "complete generated tool catalog and local schemas",
       "status": "PASS",
-      "durationMs": 4,
+      "durationMs": 5,
       "details": {
-        "count": 34
+        "count": 44
       }
     },
     {
       "name": "protocol version and required metadata errors",
       "status": "PASS",
-      "durationMs": 3
+      "durationMs": 1
     },
     {
       "name": "legacy initialize and initialized notification",
@@ -36,223 +36,86 @@
     {
       "name": "UTF-8 framing, parse errors, invalid batches and modern metadata isolation",
       "status": "PASS",
-      "durationMs": 14
+      "durationMs": 11
     },
     {
       "name": "workspace traversal, absolute paths, hardlinks and symlinks blocked",
       "status": "PASS",
-      "durationMs": 24
+      "durationMs": 5
     },
     {
       "name": "real browser inspect including form schema",
-      "status": "PASS",
-      "durationMs": 1007,
-      "details": {
-        "ok": true,
-        "pageCount": 1,
-        "pages": [
-          {
-            "width": 600,
-            "height": 800,
-            "rotation": 0
-          }
-        ],
-        "name": "advanced-form.pdf",
-        "forms": [
-          {
-            "name": "FullName",
-            "type": "text",
-            "value": "Original Name",
-            "readOnly": false
-          },
-          {
-            "name": "Accepted",
-            "type": "checkbox",
-            "value": false,
-            "readOnly": false
-          },
-          {
-            "name": "Department",
-            "type": "dropdown",
-            "value": [
-              "Design"
-            ],
-            "options": [
-              "Engineering",
-              "Design"
-            ],
-            "readOnly": false
-          }
-        ]
-      }
+      "status": "FAIL",
+      "durationMs": 3,
+      "error": "{\"content\":[{\"type\":\"text\",\"text\":\"BROWSER: Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}],\"structuredContent\":{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"Pdf4Agent\",\"version\":\"1.0.0\"}}}\n\ntrue !== false\n"
     },
     {
       "name": "merge actual PDFs and inspect five output pages",
-      "status": "PASS",
-      "durationMs": 230,
-      "details": {
-        "output": {
-          "mime": "application/pdf",
-          "path": "pdf4agent-output-705596db-ff56-481e-937b-098c4051b802/001-合併文件.pdf",
-          "name": "合併文件.pdf",
-          "size": 2207,
-          "sha256": "dbee88efdb51d29e546bb81829d7d0f3cd8cfec682e7c02dc2fd38456125e824"
-        },
-        "pages": 5
-      }
+      "status": "FAIL",
+      "durationMs": 3,
+      "error": "{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}}\n\ntrue !== false\n"
     },
     {
       "name": "per-input range and reorder preserve selected actual pages",
-      "status": "PASS",
-      "durationMs": 673,
-      "details": {
-        "output": {
-          "mime": "application/pdf",
-          "path": "pdf4agent-output-dda0647f-aced-4d0e-8e7a-12d886544669/001-001-合併文件_重新排序.pdf",
-          "name": "001-合併文件_重新排序.pdf",
-          "size": 1605,
-          "sha256": "630e88277ae2fc7d2720ff3d7ec4a4579effa002b82d06a9b782a3789d210508"
-        }
-      }
+      "status": "FAIL",
+      "durationMs": 2,
+      "error": "{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}}\n\ntrue !== false\n"
     },
     {
       "name": "image attachment, PNG to PDF and actual output rendering",
-      "status": "PASS",
-      "durationMs": 570,
-      "details": {
-        "rendered": {
-          "mime": "image/png",
-          "path": "pdf4agent-output-068996e6-b66c-456b-a3e3-dfd4a22a1fee/001-001-sample-three-pages_浮水印_第001頁.png",
-          "name": "001-sample-three-pages_浮水印_第001頁.png",
-          "size": 12068,
-          "sha256": "c7059a18e7651cf11e66446ba6461314e8e55a9482f6b8cd3e67ba2db0892106"
-        }
-      }
+      "status": "FAIL",
+      "durationMs": 3,
+      "error": "{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}}\n\ntrue !== false\n"
     },
     {
       "name": "HTML conversion in API iframe has visible rendered document pixels",
-      "status": "PASS",
-      "durationMs": 617,
-      "details": {
-        "output": {
-          "mime": "application/pdf",
-          "path": "pdf4agent-output-e543c50f-83a7-46c8-8ac0-40adbc3e56c9/001-advanced-local.pdf",
-          "name": "advanced-local.pdf",
-          "size": 6883,
-          "sha256": "58590e6f8a18da7db3f40ed75f8d2b5602dd1ec0b212f42ef52cfeed2442b183"
-        },
-        "rendered": {
-          "mime": "image/png",
-          "path": "pdf4agent-output-9f599e07-a6b2-40bd-a6e9-d0a32a07f70f/001-001-advanced-local_第001頁.png",
-          "name": "001-advanced-local_第001頁.png",
-          "size": 24808,
-          "sha256": "8b50756e22644a64ac60b24d25a534cd43ec27901b4558a162d275feb3183f48"
-        },
-        "width": 596,
-        "height": 842,
-        "darkPixels": 3216
-      }
+      "status": "FAIL",
+      "durationMs": 1,
+      "error": "{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}}\n\ntrue !== false\n"
     },
     {
       "name": "encryption, wrong password and successful decryption",
-      "status": "PASS",
-      "durationMs": 641,
-      "details": {
-        "encrypted": {
-          "mime": "application/pdf",
-          "path": "pdf4agent-output-2421b4dd-e968-43b9-9ec0-02a405ea25f0/001-sample-two-pages_已加密.pdf",
-          "name": "sample-two-pages_已加密.pdf",
-          "size": 2144,
-          "sha256": "6da91b1eb8b5c1458cb843da10ca8cce8f990b88ef7bb18c07317937c643ebf7"
-        },
-        "decrypted": {
-          "mime": "application/pdf",
-          "path": "pdf4agent-output-04aa2a19-4609-41c9-8e56-db940108004c/001-001-sample-two-pages_已加密_已解密.pdf",
-          "name": "001-sample-two-pages_已加密_已解密.pdf",
-          "size": 1499,
-          "sha256": "b80d262cf4f7e9040b4919e884a439e1a38df0d3f21f83bba86dab34cf26f8e2"
-        }
-      }
+      "status": "FAIL",
+      "durationMs": 1,
+      "error": "{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}}\n\ntrue !== false\n"
     },
     {
       "name": "offline lightweight DOCX input and editable PDF-to-DOCX output",
-      "status": "PASS",
-      "durationMs": 633,
-      "details": {
-        "output": {
-          "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-          "warnings": [
-            "reverse.warnings.layout",
-            "reverse.warnings.graphicsOmitted",
-            "reverse.warnings.docxReflow"
-          ],
-          "warningKeys": [
-            "reverse.warnings.layout",
-            "reverse.warnings.graphicsOmitted",
-            "reverse.warnings.docxReflow"
-          ],
-          "skippedPages": [],
-          "ocrPages": [],
-          "sourcePages": 4,
-          "editablePages": 2,
-          "path": "pdf4agent-output-990b99c5-1acd-48e5-94e7-0275137ba9d7/001-reverse-office-source.docx",
-          "name": "reverse-office-source.docx",
-          "size": 3892,
-          "sha256": "f2445617c2b6dc4f6176ccda71d80a7c791fd88127377770e8a8d9e7bf1e03c1"
-        }
-      }
+      "status": "FAIL",
+      "durationMs": 1,
+      "error": "{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}}\n\ntrue !== false\n"
     },
     {
       "name": "malformed files, out-of-range pages, invalid options and missing paths",
       "status": "PASS",
-      "durationMs": 129
+      "durationMs": 2
     },
     {
       "name": "genuine scan OCR produces searchable text using local worker/model",
-      "status": "PASS",
-      "durationMs": 782,
-      "details": {
-        "output": {
-          "mime": "application/pdf",
-          "path": "pdf4agent-output-fe9ca29b-9848-4b27-a8f5-cb16c6ab8154/001-advanced-scan_OCR.pdf",
-          "name": "advanced-scan_OCR.pdf",
-          "size": 35746,
-          "sha256": "454414b9424deec15b7a46efc5be9b4a461f2609aef71b15f2f5cf2276594d88"
-        },
-        "progressMessages": 19,
-        "text": "OFFLINE OCR TEST\nDOCUMENT 2026\nHELLO WORLD"
-      }
+      "status": "FAIL",
+      "durationMs": 2,
+      "error": "{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}}\n\ntrue !== false\n"
     },
     {
       "name": "cancel active OCR: no response/output and reusable frontend client",
-      "status": "PASS",
-      "durationMs": 460,
-      "details": {
-        "cancelledRequest": 45
-      }
+      "status": "FAIL",
+      "durationMs": 21,
+      "error": "{\"jsonrpc\":\"2.0\",\"id\":29,\"result\":{\"content\":[{\"type\":\"text\",\"text\":\"BROWSER: Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}],\"structuredContent\":{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}},\"isError\":true,\"resultType\":\"complete\",\"_meta\":{\"io.modelcontextprotocol/serverInfo\":{\"name\":\"Pdf4Agent\",\"version\":\"1.0.0\"}}}}"
     },
     {
       "name": "all outputs unique, original inputs unchanged, pure JSON stdout",
-      "status": "PASS",
-      "durationMs": 216,
-      "details": {
-        "first": "pdf4agent-output-9256e9bf-44e4-4a62-8193-cdeb16b3e5eb/001-same.pdf",
-        "second": "pdf4agent-output-5829af33-55d3-43d5-bd41-210a871f5a86/001-same.pdf"
-      }
+      "status": "FAIL",
+      "durationMs": 1,
+      "error": "{\"ok\":false,\"error\":{\"code\":\"BROWSER\",\"message\":\"Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.\"}}\n\ntrue !== false\n"
     },
     {
       "name": "browser external network blocked in page and worker; static server confines assets",
-      "status": "PASS",
-      "durationMs": 916,
-      "details": {
-        "blockedRequests": [
-          "https://example.com/mcp-verification",
-          "https://example.com/mcp-worker"
-        ]
-      }
+      "status": "FAIL",
+      "durationMs": 1,
+      "error": "Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically."
     }
   ],
-  "finished": "2026-12-22T00:33:18.911Z",
-  "passed": 18,
-  "failed": 0
+  "finished": "2026-12-22T01:34:11.598Z",
+  "passed": 7,
+  "failed": 11
 }

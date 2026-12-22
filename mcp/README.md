@@ -74,7 +74,7 @@ MCP 客戶端設定範例（請替換專案與工作目錄的絕對路徑）：
 }
 ```
 
-可選參數：`--browser <瀏覽器執行檔>`、`--timeout <1000–600000毫秒>`。預設處理期限為 240000 毫秒。亦可使用 `PDF4AGENT_WORKSPACE`／`PDF4AGENT_BROWSER` 環境變數。工作目錄必須明確指定且已存在。
+可選參數：`--browser <瀏覽器執行檔>`、`--timeout <1000–600000毫秒>`、`--tier <1–5>`（也可用 `PDF4AGENT_TIER`）。`--tier` 只能調低 `api/deployment-profile.js` 設定的層級：第 1 層不列 `translate`、`workflow`，OCR 只剩印刷體，也不收模型包；第 2 層加回模型包與翻譯；第 3 層加回 workflow。預設處理期限為 240000 毫秒。亦可使用 `PDF4AGENT_WORKSPACE`／`PDF4AGENT_BROWSER` 環境變數。工作目錄必須明確指定且已存在。
 
 ## 工具與檔案
 

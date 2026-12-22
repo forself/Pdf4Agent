@@ -4,6 +4,8 @@ import {lstat, readFile, readdir, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {excludedOfficeRuntime} from './office-distribution.mjs';
+import {resolveProfile, excludedPath} from '../api/tiers.js';
+import {deploymentProfile} from '../api/deployment-profile.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = name => readFile(path.join(root, name));
@@ -11,7 +13,10 @@ const output = 'js/privacy-hashes.js';
 
 // The self-packager can read all of these paths via ?release=<digest> on
 // installations without a seed ZIP. Use the very same inventory for both.
-export async function collectReleasePaths() {
+// Server modules (tier 4 and 5) live under modules/. A build below their tier
+// leaves them out entirely, so a static copy cannot contain upload code.
+export async function collectReleasePaths(profile = deploymentProfile) {
+  const tier = resolveProfile(profile);
   const paths = ['.gitattributes', '.gitignore', '.nojekyll', 'index.html', 'sw.js',
     'offline-manifest.json', 'LICENSE', 'package.json', 'package-lock.json', 'b4a.lock.json', 'start.cmd'];
   for (const entry of await readdir(root)) if (entry.endsWith('.md')) paths.push(entry);
@@ -22,13 +27,15 @@ export async function collectReleasePaths() {
     if (!stat.isDirectory()) throw Error('Unsupported release entry: ' + relative);
     for (const name of await readdir(path.join(root, relative))) {
       const child = relative + '/' + name;
-      if (excludedOfficeRuntime(child) || name.endsWith('.download') || name === '__pycache__') continue;
+      if (excludedOfficeRuntime(child) || excludedPath(child, tier) || name.endsWith('.download') || name === '__pycache__') continue;
       await walk(child);
     }
   }
   for (const directory of ['api','css','fonts','js','lib','licenses','mcp','portable','scripts','tests','vendor']) {
     await walk(directory);
   }
+  const modules = await lstat(path.join(root, 'modules')).catch(() => null);
+  if (modules && !excludedPath('modules', tier)) await walk('modules');
   return paths.sort();
 }
 

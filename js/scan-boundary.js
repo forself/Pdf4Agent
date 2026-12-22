@@ -1,4 +1,5 @@
 import {t,setDisabled} from './bricks-ui.js';
+import {hasModule} from './tier.js';
 
 const $=id=>document.getElementById(id);
 const s=(key,params)=>t('scan.'+key,params);
@@ -9,7 +10,7 @@ const strengths=[.5,.75,1];
 
 export function boundaryControls() {
   return `
-  <div id="scanBoundary" class="scan-choice">${actions(['straight','bend','ai'])}</div>
+  <div id="scanBoundary" class="scan-choice">${hasModule('packs')?actions(['straight','bend','ai']):actions(['straight','bend','ai']).replace('data-boundary="ai"','data-boundary="ai" class="hidden" disabled')}</div>
   <div id="uvPanel" hidden>
     <div class="scan-uv-heading"><strong>UVDoc</strong>
       <a id="uvDownload" rel="noopener noreferrer" target="_blank" data-i18n="scan.download" hidden></a>

@@ -20,6 +20,7 @@ import { toolDefinitions, actionSymbols } from './tool-config.js';
 import { defaultOcrScales } from './advanced-config.js';
 import { openPersonalDictionary, showLesson } from './personal-dictionary.js';
 import { readPersonalState } from './personal-state.js';
+import { hasModule } from './tier.js';
 
 const sensitive = globalThis.Pdf4AgentPrivacy?.sensitive === true;
 initializeUI();
@@ -148,7 +149,7 @@ function refresh() {
   setDisabled($('reverseBtn'), state.busy || state.loading);
   const ocr = state.tool === 'ocr';
   setDisabled($('showPreviewBtn'), !state.files.length || (ocr && (state.busy || state.loading)));
-  $('translateOcr').classList.toggle('hidden', !ocr || state.busy || state.loading || state.previewRevision !== state.revision || !state.candidate[0]?.ocrTextPages?.length);
+  $('translateOcr').classList.toggle('hidden', !hasModule('packs') || !ocr || state.busy || state.loading || state.previewRevision !== state.revision || !state.candidate[0]?.ocrTextPages?.length);
   $('ocrStartBtn').classList.toggle('hidden', !ocr || !state.files.length || state.busy || state.previewRevision === state.revision);
   $('resultPreview').classList.toggle('hidden', ocr && state.busy && state.previewRevision !== state.revision);
   $('ocrReview').setAttribute('aria-busy', String(ocr && !!state.operationController));
@@ -194,7 +195,7 @@ function renderTools() {
   const filtered = visibleTools.filter(tool => (state.category === 'all' || tool.category === state.category) &&
     [t(tool.titleKey), t(tool.descriptionKey), tool.id, tool.id === 'images' ? 'PNG JPG JPEG' : ''].join(' ').toLocaleLowerCase().includes(query));
   filtered.forEach(tool => drawTool(featureCard($('toolGrid'), tool, openTool),tool));
-  const translationHit = !!query && !filtered.length && ['翻譯','翻訳','translate','translation',t('trans.open').toLowerCase()].some(k=>k.includes(query));
+  const translationHit = hasModule('packs') && !!query && !filtered.length && ['翻譯','翻訳','translate','translation',t('trans.open').toLowerCase()].some(k=>k.includes(query));
   $('translateOpen').classList.toggle('search-match', translationHit);
   refreshDesk(state.category,query,filtered.length + Number(translationHit));
   $('emptySearch').classList.toggle('hidden', filtered.length > 0 || translationHit);
@@ -804,7 +805,8 @@ let theme = 'light'; try { theme = localStorage.getItem('pdfToolbox.theme') === 
 applyTheme(theme); $('themeBtn').onclick = () => { const value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; applyTheme(value); try { localStorage.setItem('pdfToolbox.theme', value); } catch { /* optional setting */ } };
 mountLanguageSelector($('languageControl')); window.addEventListener('app-language-changed', languageChanged);
 mountSearch(); updateHeadings(); renderTools(); refresh();
-initStudio();
+if (hasModule('pipeline')) initStudio(); else $('studioLaunch').classList.add('hidden');
+$('translateOpen').classList.toggle('hidden', !hasModule('packs'));
 const openTranslation = createTranslator();
 $('translateOpen').onclick = () => openTranslation();
 $('translateOcr').onclick = () => {
