@@ -1,6 +1,6 @@
 {
   "suite": "editable-ooxml-writers",
-  "recordedAt": "2026-12-22T10:08:29.558Z",
+  "recordedAt": "2026-12-22T11:13:31.341Z",
   "pass": true,
   "checks": 10,
   "reports": [
@@ -37,7 +37,7 @@
     {
       "name": "docx standard editable package",
       "pass": true,
-      "bytes": 6044,
+      "bytes": 6045,
       "warningKeys": [
         "reverse.warnings.docxReflow"
       ]
@@ -45,7 +45,7 @@
     {
       "name": "xlsx standard editable package",
       "pass": true,
-      "bytes": 7568,
+      "bytes": 7569,
       "warningKeys": [
         "reverse.warnings.xlsxGridInferred"
       ]
@@ -53,7 +53,7 @@
     {
       "name": "pptx standard editable package",
       "pass": true,
-      "bytes": 9680,
+      "bytes": 9679,
       "warningKeys": [
         "reverse.warnings.pptxPageSizeScaled"
       ]

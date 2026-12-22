@@ -11780,8 +11780,8 @@ Please ensure the file is saved in UTF-8 format.`
             bottom: viewportHeight - anchorRect.bottom - offset - VIEWPORT_MARGIN,
             left: anchorRect.left - offset - VIEWPORT_MARGIN,
             right: viewportWidth - anchorRect.right - offset - VIEWPORT_MARGIN
-          }, side = preferredSide, needed2 = side === "top" || side === "bottom" ? panelHeight : panelWidth;
-          space2[side] < needed2 && space2[OPPOSITE[side]] > space2[side] && (side = OPPOSITE[side]);
+          }, side = preferredSide, needed = side === "top" || side === "bottom" ? panelHeight : panelWidth;
+          space2[side] < needed && space2[OPPOSITE[side]] > space2[side] && (side = OPPOSITE[side]);
           let left, top3;
           return side === "top" || side === "bottom" ? (top3 = side === "bottom" ? anchorRect.bottom + offset : anchorRect.top - offset - panelHeight, align3 === "start" ? left = anchorRect.left : align3 === "end" ? left = anchorRect.right - panelWidth : left = anchorRect.left + (anchorRect.width - panelWidth) / 2) : (left = side === "right" ? anchorRect.right + offset : anchorRect.left - offset - panelWidth, align3 === "start" ? top3 = anchorRect.top : align3 === "end" ? top3 = anchorRect.bottom - panelHeight : top3 = anchorRect.top + (anchorRect.height - panelHeight) / 2), left = clamp(left, VIEWPORT_MARGIN, viewportWidth - VIEWPORT_MARGIN - panelWidth), top3 = clamp(top3, VIEWPORT_MARGIN, viewportHeight - VIEWPORT_MARGIN - panelHeight), panel.style.left = `${Math.round(left)}px`, panel.style.top = `${Math.round(top3)}px`, panel.dataset.placement = align3 === "center" ? side : `${side}-${align3}`, this;
         }
@@ -26494,9 +26494,9 @@ ${description}` : label5)
         }
         /** 確保前 count 列已建立（以 CHUNK_SIZE 為單位附加）。 */
         _ensureRendered(side, count2, state3 = this._snap()) {
-          let view = this._views[side], needed2 = Math.min(view.visible.length, count2);
-          if (view.rendered >= needed2) return;
-          let end = Math.min(view.visible.length, Math.max(needed2, view.rendered + CHUNK_SIZE)), checked = new Set(state3.checked[side]), disabledAll = state3.availability === "disabled", fragment = document.createDocumentFragment();
+          let view = this._views[side], needed = Math.min(view.visible.length, count2);
+          if (view.rendered >= needed) return;
+          let end = Math.min(view.visible.length, Math.max(needed, view.rendered + CHUNK_SIZE)), checked = new Set(state3.checked[side]), disabledAll = state3.availability === "disabled", fragment = document.createDocumentFragment();
           for (let index = view.rendered; index < end; index += 1) {
             let row2 = this._createRow(view, view.visible[index], index, checked.has(view.visible[index].value), disabledAll);
             view.rows[index] = row2, fragment.appendChild(row2);
@@ -48211,13 +48211,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       for (let table of tables)
         for (let cell of table.cells) {
           let box3 = { x: table.xs[cell.column], y: table.ys[cell.row], width: table.xs[cell.column + cell.columnSpan] - table.xs[cell.column], height: table.ys[cell.row + cell.rowSpan] - table.ys[cell.row] }, own = lying.filter((item) => inside2(box3, { x: item.x, y: item.y, width: item.width, height: item.height }));
-          if (!(own.length < 3 || turned.filter((item) => inside2(box3, { x: item.x, y: item.y, width: item.width, height: item.height })).length > own.length * 1.2 || own.slice(1).filter((item, index) => Math.abs(item.x - own[index].x) < item.fontSize * 0.3 && item.y < own[index].y).length > own.length * 0.3)) {
-            cell.direction = "lrTbV";
-            for (let item of own) {
-              let middle = item.y + item.height / 2, base2 = middle + item.fontSize * 0.35;
-              item.lying = !0, cell.items.push({ ...item, rotation: 0, x: item.x + item.width / 2 - item.fontSize / 2, width: item.fontSize, y: middle - item.fontSize / 2, height: item.fontSize, base: base2, top: base2 - item.fontSize * 0.85, low: base2 + item.fontSize * 0.2, baseline: [item.x, base2], charX: null, spaceBefore: !1, typedSpace: !1 });
-            }
-          }
+          if (own.length < 3 || turned.filter((item) => inside2(box3, { x: item.x, y: item.y, width: item.width, height: item.height })).length > own.length * 1.2 || own.slice(1).filter((item, index) => Math.abs(item.x - own[index].x) < item.fontSize * 0.3 && item.y < own[index].y).length > own.length * 0.3) continue;
+          cell.direction = "lrTbV";
+          let steps = own.slice(1).map((item, index) => Math.abs(item.y - own[index].y) < item.fontSize * 0.2 ? item.x - own[index].x - item.fontSize : 0).filter((step) => step > 0), loose = steps.length > own.length / 2;
+          own.forEach((item, index) => {
+            let next = [own[index + 1], own[index - 1]].find((other) => other && Math.abs(other.y - item.y) < item.fontSize * 0.2), extra = next ? Math.abs(next.x - item.x) - item.fontSize : 0, tracking = loose && extra > item.fontSize * 0.04 && extra < item.fontSize * 1.5 ? extra : 0, middle = item.y + item.height / 2, base2 = middle + item.fontSize * 0.35;
+            item.lying = !0, cell.items.push({ ...item, tracking, rotation: 0, x: item.x + item.width / 2 - item.fontSize / 2, width: item.fontSize, y: middle - item.fontSize / 2, height: item.fontSize, base: base2, top: base2 - item.fontSize * 0.85, low: base2 + item.fontSize * 0.2, baseline: [item.x, base2], charX: null, spaceBefore: !1, typedSpace: !1 });
+          });
         }
   }
   function analysePage(page2, context2) {
@@ -48589,7 +48589,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       let previous = current.lines.at(-1), size3 = Math.min(previous.size, line.size), pitch = line.base - previous.base, usual = current.lines.length > 1 ? current.lines[1].base - current.lines[0].base : pitchOf(line.size), fresh = line.tabbed || previous.tabbed || previous.leader || Math.abs(line.size - previous.size) > size3 * 0.12 || pitch > (usual ? usual * 1.22 + 0.6 : size3 * (CJK2.test(line.text) ? 1.95 : 1.7)) || pitch < size3 * 0.6 || wholeBold(previous) !== wholeBold(line) && (wholeBold(previous) ? current.lines.every(wholeBold) : !1) && !line.items[0].bold;
       if (!fresh) {
-        let centred = Math.abs(line.x + right3(line) - previous.x - right3(previous)) < 3 && Math.abs(line.x - previous.x) > 2, title = [previous, line].every((entry) => entry.items.some((item) => item.tracking)), spare = centred ? limit2 - bounds3.left - previous.width : (title ? Math.max(limit2, bounds3.right) : limit2) - right3(previous), mixed = CJK2.test(line.text.trimStart()[0]), need = wordWidth(line) + (mixed ? 0 : size3 * 0.25), slack = centred || title ? 0 : mixed ? size3 * 0.9 : size3 * 0.3;
+        let centred = Math.abs(line.x + right3(line) - previous.x - right3(previous)) < 3 && Math.abs(line.x - previous.x) > 2, title = [previous, line].every((entry) => entry.items.some((item) => item.tracking)), spare = centred ? limit2 - bounds3.left - previous.width : (title ? Math.max(limit2, bounds3.right) : previous.width > size3 * 8 ? Math.min(limit2, bounds3.reach ?? limit2) : limit2) - right3(previous), mixed = CJK2.test(line.text.trimStart()[0]), need = wordWidth(line) + (mixed ? 0 : size3 * 0.25), slack = centred || title ? 0 : mixed ? size3 * 0.9 : size3 * 0.3;
         (title && !centred && spare > size3 * 0.6 || need < spare - slack || ENDING.test(previous.text) && spare > size3 * (mixed ? 1.1 : 0.6) && /[。！？]$/.test(previous.text)) && (fresh = !0);
         let listed = !!current.marker, bodyX = listed ? current.textX : current.lines.length > 1 ? current.lines[1].x : null;
         if (!fresh && marker) {
@@ -48684,8 +48684,14 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function cellBlocks(table, context2) {
     let cells = table.cells, pads = cells.filter((cell) => cell.items.length).map((cell) => Math.min(...cell.items.map((item) => item.x)) - table.xs[cell.column]);
     table.padding = clamp9(Math.min(...pads, 5.4), 0, 8);
+    let reach = /* @__PURE__ */ new Map();
+    if (!table.ruled)
+      for (let column = 0; column < table.xs.length - 1; column++) {
+        let long = cells.filter((cell) => cell.column === column && cell.columnSpan === 1).map((cell) => buildLines(cell.items.map((item) => ({ ...item }))).filter((line) => line.width > line.size * 8)).filter((lines) => lines.length);
+        long.length > 1 && reach.set(column, Math.max(...long.flat().map(right3)));
+      }
     for (let cell of cells) {
-      let left = table.xs[cell.column], end = table.xs[cell.column + cell.columnSpan], top3 = table.ys[cell.row], low = table.ys[cell.row + cell.rowSpan], bounds3 = { left: left + table.padding, right: end, pad: table.padding, fixed: !0, centre: (left + end) / 2 }, stacked = table.ruled && stackedLines(cell, { x: left, y: top3, width: end - left, height: low - top3 });
+      let left = table.xs[cell.column], end = table.xs[cell.column + cell.columnSpan], top3 = table.ys[cell.row], low = table.ys[cell.row + cell.rowSpan], bounds3 = { left: left + table.padding, right: end, pad: table.padding, fixed: !0, centre: (left + end) / 2, reach: cell.columnSpan === 1 ? reach.get(cell.column) : void 0 }, stacked = table.ruled && stackedLines(cell, { x: left, y: top3, width: end - left, height: low - top3 });
       if (stacked) {
         cell.direction = "tbRlV", cell.side = { width: low - top3, height: end - left }, cell.blocks = paragraphs(stacked, { left: 2, right: low - top3 - 2, pad: 0, fixed: !0, centre: (low - top3) / 2 }, context2), cell.valign = "top", cell.shade == null && (cell.shade = cell.items.find((item) => item.rowShade)?.rowShade);
         continue;
@@ -48978,14 +48984,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let offset = first2.ys.length - 1, shift = first2.ys.at(-1) - second.ys[0], rowText = (table, row2) => table.cells.filter((cell) => cell.row === row2).sort((a, b) => a.column - b.column).map((cell) => cell.blocks.map((block2) => block2.text || "").join("|")).join("¦"), skip = 0;
     rowText(first2, 0).replace(/[¦|]/g, "") && rowText(first2, 0) === rowText(second, 0) && first2.ys.length > 2 && second.ys.length > 2 && !second.cells.some((cell) => cell.row === 0 && cell.rowSpan > 1) && (skip = 1, first2.headerRows = 1);
     let cells = second.cells.filter((cell) => cell.row >= skip).map((cell) => ({ ...cell, row: cell.row + offset - skip })), lead = cells.filter((cell) => cell.row === offset).flatMap((cell) => cell.blocks).find((block2) => block2.kind === "p");
-    lead && (lead.pageStart = !0), first2.cells.push(...cells), first2.ys.push(...second.ys.slice(1 + skip).map((y) => y + shift - (second.ys[skip] - second.ys[0]))), first2.height = first2.ys.at(-1) - first2.ys[0];
-  }
-  function needed(blocks2) {
-    let [first2, second] = blocks2;
-    if (first2.kind === "table") return first2.ys[Math.min(first2.ys.length - 1, 1 + (first2.headerRows || 0))] - first2.ys[0];
-    if (first2.kind !== "p") return first2.height;
-    let pitch = first2.height / first2.lines.length;
-    return first2.heading && second ? second.y - first2.y + needed([second]) : pitch * (first2.lines.length <= 3 ? first2.lines.length : 2);
+    lead && (lead.pageStart = lead.newPage = !0), first2.cells.push(...cells), first2.ys.push(...second.ys.slice(1 + skip).map((y) => y + shift - (second.ys[skip] - second.ys[0]))), first2.height = first2.ys.at(-1) - first2.ys[0];
   }
   function continues(first2, second) {
     if (first2?.kind !== "p" || second?.kind !== "p" || first2.heading || second.heading || second.marker) return !1;
@@ -49094,7 +49093,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let before = pages[index - 1], entry = pages[index], same = before.page.width === entry.page.width && before.page.height === entry.page.height, depth = before.frame.bottom - before.frame.top, parts = before.parts.at(-1), ending = parts?.columns.findLast((column) => column.blocks.length || column.resume), low = ending ? Math.max(ending.resume || 0, ...ending.blocks.map(bottom)) : before.resume || 0, floor = Math.max(before.frame.bottom, before.page.height * 0.86);
       if (entry.breakBefore = !same || !parts || before.page.width > before.page.height * 1.05 || low < floor - Math.max(depth * 0.12, context2.body * 3), !same || !before.parts.length || !entry.parts.length) continue;
       let last = lastOf(before), next = entry.parts[0].columns[0].blocks[0], wide2 = before.page.width > before.page.height * 1.05, open3 = !entry.breakBefore || wide2 && low >= floor - Math.max(depth * 0.12, context2.body * 3);
-      last?.kind === "table" && next?.kind === "table" && open3 && next.y < entry.frame.top + 40 && tableTwin(last, next) ? (entry.resume = bottom(next), appendTable(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift(), entry.breakBefore = !1) : open3 && continues(last, next) ? (entry.breakBefore = !1, entry.resume = bottom(next), joinParagraph(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift()) : !entry.breakBefore && next && !(next.kind === "p" && continues(last, next)) && (next.kind === "table" || next.heading || next.align === "center" || low + needed(entry.parts[0].columns[0].blocks) < before.frame.bottom + 1) && (entry.breakBefore = !0);
+      last?.kind === "table" && next?.kind === "table" && open3 && next.y < entry.frame.top + 40 && tableTwin(last, next) ? (entry.resume = bottom(next), appendTable(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift(), entry.breakBefore = !1) : open3 && continues(last, next) ? (entry.breakBefore = !1, entry.resume = bottom(next), next.lines[0].newPage = !0, joinParagraph(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift()) : next && (entry.breakBefore = !0);
     }
     let ordered = pages.flatMap((entry) => entry.parts.flatMap((part) => part.columns.flatMap((column) => column.blocks))).filter((block2) => block2.kind === "p"), lists = assignLists(ordered);
     return { pages, lists, furniture, words: words3, body: context2.body, fallbacks: context2.fallbacks || 0, warningKeys: [...warnings2] };
@@ -49216,7 +49215,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       };
       return paragraph.lines.forEach((line, index) => {
         let items = line.items;
-        if (line.pageStart && index && output.push({ text: "", style: styleOf(items[0]), mark: !0 }), line.columnBreak && index && output.push({ text: "", style: styleOf(items[0]), column: !0 }), index) {
+        if (line.pageStart && index && output.push({ text: "", style: styleOf(items[0]), mark: !0, page: line.newPage }), line.columnBreak && index && output.push({ text: "", style: styleOf(items[0]), column: !0 }), index) {
           let last = output.findLast((piece) => piece.text), join2 = last && !items[0].figure ? lineJoin(last.text, items[0].text, layout2.words) : " ";
           join2 === "soft" ? last.text = last.text.trimEnd().slice(0, -1) : join2 && (last.text += join2);
         }
@@ -49276,7 +49275,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let style = list[0]?.style;
         dropStart(list, paragraph.marker.length), list.unshift({ text: paragraph.marker.text + { tab: "	", space: " ", nothing: "" }[markerGap(paragraph)], style });
       }
-      let shades = new Set(list.filter((piece) => piece.text.trim()).map((piece) => piece.style.shade)), pitch = paragraph.pitch, size3 = paragraph.size, exact = !hasDrawing && pitch < size3 * 1.38, indent = paragraph.indent || 0, hanging = paragraph.first || 0, xml = list.map((piece) => piece.drawing ? "<w:r>" + piece.drawing + "</w:r>" : !piece.text && !piece.mark && !piece.column ? "" : "<w:r>" + properties(piece.style, base2) + (piece.mark ? "<w:lastRenderedPageBreak/>" : "") + (piece.column ? '<w:br w:type="column"/>' : "") + textXML(piece.text) + "</w:r>");
+      let shades = new Set(list.filter((piece) => piece.text.trim()).map((piece) => piece.style.shade)), pitch = paragraph.pitch, size3 = paragraph.size, exact = !hasDrawing && pitch < size3 * 1.38, indent = paragraph.indent || 0, hanging = paragraph.first || 0, xml = list.map((piece) => piece.drawing ? "<w:r>" + piece.drawing + "</w:r>" : !piece.text && !piece.mark && !piece.column ? "" : "<w:r>" + properties(piece.style, base2) + (piece.page ? '<w:br w:type="page"/>' : "") + (piece.mark ? "<w:lastRenderedPageBreak/>" : "") + (piece.column ? '<w:br w:type="column"/>' : "") + textXML(piece.text) + "</w:r>");
       return "<w:p><w:pPr>" + (paragraph.heading ? '<w:pStyle w:val="Heading' + paragraph.heading + '"/>' : "") + (breakPage ? "<w:pageBreakBefore/>" : "") + numbering + (tabs ? "<w:tabs>" + tabs + "</w:tabs>" : "") + '<w:spacing w:before="' + twips(before) + '" w:after="0" w:line="' + twips(pitch) + '" w:lineRule="' + (exact ? "exact" : "atLeast") + '"/>' + (indent || hanging || paragraph.list || paragraph.after > 0.5 ? '<w:ind w:left="' + twips(indent) + '"' + (paragraph.after > 0.5 ? ' w:right="' + twips(paragraph.after) + '"' : "") + (hanging > 0 ? ' w:firstLine="' + twips(hanging) + '"' : hanging < 0 ? ' w:hanging="' + twips(-hanging) + '"' : ' w:firstLine="0"') + "/>" : "") + (paragraph.align !== "left" ? '<w:jc w:val="' + paragraph.align + '"/>' : "") + sectionXML2 + "</w:pPr>" + (pageStart2 ? "<w:r><w:lastRenderedPageBreak/></w:r>" : "") + xml.join("") + "</w:p>";
     }
     let spacer = (height2, sectionXML2 = "", extra = "") => "<w:p><w:pPr>" + extra + '<w:spacing w:before="0" w:after="0" w:line="' + Math.max(20, twips(height2)) + '" w:lineRule="exact"/>' + sectionXML2 + '<w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>', pictureXML = (input3, x, y, unit) => {
@@ -49333,7 +49332,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
               let gap = Math.max(0, Math.min(spare, block2.y - cursor2)), start = pageStart2 || block2.pageStart;
               pageStart2 = !1, spare -= gap;
               let hung = (block2.hung || []).map((figure) => "<w:r>" + figureXML(figure, { x: figure.x - inner.left, y: figure.y - block2.y, own: !0 }) + "</w:r>").join("");
-              block2.kind === "p" ? content += paragraphXML(squeeze < 1 ? { ...pulled(block2), pitch: Math.max(block2.size * 1.02, block2.pitch * squeeze) } : pulled(block2), { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: !0 }).replace("</w:pPr>", "</w:pPr>" + hung) : content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block2.align === "center" && !hung ? '<w:jc w:val="center"/>' : "") + "</w:pPr>" + hung + "<w:r>" + figureXML(block2) + "</w:r></w:p>", cursor2 = bottom(block2);
+              block2.kind === "p" ? content += paragraphXML(squeeze < 1 ? { ...pulled(block2), pitch: Math.max(block2.size * 1.02, block2.pitch * squeeze) } : pulled(block2), { before: gap < 1.5 ? 0 : gap, area: inner, breakPage: block2.newPage, pageStart: start, inCell: !0 }).replace("</w:pPr>", "</w:pPr>" + hung) : content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block2.align === "center" && !hung ? '<w:jc w:val="center"/>' : "") + "</w:pPr>" + (start ? "<w:r><w:lastRenderedPageBreak/></w:r>" : "") + hung + "<w:r>" + figureXML(block2) + "</w:r></w:p>", cursor2 = bottom(block2);
             }
           let borders = cell.borders || {};
           first3 && cell.rowSpan === 1 && !side && sumOf(texts.map((block2) => block2.lines.length)) > 2 && need > room * 0.93 && (filled = !0);
@@ -49362,7 +49361,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let root = zone === "header" ? "hdr" : "ftr";
       zip.file("word/" + zone + "1.xml", XML2 + "<w:" + root + ' xmlns:w="' + NS2.w + '" xmlns:r="' + NS2.r + '">' + furnitureXML(lines, first2.bounds) + "</w:" + root + ">"), relations.push({ id: "rId_" + zone, type: NS2.r + "/" + zone, target: zone + "1.xml" }), state3.overrides.push({ part: "/word/" + zone + "1.xml", type: "application/vnd.openxmlformats-officedocument.wordprocessingml." + zone + "+xml" }), notes.push("<w:" + zone + 'Reference w:type="default" r:id="rId_' + zone + '"/>');
     }
-    let furniture = [...header || [], ...footer || []], numbered = furniture.find((entry) => entry.offset != null), pageStart = numbered ? (first2.page.number ?? 1) + numbered.offset : null, titlePage = furniture.length > 0 && furniture.every((entry) => !entry.onFirst), breaks = layout2.pages.slice(1).filter((entry) => entry.breakBefore).length, spareRoom = breaks >= (layout2.pages.length - 1) * 0.2 && breaks > 0 ? layout2.body * 3 : 0, footerTop = footer?.length ? Math.min(...footer.map((entry) => entry.line.y)) : null, tops = /* @__PURE__ */ new Map();
+    let furniture = [...header || [], ...footer || []], numbered = furniture.find((entry) => entry.offset != null), pageStart = numbered ? (first2.page.number ?? 1) + numbered.offset : null, titlePage = furniture.length > 0 && furniture.every((entry) => !entry.onFirst), spareRoom = layout2.pages.length > 1 ? layout2.body * 3 : 0, footerTop = footer?.length ? Math.min(...footer.map((entry) => entry.line.y)) : null, tops = /* @__PURE__ */ new Map();
     for (let at = 0; at < layout2.pages.length; ) {
       let end = at + 1;
       for (; end < layout2.pages.length && !layout2.pages[end].breakBefore; ) end++;
@@ -49370,8 +49369,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       for (let entry of run2) tops.set(entry, Number.isFinite(top3) ? Math.min(most, Math.max(14, top3 - 2)) : 72);
       at = end;
     }
-    let marginsOf = (entry, area2, columns) => {
-      let { page: page2, frame: frame4 } = entry, found = Number.isFinite(frame4.top), top3 = tops.get(entry), low = found ? Math.min(90, Math.max(14, page2.height - frame4.bottom - 4)) : 72, least = footerTop === null ? 14 : page2.height - footerTop + 3, bottom2 = columns > 1 ? low : Math.max(Math.min(low, least), low - spareRoom);
+    let marginsOf = (entry, area2) => {
+      let { page: page2, frame: frame4 } = entry, found = Number.isFinite(frame4.top), top3 = tops.get(entry), low = found ? Math.min(90, Math.max(14, page2.height - frame4.bottom - 4)) : 72, least = footerTop === null ? 14 : page2.height - footerTop + 3, bottom2 = Math.max(Math.min(low, least), low - spareRoom);
       return { top: top3, bottom: bottom2, left: Math.max(0, area2.left), right: Math.max(0, page2.width - area2.right) };
     };
     function sectionXML(section, isFirst) {
@@ -49382,18 +49381,14 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let [pageIndex, entry] of layout2.pages.entries())
       (entry.parts.length ? entry.parts : [{ columns: [{ ...entry.bounds, blocks: [] }] }]).forEach((part, partIndex) => {
         let previous = sections.at(-1), area2 = part.columns.length > 1 ? { left: part.columns[0].left, right: part.columns.at(-1).right } : entry.bounds, sameSize = previous && previous.entry.page.width === entry.page.width && previous.entry.page.height === entry.page.height, lead = part.columns.find((column) => column.blocks.length)?.blocks[0], hard = partIndex === 0 && pageIndex > 0 && entry.breakBefore, section = previous;
-        (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || partIndex && part.columns.length > 1 || hard && (lead?.kind !== "p" || Math.abs(tops.get(entry) - previous.margins.top) > 3)) && (section = { entry, columns: part.columns, area: area2, margins: marginsOf(entry, area2, part.columns.length), content: [], fresh: !sameSize || hard }, sections.push(section)), section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
+        (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || partIndex && part.columns.length > 1 || hard && (lead?.kind !== "p" || Math.abs(tops.get(entry) - previous.margins.top) > 3)) && (section = { entry, columns: part.columns, area: area2, margins: marginsOf(entry, area2), content: [], fresh: !sameSize || hard }, sections.push(section)), section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
       });
     for (let section of sections)
-      for (let { part, entry, partIndex } of section.content) {
-        let floor = entry.page.height - section.margins.bottom;
+      for (let { part, entry, partIndex } of section.content)
         part.columns.forEach((column, index) => {
           let earlier = part.columns[index - 1];
-          if (!earlier) return;
-          let end = column.reached ?? Math.max(earlier.resume || 0, index === 1 && partIndex === 0 && entry.resume || 0, ...earlier.blocks.map(bottom)), lead = column.resume == null ? column.blocks[0] : null, line = (lead?.kind === "p" ? lead.size : layout2.body) * 2.6;
-          column.starts = end > 0 && floor - end > Math.max(line, lead && lead.kind !== "p" ? lead.height : 0), column.starts && column.resumeLine && (column.resumeLine.columnBreak = !0);
+          earlier && (column.starts = (column.reached ?? Math.max(earlier.resume || 0, index === 1 && partIndex === 0 && entry.resume || 0, ...earlier.blocks.map(bottom))) > 0, column.starts && column.resumeLine && (column.resumeLine.columnBreak = !0));
         });
-      }
     let body = [], cursor = null;
     sections.forEach((section, sectionIndex) => {
       let out2 = [], ending = null;
@@ -50869,7 +50864,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           }
         for (let child of run2.children)
           if (child.localName === "t") parent.append(document.createTextNode(child.textContent));
-          else if (child.localName === "br" && wordAttribute(child, "type") !== "column") parent.append(tag("br"));
+          else if (child.localName === "br" && !["column", "page"].includes(wordAttribute(child, "type"))) parent.append(tag("br"));
           else if (child.localName === "tab") parent.append(document.createTextNode("	"));
           else if (child.localName === "drawing" || child.localName === "AlternateContent")
             for (let drawing of child.localName === "drawing" ? [child] : elements(child, "drawing")) {
@@ -60679,7 +60674,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     skippedPages: ["以下頁面沒有可擷取的文字，已略過：{pages}。", "Pages without extractable text were skipped: {pages}.", "文字を取得できずスキップしたページ：{pages}。"],
     ocrReview: ["部分文字來自 OCR，請核對辨識結果與數字。", "Some text comes from OCR. Check the recognized words and numbers.", "一部の文字は OCR の結果です。文字と数値をご確認ください。"],
     rotatedText: ["旋轉或直排文字的排列可能改變。", "The orientation or order of rotated and vertical text can change.", "回転文字や縦書きの向きと順序は変わる場合があります。"],
-    docxReflow: ["Word 會依段落、字型和紙張大小重新排版。", "Word lays out each section using its paragraphs, fonts and paper size.", "Word は段落、フォント、用紙サイズに合わせて文書を再配置します。"],
+    docxReflow: ["每頁從來源換頁的地方開始。加字或換字型後，Word 可能會多出頁面。", "Each page starts where the source page starts. Added text or another font can make Word add pages.", "各ページは元の改ページ位置から始まります。文字の追加やフォントの変更でページが増えることがあります。"],
     xlsxGridInferred: ["請核對依文字位置推算的列與欄。儲存格保留顯示值，原始公式無法從 PDF 還原。", "Check the inferred rows and columns. Cells contain displayed values. Original formulas cannot be recovered from the PDF.", "文字位置から推定した行と列をご確認ください。セルには表示値を保存します。PDF から元の数式は復元できません。"],
     pptxPageSizeScaled: ["不同大小的來源頁已等比例置中到相同投影片尺寸。", "Pages with different sizes were scaled to fit one slide size.", "異なるサイズの元ページを同じスライドサイズに合わせて中央に配置しました。"]
   }, errors = {

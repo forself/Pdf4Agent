@@ -1,18 +1,18 @@
 {
   "suite": "41-tools-public-browser-api",
-  "started": "2026-12-22T10:08:50.014Z",
+  "started": "2026-12-22T11:13:51.793Z",
   "transport": "iframe + MessageChannel",
   "tools": [
     {
       "id": "merge",
       "pass": true,
-      "milliseconds": 579,
+      "milliseconds": 337,
       "outputs": [
         {
           "name": "合併文件.pdf",
           "mime": "application/pdf",
           "size": 1909,
-          "sha256": "84b19e14c635ce75f634770adf6e2bcf0a0ab4ae632248ae4c445b77e4a82794",
+          "sha256": "bfc150155c4ad26984c54b08a54ab969aa00530e15c852a5e3510434580b447a",
           "pdf": {
             "pageCount": 4,
             "text": [
@@ -49,13 +49,13 @@
     {
       "id": "split",
       "pass": true,
-      "milliseconds": 284,
+      "milliseconds": 401,
       "outputs": [
         {
           "name": "sample-three-pages_分割001.pdf",
           "mime": "application/pdf",
           "size": 1286,
-          "sha256": "9bc0dd495f7696782a9e5e5182c64e95ac95784769eda281b8a5bccc544e2511",
+          "sha256": "0ca5c76fa4c422e06a7a8de7e25b6a42645b0818dad4224c47851eeb916ce3d3",
           "pdf": {
             "pageCount": 2,
             "text": [
@@ -79,7 +79,7 @@
           "name": "sample-three-pages_分割002.pdf",
           "mime": "application/pdf",
           "size": 973,
-          "sha256": "26254ffbfed0e84eff041d3ccc47956b5d783875ca2a1c32fb044ded5ff437f0",
+          "sha256": "dcd2cb386c8cc80355c4ea9da6d89559e69fd748589acb68725c42ed8bc68b36",
           "pdf": {
             "pageCount": 1,
             "text": [
@@ -101,13 +101,13 @@
     {
       "id": "images",
       "pass": true,
-      "milliseconds": 197,
+      "milliseconds": 365,
       "outputs": [
         {
           "name": "圖片文件.pdf",
           "mime": "application/pdf",
           "size": 10438,
-          "sha256": "81b3860f52d1743e07d53e5abd4e4e7c1f59164c034f79a411098c78f43e5b77",
+          "sha256": "1e92dadbfb185d608ae4421db7bdd5f40342cc524de1e09c7cf7f5f56d919ea2",
           "pdf": {
             "pageCount": 2,
             "text": [
@@ -149,13 +149,13 @@
     {
       "id": "extract",
       "pass": true,
-      "milliseconds": 188,
+      "milliseconds": 183,
       "outputs": [
         {
           "name": "sample-three-pages_擷取.pdf",
           "mime": "application/pdf",
           "size": 1291,
-          "sha256": "8596c3ad27ad5b6a7e3d54a677338fd3fa9bd9a93c7d86660535ae6031a31e3e",
+          "sha256": "36bc8a3e038b4f1662e0b9ebf6a98fd10e3b32b379700df88105aa8213f9a5cc",
           "pdf": {
             "pageCount": 2,
             "text": [
@@ -182,13 +182,13 @@
     {
       "id": "reorder",
       "pass": true,
-      "milliseconds": 190,
+      "milliseconds": 175,
       "outputs": [
         {
           "name": "sample-three-pages_重新排序.pdf",
           "mime": "application/pdf",
-          "size": 1602,
-          "sha256": "f62a5314c48da033eaf309f8afbb575ea4837149f5eaa70a5fc38e20e2a13b9d",
+          "size": 1601,
+          "sha256": "4528ad1a4cc6f5d96720181657569532fe37c4d7bf698758d9e90be227acc745",
           "pdf": {
             "pageCount": 3,
             "text": [
@@ -220,13 +220,13 @@
     {
       "id": "delete",
       "pass": true,
-      "milliseconds": 177,
+      "milliseconds": 185,
       "outputs": [
         {
           "name": "sample-three-pages_刪除頁面.pdf",
           "mime": "application/pdf",
           "size": 1292,
-          "sha256": "823c75467c9e9e7c70a953606fb43658bb5f5c532deb04b8edfdd1c231e2d5cf",
+          "sha256": "c8c9d56010d330d852395453eca358dd59de430201f896cc34739a97e8a4bb4d",
           "pdf": {
             "pageCount": 2,
             "text": [
@@ -253,13 +253,13 @@
     {
       "id": "rotate",
       "pass": true,
-      "milliseconds": 181,
+      "milliseconds": 186,
       "outputs": [
         {
           "name": "sample-three-pages_旋轉.pdf",
           "mime": "application/pdf",
           "size": 1642,
-          "sha256": "1482899cf8570cc18eccc812258a8a51246dbb337ac30bd165cebf871a228129",
+          "sha256": "fa07381e8e61041b88cef8e341445fafb5d6fded89aacd664705369a0e47ccc3",
           "pdf": {
             "pageCount": 3,
             "text": [
@@ -291,13 +291,13 @@
     {
       "id": "watermark",
       "pass": true,
-      "milliseconds": 199,
+      "milliseconds": 186,
       "outputs": [
         {
           "name": "sample-three-pages_浮水印.pdf",
           "mime": "application/pdf",
           "size": 2073,
-          "sha256": "623a5fc5ff5c3aded1df222ffdd6d3322248f471757362d8f132b7ad4a8ef8cb",
+          "sha256": "96c9473723dfd1cace882c0e611b6d0b1fced87220d82836a798947ecab97881",
           "pdf": {
             "pageCount": 3,
             "text": [
@@ -329,13 +329,13 @@
     {
       "id": "page-numbers",
       "pass": true,
-      "milliseconds": 185,
+      "milliseconds": 188,
       "outputs": [
         {
           "name": "sample-three-pages_頁碼.pdf",
           "mime": "application/pdf",
           "size": 2514,
-          "sha256": "a5f6ed971fedc5ceefd2e71138f4332943c33830b1616ffe5475bf29e36f512a",
+          "sha256": "3074b3fe6b91397b79725ce3e49dfc17b54d6f7ffb2a3d21a8a11dc87ca31259",
           "pdf": {
             "pageCount": 3,
             "text": [
@@ -367,13 +367,13 @@
     {
       "id": "encrypt",
       "pass": true,
-      "milliseconds": 191,
+      "milliseconds": 95,
       "outputs": [
         {
           "name": "encrypted.pdf",
           "mime": "application/pdf",
           "size": 2495,
-          "sha256": "7decb62381bcf40883cc42556d3572d086d0895bdb443154051b95da08ffe3f9"
+          "sha256": "09929d9d70b153820ddbd6364107251ee590a3fa7933a3422f4190e3c8a4418a"
         }
       ],
       "warnings": [],
@@ -382,13 +382,13 @@
     {
       "id": "decrypt",
       "pass": true,
-      "milliseconds": 176,
+      "milliseconds": 181,
       "outputs": [
         {
           "name": "encrypted_已解密.pdf",
           "mime": "application/pdf",
           "size": 1815,
-          "sha256": "e893da075557bf10db5aabdd0070a8e6582a3e1c53e120a07155ef66f81b2ae9",
+          "sha256": "3a4c8d9f3890686f43dd338b74fa429c3e33d4d669eef5b62a03f509e581a198",
           "pdf": {
             "pageCount": 3,
             "text": [
@@ -420,13 +420,13 @@
     {
       "id": "compress",
       "pass": true,
-      "milliseconds": 291,
+      "milliseconds": 198,
       "outputs": [
         {
           "name": "advanced-source_compressed.pdf",
           "mime": "application/pdf",
           "size": 9137,
-          "sha256": "30aa8b294244fa9929419fef82cc81f08e40ef818f292aafc8e3138a1c9f51d6",
+          "sha256": "145890e76aac3bbab100ad4f493ff5c8a57a43c5d13fe16af9ace26342f86d06",
           "pdf": {
             "pageCount": 1,
             "text": [
@@ -448,7 +448,7 @@
     {
       "id": "crop",
       "pass": true,
-      "milliseconds": 176,
+      "milliseconds": 191,
       "outputs": [
         {
           "name": "advanced-source_cropped.pdf",
@@ -476,7 +476,7 @@
     {
       "id": "edit",
       "pass": true,
-      "milliseconds": 186,
+      "milliseconds": 185,
       "outputs": [
         {
           "name": "advanced-source_edited.pdf",
@@ -504,7 +504,7 @@
     {
       "id": "sign",
       "pass": true,
-      "milliseconds": 216,
+      "milliseconds": 218,
       "outputs": [
         {
           "name": "advanced-source_signed.pdf",
@@ -532,13 +532,13 @@
     {
       "id": "redact-raster",
       "pass": true,
-      "milliseconds": 277,
+      "milliseconds": 284,
       "outputs": [
         {
           "name": "advanced-source_redacted.pdf",
           "mime": "application/pdf",
           "size": 8374,
-          "sha256": "51b976a074fd6222003c876cbe9d7eb75c7cff5232be1c2fe4251abb39ac831c",
+          "sha256": "b620bae9846ed606eed1df201f3e047542925b55ab1882bd99029b1e604551dc",
           "pdf": {
             "pageCount": 1,
             "text": [
@@ -560,13 +560,13 @@
     {
       "id": "repair",
       "pass": true,
-      "milliseconds": 180,
+      "milliseconds": 178,
       "outputs": [
         {
           "name": "advanced-missing-eof_repaired.pdf",
           "mime": "application/pdf",
           "size": 1195,
-          "sha256": "97729bf328e3bcf3a862f72d186495fa285bba859af66652ca1e0423d385cc19",
+          "sha256": "9b33479d6b0af339bffaef2b2fdd077c0491cf165011a42ac811c89f47011e45",
           "pdf": {
             "pageCount": 1,
             "text": [
@@ -588,13 +588,13 @@
     {
       "id": "compare",
       "pass": true,
-      "milliseconds": 531,
+      "milliseconds": 517,
       "outputs": [
         {
           "name": "advanced-source_comparison.pdf",
           "mime": "application/pdf",
           "size": 25866,
-          "sha256": "3edf64792b51e8562a8ed708dff1fff6b2af4fe400203395ec861d8a9069a008",
+          "sha256": "892f267be5d2b6514213f1ab8188a8cb93ced0cfa4db8ce8e6793ba7aa0dbf5c",
           "pdf": {
             "pageCount": 1,
             "text": [
@@ -616,7 +616,7 @@
     {
       "id": "extract-text",
       "pass": true,
-      "milliseconds": 98,
+      "milliseconds": 93,
       "outputs": [
         {
           "name": "advanced-source_text.txt",
@@ -648,7 +648,7 @@
     {
       "id": "forms",
       "pass": true,
-      "milliseconds": 192,
+      "milliseconds": 189,
       "outputs": [
         {
           "name": "advanced-form_form_flattened.pdf",
@@ -676,13 +676,13 @@
     {
       "id": "ocr",
       "pass": true,
-      "milliseconds": 732,
+      "milliseconds": 724,
       "outputs": [
         {
           "name": "advanced-scan_OCR.pdf",
           "mime": "application/pdf",
-          "size": 35746,
-          "sha256": "9f92e25f00638ffaa5c943b1cf0ce332c18038f75227e102539a4b2d7edb6365",
+          "size": 35747,
+          "sha256": "a7e55a70ecc18f04be78aed1b540f9b95556f1cf75d37f1bda275e8109d8fd60",
           "pdf": {
             "pageCount": 1,
             "text": [
@@ -704,13 +704,13 @@
     {
       "id": "html",
       "pass": true,
-      "milliseconds": 333,
+      "milliseconds": 279,
       "outputs": [
         {
           "name": "advanced-local.pdf",
           "mime": "application/pdf",
           "size": 6215,
-          "sha256": "508da38ee67b0fad9901b8c53412e7e6d09a4c48a1e43ad6bd728858c1b051c9",
+          "sha256": "f84adb33c06d7ffaebc832209113cb3d668c3389ad2dce715acd744ac84a3996",
           "pdf": {
             "pageCount": 1,
             "text": [
@@ -732,13 +732,13 @@
     {
       "id": "scan",
       "pass": true,
-      "milliseconds": 182,
+      "milliseconds": 183,
       "outputs": [
         {
           "name": "圖片文件.pdf",
           "mime": "application/pdf",
           "size": 10438,
-          "sha256": "eda72c3b893897589d5f7fb6172265f1c2bff7cd95d594effeee07a367ca4c12",
+          "sha256": "1f93c25a59e36e59c6f10b1929b46ed85e82c0faa92a4ffb2a80828d65e75bda",
           "pdf": {
             "pageCount": 2,
             "text": [
@@ -765,13 +765,13 @@
     {
       "id": "docx-pdf",
       "pass": true,
-      "milliseconds": 327,
+      "milliseconds": 345,
       "outputs": [
         {
           "name": "office-sample.pdf",
           "mime": "application/pdf",
           "size": 34969,
-          "sha256": "bda9a92debcf0d73c9b26f19803cf3eaf02e68a121b325ca0845bbc69aff1ac6",
+          "sha256": "1eb66f3bf61b565ed299e46313f5e8428e8594f776f52f998aa8b6d919c6e071",
           "pdf": {
             "pageCount": 2,
             "text": [
@@ -802,13 +802,13 @@
     {
       "id": "xlsx-pdf",
       "pass": true,
-      "milliseconds": 207,
+      "milliseconds": 209,
       "outputs": [
         {
           "name": "office-sample.pdf",
           "mime": "application/pdf",
           "size": 29785,
-          "sha256": "45c884f608414d59e5310bf220ceeaa35edd05a5a3731ac5c5ad33a5dd88dbcb",
+          "sha256": "7f3431753aa7a90d56519356052bd77a5143efc1c0b676d710aace43af5e431f",
           "pdf": {
             "pageCount": 2,
             "text": [
@@ -839,13 +839,13 @@
     {
       "id": "pptx-pdf",
       "pass": true,
-      "milliseconds": 303,
+      "milliseconds": 224,
       "outputs": [
         {
           "name": "office-sample.pdf",
           "mime": "application/pdf",
           "size": 35193,
-          "sha256": "ac801c930399be22cfa2b00bf433eae1ef1f628e9698d2487398c215e7fdd5b9",
+          "sha256": "908e27e3c29c30a2441f87dbbbd0bf72bf2195969a0e1227617aebe70487b7f5",
           "pdf": {
             "pageCount": 2,
             "text": [
@@ -878,13 +878,13 @@
     {
       "id": "pdf-docx",
       "pass": true,
-      "milliseconds": 207,
+      "milliseconds": 204,
       "outputs": [
         {
           "name": "reverse-office-source.docx",
           "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
           "size": 4544,
-          "sha256": "2429170446fee60805aeb02fd566253e688b882040bc38c017c4a015152d2424",
+          "sha256": "6cc6f1c6c4be9e1aa10062d76044af0283654a37da3b8d635478e7bf6cdbe1b0",
           "ooxml": {
             "entries": 12,
             "editableText": true,
@@ -911,8 +911,8 @@
         {
           "name": "reverse-office-source.xlsx",
           "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "size": 4765,
-          "sha256": "d4bece0f44cdabbe2738bceecb9fb18c18b52e23f7cff00a8b9fef30026aecfd",
+          "size": 4766,
+          "sha256": "419e9a67e90edaa9b6508f00f2de7a47282f5f6d71743dc19a3f46a3ce224b54",
           "ooxml": {
             "entries": 14,
             "editableText": true,
@@ -936,13 +936,13 @@
     {
       "id": "pdf-pptx",
       "pass": true,
-      "milliseconds": 202,
+      "milliseconds": 203,
       "outputs": [
         {
           "name": "reverse-office-source.pptx",
           "mime": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
-          "size": 23652,
-          "sha256": "dc7e027e681e44f62dc3e06bad2744adf06f0c243f385e96661baebc7c3712f1",
+          "size": 23651,
+          "sha256": "fe88c3116049782bf5a47c0730b91bdbb614a7504caf746d823ae07ae49edd33",
           "ooxml": {
             "entries": 28,
             "editableText": true,
@@ -966,7 +966,7 @@
     {
       "id": "redact",
       "pass": true,
-      "milliseconds": 342,
+      "milliseconds": 336,
       "outputs": [
         {
           "name": "advanced-source_redacted.pdf",
@@ -997,13 +997,13 @@
     {
       "id": "optimize",
       "pass": true,
-      "milliseconds": 180,
+      "milliseconds": 177,
       "outputs": [
         {
           "name": "advanced-source_optimized.pdf",
           "mime": "application/pdf",
           "size": 2046,
-          "sha256": "dd617796c5738a1e979eb9c0b61b3384e188620ce740da1d7eefa7a06593d174",
+          "sha256": "1a99db27bf3b092ea2cb5eee60438588b1cdd382c14c754e26fc6e36002366b7",
           "pdf": {
             "pageCount": 1,
             "text": [
@@ -1027,13 +1027,13 @@
     {
       "id": "metadata",
       "pass": true,
-      "milliseconds": 180,
+      "milliseconds": 181,
       "outputs": [
         {
           "name": "sample-three-pages_metadata.pdf",
           "mime": "application/pdf",
-          "size": 1649,
-          "sha256": "f7bd2ed7a8ab94af82609c06482b474322a85b4ec9b899898941bbc486719c81",
+          "size": 1648,
+          "sha256": "e40fea37afe1644aeff3cde3bd2d3062b00bcabc04d20ddc6ad6aea53160c96b",
           "pdf": {
             "pageCount": 3,
             "text": [
@@ -1095,7 +1095,7 @@
     {
       "id": "bookmarks",
       "pass": true,
-      "milliseconds": 177,
+      "milliseconds": 181,
       "outputs": [
         {
           "name": "sample-three-pages_bookmarks.pdf",
@@ -1133,13 +1133,13 @@
     {
       "id": "attachments",
       "pass": true,
-      "milliseconds": 188,
+      "milliseconds": 169,
       "outputs": [
         {
           "name": "bookmarked_attached.pdf",
           "mime": "application/pdf",
           "size": 3287,
-          "sha256": "7708846e18bac9c8accb4e8b8fb496aafbd92401e71e3b2d8dbc90cc0c811304",
+          "sha256": "05d17972ede4688ffd30fda5cd5b1c3519d134f2ad1cb654f64e626bd6aabcc0",
           "pdf": {
             "pageCount": 3,
             "text": [
@@ -1171,7 +1171,7 @@
     {
       "id": "attachments",
       "pass": true,
-      "milliseconds": 102,
+      "milliseconds": 96,
       "outputs": [
         {
           "name": "sample.png",
@@ -1186,13 +1186,13 @@
     {
       "id": "layout",
       "pass": true,
-      "milliseconds": 191,
+      "milliseconds": 177,
       "outputs": [
         {
           "name": "sample-three-pages_4up.pdf",
           "mime": "application/pdf",
-          "size": 3434,
-          "sha256": "d764b988de96b24c778ba6bf12b1af8c677ee556305bfbfb2220833ddfc9eed7",
+          "size": 3431,
+          "sha256": "d12ffc74966a781aff22579dea7078e48829239f9ce3a1edcdcea471adb1f88f",
           "pdf": {
             "pageCount": 1,
             "text": [
@@ -1216,7 +1216,7 @@
     {
       "id": "resize",
       "pass": true,
-      "milliseconds": 195,
+      "milliseconds": 188,
       "outputs": [
         {
           "name": "sample-three-pages_A4.pdf",
@@ -1256,13 +1256,13 @@
     {
       "id": "blank-pages",
       "pass": true,
-      "milliseconds": 172,
+      "milliseconds": 183,
       "outputs": [
         {
           "name": "with-blank_no_blank.pdf",
           "mime": "application/pdf",
-          "size": 1053,
-          "sha256": "eab4d1b6c03cc173f86739820e84876cb877c27a2a219b43e0042eee79deecb3",
+          "size": 1054,
+          "sha256": "7cb0c675918e4c2d4cbc506bedf3c1024bd3aff76e27e15bb761e7a5a6bc1873",
           "pdf": {
             "pageCount": 2,
             "text": [
@@ -1291,13 +1291,13 @@
     {
       "id": "pdfa",
       "pass": true,
-      "milliseconds": 210,
+      "milliseconds": 193,
       "outputs": [
         {
           "name": "sample-three-pages_pdfa.pdf",
           "mime": "application/pdf",
           "size": 99424,
-          "sha256": "58f162f3e0dd213a40dd728021c7c47e174afbaf3388e6c7573bfc11ba7d3a5d",
+          "sha256": "c4b1de02a1275ef98bc9272d2064e8d3dd43cb90500ed1100e97e9a579ad8bb0",
           "pdf": {
             "pageCount": 3,
             "text": [
@@ -1376,6 +1376,6 @@
     }
   ],
   "pass": true,
-  "finished": "2026-12-22T10:09:01.046Z",
+  "finished": "2026-12-22T11:14:02.456Z",
   "blockedRequests": []
 }
