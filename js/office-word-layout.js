@@ -384,8 +384,28 @@ const inside = (box, item, pad = 0) => {
     y = item.base != null ? item.base - (item.fontSize || item.size) * 0.35 : item.y + item.height / 2;
   return x >= box.x - pad && x <= right(box) + pad && y >= box.y - pad && y <= bottom(box) + pad;
 };
+/** The line of an arrow between two boxes: nothing else runs beside it. */
+function arrowStems({ horizontal, vertical, items }) {
+  const stems = new Set();
+  if (horizontal.length + vertical.length > 400) return stems;
+  const seek = (rules, across, at, from, to) => {
+    for (const rule of rules) {
+      const middle = (rule[from] + rule[to]) / 2,
+        ends = [rule[from], rule[to]].map((end) => across.some((other) => Math.abs((other.y ?? other.x) - end) < 2.5 && rule[at] > (other.x0 ?? other.y0) + 4 && rule[at] < (other.x1 ?? other.y1) - 4)),
+        beside = rules.filter((other) => other !== rule && other[from] < middle && other[to] > middle && Math.abs(other[at] - rule[at]) < 400);
+      if (rule[to] - rule[from] < 8 || !ends.every(Boolean) || beside.length) continue;
+      const boxes = [rule[from], rule[to]].every((end) => rules.filter((other) => other !== rule && (Math.abs(other[from] - end) < 2.5 || Math.abs(other[to] - end) < 2.5)).length > 1);
+      if (boxes && items.filter((item) => (at === 'x' ? item.base > rule[from] && item.base - item.fontSize * 0.5 < rule[to] : item.x < rule[to] && right(item) > rule[from] && Math.abs(item.base - rule[at]) < 60)).length < 2) stems.add(rule);
+    }
+  };
+  seek(vertical, horizontal, 'x', 'y0', 'y1');
+  seek(horizontal, vertical, 'y', 'x0', 'x1');
+  return stems;
+}
 function ruledTables(state) {
-  const { horizontal, vertical } = state;
+  const stems = arrowStems(state),
+    horizontal = state.horizontal.filter((rule) => !stems.has(rule)),
+    vertical = state.vertical.filter((rule) => !stems.has(rule));
   if (!horizontal.length || !vertical.length || horizontal.length * vertical.length > 4e6) return [];
   const nodes = [...horizontal.map((line) => ({ line, flat: true })), ...vertical.map((line) => ({ line, flat: false }))],
     parent = nodes.map((_, index) => index),
@@ -420,7 +440,7 @@ function ruledTables(state) {
     if (cells.length === 1) {
       // A frame round the whole page is decoration, not a table.
       if (!filled || box.width * box.height > state.width * state.height * 0.5) continue;
-    } else if (filled < 2 || filled < cells.length * 0.08) continue;
+    } else if (filled < 2 ? !(filled && state.turned?.some((item) => inside(box, item))) : filled < cells.length * 0.08) continue;
     const drawn = state.shapes.filter((path) => path.box[0] >= box.x - 1 && path.box[2] <= right(box) + 1 && path.box[1] >= box.y - 1 && path.box[3] <= bottom(box) + 1);
     if (cells.length > 1 && drawn.length > cells.length * 2) continue;
     for (const cell of cells) {
@@ -428,7 +448,22 @@ function ruledTables(state) {
         end = cell.row + cell.rowSpan;
       cell.borders = { top: level(cell.row, cell.column), bottom: level(end, cell.column), left: upright(cell.row, cell.column), right: upright(cell.row, last) };
     }
-    tables.push(splitRows({ kind: 'table', ...box, xs, ys, cells, ruled: true, items: own, frame: cells.length === 1 }));
+    tables.push({ ...splitRows({ kind: 'table', ...box, xs, ys, cells, ruled: true, items: own, frame: cells.length === 1 }), grid: new Set([...group.horizontal, ...group.vertical]) });
+  }
+  // A thick frame round a grid is the border of that grid.
+  for (const frame of tables.filter((table) => table.frame)) {
+    const inner = tables.filter((table) => !table.frame && inside(frame, { x: table.x, y: table.y, width: table.width, height: table.height }));
+    if (!inner.length) continue;
+    tables.splice(tables.indexOf(frame), 1);
+    const [table] = inner;
+    if (inner.length > 1 || table.width * table.height < frame.width * frame.height * 0.8) continue;
+    const { borders } = frame.cells[0];
+    for (const cell of table.cells) {
+      if (!cell.row && borders.top) cell.borders.top = borders.top;
+      if (!cell.column && borders.left) cell.borders.left = borders.left;
+      if (cell.row + cell.rowSpan === table.ys.length - 1 && borders.bottom) cell.borders.bottom = borders.bottom;
+      if (cell.column + cell.columnSpan === table.xs.length - 1 && borders.right) cell.borders.right = borders.right;
+    }
   }
   // An inner grid belongs to the cell that holds it. Keep the outer table only
   // when the inner one is a small part of it.
@@ -622,6 +657,8 @@ function bandTables(state, lines) {
           if (parts.length > 1 && slots.length > 1 && parts.length <= slots.length && parts.every((part) => slots.filter((column) => part.x < column.end + 2 && right(part) > column.x - 2).length <= 1)) own.unshift(head);
         }
         if (own.length < 2 || group[to].y - group[from].y > state.height * 0.95) continue;
+        // Text that runs past the rules stands between two tables.
+        if (lines.some((line) => line.base > group[from].y && line.base < group[to].y && right(line) > group[from].x1 + 4 && fragments(line, 0.9).some((part) => part.x < group[from].x1 - line.size * 4 && right(part) > group[from].x1 + 4))) continue;
         const rules = group.slice(from, to + 1).map((rule) => rule.y);
         // A paragraph between two rules has no gutter shared by its lines.
         const table = alignedTable(own.map((line) => ({ parts: fragments(line, 0.9), base: line.base })), { rules, relaxed: true, edge: group[from].x1 });
@@ -714,7 +751,7 @@ function analysePage(page, context) {
   const area = page.width * page.height,
     all = keepLegible(prepare(page.items || []), page),
     turned = all.filter((item) => Math.abs(item.rotation || 0) > 3),
-    state = { width: page.width, height: page.height, items: all.filter((item) => Math.abs(item.rotation || 0) <= 3) };
+    state = { width: page.width, height: page.height, turned: turned.map(({ x, y, width, height }) => ({ x, y, width, height })), items: all.filter((item) => Math.abs(item.rotation || 0) <= 3) };
   let pictures = (page.images || []).map((picture, order) => ({ order, ...picture }));
   const { horizontal, vertical, fills, shapes } = classify(page.paths || []);
   state.shapes = shapes;
@@ -734,14 +771,38 @@ function analysePage(page, context) {
   const tables = ruledTables(state);
   let taken = new Set(tables.flatMap((table) => table.items));
   state.items = state.items.filter((item) => !taken.has(item));
+  const inner = [];
   for (const table of tables)
     for (const rule of [...state.horizontal, ...state.vertical]) {
       const x = rule.x ?? (rule.x0 + rule.x1) / 2,
         y = rule.y ?? (rule.y0 + rule.y1) / 2;
-      if (x >= table.x - 3 && x <= right(table) + 3 && y >= table.y - 3 && y <= bottom(table) + 3) claim(rule);
+      if (!(x >= table.x - 5 && x <= right(table) + 5 && y >= table.y - 5 && y <= bottom(table) + 5)) continue;
+      // Loose rules inside a cell are underlines or blanks to fill in.
+      if (table.grid.has(rule) || rule.x != null || rule.y < table.y + 5 || rule.y > bottom(table) - 5) claim(rule);
+      else inner.push(rule);
     }
   state.horizontal = state.horizontal.filter((rule) => !usedRules.has(rule));
   state.vertical = state.vertical.filter((rule) => !usedRules.has(rule));
+  // Thick and double rules are drawn with small corner pieces of their own.
+  for (const path of page.paths || []) {
+    const [x0, y0, x1, y1] = path.box;
+    if (path.fill && Math.max(x1 - x0, y1 - y0) <= 5 && tables.some((table) => x0 >= table.x - 5 && x1 <= right(table) + 5 && y0 >= table.y - 5 && y1 <= bottom(table) + 5)) usedPaths.add(path);
+  }
+
+  // A slanted line from corner to corner divides a header cell.
+  for (const path of shapes) {
+    const [x0, y0, x1, y1] = path.box,
+      points = path.commands.filter(([type]) => type !== 'Z');
+    if (points.length > 5 || points.some(([type]) => type !== 'M' && type !== 'L') || (!path.stroke && points.length < 4)) continue;
+    for (const table of tables)
+      for (const cell of table.cells) {
+        const edges = [table.xs[cell.column], table.ys[cell.row], table.xs[cell.column + cell.columnSpan], table.ys[cell.row + cell.rowSpan]];
+        if (![x0, y0, x1, y1].every((value, index) => Math.abs(value - edges[index]) < 4)) continue;
+        const falling = points.some(([, x, y]) => x - x0 < 2 && y - y0 < 2);
+        cell.borders[falling ? 'tl2br' : 'tr2bl'] = { color: path.stroke || path.fill, width: Math.min(1, path.width || 0.5) };
+        usedPaths.add(path);
+      }
+  }
 
   // Underlines and strike-throughs sit at a fixed height of a text line.
   const everything = [...state.items, ...tables.flatMap((table) => table.cells.flatMap((cell) => cell.items))];
@@ -757,6 +818,40 @@ function analysePage(page, context) {
     marks.push({ rule, hit });
     claim(rule);
   }
+  state.horizontal = state.horizontal.filter((rule) => !usedRules.has(rule));
+  // A rule beside words on their baseline is a blank to fill in.
+  const blanks = [];
+  for (const rule of state.horizontal) {
+    if (rule.width > 1.5 || rule.x1 - rule.x0 < 8) continue;
+    // The foot of a small box is part of the box.
+    if ([rule.x0, rule.x1].every((x) => state.vertical.some((side) => Math.abs(side.x - x) < 1.5 && side.y0 < rule.y - 2 && side.y1 > rule.y - 1.5))) continue;
+    const cell = tables.flatMap((table) => table.cells.filter((entry) => (rule.x0 + rule.x1) / 2 > table.xs[entry.column] && (rule.x0 + rule.x1) / 2 < table.xs[entry.column + entry.columnSpan] && rule.y > table.ys[entry.row] && rule.y < table.ys[entry.row + entry.rowSpan]))[0],
+      line = (cell ? cell.items : state.items).filter((item) => rule.y > item.base - item.fontSize * 0.05 && rule.y < item.base + item.fontSize * 0.35),
+      near = line.filter((item) => item.x < rule.x1 + item.fontSize * 3 && right(item) > rule.x0 - item.fontSize * 3).sort((a, b) => a.x - b.x);
+    if (!near.length) continue;
+    const size = near[0].fontSize,
+      over = near.filter((item) => Math.min(right(item), rule.x1) - Math.max(item.x, rule.x0) > size * 0.3);
+    // A rule that starts with the words and runs far past them is a divider.
+    if (over.length && rule.x0 < near[0].x + 1 && rule.x1 > right(near.at(-1)) + size * 1.5) continue;
+    let from = rule.x0;
+    const gaps = [];
+    for (const item of over) {
+      gaps.push([from, item.x]);
+      from = Math.max(from, right(item));
+    }
+    gaps.push([from, rule.x1]);
+    for (const [x0, x1] of gaps) {
+      if (x1 - x0 < size * 0.6) continue;
+      const twin = near.reduce((best, item) => (Math.abs(item.x - x1) < Math.abs(best.x - x1) ? item : best));
+      blanks.push({ cell, item: { ...twin, text: '_'.repeat(Math.max(1, Math.round((x1 - x0) / (size * 0.5)))), x: x0, width: x1 - x0, charX: null, baseline: [x0, twin.base], fontSize: size, bold: false, underline: false, shade: null, spaceBefore: false, typedSpace: false, color: twin.color } });
+    }
+    if (over.length) marks.push({ rule, hit: over });
+    claim(rule);
+  }
+  for (const { cell, item } of blanks) (cell ? cell.items : state.items).push(item);
+  for (const rule of inner) claim(rule);
+  // The final check for lost text has to expect these as well.
+  const drawn = blanks.map(({ item }) => ({ ...item }));
   state.horizontal = state.horizontal.filter((rule) => !usedRules.has(rule));
   const divide = (item, from, to, change) => {
     const output = [];
@@ -875,6 +970,33 @@ function analysePage(page, context) {
       rules.push({ kind: 'rule', x: rule.x0, y: rule.y, width: rule.x1 - rule.x0, height: 0.1, color: rule.color, weight: rule.width, dash: rule.dash });
       for (const part of rule.parts) lone.add(part.path);
     }
+  // Boxes joined by arrows are one diagram, not a pile of small tables.
+  const charts = [];
+  {
+    const boxes = [...tables.filter((table) => table.frame), ...framed].filter((box) => box.cells[0].borders?.top || box.path),
+      links = rest.filter((path) => !lone.has(path) && path.box[2] - path.box[0] < page.width * 0.6),
+      nodes = [...boxes.map((box) => ({ box, x: box.x, y: box.y, width: box.width, height: box.height })), ...links.map((path) => ({ path, x: path.box[0], y: path.box[1], width: path.box[2] - path.box[0], height: path.box[3] - path.box[1] }))];
+    const seen = new Set();
+    for (const first of nodes.length < 600 ? nodes : []) {
+      if (!first.box || seen.has(first)) continue;
+      const group = [first];
+      seen.add(first);
+      for (const node of group)
+        for (const other of nodes)
+          if (!seen.has(other) && !(node.box && other.box) && other.x <= right(node) + 5 && right(other) >= node.x - 5 && other.y <= bottom(node) + 5 && bottom(other) >= node.y - 5) {
+            seen.add(other);
+            group.push(other);
+          }
+      if (group.filter((node) => node.box).length < 2) continue;
+      const own = group.filter((node) => node.box).map((node) => node.box),
+        x = Math.min(...group.map((node) => node.x)),
+        y = Math.min(...group.map((node) => node.y));
+      for (const list of [tables, framed]) for (const box of own) if (list.includes(box)) list.splice(list.indexOf(box), 1);
+      for (const node of group) if (node.path) usedPaths.add(node.path);
+      charts.push({ kind: 'figure', x, y, width: Math.max(...group.map(right)) - x, height: Math.max(...group.map(bottom)) - y, pictures: [], items: own.flatMap((box) => box.items), paths: [...own.map((box) => ({ ...(box.path || framePath(box)), fill: box.cells[0].shade || null })), ...group.filter((node) => node.path).map((node) => node.path)] });
+    }
+    if (charts.length) for (let index = rest.length - 1; index >= 0; index--) if (usedPaths.has(rest[index])) rest.splice(index, 1);
+  }
   const cellPictures = [];
   pictures = pictures.filter((picture) => {
     if (picture.width < 3 || picture.height < 3) return false;
@@ -926,6 +1048,18 @@ function analysePage(page, context) {
     }
     figures.push(figure);
   }
+  figures.push(...charts);
+  // Labelled drawings that overlap keep their places only as one drawing.
+  for (let first = 0; first < figures.length; first++)
+    for (let second = figures.length - 1; second > first; second--) {
+      const [a, b] = [figures[first], figures[second]];
+      if (!a.items.length || !b.items.length || Math.min(right(a), right(b)) - Math.max(a.x, b.x) < 3 || Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y) < 3) continue;
+      const x = Math.min(a.x, b.x),
+        y = Math.min(a.y, b.y);
+      figures[first] = { ...a, x, y, width: Math.max(right(a), right(b)) - x, height: Math.max(bottom(a), bottom(b)) - y, paths: [...a.paths, ...b.paths], pictures: [...a.pictures, ...b.pictures], items: [...a.items, ...b.items] };
+      figures.splice(second, 1);
+      second = figures.length;
+    }
   // Artwork underneath a box, a table or another figure is a backdrop.
   for (const figure of [...figures]) {
     if (figure.items.length) continue;
@@ -944,9 +1078,22 @@ function analysePage(page, context) {
     const cell = tables.flatMap((table) => table.cells.map((entry) => ({ entry, box: { x: table.xs[entry.column], y: table.ys[entry.row], width: table.xs[entry.column + entry.columnSpan] - table.xs[entry.column], height: table.ys[entry.row + entry.rowSpan] - table.ys[entry.row] } }))).find(({ box }) => item.x + item.width / 2 >= box.x && item.x + item.width / 2 <= right(box) && item.y + item.height / 2 >= box.y && item.y + item.height / 2 <= bottom(box));
     if (cell && !cell.entry.items.length && Math.abs(Math.abs(item.rotation) - 90) < 4) (cell.entry.turned ||= []).push(item);
     else if (cell) cell.entry.items.push({ ...item, rotation: 0 });
-    else loose.push(item);
+    else if (!figures.some((figure) => figure.paths.length && inside(figure, { x: item.x, y: item.y, width: item.width, height: item.height }) && figure.items.push(item))) loose.push(item);
   }
-  return { page, original, items: state.items, lines, tables: [...tables, ...banded, ...framed], figures, behind, rules, turned: loose };
+  // Level text in a cell of vertical writing keeps its place on the page.
+  for (const table of tables)
+    for (const cell of table.cells) {
+      const strips = levelStrips(cell, { x: table.xs[cell.column], y: table.ys[cell.row], width: table.xs[cell.column + cell.columnSpan] - table.xs[cell.column], height: table.ys[cell.row + cell.rowSpan] - table.ys[cell.row] });
+      if (!strips.length) continue;
+      cell.items = cell.items.filter((item) => !strips.some((strip) => strip.includes(item)));
+      for (const strip of strips) {
+        const [first] = strip,
+          item = { ...first, text: strip.map((part) => part.text).join(''), width: right(strip.at(-1)) - first.x, charX: null },
+          frame = (page.paths || []).find((path) => path.stroke && path.box && path.box[0] < first.x && path.box[2] > right(item) && path.box[1] < first.base - first.fontSize * 0.5 && path.box[3] > first.base && path.box[3] - path.box[1] < first.fontSize * 4 && path.box[2] - path.box[0] < item.width * 2);
+        behind.push(frame ? { kind: 'figure', x: frame.box[0], y: frame.box[1], width: frame.box[2] - frame.box[0], height: frame.box[3] - frame.box[1], paths: [frame], pictures: [], items: [item] } : { kind: 'figure', x: item.x, y: item.y, width: item.width, height: item.height, paths: [], pictures: [], items: strip.some((part) => part.fontSize !== first.fontSize) ? strip : [item], note: true });
+      }
+    }
+  return { page, original: [...original, ...drawn], items: state.items, lines, tables: [...tables, ...banded, ...framed], figures, behind, rules, turned: loose };
 }
 
 /* ---------- columns ---------- */
@@ -1136,6 +1283,14 @@ function paragraphs(lines, bounds, context) {
   const near = lines.filter((line, index) => right(line) > edge - span * 0.08 && (follows(line, lines[index + 1]) || (index && follows(lines[index - 1], line)))).length;
   const wrapped = near >= 3 || (near >= 2 && edge > bounds.left + span * 0.75) || edge > bounds.left + span * 0.92;
   const limit = wrapped || bounds.fixed ? (bounds.fixed ? Math.max(edge, bounds.right - bounds.pad) : edge) : Math.max(edge, bounds.right);
+  // A line that reaches the edge was wrapped, so the step after it is the pitch
+  // of this very text. The page as a whole may be set tighter.
+  const wraps = lines.slice(1).map((line, index) => ({ size: line.size, step: line.base - lines[index].base, full: right(lines[index]) > edge - line.size * 1.6 && Math.abs(lines[index].size - line.size) < 0.3 })).filter((entry) => entry.full && entry.step > entry.size * 0.9 && entry.step < entry.size * 2.4);
+  const pitchOf = (size) => {
+    const own = wraps.filter((entry) => Math.abs(entry.size - size) < 0.3).map((entry) => entry.step),
+      best = own.map((step) => [step, own.filter((other) => Math.abs(other - step) < 0.6).length]).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0];
+    return best?.[1] >= 2 ? best[0] : context.pitch(size);
+  };
   let current = null;
   const start = (line, marker) => {
     current = { kind: 'p', lines: [line], marker, limit, left: bounds.left };
@@ -1153,7 +1308,7 @@ function paragraphs(lines, bounds, context) {
     const previous = current.lines.at(-1),
       size = Math.min(previous.size, line.size),
       pitch = line.base - previous.base;
-    const usual = current.lines.length > 1 ? current.lines[1].base - current.lines[0].base : context.pitch(line.size);
+    const usual = current.lines.length > 1 ? current.lines[1].base - current.lines[0].base : pitchOf(line.size);
     let fresh =
       line.tabbed || previous.tabbed || previous.leader ||
       Math.abs(line.size - previous.size) > size * 0.12 ||
@@ -1161,11 +1316,14 @@ function paragraphs(lines, bounds, context) {
       (wholeBold(previous) !== wholeBold(line) && (wholeBold(previous) ? current.lines.every(wholeBold) : false) && !line.items[0].bold);
     if (!fresh) {
       const centred = Math.abs(line.x + right(line) - previous.x - right(previous)) < 3 && Math.abs(line.x - previous.x) > 2;
-      const spare = centred ? limit - bounds.left - previous.width : limit - right(previous),
+      // Letter-spaced lines are titles. They were broken by hand.
+      const title = [previous, line].every((entry) => entry.items.some((item) => item.tracking));
+      const spare = centred ? limit - bounds.left - previous.width : (title ? Math.max(limit, bounds.right) : limit) - right(previous),
         mixed = CJK.test(line.text.trimStart()[0]);
       const need = wordWidth(line) + (mixed ? 0 : size * 0.25);
-      const slack = mixed ? size * 0.9 : size * 0.3;
-      if (need < spare - slack) fresh = true;
+      const slack = centred || title ? 0 : mixed ? size * 0.9 : size * 0.3;
+      if (title && !centred && spare > size * 0.6) fresh = true;
+      else if (need < spare - slack) fresh = true;
       else if (ENDING.test(previous.text) && spare > size * (mixed ? 1.1 : 0.6) && /[。！？]$/.test(previous.text)) fresh = true;
       const listed = !!current.marker,
         bodyX = listed ? current.textX : current.lines.length > 1 ? current.lines[1].x : null;
@@ -1209,10 +1367,12 @@ function finish(paragraph, bounds, context) {
     const own = line.x + line.width / 2;
     return Math.abs(own - centre) < Math.max(2.5, width * 0.012) || Math.abs(own - bounds.centre) < 2.5;
   };
+  const stepped = lines.length > 1 && lines.every(middle) && lines.some((line) => Math.abs(line.x - first.x) > size) && Math.max(...lefts) > size * 1.2;
   paragraph.align = 'left';
   if (!paragraph.marker && !first.tabbed && !first.leader) {
     const inset = Math.min(...lefts);
-    if (lines.every(middle) && (bounds.fixed ? inset > 3 : inset > Math.max(size * 1.2, width * 0.05)) && (lines.length === 1 || lines.some((line) => Math.abs(line.x - first.x) > 1.5) || inset > width * 0.15)) paragraph.align = 'center';
+    if (stepped) paragraph.align = 'center';
+    else if (lines.every(middle) && (bounds.fixed ? inset > Math.max(3, width * 0.03) : inset > Math.max(size * 1.2, width * 0.05)) && (lines.length === 1 || lines.some((line) => Math.abs(line.x - first.x) > 1.5) || inset > width * 0.15)) paragraph.align = 'center';
     else if (rights.every((value) => value < 2.5) && inset > Math.max(size * 2, width * 0.2) && (lines.length === 1 || Math.max(...lefts) - inset > 2)) paragraph.align = 'right';
   }
   if (paragraph.align === 'left' && lines.length > 1) {
@@ -1277,6 +1437,45 @@ function tablesIn(lines) {
   }
   return tables;
 }
+/** Vertical writing inside a cell: characters stacked in columns that advance
+ * from the right. Gives them as lines of a cell turned on its side. */
+function stackedLines(cell, box) {
+  const items = cell.items;
+  if (items.length < 4 || cell.pictures?.length) return null;
+  const columns = [];
+  for (const item of [...items].sort((a, b) => a.base - b.base)) {
+    const middle = item.x + item.width / 2,
+      column = [...item.text.trim()].length <= 2 && columns.find((entry) => Math.abs(entry.middle - middle) < item.fontSize * 0.3 && item.base - entry.items.at(-1).base > item.fontSize * 0.5);
+    if (column) column.items.push(item);
+    else columns.push({ middle, items: [item] });
+  }
+  const single = items.filter((item) => [...item.text.trim()].length === 1 && CJK.test(item.text)).length,
+    tall = columns.filter((column) => column.items.length > 2);
+  if (single < items.length * 0.7 || sum(tall.map((column) => column.items.length)) < items.length * 0.7) return null;
+  // Labels spaced down a narrow cell read the same either way.
+  const tight = tall.filter((column) => median(column.items.slice(1).map((item, index) => item.base - column.items[index].base)) < column.items[0].fontSize * 1.35);
+  if (tight.length < tall.length * 0.7) return null;
+  return buildLines(columns.flatMap((column) => column.items.map((item) => {
+    const base = right(box) - column.middle + item.fontSize * 0.35;
+    return { ...item, x: item.base - item.fontSize * 0.85 - box.y, width: [...item.text.trim()].length * item.fontSize * (CJK.test(item.text) ? 1 : 0.5), base, top: base - item.fontSize * 0.85, low: base + item.fontSize * 0.2, baseline: [0, base], charX: null, spaceBefore: false, typedSpace: false };
+  })));
+}
+/** Runs of three or more level characters outside the columns of such a cell. */
+function levelStrips(cell, box) {
+  if (cell.items.length < 8) return [];
+  const strips = [];
+  for (const item of cell.items) {
+    if ([...item.text.trim()].length < 3 || strips.some((strip) => strip.includes(item))) continue;
+    const strip = [item],
+      row = cell.items.filter((other) => other !== item && Math.abs(other.base - item.base) < 1).sort((a, b) => a.x - b.x);
+    for (const other of row) if (Math.abs(other.x - right(strip.at(-1))) < item.fontSize * 0.12) strip.push(other);
+    for (const other of row.reverse()) if (Math.abs(right(other) - strip[0].x) < item.fontSize * 0.12) strip.unshift(other);
+    const middle = (strip[0].x + right(strip.at(-1))) / 2;
+    if (!cell.items.some((other) => !strip.includes(other) && Math.abs(other.x + other.width / 2 - middle) < other.fontSize * 0.3 && Math.abs(other.base - item.base) < other.fontSize * 1.6)) strips.push(strip);
+  }
+  const rest = cell.items.filter((item) => !strips.some((strip) => strip.includes(item)));
+  return strips.length && stackedLines({ items: rest, pictures: cell.pictures }, box) ? strips : [];
+}
 function cellBlocks(table, context) {
   const cells = table.cells;
   const pads = cells.filter((cell) => cell.items.length).map((cell) => Math.min(...cell.items.map((item) => item.x)) - table.xs[cell.column]);
@@ -1287,14 +1486,47 @@ function cellBlocks(table, context) {
       top = table.ys[cell.row],
       low = table.ys[cell.row + cell.rowSpan];
     const bounds = { left: left + table.padding, right: end, pad: table.padding, fixed: true, centre: (left + end) / 2 };
+    const stacked = table.ruled && stackedLines(cell, { x: left, y: top, width: end - left, height: low - top });
+    if (stacked) {
+      cell.direction = 'tbRl';
+      cell.side = { width: low - top, height: end - left };
+      cell.blocks = paragraphs(stacked, { left: 2, right: low - top - 2, pad: 0, fixed: true, centre: (low - top) / 2 }, context);
+      cell.valign = 'top';
+      if (cell.shade == null) cell.shade = cell.items.find((item) => item.rowShade)?.rowShade;
+      continue;
+    }
     const lines = buildLines(cell.items);
     cell.blocks = paragraphs(lines, bounds, context);
     for (const picture of cell.pictures || []) cell.blocks.push({ kind: 'figure', paths: [], pictures: [picture], items: [], x: picture.x, y: picture.y, width: picture.width, height: picture.height, align: Math.abs(picture.x + picture.width / 2 - (left + end) / 2) < 4 ? 'center' : 'left' });
     cell.blocks.push(...(cell.figures || []).map((figure) => ({ ...figure, align: 'left' })));
     cell.blocks.sort((a, b) => a.y - b.y);
+    // Pictures beside a line, or beside each other, hang from one paragraph.
+    for (const block of [...cell.blocks]) {
+      if (block.kind !== 'figure' || block.items.length) continue;
+      const level = (other) => Math.min(bottom(other), bottom(block)) - Math.max(other.y, block.y) > Math.min(other.height, block.height) * 0.6 && (right(other) <= block.x + 2 || right(block) <= other.x + 2),
+        host = cell.blocks.find((other) => other !== block && level(other) && (other.kind === 'p' ? other.lines.length === 1 : cell.blocks.indexOf(other) < cell.blocks.indexOf(block)));
+      if (!host || cell.blocks.some((other) => other !== host && other !== block && other.y < bottom(block) && bottom(other) > block.y && !level(other))) continue;
+      (host.hung ||= []).push(block, ...(block.hung || []));
+      delete block.hung;
+      cell.blocks.splice(cell.blocks.indexOf(block), 1);
+    }
     if (cell.turned?.length) {
       const clockwise = cell.turned[0].rotation > 0;
       cell.direction = clockwise ? 'tbRl' : 'btLr';
+      const middle = (item) => item.x + item.width / 2,
+        rows = [];
+      for (const item of cell.turned) {
+        const row = rows.find(([first]) => Math.abs(middle(first) - middle(item)) < item.fontSize * 0.3);
+        if (row) row.push(item);
+        else rows.push([item]);
+      }
+      // Spaced letters of one word run the way they were written.
+      const [word] = rows;
+      if (rows.length === 1 && word.length > 1 && word.every((item) => [...item.text.trim()].length === 1 && CJK.test(item.text))) {
+        const step = (word.at(-1).y - word[0].y) / (word.length - 1);
+        cell.direction = step > 0 ? 'tbRl' : 'btLr';
+        cell.turned = [{ ...word[0], text: word.map((item) => item.text.trim()).join(''), charX: null, tracking: Math.max(0, Math.abs(step) - word[0].fontSize) }];
+      }
       cell.turned.sort((a, b) => (clockwise ? b.x + b.width / 2 - a.x - a.width / 2 : a.x + a.width / 2 - b.x - b.width / 2));
       for (const item of cell.turned) {
         const line = makeLine([{ ...item, rotation: 0 }]);
@@ -1418,7 +1650,10 @@ function regionBlocks(atoms, bounds, context) {
     if (float.height < own[0]?.size * 2.2 && own.length === 1) {
       const line = own[0];
       float.inline = true;
-      line.items.push({ figure: float, text: '', x: float.x, width: float.width, fontSize: line.size, base: line.base, top: line.y, low: bottom(line), bold: line.items[0].bold, color: '000000' });
+      // A framed word is still a word: it gets a border, not a drawing.
+      const word = float.items.length && float.paths.length === 1 && !float.pictures.length && buildLines(float.items.map((item) => ({ ...item })));
+      if (word?.length === 1) line.items.push(...word[0].items.map((item) => ({ ...item, base: line.base, boxed: float.paths[0].stroke || null, shade: float.paths[0].fill || item.shade })));
+      else line.items.push({ figure: float, text: '', x: float.x, width: float.width, fontSize: line.size, base: line.base, top: line.y, low: bottom(line), bold: line.items[0].bold, color: '000000' });
       line.items.sort((a, b) => a.x - b.x);
       line.x = Math.min(line.x, float.x);
       line.width = Math.max(line.width, right(float) - line.x);
@@ -1484,6 +1719,19 @@ function regionBlocks(atoms, bounds, context) {
       area = after ? { ...bounds, left: Math.min(...group.lines.map((line) => line.x)), centre: -1 } : { ...bounds, right: group.float.x, centre: -1 };
     } else if (plain.filter((line) => right(line) > edge - (bounds.right - bounds.left) * 0.08).length >= 3) area = { ...area, right: edge, fixed: true, pad: 0 };
     blocks.push(...paragraphs(group.lines, area, context));
+  }
+  // A rule across a table without lines of its own belongs under its row.
+  for (const rule of blocks.filter((block) => block.kind === 'rule')) {
+    const table = blocks.find((block) => block.kind === 'table' && !block.ruled && rule.y > block.y + 4 && rule.y < bottom(block) - 4 && rule.x < block.x + 12 && right(rule) > right(block) - 12);
+    if (!table) continue;
+    const row = table.ys.reduce((best, y, index) => (index && index < table.ys.length - 1 && (!best || Math.abs(y - rule.y) < Math.abs(table.ys[best] - rule.y)) ? index : best), 0);
+    if (!row || Math.abs(table.ys[row] - rule.y) > 12) continue;
+    const edge = { color: rule.color, width: rule.weight, dash: rule.dash };
+    for (const cell of table.cells) {
+      if (cell.row + cell.rowSpan === row) cell.borders = { ...cell.borders, bottom: edge };
+      if (cell.row === row) cell.borders = { ...cell.borders, top: edge };
+    }
+    blocks.splice(blocks.indexOf(rule), 1);
   }
   return blocks.filter((block) => !block.inline).sort((a, b) => a.y - b.y || a.x - b.x);
 }
@@ -1671,7 +1919,16 @@ function assignLists(paragraphList) {
   lists.forEach((definition, index) => {
     for (const paragraph of definition.members) paragraph.list = index + 1;
   });
-  return lists.map(({ format, pattern, start }) => ({ format, pattern, start }));
+  return lists.map(({ format, pattern, start, members }) => ({ format, pattern, start, gap: markerGap(members[0]) }));
+}
+/** What stands between a marker and its text: a tab only where there is room,
+ * since a tab that has none jumps to the next stop. */
+export function markerGap(paragraph) {
+  const { marker, lines } = paragraph,
+    size = paragraph.size,
+    width = sum([...marker.text.trim()].map((char) => (CJK.test(char) || /[（）、．]/.test(char) ? size : size * 0.5))),
+    gap = paragraph.textX - lines[0].x - width;
+  return gap > size * 0.4 ? 'tab' : gap > size * 0.12 ? 'space' : 'nothing';
 }
 const columnStarts = (table) => table.xs.slice(0, -1).map((x, column) => {
   const items = table.cells.filter((cell) => cell.column === column).flatMap((cell) => cell.items);
@@ -1700,6 +1957,17 @@ function appendTable(first, second) {
   first.cells.push(...cells);
   first.ys.push(...second.ys.slice(1 + skip).map((y) => y + shift - (second.ys[skip] - second.ys[0])));
   first.height = first.ys.at(-1) - first.ys[0];
+}
+/** The room that Word needs to start these blocks on a page. When the page
+ * before still had that much, its author asked for a new page. */
+function needed(blocks) {
+  const [first, second] = blocks;
+  if (first.kind === 'table') return first.ys[Math.min(first.ys.length - 1, 1 + (first.headerRows || 0))] - first.ys[0];
+  if (first.kind !== 'p') return first.height;
+  const pitch = first.height / first.lines.length;
+  if (first.heading && second) return second.y - first.y + needed([second]);
+  // Two lines stay together at least, three always.
+  return pitch * (first.lines.length <= 3 ? first.lines.length : 2);
 }
 /** An unfinished last line continues on the next page or in the next column. */
 function continues(first, second) {
@@ -1748,6 +2016,10 @@ function layOnSide(page) {
   // Rows of single characters can be plain spaced text. Columns must dominate.
   const beside = sorted.filter((item) => !item.vertical && sorted.some((next) => next !== item && Math.abs(next.y - item.y) < 1 && next.x - right(item) > -1 && next.x - right(item) < item.fontSize * 0.35)).length;
   if (stacked < single.length * 0.7 || beside > stacked * 0.5) return page;
+  // A form keeps its grid upright. Its cells turn their own text.
+  const { horizontal, vertical, shapes } = classify(page.paths || []),
+    grids = ruledTables({ width: page.width, height: page.height, shapes, items: prepare(items), horizontal: joinRulings(horizontal, 'y', 'x0', 'x1'), vertical: joinRulings(vertical, 'x', 'y0', 'y1') });
+  if (grids.some((table) => !table.frame && table.cells.length > 1 && table.items.length > items.length * 0.6)) return page;
   return {
     ...page,
     width: page.height,
@@ -1896,7 +2168,7 @@ export function layoutDocument(pagesIn) {
       joinParagraph(last, next);
       entry.tail = last;
       entry.parts[0].columns[0].blocks.shift();
-    }
+    } else if (!entry.breakBefore && next && !(next.kind === 'p' && continues(last, next)) && (next.kind === 'table' || next.heading || next.align === 'center' || low + needed(entry.parts[0].columns[0].blocks) < before.frame.bottom + 1)) entry.breakBefore = true;
   }
   const ordered = pages.flatMap((entry) => entry.parts.flatMap((part) => part.columns.flatMap((column) => column.blocks))).filter((block) => block.kind === 'p');
   const lists = assignLists(ordered);
@@ -1925,4 +2197,4 @@ export function lineJoin(before, after, words) {
   if (CJK.test(a) || CJK.test(b)) return '';
   return ' ';
 }
-export { spaced, fragments, right, bottom, CJK };
+export { buildLines, spaced, fragments, right, bottom, CJK };

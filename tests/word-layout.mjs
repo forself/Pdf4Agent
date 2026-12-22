@@ -19,7 +19,7 @@ const asset = dir => path.join(root, 'vendor/pdfjs', dir).split(path.sep).join('
 globalThis.Pdf4AgentFileEngines = {pdfjs: async () => pdfjs, pdfOptions: {cMapUrl: asset('cmaps'), cMapPacked: true, standardFontDataUrl: asset('standard_fonts'), wasmUrl: asset('wasm'), verbosity: 0}};
 const engine = await import('../js/pdf-office-export.js');
 const {layoutDocument, lineJoin} = await import('../js/office-word-layout.js');
-const {encodePNG} = await import('../js/office-word-graphics.js');
+const {encodePNG, glyphReader} = await import('../js/office-word-graphics.js');
 
 const cjkFont = fs.readFileSync(path.join(root, 'fonts/NotoSansTC-Regular.otf'));
 const rgb = hex => P.rgb(...[0, 2, 4].map(at => parseInt(hex.slice(at, at + 2), 16) / 255));
@@ -284,6 +284,62 @@ await check('model input without geometry, and cancellation', async () => {
   assert.equal(layout.pages[0].parts[0].columns[0].blocks[0].text, 'Only text'); assert.equal(layout.fallbacks, 0);
   const bytes = await pdf(({page}) => page().text('Cancel me', 72, 90)), controller = new AbortController();
   await assert.rejects(engine.process({format: 'docx', file: {name: 'x.pdf', bytes}, signal: controller.signal, onProgress: () => controller.abort()}), {name: 'AbortError'});
+});
+await check('forms: blanks, small boxes, framed words and thick double borders', async () => {
+  const {xml, tables, text} = await convert(await pdf(({page}) => {
+    const p = page(), frame = (x, y, width, height, thickness = 0.7) => p.page.drawRectangle({x, y: 842 - y - height, width, height, borderColor: rgb('000000'), borderWidth: thickness});
+    p.text('Applicant:', 72, 90); p.line(130, 92, 260, 92); p.text('(signature)', 266, 90);
+    frame(72, 111, 9, 9); p.text('I agree to the terms', 90, 120);
+    frame(72, 140, 52, 18); p.text('Form A', 80, 153); p.text('Application for a parking permit', 130, 153);
+    frame(72, 200, 400, 120, 2.2); frame(76, 204, 392, 112, 0.7); p.line(76, 240, 468, 240); p.line(200, 204, 200, 316);
+    p.text('Item', 84, 226); p.text('Date', 210, 226); p.text('Registration', 84, 270); p.text('May 4 to May 8', 210, 270);
+  }));
+  assert.match(text, /Applicant:\s?_{8,}\s?\(signature\)/); assert.ok(!/_\s?I agree/.test(text), 'a tick box is no blank');
+  assert.match(xml, /<w:bdr [^>]*\/>.*?Form A/s); assert.equal(tables.length, 1); assert.equal(text.split('Registration').length, 2, 'stored once');
+});
+await check('a new page starts where the source starts one', async () => {
+  const {xml} = await convert(await pdf(({page}) => { for (const name of ['One', 'Two', 'Three']) { const p = page(); p.text('Part ' + name, 72, 90, {size: 18, font: 'bold'}); for (let row = 0; row < 4; row++) p.text('Short entry ' + (row + 1), 72, 130 + row * 24); } }));
+  assert.equal(attributes(xml, 'w:pageBreakBefore').length, 2);
+});
+await check('boxes joined by arrows become one drawing', async () => {
+  const {xml, tables} = await convert(await pdf(({page}) => {
+    const p = page(); p.text('How to apply', 72, 90);
+    ['Send the form', 'Wait for the review', 'Pay the fee'].forEach((label, index) => { const y = 120 + index * 70; p.page.drawRectangle({x: 120, y: 842 - y - 30, width: 180, height: 30, borderColor: rgb('000000'), borderWidth: 0.8}); p.text(label, 140, y + 19); if (index < 2) { p.line(210, y + 30, 210, y + 70); p.line(210, y + 70, 206, y + 62); p.line(210, y + 70, 214, y + 62); } });
+  }));
+  assert.equal(tables.length, 0); assert.equal(attributes(xml, 'wpg:wgp').length, 1);
+  for (const label of ['Send the form', 'Wait for the review', 'Pay the fee']) assert.ok(words(xml).includes(label), label);
+});
+await check('text between two three-line tables stays between them', async () => {
+  const {text, tables} = await convert(await pdf(({page}) => {
+    const p = page(), table = (y, rows) => { rows.forEach((row, index) => { p.text(row[0], 76, y + index * 17); p.right(row[1], 240, y + index * 17); p.right(row[2], 330, y + index * 17); }); p.line(72, y + 5, 340, y + 5); };
+    table(90, [['Model', 'Old', 'New'], ['Alpha', '18', '48'], ['Beta', '22', '59'], ['Gamma', '31', '60']]);
+    ['The second model made fewer mistakes in two of the four sets that were compared here,', 'and it kept its lead when the pictures were larger than those of the first round.'].forEach((line, index) => p.text(line, 72, 170 + index * 15));
+    table(230, [['Scale', 'Old', 'New'], ['Single', '25', '17'], ['Double', '23', '16'], ['Triple', '53', '41']]);
+  }));
+  const at = ['Gamma', 'The second model', 'the first round', 'Scale', 'Triple'].map(value => text.indexOf(value));
+  assert.ok(tables.length >= 2); assert.ok(at.every((value, index) => value >= 0 && (!index || value > at[index - 1])), at.join());
+});
+await check('Chinese: letter spacing and vertical cells', async () => {
+  const {xml, text} = await convert(await pdf(({page, fonts}) => {
+    const p = page(); p.page.pushOperators(P.setCharacterSpacing(4)); p.text('課程報名簡章目錄', 180, 90, {size: 20, font: 'cjk'}); p.page.pushOperators(P.setCharacterSpacing(0));
+    for (const y of [130, 160, 420]) p.line(72, y, 472, y); for (const x of [72, 272, 472]) p.line(x, 130, x, 420);
+    p.text('地址', 80, 150, {font: 'cjk'}); p.text('備註', 280, 150, {font: 'cjk'});
+    const column = (value, x) => [...value].forEach((char, index) => p.text(char, x, 190 + index * 15, {size: 14, font: 'cjk'}));
+    column('臺北市中山路一段', 230); column('學生服務中心收', 190); column('請附上回郵信封', 430); column('以便寄回文件', 400);
+  }, {cjk: true}));
+  assert.ok(text.includes('課程報名簡章目錄'), 'no spaces between spaced letters'); assert.match(xml, /<w:spacing w:val="80"\/>/);
+  assert.equal(attributes(xml, 'w:textDirection').filter(value => value.includes('tbRl')).length, 2);
+  assert.ok(text.indexOf('臺北市中山路一段') >= 0 && text.indexOf('臺北市中山路一段') < text.indexOf('學生服務中心收'), 'columns run from the right');
+});
+await check('a wrong character table is repaired from the order of the font', async () => {
+  const decoder = new TextDecoder('big5'), first = 900, names = {}, shown = {};
+  for (let index = 0; index < 60; index++) { names[first + index] = decoder.decode(new Uint8Array([0xa4, 0x40 + index])); shown[first + index] = 1; }
+  const right = {...names}; names[first + 20] = names[first + 5]; names[first + 41] = ' '; names[33] = '（';
+  const read = glyphReader({composite: true, toUnicode: {_map: names}, toFontChar: shown}), show = code => read({originalCharCode: code, unicode: names[code], width: 1000});
+  assert.equal(show(first + 20), right[first + 20]); assert.equal(show(first + 41), right[first + 41]); assert.equal(show(33), ' '); assert.equal(show(first + 7), right[first + 7]);
+  const plain = {}; for (let index = 0; index < 60; index++) plain[index + 1] = String.fromCodePoint(0x4e00 + index * 37); plain[9] = plain[8];
+  const other = glyphReader({composite: true, toUnicode: {_map: plain}, toFontChar: Object.fromEntries(Object.keys(plain).map(code => [code, 1]))});
+  assert.equal(other ? other({originalCharCode: 9, unicode: plain[9], width: 1000}) : plain[9], plain[9], 'other fonts keep their names');
 });
 console.log(`${checks.length} Word layout checks passed`);
 process.exit(0);

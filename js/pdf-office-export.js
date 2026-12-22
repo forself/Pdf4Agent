@@ -1,7 +1,7 @@
 /* PDF -> editable OOXML. Text is extracted into real Office text/cells; a
  * verified text-free graphic layer is optional for digital PPTX pages only.
  * DOCX pages also carry colours, rulings, shapes and individual pictures. */
-import { readGraphics, colorItems, readPicture } from './office-word-graphics.js';
+import { readGraphics, colorItems, readPicture, glyphReader, UNREADABLE } from './office-word-graphics.js';
 const MAX_BYTES = 64 * 1048576,
   MAX_PAGES = 200,
   MAX_ITEMS = 200000,
@@ -174,7 +174,7 @@ async function openPDF(data, context) {
     standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'),
     wasmUrl: asset('vendor/pdfjs/wasm/'),
     // Word pictures are read as plain pixels, the same way in every runtime.
-    ...(context.format === 'docx' ? { isOffscreenCanvasSupported: false, isImageDecoderSupported: false } : {}),
+    ...(context.format === 'docx' ? { isOffscreenCanvasSupported: false, isImageDecoderSupported: false, fontExtraProperties: true } : {}),
     ...globalThis.Pdf4AgentFileEngines?.pdfOptions,
   });
   const stop = () => task.destroy().catch(() => {});
@@ -300,9 +300,11 @@ async function wordLayer(page, viewport, items, context) {
     operators = await abortable(page.getOperatorList({ intent: 'display', annotationMode: AnnotationMode.ENABLE }), context.signal),
     store = (id) => (String(id).startsWith('g_') ? page.commonObjs : page.objs),
     object = (id) => (typeof id === 'string' && store(id).has(id) ? store(id).get(id) : null);
+  const known = new Map();
   const fontOf = (id) => {
     const font = object(id);
-    return font && { fontMatrix: font.fontMatrix, vertical: font.vertical };
+    if (font && !known.has(id)) known.set(id, { fontMatrix: font.fontMatrix, vertical: font.vertical, read: glyphReader(font) });
+    return known.get(id) || null;
   };
   // Fonts and pictures arrive after the operator list. Wait for each of them.
   const pending = operators.fnArray.flatMap((fn, index) => (fn === OPS.dependency ? operators.argsArray[index] : []));
@@ -326,6 +328,7 @@ async function wordLayer(page, viewport, items, context) {
     }
   }
   const layer = { items: colorItems(items, glyphs), paths, images: [] };
+  if (layer.items.some((item) => item.text.includes(UNREADABLE))) context.warningKeys.add('reverse.warnings.unreadable');
   if (context.options.preserveGraphics === false || context.options.preserveGraphics === 'false') return { ...layer, paths: paths.filter((path) => path.box[2] - path.box[0] < 3 || path.box[3] - path.box[1] < 3) };
   // Hidden text over a page-sized picture is an earlier OCR layer.
   const hidden = layer.items.length > 0 && layer.items.filter((item) => item.hidden).length > layer.items.length / 2;

@@ -1,6 +1,6 @@
 /* Writes the flowing layout as WordprocessingML with real paragraphs, tables,
  * sections, lists, headings and drawings. */
-import { layoutDocument, lineJoin, spaced, fragments, right, bottom, CJK } from './office-word-layout.js';
+import { layoutDocument, markerGap, buildLines, lineJoin, spaced, fragments, right, bottom, CJK } from './office-word-layout.js';
 
 const EMU = 12700,
   WP = 'http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing',
@@ -74,7 +74,7 @@ export async function writeWord(zip, source, state, context, tools) {
   /* runs */
   const styleOf = (item) => {
     const { latin, asian } = families(item);
-    return { latin, asian, size: Math.max(2, Math.round(item.fontSize * 2)), bold: !!item.bold, italic: !!item.italic, color: color(item.color), underline: !!item.underline, strike: !!item.strike, shade: item.shade || null, raise: item.raise || null };
+    return { latin, asian, size: Math.max(2, Math.round(item.fontSize * 2)), bold: !!item.bold, italic: !!item.italic, color: color(item.color), underline: !!item.underline, strike: !!item.strike, shade: item.shade || null, raise: item.raise || null, boxed: item.boxed || null, tracking: item.tracking ? Math.round(item.tracking * 4) * 5 : 0 };
   };
   const tally = (list) => {
     const totals = new Map();
@@ -105,8 +105,10 @@ export async function writeWord(zip, source, state, context, tools) {
     const body =
       fonts + toggle('b', style.bold, base.bold) + toggle('i', style.italic, base.italic) + (style.strike ? '<w:strike/>' : '') +
       (style.color === base.color ? '' : '<w:color w:val="' + style.color + '"/>') +
+      (style.tracking ? '<w:spacing w:val="' + style.tracking + '"/>' : '') +
       (style.size === base.size ? '' : '<w:sz w:val="' + style.size + '"/><w:szCs w:val="' + style.size + '"/>') +
       (style.underline ? '<w:u w:val="single"/>' : '') +
+      (style.boxed ? '<w:bdr w:val="single" w:sz="4" w:space="0" w:color="' + color(style.boxed) + '"/>' : '') +
       (style.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color(style.shade) + '"/>' : '') +
       (style.raise ? '<w:vertAlign w:val="' + style.raise + '"/>' : '');
     return body && '<w:rPr>' + body + '</w:rPr>';
@@ -117,7 +119,13 @@ export async function writeWord(zip, source, state, context, tools) {
 
   /** Text pieces of a paragraph with the source line breaks taken out. */
   function pieces(paragraph) {
-    const output = [];
+    const output = [],
+      // Lines that were only stretched to the margin keep normal spacing.
+      loose = paragraph.lines.every((line) => line.items.some((item) => item.tracking));
+    // Text set tighter than its size would wrap in a cell of the same width.
+    const letters = paragraph.lines.length === 1 && paragraph.lines[0].items.every((item) => !item.figure && !item.tracking && [...item.text].every((char) => CJK.test(char))) ? paragraph.lines[0].items : [],
+      natural = letters.reduce((total, item) => total + [...item.text].length * item.fontSize, 0),
+      tight = natural > paragraph.width * 1.01 + 1 && natural < paragraph.width * 1.08 ? (paragraph.width - natural) / letters.reduce((total, item) => total + [...item.text].length, 0) : 0;
     const add = (text, style, extra) => {
       const last = output.at(-1);
       if (!extra && last && !last.drawing && sameStyle(last.style, style)) last.text += text;
@@ -140,6 +148,7 @@ export async function writeWord(zip, source, state, context, tools) {
           return;
         }
         const style = styleOf(item);
+        if (!loose) style.tracking = tight ? Math.floor(tight * 20) : 0;
         if (at) {
           const before = items[at - 1];
           if (stops?.has(item)) add('\t', style);
@@ -215,7 +224,7 @@ export async function writeWord(zip, source, state, context, tools) {
     } else if (paragraph.marker && !paragraph.heading && paragraph.first < -1) {
       const style = list[0]?.style;
       dropStart(list, paragraph.marker.length);
-      list.unshift({ text: paragraph.marker.text + '\t', style });
+      list.unshift({ text: paragraph.marker.text + { tab: '\t', space: ' ', nothing: '' }[markerGap(paragraph)], style });
     }
     // Whole-line shading belongs to the paragraph.
     const shades = new Set(list.filter((piece) => piece.text.trim()).map((piece) => piece.style.shade));
@@ -278,18 +287,30 @@ export async function writeWord(zip, source, state, context, tools) {
       '</wps:spPr><wps:bodyPr/></wps:wsp>'
     );
   }
+  /** Labels of a drawing, one text box for the words of a line. */
+  const labelsOf = (items) => {
+    const flat = items.filter((item) => Math.abs(item.rotation || 0) <= 3);
+    return [...items.filter((item) => !flat.includes(item)), ...buildLines(flat.map((item) => ({ ...item }))).flatMap((line) => fragments(line)).map((line) => (line.items.length === 1 ? line.items[0] : { ...line.items[0], x: line.x, width: line.width, fontSize: line.size, text: line.text, runs: line.items }))];
+  };
   function labelXML(item, x, y) {
-    const style = styleOf(item),
-      width = item.width + item.fontSize,
+    const width = item.width * 1.12 + item.fontSize,
       height = item.fontSize * 1.3,
       turned = Math.abs(item.rotation || 0) > 3,
+      long = !turned && item.text.length > 8,
+      runs = (item.runs || [item]).map((run, index, all) => '<w:r>' + properties({ ...styleOf(run), tracking: snug(run) }, normal) + textXML((index && spaced(all[index - 1], run) ? ' ' : '') + run.text) + '</w:r>').join(''),
       cx = item.x + item.width / 2,
       cy = turned ? item.y + item.height / 2 : item.base - item.fontSize * 0.32;
     return (
-      '<wps:wsp><wps:cNvPr id="' + ++drawings + '" name="Text ' + drawings + '"/><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm' + (turned ? ' rot="' + Math.round((((item.rotation % 360) + 360) % 360) * 60000) + '"' : '') + '><a:off x="' + emu(cx - width / 2 - x) + '" y="' + emu(cy - height / 2 - y) +
+      '<wps:wsp><wps:cNvPr id="' + ++drawings + '" name="Text ' + drawings + '"/><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm' + (turned ? ' rot="' + Math.round((((item.rotation % 360) + 360) % 360) * 60000) + '"' : '') + '><a:off x="' + emu(long ? item.x - x : cx - width / 2 - x) + '" y="' + emu(cy - height / 2 - y) +
       '"/><a:ext cx="' + emu(width) + '" cy="' + emu(height) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="' + twips(height) +
-      '" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>' + properties(style, normal) + textXML(item.text) + '</w:r></w:p></w:txbxContent></wps:txbx><wps:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/></wps:wsp>'
+      '" w:lineRule="exact"/>' + (long ? '' : '<w:jc w:val="center"/>') + '</w:pPr>' + runs + '</w:p></w:txbxContent></wps:txbx><wps:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/></wps:wsp>'
     );
+  }
+  /** Labels have a fixed place, so letters set tightly stay as tight. */
+  function snug(item) {
+    const letters = [...item.text],
+      over = letters.length * item.fontSize - item.width;
+    return letters.length > 1 && letters.every((char) => CJK.test(char)) && over > item.width * 0.02 && over < item.width * 0.15 ? -Math.round((over / letters.length) * 20) : styleOf(item).tracking;
   }
   /** Inline by default. place: {behind} for the page, {x, y} beside text. */
   function figureXML(figure, place) {
@@ -311,7 +332,7 @@ export async function writeWord(zip, source, state, context, tools) {
     else if (figure.note) graphic = '<a:graphic><a:graphicData uri="' + WPS + '">' + labelXML(figure.items[0], x, y).replace(/<wps:cNvPr [^>]*>/, '') + '</a:graphicData></a:graphic>';
     else {
       const layers = [...figure.paths.map((path) => ({ order: path.order, xml: () => shapeXML(path, x, y) })), ...figure.pictures.map((input) => ({ order: input.order, xml: () => pictureXML(input, input.x - x, input.y - y, emu) }))].sort((a, b) => a.order - b.order);
-      const children = layers.map((layer) => layer.xml()).join('') + figure.items.map((item) => labelXML(item, x, y)).join('');
+      const children = layers.map((layer) => layer.xml()).join('') + labelsOf(figure.items).map((item) => labelXML(item, x, y)).join('');
       graphic = '<a:graphic><a:graphicData uri="' + WPG + '"><wpg:wgp><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/><a:chOff x="0" y="0"/><a:chExt cx="' + cx + '" cy="' + cy + '"/></a:xfrm></wpg:grpSpPr>' + children + '</wpg:wgp></a:graphicData></a:graphic>';
     }
     const id = ++drawings,
@@ -342,10 +363,11 @@ export async function writeWord(zip, source, state, context, tools) {
         cells = [];
       for (let column = 0; column < widths.length; ) {
         const cell = table.cells.find((entry) => entry.row <= row && entry.row + entry.rowSpan > row && entry.column <= column && entry.column + entry.columnSpan > column) || { row, column, rowSpan: 1, columnSpan: 1, blocks: [], borders: {} };
-        const top = table.ys[cell.row],
-          inner = { left: table.xs[cell.column] + table.padding, right: table.xs[cell.column + cell.columnSpan] - table.padding },
+        const { side } = cell,
+          top = side ? 0 : table.ys[cell.row],
+          inner = side ? { left: 0, right: side.width } : { left: table.xs[cell.column] + table.padding, right: table.xs[cell.column + cell.columnSpan] - table.padding },
           first = cell.row === row;
-        const room = table.ys[cell.row + cell.rowSpan] - top - 0.6 - ruleAbove(cell.row),
+        const room = side ? side.height : table.ys[cell.row + cell.rowSpan] - top - 0.6 - ruleAbove(cell.row),
           texts = (cell.blocks || []).filter((block) => block.kind === 'p'),
           need = sumOf((cell.blocks || []).map((block) => block.height));
         // Row heights are fixed by the source. Tighten text that would push them.
@@ -359,8 +381,9 @@ export async function writeWord(zip, source, state, context, tools) {
               start = pageStart || block.pageStart;
             pageStart = false;
             spare -= gap;
-            if (block.kind === 'p') content += paragraphXML(squeeze < 1 ? { ...block, pitch: Math.max(block.size * 1.02, block.pitch * squeeze) } : block, { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: true });
-            else content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block.align === 'center' ? '<w:jc w:val="center"/>' : '') + '</w:pPr><w:r>' + figureXML(block) + '</w:r></w:p>';
+            const hung = (block.hung || []).map((figure) => '<w:r>' + figureXML(figure, { x: figure.x - inner.left, y: figure.y - block.y, own: true }) + '</w:r>').join('');
+            if (block.kind === 'p') content += paragraphXML(squeeze < 1 ? { ...block, pitch: Math.max(block.size * 1.02, block.pitch * squeeze) } : block, { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: true }).replace('</w:pPr>', '</w:pPr>' + hung);
+            else content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block.align === 'center' && !hung ? '<w:jc w:val="center"/>' : '') + '</w:pPr>' + hung + '<w:r>' + figureXML(block) + '</w:r></w:p>';
             cursor = bottom(block);
           }
         const borders = cell.borders || {};
@@ -368,14 +391,14 @@ export async function writeWord(zip, source, state, context, tools) {
           '<w:tc><w:tcPr><w:tcW w:w="' + sumOf(widths.slice(cell.column, cell.column + cell.columnSpan)) + '" w:type="dxa"/>' +
             (cell.columnSpan > 1 ? '<w:gridSpan w:val="' + cell.columnSpan + '"/>' : '') +
             (cell.rowSpan > 1 ? (first ? '<w:vMerge w:val="restart"/>' : '<w:vMerge/>') : '') +
-            '<w:tcBorders>' + border('top', borders.top) + border('left', borders.left) + border('bottom', borders.bottom) + border('right', borders.right) + '</w:tcBorders>' +
+            '<w:tcBorders>' + border('top', borders.top) + border('left', borders.left) + border('bottom', borders.bottom) + border('right', borders.right) + ['tl2br', 'tr2bl'].map((name) => (borders[name] ? border(name, borders[name]) : '')).join('') + '</w:tcBorders>' +
             (cell.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color(cell.shade) + '"/>' : '') +
             (cell.direction ? '<w:textDirection w:val="' + cell.direction + '"/>' : '') +
             '<w:vAlign w:val="' + (cell.valign || 'top') + '"/></w:tcPr>' + (content || '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact"/></w:pPr></w:p>') + '</w:tc>',
         );
         column = cell.column + cell.columnSpan;
       }
-      rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(height - ruleAbove(row))) + '" w:hRule="atLeast"/>' + (row < (table.headerRows || 0) ? '<w:tblHeader/>' : '') + '</w:trPr>' + cells.join('') + '</w:tr>');
+      rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(height - ruleAbove(row))) + '" w:hRule="' + (table.cells.some((cell) => cell.side && cell.row === row && cell.rowSpan === 1) ? 'exact' : 'atLeast') + '"/>' + (row < (table.headerRows || 0) ? '<w:tblHeader/>' : '') + '</w:trPr>' + cells.join('') + '</w:tr>');
     }
     const pad = twips(table.padding);
     return (
@@ -425,12 +448,19 @@ export async function writeWord(zip, source, state, context, tools) {
     titlePage = furniture.length > 0 && furniture.every((entry) => !entry.onFirst);
 
   /* sections */
-  const marginsOf = (entry, area) => {
+  // Another font can make a page a line or two longer. Where pages end on a
+  // break, that would leave those lines alone on a page of their own.
+  const breaks = layout.pages.slice(1).filter((entry) => entry.breakBefore).length,
+    spareRoom = breaks >= (layout.pages.length - 1) * 0.2 && breaks > 0 ? layout.body * 3 : 0,
+    footerTop = footer?.length ? Math.min(...footer.map((entry) => entry.line.y)) : null;
+  const marginsOf = (entry, area, columns) => {
     const { page, frame } = entry,
       found = Number.isFinite(frame.top),
       top = found ? Math.min(108, Math.max(14, frame.top - 2)) : 72,
       low = found ? Math.min(90, Math.max(14, page.height - frame.bottom - 4)) : 72;
-    return { top, bottom: low, left: Math.max(0, area.left), right: Math.max(0, page.width - area.right) };
+    const least = footerTop === null ? 14 : page.height - footerTop + 3,
+      bottom = columns > 1 ? low : Math.max(Math.min(low, least), low - spareRoom);
+    return { top, bottom, left: Math.max(0, area.left), right: Math.max(0, page.width - area.right) };
   };
   function sectionXML(section, isFirst) {
     const { page } = section.entry,
@@ -466,7 +496,7 @@ export async function writeWord(zip, source, state, context, tools) {
         hard = partIndex === 0 && pageIndex > 0 && entry.breakBefore;
       let section = previous;
       if (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || (partIndex && part.columns.length > 1) || (hard && lead?.kind !== 'p')) {
-        section = { entry, columns: part.columns, area, margins: marginsOf(entry, area), content: [], fresh: !sameSize || hard };
+        section = { entry, columns: part.columns, area, margins: marginsOf(entry, area, part.columns.length), content: [], fresh: !sameSize || hard };
         sections.push(section);
       }
       section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
@@ -550,6 +580,11 @@ export async function writeWord(zip, source, state, context, tools) {
                 tail = !centred && right(block) > area.right - 4 && block.x - area.left > 40;
               const labelled = block.items.length > 0;
               if (labelled) block.from = area.left;
+              // Readers differ on whether an anchor counts the space above it.
+              if (labelled && before >= 1) {
+                out.push(spacer(before));
+                before = 0;
+              }
               out.push('<w:p><w:pPr><w:spacing w:before="' + twips(before) + '" w:after="0"' + (labelled ? ' w:line="' + twips(block.height) + '" w:lineRule="exact"' : '') + '/>' + (labelled || centred || tail || block.x - area.left <= 1 ? '' : '<w:ind w:left="' + twips(block.x - area.left) + '"/>') + (labelled ? '' : centred ? '<w:jc w:val="center"/>' : tail ? '<w:jc w:val="right"/>' : '') + '</w:pPr><w:r>' + (starts ? '<w:lastRenderedPageBreak/>' : '') + figureXML(block) + '</w:r></w:p>');
               ending = 'p';
             }
@@ -600,7 +635,7 @@ export async function writeWord(zip, source, state, context, tools) {
     zip.file(
       'word/numbering.xml',
       XML + '<w:numbering xmlns:w="' + NS.w + '">' +
-        layout.lists.map((list, index) => '<w:abstractNum w:abstractNumId="' + index + '"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="' + list.start + '"/><w:numFmt w:val="' + list.format + '"/><w:lvlText w:val="' + escape(list.pattern) + '"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="420" w:hanging="420"/></w:pPr></w:lvl></w:abstractNum>').join('') +
+        layout.lists.map((list, index) => '<w:abstractNum w:abstractNumId="' + index + '"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="' + list.start + '"/><w:numFmt w:val="' + list.format + '"/>' + (list.gap === 'tab' ? '' : '<w:suff w:val="' + list.gap + '"/>') + '<w:lvlText w:val="' + escape(list.pattern) + '"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="420" w:hanging="420"/></w:pPr></w:lvl></w:abstractNum>').join('') +
         layout.lists.map((_, index) => '<w:num w:numId="' + (index + 1) + '"><w:abstractNumId w:val="' + index + '"/></w:num>').join('') +
         '</w:numbering>',
     );

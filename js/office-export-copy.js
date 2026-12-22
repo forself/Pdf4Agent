@@ -45,6 +45,7 @@ const warnings = {
   graphicsBackground: ['投影片圖形已合成背景圖片，文字可以逐框編輯。','Slide graphics are combined into a background image. Text boxes can be edited individually.','図形を背景画像にまとめました。テキストボックスは個別に編集できます。'],
   graphicsOmitted: ['此格式僅匯出文字內容。','This format exports text content only.','この形式では文字のみを出力します。'],
   figureSkipped: ['部分圖形太複雜或格式無法讀取，已省略；文字仍保留。','Some graphics were too complex or could not be read and are omitted. Their text is kept.','複雑すぎる、または読み取れない図形を省略しました。文字は残しています。'],
+  unreadable: ['有些字在 PDF 裡沒有正確的文字對應，已標成 �，請對照原稿補上。','Some characters have no readable text in the PDF and are marked with �. Please fill them in from the original.','PDF に正しい文字情報がない文字を � で示しました。原本を見て補ってください。'],
   graphicsTextOnly: ['部分頁面的文字與圖形無法可靠分離，這些投影片只匯出文字。','Some pages could not be separated into text and graphics. Those slides contain text only.','文字と図形を分離できないページは、文字のみのスライドにしました。'],
   scanTextOnly: ['掃描頁以可編輯文字呈現，原始掃描影像已省略。','Scanned pages contain editable text. The original scan image is omitted.','スキャンページは編集可能な文字で表示します。元のスキャン画像は省略しました。'],
   imagePages: ['部分頁面只有圖片。','Some pages contain only pictures.','一部のページには画像だけが含まれます。'],

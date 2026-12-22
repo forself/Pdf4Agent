@@ -13,11 +13,12 @@
 | 雙欄文章，2 頁 | 97 個段落，左右欄交錯，3 頁 | 25 個段落，使用 Word 分欄，2 頁 |
 
 - 第一輪以 Chrome 和 Microsoft Word 16 核對，瀏覽器測試通過，Word 開啟 21 份輸出無修復提示，但找到四個錯誤：等長的短欄會流到左欄、跨頁表格因框線加高而多一頁、中文之間輸入的空格消失、相隔較遠的兩個短行被接成一段。四項都已修正並加入回歸檢查，第二輪在 Word 複測均已排除。
-- `npm run test:word` 的 14 項端對端檢查與 10 項寫入檢查通過。樣本另以 python-docx 讀回，並以 LibreOffice 24.2 開啟計算頁數。
+- `npm run test:word` 的 20 項端對端檢查與 10 項寫入檢查通過。樣本另以 python-docx 讀回，並以 LibreOffice 24.2 開啟計算頁數。
 - 另有 27 份由其他文件產生或刻意設計的 PDF，包括旋轉頁、OCR 文字層、直排、密集數字表與 200 頁文件，轉換後逐字比對，除自動編號與目錄點線外沒有遺漏文字。
 - 瀏覽器複測：`tests/pdf-office-export-engine.js` 14/14，`tests/reverse-office-ui.js` 22/22（含三種格式的斷網轉換），`tests/reverse-office-independent.py` 以 python-docx、openpyxl、python-pptx 讀回並改寫 12/12。`tests/file-ui.mjs` 在 Chrome HTTP、Chrome 斷網開檔、Edge 斷網開檔各 41/41。API 與 MCP 測試通過。隱私測試以 Chrome 和 Edge 重錄，PP 手寫回歸重錄後仍為 81 字中原始錯 16、校正後錯 4。欄位擷取測試重錄通過，流程與流程代理測試通過。
 - `tests/reverse-office-ui.js` 原本只收集預覽裡的 `p`，漏掉改以標題元素顯示的標題，現在比對整份預覽文件。
 - Microsoft Word 16 複測：從網頁介面轉換 35 份 PDF（含第一輪的樣本，部分內容重複），連同測試產生的 6 份，共 41 份都能開啟，無修復錯誤。短欄雙欄文件先左後右，跨兩欄的段落在左欄底部斷開並接到右欄頂端，跨頁表格維持 2 頁。
+- 以一份由 Word 產生的 30 頁中文文件試轉後再修一輪：字型的字元表把空白與括號對調、把少數字記成下一個字，現依字型的 Big5 排序還原；雙層粗框表格不再重複輸出；原稿換頁處保留換頁；填寫底線、加框文字、加寬字距、直排儲存格、斜線表頭與流程圖都能轉出；兩張三線表之間的段落不再被併入表格。該文件由 31 頁變為 30 頁，逐字比對除自動編號、項目符號與頁碼外沒有遺漏。這一輪以 LibreOffice 24.2 核對，尚未在 Microsoft Word 複測。
 - 頁數與來源不同的有兩種樣本：`reverse-office-source.pdf` 有 4 頁，未開 OCR 時略過掃描頁，輸出 3 頁；隨機堆疊文字的壓力樣本由 3 頁變成 7 頁。
 - 已知的外觀差異：表格內靠右的數字在 Word 裡緊貼右框線；圖片說明與下方圖表的間距會縮小；網頁預覽以單欄顯示雙欄文件，較寬的表格需左右捲動。
 - 免安裝版、離線清單與 ZIP 已用這份程式重建。`tests/reverse-office-verification-report.json` 與 `tests/reverse-office-desktop-report.json` 仍是改寫前的紀錄。

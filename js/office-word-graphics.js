@@ -48,6 +48,75 @@ function shadingColor(pattern) {
   return sum.map((value) => Math.round(value / stops.length).toString(16).padStart(2, '0')).join('').toUpperCase();
 }
 
+/** Some producers write a wrong character table: the space reads as a bracket
+ * and the bracket as a space. A blank glyph is not part of the embedded font,
+ * which tells the two apart. Returns what a glyph really shows. */
+export function glyphReader(font) {
+  const names = font?.toUnicode?._map,
+    present = font?.toFontChar;
+  if (!font?.composite || !names || !present) return null;
+  const codes = Object.keys(names).map(Number),
+    text = (code) => (typeof names[code] === 'number' ? String.fromCodePoint(names[code]) : String(names[code] ?? '')),
+    absent = codes.filter((code) => present[code] == null && text(code).trim()),
+    unread = codes.filter((code) => present[code] != null && text(code) === ' ');
+  const ordered = big5Order(codes, text),
+    ideograph = (value) => /[\u3400-\u9fff\uf900-\ufaff]/.test(value),
+    company = (code) => {
+      // Fonts keep signs and characters in separate ranges.
+      const near = codes.filter((other) => other !== code && text(other).trim() && !absent.includes(other)).sort((a, b) => Math.abs(a - code) - Math.abs(b - code)).slice(0, 5);
+      return near.filter((other) => ideograph(text(other))).length > near.length / 2;
+    };
+  const meaning = new Map(absent.length > 3 || (!ordered && !unread.length) ? [] : absent.map((code) => [code, ' ']));
+  for (const [code, value] of ordered || []) if (present[code] != null) meaning.set(code, value);
+  for (const code of ordered ? [] : meaning.keys()) {
+    const match = unread.find((other) => !meaning.has(other) && company(other) === ideograph(text(code)));
+    if (match != null) meaning.set(match, text(code));
+  }
+  if (!meaning.size && !unread.length) return null;
+  return (glyph) => meaning.get(glyph.originalCharCode) ?? (glyph.unicode === ' ' && glyph.width >= 800 && unread.includes(glyph.originalCharCode) ? UNREADABLE : glyph.unicode);
+}
+let big5;
+/** Traditional Chinese fonts number their glyphs in Big5 order. Where nearly
+ * every named glyph keeps to it, the few that do not carry a wrong name, often
+ * that of the character after it. Gives those glyphs their own character. */
+function big5Order(codes, text) {
+  if (!big5) {
+    big5 = { chars: [], ranks: new Map() };
+    let decoder;
+    try {
+      decoder = new TextDecoder('big5', { fatal: true });
+    } catch {
+      return null;
+    }
+    for (let lead = 0xa1; lead <= 0xf9; lead++)
+      for (let trail = 0x40; trail <= 0xfe; trail++) {
+        if (trail > 0x7e && trail < 0xa1) continue;
+        let value = null;
+        try {
+          value = decoder.decode(new Uint8Array([lead, trail]));
+        } catch {}
+        if (value && !big5.ranks.has(value)) big5.ranks.set(value, big5.chars.length);
+        big5.chars.push(value);
+      }
+  }
+  const list = codes.sort((a, b) => a - b).map((code) => ({ code, shift: big5.ranks.has(text(code)) ? big5.ranks.get(text(code)) - code : null })).filter(({ code }) => big5.ranks.has(text(code)) || !text(code).trim());
+  if (list.length < 20) return null;
+  const wrong = [];
+  let kept = 0;
+  list.forEach((entry, index) => {
+    const before = list.slice(Math.max(0, index - 4), index).map(({ shift }) => shift),
+      after = list.slice(index + 1, index + 5).map(({ shift }) => shift),
+      // The order holds within a range, so both sides have to agree on it.
+      shift = [...before].reverse().find((value) => value !== null && after.includes(value)) ?? null,
+      count = [...before, ...after].filter((value) => value === shift).length;
+    if (entry.shift !== null && (entry.shift === shift || before.includes(entry.shift) || after.includes(entry.shift))) kept++;
+    else if (shift !== null && count >= 3) wrong.push([entry.code, big5.chars[entry.code + shift]]);
+  });
+  return kept >= list.length * 0.8 ? wrong.filter(([, value]) => value) : null;
+}
+const CJK = /[\u2e80-\u9fff\uf900-\ufaff\uff00-\uffef]/;
+export const UNREADABLE = '\ufffd';
+
 /** All results use top-left points, the same space as the text items. */
 export function readGraphics(operators, OPS, viewport, { object = () => null, font = () => null } = {}) {
   const page = [0, 0, viewport.width, viewport.height];
@@ -119,17 +188,20 @@ export function readGraphics(operators, OPS, viewport, { object = () => null, fo
       else state.x += (glyph.width * size * unit + spacing) * state.scale * sign;
       const to = apply(matrix, state.x, state.y + state.rise);
       if (masked || glyphs.length >= MAX_GLYPHS) continue;
-      if (!String(glyph.unicode || '').trim()) {
+      const shown = info?.read ? info.read(glyph) : glyph.unicode;
+      if (!String(glyph.unicode || '').trim() && !String(shown || '').trim()) {
         typed ||= glyph.isSpace || !!glyph.unicode;
         continue;
       }
       (annotation ? notes : glyphs).push({
         text: glyph.unicode,
+        shown,
         typed,
         x: from[0],
         y: from[1],
         endX: to[0],
         endY: to[1],
+        advance: glyph.width * size * unit * state.scale * Math.hypot(matrix[0], matrix[1]),
         color: overWhite(state.mode === 1 ? state.stroke : state.fill, state.fillAlpha),
         hidden: state.mode === 3 || state.mode === 7,
         heavy: state.mode === 2 || state.mode === 6,
@@ -137,7 +209,7 @@ export function readGraphics(operators, OPS, viewport, { object = () => null, fo
         size: size * Math.hypot(matrix[2], matrix[3]),
         order: paths.length + images.length,
       });
-      typed = false;
+      typed = !String(shown || '').trim();
     }
   }
   function path(op, data) {
@@ -317,7 +389,8 @@ export function readGraphics(operators, OPS, viewport, { object = () => null, fo
 function glyphItems(glyphs) {
   const items = [];
   let last = null;
-  for (const glyph of glyphs) {
+  for (const source of glyphs) {
+    const glyph = { ...source, text: source.shown || source.text };
     const angle = Math.atan2(glyph.endY - glyph.y, glyph.endX - glyph.x),
       gap = last ? (glyph.x - last.endX) * Math.cos(last.angle) + (glyph.y - last.endY) * Math.sin(last.angle) : 0,
       drop = last ? Math.abs((glyph.y - last.endY) * Math.cos(last.angle) - (glyph.x - last.endX) * Math.sin(last.angle)) : 0;
@@ -339,9 +412,9 @@ function glyphItems(glyphs) {
     while (last.charX.length <= last.text.length) last.charX.push(width);
     items.push(last);
   }
-  return items.map(({ text, x, y, width, size, color, angle, charX, font }) => ({
+  return items.map(({ text, x, y, width, size, color, angle, charX, font, heavy }) => ({
     text, x, y: y - size * 0.8, width, height: size, fontSize: Math.min(200, size), color: color || '000000',
-    rotation: (angle * 180) / Math.PI, baseline: [x, y], charX, dir: 'ltr', fontFamily: 'sans-serif', fontId: font,
+    rotation: (angle * 180) / Math.PI, baseline: [x, y], charX, dir: 'ltr', fontFamily: 'sans-serif', fontId: font, heavy,
   }));
 }
 
@@ -371,7 +444,8 @@ export function colorItems(items, glyphs) {
             dy = glyph.y - originY,
             along = dx * cos + dy * sin,
             across = Math.abs(dy * cos - dx * sin);
-          if (across <= item.fontSize * 0.2 && along >= -0.6 && along <= item.width + 0.3)
+          // The first letter of the next item starts where this one ends.
+          if (across <= item.fontSize * 0.2 && along >= -0.6 && along < Math.max(0.3, item.width - 0.1))
             found.push({ glyph, along, end: (glyph.endX - originX) * cos + (glyph.endY - originY) * sin });
         }
     if (!found.length) {
@@ -383,23 +457,41 @@ export function colorItems(items, glyphs) {
       continue;
     }
     found.sort((a, b) => a.along - b.along);
+    const letters = [...item.text].length === item.text.length ? item.text.split('') : null;
     const charX = new Array(item.text.length + 1).fill(null),
-      colors = new Array(item.text.length).fill(null);
+      colors = new Array(item.text.length).fill(null),
+      set = [];
     let at = 0,
       complete = true;
     for (const { glyph, along, end } of found) {
+      if (letters && !glyph.text.trim()) {
+        // A character that the table calls a space.
+        if (at < letters.length && !item.text[at].trim()) {
+          letters[at] = glyph.shown;
+          charX[at] = along;
+          colors[at] = glyph.color || '000000';
+          glyph.placed = true;
+          at++;
+        }
+        continue;
+      }
       while (at < item.text.length && !item.text[at].trim()) at++;
+      if (at >= item.text.length) break;
       const options = [glyph.text, glyph.text.normalize('NFKC'), glyph.text.normalize('NFC')],
         match = options.find((value) => value && item.text.startsWith(value, at));
       if (!match) {
         // Repeated drawing at the same place simulates bold in some producers.
         if (at > 0 && options.some((value) => value && item.text.slice(0, at).trimEnd().endsWith(value))) continue;
+        // The end of the item before may reach in, or a space with a wrong name.
+        if (!at || !glyph.shown.trim()) continue;
         complete = false;
         break;
       }
+      set.push({ at, along, advance: glyph.advance, typed: glyph.typed, heavy: glyph.heavy });
       for (let i = 0; i < match.length; i++) {
         charX[at + i] = along + ((end - along) * i) / match.length;
         colors[at + i] = glyph.color || '000000';
+        if (letters && match.length === 1 && glyph.shown !== glyph.text) letters[at] = glyph.shown;
       }
       at += match.length;
       charX[at] = end;
@@ -411,23 +503,59 @@ export function colorItems(items, glyphs) {
         ...item,
         color: [...totals].sort((a, b) => b[1] - a[1])[0][0] || '000000',
         hidden: found.every(({ glyph }) => glyph.hidden),
+        bold: item.bold || found.every(({ glyph }) => glyph.heavy),
       });
       continue;
     }
+    if (letters) item.text = letters.join('');
     for (let i = 1; i < charX.length; i++) if (charX[i] == null) charX[i] = charX[i - 1] ?? 0;
     charX[0] ??= 0;
+    const tracking = closeUp(item, charX, colors, set);
+    if (tracking) item.tracking = tracking;
     const unseen = found.every(({ glyph }) => glyph.hidden);
     // Text recognition puts a space after every character. Those are not typed.
-    const colored = { ...item, charX, typedSpace: found[0].glyph.typed && !unseen, hidden: unseen, bold: item.bold || found.every(({ glyph }) => glyph.heavy) };
+    const colored = { ...item, charX, typedSpace: found[0].glyph.typed && !unseen, hidden: unseen, bold: item.bold || (set.length > 0 && set.every(({ heavy }) => heavy)) };
     let start = 0;
     for (let i = 1; i <= item.text.length; i++) {
       const previous = colors.slice(start, i).find(Boolean);
       if (i < item.text.length && (!colors[i] || !previous || colors[i] === previous)) continue;
-      result.push({ ...cutItem(colored, start, i), color: unseen ? '000000' : previous || '000000' });
+      const piece = item.text.slice(start, i),
+        from = start + piece.length - piece.trimStart().length,
+        to = start + piece.trimEnd().length;
+      if (to > from) result.push({ ...cutItem(colored, from, to), color: unseen ? '000000' : previous || '000000' });
       start = i;
     }
   }
-  return result;
+  // Characters that the page text left out altogether.
+  const lost = glyphItems(glyphs.filter((glyph) => !glyph.text.trim() && !glyph.placed));
+  for (const item of lost) {
+    const twin = items.find((other) => other.fontId === item.fontId);
+    if (twin) for (const key of ['fontName', 'fontFamily', 'genericFamily', 'italic', 'bold']) item[key] = twin[key];
+    item.bold ||= item.heavy;
+    const next = result.find((other) => Math.abs(other.baseline[1] - item.baseline[1]) < item.fontSize * 0.2 && Math.abs(other.x - item.x - item.width) < item.fontSize * 0.3);
+    if (next) next.spaceBefore = next.typedSpace = false;
+  }
+  return [...result, ...lost];
+}
+/** Letter-spaced text comes with a space in every gap. Where the source typed
+ * none, the spaces go and the spacing between the letters stays. */
+function closeUp(item, charX, colors, set) {
+  const gaps = set.slice(1).map((next, index) => ({ gap: next.along - set[index].along - set[index].advance, from: set[index].at + 1, to: next.at, typed: next.typed })),
+    loose = gaps.filter(({ from, to, typed }) => to === from + 1 && !typed && item.text[from] === ' ');
+  if (!loose.length) return 0;
+  const every = gaps.length > 1 && loose.length === gaps.length && gaps.every(({ gap }) => gap > 0 && gap < item.fontSize * 0.3),
+    closed = loose.filter(({ from, to, gap }) => gap < item.fontSize * 0.6 && (every || (CJK.test(item.text[from - 1]) && CJK.test(item.text[to]))));
+  if (!closed.length) return 0;
+  const text = item.text.split('');
+  for (const { from } of closed.reverse()) {
+    text.splice(from, 1);
+    charX.splice(from, 1);
+    colors.splice(from, 1);
+  }
+  item.text = text.join('');
+  const sizes = gaps.filter(({ typed }) => !typed).map(({ gap }) => gap).sort((a, b) => a - b),
+    middle = sizes[Math.floor(sizes.length / 2)];
+  return closed.length >= gaps.length * 0.6 && middle > item.fontSize * 0.04 ? middle : 0;
 }
 /** Part of an item between two character positions. */
 export function cutItem(item, from, to) {
