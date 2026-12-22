@@ -6786,7 +6786,7 @@ Please ensure the file is saved in UTF-8 format.`
         _renderSegments() {
           let segments = this._segments, isCircle = this.options.type === "circle";
           if ((isCircle ? this._canvas : this._track).setAttribute("aria-label", this._segmentSummary(segments)), isCircle ? this._drawCircle() : this._renderBarSegments(segments), this.options.showText) {
-            let total = segments.reduce((sum, segment2) => sum + segment2.percent, 0);
+            let total = segments.reduce((sum2, segment2) => sum2 + segment2.percent, 0);
             this._showSegmentText(total);
           }
           this._syncLegend(segments);
@@ -9144,15 +9144,15 @@ Please ensure the file is saved in UTF-8 format.`
           if (e.key !== "Tab" || e.defaultPrevented || !this.element) return;
           let stack2 = PanelManager.modalStack;
           if (stack2.length && stack2[stack2.length - 1] !== this.id) return;
-          let active2 = document.activeElement, inside2 = this.element.contains(active2);
-          if (!inside2 && active2 && active2 !== document.body) return;
+          let active2 = document.activeElement, inside3 = this.element.contains(active2);
+          if (!inside3 && active2 && active2 !== document.body) return;
           let focusables = this._focusableElements();
           if (!focusables.length) {
             e.preventDefault(), this.element.focus({ preventScroll: !0 });
             return;
           }
           let first2 = focusables[0], last = focusables[focusables.length - 1];
-          !inside2 || active2 === this.element ? (e.preventDefault(), (e.shiftKey ? last : first2).focus({ preventScroll: !0 })) : e.shiftKey && active2 === first2 ? (e.preventDefault(), last.focus({ preventScroll: !0 })) : !e.shiftKey && active2 === last && (e.preventDefault(), first2.focus({ preventScroll: !0 }));
+          !inside3 || active2 === this.element ? (e.preventDefault(), (e.shiftKey ? last : first2).focus({ preventScroll: !0 })) : e.shiftKey && active2 === first2 ? (e.preventDefault(), last.focus({ preventScroll: !0 })) : !e.shiftKey && active2 === last && (e.preventDefault(), first2.focus({ preventScroll: !0 }));
         }
         _activateFocusManagement() {
           if (this._focusTrapHandler || !this.element) return;
@@ -10576,8 +10576,8 @@ Please ensure the file is saved in UTF-8 format.`
           }
           this.arrow && (this.arrow.style.transform = state3.open ? "rotate(180deg)" : "rotate(0deg)"), this.menu && (this._portalMenu(state3.open), this.menu.style.display = state3.open ? "block" : "none"), this._syncGlobalListeners(state3.open && state3.lifecycle !== "destroyed"), state3.open ? (this._renderItems(), this._positionMenu()) : this.menu && (this._itemIcons?.forEach((icon2) => icon2.destroy()), this._itemIcons = [], this.menu.replaceChildren());
         }
-        _valuesEqual(left, right3) {
-          return left == null || right3 === null || right3 === void 0 ? left === right3 : String(left) === String(right3);
+        _valuesEqual(left, right4) {
+          return left == null || right4 === null || right4 === void 0 ? left === right4 : String(left) === String(right4);
         }
         _findItem(value2) {
           return this.options.items.find((item) => this._valuesEqual(item.value, value2)) || null;
@@ -12402,8 +12402,8 @@ Please ensure the file is saved in UTF-8 format.`
     let list = Array.isArray(filter) ? filter : [filter], picked = SEVERITIES.filter((severity) => list.includes(severity));
     return picked.length > 0 && picked.length < SEVERITIES.length ? picked : null;
   }
-  function sameId(left, right3) {
-    return left == null || right3 === null || right3 === void 0 ? !1 : String(left) === String(right3);
+  function sameId(left, right4) {
+    return left == null || right4 === null || right4 === void 0 ? !1 : String(left) === String(right4);
   }
   function textOf(value2) {
     return value2 == null ? "" : String(value2);
@@ -13754,7 +13754,7 @@ Please ensure the file is saved in UTF-8 format.`
         static show(options = {}) {
           let opts = options && typeof options == "object" ? options : {};
           return new Promise((resolve) => {
-            let previousFocus = document.activeElement, userOnResolve = opts.onResolve, settled = !1, modal2 = null, notice2 = null, finish = (action3) => {
+            let previousFocus = document.activeElement, userOnResolve = opts.onResolve, settled = !1, modal2 = null, notice2 = null, finish2 = (action3) => {
               if (settled) return;
               settled = !0, modal2 && modal2.close();
               let finished = notice2;
@@ -13765,7 +13765,7 @@ Please ensure the file is saved in UTF-8 format.`
                   console.error("[ConflictNotice] onResolve failed", error);
                 }
             };
-            notice2 = new _ConflictNotice({ ...opts, onResolve: finish, [EMBEDDED]: !0 });
+            notice2 = new _ConflictNotice({ ...opts, onResolve: finish2, [EMBEDDED]: !0 });
             let title = notice2._titleText();
             modal2 = new ModalPanel({
               title,
@@ -13773,7 +13773,7 @@ Please ensure the file is saved in UTF-8 format.`
               // 需要明確選擇；點遮罩不關閉
               autoClose: !1,
               destroyOnClose: !0,
-              onClose: () => finish("cancel")
+              onClose: () => finish2("cancel")
             }), notice2.mount(modal2.content);
             let dialog = modal2.element;
             dialog.setAttribute("role", "alertdialog"), dialog.setAttribute("aria-modal", "true");
@@ -18534,14 +18534,14 @@ Please ensure the file is saved in UTF-8 format.`
         _addPNGTextChunk(pngData, keyword, text5) {
           let iendPosition = pngData.length - 12, keywordBytes = new TextEncoder().encode(keyword), textBytes = new TextEncoder().encode(text5), chunkDataLength = keywordBytes.length + 5 + textBytes.length, chunkData = new Uint8Array(chunkDataLength), cursor = 0;
           chunkData.set(keywordBytes, cursor), cursor += keywordBytes.length, chunkData[cursor++] = 0, chunkData[cursor++] = 0, chunkData[cursor++] = 0, chunkData[cursor++] = 0, chunkData[cursor++] = 0, chunkData.set(textBytes, cursor);
-          let chunkType = new TextEncoder().encode("iTXt"), chunkLength = chunkData.length, chunk = new Uint8Array(12 + chunkLength), view = new DataView(chunk.buffer);
-          view.setUint32(0, chunkLength, !1), chunk.set(chunkType, 4), chunk.set(chunkData, 8);
+          let chunkType = new TextEncoder().encode("iTXt"), chunkLength = chunkData.length, chunk2 = new Uint8Array(12 + chunkLength), view = new DataView(chunk2.buffer);
+          view.setUint32(0, chunkLength, !1), chunk2.set(chunkType, 4), chunk2.set(chunkData, 8);
           let crcData = new Uint8Array(4 + chunkLength);
           crcData.set(chunkType, 0), crcData.set(chunkData, 4);
           let crc = this._calculateCRC(crcData);
           view.setUint32(8 + chunkLength, crc, !1);
-          let result = new Uint8Array(pngData.length + chunk.length);
-          return result.set(pngData.subarray(0, iendPosition), 0), result.set(chunk, iendPosition), result.set(pngData.subarray(iendPosition), iendPosition + chunk.length), result;
+          let result = new Uint8Array(pngData.length + chunk2.length);
+          return result.set(pngData.subarray(0, iendPosition), 0), result.set(chunk2, iendPosition), result.set(pngData.subarray(iendPosition), iendPosition + chunk2.length), result;
         }
         _calculateCRC(data) {
           let table = this._getCRCTable(), crc = 4294967295;
@@ -19903,7 +19903,7 @@ Please ensure the file is saved in UTF-8 format.`
           this._normalizeStyles(), this._updateStats(), this._autoSaveTimer && clearTimeout(this._autoSaveTimer), this._autoSaveTimer = setTimeout(() => this._autoSave(), 5e3), this.options.onChange && this.options.onChange(this.getHTML());
         }
         _updateStats() {
-          let text5 = this.editor.innerText || "", chineseChars = (text5.match(/[\u4e00-\u9fa5]/g) || []).length, englishWords = text5.replace(/[\u4e00-\u9fa5]/g, " ").trim().split(/\s+/).filter((w8) => w8.length > 0).length, wordCount = chineseChars + englishWords, charCount = text5.length, charNoSpace = text5.replace(/\s/g, "").length, paragraphs = this.editor.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote"), paraCount = Array.from(paragraphs).filter((p) => p.textContent.trim().length > 0).length || (text5.trim() ? 1 : 0), wordEl = document.getElementById(`${this.instanceId}-word-count`), charEl = document.getElementById(`${this.instanceId}-char-count`), charNoSpaceEl = document.getElementById(`${this.instanceId}-char-no-space`), paraEl = document.getElementById(`${this.instanceId}-para-count`);
+          let text5 = this.editor.innerText || "", chineseChars = (text5.match(/[\u4e00-\u9fa5]/g) || []).length, englishWords = text5.replace(/[\u4e00-\u9fa5]/g, " ").trim().split(/\s+/).filter((w8) => w8.length > 0).length, wordCount = chineseChars + englishWords, charCount = text5.length, charNoSpace = text5.replace(/\s/g, "").length, paragraphs2 = this.editor.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote"), paraCount = Array.from(paragraphs2).filter((p) => p.textContent.trim().length > 0).length || (text5.trim() ? 1 : 0), wordEl = document.getElementById(`${this.instanceId}-word-count`), charEl = document.getElementById(`${this.instanceId}-char-count`), charNoSpaceEl = document.getElementById(`${this.instanceId}-char-no-space`), paraEl = document.getElementById(`${this.instanceId}-para-count`);
           wordEl && (wordEl.textContent = wordCount), charEl && (charEl.textContent = charCount), charNoSpaceEl && (charNoSpaceEl.textContent = charNoSpace), paraEl && (paraEl.textContent = paraCount);
         }
         _onKeyUp(e) {
@@ -19914,7 +19914,7 @@ Please ensure the file is saved in UTF-8 format.`
           if (!selection.rangeCount) return;
           let range3 = selection.getRangeAt(0), node4 = range3.startContainer;
           if (node4.nodeType !== 3) return;
-          let text5 = node4.textContent, pos = range3.startOffset, lineText = text5.substring(0, pos), shortcuts = [
+          let text5 = node4.textContent, pos = range3.startOffset, lineText2 = text5.substring(0, pos), shortcuts = [
             { pattern: /^#\s$/, command: "formatBlock", value: "H1" },
             { pattern: /^##\s$/, command: "formatBlock", value: "H2" },
             { pattern: /^>\s$/, command: "formatBlock", value: "blockquote" },
@@ -19923,7 +19923,7 @@ Please ensure the file is saved in UTF-8 format.`
             { pattern: /^---\s$/, command: "insertHorizontalRule" }
           ];
           for (let { pattern: pattern2, command, value: value2 } of shortcuts)
-            if (pattern2.test(lineText)) {
+            if (pattern2.test(lineText2)) {
               range3.setStart(node4, 0), range3.setEnd(node4, pos), range3.deleteContents(), document.execCommand(command, !1, value2 || null), this._saveHistory();
               break;
             }
@@ -22281,7 +22281,7 @@ ${childContent.trim()}
         for (let value2 of values || [])
           valid2.has(value2) && !next.includes(value2) && next.push(value2);
         return next;
-      }, sameValueSet = (left, right3) => left.length === right3.length && left.every((value2) => new Set(right3).has(value2)), MultiSelectDropdown = class {
+      }, sameValueSet = (left, right4) => left.length === right4.length && left.every((value2) => new Set(right4).has(value2)), MultiSelectDropdown = class {
         constructor(options = {}) {
           this.options = {
             items: [],
@@ -25860,8 +25860,8 @@ ${childContent.trim()}
     }, reveal = (type) => {
       let list = columns[type].scrollContainer, item = list.querySelector('[aria-selected="true"]');
       if (!item) return;
-      let top3 = item.offsetTop - list.offsetTop, bottom = top3 + item.offsetHeight;
-      top3 < list.scrollTop ? list.scrollTop = top3 : bottom > list.scrollTop + list.clientHeight && (list.scrollTop = bottom - list.clientHeight);
+      let top3 = item.offsetTop - list.offsetTop, bottom2 = top3 + item.offsetHeight;
+      top3 < list.scrollTop ? list.scrollTop = top3 : bottom2 > list.scrollTop + list.clientHeight && (list.scrollTop = bottom2 - list.clientHeight);
     }, showHint = (message) => {
       hint.textContent = message || "", hint.style.display = message ? "block" : "none";
     }, blockedReason = () => {
@@ -27109,8 +27109,8 @@ ${description}` : label5)
     let [year, month2, day] = [Number(match2[1]), Number(match2[2]), Number(match2[3])], date = new Date(year, month2 - 1, day);
     return date.getFullYear() === year && date.getMonth() === month2 - 1 && date.getDate() === day;
   }
-  function sameValue(left, right3) {
-    return left === right3 ? !0 : left == null || right3 === null || right3 === void 0 ? !1 : String(left) === String(right3);
+  function sameValue(left, right4) {
+    return left === right4 ? !0 : left == null || right4 === null || right4 === void 0 ? !1 : String(left) === String(right4);
   }
   function isMissing(value2) {
     return value2 == null || typeof value2 == "string" && value2.trim() === "";
@@ -29171,10 +29171,10 @@ ${description}` : label5)
             if (this._columnSticky(colIdx) !== "left") break;
             left.push(colIdx);
           }
-          let right3 = [];
+          let right4 = [];
           for (let i = visibleCols.length - 1; i >= left.length && this._columnSticky(visibleCols[i]) === "right"; i--)
-            right3.unshift(visibleCols[i]);
-          if (left.length === 0 && right3.length === 0) {
+            right4.unshift(visibleCols[i]);
+          if (left.length === 0 && right4.length === 0) {
             this._stickyLayout = null, this._disconnectStickyObserver();
             return;
           }
@@ -29183,7 +29183,7 @@ ${description}` : label5)
           let leftCells = left.length === 0 ? [] : [
             ...leading2.map((declared, pos) => ({ pos, declared })),
             ...left.map((colIdx, i) => ({ pos: leading2.length + i, declared: this._declaredColumnWidth(colIdx) }))
-          ], firstRight = leading2.length + visibleCols.length - right3.length, rightCells = right3.map((colIdx, i) => ({ pos: firstRight + i, declared: this._declaredColumnWidth(colIdx) }));
+          ], firstRight = leading2.length + visibleCols.length - right4.length, rightCells = right4.map((colIdx, i) => ({ pos: firstRight + i, declared: this._declaredColumnWidth(colIdx) }));
           this._stickyLayout = { left: leftCells, right: rightCells }, this._measureAndApplySticky(), this._observeStickyTable();
         }
         _measureAndApplySticky() {
@@ -31748,9 +31748,9 @@ ${description}` : label5)
       row_span: rowSpan
     };
   }
-  function layoutsOverlap(left, right3) {
-    let leftEndColumn = left.column + left.column_span, rightEndColumn = right3.column + right3.column_span, leftEndRow = left.row + left.row_span, rightEndRow = right3.row + right3.row_span;
-    return left.column < rightEndColumn && right3.column < leftEndColumn && left.row < rightEndRow && right3.row < leftEndRow;
+  function layoutsOverlap(left, right4) {
+    let leftEndColumn = left.column + left.column_span, rightEndColumn = right4.column + right4.column_span, leftEndRow = left.row + left.row_span, rightEndRow = right4.row + right4.row_span;
+    return left.column < rightEndColumn && right4.column < leftEndColumn && left.row < rightEndRow && right4.row < leftEndRow;
   }
   function cloneField(field3) {
     let cloned = cloneJson(field3, `field.${field3.field_id || "unknown"}`);
@@ -31812,12 +31812,12 @@ ${description}` : label5)
     return packFormDesignerFields(normalized, safeColumns);
   }
   function packFormDesignerFields(fields3, columns = 12) {
-    let safeColumns = normalizeColumns(columns), ordered = fields3.map(cloneField).sort((left, right3) => left.order - right3.order || left.field_id.localeCompare(right3.field_id)), packed = [];
+    let safeColumns = normalizeColumns(columns), ordered = fields3.map(cloneField).sort((left, right4) => left.order - right4.order || left.field_id.localeCompare(right4.field_id)), packed = [];
     for (let field3 of ordered) {
       let next = cloneField(field3);
       next.layout = firstAvailableLayout(packed, next.layout, safeColumns), packed.push(next);
     }
-    return packed.sort((left, right3) => left.layout.row - right3.layout.row || left.layout.column - right3.layout.column || left.order - right3.order || left.field_id.localeCompare(right3.field_id)).map((field3, index) => ({ ...field3, order: index + 1 }));
+    return packed.sort((left, right4) => left.layout.row - right4.layout.row || left.layout.column - right4.layout.column || left.order - right4.order || left.field_id.localeCompare(right4.field_id)).map((field3, index) => ({ ...field3, order: index + 1 }));
   }
   function tryLayout(fields3, fieldId, proposedLayout, columns) {
     let safeColumns = normalizeColumns(columns), original = fields3.map(cloneField), index = original.findIndex((field3) => field3.field_id === fieldId);
@@ -31825,7 +31825,7 @@ ${description}` : label5)
     let candidate2 = clampLayout(proposedLayout, safeColumns);
     return original.some((field3, fieldIndex) => fieldIndex !== index && layoutsOverlap(candidate2, field3.layout)) ? { fields: original, accepted: !1 } : (original[index].layout = candidate2, {
       accepted: !0,
-      fields: original.sort((left, right3) => left.layout.row - right3.layout.row || left.layout.column - right3.layout.column || left.order - right3.order || left.field_id.localeCompare(right3.field_id)).map((field3, order) => ({ ...field3, order: order + 1 }))
+      fields: original.sort((left, right4) => left.layout.row - right4.layout.row || left.layout.column - right4.layout.column || left.order - right4.order || left.field_id.localeCompare(right4.field_id)).map((field3, order) => ({ ...field3, order: order + 1 }))
     });
   }
   function tryMoveFormDesignerField(fields3, fieldId, target, columns = 12) {
@@ -31977,7 +31977,7 @@ ${description}` : label5)
           let schema = this._document.createElement("section");
           schema.className = "form-designer__schema", schema.setAttribute("aria-label", "資料表欄位"), schema.appendChild(this._createPanelHeader("資料表欄位", !0));
           let list = this._document.createElement("ol");
-          list.className = "form-designer__field-list", this._fields.slice().sort((left, right3) => left.order - right3.order).forEach((field3) => list.appendChild(this._createFieldRow(field3))), schema.appendChild(list);
+          list.className = "form-designer__field-list", this._fields.slice().sort((left, right4) => left.order - right4.order).forEach((field3) => list.appendChild(this._createFieldRow(field3))), schema.appendChild(list);
           let workspace = this._document.createElement("section");
           workspace.className = "form-designer__workspace", workspace.setAttribute("aria-label", "表單設計畫布"), workspace.appendChild(this._createPanelHeader("12 欄表單畫布", !1)), workspace.appendChild(this._createCanvas()), this.element.append(schema, workspace), this._applySelection();
         }
@@ -32125,14 +32125,14 @@ ${description}` : label5)
           tile.classList.add("form-designer__tile--pointer-active"), pointerTarget.setPointerCapture?.(event.pointerId);
           let move = (moveEvent) => {
             tile.style.setProperty("transform", `translate(${moveEvent.clientX - startX}px, ${moveEvent.clientY - startY}px)`);
-          }, finish = (finishEvent) => {
+          }, finish2 = (finishEvent) => {
             cleanup();
             let column = original.column + Math.round((finishEvent.clientX - startX) / columnWidth), row2 = original.row + Math.round((finishEvent.clientY - startY) / rowHeight);
             this._commitLayout(tryMoveFormDesignerField(this._fields, fieldId, { column, row: row2 }, this.columns), fieldId);
           }, cleanup = () => {
-            pointerTarget.removeEventListener("pointermove", move), pointerTarget.removeEventListener("pointerup", finish), pointerTarget.removeEventListener("pointercancel", cancel), tile.classList.remove("form-designer__tile--pointer-active"), tile.style.removeProperty("transform"), this._pointerCleanup = null;
+            pointerTarget.removeEventListener("pointermove", move), pointerTarget.removeEventListener("pointerup", finish2), pointerTarget.removeEventListener("pointercancel", cancel), tile.classList.remove("form-designer__tile--pointer-active"), tile.style.removeProperty("transform"), this._pointerCleanup = null;
           }, cancel = () => cleanup();
-          this._pointerCleanup?.(), this._pointerCleanup = cleanup, pointerTarget.addEventListener("pointermove", move), pointerTarget.addEventListener("pointerup", finish), pointerTarget.addEventListener("pointercancel", cancel);
+          this._pointerCleanup?.(), this._pointerCleanup = cleanup, pointerTarget.addEventListener("pointermove", move), pointerTarget.addEventListener("pointerup", finish2), pointerTarget.addEventListener("pointercancel", cancel);
         }
         _startPointerResize(event, fieldId, tile, canvas) {
           if (event.button !== 0) return;
@@ -32144,7 +32144,7 @@ ${description}` : label5)
           let move = (moveEvent) => {
             let columnSpan = Math.max(1, original.column_span + Math.round((moveEvent.clientX - startX) / columnWidth)), rowSpan = Math.max(1, original.row_span + Math.round((moveEvent.clientY - startY) / rowHeight));
             tile.style.setProperty("grid-column", `${original.column} / span ${columnSpan}`), tile.style.setProperty("grid-row", `${original.row} / span ${rowSpan}`);
-          }, finish = (finishEvent) => {
+          }, finish2 = (finishEvent) => {
             cleanup();
             let columnSpan = original.column_span + Math.round((finishEvent.clientX - startX) / columnWidth), rowSpan = original.row_span + Math.round((finishEvent.clientY - startY) / rowHeight);
             this._commitLayout(tryResizeFormDesignerField(
@@ -32154,11 +32154,11 @@ ${description}` : label5)
               this.columns
             ), fieldId);
           }, cleanup = () => {
-            pointerTarget.removeEventListener("pointermove", move), pointerTarget.removeEventListener("pointerup", finish), pointerTarget.removeEventListener("pointercancel", cancel), tile.classList.remove("form-designer__tile--pointer-active"), this._pointerCleanup = null;
+            pointerTarget.removeEventListener("pointermove", move), pointerTarget.removeEventListener("pointerup", finish2), pointerTarget.removeEventListener("pointercancel", cancel), tile.classList.remove("form-designer__tile--pointer-active"), this._pointerCleanup = null;
           }, cancel = () => {
             tile.style.setProperty("grid-column", `${original.column} / span ${original.column_span}`), tile.style.setProperty("grid-row", `${original.row} / span ${original.row_span}`), cleanup();
           };
-          this._pointerCleanup?.(), this._pointerCleanup = cleanup, pointerTarget.addEventListener("pointermove", move), pointerTarget.addEventListener("pointerup", finish), pointerTarget.addEventListener("pointercancel", cancel);
+          this._pointerCleanup?.(), this._pointerCleanup = cleanup, pointerTarget.addEventListener("pointermove", move), pointerTarget.addEventListener("pointerup", finish2), pointerTarget.addEventListener("pointercancel", cancel);
         }
         _handleTileKeydown(event, fieldId) {
           let field3 = selectedField(this._fields, fieldId);
@@ -33306,8 +33306,8 @@ ${description}` : label5)
             let top3 = row2 * this._slotHeight, viewHeight = scroller.clientHeight - headerHeight;
             top3 < scroller.scrollTop ? scroller.scrollTop = top3 : viewHeight > 0 && top3 + this._slotHeight > scroller.scrollTop + viewHeight && (scroller.scrollTop = top3 + this._slotHeight - viewHeight);
           }
-          let labelWidth = _TimeGrid._positive(this.options.slotLabelWidth, 72, 24), left = cell.offsetLeft, right3 = left + cell.offsetWidth;
-          left - labelWidth < scroller.scrollLeft ? scroller.scrollLeft = Math.max(0, left - labelWidth) : scroller.clientWidth > 0 && right3 > scroller.scrollLeft + scroller.clientWidth && (scroller.scrollLeft = right3 - scroller.clientWidth);
+          let labelWidth = _TimeGrid._positive(this.options.slotLabelWidth, 72, 24), left = cell.offsetLeft, right4 = left + cell.offsetWidth;
+          left - labelWidth < scroller.scrollLeft ? scroller.scrollLeft = Math.max(0, left - labelWidth) : scroller.clientWidth > 0 && right4 > scroller.scrollLeft + scroller.clientWidth && (scroller.scrollLeft = right4 - scroller.clientWidth);
         }
         _hasFixedHeight() {
           let height2 = this.options.height;
@@ -33355,14 +33355,14 @@ ${description}` : label5)
         }
         _handleFocusOut(event) {
           if (this._destroyed || !this._grid) return;
-          let target = event.target instanceof Element ? event.target : null, itemEl = target ? target.closest("[data-item-id]") : null, next = event.relatedTarget, inside2 = next instanceof Node && this._grid.contains(next);
+          let target = event.target instanceof Element ? event.target : null, itemEl = target ? target.closest("[data-item-id]") : null, next = event.relatedTarget, inside3 = next instanceof Node && this._grid.contains(next);
           if (itemEl) {
             let key2 = itemEl.dataset.itemId, restyle = () => {
               this._destroyed || this._restyleItem(key2);
             };
             typeof queueMicrotask == "function" ? queueMicrotask(restyle) : Promise.resolve().then(restyle);
           }
-          inside2 || (this._hideRing(), !this._restructuring && this._state.snapshot().mode === "grabbed" && this._cancelMove(!0));
+          inside3 || (this._hideRing(), !this._restructuring && this._state.snapshot().mode === "grabbed" && this._cancelMove(!0));
         }
         _showRing(cell) {
           let ring2 = this._ring;
@@ -33647,8 +33647,8 @@ ${description}` : label5)
             heap[0] = last;
             let i = 0;
             for (; ; ) {
-              let left = 2 * i + 1, right3 = left + 1, smallest = i;
-              if (left < heap.length && compare2(heap[left], heap[smallest]) < 0 && (smallest = left), right3 < heap.length && compare2(heap[right3], heap[smallest]) < 0 && (smallest = right3), smallest === i) break;
+              let left = 2 * i + 1, right4 = left + 1, smallest = i;
+              if (left < heap.length && compare2(heap[left], heap[smallest]) < 0 && (smallest = left), right4 < heap.length && compare2(heap[right4], heap[smallest]) < 0 && (smallest = right4), smallest === i) break;
               [heap[i], heap[smallest]] = [heap[smallest], heap[i]], i = smallest;
             }
           }
@@ -34149,7 +34149,7 @@ ${description}` : label5)
           frame4.className = "b4a-datagrid__frame", frame4.style.cssText = FRAME_CSS, this._heightCss && frame4.style.setProperty("height", this._heightCss);
           let tracks = this._columns.map(trackFor);
           this.options.showRowNumbers && tracks.unshift(`${ROW_NUMBER_WIDTH}px`);
-          let template = tracks.join(" ") || "1fr", minWidth = this._columns.reduce((sum, column) => sum + trackMinPx(column), this.options.showRowNumbers ? ROW_NUMBER_WIDTH : 0), grid = document.createElement("div");
+          let template = tracks.join(" ") || "1fr", minWidth = this._columns.reduce((sum2, column) => sum2 + trackMinPx(column), this.options.showRowNumbers ? ROW_NUMBER_WIDTH : 0), grid = document.createElement("div");
           grid.className = "b4a-datagrid__grid", grid.id = this._uid, grid.setAttribute("role", "grid"), grid.setAttribute("aria-multiselectable", "true"), grid.setAttribute("aria-label", this.options.ariaLabel ? String(this.options.ariaLabel) : i18n_default.t("dataGrid.gridLabel")), grid.setAttribute("aria-colcount", String(this._columns.length + this._colOffset)), grid.style.cssText = GRID_CSS, grid.style.minWidth = `${minWidth}px`;
           let head = document.createElement("div");
           head.className = "b4a-datagrid__head", head.setAttribute("role", "rowgroup"), head.style.cssText = HEAD_CSS2, this._headRow = this._buildHeader(template), head.appendChild(this._headRow);
@@ -34291,8 +34291,8 @@ ${description}` : label5)
         }
         _equal(column, a, b) {
           if (column && column.type === "checkbox") {
-            let left = parseBoolean(a), right3 = parseBoolean(b);
-            if (left !== INVALID3 && right3 !== INVALID3) return left === right3;
+            let left = parseBoolean(a), right4 = parseBoolean(b);
+            if (left !== INVALID3 && right4 !== INVALID3) return left === right4;
           }
           return sameValue2(a, b);
         }
@@ -35084,8 +35084,8 @@ ${description}` : label5)
           }
           if (created.length && this._insertRecords(created, this._records.length), this._applyPatches(this._patchList(patches), { user: !0, forceChange: created.length > 0 }), this._destroyed) return;
           if (appliedRows && appliedCols) {
-            let bottom = rect3.top + appliedRows - 1, right3 = rect3.left + appliedCols - 1;
-            this._setSelection({ rowIndex: rect3.top, colIndex: rect3.left }, { rowIndex: bottom, colIndex: right3 });
+            let bottom2 = rect3.top + appliedRows - 1, right4 = rect3.left + appliedCols - 1;
+            this._setSelection({ rowIndex: rect3.top, colIndex: rect3.left }, { rowIndex: bottom2, colIndex: right4 });
           }
           let startRecord = this._records[rect3.top];
           this._emit("onPaste", {
@@ -39606,8 +39606,8 @@ ${description}` : label5)
   });
 
   // lib/ui_components/utils/color-scale.js
-  function hexToRgb(hex) {
-    let h2 = hex.replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2, n2 = parseInt(v, 16);
+  function hexToRgb(hex2) {
+    let h2 = hex2.replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2, n2 = parseInt(v, 16);
     return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
   }
   function rgbToHex([r, g, b]) {
@@ -39927,8 +39927,8 @@ ${description}` : label5)
               ctx.fillStyle = this._color(i), ctx.fillRect(cw + 4, ly - 4, 9, 9), ctx.fillStyle = t2["--cl-text-secondary"], ctx.fillText(this.ellipsis(ctx, String(data[i].name), legendW - 22), cw + 17, ly), ly += lh;
           }
         }
-        _rgbOf(hex) {
-          let s3 = hex.replace("#", ""), v = s3.length === 3 ? s3.split("").map((c) => c + c).join("") : s3.slice(0, 6), n2 = parseInt(v, 16);
+        _rgbOf(hex2) {
+          let s3 = hex2.replace("#", ""), v = s3.length === 3 ? s3.split("").map((c) => c + c).join("") : s3.slice(0, 6), n2 = parseInt(v, 16);
           return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
         }
         getTooltip(d) {
@@ -40238,8 +40238,8 @@ ${description}` : label5)
             ctx.fillText(this.ellipsis(ctx, o.xLabels[xi], cw * thin - 4), gx + xi * cw + cw / 2, gy + gh + 6);
           o.legend && this._drawLegend(ctx, scale, gx, gy + gh + 22, gw, 10, t2);
         }
-        _rgbOf(hex) {
-          let h2 = hex.replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2.slice(0, 6), n2 = parseInt(v, 16);
+        _rgbOf(hex2) {
+          let h2 = hex2.replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2.slice(0, 6), n2 = parseInt(v, 16);
           return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
         }
         _drawLegend(ctx, scale, x, y, w8, barH, t2) {
@@ -41983,8 +41983,8 @@ ${description}` : label5)
       shades[level % shades.length]
     );
   }
-  function hexToRgbArr(hex) {
-    let h2 = (hex || FALLBACK_PAINT).replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2.slice(0, 6), n2 = parseInt(v, 16) || 0;
+  function hexToRgbArr(hex2) {
+    let h2 = (hex2 || FALLBACK_PAINT).replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2.slice(0, 6), n2 = parseInt(v, 16) || 0;
     return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
   }
   var FLAME_HUES, FlameChart, FlameChart_default, init_FlameChart = __esm({
@@ -42110,8 +42110,8 @@ ${description}` : label5)
     TimelineChart: () => TimelineChart,
     default: () => TimelineChart_default
   });
-  function hexToRgbArr2(hex) {
-    let h2 = (hex || FALLBACK_PAINT).replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2.slice(0, 6), n2 = parseInt(v, 16) || 0;
+  function hexToRgbArr2(hex2) {
+    let h2 = (hex2 || FALLBACK_PAINT).replace("#", ""), v = h2.length === 3 ? h2.split("").map((c) => c + c).join("") : h2.slice(0, 6), n2 = parseInt(v, 16) || 0;
     return [n2 >> 16 & 255, n2 >> 8 & 255, n2 & 255];
   }
   var TimelineChart, TimelineChart_default, init_TimelineChart = __esm({
@@ -42931,14 +42931,14 @@ ${description}` : label5)
         _addPNGTextChunk(pngData, keyword, text5) {
           let iendPosition = pngData.length - 12, keywordBytes = new TextEncoder().encode(keyword), textBytes = new TextEncoder().encode(text5), chunkData = new Uint8Array(keywordBytes.length + 1 + textBytes.length);
           chunkData.set(keywordBytes, 0), chunkData[keywordBytes.length] = 0, chunkData.set(textBytes, keywordBytes.length + 1);
-          let chunkType = new TextEncoder().encode("tEXt"), chunkLength = chunkData.length, chunk = new Uint8Array(12 + chunkLength), view = new DataView(chunk.buffer);
-          view.setUint32(0, chunkLength, !1), chunk.set(chunkType, 4), chunk.set(chunkData, 8);
+          let chunkType = new TextEncoder().encode("tEXt"), chunkLength = chunkData.length, chunk2 = new Uint8Array(12 + chunkLength), view = new DataView(chunk2.buffer);
+          view.setUint32(0, chunkLength, !1), chunk2.set(chunkType, 4), chunk2.set(chunkData, 8);
           let crcData = new Uint8Array(4 + chunkLength);
           crcData.set(chunkType, 0), crcData.set(chunkData, 4);
           let crc = this._calculateCRC(crcData);
           view.setUint32(8 + chunkLength, crc, !1);
-          let result = new Uint8Array(pngData.length + chunk.length);
-          return result.set(pngData.subarray(0, iendPosition), 0), result.set(chunk, iendPosition), result.set(pngData.subarray(iendPosition), iendPosition + chunk.length), result;
+          let result = new Uint8Array(pngData.length + chunk2.length);
+          return result.set(pngData.subarray(0, iendPosition), 0), result.set(chunk2, iendPosition), result.set(pngData.subarray(iendPosition), iendPosition + chunk2.length), result;
         }
         _calculateCRC(data) {
           let table = this._getCRCTable(), crc = 4294967295;
@@ -43665,14 +43665,14 @@ ${description}` : label5)
         _addPNGTextChunk(pngData, keyword, text5) {
           let iendPosition = pngData.length - 12, keywordBytes = new TextEncoder().encode(keyword), textBytes = new TextEncoder().encode(text5), chunkData = new Uint8Array(keywordBytes.length + 1 + textBytes.length);
           chunkData.set(keywordBytes, 0), chunkData[keywordBytes.length] = 0, chunkData.set(textBytes, keywordBytes.length + 1);
-          let chunkType = new TextEncoder().encode("tEXt"), chunkLength = chunkData.length, chunk = new Uint8Array(12 + chunkLength), view = new DataView(chunk.buffer);
-          view.setUint32(0, chunkLength, !1), chunk.set(chunkType, 4), chunk.set(chunkData, 8);
+          let chunkType = new TextEncoder().encode("tEXt"), chunkLength = chunkData.length, chunk2 = new Uint8Array(12 + chunkLength), view = new DataView(chunk2.buffer);
+          view.setUint32(0, chunkLength, !1), chunk2.set(chunkType, 4), chunk2.set(chunkData, 8);
           let crcData = new Uint8Array(4 + chunkLength);
           crcData.set(chunkType, 0), crcData.set(chunkData, 4);
           let crc = this._calculateCRC(crcData);
           view.setUint32(8 + chunkLength, crc, !1);
-          let result = new Uint8Array(pngData.length + chunk.length);
-          return result.set(pngData.subarray(0, iendPosition), 0), result.set(chunk, iendPosition), result.set(pngData.subarray(iendPosition), iendPosition + chunk.length), result;
+          let result = new Uint8Array(pngData.length + chunk2.length);
+          return result.set(pngData.subarray(0, iendPosition), 0), result.set(chunk2, iendPosition), result.set(pngData.subarray(iendPosition), iendPosition + chunk2.length), result;
         }
         _calculateCRC(data) {
           let table = this._getCRCTable(), crc = 4294967295;
@@ -47087,6 +47087,2104 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
   });
 
+  // js/office-word-graphics.js
+  function overWhite(color3, alpha) {
+    return !color3 || alpha >= 0.995 ? color3 : [0, 2, 4].map((at) => Math.round(255 - (255 - parseInt(color3.slice(at, at + 2), 16)) * Math.max(0, alpha))).map((value2) => value2.toString(16).padStart(2, "0")).join("").toUpperCase();
+  }
+  function boxOf(points) {
+    let left = 1 / 0, top3 = 1 / 0, right4 = -1 / 0, bottom2 = -1 / 0;
+    for (let [x, y] of points)
+      left = Math.min(left, x), right4 = Math.max(right4, x), top3 = Math.min(top3, y), bottom2 = Math.max(bottom2, y);
+    return [left, top3, right4, bottom2];
+  }
+  function shadingColor(pattern2) {
+    let stops = Array.isArray(pattern2) && pattern2.find((part) => Array.isArray(part) && Array.isArray(part[0]) && hex(part[0][1]));
+    if (!stops) return null;
+    let sum2 = [0, 0, 0];
+    for (let [, value2] of stops) for (let i = 0; i < 3; i++) sum2[i] += parseInt(value2.slice(1 + i * 2, 3 + i * 2), 16);
+    return sum2.map((value2) => Math.round(value2 / stops.length).toString(16).padStart(2, "0")).join("").toUpperCase();
+  }
+  function readGraphics(operators, OPS, viewport, { object = () => null, font: font2 = () => null } = {}) {
+    let page2 = [0, 0, viewport.width, viewport.height], glyphs = [], notes = [], paths2 = [], images = [], fresh = () => ({
+      ctm: viewport.transform.slice(),
+      fill: "000000",
+      stroke: "000000",
+      fillAlpha: 1,
+      strokeAlpha: 1,
+      lineWidth: 1,
+      dash: !1,
+      tm: IDENTITY,
+      lineX: 0,
+      lineY: 0,
+      x: 0,
+      y: 0,
+      font: null,
+      size: 1,
+      charSpacing: 0,
+      wordSpacing: 0,
+      scale: 1,
+      leading: 0,
+      rise: 0,
+      mode: 0
+    }), points = 0, omitted = 0, pendingClip = !1, masked = 0, annotation = !1, typed = !1, state3 = { ...fresh(), clip: page2 }, stack2 = [], groups2 = [], push = () => stack2.push({ ...state3 }), pop = () => {
+      stack2.length && (state3 = stack2.pop());
+    }, pattern2 = (args) => args[0] === "Shading" ? shadingColor(object(args[1])) : (omitted++, null), move = (x, y) => {
+      state3.x = state3.lineX += x, state3.y = state3.lineY += y;
+    };
+    function show(list) {
+      let info = state3.font && font2(state3.font), unit = Math.abs(info?.fontMatrix?.[0] || 1e-3), sign = state3.size < 0 ? -1 : 1, size3 = Math.abs(state3.size);
+      for (let glyph of list || []) {
+        if (typeof glyph == "number") {
+          let shift = glyph * size3 / 1e3;
+          info?.vertical ? state3.y -= shift : state3.x -= shift * state3.scale * sign;
+          continue;
+        }
+        if (!glyph) continue;
+        let spacing = (glyph.isSpace ? state3.wordSpacing : 0) + state3.charSpacing, matrix2 = multiply(state3.ctm, state3.tm), from = apply(matrix2, state3.x, state3.y + state3.rise);
+        info?.vertical ? state3.y += (glyph.vmetric ? glyph.vmetric[0] : -glyph.width) * size3 * unit - spacing : state3.x += (glyph.width * size3 * unit + spacing) * state3.scale * sign;
+        let to = apply(matrix2, state3.x, state3.y + state3.rise);
+        if (!(masked || glyphs.length >= 2e5)) {
+          if (!String(glyph.unicode || "").trim()) {
+            typed ||= glyph.isSpace || !!glyph.unicode;
+            continue;
+          }
+          (annotation ? notes : glyphs).push({
+            text: glyph.unicode,
+            typed,
+            x: from[0],
+            y: from[1],
+            endX: to[0],
+            endY: to[1],
+            color: overWhite(state3.mode === 1 ? state3.stroke : state3.fill, state3.fillAlpha),
+            hidden: state3.mode === 3 || state3.mode === 7,
+            heavy: state3.mode === 2 || state3.mode === 6,
+            font: state3.font,
+            size: size3 * Math.hypot(matrix2[2], matrix2[3]),
+            order: paths2.length + images.length
+          }), typed = !1;
+        }
+      }
+    }
+    function path(op, data) {
+      let fills = [OPS.fill, OPS.eoFill, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke].includes(op), strokes = [OPS.stroke, OPS.closeStroke, OPS.fillStroke, OPS.eoFillStroke, OPS.closeFillStroke, OPS.closeEOFillStroke].includes(op), closes = [OPS.closeStroke, OPS.closeFillStroke, OPS.closeEOFillStroke].includes(op), commands = [], seen = [], at = (index) => {
+        let value2 = apply(state3.ctm, data[index], data[index + 1]);
+        return seen.push(value2), value2;
+      };
+      for (let i = 0; data && i < data.length; ) {
+        let code = data[i++];
+        if (code === 0) commands.push(["M", ...at(i)]), i += 2;
+        else if (code === 1) commands.push(["L", ...at(i)]), i += 2;
+        else if (code === 2) commands.push(["C", ...at(i), ...at(i + 2), ...at(i + 4)]), i += 6;
+        else if (code === 3) commands.push(["Q", ...at(i), ...at(i + 2)]), i += 4;
+        else if (code === 4) commands.push(["Z"]);
+        else break;
+      }
+      if (closes && commands.length && commands.push(["Z"]), seen.length) {
+        let box3 = boxOf(seen), width2 = state3.lineWidth * Math.sqrt(Math.abs(state3.ctm[0] * state3.ctm[3] - state3.ctm[1] * state3.ctm[2])) || 0, pad3 = strokes ? width2 / 2 + 0.01 : 0.01, shown = intersect([box3[0] - pad3, box3[1] - pad3, box3[2] + pad3, box3[3] + pad3], state3.clip), fill = fills ? overWhite(state3.fill, state3.fillAlpha) : null, stroke = strokes ? overWhite(state3.stroke, state3.strokeAlpha) : null;
+        !masked && (fill || stroke) && shown[2] > shown[0] && shown[3] > shown[1] && (points += seen.length, points <= 6e4 ? paths2.push({
+          commands,
+          box: box3,
+          shown,
+          fill,
+          stroke,
+          width: Math.max(0.1, width2),
+          dash: state3.dash,
+          order: paths2.length + images.length
+        }) : omitted++), pendingClip && (state3.clip = intersect(state3.clip, box3));
+      }
+      pendingClip = !1;
+    }
+    function image2(source, mask) {
+      if (masked) return;
+      let corners = [apply(state3.ctm, 0, 0), apply(state3.ctm, 1, 0), apply(state3.ctm, 0, 1), apply(state3.ctm, 1, 1)], box3 = boxOf(corners), shown = intersect(box3, state3.clip);
+      shown[2] - shown[0] < 0.5 || shown[3] - shown[1] < 0.5 || images.push({
+        source,
+        mask: mask ? overWhite(state3.fill, state3.fillAlpha) || "000000" : null,
+        alpha: state3.fillAlpha,
+        matrix: state3.ctm.slice(),
+        box: box3,
+        shown,
+        order: paths2.length + images.length
+      });
+    }
+    for (let index = 0; index < operators.fnArray.length; index++) {
+      let args = operators.argsArray[index] || [];
+      switch (operators.fnArray[index]) {
+        case OPS.save:
+          push();
+          break;
+        case OPS.restore:
+          pop();
+          break;
+        case OPS.transform:
+          state3.ctm = multiply(state3.ctm, args);
+          break;
+        case OPS.paintFormXObjectBegin:
+          if (push(), args[0]?.length === 6 && (state3.ctm = multiply(state3.ctm, args[0])), args[1]?.length === 4) {
+            let [a, b, c, d] = args[1];
+            state3.clip = intersect(state3.clip, boxOf([[a, b], [c, b], [a, d], [c, d]].map(([x, y]) => apply(state3.ctm, x, y))));
+          }
+          break;
+        case OPS.paintFormXObjectEnd:
+          pop();
+          break;
+        case OPS.beginGroup:
+          push(), groups2.push(!!args[0]?.smask), args[0]?.smask && masked++;
+          break;
+        case OPS.endGroup:
+          groups2.pop() && masked--, pop();
+          break;
+        case OPS.beginAnnotation: {
+          push(), annotation = !0;
+          let [, rect3, placement, matrix2] = args;
+          state3 = { ...state3, ...fresh(), clip: page2 }, rect3?.length === 4 && (state3.clip = intersect(page2, boxOf([apply(state3.ctm, rect3[0], rect3[1]), apply(state3.ctm, rect3[2], rect3[3])]))), placement?.length === 6 && (state3.ctm = multiply(state3.ctm, placement)), matrix2?.length === 6 && (state3.ctm = multiply(state3.ctm, matrix2));
+          break;
+        }
+        case OPS.endAnnotation:
+          pop(), annotation = !1;
+          break;
+        case OPS.setLineWidth:
+          state3.lineWidth = Math.abs(args[0]) || 0;
+          break;
+        case OPS.setDash:
+          state3.dash = !!args[0]?.some?.((value2) => value2 > 0);
+          break;
+        case OPS.setGState:
+          for (let [key2, value2] of args[0] || [])
+            key2 === "ca" ? state3.fillAlpha = Number(value2) : key2 === "CA" ? state3.strokeAlpha = Number(value2) : key2 === "LW" ? state3.lineWidth = Math.abs(value2) : key2 === "D" ? state3.dash = !!value2?.[0]?.some?.((part) => part > 0) : key2 === "Font" && ([state3.font, state3.size] = value2);
+          break;
+        case OPS.setFillRGBColor:
+          state3.fill = hex(args[0]);
+          break;
+        case OPS.setStrokeRGBColor:
+          state3.stroke = hex(args[0]);
+          break;
+        case OPS.setFillTransparent:
+          state3.fill = null;
+          break;
+        case OPS.setStrokeTransparent:
+          state3.stroke = null;
+          break;
+        case OPS.setFillColorN:
+          state3.fill = pattern2(args);
+          break;
+        case OPS.setStrokeColorN:
+          state3.stroke = pattern2(args);
+          break;
+        case OPS.clip:
+        case OPS.eoClip:
+          pendingClip = !0;
+          break;
+        case OPS.constructPath:
+          path(args[0], args[1]?.[0]);
+          break;
+        case OPS.shadingFill: {
+          let color3 = overWhite(shadingColor(object(args[0])), state3.fillAlpha), [a, b, c, d] = state3.clip;
+          color3 && !masked && c > a && d > b ? paths2.push({
+            commands: [["M", a, b], ["L", c, b], ["L", c, d], ["L", a, d], ["Z"]],
+            box: [a, b, c, d],
+            shown: [a, b, c, d],
+            fill: color3,
+            stroke: null,
+            width: 0,
+            dash: !1,
+            order: paths2.length + images.length
+          }) : omitted++;
+          break;
+        }
+        case OPS.beginText:
+          state3.tm = IDENTITY, state3.x = state3.y = state3.lineX = state3.lineY = 0;
+          break;
+        case OPS.setFont:
+          [state3.font, state3.size] = args;
+          break;
+        case OPS.setCharSpacing:
+          state3.charSpacing = args[0];
+          break;
+        case OPS.setWordSpacing:
+          state3.wordSpacing = args[0];
+          break;
+        case OPS.setHScale:
+          state3.scale = args[0] / 100;
+          break;
+        case OPS.setLeading:
+          state3.leading = -args[0];
+          break;
+        case OPS.setTextRise:
+          state3.rise = args[0];
+          break;
+        case OPS.setTextRenderingMode:
+          state3.mode = args[0];
+          break;
+        case OPS.moveText:
+          move(args[0], args[1]);
+          break;
+        case OPS.setLeadingMoveText:
+          state3.leading = args[1], move(args[0], args[1]);
+          break;
+        case OPS.setTextMatrix:
+          state3.tm = Array.from(args[0]?.length === 6 ? args[0] : args), state3.x = state3.y = state3.lineX = state3.lineY = 0;
+          break;
+        case OPS.nextLine:
+          move(0, state3.leading);
+          break;
+        case OPS.showText:
+        case OPS.showSpacedText:
+          show(args[0]);
+          break;
+        case OPS.nextLineShowText:
+          move(0, state3.leading), show(args[0]);
+          break;
+        case OPS.nextLineSetSpacingShowText:
+          state3.wordSpacing = args[0], state3.charSpacing = args[1], move(0, state3.leading), show(args[2]);
+          break;
+        case OPS.paintImageXObject:
+          image2(args[0]);
+          break;
+        case OPS.paintInlineImageXObject:
+          image2(args[0]);
+          break;
+        case OPS.paintImageMaskXObject:
+          image2(args[0], !0);
+          break;
+        case OPS.paintSolidColorImageMask:
+          path(OPS.fill, [0, 0, 0, 1, 1, 0, 1, 1, 1, 1, 0, 1, 4]);
+          break;
+        case OPS.paintImageXObjectRepeat:
+        case OPS.paintInlineImageXObjectGroup:
+        case OPS.paintImageMaskXObjectGroup:
+        case OPS.paintImageMaskXObjectRepeat:
+          omitted++;
+          break;
+      }
+    }
+    return { glyphs, paths: paths2, images, omitted, noteItems: glyphItems(notes) };
+  }
+  function glyphItems(glyphs) {
+    let items = [], last = null;
+    for (let glyph of glyphs) {
+      let angle = Math.atan2(glyph.endY - glyph.y, glyph.endX - glyph.x), gap = last ? (glyph.x - last.endX) * Math.cos(last.angle) + (glyph.y - last.endY) * Math.sin(last.angle) : 0, drop = last ? Math.abs((glyph.y - last.endY) * Math.cos(last.angle) - (glyph.x - last.endX) * Math.sin(last.angle)) : 0;
+      if (glyph.hidden) continue;
+      if (last && last.font === glyph.font && last.color === glyph.color && Math.abs(last.size - glyph.size) < 0.1 && Math.abs(angle - last.angle) < 0.02 && drop < glyph.size * 0.1 && gap > -glyph.size * 0.3 && gap < glyph.size * 1.2) {
+        for (gap > glyph.size * 0.15 && (last.text += " ", last.charX.push(last.width + gap)), last.text += glyph.text, last.width = Math.hypot(glyph.endX - last.x, glyph.endY - last.y); last.charX.length <= last.text.length; ) last.charX.push(last.width);
+        last.endX = glyph.endX, last.endY = glyph.endY;
+        continue;
+      }
+      let width2 = Math.hypot(glyph.endX - glyph.x, glyph.endY - glyph.y);
+      for (last = { ...glyph, angle, width: width2, charX: [0] }; last.charX.length <= last.text.length; ) last.charX.push(width2);
+      items.push(last);
+    }
+    return items.map(({ text: text5, x, y, width: width2, size: size3, color: color3, angle, charX, font: font2 }) => ({
+      text: text5,
+      x,
+      y: y - size3 * 0.8,
+      width: width2,
+      height: size3,
+      fontSize: Math.min(200, size3),
+      color: color3 || "000000",
+      rotation: angle * 180 / Math.PI,
+      baseline: [x, y],
+      charX,
+      dir: "ltr",
+      fontFamily: "sans-serif",
+      fontId: font2
+    }));
+  }
+  function colorItems(items, glyphs) {
+    let buckets = /* @__PURE__ */ new Map(), result = [];
+    for (let glyph of glyphs) {
+      let key2 = Math.floor(glyph.x / 24) + ":" + Math.floor(glyph.y / 24);
+      buckets.has(key2) || buckets.set(key2, []), buckets.get(key2).push(glyph);
+    }
+    for (let item of items) {
+      let angle = item.rotation * Math.PI / 180, cos = Math.cos(angle), sin = Math.sin(angle), [originX, originY] = item.baseline, found = [], ends = [[0, 0], [item.width, 0], [0, -item.height], [0, item.height]].map(([a, b]) => [originX + cos * a - sin * b, originY + sin * a + cos * b]), box3 = boxOf(ends);
+      for (let column = Math.floor(box3[0] / 24); column <= Math.floor(box3[2] / 24); column++)
+        for (let row2 = Math.floor(box3[1] / 24); row2 <= Math.floor(box3[3] / 24); row2++)
+          for (let glyph of buckets.get(column + ":" + row2) || []) {
+            let dx = glyph.x - originX, dy = glyph.y - originY, along = dx * cos + dy * sin;
+            Math.abs(dy * cos - dx * sin) <= item.fontSize * 0.2 && along >= -0.6 && along <= item.width + 0.3 && found.push({ glyph, along, end: (glyph.endX - originX) * cos + (glyph.endY - originY) * sin });
+          }
+      if (!found.length) {
+        result.push(item);
+        continue;
+      }
+      if (item.dir !== "ltr" || item.vertical) {
+        result.push({ ...item, color: found[0].glyph.color || "000000", hidden: found.every(({ glyph }) => glyph.hidden) });
+        continue;
+      }
+      found.sort((a, b) => a.along - b.along);
+      let charX = new Array(item.text.length + 1).fill(null), colors = new Array(item.text.length).fill(null), at = 0, complete = !0;
+      for (let { glyph, along, end } of found) {
+        for (; at < item.text.length && !item.text[at].trim(); ) at++;
+        let options = [glyph.text, glyph.text.normalize("NFKC"), glyph.text.normalize("NFC")], match2 = options.find((value2) => value2 && item.text.startsWith(value2, at));
+        if (!match2) {
+          if (at > 0 && options.some((value2) => value2 && item.text.slice(0, at).trimEnd().endsWith(value2))) continue;
+          complete = !1;
+          break;
+        }
+        for (let i = 0; i < match2.length; i++)
+          charX[at + i] = along + (end - along) * i / match2.length, colors[at + i] = glyph.color || "000000";
+        at += match2.length, charX[at] = end;
+      }
+      if (!complete || item.text.slice(at).trim()) {
+        let totals = /* @__PURE__ */ new Map();
+        for (let { glyph } of found) totals.set(glyph.color, (totals.get(glyph.color) || 0) + 1);
+        result.push({
+          ...item,
+          color: [...totals].sort((a, b) => b[1] - a[1])[0][0] || "000000",
+          hidden: found.every(({ glyph }) => glyph.hidden)
+        });
+        continue;
+      }
+      for (let i = 1; i < charX.length; i++) charX[i] == null && (charX[i] = charX[i - 1] ?? 0);
+      charX[0] ??= 0;
+      let unseen = found.every(({ glyph }) => glyph.hidden), colored = { ...item, charX, typedSpace: found[0].glyph.typed && !unseen, hidden: unseen, bold: item.bold || found.every(({ glyph }) => glyph.heavy) }, start = 0;
+      for (let i = 1; i <= item.text.length; i++) {
+        let previous = colors.slice(start, i).find(Boolean);
+        i < item.text.length && (!colors[i] || !previous || colors[i] === previous) || (result.push({ ...cutItem(colored, start, i), color: unseen ? "000000" : previous || "000000" }), start = i);
+      }
+    }
+    return result;
+  }
+  function cutItem(item, from, to) {
+    if (from <= 0 && to >= item.text.length) return item;
+    let count2 = item.text.length, at = (index) => item.charX ? item.charX[index] : item.width * index / count2, left = at(from), right4 = at(to), angle = (item.rotation || 0) * Math.PI / 180;
+    return {
+      ...item,
+      text: item.text.slice(from, to),
+      x: item.x + left,
+      width: Math.max(0.1, right4 - left),
+      baseline: item.baseline && [item.baseline[0] + Math.cos(angle) * left, item.baseline[1] + Math.sin(angle) * left],
+      charX: item.charX?.slice(from, to + 1).map((value2) => value2 - left),
+      spaceBefore: from ? !1 : item.spaceBefore,
+      typedSpace: from ? !1 : item.typedSpace
+    };
+  }
+  function pixels2(source, mask) {
+    let { width: width2, height: height2, data } = source;
+    if (!(width2 > 0 && height2 > 0) || width2 * height2 > 4e7 || !data) return null;
+    let output = new Uint8Array(width2 * height2 * 4);
+    if (mask) {
+      let tint = [0, 2, 4].map((at) => parseInt(mask.slice(at, at + 2), 16)), stride = width2 + 7 >> 3;
+      for (let y = 0, to = 0; y < height2; y++)
+        for (let x = 0; x < width2; x++, to += 4)
+          output[to] = tint[0], output[to + 1] = tint[1], output[to + 2] = tint[2], output[to + 3] = data[y * stride + (x >> 3)] & 128 >> (x & 7) ? 0 : 255;
+      return output;
+    }
+    if (source.kind === 1) {
+      let stride = width2 + 7 >> 3;
+      for (let y = 0, to = 0; y < height2; y++)
+        for (let x = 0; x < width2; x++, to += 4)
+          output[to] = output[to + 1] = output[to + 2] = data[y * stride + (x >> 3)] & 128 >> (x & 7) ? 255 : 0, output[to + 3] = 255;
+    } else if (source.kind === 2)
+      for (let from = 0, to = 0; to < output.length; from += 3, to += 4)
+        output[to] = data[from], output[to + 1] = data[from + 1], output[to + 2] = data[from + 2], output[to + 3] = 255;
+    else if (source.kind === 3) output.set(data.subarray(0, output.length));
+    else return null;
+    return output;
+  }
+  function bitmapPixels(source) {
+    if (typeof document > "u" || !document.createElement) return null;
+    let canvas = document.createElement("canvas");
+    canvas.width = source.width, canvas.height = source.height;
+    let context2 = canvas.getContext("2d", { willReadFrequently: !0 });
+    context2.drawImage(source.bitmap, 0, 0);
+    let data = context2.getImageData(0, 0, canvas.width, canvas.height).data;
+    return canvas.width = canvas.height = 1, new Uint8Array(data.buffer);
+  }
+  function shrink(data, width2, height2, toWidth, toHeight) {
+    let output = new Uint8Array(toWidth * toHeight * 4);
+    for (let y = 0; y < toHeight; y++) {
+      let top3 = Math.floor(y * height2 / toHeight), bottom2 = Math.max(top3 + 1, Math.floor((y + 1) * height2 / toHeight));
+      for (let x = 0; x < toWidth; x++) {
+        let left = Math.floor(x * width2 / toWidth), right4 = Math.max(left + 1, Math.floor((x + 1) * width2 / toWidth)), r = 0, g = 0, b = 0, a = 0;
+        for (let row2 = top3; row2 < bottom2; row2++)
+          for (let column = left; column < right4; column++) {
+            let at = (row2 * width2 + column) * 4, alpha = data[at + 3];
+            r += data[at] * alpha, g += data[at + 1] * alpha, b += data[at + 2] * alpha, a += alpha;
+          }
+        let to = (y * toWidth + x) * 4;
+        a && (output[to] = Math.round(r / a), output[to + 1] = Math.round(g / a), output[to + 2] = Math.round(b / a)), output[to + 3] = Math.round(a / ((bottom2 - top3) * (right4 - left)));
+      }
+    }
+    return output;
+  }
+  function orient(data, width2, height2, matrix2) {
+    let [a, b, c, d] = matrix2, turned = Math.abs(a) + Math.abs(d) < Math.abs(b) + Math.abs(c), flipX = turned ? c > 0 : a < 0, flipY = turned ? b < 0 : d > 0;
+    if (!turned && !flipX && !flipY) return { data, width: width2, height: height2 };
+    let toWidth = turned ? height2 : width2, toHeight = turned ? width2 : height2, from = new Uint32Array(data.buffer, data.byteOffset, width2 * height2), output = new Uint32Array(width2 * height2);
+    for (let y = 0; y < toHeight; y++)
+      for (let x = 0; x < toWidth; x++) {
+        let across = flipX ? toWidth - 1 - x : x, down = flipY ? toHeight - 1 - y : y;
+        output[y * toWidth + x] = turned ? from[across * width2 + down] : from[down * width2 + across];
+      }
+    return { data: new Uint8Array(output.buffer), width: toWidth, height: toHeight };
+  }
+  function chunk(name2, body) {
+    let output = new Uint8Array(body.length + 12), view = new DataView(output.buffer);
+    view.setUint32(0, body.length);
+    for (let i = 0; i < 4; i++) output[4 + i] = name2.charCodeAt(i);
+    output.set(body, 8);
+    let crc = 4294967295;
+    for (let i = 4; i < body.length + 8; i++) crc = CRC[(crc ^ output[i]) & 255] ^ crc >>> 8;
+    return view.setUint32(body.length + 8, (crc ^ 4294967295) >>> 0), output;
+  }
+  async function encodePNG(data, width2, height2) {
+    let opaque = !0, gray = !0;
+    for (let i = 0; i < data.length && (opaque || gray); i += 4)
+      data[i + 3] !== 255 && (opaque = !1), (data[i] !== data[i + 1] || data[i] !== data[i + 2]) && (gray = !1);
+    let channels = opaque ? gray ? 1 : 3 : 4, stride = width2 * channels, raw3 = new Uint8Array((stride + 1) * height2);
+    for (let y = 0; y < height2; y++) {
+      let line = y * (stride + 1);
+      raw3[line] = y ? 2 : 0;
+      for (let x = 0; x < width2; x++)
+        for (let c = 0; c < channels; c++) {
+          let at = (y * width2 + x) * 4 + c;
+          raw3[line + 1 + x * channels + c] = y ? data[at] - data[at - width2 * 4] : data[at];
+        }
+    }
+    let packed = new Uint8Array(
+      await new Response(new Blob([raw3]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer()
+    ), header = new Uint8Array(13), view = new DataView(header.buffer);
+    view.setUint32(0, width2), view.setUint32(4, height2), header.set([8, opaque ? gray ? 0 : 2 : 6, 0, 0, 0], 8);
+    let parts = [new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]), chunk("IHDR", header), chunk("IDAT", packed), chunk("IEND", new Uint8Array())], output = new Uint8Array(parts.reduce((sum2, part) => sum2 + part.length, 0)), offset = 0;
+    for (let part of parts)
+      output.set(part, offset), offset += part.length;
+    return { bytes: output, opaque };
+  }
+  async function encodeJPEG(data, width2, height2) {
+    if (typeof document > "u" || typeof ImageData > "u" || !document.createElement) return null;
+    try {
+      let canvas = document.createElement("canvas");
+      canvas.width = width2, canvas.height = height2, canvas.getContext("2d").putImageData(new ImageData(new Uint8ClampedArray(data.buffer, data.byteOffset, data.length), width2, height2), 0, 0);
+      let blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+      return canvas.width = canvas.height = 1, blob?.type === "image/jpeg" ? new Uint8Array(await blob.arrayBuffer()) : null;
+    } catch {
+      return null;
+    }
+  }
+  async function readPicture(image2, object) {
+    let source = image2.source;
+    if (typeof source == "string" && (source = object(source)), source && typeof source.data == "string" && (source = { ...source, ...object(source.data) }), !source) return null;
+    let { width: width2, height: height2 } = source, data = source.bitmap ? bitmapPixels(source) : pixels2(source, image2.mask);
+    if (!data) return null;
+    if (image2.alpha < 0.995) for (let i = 3; i < data.length; i += 4) data[i] = Math.round(data[i] * image2.alpha);
+    let turned = orient(data, width2, height2, image2.matrix), [x0, y0, x1, y1] = image2.box, [left, top3, right4, bottom2] = image2.shown, skewed = Math.min(Math.abs(image2.matrix[0]) + Math.abs(image2.matrix[3]), Math.abs(image2.matrix[1]) + Math.abs(image2.matrix[2])) > 0.02 * (Math.abs(image2.matrix[0]) + Math.abs(image2.matrix[1])), angle = 0, place2 = { x: left, y: top3, width: right4 - left, height: bottom2 - top3 };
+    if (skewed) {
+      let across = Math.hypot(image2.matrix[0], image2.matrix[1]), down = Math.hypot(image2.matrix[2], image2.matrix[3]);
+      if (image2.matrix[0] * image2.matrix[3] - image2.matrix[1] * image2.matrix[2] > 0) return null;
+      angle = Math.atan2(image2.matrix[1], image2.matrix[0]) * 180 / Math.PI, turned = { data, width: width2, height: height2 }, place2 = { x: (x0 + x1 - across) / 2, y: (y0 + y1 - down) / 2, width: across, height: down };
+    } else {
+      let from = [
+        Math.round((left - x0) / (x1 - x0) * turned.width),
+        Math.round((top3 - y0) / (y1 - y0) * turned.height),
+        Math.round((right4 - x0) / (x1 - x0) * turned.width),
+        Math.round((bottom2 - y0) / (y1 - y0) * turned.height)
+      ], cutWidth = Math.max(1, from[2] - from[0]), cutHeight = Math.max(1, from[3] - from[1]);
+      if (cutWidth < turned.width || cutHeight < turned.height) {
+        let cut = new Uint8Array(cutWidth * cutHeight * 4);
+        for (let y = 0; y < cutHeight; y++) {
+          let start = (Math.min(turned.height - 1, from[1] + y) * turned.width + Math.min(from[0], turned.width - cutWidth)) * 4;
+          cut.set(turned.data.subarray(start, start + cutWidth * 4), y * cutWidth * 4);
+        }
+        turned = { data: cut, width: cutWidth, height: cutHeight };
+      }
+    }
+    let ratio = Math.min(1, Math.max(place2.width, 1) / 72 * 220 / turned.width);
+    if (ratio < 0.8) {
+      let toWidth = Math.max(1, Math.round(turned.width * ratio)), toHeight = Math.max(1, Math.round(turned.height * ratio));
+      turned = { data: shrink(turned.data, turned.width, turned.height, toWidth, toHeight), width: toWidth, height: toHeight };
+    }
+    let png2 = await encodePNG(turned.data, turned.width, turned.height), output = png2.bytes, mime = "image/png";
+    if (png2.opaque && output.length > 2e5) {
+      let jpeg = await encodeJPEG(turned.data, turned.width, turned.height);
+      jpeg && jpeg.length < output.length * 0.7 && ([output, mime] = [jpeg, "image/jpeg"]);
+    }
+    return { bytes: output, mime, ...place2, rotation: angle, order: image2.order };
+  }
+  var IDENTITY, multiply, apply, hex, intersect, CRC, init_office_word_graphics = __esm({
+    "js/office-word-graphics.js"() {
+      IDENTITY = [1, 0, 0, 1, 0, 0], multiply = (a, b) => [
+        a[0] * b[0] + a[2] * b[1],
+        a[1] * b[0] + a[3] * b[1],
+        a[0] * b[2] + a[2] * b[3],
+        a[1] * b[2] + a[3] * b[3],
+        a[0] * b[4] + a[2] * b[5] + a[4],
+        a[1] * b[4] + a[3] * b[5] + a[5]
+      ], apply = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]], hex = (value2) => /^#[0-9a-f]{6}$/i.test(value2 || "") ? value2.slice(1).toUpperCase() : null;
+      intersect = (a, b) => [Math.max(a[0], b[0]), Math.max(a[1], b[1]), Math.min(a[2], b[2]), Math.min(a[3], b[3])];
+      CRC = (() => {
+        let table = new Uint32Array(256);
+        for (let n2 = 0; n2 < 256; n2++) {
+          let c = n2;
+          for (let k = 0; k < 8; k++) c = c & 1 ? 3988292384 ^ c >>> 1 : c >>> 1;
+          table[n2] = c >>> 0;
+        }
+        return table;
+      })();
+    }
+  });
+
+  // js/office-word-layout.js
+  function prepare2(source) {
+    let items = [];
+    for (let raw3 of source) {
+      let text5 = String(raw3.text ?? "").replace(/[\uf000-\uf0ff]/g, (char) => SYMBOLS[char] || char);
+      if (/wingdings|webdings|zapfdingbats/i.test(raw3.fontName || "") && text5.trim().length === 1 && (text5 = text5.replace(/\S/, (char) => WINGDINGS[char] || char)), /^symbol$/i.test((raw3.fontName || "").replace(/^[A-Z]{6}\+/, "")) && text5.trim() === "·" && (text5 = "•"), !text5.trim()) continue;
+      let size3 = raw3.fontSize, baseline = raw3.baseline ? raw3.baseline[1] : raw3.y + raw3.height * 0.8;
+      items.push({ ...raw3, text: text5, baseline: raw3.baseline || [raw3.x, baseline], base: baseline, top: baseline - size3 * 0.85, low: baseline + size3 * 0.2 });
+    }
+    let seen = /* @__PURE__ */ new Map();
+    return items.filter((item) => {
+      let key2 = item.text + "|" + Math.round(item.fontSize), twins = seen.get(key2) || [];
+      seen.set(key2, twins);
+      let twin = twins.find((other) => Math.abs(other.x - item.x) < item.fontSize * 0.12 && Math.abs(other.base - item.base) < item.fontSize * 0.12);
+      return twin ? (twin.bold = !0, !1) : (twins.push(item), !0);
+    });
+  }
+  function makeLine(items) {
+    items.sort((a, b) => a.x - b.x);
+    let weights = /* @__PURE__ */ new Map();
+    for (let item of items)
+      item.raise || weights.set(item.fontSize, (weights.get(item.fontSize) || 0) + item.width);
+    let main = [...weights].sort((a, b) => b[1] - a[1])[0]?.[0] || items[0].fontSize, anchor = items.find((item) => item.fontSize === main && !item.raise) || items[0], x = items[0].x, end = Math.max(...items.map(right3));
+    return {
+      kind: "line",
+      items,
+      x,
+      width: end - x,
+      size: main,
+      base: anchor.base,
+      y: Math.min(...items.map((item) => item.top)),
+      height: Math.max(...items.map((item) => item.low)) - Math.min(...items.map((item) => item.top)),
+      text: lineText(items)
+    };
+  }
+  function spaced(previous, item) {
+    let gap = item.x - right3(previous), a = previous.text.at(-1), b = item.text[0];
+    return /\s/.test(a) || /\s/.test(b) ? !1 : CJK.test(a) && CJK.test(b) ? gap > item.fontSize * (item.typedSpace ? 0.12 : 0.9) : item.spaceBefore ? !0 : CJK.test(a) || CJK.test(b) ? gap > item.fontSize * 0.6 : gap > Math.max(1, item.fontSize * 0.15);
+  }
+  function buildLines(items) {
+    let lines = [];
+    for (let item of [...items].sort((a, b) => a.base - b.base || a.x - b.x)) {
+      let target;
+      for (let index = lines.length - 1; index >= 0 && index > lines.length - 12; index--) {
+        let line = lines[index];
+        if (Math.abs(line.base - item.base) <= 0.22 * Math.min(line.size, item.fontSize) + 0.4) {
+          target = line;
+          break;
+        }
+      }
+      target ? (target.items.push(item), item.fontSize > target.size && (target.size = item.fontSize)) : lines.push({ base: item.base, size: item.fontSize, items: [item] });
+    }
+    for (let line of lines)
+      if (!(line.gone || sum(line.items.map((item) => item.width)) > line.size * 12)) {
+        for (let item of [...line.items]) {
+          let host2 = lines.find(
+            (other) => other !== line && !other.gone && item.fontSize <= other.size * 0.82 && Math.abs(other.base - item.base) < other.size * 0.62 && other.items.some((next) => next.fontSize === other.size && (Math.abs(item.x - right3(next)) < other.size * 0.35 || Math.abs(next.x - right3(item)) < other.size * 0.35))
+          );
+          host2 && (item.raise = item.base < host2.base ? "superscript" : "subscript", item.fontSize = host2.size, item.base = host2.base, item.top = host2.base - host2.size * 0.85, item.low = host2.base + host2.size * 0.2, host2.items.push(item), line.items.splice(line.items.indexOf(item), 1));
+        }
+        line.items.length || (line.gone = !0);
+      }
+    return lines.filter((line) => !line.gone).map((line) => makeLine(line.items)).sort((a, b) => a.base - b.base || a.x - b.x);
+  }
+  function fragments(line, factor = 1) {
+    let groups2 = [[line.items[0]]];
+    for (let index = 1; index < line.items.length; index++) {
+      let item = line.items[index], gap = item.x - Math.max(...groups2.at(-1).map(right3));
+      gap > Math.max(6, item.fontSize * factor) || item.anchor && factor <= 1 && gap > Math.max(1.2, item.fontSize * 0.1) ? groups2.push([item]) : groups2.at(-1).push(item);
+    }
+    return groups2.length === 1 ? [line] : groups2.map(makeLine);
+  }
+  function markAnchors(lines) {
+    let votes = /* @__PURE__ */ new Map();
+    lines.forEach((line, row2) => {
+      line.items.forEach((item, index) => {
+        if (index && item.x - right3(line.items[index - 1]) <= Math.max(6, item.fontSize)) return;
+        let key2 = Math.round(item.x);
+        for (let near of [key2 - 1, key2, key2 + 1]) votes.set(near, (votes.get(near) || /* @__PURE__ */ new Set()).add(row2));
+      });
+    });
+    let margin2 = Math.min(...lines.map((line) => line.x));
+    for (let line of lines)
+      line.items.forEach((item, index) => {
+        item.anchor = index > 0 && item.x > margin2 + 20 && (votes.get(Math.round(item.x))?.size || 0) >= 3;
+      });
+    return lines;
+  }
+  function readMarker(line) {
+    let text5 = line.text.trimStart(), head = text5[0], first2 = line.items[0];
+    if (BULLET.test(head)) {
+      let alone = first2.text.trim() === head, dash = /[-–—*－·‧]/.test(head);
+      return (alone ? line.items.length > 1 : /^.\s/.test(text5) || !dash && text5.length > 1) ? { bullet: head, text: head, length: 1 } : null;
+    }
+    let match2 = NUMBERING.exec(text5);
+    if (!match2 || match2[0].length >= text5.length) return null;
+    let [, digits, digitEnd, open3, inner, close, chinese, chineseEnd, circled, letter, letterEnd] = match2, value2, format2, pattern2, number4 = (word3) => word3.length === 1 ? CHINESE.indexOf(word3) + 1 : word3[0] === "十" ? 10 + CHINESE.indexOf(word3[1]) + 1 : (CHINESE.indexOf(word3[0]) + 1) * 10 + (word3[2] ? CHINESE.indexOf(word3[2]) + 1 : 0);
+    if (digits) [value2, format2, pattern2] = [Number(digits), "decimal", "%1" + digitEnd];
+    else if (inner)
+      if (pattern2 = open3 + "%1" + close, /^\d/.test(inner)) [value2, format2] = [Number(inner), "decimal"];
+      else if (CHINESE.includes(inner[0])) [value2, format2] = [number4(inner), "taiwaneseCountingThousand"];
+      else if (inner.length === 1) [value2, format2] = [inner.toLowerCase().charCodeAt(0) - 96, inner === inner.toLowerCase() ? "lowerLetter" : "upperLetter"];
+      else return { text: match2[0], length: match2[0].length };
+    else chinese ? [value2, format2, pattern2] = [number4(chinese), "taiwaneseCountingThousand", "%1" + chineseEnd] : circled ? [value2, format2, pattern2] = [circled.charCodeAt(0) - 9311, "decimalEnclosedCircle", "%1"] : [value2, format2, pattern2] = [letter.toLowerCase().charCodeAt(0) - 96, letter === letter.toLowerCase() ? "lowerLetter" : "upperLetter", "%1" + letterEnd];
+    return { text: match2[0], length: match2[0].length, value: value2, format: format2, pattern: pattern2 };
+  }
+  function markerEnd(line, marker) {
+    let count2 = marker.length;
+    for (let item of line.items) {
+      let lead = item.text.length - item.text.trimStart().length;
+      if (item.text.trim().length <= count2) {
+        if (count2 -= item.text.trim().length, count2 <= 0) {
+          let next = line.items[line.items.indexOf(item) + 1];
+          return next ? next.x : right3(item);
+        }
+        continue;
+      }
+      let at = lead + count2;
+      for (; item.text[at] === " "; ) at++;
+      return cutItem(item, at, item.text.length).x;
+    }
+    return line.x;
+  }
+  function classify(paths2) {
+    let horizontal = [], vertical = [], fills = [], shapes = [], straight = (x0, y0, x1, y1, color3, width2, path) => {
+      if (Math.abs(y0 - y1) <= 0.8 && Math.abs(x0 - x1) > 2)
+        horizontal.push({ x0: Math.min(x0, x1), x1: Math.max(x0, x1), y: (y0 + y1) / 2, color: color3, width: width2, dash: path.dash, path });
+      else if (Math.abs(x0 - x1) <= 0.8 && Math.abs(y0 - y1) > 2)
+        vertical.push({ y0: Math.min(y0, y1), y1: Math.max(y0, y1), x: (x0 + x1) / 2, color: color3, width: width2, dash: path.dash, path });
+      else return !1;
+      return !0;
+    };
+    for (let path of paths2) {
+      let curved = path.commands.some(([type]) => type === "C" || type === "Q"), [left, top3, end, low] = path.box, width2 = end - left, height2 = low - top3;
+      if (path.fill && !path.stroke && !curved && Math.min(width2, height2) <= 3 && Math.max(width2, height2) > 3 && path.commands.length <= 6) {
+        height2 <= width2 ? straight(left, (top3 + low) / 2, end, (top3 + low) / 2, path.fill, height2, path) : straight((left + end) / 2, top3, (left + end) / 2, low, path.fill, width2, path);
+        continue;
+      }
+      if (curved) {
+        shapes.push(path);
+        continue;
+      }
+      let segments = [], start = null, at = null, aligned = !0;
+      for (let [type, x, y] of path.commands)
+        if (type === "M") start = at = [x, y];
+        else {
+          let to = type === "Z" ? start : [x, y];
+          at && to && Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.05 && (Math.abs(to[0] - at[0]) > 0.8 && Math.abs(to[1] - at[1]) > 0.8 && (aligned = !1), segments.push([...at, ...to])), at = to;
+        }
+      if (!aligned) {
+        shapes.push(path);
+        continue;
+      }
+      if (path.stroke) for (let segment2 of segments) straight(...segment2, path.stroke, path.width, path);
+      let rectangle = segments.length >= 3 && segments.length <= 5;
+      path.fill && width2 > 3 && height2 > 3 && (rectangle ? fills.push({ x: left, y: top3, width: width2, height: height2, color: path.fill, path }) : shapes.push(path));
+    }
+    return { horizontal, vertical, fills, shapes };
+  }
+  function joinRulings(lines, along, from, to) {
+    let result = [];
+    for (let line of [...lines].sort((a, b) => a[along] - b[along] || a[from] - b[from])) {
+      let host2;
+      for (let index = result.length - 1; index >= 0 && line[along] - result[index][along] <= 1.2; index--)
+        if (line[from] <= result[index][to] + 1.5 && line[to] >= result[index][from] - 1.5) {
+          host2 = result[index];
+          break;
+        }
+      host2 ? (host2[from] = Math.min(host2[from], line[from]), host2[to] = Math.max(host2[to], line[to]), host2.parts.push(line)) : result.push({ ...line, parts: [line] });
+    }
+    return result;
+  }
+  function clusterValues(values, tolerance) {
+    let result = [];
+    for (let value2 of [...values].sort((a, b) => a - b)) {
+      let last = result.at(-1);
+      last && value2 - last.max <= tolerance ? (last.max = value2, last.list.push(value2)) : result.push({ max: value2, list: [value2] });
+    }
+    return result.map((group3) => sum(group3.list) / group3.list.length);
+  }
+  function gridOf(horizontal, vertical) {
+    let xs = vertical.map((line) => line.x), ys = horizontal.map((line) => line.y), ends = [Math.min(...horizontal.map((line) => line.x0)), Math.max(...horizontal.map((line) => line.x1))], tips = [Math.min(...vertical.map((line) => line.y0)), Math.max(...vertical.map((line) => line.y1))];
+    for (let value2 of ends) xs.some((x) => Math.abs(x - value2) < 5) || xs.push(value2);
+    for (let value2 of tips) ys.some((y) => Math.abs(y - value2) < 5) || ys.push(value2);
+    return { xs: clusterValues(xs, 2.6), ys: clusterValues(ys, 2.6) };
+  }
+  function covered(lines, along, from, to, position2, start, end) {
+    let length = 0, best = null;
+    for (let line of lines) {
+      if (Math.abs(line[along] - position2) > 3) continue;
+      let part = Math.min(line[to], end) - Math.max(line[from], start);
+      part <= 0 || (length += part, (!best || part > best.part) && (best = { part, line }));
+    }
+    if (length < (end - start) * 0.6) return null;
+    let own = best.line.parts?.find((part) => part[from] <= (start + end) / 2 && part[to] >= (start + end) / 2) || best.line;
+    return { color: own.color, width: own.width, dash: own.dash };
+  }
+  function spanCells(xs, ys, edge) {
+    let columns = xs.length - 1, rows = ys.length - 1, owner = Array.from({ length: rows }, (_, row2) => Array.from({ length: columns }, (_2, column) => row2 * columns + column)), areas = /* @__PURE__ */ new Map();
+    for (let row2 = 0; row2 < rows; row2++) for (let column = 0; column < columns; column++) areas.set(owner[row2][column], [row2, column, row2, column]);
+    let join2 = (first2, second) => [Math.min(first2[0], second[0]), Math.min(first2[1], second[1]), Math.max(first2[2], second[2]), Math.max(first2[3], second[3])], merge = (a, b) => {
+      if (a === b) return;
+      let area2 = join2(areas.get(a), areas.get(b));
+      for (let previous; previous !== String(area2); ) {
+        previous = String(area2);
+        let ids3 = /* @__PURE__ */ new Set();
+        for (let row2 = area2[0]; row2 <= area2[2]; row2++) for (let column = area2[1]; column <= area2[3]; column++) ids3.add(owner[row2][column]);
+        for (let id2 of ids3) area2 = join2(area2, areas.get(id2));
+      }
+      for (let row2 = area2[0]; row2 <= area2[2]; row2++)
+        for (let column = area2[1]; column <= area2[3]; column++)
+          owner[row2][column] !== a && areas.delete(owner[row2][column]), owner[row2][column] = a;
+      areas.set(a, area2);
+    };
+    for (let row2 = 0; row2 < rows; row2++)
+      for (let column = 0; column < columns; column++)
+        column + 1 < columns && !edge.vertical(row2, column + 1) && merge(owner[row2][column], owner[row2][column + 1]), row2 + 1 < rows && !edge.horizontal(row2 + 1, column) && merge(owner[row2][column], owner[row2 + 1][column]);
+    return [...areas.values()].map(([row2, column, lastRow, lastColumn]) => ({ row: row2, column, rowSpan: lastRow - row2 + 1, columnSpan: lastColumn - column + 1 }));
+  }
+  function fileItems(items, xs, ys, cells) {
+    let lookup = /* @__PURE__ */ new Map();
+    for (let cell of cells)
+      for (let row2 = cell.row; row2 < cell.row + cell.rowSpan; row2++)
+        for (let column = cell.column; column < cell.column + cell.columnSpan; column++) lookup.set(row2 + ":" + column, cell);
+    let index = (list, value2) => clamp9(list.findIndex((edge, at) => at && value2 < edge) - 1 >= 0 ? list.findIndex((edge, at) => at && value2 < edge) - 1 : value2 < list[0] ? 0 : list.length - 2, 0, list.length - 2);
+    for (let cell of cells) cell.items = [];
+    for (let item of items) {
+      let row2 = index(ys, item.base - item.fontSize * 0.35), rest = item;
+      for (let edge of xs.slice(1, -1)) {
+        if (!rest.charX || edge <= rest.x + rest.fontSize * 0.4 || edge >= right3(rest) - rest.fontSize * 0.4) continue;
+        let before = lookup.get(row2 + ":" + index(xs, edge - 1)), after = lookup.get(row2 + ":" + index(xs, edge + 1));
+        if (before === after) continue;
+        let at = rest.charX.findIndex((value2) => rest.x + value2 >= edge - 1);
+        if (at <= 0 || at >= rest.text.length || Math.abs(rest.x + rest.charX[at] - edge) > rest.fontSize * 1.5) continue;
+        let head = refresh(cutItem(rest, 0, at));
+        head.text.trim() && lookup.get(row2 + ":" + index(xs, head.x + head.width / 2))?.items.push(head), rest = refresh(cutItem(rest, at, rest.text.length));
+      }
+      rest.text.trim() && lookup.get(row2 + ":" + index(xs, rest.x + rest.width / 2))?.items.push(rest);
+    }
+  }
+  function ruledTables(state3) {
+    let { horizontal, vertical } = state3;
+    if (!horizontal.length || !vertical.length || horizontal.length * vertical.length > 4e6) return [];
+    let nodes = [...horizontal.map((line) => ({ line, flat: !0 })), ...vertical.map((line) => ({ line, flat: !1 }))], parent = nodes.map((_, index) => index), root = (id2) => {
+      for (; parent[id2] !== id2; ) id2 = parent[id2] = parent[parent[id2]];
+      return id2;
+    };
+    horizontal.forEach(
+      (flat, a) => vertical.forEach((tall, b) => {
+        tall.x >= flat.x0 - 2.5 && tall.x <= flat.x1 + 2.5 && flat.y >= tall.y0 - 2.5 && flat.y <= tall.y1 + 2.5 && (parent[root(a)] = root(horizontal.length + b));
+      })
+    );
+    let groups2 = /* @__PURE__ */ new Map();
+    nodes.forEach((node4, index) => {
+      let id2 = root(index);
+      groups2.has(id2) || groups2.set(id2, { horizontal: [], vertical: [] }), groups2.get(id2)[node4.flat ? "horizontal" : "vertical"].push(node4.line);
+    });
+    let tables = [];
+    for (let group3 of groups2.values()) {
+      if (group3.horizontal.length < 2 || group3.vertical.length < 1 || group3.horizontal.length + group3.vertical.length < 4) continue;
+      let { xs, ys } = gridOf(group3.horizontal, group3.vertical);
+      if (xs.length < 2 || ys.length < 2 || xs.length > 64 || ys.length > 500) continue;
+      let box3 = { x: xs[0], y: ys[0], width: xs.at(-1) - xs[0], height: ys.at(-1) - ys[0] };
+      if (box3.width < 20 || box3.height < 8) continue;
+      let upright = (row2, column) => covered(group3.vertical, "x", "y0", "y1", xs[column], ys[row2], ys[row2 + 1]), level = (row2, column) => covered(group3.horizontal, "y", "x0", "x1", ys[row2], xs[column], xs[column + 1]), cells = spanCells(xs, ys, { vertical: upright, horizontal: level }), own = state3.items.filter((item) => inside2(box3, item));
+      fileItems(own, xs, ys, cells);
+      let filled = cells.filter((cell) => cell.items.length).length;
+      if (cells.length === 1) {
+        if (!filled || box3.width * box3.height > state3.width * state3.height * 0.5) continue;
+      } else if (filled < 2 || filled < cells.length * 0.08) continue;
+      let drawn = state3.shapes.filter((path) => path.box[0] >= box3.x - 1 && path.box[2] <= right3(box3) + 1 && path.box[1] >= box3.y - 1 && path.box[3] <= bottom(box3) + 1);
+      if (!(cells.length > 1 && drawn.length > cells.length * 2)) {
+        for (let cell of cells) {
+          let last = cell.column + cell.columnSpan, end = cell.row + cell.rowSpan;
+          cell.borders = { top: level(cell.row, cell.column), bottom: level(end, cell.column), left: upright(cell.row, cell.column), right: upright(cell.row, last) };
+        }
+        tables.push(splitRows({ kind: "table", ...box3, xs, ys, cells, ruled: !0, items: own, frame: cells.length === 1 }));
+      }
+    }
+    return tables.filter((table) => !tables.some((other) => other !== table && inside2(other, { x: table.x, y: table.y, width: table.width, height: table.height }) && other.width * other.height > table.width * table.height * 1.02 && other.cells.length > 1));
+  }
+  function splitRows(table) {
+    if (table.cells.length < 2) return table;
+    for (let row2 = table.ys.length - 2; row2 >= 0; row2--) {
+      let cells = table.cells.filter((cell) => cell.row <= row2 && cell.row + cell.rowSpan > row2);
+      if (cells.length < 2 || cells.some((cell) => cell.rowSpan > 1)) continue;
+      let lines = cells.map((cell) => buildLines([...cell.items])), used = lines.filter((list) => list.length);
+      if (used.length < 2) continue;
+      let count2 = used[0].length;
+      if (count2 < 2 || used.length < cells.length * 0.6 || !used.every((list) => list.length === count2 && list.every((line, index) => Math.abs(line.base - used[0][index].base) < 2.5))) continue;
+      let cuts = used[0].slice(1).map((line, index) => (line.y + used[0][index].y + used[0][index].height) / 2);
+      table.ys.splice(row2 + 1, 0, ...cuts);
+      for (let cell of table.cells) cell.row > row2 && (cell.row += count2 - 1);
+      table.cells = table.cells.filter((cell) => !cells.includes(cell)), cells.forEach((cell, index) => {
+        for (let part = 0; part < count2; part++)
+          table.cells.push({
+            ...cell,
+            row: row2 + part,
+            items: lines[index][part]?.items || [],
+            borders: { ...cell.borders, top: part ? null : cell.borders.top, bottom: part < count2 - 1 ? null : cell.borders.bottom }
+          });
+      });
+    }
+    return table;
+  }
+  function alignedTable(rows, { rules = [], relaxed = !1, edge = 0 } = {}) {
+    let multi = rows.filter((row2) => row2.parts.length > 1);
+    if (multi.length < (relaxed ? 1 : 2)) return null;
+    let size3 = median(rows.flatMap((row2) => row2.parts.map((part) => part.size))), columns = bands(multi.flatMap((row2) => row2.parts));
+    if (columns.length < 2 || relaxed) {
+      let full = Math.max(...multi.map((row2) => row2.parts.length)), typical = bands(multi.filter((row2) => row2.parts.length >= Math.max(2, full - 0)).flatMap((row2) => row2.parts));
+      typical.length > columns.length && (columns = typical);
+    }
+    if (columns.length < 2 || columns.length > 24 || narrowGap(columns, size3, relaxed ? 2 : void 0)) return null;
+    let slot = (part) => {
+      let hit = columns.map((column, index) => part.x < column.end && right3(part) > column.x ? index : -1).filter((index) => index >= 0);
+      return hit.length ? [hit[0], hit.at(-1)] : null;
+    }, grid = rows.map((row2) => row2.parts.map((part) => ({ part, slot: slot(part) })));
+    if (grid.some((row2) => row2.some((entry) => !entry.slot))) return null;
+    let inner = rules.filter((y) => y > rows[0].base && y < rows.at(-1).base - size3 * 0.5).length, ruledRows = inner >= 3, wrapping = rows.some((row2) => row2.parts.length === 1), limits2 = columns.map((column, index) => {
+      let next = index + 1 < columns.length ? columns[index + 1].x : Math.max(edge, column.end);
+      return next - column.end < size3 * 2.2 ? column.end : next - size3;
+    }), steps = rows.slice(1).map((row2, index) => row2.base - rows[index].base).filter((step) => step > size3 * 0.9), leading2 = steps.length ? Math.min(percentile(steps, 0.2), size3 * 1.9) : size3 * 1.5, latest = columns.map(() => null), merged = [];
+    rows.forEach((row2, index) => {
+      let entries = grid[index], previous = merged.at(-1), state3 = entries.map(({ part, slot: [column] }) => {
+        let last = latest[column];
+        if (!last || row2.base - last.base > leading2 * 1.35) return "fresh";
+        if (/^[-+$€£¥(]*[\d.,]+[)%]*$/.test(last.text.trim())) return "ended";
+        let mixed = CJK.test(part.text.trimStart()[0]);
+        return right3(last) + wordWidth(part) + (mixed ? 0 : size3 * 0.25) > limits2[column] - size3 * (mixed ? 0.9 : 0.3) && !(mixed && /[。！？]$/.test(last.text)) ? "wrapped" : "ended";
+      }), lead = entries.findIndex((entry) => entry.slot[0] === 0), others = state3.filter((_, at) => at !== lead), begins = !previous;
+      if (previous) {
+        let between = rules.some((y) => y > previous.last - 1 && y < row2.base - row2.parts[0].size * 0.5);
+        between || row2.base - previous.last > leading2 * 1.9 ? begins = !0 : lead >= 0 ? begins = state3[lead] !== "wrapped" || others.length > 0 && others.every((value2) => value2 === "ended") : begins = entries.length > 1 && state3.every((value2) => value2 === "ended"), begins && !between && ruledRows && (begins = !1), begins && !between && lead >= 0 && entries.length === 1 && columns.length > 1 && row2.base - previous.last < leading2 * 1.2 && state3[lead] !== "fresh" && previous.entries.some((entry) => latest[entry.slot[0]] && entry.slot[0] > 0) && wrapping && (begins = !1);
+      }
+      begins ? merged.push({ entries: [...entries], first: row2.base, last: row2.base, y: Math.min(...row2.parts.map((part) => part.y)) }) : (previous.entries.push(...entries), previous.last = row2.base), entries.forEach((entry) => {
+        latest[entry.slot[1]] = entry.part, latest[entry.slot[0]] = { ...entry.part, base: row2.base };
+      });
+    });
+    let count2 = merged.length, cells = merged.map((row2) => new Set(row2.entries.map((entry) => entry.slot[0])).size);
+    if (relaxed) {
+      if (count2 < 2 || sum(cells) / (count2 * columns.length) < 0.4) return null;
+    } else {
+      let occupied = sum(cells) / (count2 * columns.length);
+      if (count2 < (columns.length > 2 ? 3 : 4) || occupied < 0.6 || cells.filter((value2) => value2 >= Math.min(columns.length, 3)).length < count2 * 0.6) return null;
+      for (let index = 0; index < columns.length; index++) {
+        let parts = grid.flat().filter((entry) => entry.slot[0] === index && entry.slot[1] === index).map((entry) => entry.part);
+        if (parts.length < 2) continue;
+        let share = (read2) => {
+          let values = parts.map(read2), middle = median(values);
+          return values.filter((value2) => Math.abs(value2 - middle) < 3).length / values.length;
+        };
+        if (Math.max(share((part) => part.x), share(right3), share((part) => part.x + part.width / 2)) < 0.6) return null;
+      }
+      let texts = columns.map((_, index) => median(grid.flat().filter((entry) => entry.slot[0] === index).map(({ part }) => [...part.text].reduce((total, char) => total + (CJK.test(char) ? 2 : 1), 0))));
+      if (columns.length === 2 && texts.every((value2) => value2 > 34) || rows.filter((row2) => row2.parts.some((part) => LEADER.test(part.text))).length > rows.length * 0.3) return null;
+    }
+    let x = Math.min(...rows.flatMap((row2) => row2.parts.map((part) => part.x))), end = Math.max(...rows.flatMap((row2) => row2.parts.map(right3))), xs = [x - 5, ...columns.slice(1).map((column, index) => (column.x + columns[index].end) / 2), end + 5];
+    columns.slice(1).forEach((column, index) => {
+      xs[index + 1] = Math.max(columns[index].end + 1, Math.min(column.x - 5, column.x - (column.x - columns[index].end) * 0.3));
+    });
+    let ys = merged.map((row2) => row2.y - 1.5);
+    for (let index = 1; index < merged.length; index++) {
+      let rule = rules.find((y) => y > merged[index - 1].last && y < merged[index].first - size3 * 0.5);
+      ys[index] = rule ?? (merged[index - 1].last + size3 * 0.2 + merged[index].y) / 2;
+    }
+    let lastParts = rows.flatMap((row2) => row2.parts);
+    ys.push(Math.max(...lastParts.map(bottom)) + 1.5);
+    let output = [];
+    return merged.forEach((row2, rowIndex) => {
+      let byColumn = /* @__PURE__ */ new Map();
+      for (let { part, slot: place2 } of row2.entries) {
+        let entry = byColumn.get(place2[0]) || { items: [], last: place2[1] };
+        entry.items.push(...part.items), entry.last = Math.max(entry.last, place2[1]), byColumn.set(place2[0], entry);
+      }
+      for (let column = 0; column < columns.length; column++) {
+        let entry = byColumn.get(column), last = column;
+        if (entry) for (; last < entry.last && !byColumn.has(last + 1); ) last++;
+        output.push({ row: rowIndex, column, rowSpan: 1, columnSpan: last - column + 1, items: entry?.items || [], borders: {} }), column = last;
+      }
+    }), { kind: "table", x: xs[0], y: ys[0], width: xs.at(-1) - xs[0], height: ys.at(-1) - ys[0], xs, ys, cells: output, ruled: !1, items: lastParts.flatMap((part) => part.items) };
+  }
+  function bandTables(state3, lines) {
+    let groups2 = [], tables = [];
+    for (let rule of state3.horizontal) {
+      if (rule.x1 - rule.x0 < 60) continue;
+      let group3 = groups2.find((entry) => Math.abs(entry[0].x0 - rule.x0) < 3 && Math.abs(entry[0].x1 - rule.x1) < 3);
+      group3 ? group3.push(rule) : groups2.push([rule]);
+    }
+    for (let group3 of groups2) {
+      group3.sort((a, b) => a.y - b.y);
+      for (let from = 0; from + 1 < group3.length; ) {
+        let found = null;
+        for (let to2 = Math.min(group3.length - 1, from + 200); to2 > from + (group3.length > 2 ? 1 : 0) && !found; to2--) {
+          let own = lines.filter((line) => line.base > group3[from].y && line.base < group3[to2].y && line.x >= group3[from].x0 - 4 && right3(line) <= group3[from].x1 + 4), head = lines.filter((line) => line.base <= group3[from].y).at(-1);
+          if (head && own.length && group3[from].y - head.base < head.size * 1.4 && head.x >= group3[from].x0 - 4 && right3(head) <= group3[from].x1 + 4) {
+            let parts = fragments(head, 0.9), body = own.map((line) => fragments(line, 0.9)), slots = bands(body.filter((list) => list.length > 1).flat());
+            parts.length > 1 && slots.length > 1 && parts.length <= slots.length && parts.every((part) => slots.filter((column) => part.x < column.end + 2 && right3(part) > column.x - 2).length <= 1) && own.unshift(head);
+          }
+          if (own.length < 2 || group3[to2].y - group3[from].y > state3.height * 0.95) continue;
+          let rules2 = group3.slice(from, to2 + 1).map((rule) => rule.y), table2 = alignedTable(own.map((line) => ({ parts: fragments(line, 0.9), base: line.base })), { rules: rules2, relaxed: !0, edge: group3[from].x1 });
+          !table2 || own.some((line) => line.width > (group3[from].x1 - group3[from].x0) * 0.9 && fragments(line, 0.9).length === 1) || (found = { table: table2, to: to2 });
+        }
+        if (!found) {
+          from++;
+          continue;
+        }
+        let { table, to } = found, rules = group3.slice(from, to + 1);
+        table.x = table.xs[0] = Math.min(table.xs[0], rules[0].x0), table.xs[table.xs.length - 1] = Math.max(table.xs.at(-1), rules[0].x1), table.width = table.xs.at(-1) - table.x, table.y = table.ys[0] = Math.min(table.ys[0], rules[0].y), table.ys[table.ys.length - 1] = rules.at(-1).y, table.height = rules.at(-1).y - table.y;
+        let near = (y) => {
+          let rule = rules.find((entry) => Math.abs(entry.y - y) < 1.5);
+          return rule ? { color: rule.color, width: rule.width, dash: rule.dash } : null;
+        };
+        for (let cell of table.cells) cell.borders = { top: near(table.ys[cell.row]), bottom: near(table.ys[cell.row + cell.rowSpan]), left: null, right: null };
+        table.rules = rules, tables.push(table), from = to;
+      }
+    }
+    return tables;
+  }
+  function clusterFigures(paths2, pictures, reach) {
+    let nodes = [
+      ...paths2.map((path) => ({ path, x: path.shown[0], y: path.shown[1], width: path.shown[2] - path.shown[0], height: path.shown[3] - path.shown[1] })),
+      ...pictures.map((picture3) => ({ picture: picture3, x: picture3.x, y: picture3.y, width: picture3.width, height: picture3.height }))
+    ].sort((a, b) => a.x - b.x), parent = nodes.map((_, index) => index), root = (id2) => {
+      for (; parent[id2] !== id2; ) id2 = parent[id2] = parent[parent[id2]];
+      return id2;
+    };
+    for (let a = 0; a < nodes.length; a++)
+      for (let b = a + 1; b < nodes.length && nodes[b].x <= right3(nodes[a]) + reach; b++) {
+        let pad3 = nodes[a].picture && nodes[b].picture ? 0.8 : nodes[a].picture || nodes[b].picture ? 0 : reach;
+        nodes[b].x <= right3(nodes[a]) + pad3 && nodes[b].y <= bottom(nodes[a]) + pad3 && nodes[a].y <= bottom(nodes[b]) + pad3 && (parent[root(b)] = root(a));
+      }
+    let groups2 = /* @__PURE__ */ new Map();
+    return nodes.forEach((node4, index) => {
+      let id2 = root(index);
+      groups2.has(id2) || groups2.set(id2, []), groups2.get(id2).push(node4);
+    }), [...groups2.values()].map((group3) => {
+      let x = Math.min(...group3.map((node4) => node4.x)), y = Math.min(...group3.map((node4) => node4.y));
+      return {
+        kind: "figure",
+        x,
+        y,
+        width: Math.max(...group3.map(right3)) - x,
+        height: Math.max(...group3.map(bottom)) - y,
+        paths: group3.filter((node4) => node4.path).map((node4) => node4.path).sort((a, b) => a.order - b.order),
+        pictures: group3.filter((node4) => node4.picture).map((node4) => node4.picture).sort((a, b) => a.order - b.order),
+        items: []
+      };
+    });
+  }
+  function keepLegible(items, page2) {
+    let covers = [
+      ...(page2.paths || []).filter((path) => path.fill).map((path) => ({ box: path.shown, light: luminance2(path.fill) > 0.8, order: path.order })),
+      ...(page2.images || []).map((picture3) => ({ box: [picture3.x, picture3.y, picture3.x + picture3.width, picture3.y + picture3.height], light: !1, order: picture3.order ?? 0 }))
+    ].sort((a, b) => b.order - a.order);
+    for (let item of items) {
+      if (!/^[0-9a-f]{6}$/i.test(item.color || "") || luminance2(item.color) <= 0.82) continue;
+      let x = item.x + item.width / 2, y = item.base - item.fontSize * 0.35, under = covers.find(({ box: box3 }) => x >= box3[0] && x <= box3[2] && y >= box3[1] && y <= box3[3]);
+      (!under || under.light) && !(Math.abs(item.rotation || 0) > 3) && (item.color = "000000");
+    }
+    return items;
+  }
+  function analysePage(page2, context2) {
+    let area2 = page2.width * page2.height, all = keepLegible(prepare2(page2.items || []), page2), turned = all.filter((item) => Math.abs(item.rotation || 0) > 3), state3 = { width: page2.width, height: page2.height, items: all.filter((item) => Math.abs(item.rotation || 0) <= 3) }, pictures = (page2.images || []).map((picture3, order) => ({ order, ...picture3 })), { horizontal, vertical, fills, shapes } = classify(page2.paths || []);
+    state3.shapes = shapes, state3.horizontal = joinRulings(horizontal, "y", "x0", "x1"), state3.vertical = joinRulings(vertical, "x", "y0", "y1");
+    let usedRules = /* @__PURE__ */ new Set(), usedPaths = /* @__PURE__ */ new Set(), claim = (rule) => {
+      usedRules.add(rule);
+      for (let part of rule.parts) usedPaths.add(part.path);
+    }, furniture = context2.furniture?.get(page2);
+    furniture && (state3.items = state3.items.filter((item) => !furniture.has(item.text + "|" + Math.round(item.x) + "|" + Math.round(item.base))));
+    let original = state3.items.map((item) => ({ ...item })), tables = ruledTables(state3), taken = new Set(tables.flatMap((table) => table.items));
+    state3.items = state3.items.filter((item) => !taken.has(item));
+    for (let table of tables)
+      for (let rule of [...state3.horizontal, ...state3.vertical]) {
+        let x = rule.x ?? (rule.x0 + rule.x1) / 2, y = rule.y ?? (rule.y0 + rule.y1) / 2;
+        x >= table.x - 3 && x <= right3(table) + 3 && y >= table.y - 3 && y <= bottom(table) + 3 && claim(rule);
+      }
+    state3.horizontal = state3.horizontal.filter((rule) => !usedRules.has(rule)), state3.vertical = state3.vertical.filter((rule) => !usedRules.has(rule));
+    let everything = [...state3.items, ...tables.flatMap((table) => table.cells.flatMap((cell) => cell.items))], marks = [];
+    for (let rule of [...state3.horizontal]) {
+      if (rule.width > 2.5) continue;
+      let hit = everything.filter((item) => rule.y > item.base - item.fontSize * 0.42 && rule.y < item.base + item.fontSize * 0.28 && Math.min(right3(item), rule.x1) - Math.max(item.x, rule.x0) > item.fontSize * 0.3);
+      if (!hit.length) continue;
+      let from = Math.min(...hit.map((item) => item.x)), to = Math.max(...hit.map(right3)), size3 = hit[0].fontSize;
+      rule.x0 < from - size3 * 0.8 || rule.x1 > to + size3 * 0.8 || (marks.push({ rule, hit }), claim(rule));
+    }
+    state3.horizontal = state3.horizontal.filter((rule) => !usedRules.has(rule));
+    let divide = (item, from, to, change) => {
+      let output = [], start = 0, end = item.text.length, middle = (index) => item.x + (item.charX ? (item.charX[index] + item.charX[index + 1]) / 2 : item.width * (index + 0.5) / item.text.length);
+      for (; start < end && middle(start) < from; ) start++;
+      for (; end > start && middle(end - 1) > to; ) end--;
+      return end <= start ? [item] : (start && output.push(cutItem(item, 0, start)), output.push({ ...cutItem(item, start, end), ...change }), end < item.text.length && output.push(cutItem(item, end, item.text.length)), output.filter((part) => part.text.trim() || output.length === 1));
+    }, replace = (old, parts) => {
+      let at = state3.items.indexOf(old);
+      if (at >= 0) state3.items.splice(at, 1, ...parts);
+      else
+        for (let table of tables)
+          for (let cell of table.cells) {
+            let place2 = cell.items.indexOf(old);
+            place2 >= 0 && cell.items.splice(place2, 1, ...parts);
+          }
+    };
+    for (let { rule, hit } of marks)
+      for (let item of hit) replace(item, divide(item, rule.x0 - 1, rule.x1 + 1, rule.y < item.base - item.fontSize * 0.12 ? { strike: !0 } : { underline: !0 }));
+    let boxes = [], visible = fills.filter((fill) => fill.color !== "FFFFFF" || state3.items.length === 0), backdrop = [];
+    for (let fill of visible) {
+      let table = tables.find((entry) => fill.x + fill.width / 2 > entry.x && fill.x + fill.width / 2 < right3(entry) && fill.y + fill.height / 2 > entry.y && fill.y + fill.height / 2 < bottom(entry));
+      if (table && fill.width <= table.width + 6 && fill.height <= table.height + 6) {
+        usedPaths.add(fill.path);
+        let whole = !1;
+        for (let cell of table.cells) {
+          let x0 = table.xs[cell.column], x1 = table.xs[cell.column + cell.columnSpan], y0 = table.ys[cell.row], y1 = table.ys[cell.row + cell.rowSpan];
+          Math.max(0, Math.min(right3(fill), x1) - Math.max(fill.x, x0)) * Math.max(0, Math.min(bottom(fill), y1) - Math.max(fill.y, y0)) > (x1 - x0) * (y1 - y0) * 0.6 && (cell.shade = fill.color, whole = !0);
+        }
+        if (!whole)
+          for (let cell of table.cells)
+            for (let item of [...cell.items]) inside2(fill, item) && replace(item, divide(item, fill.x - 1, right3(fill) + 1, { shade: fill.color }));
+        continue;
+      }
+      if (fill.width * fill.height > area2 * 0.5) {
+        backdrop.push(fill.path), usedPaths.add(fill.path);
+        continue;
+      }
+      let own = state3.items.filter((item) => inside2(fill, item) || item.base > fill.y && item.base < bottom(fill) + 2 && Math.min(right3(item), right3(fill)) - Math.max(item.x, fill.x) > item.fontSize * 0.5);
+      if (!own.length) continue;
+      let size3 = Math.max(...own.map((item) => item.fontSize)), left = Math.min(...own.map((item) => item.x)), end = Math.max(...own.map(right3)), inLine = state3.items.some((item) => !own.includes(item) && Math.abs(item.base - own[0].base) < 1.5 && (Math.abs(item.x - right3(fill)) < size3 * 1.5 || Math.abs(fill.x - right3(item)) < size3 * 1.5));
+      if (fill.height <= size3 * 1.9 && (inLine || fill.width <= end - left + size3 * 1.2 || own.some((item) => item.x < fill.x - 1 || right3(item) > right3(fill) + 1))) {
+        for (let item of own) replace(item, divide(item, fill.x - 1, right3(fill) + 1, { shade: fill.color }));
+        usedPaths.add(fill.path);
+      } else own.every((item) => item.x >= fill.x - 2 && right3(item) <= right3(fill) + 2) && boxes.push(fill);
+    }
+    for (let path of shapes) {
+      let [x, y, end, low] = path.box, box3 = { x, y, width: end - x, height: low - y, color: path.fill, stroke: path.stroke && { color: path.stroke, width: path.width, dash: path.dash }, path };
+      if (box3.width < 40 || box3.height < 12 || box3.width * box3.height > area2 * 0.5) continue;
+      let points = path.commands.filter(([type]) => type !== "Z").map((command) => command.slice(-2)), edges = points.filter(([a, b]) => Math.min(a - x, end - a, b - y, low - b) < 0.5).length, own = state3.items.filter((item) => inside2(box3, item));
+      own.length && edges === points.length && sum(own.map((item) => item.width * item.fontSize)) > box3.width * box3.height * 0.08 && !(path.fill === null && !path.stroke) && boxes.push(box3);
+    }
+    let framed = [];
+    for (let box3 of boxes.sort((a, b) => a.width * a.height - b.width * b.height)) {
+      let own = state3.items.filter((item) => inside2(box3, item));
+      if (!own.length || boxes.some((other) => other !== box3 && !other.gone && other.width * other.height < box3.width * box3.height && other.x >= box3.x - 1 && right3(other) <= right3(box3) + 1 && other.y >= box3.y - 1 && bottom(other) <= bottom(box3) + 1)) {
+        box3.gone = !0;
+        continue;
+      }
+      let rows = buildLines([...own]);
+      if (rows.length <= 2 && rows.some((line) => fragments(line).length > 2) && !box3.stroke) {
+        for (let item of own) item.rowShade = box3.color;
+        usedPaths.add(box3.path);
+        continue;
+      }
+      usedPaths.add(box3.path);
+      let gone = new Set(own);
+      state3.items = state3.items.filter((item) => !gone.has(item)), framed.push({
+        kind: "table",
+        path: box3.path,
+        x: box3.x,
+        y: box3.y,
+        width: box3.width,
+        height: box3.height,
+        xs: [box3.x, right3(box3)],
+        ys: [box3.y, bottom(box3)],
+        ruled: !0,
+        frame: !0,
+        items: own,
+        cells: [{ row: 0, column: 0, rowSpan: 1, columnSpan: 1, items: own, shade: box3.color, borders: box3.stroke ? { top: box3.stroke, bottom: box3.stroke, left: box3.stroke, right: box3.stroke } : {} }]
+      });
+    }
+    let lines = markAnchors(buildLines(state3.items)), banded = bandTables(state3, lines);
+    if (taken = new Set(banded.flatMap((table) => table.items)), taken.size) {
+      state3.items = state3.items.filter((item) => !taken.has(item)), lines = buildLines(state3.items);
+      for (let table of banded) table.rules.forEach(claim);
+      state3.horizontal = state3.horizontal.filter((rule) => !usedRules.has(rule));
+    }
+    let rules = [], rest = (page2.paths || []).filter((path) => !usedPaths.has(path) && !(path.fill === "FFFFFF" && !path.stroke)), lone = /* @__PURE__ */ new Set();
+    for (let rule of state3.horizontal)
+      if (rule.x1 - rule.x0 > 36 && rule.parts.every((part) => part.path.box[3] - part.path.box[1] <= 3)) {
+        if (rest.filter((path) => !rule.parts.some((part) => part.path === path) && path.box[0] < rule.x1 + 3 && path.box[2] > rule.x0 - 3 && path.box[1] < rule.y + 4 && path.box[3] > rule.y - 4).length) continue;
+        rules.push({ kind: "rule", x: rule.x0, y: rule.y, width: rule.x1 - rule.x0, height: 0.1, color: rule.color, weight: rule.width, dash: rule.dash });
+        for (let part of rule.parts) lone.add(part.path);
+      }
+    let cellPictures = [];
+    pictures = pictures.filter((picture3) => {
+      if (picture3.width < 3 || picture3.height < 3) return !1;
+      let table = [...tables, ...framed].find((entry) => inside2(entry, picture3) && picture3.width <= entry.width + 4 && picture3.height <= entry.height + 4);
+      if (!table) return !0;
+      let column = table.xs.findIndex((edge, index) => index && picture3.x + picture3.width / 2 < edge) - 1, row2 = table.ys.findIndex((edge, index) => index && picture3.y + picture3.height / 2 < edge) - 1, cell = table.cells.find((entry) => entry.row <= row2 && entry.row + entry.rowSpan > row2 && entry.column <= column && entry.column + entry.columnSpan > column);
+      return cell ? ((cell.pictures ||= []).push(picture3), cellPictures.push(picture3), !1) : !0;
+    });
+    let figures = [], behind = backdrop.length ? [{ kind: "figure", x: 0, y: 0, width: page2.width, height: page2.height, paths: backdrop, pictures: [], items: [] }] : [];
+    for (let figure of clusterFigures(rest.filter((path) => !lone.has(path)), pictures, 5)) {
+      if (figure.width < 2 && figure.height < 2 || figure.paths.length === 1 && !figure.pictures.length && [...framed, ...tables.filter((table) => table.frame)].some((box3) => Math.abs(box3.x - figure.x) < 8 && Math.abs(box3.y - figure.y) < 8 && Math.abs(box3.width - figure.width) < 6 && Math.abs(box3.height - figure.height) < 6)) continue;
+      if (figure.paths.length > 1500 || sum(figure.paths.map((path) => path.commands.length)) > 3e4) {
+        context2.warn("reverse.warnings.figureSkipped");
+        continue;
+      }
+      let own = state3.items.filter((item) => inside2(figure, item, figure.paths.length ? 2 : 0)), chars = sum(own.map((item) => item.text.length));
+      if (figure.width * figure.height > area2 * 0.6 || chars > 600) {
+        page2.scanned || behind.push(figure);
+        continue;
+      }
+      if (figure.paths.length >= 6) {
+        let others = lines.map((line) => fragments(line));
+        for (let parts of others)
+          for (let part of parts)
+            !part.items.some((item) => own.includes(item)) && part.text.length <= 10 && (parts.length >= 3 || /^[-+$€£¥]?[\d.,]+%?$/.test(part.text.trim())) && inside2(figure, part, 16) && own.push(...part.items);
+      }
+      if (own.length && figure.paths.length + figure.pictures.length > 0 && (figure.paths.length || chars < 200)) {
+        figure.items = own;
+        let gone = new Set(own);
+        state3.items = state3.items.filter((item) => !gone.has(item));
+        let x = Math.min(figure.x, ...own.map((item) => item.x)), y = Math.min(figure.y, ...own.map((item) => item.top));
+        figure.width = Math.max(right3(figure), ...own.map(right3)) - x, figure.height = Math.max(bottom(figure), ...own.map((item) => item.low)) - y, figure.x = x, figure.y = y, lines = buildLines(state3.items);
+      }
+      figures.push(figure);
+    }
+    for (let figure of [...figures])
+      figure.items.length || ![...tables, ...banded, ...framed, ...figures.filter((other) => other.width * other.height > figure.width * figure.height)].some((other) => {
+        let width2 = Math.min(right3(other), right3(figure)) - Math.max(other.x, figure.x), height2 = Math.min(bottom(other), bottom(figure)) - Math.max(other.y, figure.y);
+        return other !== figure && width2 > 0 && height2 > 0 && width2 * height2 > figure.width * figure.height * 0.5;
+      }) || (figures.splice(figures.indexOf(figure), 1), behind.push(figure));
+    let loose = [];
+    for (let item of turned) {
+      let cell = tables.flatMap((table) => table.cells.map((entry) => ({ entry, box: { x: table.xs[entry.column], y: table.ys[entry.row], width: table.xs[entry.column + entry.columnSpan] - table.xs[entry.column], height: table.ys[entry.row + entry.rowSpan] - table.ys[entry.row] } }))).find(({ box: box3 }) => item.x + item.width / 2 >= box3.x && item.x + item.width / 2 <= right3(box3) && item.y + item.height / 2 >= box3.y && item.y + item.height / 2 <= bottom(box3));
+      cell && !cell.entry.items.length && Math.abs(Math.abs(item.rotation) - 90) < 4 ? (cell.entry.turned ||= []).push(item) : cell ? cell.entry.items.push({ ...item, rotation: 0 }) : loose.push(item);
+    }
+    return { page: page2, original, items: state3.items, lines, tables: [...tables, ...banded, ...framed], figures, behind, rules, turned: loose };
+  }
+  function findGutter(atoms, asTable) {
+    let flow = atoms.filter((atom) => atom.kind === "line");
+    if (flow.length < (asTable ? 6 : 8)) return null;
+    let centres = [];
+    for (let a = 0; a < flow.length; a++)
+      for (let b = a + 1; b < flow.length && b < a + 24; b++) {
+        let [first2, second] = flow[a].x < flow[b].x ? [flow[a], flow[b]] : [flow[b], flow[a]];
+        second.x - right3(first2) >= 6 && second.x - right3(first2) < 260 && first2.y < bottom(second) && second.y < bottom(first2) && centres.push(second.x - 3);
+      }
+    if (centres.length < 3) return null;
+    let counts = /* @__PURE__ */ new Map();
+    for (let value2 of centres) counts.set(Math.round(value2 / 3), (counts.get(Math.round(value2 / 3)) || 0) + 1);
+    let candidates = [...counts].sort((a, b) => b[1] - a[1]).slice(0, 16).map(([key2]) => key2 * 3), ordered = [...atoms].filter((atom) => !(asTable && atom.kind === "rule")).sort((a, b) => a.y - b.y), best = null;
+    for (let centre of candidates) {
+      let isLeft = (atom) => right3(atom) <= centre + 1, isRight = (atom) => atom.x >= centre - 1.5, run2 = [], runs = [run2];
+      for (let atom of ordered)
+        !isLeft(atom) && !isRight(atom) ? (run2 = [], runs.push(run2)) : run2.push(atom);
+      for (let part of runs) {
+        let left = part.filter(isLeft), other = part.filter(isRight);
+        if (left.length < (asTable ? 2 : 3) || other.length < 3) continue;
+        let start = Math.max(Math.min(...left.map((atom) => atom.y)), Math.min(...other.map((atom) => atom.y))), size3 = median(part.filter((atom) => atom.kind === "line").map((atom) => atom.size)) || 10;
+        if (part = part.filter((atom) => bottom(atom) > start + (asTable ? size3 * 0.3 : -size3 * 0.6)), left = part.filter(isLeft), other = part.filter(isRight), !left.length || !other.length) continue;
+        let floor = Math.min(Math.max(...left.map(bottom)), Math.max(...other.map(bottom))), edge = floor;
+        for (let atom of part.filter((entry) => entry.y > floor - size3 * 0.3).sort((a, b) => a.y - b.y)) {
+          if (atom.y - edge > size3 * (asTable ? 0.75 : 3.5)) break;
+          edge = Math.max(edge, bottom(atom));
+        }
+        if (part = part.filter((atom) => atom.y <= edge - size3 * 0.3), left = part.filter(isLeft), other = part.filter(isRight), !left.length || !other.length || Math.min(...other.map((atom) => atom.x)) - Math.max(...left.map(right3)) < Math.max(6, size3 * 0.6) || Math.max(...part.map(bottom)) - Math.min(...part.map((atom) => atom.y)) < size3 * 4 || best && part.length <= best.part.length) continue;
+        let rows = tableLike(left, other);
+        if (asTable) {
+          if (!rows || part.some((atom) => atom.kind !== "line")) continue;
+          let table = wrappedTable(part, atoms, size3);
+          table && (best = { part, table });
+        } else !rows && columnLike(left, other, size3) && (best = { part, left, right: other });
+      }
+    }
+    return best;
+  }
+  function tableLike(left, other) {
+    let read2 = (side) => {
+      let lines = side.filter((atom) => atom.kind === "line").sort((a2, b2) => a2.base - b2.base), steps = lines.slice(1).map((line, index) => line.base - lines[index].base).filter((step) => step > 2), pitch = steps.length ? percentile(steps, 0.25) : 0, blank = 0, restarts = [];
+      for (let index = 1; index < lines.length; index++) {
+        let step = lines[index].base - lines[index - 1].base;
+        step > pitch * 1.75 && (blank += step - pitch, restarts.push(lines[index]));
+      }
+      return { lines, restarts, share: blank / Math.max(1, lines.at(-1)?.base - lines[0]?.base) };
+    }, a = read2(left), b = read2(other);
+    if (!a.lines.length || !b.lines.length) return !1;
+    let [sparse, dense] = a.share > b.share ? [a, b] : [b, a];
+    return sparse.share < 0.2 ? !1 : sparse.restarts.filter((line) => dense.lines.some((next) => Math.abs(next.base - line.base) < 1.2)).length >= Math.max(1, sparse.restarts.length * 0.7) && Math.abs(a.lines[0].base - b.lines[0].base) < a.lines[0].size;
+  }
+  function wrappedTable(part, atoms, size3) {
+    let rows = [];
+    for (let atom of [...part].sort((a, b) => a.base - b.base || a.x - b.x)) {
+      let last = rows.at(-1);
+      last && Math.abs(last.base - atom.base) < size3 * 0.25 ? last.parts.push(atom) : rows.push({ base: atom.base, parts: [atom] });
+    }
+    for (let row2 of rows) row2.parts.sort((a, b) => a.x - b.x);
+    if (rows.filter((row2) => row2.parts[0] && readMarker(row2.parts[0]) && row2.parts[0].text.trim().length <= 4).length > rows.length * 0.3) return null;
+    let top3 = Math.min(...part.map((atom) => atom.y)), low = Math.max(...part.map(bottom)), rules = atoms.filter((atom) => atom.kind === "rule" && atom.y > top3 - size3 && atom.y < low + size3), table = alignedTable(rows, { rules: rules.map((rule) => rule.y), edge: Math.max(...atoms.map(right3)) });
+    if (!table) return null;
+    let near = (y) => {
+      let rule = rules.find((entry) => Math.abs(entry.y - y) < 2);
+      return rule ? { color: rule.color, width: rule.weight, dash: rule.dash } : null;
+    };
+    for (let rule of rules)
+      Math.abs(rule.y - table.ys[0]) < size3 && (table.ys[0] = table.y = Math.min(rule.y, table.ys[0])), Math.abs(rule.y - table.ys.at(-1)) < size3 && (table.ys[table.ys.length - 1] = rule.y);
+    table.height = table.ys.at(-1) - table.y;
+    for (let cell of table.cells) cell.borders = { top: near(table.ys[cell.row]), bottom: near(table.ys[cell.row + 1]), left: null, right: null };
+    return table.used = /* @__PURE__ */ new Set([...part, ...rules]), table;
+  }
+  function columnLike(left, other, size3) {
+    let read2 = (side) => {
+      let lines = side.filter((atom) => atom.kind === "line"), wide = percentile(lines.map((line) => line.width), 0.9);
+      return {
+        lines,
+        wide,
+        full: lines.filter((line) => line.width > wide * 0.75).length / Math.max(1, lines.length),
+        units: median(lines.map((line) => [...line.text].reduce((total, char) => total + (CJK.test(char) ? 2 : 1), 0))),
+        digits: lines.filter((line) => /^[\s\d.,%$()+-]+$/.test(line.text)).length / Math.max(1, lines.length)
+      };
+    }, a = read2(left), b = read2(other);
+    if (a.lines.length < 3 || b.lines.length < 3 || a.digits > 0.4 || b.digits > 0.4) return !1;
+    let prose = (side) => side.full >= 0.5 && side.units >= 16 && side.wide > size3 * 9;
+    return prose(a) && prose(b) ? !0 : Math.min(a.lines.length, b.lines.length) < 4 || a.units < 10 || b.units < 10 ? !1 : a.lines.filter((line) => b.lines.some((next) => Math.abs(next.base - line.base) < 1)).length / Math.min(a.lines.length, b.lines.length) < 0.35;
+  }
+  function regions(atoms, context2, depth = 0) {
+    if (!atoms.length) return [];
+    for (let count2 = 0; count2 < 12; count2++) {
+      let table = findGutter(atoms, !0)?.table;
+      if (!table) break;
+      atoms = [...atoms.filter((atom) => !table.used.has(atom)), cellBlocks(table, context2)];
+    }
+    let found = depth < 6 ? findGutter(atoms, !1) : null;
+    if (!found) return [{ columns: [atoms] }];
+    let inside3 = new Set(found.part), top3 = Math.min(...found.part.map((atom) => atom.y)), low = Math.max(...found.part.map(bottom)), middle = (atom) => atom.y + atom.height / 2, above = atoms.filter((atom) => !inside3.has(atom) && middle(atom) < (top3 + low) / 2), below = atoms.filter((atom) => !inside3.has(atom) && middle(atom) >= (top3 + low) / 2), split = (side) => {
+      let parts = regions(side, context2, depth + 1);
+      return parts.length === 1 ? parts[0].columns : [side];
+    };
+    return [...regions(above, context2, depth + 1), { columns: [...split(found.left), ...split(found.right)] }, ...regions(below, context2, depth + 1)];
+  }
+  function wordWidth(line) {
+    let text5 = line.text.trimStart(), length = 1;
+    if (CJK.test(text5[0])) for (; length < text5.length && CLOSING.test(text5[length]); ) length++;
+    else for (; length < text5.length && !/\s/.test(text5[length]) && !CJK.test(text5[length]); ) length++;
+    let units3 = 0, unit = (char) => CJK.test(char) ? 1 : 0.5;
+    for (let char of text5.slice(0, length)) units3 += unit(char);
+    let total = sum([...text5].map(unit));
+    return sum(line.items.map((item) => item.width)) * units3 / Math.max(1, total);
+  }
+  function paragraphs(lines, bounds3, context2) {
+    let output = [];
+    if (!lines.length) return output;
+    let edge = Math.max(...lines.map(right3)), span = bounds3.right - bounds3.left, follows = (line, next) => next && next.base - line.base < Math.max(line.size * 1.95, (context2.pitch(line.size) || 0) * 1.22), near = lines.filter((line, index) => right3(line) > edge - span * 0.08 && (follows(line, lines[index + 1]) || index && follows(lines[index - 1], line))).length, limit2 = near >= 3 || near >= 2 && edge > bounds3.left + span * 0.75 || edge > bounds3.left + span * 0.92 || bounds3.fixed ? bounds3.fixed ? Math.max(edge, bounds3.right - bounds3.pad) : edge : Math.max(edge, bounds3.right), current = null, start = (line, marker) => {
+      current = { kind: "p", lines: [line], marker, limit: limit2, left: bounds3.left }, marker && (current.textX = markerEnd(line, marker)), output.push(current);
+    };
+    for (let line of lines) {
+      let marker = readMarker(line);
+      if (line.tabbed = fragments(line, 2).length > 1 && !(marker && fragments(line, 2).length === 2 && fragments(line, 2)[0].text.trim() === marker.text), line.leader = LEADER.test(line.text), !current) {
+        start(line, marker);
+        continue;
+      }
+      let previous = current.lines.at(-1), size3 = Math.min(previous.size, line.size), pitch = line.base - previous.base, usual = current.lines.length > 1 ? current.lines[1].base - current.lines[0].base : context2.pitch(line.size), fresh = line.tabbed || previous.tabbed || previous.leader || Math.abs(line.size - previous.size) > size3 * 0.12 || pitch > (usual ? usual * 1.22 + 0.6 : size3 * (CJK.test(line.text) ? 1.95 : 1.7)) || pitch < size3 * 0.6 || wholeBold(previous) !== wholeBold(line) && (wholeBold(previous) ? current.lines.every(wholeBold) : !1) && !line.items[0].bold;
+      if (!fresh) {
+        let centred = Math.abs(line.x + right3(line) - previous.x - right3(previous)) < 3 && Math.abs(line.x - previous.x) > 2, spare = centred ? limit2 - bounds3.left - previous.width : limit2 - right3(previous), mixed = CJK.test(line.text.trimStart()[0]), need = wordWidth(line) + (mixed ? 0 : size3 * 0.25), slack = mixed ? size3 * 0.9 : size3 * 0.3;
+        (need < spare - slack || ENDING.test(previous.text) && spare > size3 * (mixed ? 1.1 : 0.6) && /[。！？]$/.test(previous.text)) && (fresh = !0);
+        let listed = !!current.marker, bodyX = listed ? current.textX : current.lines.length > 1 ? current.lines[1].x : null;
+        if (!fresh && marker) {
+          let sameList = output.some((entry) => entry.marker && Math.abs(entry.lines[0].x - line.x) < 2);
+          (marker.bullet ? !/[-–—*·‧－]/.test(marker.bullet) || sameList : sameList || listed || ENDING.test(previous.text)) && (fresh = !0);
+        }
+        if (!fresh && !centred)
+          if (bodyX == null) {
+            let shift = previous.x - line.x;
+            (shift > size3 * 5 || shift < -size3 * 5) && (fresh = !0);
+          } else (listed ? line.x < current.lines[0].x - size3 * 0.5 || line.x > bodyX + size3 * 1.2 : Math.abs(line.x - bodyX) > size3 * 0.8) && (fresh = !0);
+      }
+      fresh ? start(line, marker) : current.lines.push(line);
+    }
+    for (let paragraph of output) finish(paragraph, bounds3, context2);
+    return output;
+  }
+  function finish(paragraph, bounds3, context2) {
+    let { lines, limit: limit2 } = paragraph, first2 = lines[0], size3 = first2.size, width2 = limit2 - bounds3.left;
+    paragraph.size = size3, paragraph.x = Math.min(...lines.map((line) => line.x)), paragraph.width = Math.max(...lines.map(right3)) - paragraph.x;
+    let steps = lines.slice(1).map((line, index) => line.base - lines[index].base), usual = context2.pitch(size3), tight = lines.some((line) => CJK.test(line.text)) ? 1.45 : 1.2;
+    paragraph.pitch = steps.length ? median(steps) : clamp9(usual || size3 * tight, size3 * 1.1, size3 * 1.8), paragraph.y = first2.base - paragraph.pitch * 0.8, paragraph.height = lines.at(-1).base + paragraph.pitch * 0.2 - paragraph.y, paragraph.text = lines.map((line) => line.text).join(`
+`);
+    let lefts = lines.map((line) => line.x - bounds3.left), rights = lines.map((line) => limit2 - right3(line)), centre = bounds3.left + width2 / 2, middle = (line) => {
+      let own = line.x + line.width / 2;
+      return Math.abs(own - centre) < Math.max(2.5, width2 * 0.012) || Math.abs(own - bounds3.centre) < 2.5;
+    };
+    if (paragraph.align = "left", !paragraph.marker && !first2.tabbed && !first2.leader) {
+      let inset = Math.min(...lefts);
+      lines.every(middle) && (bounds3.fixed ? inset > 3 : inset > Math.max(size3 * 1.2, width2 * 0.05)) && (lines.length === 1 || lines.some((line) => Math.abs(line.x - first2.x) > 1.5) || inset > width2 * 0.15) ? paragraph.align = "center" : rights.every((value2) => value2 < 2.5) && inset > Math.max(size3 * 2, width2 * 0.2) && (lines.length === 1 || Math.max(...lefts) - inset > 2) && (paragraph.align = "right");
+    }
+    if (paragraph.align === "left" && lines.length > 1) {
+      let full = rights.slice(0, -1);
+      full.every((value2) => Math.abs(value2 - full[0]) < 1.6 && value2 < size3 * 1.05) && (paragraph.align = "both");
+    }
+    paragraph.align === "left" || paragraph.align === "both" ? (paragraph.marker ? (paragraph.indent = Math.max(0, paragraph.textX - bounds3.left), paragraph.first = first2.x - paragraph.textX) : lines.length > 1 ? (paragraph.indent = Math.max(0, Math.min(...lines.slice(1).map((line) => line.x)) - bounds3.left), paragraph.first = first2.x - bounds3.left - paragraph.indent, Math.abs(paragraph.first) < size3 * 0.3 && (paragraph.first = 0)) : (paragraph.indent = Math.max(0, first2.x - bounds3.left), paragraph.first = 0, paragraph.single = !0), paragraph.indent < 1 && (paragraph.indent = 0)) : paragraph.indent = paragraph.first = 0;
+  }
+  function tablesIn(lines) {
+    let rows = lines.map((line) => {
+      let marker = readMarker(line), parts = fragments(line);
+      return marker && parts.length > 1 && parts[0].text.trim() === marker.text.trim() && (parts = [makeLine([...parts[0].items, ...parts[1].items]), ...parts.slice(2)]), { line, parts, base: line.base };
+    }), tables = [];
+    for (let from = 0; from < rows.length; ) {
+      if (rows[from].parts.length < 2) {
+        from++;
+        continue;
+      }
+      let best = null, columns = bands(rows[from].parts);
+      for (let to = from + 1; to < rows.length; to++) {
+        let row2 = rows[to], pitch = row2.base - rows[to - 1].base;
+        if (pitch > Math.max(row2.line.size * 4.2, 40)) break;
+        let joined = bands([...columns.map((column) => ({ x: column.x, width: column.end - column.x })), ...row2.parts]);
+        if (joined.length < 2 || narrowGap(joined, row2.line.size) || row2.parts.length === 1 && (pitch > row2.line.size * 1.9 || row2.parts[0].x < columns[0].end) && !(row2.parts[0].x < columns[0].end && rows[to + 1]?.parts.length > 1 && row2.parts[0].width < 160))
+          break;
+        if (columns = joined, row2.parts.length > 1 || row2.parts[0].x > columns[0].end) {
+          let table = alignedTable(rows.slice(from, to + 1));
+          table && (best = { table, to });
+        }
+      }
+      best ? (best.table.lines = new Set(rows.slice(from, best.to + 1).map((row2) => row2.line)), tables.push(best.table), from = best.to + 1) : from++;
+    }
+    return tables;
+  }
+  function cellBlocks(table, context2) {
+    let cells = table.cells, pads = cells.filter((cell) => cell.items.length).map((cell) => Math.min(...cell.items.map((item) => item.x)) - table.xs[cell.column]);
+    table.padding = clamp9(Math.min(...pads, 5.4), 0, 8);
+    for (let cell of cells) {
+      let left = table.xs[cell.column], end = table.xs[cell.column + cell.columnSpan], top3 = table.ys[cell.row], low = table.ys[cell.row + cell.rowSpan], bounds3 = { left: left + table.padding, right: end, pad: table.padding, fixed: !0, centre: (left + end) / 2 }, lines = buildLines(cell.items);
+      cell.blocks = paragraphs(lines, bounds3, context2);
+      for (let picture3 of cell.pictures || []) cell.blocks.push({ kind: "figure", paths: [], pictures: [picture3], items: [], x: picture3.x, y: picture3.y, width: picture3.width, height: picture3.height, align: Math.abs(picture3.x + picture3.width / 2 - (left + end) / 2) < 4 ? "center" : "left" });
+      if (cell.blocks.push(...(cell.figures || []).map((figure) => ({ ...figure, align: "left" }))), cell.blocks.sort((a, b) => a.y - b.y), cell.turned?.length) {
+        let clockwise = cell.turned[0].rotation > 0;
+        cell.direction = clockwise ? "tbRl" : "btLr", cell.turned.sort((a, b) => clockwise ? b.x + b.width / 2 - a.x - a.width / 2 : a.x + a.width / 2 - b.x - b.width / 2);
+        for (let item of cell.turned) {
+          let paragraph = { kind: "p", lines: [makeLine([{ ...item, rotation: 0 }])], limit: end, left };
+          finish(paragraph, bounds3, context2), paragraph.align = "center", cell.blocks.push(paragraph);
+        }
+      }
+      if (cell.blocks.length) {
+        let ink2 = [Math.min(...cell.blocks.map((block2) => block2.kind === "p" ? block2.lines[0].y : block2.y)), Math.max(...cell.blocks.map((block2) => block2.kind === "p" ? bottom(block2.lines.at(-1)) : bottom(block2)))], above = ink2[0] - top3, under = low - ink2[1];
+        cell.valign = low - top3 > ink2[1] - ink2[0] + 6 && Math.abs(above - under) < Math.max(3, (above + under) * 0.2) ? "center" : above > under + 6 ? "bottom" : "top", table.frame && (cell.valign = "center");
+      }
+      let shade = cell.shade || cell.items.find((item) => item.rowShade)?.rowShade;
+      shade && (cell.shade = shade);
+    }
+    return alignColumns(table), table;
+  }
+  function alignColumns(table) {
+    let gaps = [];
+    for (let cell of table.cells) for (let block2 of cell.blocks) block2.kind === "p" && gaps.push(table.xs[cell.column + cell.columnSpan] - right3(block2));
+    if (table.paddingRight = clamp9(Math.min(...gaps, table.padding) - 0.4, 0, table.padding), !table.frame)
+      for (let column = 0; column < table.xs.length - 1; column++) {
+        let cells = table.cells.filter((cell) => cell.column === column && cell.columnSpan === 1 && cell.blocks.length === 1 && cell.blocks[0].kind === "p" && cell.blocks[0].lines.length === 1 && !cell.blocks[0].marker), left = table.xs[column], end = table.xs[column + 1], body = cells.filter((cell) => cell.row > 0);
+        if (body.length < 3) continue;
+        let blocks2 = body.map((cell) => cell.blocks[0]), share = (read2) => {
+          let values = blocks2.map(read2), middle = median(values);
+          return values.filter((value2) => Math.abs(value2 - middle) < 1.2).length / values.length;
+        }, sides = { left: share((block2) => block2.x), right: share(right3), center: share((block2) => block2.x + block2.width / 2) }, middles = median(blocks2.map((block2) => block2.x + block2.width / 2)), align3 = sides.left >= 0.8 ? "left" : sides.right >= 0.8 ? "right" : sides.center >= 0.8 && Math.abs(middles - (left + end) / 2) < (end - left) * 0.1 ? "center" : null;
+        if (align3) {
+          align3 === "left" && sides.right >= 0.95 && left + table.padding + 6 < median(blocks2.map((block2) => block2.x)) && end - median(blocks2.map(right3)) < table.padding + 1.5 && (align3 = "right");
+          for (let block2 of blocks2)
+            block2.align = align3, block2.indent = align3 === "left" ? Math.max(0, block2.x - left - table.padding) : 0, block2.first = 0, align3 === "right" && (block2.after = Math.max(0, end - right3(block2) - table.paddingRight));
+        }
+      }
+  }
+  function framePath(table) {
+    let [cell] = table.cells, edge = cell.borders.top || cell.borders.left, [x, y, end, low] = [table.x, table.y, right3(table), bottom(table)];
+    return { commands: [["M", x, y], ["L", end, y], ["L", end, low], ["L", x, low], ["Z"]], box: [x, y, end, low], fill: cell.shade || null, stroke: edge?.color || null, width: edge?.width || 0, dash: edge?.dash, order: 0 };
+  }
+  function sideBySide(blocks2, lines, context2) {
+    let loose = blocks2.filter((block2) => block2.kind === "figure" && !block2.items.length || block2.kind === "table" && block2.frame).sort((a, b) => a.x - b.x), used = /* @__PURE__ */ new Set(), rows = [];
+    for (let first2 of loose) {
+      if (used.has(first2)) continue;
+      let row2 = [first2];
+      for (let next of loose) {
+        if (next === first2 || used.has(next)) continue;
+        let last = row2.at(-1), shared = Math.min(bottom(last), bottom(next)) - Math.max(last.y, next.y);
+        next.x >= right3(last) - 1 && shared > Math.min(last.height, next.height) * 0.5 && Math.min(last.height, next.height) > 14 && row2.push(next);
+      }
+      if (row2.length < 2) continue;
+      let top3 = Math.min(...row2.map((block2) => block2.y)), low = Math.max(...row2.map(bottom));
+      if ([...blocks2.filter((block2) => !row2.includes(block2)), ...lines].some((block2) => block2.y + block2.height / 2 > top3 && block2.y + block2.height / 2 < low)) continue;
+      row2.forEach((block2) => used.add(block2));
+      let xs = [row2[0].x], cells = [];
+      row2.forEach((block2, index) => {
+        index && block2.x - xs.at(-1) > 2 && (cells.push({ row: 0, column: xs.length - 1, rowSpan: 1, columnSpan: 1, items: [], borders: {} }), xs.push(block2.x));
+        let own = block2.kind === "table" ? { ...block2.cells[0], figures: [] } : { items: [], borders: {}, figures: [block2] };
+        cells.push({ ...own, row: 0, column: xs.length - 1, rowSpan: 1, columnSpan: 1 }), xs.push(Math.max(right3(block2), xs.at(-1) + 4));
+      });
+      let table = cellBlocks({ kind: "table", x: xs[0], y: top3, width: xs.at(-1) - xs[0], height: low - top3, xs, ys: [top3, low], cells, ruled: !0, items: cells.flatMap((cell) => cell.items) }, context2);
+      table.padding = Math.min(table.padding, row2.some((block2) => block2.kind === "figure") ? 0 : table.padding), table.paddingRight = 0, rows.push(table);
+    }
+    let kept = blocks2.filter((block2) => !used.has(block2));
+    return [...kept.map((block2) => {
+      if (!(block2.kind === "table" && block2.frame)) return block2;
+      let neighbours = [...kept.filter((other) => other !== block2 && other.kind === "table"), ...lines].filter((other) => (other.x >= right3(block2) - 1 || right3(other) <= block2.x + 1) && Math.min(bottom(other), bottom(block2)) - Math.max(other.y, block2.y) > Math.min(other.height, block2.height) * 0.4);
+      return neighbours.length && block2.items.length < 12 ? { kind: "figure", x: block2.x, y: block2.y, width: block2.width, height: block2.height, paths: [block2.path || framePath(block2)], pictures: [], items: block2.items, float: neighbours.some((other) => other.kind === "table") } : block2;
+    }), ...rows];
+  }
+  function regionBlocks(atoms, bounds3, context2) {
+    let lines = atoms.filter((atom) => atom.kind === "line"), solid = atoms.filter((atom) => atom.kind !== "line");
+    lines = buildLines(lines.flatMap((line) => line.items));
+    let found = tablesIn(lines).map((table) => cellBlocks(table, context2)), used = new Set(found.flatMap((table) => [...table.lines]));
+    lines = lines.filter((line) => !used.has(line));
+    let blocks2 = sideBySide([...solid, ...found], lines, context2), floats = blocks2.filter((block2) => block2.kind === "figure" && !block2.float && lines.some((line) => line.base > block2.y && line.base - line.size * 0.5 < bottom(block2) && (line.x >= right3(block2) - 1 || right3(line) <= block2.x + 1 || block2.height < line.size * 2.2 && line.items.every((item) => item.x >= right3(block2) - 1 || right3(item) <= block2.x + 1)) && line.width > line.size)), beside = /* @__PURE__ */ new Map();
+    for (let float2 of floats) {
+      let own = lines.filter((line) => !beside.has(line) && line.base > float2.y && line.base - line.size * 0.5 < bottom(float2));
+      if (float2.height < own[0]?.size * 2.2 && own.length === 1) {
+        let line = own[0];
+        float2.inline = !0, line.items.push({ figure: float2, text: "", x: float2.x, width: float2.width, fontSize: line.size, base: line.base, top: line.y, low: bottom(line), bold: line.items[0].bold, color: "000000" }), line.items.sort((a, b) => a.x - b.x), line.x = Math.min(line.x, float2.x), line.width = Math.max(line.width, right3(float2) - line.x);
+        continue;
+      }
+      let after = own.every((line) => line.x >= right3(float2) - 1), ahead = own.every((line) => right3(line) <= float2.x + 1);
+      if (after || ahead) {
+        let edge2 = Math.min(...own.map((line) => line.x));
+        for (let at = lines.indexOf(own.at(-1)) + 1; at > 0 && at < lines.length; at++) {
+          let line = lines[at];
+          if (line.base - own.at(-1).base > line.size * 2 || (after ? line.x < right3(float2) - 1 || Math.abs(line.x - edge2) > line.size * 3 : right3(line) > float2.x + 1) || cutsBetween(blocks2, own.at(-1), line)) break;
+          own.push(line);
+        }
+        if (own.at(-1).base > bottom(float2) + own[0].size * 1.2 && !own.some((line) => beside.has(line))) {
+          let last = own.at(-1), top3 = Math.min(float2.y, own[0].y), low = Math.max(bottom(float2), bottom(last)), far = after ? Math.max(bounds3.right, ...own.map(right3)) : right3(float2) + 4, near = after ? Math.min(bounds3.left, float2.x) : Math.min(bounds3.left, edge2), middle = after ? Math.max(right3(float2) + 1, edge2 - 5.4) : Math.max(...own.map(right3)) + 1, cell = (column, extra) => ({ row: 0, column, rowSpan: 1, columnSpan: 1, items: [], borders: {}, ...extra }), picture3 = cell(after ? 0 : 1, { figures: [float2] }), text5 = cell(after ? 1 : 0, { items: own.flatMap((line) => line.items) }), table = cellBlocks({ kind: "table", x: near, y: top3, width: far - near, height: low - top3, xs: [near, middle, far], ys: [top3, low], cells: after ? [picture3, text5] : [text5, picture3], ruled: !1, items: text5.items }, context2);
+          blocks2.splice(blocks2.indexOf(float2), 1, table);
+          let gone = new Set(own);
+          lines = lines.filter((line) => !gone.has(line));
+          continue;
+        }
+      }
+      float2.float = !0;
+      for (let line of own) beside.set(line, float2);
+    }
+    let cuts = blocks2.filter((block2) => !block2.inline && !block2.float).sort((a, b) => a.y - b.y), groups2 = [], current = [], float = null, cut = 0;
+    for (let line of lines) {
+      let moved = !1;
+      for (; cut < cuts.length && cuts[cut].y + cuts[cut].height / 2 < line.base - line.size * 0.3; )
+        cut++, moved = !0;
+      current.length && (moved || (beside.get(line) || null) !== float) && (groups2.push({ lines: current, float }), current = []), float = beside.get(line) || null, current.push(line);
+    }
+    current.length && groups2.push({ lines: current, float });
+    let plain2 = lines.filter((line) => !beside.has(line)), edge = plain2.length ? Math.max(...plain2.map(right3)) : bounds3.right;
+    for (let group3 of groups2) {
+      let area2 = { ...bounds3, seen: edge };
+      group3.float ? area2 = group3.lines.filter((line) => line.x >= right3(group3.float) - 1).length > group3.lines.length / 2 ? { ...bounds3, left: Math.min(...group3.lines.map((line) => line.x)), centre: -1 } : { ...bounds3, right: group3.float.x, centre: -1 } : plain2.filter((line) => right3(line) > edge - (bounds3.right - bounds3.left) * 0.08).length >= 3 && (area2 = { ...area2, right: edge, fixed: !0, pad: 0 }), blocks2.push(...paragraphs(group3.lines, area2, context2));
+    }
+    return blocks2.filter((block2) => !block2.inline).sort((a, b) => a.y - b.y || a.x - b.x);
+  }
+  function textIn(block2) {
+    return block2.kind === "p" ? sum(block2.lines.flatMap((line) => line.items.map((item) => solidLength(item.text) + (item.figure ? textIn(item.figure) : 0)))) : block2.kind === "figure" ? sum(block2.items.map((item) => solidLength(item.text))) : block2.kind === "table" ? sum(block2.cells.flatMap((cell) => (cell.blocks || []).map(textIn))) : 0;
+  }
+  function keepAllText(entry, parts, bounds3, context2) {
+    let turnedCells = sum(entry.tables.flatMap((table) => table.cells.flatMap((cell) => (cell.turned || []).map((item) => solidLength(item.text))))), expected = sum(entry.original.map((item) => solidLength(item.text))) + turnedCells;
+    if (sum(parts.flatMap((part) => part.columns.flatMap((column) => column.blocks.map(textIn)))) + sum(entry.behind.map(textIn)) >= expected) return parts;
+    let items = [...entry.original, ...entry.tables.flatMap((table) => table.cells.flatMap((cell) => (cell.turned || []).map((item) => ({ ...item, rotation: 0 }))))];
+    return [{ columns: [{ ...bounds3, blocks: [...paragraphs(buildLines(items), bounds3, context2), ...entry.figures.filter((figure) => figure.pictures.length).map((figure) => ({ ...figure, items: [], float: !1, inline: !1 }))].sort((a, b) => a.y - b.y) }] }];
+  }
+  function findFurniture(pages, context2) {
+    let result = { map: /* @__PURE__ */ new Map(), header: null, footer: null };
+    if (pages.length < 2) return result;
+    let inOrder = pages.every((page2, index) => (page2.number ?? index + 1) === (pages[0].number ?? 1) + index), allLines = new Map(pages.map((page2) => [page2, buildLines(prepare2(page2.items || []).filter((item) => Math.abs(item.rotation || 0) <= 3))]));
+    for (let zone of ["header", "footer"]) {
+      let groups2 = /* @__PURE__ */ new Map();
+      pages.forEach((page2, index) => {
+        let lines2 = allLines.get(page2), limit2 = page2.height * 0.11, own2 = lines2.filter((line) => zone === "header" ? bottom(line) < limit2 : line.y > page2.height - limit2);
+        for (let line of own2) {
+          let key2 = Math.round(line.base / 4) + "|" + line.text.replace(/\d+/g, "#");
+          for (let near of [0, 1, -1]) {
+            let probe = Math.round(line.base / 4) + near + "|" + line.text.replace(/\d+/g, "#");
+            if (near && !groups2.has(probe)) continue;
+            let group3 = groups2.get(probe) || [];
+            groups2.has(probe) || groups2.set(near ? probe : key2, group3), group3.push({ page: page2, index, line });
+            break;
+          }
+        }
+      });
+      let kept = [];
+      for (let group3 of groups2.values()) {
+        if (new Set(group3.map((entry) => entry.index)).size < Math.max(2, Math.ceil(pages.length * 0.6))) continue;
+        let digits = group3.map((entry) => (entry.line.text.match(/\d+/g) || []).map(Number)), roles = digits[0].map((_, at) => {
+          let values = digits.map((list) => list[at]);
+          if (values.every((value2) => value2 === values[0])) return "fixed";
+          let offset2 = values[0] - (group3[0].page.number ?? group3[0].index + 1);
+          return inOrder && values.every((value2, row2) => value2 - (group3[row2].page.number ?? group3[row2].index + 1) === offset2) ? { offset: offset2 } : null;
+        });
+        if (roles.some((role) => role === null) || roles.filter((role) => role?.offset != null).length > 1) continue;
+        let offset = roles.find((role) => role?.offset != null)?.offset;
+        kept.push({ group: group3, roles, offset });
+      }
+      let own = new Set(kept.flatMap(({ group: group3 }) => group3.map((entry) => entry.line))), apart = kept.slice().sort((a, b) => zone === "header" ? b.group[0].line.base - a.group[0].line.base : a.group[0].line.base - b.group[0].line.base)[0];
+      if (!apart || kept.length > 4 || apart.group.filter(({ page: page2, line }) => allLines.get(page2).some((other) => !own.has(other) && Math.abs(other.base - line.base) > 1 && (zone === "header" ? other.base > line.base && other.base - line.base < line.size * 2 : other.base < line.base && line.base - other.base < line.size * 2))).length > apart.group.length * 0.3) continue;
+      let lines = kept.map(({ group: group3, roles, offset }) => ({ line: group3[0].line, roles, offset, first: group3[0].page.number ?? group3[0].index + 1, onFirst: group3.some((entry) => entry.index === 0) })).sort((a, b) => a.line.base - b.line.base);
+      result[zone] = lines;
+      for (let { group: group3 } of kept)
+        for (let { page: page2, line } of group3) {
+          let set = result.map.get(page2) || /* @__PURE__ */ new Set();
+          for (let item of line.items) set.add(item.text + "|" + Math.round(item.x) + "|" + Math.round(item.base));
+          result.map.set(page2, set);
+        }
+    }
+    return context2.furniture = result.map, result;
+  }
+  function statistics(pages) {
+    let sizes = /* @__PURE__ */ new Map(), steps = /* @__PURE__ */ new Map();
+    for (let page2 of pages) {
+      let lines = buildLines(prepare2(page2.items || []).filter((item) => Math.abs(item.rotation || 0) <= 3).map((item) => ({ ...item })));
+      lines.forEach((line, index) => {
+        let key2 = Math.round(line.size * 2) / 2;
+        sizes.set(key2, (sizes.get(key2) || 0) + line.text.length);
+        for (let next = index + 1; next < lines.length && next < index + 5; next++) {
+          let other = lines[next];
+          if (Math.abs(other.size - line.size) > 0.3 || other.x > right3(line) || right3(other) < line.x) continue;
+          let step = other.base - line.base;
+          if (!(step < line.size * 0.9)) {
+            if (step < line.size * 2.4) {
+              let list = steps.get(key2) || [];
+              list.push(step), steps.set(key2, list);
+            }
+            break;
+          }
+        }
+      });
+    }
+    let body = [...sizes].sort((a, b) => b[1] - a[1])[0]?.[0] || 11, cache = /* @__PURE__ */ new Map();
+    return { body, pitch: (size3) => {
+      let key2 = Math.round(size3 * 2) / 2;
+      if (cache.has(key2)) return cache.get(key2);
+      let list = steps.get(key2) || [], votes = /* @__PURE__ */ new Map();
+      for (let step of list) votes.set(Math.round(step * 2), (votes.get(Math.round(step * 2)) || 0) + 1);
+      let top3 = [...votes].sort((a, b) => b[1] - a[1] || a[0] - b[0])[0], value2 = top3 && (top3[1] >= 2 || list.length === 1 && top3[0] / 2 < size3 * 1.7) ? top3[0] / 2 : null;
+      return cache.set(key2, value2), value2;
+    } };
+  }
+  function assignHeadings(paragraphList, body) {
+    let candidates = [];
+    for (let paragraph of paragraphList) {
+      let text5 = paragraph.text.replace(/\n/g, " ").trim(), length = [...text5].reduce((total, char) => total + (CJK.test(char) ? 2 : 1), 0);
+      if (length < 2 || length > 160 || paragraph.lines.length > 3 || !/[\p{L}\p{N}]/u.test(text5) || paragraph.lines.some((line) => line.tabbed || line.leader) || paragraph.marker?.bullet || /[。；;，,]$/.test(text5) || /^[\d\s.,%$€£¥:/-]+$/.test(text5)) continue;
+      let ratio = paragraph.size / body, bold = paragraph.lines.every(wholeBold);
+      ratio >= 1.14 ? candidates.push({ paragraph, rank: Math.round(paragraph.size * 2) / 2 }) : bold && ratio >= 0.97 && length <= 80 && paragraph.lines.length === 1 && !/[.:：]$/.test(text5) && candidates.push({ paragraph, rank: 0 });
+    }
+    for (let index = candidates.length - 1; index >= 0; index--) {
+      let { paragraph, rank: rank2 } = candidates[index], at = paragraphList.indexOf(paragraph), next = paragraphList[at + 1], previous = paragraphList[at - 1], alike = (other) => other && Math.abs(other.size - paragraph.size) < 0.3 && other.lines.every(wholeBold) === paragraph.lines.every(wholeBold), bodyLike = (other) => alike(other) && (other.lines.length > 3 || other.marker || paragraph.marker && other.marker);
+      (bodyLike(next) || rank2 && bodyLike(previous) && paragraph.marker || alike(next) && alike(previous) || paragraph.marker && alike(next) && next.marker) && (candidates[index].drop = !0);
+    }
+    if (candidates.splice(0, candidates.length, ...candidates.filter((entry) => !entry.drop)), !candidates.length || candidates.length > Math.max(3, paragraphList.length * 0.5)) return;
+    let ranks = [...new Set(candidates.map((entry) => entry.rank))].sort((a, b) => b - a);
+    for (let { paragraph, rank: rank2 } of candidates) paragraph.heading = Math.min(4, ranks.indexOf(rank2) + 1);
+  }
+  function assignLists(paragraphList) {
+    let definitions = [], open3 = [];
+    for (let paragraph of paragraphList) {
+      let marker = paragraph.marker;
+      if (!marker || paragraph.heading) {
+        paragraph.heading && (open3 = []);
+        continue;
+      }
+      let x = paragraph.lines[0].x;
+      if (marker.bullet) {
+        let key3 = "bullet" + marker.bullet, definition2 = definitions.find((entry) => entry.key === key3 && Math.abs(entry.x - x) < 3 && Math.abs(entry.textX - paragraph.textX) < 3);
+        definition2 || definitions.push(definition2 = { key: key3, x, textX: paragraph.textX, format: "bullet", pattern: marker.bullet, start: 1, members: [] }), definition2.members.push(paragraph);
+        continue;
+      }
+      if (!marker.format || !(marker.value > 0)) continue;
+      open3 = open3.filter((entry) => entry.x <= x + 3);
+      let key2 = marker.format + marker.pattern, definition = open3.find((entry) => entry.key === key2 && Math.abs(entry.x - x) < 3 && entry.next === marker.value);
+      definition || (definition = { key: key2, x, format: marker.format, pattern: marker.pattern, start: marker.value, next: marker.value, members: [] }, definitions.push(definition), open3 = open3.filter((entry) => Math.abs(entry.x - x) >= 3), open3.push(definition)), definition.members.push(paragraph), definition.next++;
+    }
+    let lists = definitions.filter((definition) => definition.format === "bullet" || definition.members.length > 1);
+    return lists.forEach((definition, index) => {
+      for (let paragraph of definition.members) paragraph.list = index + 1;
+    }), lists.map(({ format: format2, pattern: pattern2, start }) => ({ format: format2, pattern: pattern2, start }));
+  }
+  function tableTwin(first2, second) {
+    if (first2.xs.length === second.xs.length && !first2.ruled && !second.ruled) {
+      let other = columnStarts(second);
+      return columnStarts(first2).every((x, index) => x === null || other[index] === null || Math.abs(x - other[index]) < 3);
+    }
+    return first2.xs.length === second.xs.length && first2.ruled === second.ruled && !first2.frame && !second.frame && first2.xs.every((x, index) => Math.abs(x - second.xs[index]) < 4);
+  }
+  function appendTable(first2, second) {
+    let offset = first2.ys.length - 1, shift = first2.ys.at(-1) - second.ys[0], rowText = (table, row2) => table.cells.filter((cell) => cell.row === row2).sort((a, b) => a.column - b.column).map((cell) => cell.blocks.map((block2) => block2.text || "").join("|")).join("¦"), skip = 0;
+    rowText(first2, 0).replace(/[¦|]/g, "") && rowText(first2, 0) === rowText(second, 0) && first2.ys.length > 2 && second.ys.length > 2 && !second.cells.some((cell) => cell.row === 0 && cell.rowSpan > 1) && (skip = 1, first2.headerRows = 1);
+    let cells = second.cells.filter((cell) => cell.row >= skip).map((cell) => ({ ...cell, row: cell.row + offset - skip })), lead = cells.filter((cell) => cell.row === offset).flatMap((cell) => cell.blocks).find((block2) => block2.kind === "p");
+    lead && (lead.pageStart = !0), first2.cells.push(...cells), first2.ys.push(...second.ys.slice(1 + skip).map((y) => y + shift - (second.ys[skip] - second.ys[0]))), first2.height = first2.ys.at(-1) - first2.ys[0];
+  }
+  function continues(first2, second) {
+    if (first2?.kind !== "p" || second?.kind !== "p" || first2.heading || second.heading || second.marker) return !1;
+    let last = first2.lines.at(-1), next = second.lines[0];
+    if (last.tabbed || next.tabbed || last.leader || Math.abs(first2.size - second.size) > 0.4 || first2.align === "center" || second.align === "center" || first2.align === "right" || second.align === "right" || last.items.at(-1).bold !== next.items[0].bold && wholeBold(last) !== wholeBold(next)) return !1;
+    let spare = first2.limit - right3(last), mixed = CJK.test(next.text.trimStart()[0]);
+    if (wordWidth(next) < spare - first2.size * (mixed ? 0.9 : 0.3) || /[。！？]["”’」』）)]*$/.test(last.text) || /[.!?]["”’)]*$/.test(last.text) && !/^[a-z]/.test(next.text)) return !1;
+    let offset = next.x - second.left, body = second.lines[1] ? second.lines[1].x - second.left : first2.lines[1] ? first2.indent : 0;
+    return offset - body < first2.size * 0.8;
+  }
+  function joinParagraph(first2, second) {
+    if (second.lines[0].pageStart = !!second.pageStart, first2.lines.length === 1 && second.lines.length > 1 && first2.single) {
+      let offset = second.indent;
+      first2.first = first2.indent - offset, first2.indent = offset, first2.single = !1;
+    }
+    first2.lines.push(...second.lines), first2.text += `
+` + second.text, first2.height += second.height, (second.align === "both" || first2.align === "both") && (first2.align = "both");
+  }
+  function layOnSide(page2) {
+    let items = (page2.items || []).filter((item) => Math.abs(item.rotation || 0) <= 3);
+    if (items.length < 8 && !items.some((item) => item.vertical)) return page2;
+    let single = items.filter((item) => item.vertical || [...item.text.trim()].length === 1 && CJK.test(item.text));
+    if (single.length < items.length * 0.8) return page2;
+    let sorted = [...single].sort((a, b) => a.x - b.x || a.y - b.y), stacked = sorted.filter((item, index) => {
+      let next = sorted[index + 1];
+      return item.vertical || next && Math.abs(next.x - item.x) < 1.5 && next.y - item.y > item.fontSize * 0.7 && next.y - item.y < item.fontSize * 1.6;
+    }).length, beside = sorted.filter((item) => !item.vertical && sorted.some((next) => next !== item && Math.abs(next.y - item.y) < 1 && next.x - right3(item) > -1 && next.x - right3(item) < item.fontSize * 0.35)).length;
+    return stacked < single.length * 0.7 || beside > stacked * 0.5 ? page2 : {
+      ...page2,
+      width: page2.height,
+      height: page2.width,
+      upright: page2,
+      paths: [],
+      images: [],
+      items: items.map((item) => {
+        let box3 = item.vertical && item.visualBounds || item, size3 = item.fontSize, length = item.vertical ? Math.max(box3.height, size3) : size3, base2 = page2.width - box3.x - box3.width / 2 + size3 * 0.35;
+        return { ...item, x: box3.y, y: base2 - size3 * 0.8, width: length, height: size3, charX: null, baseline: [box3.y, base2], rotation: 0, spaceBefore: !1 };
+      })
+    };
+  }
+  function layoutDocument(pagesIn) {
+    let source = pagesIn.map(layOnSide), warnings2 = /* @__PURE__ */ new Set(), context2 = { warn: (key2) => warnings2.add(key2), ...statistics(source) }, furniture = findFurniture(source, context2), analysed = source.map((page2) => analysePage(page2, context2)), frames = /* @__PURE__ */ new Map();
+    for (let entry of analysed) {
+      let key2 = Math.round(entry.page.width) + "x" + Math.round(entry.page.height);
+      entry.frame = frames.get(key2) || { left: 1 / 0, right: -1 / 0, top: 1 / 0, bottom: -1 / 0, count: 0 }, frames.set(key2, entry.frame);
+      let wide = (block2) => block2.width > entry.page.width * 0.94, solids = [...entry.tables, ...entry.figures, ...entry.rules].filter((block2) => !wide(block2)), text5 = entry.lines;
+      for (let block2 of [...text5, ...solids])
+        entry.frame.left = Math.min(entry.frame.left, block2.x), entry.frame.right = Math.max(entry.frame.right, right3(block2));
+      for (let block2 of [...text5, ...entry.tables, ...entry.figures])
+        entry.frame.top = Math.min(entry.frame.top, block2.y), entry.frame.bottom = Math.max(entry.frame.bottom, bottom(block2));
+      entry.frame.count++;
+    }
+    for (let { page: page2, frame: frame4, lines } of analysed) frame4.full = (frame4.full || 0) + lines.filter((line) => right3(line) > frame4.right - page2.width * 0.05 && line.width > page2.width * 0.35).length;
+    let pages = [];
+    for (let entry of analysed) {
+      let { page: page2, frame: frame4 } = entry, left = Number.isFinite(frame4.left) ? clamp9(frame4.left, 0, page2.width * 0.4) : 72, mirrored = page2.width - Math.max(18, left), end = clamp9(frame4.full >= 3 ? frame4.right : Math.max(frame4.right, Math.min(mirrored, page2.width - 36)), left + 72, page2.width), bounds3 = { left, right: end, centre: page2.width / 2 };
+      entry.bounds = bounds3;
+      for (let table of entry.tables) cellBlocks(table, context2);
+      let atoms = [...entry.lines.flatMap((line) => fragments(line)), ...entry.tables, ...entry.figures, ...entry.rules], found = regions(atoms, context2), carried = pages.at(-1)?.parts.at(-1)?.columns;
+      if (carried?.length > 1 && found[0]?.columns.length === 1) {
+        let own = found[0].columns[0], filed = carried.map((column) => own.filter((atom) => atom.x >= column.left - 4 && right3(atom) <= column.right + 6));
+        sum(filed.map((list) => list.length)) === own.length && own.length > 2 && own.every((atom) => atom.kind !== "table") && median(filed[0].map((atom) => atom.width)) > (carried[0].right - carried[0].left) * 0.6 && (found[0] = { columns: filed, carried });
+      }
+      let shaped = found.map((region2) => {
+        if (region2.carried)
+          return { columns: region2.columns.map((list, index) => {
+            let { left: from, right: to } = region2.carried[index], own = { left: from, right: to, centre: (from + to) / 2 };
+            return { ...own, blocks: regionBlocks(list, own, context2) };
+          }) };
+        if (region2.columns.length === 1) return { columns: [{ ...bounds3, blocks: regionBlocks(region2.columns[0], bounds3, context2) }] };
+        let edges = region2.columns.map((list) => [Math.min(...list.map((atom) => atom.x)), Math.max(...list.map(right3))]);
+        return {
+          columns: region2.columns.map((list, index) => {
+            let own = { left: index ? edges[index][0] : Math.min(left, edges[index][0]), right: index === edges.length - 1 ? Math.max(edges[index][1], Math.min(end, edges[index][1] + 12)) : edges[index][1] };
+            return own.centre = (own.left + own.right) / 2, { ...own, blocks: regionBlocks(list, own, context2) };
+          })
+        };
+      }), parts = keepAllText(entry, shaped, bounds3, context2);
+      parts !== shaped && (context2.fallbacks = (context2.fallbacks || 0) + 1);
+      let extras = entry.turned.length ? [{ kind: "figure", x: 0, y: 0, width: page2.width, height: page2.height, paths: [], pictures: [], items: entry.turned, note: !0 }] : [], upright = page2.upright && (page2.upright.paths?.length || page2.upright.images?.length) ? [{ kind: "figure", x: 0, y: 0, width: page2.height, height: page2.width, paths: page2.upright.paths || [], pictures: page2.upright.images || [], items: [] }] : [];
+      pages.push({ page: page2, parts, bounds: bounds3, behind: [...entry.behind, ...extras, ...upright], frame: frame4 });
+    }
+    let words3 = /* @__PURE__ */ new Set();
+    for (let { page: page2 } of pages) for (let item of page2.items || []) for (let word3 of String(item.text).toLowerCase().match(/[a-z]+/g) || []) words3.add(word3);
+    let texts = pages.flatMap((entry) => entry.parts.flatMap((part) => part.columns.flatMap((column) => column.blocks))).filter((block2) => block2.kind === "p");
+    assignHeadings(texts, context2.body);
+    let indents = clusterCount(texts.filter((block2) => block2.lines.length > 1 && !block2.marker && block2.first > block2.size * 0.8).map((block2) => block2.first));
+    for (let block2 of texts)
+      block2.single && !block2.marker && block2.align === "left" && indents.some((value2) => Math.abs(value2 - block2.indent) < 1.5) && (block2.first = block2.indent, block2.indent = 0);
+    let justified = texts.filter((block2) => block2.align === "both").length > texts.filter((block2) => block2.lines.length > 1).length * 0.6;
+    for (let block2 of texts) justified && block2.align === "left" && !block2.heading && !block2.lines[0].tabbed && block2.lines.length === 1 && block2.width > (block2.limit - block2.left) * 0.8 && (block2.align = "both");
+    for (let entry of pages) {
+      let first2 = entry.parts[0]?.columns[0]?.blocks[0];
+      first2 && (first2.pageStart = !0);
+      for (let part of entry.parts)
+        for (let index = part.columns.length - 1; index > 0; index--) {
+          let before = part.columns[index - 1].blocks, after = part.columns[index].blocks;
+          continues(before.at(-1), after[0]) && (Object.assign(part.columns[index], { resume: bottom(after[0]), resumeLine: after[0].lines[0], reached: bottom(before.at(-1)) }), joinParagraph(before.at(-1), after.shift()));
+        }
+    }
+    let lastOf = (entry) => entry.parts.at(-1)?.columns.findLast((value2) => value2.blocks.length)?.blocks.at(-1) ?? entry.tail;
+    for (let index = 1; index < pages.length; index++) {
+      let before = pages[index - 1], entry = pages[index], same = before.page.width === entry.page.width && before.page.height === entry.page.height, depth = before.frame.bottom - before.frame.top, parts = before.parts.at(-1), ending = parts?.columns.findLast((column) => column.blocks.length || column.resume), low = ending ? Math.max(ending.resume || 0, ...ending.blocks.map(bottom)) : before.resume || 0, floor = Math.max(before.frame.bottom, before.page.height * 0.86);
+      if (entry.breakBefore = !same || !parts || before.page.width > before.page.height * 1.05 || low < floor - Math.max(depth * 0.12, context2.body * 3), !same || !before.parts.length || !entry.parts.length) continue;
+      let last = lastOf(before), next = entry.parts[0].columns[0].blocks[0], wide = before.page.width > before.page.height * 1.05, open3 = !entry.breakBefore || wide && low >= floor - Math.max(depth * 0.12, context2.body * 3);
+      last?.kind === "table" && next?.kind === "table" && open3 && next.y < entry.frame.top + 40 && tableTwin(last, next) ? (entry.resume = bottom(next), appendTable(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift(), entry.breakBefore = !1) : open3 && continues(last, next) && (entry.breakBefore = !1, entry.resume = bottom(next), joinParagraph(last, next), entry.tail = last, entry.parts[0].columns[0].blocks.shift());
+    }
+    let ordered = pages.flatMap((entry) => entry.parts.flatMap((part) => part.columns.flatMap((column) => column.blocks))).filter((block2) => block2.kind === "p"), lists = assignLists(ordered);
+    return { pages, lists, furniture, words: words3, body: context2.body, fallbacks: context2.fallbacks || 0, warningKeys: [...warnings2] };
+  }
+  function clusterCount(values) {
+    let groups2 = [];
+    for (let value2 of [...values].sort((a, b) => a - b))
+      groups2.length && value2 - groups2.at(-1).at(-1) < 1.5 ? groups2.at(-1).push(value2) : groups2.push([value2]);
+    return groups2.map(median);
+  }
+  function lineJoin(before, after, words3) {
+    let a = before.trimEnd().at(-1), b = after.trimStart()[0];
+    if (!a || !b || /\s$/.test(before) || /^\s/.test(after)) return "";
+    if (a === "­") return "soft";
+    if (a === "-" && /[a-z]-$/i.test(before) && /^[a-z]/.test(after)) {
+      let head = /([a-z]+)-$/i.exec(before)[1].toLowerCase(), tail = /^[a-z]+/.exec(after)[0];
+      return words3.has(head + tail) ? "soft" : "";
+    }
+    return CJK.test(a) || CJK.test(b) ? "" : " ";
+  }
+  var right3, bottom, clamp9, sum, median, percentile, CJK, CLOSING, ENDING, LEADER, BULLET, NUMBERING, CHINESE, SYMBOLS, WINGDINGS, lineText, refresh, inside2, bands, narrowGap, luminance2, wholeBold, cutsBetween, solidLength, columnStarts, init_office_word_layout = __esm({
+    "js/office-word-layout.js"() {
+      init_office_word_graphics();
+      right3 = (box3) => box3.x + box3.width, bottom = (box3) => box3.y + box3.height, clamp9 = (value2, low, high) => Math.min(high, Math.max(low, value2)), sum = (list) => list.reduce((total, value2) => total + value2, 0), median = (list) => {
+        let sorted = [...list].sort((a, b) => a - b);
+        return sorted.length ? sorted[sorted.length >> 1] : 0;
+      }, percentile = (list, share) => {
+        let sorted = [...list].sort((a, b) => a - b);
+        return sorted.length ? sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * share))] : 0;
+      }, CJK = /[\u1100-\u11ff\u2e80-\u303f\u3040-\u30ff\u3100-\u31bf\u3200-\u9fff\ua960-\ua97f\uac00-\ud7ff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uffef\u{20000}-\u{3ffff}]/u, CLOSING = /[、。，．：；！？）」』】〉》〕”’%‰℃,.:;!?)\]}]/, ENDING = /[。！？!?：:；;…]["”’」』）)]*$|[.]["”’)]*$/, LEADER = /(?:[.．·‧・…_]\s?){5,}\s*[\divxlc]*\s*$/i, BULLET = /^[•●○◦■□▪▫◆◇▶►➢➤✓✔✦‣⁃∙·‧－–—*-]$/, NUMBERING = /^(?:(\d{1,2})([.．)）、])(?![\d])|([（(])(\d{1,2}|[一二三四五六七八九十]{1,3}|[a-zA-Z]|[ivx]{1,4})([)）])|([一二三四五六七八九十]{1,3})(、)|([①-⑳])|([a-zA-Z])([.)])(?=\s|$))/, CHINESE = "一二三四五六七八九十", SYMBOLS = {
+        "": "•",
+        "": "●",
+        "": "■",
+        "": "▪",
+        "": "➢",
+        "": "✓",
+        "": "◆",
+        "": "□",
+        "": "□",
+        "": "□",
+        "": "☑",
+        "": "→",
+        "": "➔",
+        "": "❖"
+      }, WINGDINGS = { l: "●", n: "■", u: "◆", "§": "▪", Ø: "➢", ü: "✓", q: "□", o: "□", v: "❖", "·": "•" };
+      lineText = (items) => items.map((item, index) => (index && spaced(items[index - 1], item) ? " " : "") + item.text).join("");
+      refresh = (item) => {
+        let lead = item.text.length - item.text.trimStart().length, tail = item.text.trimEnd().length;
+        return (lead || tail < item.text.length) && tail > lead ? cutItem(item, lead, tail) : item;
+      }, inside2 = (box3, item, pad3 = 0) => {
+        let x = item.x + item.width / 2, y = item.base != null ? item.base - (item.fontSize || item.size) * 0.35 : item.y + item.height / 2;
+        return x >= box3.x - pad3 && x <= right3(box3) + pad3 && y >= box3.y - pad3 && y <= bottom(box3) + pad3;
+      };
+      bands = (list) => {
+        let result = [];
+        for (let { x, end } of list.map((part) => ({ x: part.x, end: right3(part) })).sort((a, b) => a.x - b.x)) {
+          let last = result.at(-1);
+          last && x <= last.end ? last.end = Math.max(last.end, end) : result.push({ x, end });
+        }
+        return result;
+      }, narrowGap = (groups2, size3, least = Math.max(5, size3 * 0.75)) => groups2.some((group3, index) => index && group3.x - groups2[index - 1].end < least);
+      luminance2 = (color3) => (0.2126 * parseInt(color3.slice(0, 2), 16) + 0.7152 * parseInt(color3.slice(2, 4), 16) + 0.0722 * parseInt(color3.slice(4, 6), 16)) / 255;
+      wholeBold = (line) => line.items.every((item) => item.bold);
+      cutsBetween = (blocks2, first2, second) => blocks2.some((block2) => block2.kind !== "figure" && block2.y > first2.base && block2.y < second.base);
+      solidLength = (text5) => text5.replace(/\s/g, "").length;
+      columnStarts = (table) => table.xs.slice(0, -1).map((x, column) => {
+        let items = table.cells.filter((cell) => cell.column === column).flatMap((cell) => cell.items);
+        return items.length ? Math.min(...items.map((item) => item.x)) : null;
+      });
+    }
+  });
+
+  // js/office-word-writer.js
+  function families(item) {
+    let name2 = String(item.fontName || item.fontFamily || "").replace(/^[A-Z]{6}\+/, ""), generic = String(item.genericFamily || item.fontFamily || ""), known = FAMILIES.find(([pattern2]) => pattern2.test(name2)), serif = /serif/i.test(generic) && !/sans/i.test(generic), mono = /mono/i.test(generic) || /mono|courier|consol/i.test(name2), latin = known?.[1], asian = known?.[2];
+    if (!latin) {
+      let plain2 = name2.replace(/[-,](?:regular|bold|italic|oblique|medium|light|semibold|black|roman|mt|ps).*$/i, "").replace(/(?:PS)?MT$/, "");
+      latin = !known && /^[A-Za-z][A-Za-z ]{2,30}$/.test(plain2) && !/^(?:sans-serif|serif|monospace|g d)/i.test(plain2) && item.fontName && !CJK.test(item.text) ? plain2.replace(/([a-z])([A-Z])/g, "$1 $2") : mono && !CJK.test(item.text) ? "Courier New" : serif || /ming|song|mincho|kai/i.test(name2) ? "Times New Roman" : "Arial";
+    }
+    return asian ||= /[\u3040-\u30ff]/.test(item.text) ? "Yu Gothic" : serif ? "PMingLiU" : "Microsoft JhengHei", { latin, asian };
+  }
+  async function writeWord(zip, source, state3, context2, tools2) {
+    let { NS: NS2, XML: XML2, escape: escape2, color: color3, picture: picture3, relationships: relationships2, progress: progress3, tick: tick3 } = tools2, layout2 = layoutDocument(source), relations = [
+      { id: "rIdStyles", type: NS2.r + "/styles", target: "styles.xml" },
+      { id: "rIdSettings", type: NS2.r + "/settings", target: "settings.xml" }
+    ];
+    for (let key2 of layout2.warningKeys) state3.warningKeys.add(key2);
+    let drawings = 0, styleOf = (item) => {
+      let { latin, asian } = families(item);
+      return { latin, asian, size: Math.max(2, Math.round(item.fontSize * 2)), bold: !!item.bold, italic: !!item.italic, color: color3(item.color), underline: !!item.underline, strike: !!item.strike, shade: item.shade || null, raise: item.raise || null };
+    }, tally = (list) => {
+      let totals = /* @__PURE__ */ new Map();
+      for (let [key2, weight] of list) totals.set(key2, (totals.get(key2) || 0) + weight);
+      return [...totals].sort((a, b) => b[1] - a[1])[0]?.[0];
+    }, allText = layout2.pages.flatMap((page2) => page2.parts.flatMap((part) => part.columns.flatMap((column) => column.blocks))).filter((block2) => block2.kind === "p"), common3 = (blocks2, fallback2) => {
+      let styles = blocks2.flatMap((block2) => block2.lines.flatMap((line) => line.items.filter((item) => item.text).map((item) => [styleOf(item), item.text]))), pick2 = (read2) => tally(styles.map(([style, text5]) => [read2(style, text5), text5.length]).filter(([value2]) => value2 !== null));
+      return styles.length ? {
+        latin: pick2((style, text5) => CJK.test(text5) ? null : style.latin) || pick2((style) => style.latin),
+        asian: pick2((style, text5) => CJK.test(text5) ? style.asian : null) || fallback2.asian,
+        size: pick2((style) => style.size),
+        bold: pick2((style) => style.bold),
+        italic: pick2((style) => style.italic),
+        color: pick2((style) => style.color)
+      } : fallback2;
+    }, factory = { latin: "Arial", asian: "Microsoft JhengHei", size: 22, bold: !1, italic: !1, color: "000000" }, normal = { ...common3(allText.filter((block2) => !block2.heading), factory), bold: !1, italic: !1, color: "000000" }, headings = /* @__PURE__ */ new Map();
+    for (let level of [1, 2, 3, 4]) {
+      let own = allText.filter((block2) => block2.heading === level);
+      own.length && headings.set(level, common3(own, normal));
+    }
+    let toggle = (name2, value2, base2) => value2 === base2 ? "" : value2 ? "<w:" + name2 + "/>" : "<w:" + name2 + ' w:val="0"/>', properties = (style, base2) => {
+      let body2 = (style.latin === base2.latin && style.asian === base2.asian ? "" : '<w:rFonts w:ascii="' + escape2(style.latin) + '" w:hAnsi="' + escape2(style.latin) + '" w:eastAsia="' + escape2(style.asian) + '" w:cs="' + escape2(style.latin) + '"/>') + toggle("b", style.bold, base2.bold) + toggle("i", style.italic, base2.italic) + (style.strike ? "<w:strike/>" : "") + (style.color === base2.color ? "" : '<w:color w:val="' + style.color + '"/>') + (style.size === base2.size ? "" : '<w:sz w:val="' + style.size + '"/><w:szCs w:val="' + style.size + '"/>') + (style.underline ? '<w:u w:val="single"/>' : "") + (style.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color3(style.shade) + '"/>' : "") + (style.raise ? '<w:vertAlign w:val="' + style.raise + '"/>' : "");
+      return body2 && "<w:rPr>" + body2 + "</w:rPr>";
+    }, textXML = (text5) => text5.split(/(\t|\n)/).filter(Boolean).map((part) => part === "	" ? "<w:tab/>" : part === `
+` ? "<w:br/>" : '<w:t xml:space="preserve">' + escape2(part) + "</w:t>").join(""), sameStyle = (a, b) => a && b && Object.keys(a).every((key2) => a[key2] === b[key2]);
+    function pieces(paragraph) {
+      let output = [], add = (text5, style, extra) => {
+        let last = output.at(-1);
+        !extra && last && !last.drawing && sameStyle(last.style, style) ? last.text += text5 : output.push({ text: text5, style, ...extra });
+      };
+      return paragraph.lines.forEach((line, index) => {
+        let items = line.items;
+        if (line.pageStart && index && output.push({ text: "", style: styleOf(items[0]), mark: !0 }), line.columnBreak && index && output.push({ text: "", style: styleOf(items[0]), column: !0 }), index) {
+          let last = output.findLast((piece) => piece.text), join2 = last && !items[0].figure ? lineJoin(last.text, items[0].text, layout2.words) : " ";
+          join2 === "soft" ? last.text = last.text.trimEnd().slice(0, -1) : join2 && (last.text += join2);
+        }
+        let stops = line.tabbed ? new Set(fragments(line, 2).slice(1).map((part) => part.items[0])) : null;
+        items.forEach((item, at) => {
+          if (item.figure) {
+            add("", styleOf(item), { drawing: figureXML(item.figure) });
+            return;
+          }
+          let style = styleOf(item);
+          if (at) {
+            let before = items[at - 1];
+            if (stops?.has(item)) add("	", style);
+            else if (before.figure || spaced(before, item)) {
+              let last = output.at(-1);
+              last && !last.drawing && last.style.underline === style.underline ? last.text += " " : add(" ", { ...style, underline: !1, strike: !1, shade: null });
+            }
+          }
+          add(item.text, style);
+        });
+      }), output;
+    }
+    let dropStart = (list, count2) => {
+      for (; count2 > 0 && list.length; ) {
+        let piece = list[0], lead = piece.text.length - piece.text.trimStart().length;
+        piece.text.length - lead > count2 ? (piece.text = piece.text.slice(lead + count2), count2 = 0) : (count2 -= piece.text.length - lead, list.shift());
+      }
+      for (list[0] && (list[0].text = list[0].text.replace(/^\s+/, "")); list.length && !list[0].text && !list[0].drawing && !list[0].mark && !list[0].column; )
+        list.shift(), list[0] && (list[0].text = list[0].text.replace(/^\s+/, ""));
+    };
+    function contentsLine(list) {
+      let text5 = list.map((piece) => piece.text).join(""), match2 = /^(.*?\S)\s*(?:[.．·‧・…]\s?){5,}\s*([\divxlc]+)\s*$/i.exec(text5);
+      if (!match2) return null;
+      let output = [], at = 0, tail = text5.lastIndexOf(match2[2]);
+      for (let piece of list) {
+        let head = piece.text.slice(0, Math.max(0, match2[1].length - at));
+        head && output.push({ ...piece, text: head }), at += piece.text.length;
+      }
+      return output.push({ ...list.at(-1), text: "	" + text5.slice(tail).trim() }), output;
+    }
+    function paragraphXML(paragraph, { before = 0, area: area2, breakPage = !1, sectionXML: sectionXML2 = "", pageStart: pageStart2 = !1, inCell = !1 }) {
+      let base2 = headings.get(paragraph.heading) || normal, list = pieces(paragraph), tabs = "", first3 = paragraph.lines[0], hasDrawing = list.some((piece) => piece.drawing);
+      if (first3.leader) {
+        let contents2 = contentsLine(list);
+        contents2 && (list = contents2, tabs = '<w:tab w:val="right" w:leader="dot" w:pos="' + twips(right3(first3) - area2.left) + '"/>');
+      } else if (first3.tabbed) {
+        let parts = fragments(first3, 2);
+        tabs = parts.slice(1).map((part, index) => {
+          let last = index === parts.length - 2 && right3(part) > area2.right - 3;
+          return '<w:tab w:val="' + (last ? "right" : "left") + '" w:pos="' + Math.max(1, twips((last ? right3(part) : part.x) - area2.left)) + '"/>';
+        }).join("");
+      }
+      let numbering = "";
+      if (paragraph.list)
+        dropStart(list, paragraph.marker.length), numbering = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="' + paragraph.list + '"/></w:numPr>';
+      else if (paragraph.marker && !paragraph.heading && paragraph.first < -1) {
+        let style = list[0]?.style;
+        dropStart(list, paragraph.marker.length), list.unshift({ text: paragraph.marker.text + "	", style });
+      }
+      let shades = new Set(list.filter((piece) => piece.text.trim()).map((piece) => piece.style.shade)), pitch = paragraph.pitch, size3 = paragraph.size, exact = !hasDrawing && pitch < size3 * 1.38, indent = paragraph.indent || 0, hanging = paragraph.first || 0, xml = list.map((piece) => piece.drawing ? "<w:r>" + piece.drawing + "</w:r>" : !piece.text && !piece.mark && !piece.column ? "" : "<w:r>" + properties(piece.style, base2) + (piece.mark ? "<w:lastRenderedPageBreak/>" : "") + (piece.column ? '<w:br w:type="column"/>' : "") + textXML(piece.text) + "</w:r>");
+      return "<w:p><w:pPr>" + (paragraph.heading ? '<w:pStyle w:val="Heading' + paragraph.heading + '"/>' : "") + (breakPage ? "<w:pageBreakBefore/>" : "") + numbering + (tabs ? "<w:tabs>" + tabs + "</w:tabs>" : "") + '<w:spacing w:before="' + twips(before) + '" w:after="0" w:line="' + twips(pitch) + '" w:lineRule="' + (exact ? "exact" : "atLeast") + '"/>' + (indent || hanging || paragraph.list || paragraph.after > 0.5 ? '<w:ind w:left="' + twips(indent) + '"' + (paragraph.after > 0.5 ? ' w:right="' + twips(paragraph.after) + '"' : "") + (hanging > 0 ? ' w:firstLine="' + twips(hanging) + '"' : hanging < 0 ? ' w:hanging="' + twips(-hanging) + '"' : ' w:firstLine="0"') + "/>" : "") + (paragraph.align !== "left" ? '<w:jc w:val="' + paragraph.align + '"/>' : "") + sectionXML2 + "</w:pPr>" + (pageStart2 ? "<w:r><w:lastRenderedPageBreak/></w:r>" : "") + xml.join("") + "</w:p>";
+    }
+    let spacer = (height2, sectionXML2 = "", extra = "") => "<w:p><w:pPr>" + extra + '<w:spacing w:before="0" w:after="0" w:line="' + Math.max(20, twips(height2)) + '" w:lineRule="exact"/>' + sectionXML2 + '<w:rPr><w:sz w:val="2"/></w:rPr></w:pPr></w:p>', pictureXML = (input3, x, y, unit) => {
+      let image2 = picture3(state3, input3), id2 = "rIdImage" + image2.id;
+      return relations.push({ id: id2, type: NS2.r + "/image", target: "media/" + image2.name }), '<pic:pic xmlns:pic="' + PIC + '"><pic:nvPicPr><pic:cNvPr id="' + ++drawings + '" name="' + image2.name + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + id2 + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm' + (input3.rotation ? ' rot="' + Math.round(input3.rotation * 6e4) + '"' : "") + '><a:off x="' + unit(x) + '" y="' + unit(y) + '"/><a:ext cx="' + Math.max(1, emu(input3.width)) + '" cy="' + Math.max(1, emu(input3.height)) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>';
+    }, paint2 = (value2) => '<a:solidFill><a:srgbClr val="' + color3(value2) + '"/></a:solidFill>';
+    function shapeXML(path, x, y) {
+      let [left, top3, end, low] = path.box, width2 = Math.max(0.05, end - left), height2 = Math.max(0.05, low - top3), at = (px9, py) => '<a:pt x="' + emu(px9 - left) + '" y="' + emu(py - top3) + '"/>', commands = path.commands.map(([type, ...v]) => type === "M" ? "<a:moveTo>" + at(v[0], v[1]) + "</a:moveTo>" : type === "L" ? "<a:lnTo>" + at(v[0], v[1]) + "</a:lnTo>" : type === "C" ? "<a:cubicBezTo>" + at(v[0], v[1]) + at(v[2], v[3]) + at(v[4], v[5]) + "</a:cubicBezTo>" : type === "Q" ? "<a:quadBezTo>" + at(v[0], v[1]) + at(v[2], v[3]) + "</a:quadBezTo>" : "<a:close/>").join("");
+      return '<wps:wsp><wps:cNvPr id="' + ++drawings + '" name="Shape ' + drawings + '"/><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="' + emu(left - x) + '" y="' + emu(top3 - y) + '"/><a:ext cx="' + emu(width2) + '" cy="' + emu(height2) + '"/></a:xfrm><a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="r" b="b"/><a:pathLst><a:path w="' + emu(width2) + '" h="' + emu(height2) + '">' + commands + "</a:path></a:pathLst></a:custGeom>" + (path.fill ? paint2(path.fill) : "<a:noFill/>") + (path.stroke ? '<a:ln w="' + Math.max(3175, emu(path.width)) + '">' + paint2(path.stroke) + (path.dash ? '<a:prstDash val="dash"/>' : "") + "</a:ln>" : "<a:ln><a:noFill/></a:ln>") + "</wps:spPr><wps:bodyPr/></wps:wsp>";
+    }
+    function labelXML(item, x, y) {
+      let style = styleOf(item), width2 = item.width + item.fontSize, height2 = item.fontSize * 1.3, turned = Math.abs(item.rotation || 0) > 3, cx = item.x + item.width / 2, cy = turned ? item.y + item.height / 2 : item.base - item.fontSize * 0.32;
+      return '<wps:wsp><wps:cNvPr id="' + ++drawings + '" name="Text ' + drawings + '"/><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm' + (turned ? ' rot="' + Math.round((item.rotation % 360 + 360) % 360 * 6e4) + '"' : "") + '><a:off x="' + emu(cx - width2 / 2 - x) + '" y="' + emu(cy - height2 / 2 - y) + '"/><a:ext cx="' + emu(width2) + '" cy="' + emu(height2) + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent><w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="' + twips(height2) + '" w:lineRule="exact"/><w:jc w:val="center"/></w:pPr><w:r>' + properties(style, normal) + textXML(item.text) + '</w:r></w:p></w:txbxContent></wps:txbx><wps:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="ctr"/></wps:wsp>';
+    }
+    function figureXML(figure, place2) {
+      if (figure.note && figure.items.length > 1) return figure.items.map((item) => figureXML({ ...figure, items: [item] }, place2)).join("");
+      let { x, y, width: width2, height: height2 } = figure;
+      if (figure.note) {
+        let [item] = figure.items;
+        width2 = item.width + item.fontSize, height2 = item.fontSize * 1.3, x = item.x + item.width / 2 - width2 / 2, y = item.y + item.height / 2 - height2 / 2;
+      }
+      let cx = Math.max(1, emu(width2)), cy = Math.max(1, emu(height2)), single = figure.pictures.length === 1 && !figure.paths.length && !figure.items.length, graphic;
+      if (single) graphic = '<a:graphic><a:graphicData uri="' + PIC + '">' + pictureXML(figure.pictures[0], 0, 0, () => 0) + "</a:graphicData></a:graphic>";
+      else if (figure.note) graphic = '<a:graphic><a:graphicData uri="' + WPS + '">' + labelXML(figure.items[0], x, y).replace(/<wps:cNvPr [^>]*>/, "") + "</a:graphicData></a:graphic>";
+      else {
+        let children = [...figure.paths.map((path) => ({ order: path.order, xml: () => shapeXML(path, x, y) })), ...figure.pictures.map((input3) => ({ order: input3.order, xml: () => pictureXML(input3, input3.x - x, input3.y - y, emu) }))].sort((a, b) => a.order - b.order).map((layer) => layer.xml()).join("") + figure.items.map((item) => labelXML(item, x, y)).join("");
+        graphic = '<a:graphic><a:graphicData uri="' + WPG + '"><wpg:wgp><wpg:cNvGrpSpPr/><wpg:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/><a:chOff x="0" y="0"/><a:chExt cx="' + cx + '" cy="' + cy + '"/></a:xfrm></wpg:grpSpPr>' + children + "</wpg:wgp></a:graphicData></a:graphic>";
+      }
+      let id2 = ++drawings, extent = '<wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/>', name2 = '<wp:docPr id="' + id2 + '" name="' + (single ? "Picture " : "Drawing ") + id2 + '"/><wp:cNvGraphicFramePr/>';
+      !place2 && figure.items.length && (place2 = { x: x - (figure.from ?? x), y: 0, own: !0 });
+      let drawing = "<w:drawing>" + (place2 ? '<wp:anchor distT="0" distB="0" distL="' + (place2.behind ? 0 : 9e4) + '" distR="' + (place2.behind ? 0 : 9e4) + '" simplePos="0" relativeHeight="' + id2 + '" behindDoc="' + (place2.behind ? 1 : 0) + '" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="' + (place2.behind ? "page" : "column") + '"><wp:posOffset>' + emu(place2.behind ? x : place2.x) + '</wp:posOffset></wp:positionH><wp:positionV relativeFrom="' + (place2.behind ? "page" : "paragraph") + '"><wp:posOffset>' + emu(place2.behind ? y : place2.y) + "</wp:posOffset></wp:positionV>" + extent + (place2.behind || place2.own ? "<wp:wrapNone/>" : '<wp:wrapSquare wrapText="bothSides"/>') + name2 + graphic + "</wp:anchor>" : '<wp:inline distT="0" distB="0" distL="0" distR="0">' + extent + name2 + graphic + "</wp:inline>") + "</w:drawing>";
+      return single ? drawing : '<mc:AlternateContent><mc:Choice Requires="' + (figure.note ? "wps" : "wpg") + '">' + drawing + "</mc:Choice></mc:AlternateContent>";
+    }
+    let eighths = (edge) => edge ? Math.min(48, Math.max(2, Math.round(edge.width * 8))) : 0, border = (name2, edge) => edge ? "<w:" + name2 + ' w:val="' + (edge.dash ? "dashed" : "single") + '" w:sz="' + eighths(edge) + '" w:space="0" w:color="' + color3(edge.color) + '"/>' : "<w:" + name2 + ' w:val="nil"/>';
+    function tableXML(table, area2, pageStart2) {
+      let widths = table.xs.slice(1).map((x, index) => Math.max(20, twips(x) - twips(table.xs[index]))), rows = [], ruleAbove = (row2) => Math.max(0, ...table.cells.map((cell) => eighths(cell.row === row2 ? cell.borders?.top : cell.row + cell.rowSpan === row2 ? cell.borders?.bottom : null) / 8));
+      for (let row2 = 0; row2 < table.ys.length - 1; row2++) {
+        let height2 = table.ys[row2 + 1] - table.ys[row2], cells = [];
+        for (let column = 0; column < widths.length; ) {
+          let cell = table.cells.find((entry) => entry.row <= row2 && entry.row + entry.rowSpan > row2 && entry.column <= column && entry.column + entry.columnSpan > column) || { row: row2, column, rowSpan: 1, columnSpan: 1, blocks: [], borders: {} }, top3 = table.ys[cell.row], inner = { left: table.xs[cell.column] + table.padding, right: table.xs[cell.column + cell.columnSpan] - table.padding }, first3 = cell.row === row2, room = table.ys[cell.row + cell.rowSpan] - top3 - 0.6 - ruleAbove(cell.row), texts = (cell.blocks || []).filter((block2) => block2.kind === "p"), need = sumOf((cell.blocks || []).map((block2) => block2.height)), squeeze = texts.length && need > room ? Math.max(0.72, (room - (need - sumOf(texts.map((block2) => block2.height)))) / sumOf(texts.map((block2) => block2.height))) : 1, spare = Math.max(0, room - need), cursor2 = top3 + (cell.valign === "top" ? 0 : height2), content = "";
+          if (first3)
+            for (let block2 of cell.blocks || []) {
+              let gap = Math.max(0, Math.min(spare, block2.y - cursor2)), start = pageStart2 || block2.pageStart;
+              pageStart2 = !1, spare -= gap, block2.kind === "p" ? content += paragraphXML(squeeze < 1 ? { ...block2, pitch: Math.max(block2.size * 1.02, block2.pitch * squeeze) } : block2, { before: gap < 1.5 ? 0 : gap, area: inner, pageStart: start, inCell: !0 }) : content += '<w:p><w:pPr><w:spacing w:before="0" w:after="0"/>' + (block2.align === "center" ? '<w:jc w:val="center"/>' : "") + "</w:pPr><w:r>" + figureXML(block2) + "</w:r></w:p>", cursor2 = bottom(block2);
+            }
+          let borders = cell.borders || {};
+          cells.push(
+            '<w:tc><w:tcPr><w:tcW w:w="' + sumOf(widths.slice(cell.column, cell.column + cell.columnSpan)) + '" w:type="dxa"/>' + (cell.columnSpan > 1 ? '<w:gridSpan w:val="' + cell.columnSpan + '"/>' : "") + (cell.rowSpan > 1 ? first3 ? '<w:vMerge w:val="restart"/>' : "<w:vMerge/>" : "") + "<w:tcBorders>" + border("top", borders.top) + border("left", borders.left) + border("bottom", borders.bottom) + border("right", borders.right) + "</w:tcBorders>" + (cell.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + color3(cell.shade) + '"/>' : "") + (cell.direction ? '<w:textDirection w:val="' + cell.direction + '"/>' : "") + '<w:vAlign w:val="' + (cell.valign || "top") + '"/></w:tcPr>' + (content || '<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="200" w:lineRule="exact"/></w:pPr></w:p>') + "</w:tc>"
+          ), column = cell.column + cell.columnSpan;
+        }
+        rows.push('<w:tr><w:trPr><w:trHeight w:val="' + Math.max(20, twips(height2 - ruleAbove(row2))) + '" w:hRule="atLeast"/>' + (row2 < (table.headerRows || 0) ? "<w:tblHeader/>" : "") + "</w:trPr>" + cells.join("") + "</w:tr>");
+      }
+      let pad3 = twips(table.padding);
+      return '<w:tbl><w:tblPr><w:tblW w:w="' + sumOf(widths) + '" w:type="dxa"/><w:tblInd w:w="' + twips(table.x - area2.left) + '" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="' + pad3 + '" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="' + twips(table.paddingRight ?? Math.min(table.padding, 3)) + '" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + widths.map((width2) => '<w:gridCol w:w="' + width2 + '"/>').join("") + "</w:tblGrid>" + rows.join("") + "</w:tbl>";
+    }
+    let sumOf = (list) => list.reduce((total, value2) => total + value2, 0), { header, footer } = layout2.furniture, notes = [], furnitureXML = (lines, area2) => lines.map((entry, at) => {
+      let { line, roles, offset } = entry, parts = fragments(line, 2), middle = line.x + line.width / 2, centred = parts.length === 1 && Math.abs(middle - area2.centre) < 6, tail = parts.length === 1 && !centred && right3(line) > area2.right - 6 && line.x > area2.centre, digit = 0, runs = line.items.map((item, index) => {
+        let style = properties(styleOf(item), normal);
+        return (index && parts.some((part) => part.items[0] === item) ? "<w:r><w:tab/></w:r>" : index && spaced(line.items[index - 1], item) ? "<w:r>" + style + '<w:t xml:space="preserve"> </w:t></w:r>' : "") + item.text.split(/(\d+)/).filter(Boolean).map((part) => (/^\d+$/.test(part) ? roles[digit++] : null)?.offset != null ? '<w:fldSimple w:instr=" PAGE "><w:r>' + style + "<w:t>" + part + "</w:t></w:r></w:fldSimple>" : "<w:r>" + style + '<w:t xml:space="preserve">' + escape2(part) + "</w:t></w:r>").join("");
+      }), tabs = parts.slice(1).map((part, index) => {
+        let last = index === parts.length - 2 && right3(part) > area2.right - 6;
+        return '<w:tab w:val="' + (last ? "right" : "left") + '" w:pos="' + Math.max(1, twips((last ? right3(part) : part.x) - area2.left)) + '"/>';
+      }).join("");
+      return "<w:p><w:pPr>" + (tabs ? "<w:tabs>" + tabs + "</w:tabs>" : "") + '<w:spacing w:before="' + (at ? Math.max(0, twips(line.y - bottom(lines[at - 1].line))) : 0) + '" w:after="0" w:line="' + twips(line.size * 1.2) + '" w:lineRule="exact"/>' + (!centred && !tail && line.x - area2.left > 1 ? '<w:ind w:left="' + twips(line.x - area2.left) + '"/>' : "") + (centred ? '<w:jc w:val="center"/>' : tail ? '<w:jc w:val="right"/>' : "") + "</w:pPr>" + runs.join("") + "</w:p>";
+    }).join(""), first2 = layout2.pages[0];
+    for (let [zone, lines] of [["header", header], ["footer", footer]]) {
+      if (!lines?.length) continue;
+      let root = zone === "header" ? "hdr" : "ftr";
+      zip.file("word/" + zone + "1.xml", XML2 + "<w:" + root + ' xmlns:w="' + NS2.w + '" xmlns:r="' + NS2.r + '">' + furnitureXML(lines, first2.bounds) + "</w:" + root + ">"), relations.push({ id: "rId_" + zone, type: NS2.r + "/" + zone, target: zone + "1.xml" }), state3.overrides.push({ part: "/word/" + zone + "1.xml", type: "application/vnd.openxmlformats-officedocument.wordprocessingml." + zone + "+xml" }), notes.push("<w:" + zone + 'Reference w:type="default" r:id="rId_' + zone + '"/>');
+    }
+    let furniture = [...header || [], ...footer || []], numbered = furniture.find((entry) => entry.offset != null), pageStart = numbered ? (first2.page.number ?? 1) + numbered.offset : null, titlePage = furniture.length > 0 && furniture.every((entry) => !entry.onFirst), marginsOf = (entry, area2) => {
+      let { page: page2, frame: frame4 } = entry, found = Number.isFinite(frame4.top), top3 = found ? Math.min(108, Math.max(14, frame4.top - 2)) : 72, low = found ? Math.min(90, Math.max(14, page2.height - frame4.bottom - 4)) : 72;
+      return { top: top3, bottom: low, left: Math.max(0, area2.left), right: Math.max(0, page2.width - area2.right) };
+    };
+    function sectionXML(section, isFirst) {
+      let { page: page2 } = section.entry, margins = section.margins, columns = section.columns, paper = page2.upright || page2, edges = page2.upright ? { top: margins.left, right: margins.top, bottom: margins.right, left: margins.bottom } : margins, headerAt = header?.length ? Math.max(10, header[0].line.y - 2) : Math.min(36, margins.top / 2), footerAt = footer?.length ? Math.max(10, page2.height - bottom(footer.at(-1).line) - 2) : Math.min(36, margins.bottom / 2);
+      return "<w:sectPr>" + notes.join("") + (isFirst ? "" : '<w:type w:val="' + (section.fresh ? "nextPage" : "continuous") + '"/>') + '<w:pgSz w:w="' + twips(paper.width) + '" w:h="' + twips(paper.height) + '"' + (paper.width > paper.height ? ' w:orient="landscape"' : "") + '/><w:pgMar w:top="' + twips(edges.top) + '" w:right="' + twips(edges.right) + '" w:bottom="' + twips(edges.bottom) + '" w:left="' + twips(edges.left) + '" w:header="' + twips(headerAt) + '" w:footer="' + twips(footerAt) + '" w:gutter="0"/>' + (isFirst && pageStart != null && pageStart !== 1 && pageStart >= 0 ? '<w:pgNumType w:start="' + pageStart + '"/>' : "") + (columns.length > 1 ? '<w:cols w:num="' + columns.length + '" w:equalWidth="0">' + columns.map((column, index) => '<w:col w:w="' + twips(column.right - column.left) + '"' + (index < columns.length - 1 ? ' w:space="' + twips(columns[index + 1].left - column.right) + '"' : "") + "/>").join("") + "</w:cols>" : '<w:cols w:space="720"/>') + (isFirst && titlePage ? "<w:titlePg/>" : "") + (page2.upright ? '<w:textDirection w:val="tbRl"/>' : "") + "</w:sectPr>";
+    }
+    let sections = [], sameColumns = (a, b) => a.length === b.length && a.every((column, index) => Math.abs(column.left - b[index].left) < 6 && Math.abs(column.right - b[index].right) < 14);
+    for (let [pageIndex, entry] of layout2.pages.entries())
+      (entry.parts.length ? entry.parts : [{ columns: [{ ...entry.bounds, blocks: [] }] }]).forEach((part, partIndex) => {
+        let previous = sections.at(-1), area2 = part.columns.length > 1 ? { left: part.columns[0].left, right: part.columns.at(-1).right } : entry.bounds, sameSize = previous && previous.entry.page.width === entry.page.width && previous.entry.page.height === entry.page.height, lead = part.columns.find((column) => column.blocks.length)?.blocks[0], hard = partIndex === 0 && pageIndex > 0 && entry.breakBefore, section = previous;
+        (!previous || !sameSize || !sameColumns(previous.columns, part.columns) || partIndex && part.columns.length > 1 || hard && lead?.kind !== "p") && (section = { entry, columns: part.columns, area: area2, margins: marginsOf(entry, area2), content: [], fresh: !sameSize || hard }, sections.push(section)), section.content.push({ part, entry, partIndex, breakPage: hard && section === previous });
+      });
+    for (let section of sections)
+      for (let { part, entry, partIndex } of section.content) {
+        let floor = entry.page.height - section.margins.bottom;
+        part.columns.forEach((column, index) => {
+          let earlier = part.columns[index - 1];
+          if (!earlier) return;
+          let end = column.reached ?? Math.max(earlier.resume || 0, index === 1 && partIndex === 0 && entry.resume || 0, ...earlier.blocks.map(bottom)), lead = column.resume == null ? column.blocks[0] : null, line = (lead?.kind === "p" ? lead.size : layout2.body) * 2.6;
+          column.starts = end > 0 && floor - end > Math.max(line, lead && lead.kind !== "p" ? lead.height : 0), column.starts && column.resumeLine && (column.resumeLine.columnBreak = !0);
+        });
+      }
+    let body = [], cursor = null;
+    sections.forEach((section, sectionIndex) => {
+      let out2 = [], ending = null;
+      for (let { part, entry, partIndex, breakPage } of section.content) {
+        let mustBreak = breakPage;
+        partIndex === 0 && (cursor = entry === layout2.pages[0] || entry.breakBefore ? section.margins.top : entry.resume ?? null);
+        let partTop = cursor, behind = partIndex === 0 ? entry.behind : [];
+        part.columns.forEach((column, columnIndex) => {
+          columnIndex && (cursor = column.resume ?? (column.starts ? partTop : null));
+          let area2 = column, columnBreak = !!column.starts && column.resume == null, floats = column.blocks.filter((block2) => block2.float), blocks2 = column.blocks.filter((block2) => !block2.float);
+          floats.length && !blocks2.some((block2) => block2.kind === "p") && blocks2.push(...floats.splice(0).map((block2) => ({ ...block2, float: !1 })));
+          let hosts = /* @__PURE__ */ new Map();
+          for (let float of floats) {
+            let host2 = blocks2.filter((block2) => block2.kind === "p").sort((a, b) => Math.abs(a.y - float.y) - Math.abs(b.y - float.y))[0];
+            hosts.set(host2, [...hosts.get(host2) || [], float]);
+          }
+          for (let block2 of blocks2) {
+            let before = cursor === null ? 0 : Math.max(0, Math.min(entry.page.height * 0.6, block2.y - cursor));
+            cursor === null && block2.y - section.margins.top > 60 && !columnIndex && (before = Math.min(200, block2.y - section.margins.top)), before < 0.8 && (before = 0);
+            let starts = block2.pageStart && entry !== layout2.pages[0], prefix2 = "";
+            columnBreak && (prefix2 += '<w:r><w:br w:type="column"/></w:r>');
+            for (let figure of behind) prefix2 += "<w:r>" + figureXML(figure, { behind: !0 }) + "</w:r>";
+            for (let float of hosts.get(block2) || []) prefix2 += "<w:r>" + figureXML(float, { x: float.x - area2.left, y: float.y - block2.y }) + "</w:r>";
+            if (behind = [], block2.kind === "p") {
+              hosts.has(block2) && before >= 1 && (out2.push(spacer(before, "", mustBreak ? "<w:pageBreakBefore/>" : "")), mustBreak = !1, before = 0);
+              let xml = paragraphXML(block2, { before, area: { left: block2.left, right: block2.limit }, breakPage: mustBreak, pageStart: starts });
+              prefix2 && (xml = xml.replace("</w:pPr>", "</w:pPr>" + prefix2)), out2.push(xml), ending = "p";
+            } else if ((prefix2 || mustBreak) && (out2.push("<w:p><w:pPr>" + (mustBreak ? "<w:pageBreakBefore/>" : "") + '<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>' + prefix2 + "</w:p>"), ending = "p"), block2.kind === "table")
+              (before >= 1 || ending === "table") && out2.push(spacer(Math.max(1, before))), out2.push(tableXML(block2, area2, starts)), ending = "table";
+            else if (block2.kind === "rule")
+              out2.push('<w:p><w:pPr><w:pBdr><w:top w:val="' + (block2.dash ? "dashed" : "single") + '" w:sz="' + Math.min(48, Math.max(2, Math.round(block2.weight * 8))) + '" w:space="0" w:color="' + color3(block2.color) + '"/></w:pBdr><w:spacing w:before="' + twips(before) + '" w:after="0" w:line="40" w:lineRule="exact"/><w:ind w:left="' + twips(block2.x - area2.left) + '" w:right="' + Math.max(0, twips(area2.right - right3(block2))) + '"/></w:pPr>' + (starts ? "<w:r><w:lastRenderedPageBreak/></w:r>" : "") + "</w:p>"), ending = "p";
+            else {
+              let middle = block2.x + block2.width / 2, centred = Math.abs(middle - (area2.left + area2.right) / 2) < 8 && block2.x - area2.left > 4, tail = !centred && right3(block2) > area2.right - 4 && block2.x - area2.left > 40, labelled = block2.items.length > 0;
+              labelled && (block2.from = area2.left), out2.push('<w:p><w:pPr><w:spacing w:before="' + twips(before) + '" w:after="0"' + (labelled ? ' w:line="' + twips(block2.height) + '" w:lineRule="exact"' : "") + "/>" + (labelled || centred || tail || block2.x - area2.left <= 1 ? "" : '<w:ind w:left="' + twips(block2.x - area2.left) + '"/>') + (labelled ? "" : centred ? '<w:jc w:val="center"/>' : tail ? '<w:jc w:val="right"/>' : "") + "</w:pPr><w:r>" + (starts ? "<w:lastRenderedPageBreak/>" : "") + figureXML(block2) + "</w:r></w:p>"), ending = "p";
+            }
+            mustBreak = columnBreak = !1, cursor = Math.max(bottom(block2), (cursor ?? block2.y) + before + block2.height);
+          }
+        }), cursor = Math.max(cursor ?? 0, ...part.columns.flatMap((column) => column.blocks.map(bottom))), behind.length && (out2.push("<w:p><w:pPr>" + (mustBreak ? "<w:pageBreakBefore/>" : "") + '<w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>' + behind.map((figure) => "<w:r>" + figureXML(figure, { behind: !0 }) + "</w:r>").join("") + "</w:p>"), ending = "p");
+      }
+      if ((!out2.length || ending !== "p") && out2.push(spacer(1)), sectionIndex < sections.length - 1) {
+        let last = out2.length - 1, at = out2[last].indexOf("</w:pPr>"), mark2 = out2[last].lastIndexOf("<w:rPr>", at), place2 = mark2 > 0 && out2[last].slice(mark2, at).endsWith("</w:rPr>") ? out2[last].indexOf("</w:rPr>", mark2) + 8 : at;
+        out2[last] = out2[last].slice(0, place2) + sectionXML(section, sectionIndex === 0) + out2[last].slice(place2);
+      } else out2.push(sectionXML(section, sectionIndex === 0));
+      body.push(...out2);
+    });
+    for (let index = 0; index < source.length; index++)
+      progress3(context2, index + 1, source.length + 1), index % 20 === 0 && await tick3(context2);
+    zip.file(
+      "word/document.xml",
+      XML2 + '<w:document xmlns:w="' + NS2.w + '" xmlns:r="' + NS2.r + '" xmlns:a="' + NS2.a + '" xmlns:wp="' + WP + '" xmlns:mc="' + MC + '" xmlns:wpg="' + WPG + '" xmlns:wps="' + WPS + '"><w:body>' + body.join("") + "</w:body></w:document>"
+    );
+    let fontsXML = (style) => '<w:rFonts w:ascii="' + escape2(style.latin) + '" w:hAnsi="' + escape2(style.latin) + '" w:eastAsia="' + escape2(style.asian) + '" w:cs="' + escape2(style.latin) + '"/>', sizeXML = (style) => '<w:sz w:val="' + style.size + '"/><w:szCs w:val="' + style.size + '"/>';
+    zip.file(
+      "word/styles.xml",
+      XML2 + '<w:styles xmlns:w="' + NS2.w + '"><w:docDefaults><w:rPrDefault><w:rPr>' + fontsXML(normal) + '<w:color w:val="000000"/>' + sizeXML(normal) + '</w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/><w:qFormat/></w:style>' + [...headings].map(([level, style]) => '<w:style w:type="paragraph" w:styleId="Heading' + level + '"><w:name w:val="heading ' + level + '"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="9"/><w:qFormat/><w:pPr><w:keepNext/><w:keepLines/><w:outlineLvl w:val="' + (level - 1) + '"/></w:pPr><w:rPr>' + fontsXML(style) + (style.bold ? "<w:b/>" : "") + (style.italic ? "<w:i/>" : "") + '<w:color w:val="' + style.color + '"/>' + sizeXML(style) + "</w:rPr></w:style>").join("") + "</w:styles>"
+    ), zip.file(
+      "word/settings.xml",
+      XML2 + '<w:settings xmlns:w="' + NS2.w + '"><w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/><w:characterSpacingControl w:val="doNotCompress"/><w:compat><w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="15"/></w:compat></w:settings>'
+    ), layout2.lists.length && (zip.file(
+      "word/numbering.xml",
+      XML2 + '<w:numbering xmlns:w="' + NS2.w + '">' + layout2.lists.map((list, index) => '<w:abstractNum w:abstractNumId="' + index + '"><w:multiLevelType w:val="singleLevel"/><w:lvl w:ilvl="0"><w:start w:val="' + list.start + '"/><w:numFmt w:val="' + list.format + '"/><w:lvlText w:val="' + escape2(list.pattern) + '"/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="420" w:hanging="420"/></w:pPr></w:lvl></w:abstractNum>').join("") + layout2.lists.map((_, index) => '<w:num w:numId="' + (index + 1) + '"><w:abstractNumId w:val="' + index + '"/></w:num>').join("") + "</w:numbering>"
+    ), relations.push({ id: "rIdNumbering", type: NS2.r + "/numbering", target: "numbering.xml" }), state3.overrides.push({ part: "/word/numbering.xml", type: "application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml" })), zip.file("word/_rels/document.xml.rels", relationships2(relations));
+    for (let [part, type] of [["document", "document.main"], ["styles", "styles"], ["settings", "settings"]])
+      state3.overrides.push({ part: "/word/" + part + ".xml", type: "application/vnd.openxmlformats-officedocument.wordprocessingml." + type + "+xml" });
+    state3.warningKeys.add("reverse.warnings.docxReflow");
+  }
+  var EMU, WP, WPG, WPS, PIC, MC, twips, emu, FAMILIES, init_office_word_writer = __esm({
+    "js/office-word-writer.js"() {
+      init_office_word_layout();
+      EMU = 12700, WP = "http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing", WPG = "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup", WPS = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape", PIC = "http://schemas.openxmlformats.org/drawingml/2006/picture", MC = "http://schemas.openxmlformats.org/markup-compatibility/2006", twips = (value2) => Math.round(value2 * 20), emu = (value2) => Math.round(value2 * EMU), FAMILIES = [
+        [/jhenghei|正黑/i, "Microsoft JhengHei", "Microsoft JhengHei"],
+        [/yahei|雅黑/i, "Microsoft YaHei", "Microsoft YaHei"],
+        [/dfkai|biaukai|標楷|kaiu|kaiti|楷/i, null, "DFKai-SB"],
+        [/pmingliu|新細明/i, null, "PMingLiU"],
+        [/mingliu|細明|lisong|songti ?tc|\bming\b/i, null, "MingLiU"],
+        [/simsun|宋体|songti|stsong|fangsong/i, null, "SimSun"],
+        [/simhei|黑体/i, null, "SimHei"],
+        [/pingfang|heiti ?tc|stheiti|lihei/i, null, "Microsoft JhengHei"],
+        [/noto ?(?:sans|serif) ?(?:cjk ?)?(?:tc|hk)|sourcehan(?:sans|serif) ?(?:tc|tw)|思源/i, "Noto Sans TC", "Noto Sans TC"],
+        [/meiryo/i, "Meiryo", "Meiryo"],
+        [/yugothic|yu gothic/i, null, "Yu Gothic"],
+        [/yumincho|yu mincho|hiramin|kozmin/i, null, "Yu Mincho"],
+        [/ms-?p?gothic|hirakaku|hiragino|kozgo|ipa.*gothic|noto ?sans ?(?:cjk ?)?jp/i, null, "MS Gothic"],
+        [/ms-?p?mincho|ipa.*mincho/i, null, "MS Mincho"],
+        [/malgun/i, "Malgun Gothic", "Malgun Gothic"],
+        [/times|nimbusrom|liberation ?serif|tinos|termes|cmr\d|cmti|cmbx/i, "Times New Roman"],
+        [/arial ?narrow/i, "Arial Narrow"],
+        [/arial|helvetica|nimbussan|liberation ?sans|arimo|heros/i, "Arial"],
+        [/courier|nimbusmon|liberation ?mono|cousine/i, "Courier New"],
+        [/calibri|carlito/i, "Calibri"],
+        [/cambria|caladea/i, "Cambria"],
+        [/consolas/i, "Consolas"],
+        [/segoe/i, "Segoe UI"],
+        [/verdana|dejavu ?sans(?! ?mono)/i, "Verdana"],
+        [/georgia/i, "Georgia"],
+        [/tahoma/i, "Tahoma"],
+        [/trebuchet/i, "Trebuchet MS"],
+        [/garamond/i, "Garamond"],
+        [/palatino/i, "Palatino Linotype"]
+      ];
+    }
+  });
+
   // js/office-export-writers.js
   var office_export_writers_exports = {};
   __export(office_export_writers_exports, {
@@ -47123,7 +49221,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let n2 = Number(value2);
     return Number.isFinite(n2) ? n2 : fallback2;
   }
-  function clamp9(value2, min, max) {
+  function clamp10(value2, min, max) {
     return Math.min(max, Math.max(min, value2));
   }
   function integer3(value2) {
@@ -47149,7 +49247,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ).join("") + "</Relationships>";
   }
   function normalizeItem(item) {
-    let text5 = clean2(item?.text ?? item?.str ?? ""), size3 = clamp9(number2(item?.fontSize, number2(item?.height, 11)), 1, 400);
+    let text5 = clean2(item?.text ?? item?.str ?? ""), size3 = clamp10(number2(item?.fontSize, number2(item?.height, 11)), 1, 400);
     return {
       ...item,
       text: text5,
@@ -47159,7 +49257,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         0,
         number2(
           item?.width,
-          Array.from(text5).reduce((sum, char) => sum + (char.codePointAt(0) > 255 ? 1 : 0.55), 0) * size3
+          Array.from(text5).reduce((sum2, char) => sum2 + (char.codePointAt(0) > 255 ? 1 : 0.55), 0) * size3
         )
       ),
       height: Math.max(1, number2(item?.height, size3)),
@@ -47235,8 +49333,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         cell.firstInRow && cell.x < anchor.x && anchor.x - cell.x <= Math.max(8, Math.min(14, cell.fontSize)) && unite(anchor.id, cell.cluster);
     let numeric = all.filter((cell) => /^\s*[-+]?[$€£¥]?\s*\(?\d[\d,.]*\)?%?\s*$/.test(cell.text)).sort((a, b) => a.x + a.width - (b.x + b.width)), rightGroups = [];
     for (let cell of numeric) {
-      let right3 = cell.x + cell.width, group3 = rightGroups.at(-1);
-      (!group3 || right3 - group3.right > 6) && (group3 = { right: right3, cells: [] }, rightGroups.push(group3)), group3.cells.push(cell);
+      let right4 = cell.x + cell.width, group3 = rightGroups.at(-1);
+      (!group3 || right4 - group3.right > 6) && (group3 = { right: right4, cells: [] }, rightGroups.push(group3)), group3.cells.push(cell);
     }
     let usable = [];
     for (let group3 of rightGroups) {
@@ -47254,14 +49352,14 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
     }
     for (let cell of all) {
-      let low = 0, high = usable.length, right3 = cell.x + cell.width;
+      let low = 0, high = usable.length, right4 = cell.x + cell.width;
       for (; low < high; ) {
         let middle = low + high >> 1;
-        usable[middle].right < right3 ? low = middle + 1 : high = middle;
+        usable[middle].right < right4 ? low = middle + 1 : high = middle;
       }
       for (let index = Math.max(0, low - 1); index <= Math.min(usable.length - 1, low + 1); index++) {
         let group3 = usable[index];
-        if (right3 <= group3.right + 6 && cell.x >= group3.left - Math.max(6, Math.min(80, Math.max(cell.fontSize * 3, group3.right - group3.left))) && cell.x <= group3.right && unite(group3.root, cell.cluster))
+        if (right4 <= group3.right + 6 && cell.x >= group3.left - Math.max(6, Math.min(80, Math.max(cell.fontSize * 3, group3.right - group3.left))) && cell.x <= group3.right && unite(group3.root, cell.cluster))
           break;
       }
     }
@@ -47359,76 +49457,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   async function tick2(context2) {
     await new Promise((resolve) => setTimeout(resolve, 0)), check4(context2.signal);
   }
-  function wordRun(item, text5) {
-    let size3 = integer3(item.fontSize * 2), properties = '<w:rPr><w:rFonts w:ascii="' + escape(item.fontFamily) + '" w:hAnsi="' + escape(item.fontFamily) + '" w:eastAsia="Noto Sans TC"/>' + (item.bold ? "<w:b/>" : "") + (item.italic ? "<w:i/>" : "") + '<w:color w:val="' + color2(item.color) + '"/><w:sz w:val="' + size3 + '"/><w:szCs w:val="' + size3 + '"/></w:rPr>';
-    return String(text5 ?? item.text).split(/(\n|\t)/).map(
-      (part) => "<w:r>" + properties + (part === `
-` ? "<w:br/>" : part === "	" ? "<w:tab/>" : '<w:t xml:space="preserve">' + escape(part) + "</w:t>") + "</w:r>"
-    ).join("");
-  }
-  function section(page2, last) {
-    return "<w:sectPr>" + (last ? "" : '<w:type w:val="nextPage"/>') + '<w:pgSz w:w="' + integer3(page2.width * 20) + '" w:h="' + integer3(page2.height * 20) + '"' + (page2.width > page2.height ? ' w:orient="landscape"' : "") + '/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>';
-  }
-  function wordPicture(image2, relation) {
-    let cx = integer3(image2.width * EMU), cy = integer3(image2.height * EMU);
-    return '<w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="' + cx + '" cy="' + cy + '"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:docPr id="' + image2.id + '" name="Image ' + image2.id + '"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="0" name="' + image2.name + '"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="' + relation + '"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>';
+  function wordPage(page2) {
+    if (page2.items.some((item) => item.x || item.y)) return page2;
+    let y = 0;
+    return { ...page2, items: page2.items.map((item) => ({ ...item, x: 36, y: y += item.fontSize * 1.6 })) };
   }
   async function docx(zip, pages, state3, context2) {
-    pages.some((page2) => page2.width > 1584 || page2.height > 1584) && fail2("PDF_OFFICE_PAGE_SIZE", "Word pages cannot exceed 31,680 twips (1,584 pt) on either side.");
-    let rels = [
-      { id: "rIdStyles", type: NS.r + "/styles", target: "styles.xml" },
-      { id: "rIdSettings", type: NS.r + "/settings", target: "settings.xml" }
-    ], body = [];
-    for (let index = 0; index < pages.length; index++) {
-      let page2 = pages[index], inferred = inferPage(page2), blocks2 = (page2.paragraphs?.length ? page2.paragraphs : page2.lines?.length ? page2.lines : inferred.paragraphs).map((paragraph) => {
-        let value2 = typeof paragraph == "string" ? { text: paragraph } : paragraph, runs = (value2.runs || value2.items || [value2]).map(normalizeItem);
-        return { ...value2, y: number2(value2.y), x: number2(value2.x), height: number2(value2.height, 12), runs };
-      });
-      for (let input3 of page2.images) {
-        let image2 = picture2(state3, input3), relation = "rIdImage" + image2.id;
-        rels.push({ id: relation, type: NS.r + "/image", target: "media/" + image2.name }), blocks2.push({ ...image2, drawing: wordPicture(image2, relation) });
-      }
-      blocks2.sort((a, b) => a.y - b.y || a.x - b.x), blocks2.length || blocks2.push({ x: 0, y: 0, height: 1, runs: [] });
-      let bottom = 0;
-      blocks2.forEach((block2, blockIndex) => {
-        let before = Math.max(0, block2.y - bottom), indent = Math.max(0, block2.x), runs = block2.runs || [], tabs = runs.slice(1).filter((item, i) => item.x > runs[i].x + runs[i].width + Math.max(5, item.fontSize * 0.7)).map((item) => '<w:tab w:val="left" w:pos="' + integer3(item.x * 20) + '"/>').join(""), text5 = "";
-        for (let run2 = 0; run2 < runs.length; run2++) {
-          let item = runs[run2], previous = runs[run2 - 1];
-          if (previous) {
-            let gap = item.x - (previous.x + previous.width);
-            gap > Math.max(5, item.fontSize * 0.7) ? text5 += wordRun(item, "	") : gap > Math.max(1, item.fontSize * 0.12) && !/[\s]$/.test(previous.text) && !/^\s/.test(item.text) && (text5 += wordRun(item, " "));
-          }
-          text5 += wordRun(item);
-        }
-        let end = blockIndex === blocks2.length - 1 && index < pages.length - 1 ? section(page2, !1) : "";
-        body.push(
-          "<w:p><w:pPr>" + (tabs ? "<w:tabs>" + tabs + "</w:tabs>" : "") + '<w:spacing w:before="' + integer3(before * 20) + '" w:after="0"/><w:ind w:left="' + integer3(indent * 20) + '"/>' + end + "</w:pPr>" + (block2.drawing || text5) + "</w:p>"
-        ), bottom = Math.max(bottom, block2.y + block2.height);
-      }), progress2(context2, index + 1, pages.length + 1), await tick2(context2);
-    }
-    zip.file(
-      "word/document.xml",
-      XML + '<w:document xmlns:w="' + NS.w + '" xmlns:r="' + NS.r + '" xmlns:a="' + NS.a + '" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"><w:body>' + body.join("") + section(pages.at(-1), !0) + "</w:body></w:document>"
-    ), zip.file("word/_rels/document.xml.rels", relationships(rels)), zip.file(
-      "word/styles.xml",
-      XML + '<w:styles xmlns:w="' + NS.w + '"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:eastAsia="Noto Sans TC"/><w:sz w:val="22"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="0"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>'
-    ), zip.file(
-      "word/settings.xml",
-      XML + '<w:settings xmlns:w="' + NS.w + '"><w:zoom w:percent="100"/><w:defaultTabStop w:val="720"/></w:settings>'
-    ), state3.overrides.push(
-      {
-        part: "/word/document.xml",
-        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"
-      },
-      {
-        part: "/word/styles.xml",
-        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"
-      },
-      {
-        part: "/word/settings.xml",
-        type: "application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml"
-      }
-    ), state3.warningKeys.add("reverse.warnings.docxReflow");
+    pages.some((page2) => page2.width > 1584 || page2.height > 1584) && fail2("PDF_OFFICE_PAGE_SIZE", "Word pages cannot exceed 31,680 twips (1,584 pt) on either side."), await writeWord(zip, pages.map(wordPage), state3, context2, { NS, XML, escape, color: color2, picture: picture2, relationships, progress: progress2, tick: tick2 });
   }
   function columnName(index) {
     let value2 = index + 1, text5 = "";
@@ -47480,8 +49515,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     };
   }
   function sheetPicture(image2, relation) {
-    let cx = integer3(image2.width * EMU), cy = integer3(image2.height * EMU);
-    return "<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>" + integer3(image2.x * EMU) + "</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>" + integer3(image2.y * EMU) + '</xdr:rowOff></xdr:from><xdr:ext cx="' + cx + '" cy="' + cy + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + image2.id + '" name="' + image2.name + '"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="' + relation + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
+    let cx = integer3(image2.width * EMU2), cy = integer3(image2.height * EMU2);
+    return "<xdr:oneCellAnchor><xdr:from><xdr:col>0</xdr:col><xdr:colOff>" + integer3(image2.x * EMU2) + "</xdr:colOff><xdr:row>0</xdr:row><xdr:rowOff>" + integer3(image2.y * EMU2) + '</xdr:rowOff></xdr:from><xdr:ext cx="' + cx + '" cy="' + cy + '"/><xdr:pic><xdr:nvPicPr><xdr:cNvPr id="' + image2.id + '" name="' + image2.name + '"/><xdr:cNvPicPr/></xdr:nvPicPr><xdr:blipFill><a:blip r:embed="' + relation + '"/><a:stretch><a:fillRect/></a:stretch></xdr:blipFill><xdr:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="' + cx + '" cy="' + cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>';
   }
   async function xlsx(zip, pages, state3, context2) {
     let workbookRels = [], sheets = [], styleRecords = [
@@ -47490,7 +49525,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function styleFor(cell, value2) {
       let style = {
         fontFamily: font(cell.fontFamily),
-        fontSize: clamp9(number2(cell.fontSize, 11), 1, 400),
+        fontSize: clamp10(number2(cell.fontSize, 11), 1, 400),
         bold: !!cell.bold,
         italic: !!cell.italic,
         color: color2(cell.color),
@@ -47521,15 +49556,15 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let width2 = grid.columnWidths?.[cell.column] || 80;
         heights[cell.row] = Math.max(
           heights[cell.row],
-          clamp9(number2(cell.fontSize, 11) * 1.3, 5, 409) * Math.max(String(value2.value).split(`
+          clamp10(number2(cell.fontSize, 11) * 1.3, 5, 409) * Math.max(String(value2.value).split(`
 `).length, Math.ceil(number2(cell.width) / width2))
         );
       }
       let data = rows.map(
-        (cells, row2) => '<row r="' + (row2 + 1) + '" ht="' + clamp9(heights[row2], 5, 409) + '" customHeight="1">' + cells.join("") + "</row>"
+        (cells, row2) => '<row r="' + (row2 + 1) + '" ht="' + clamp10(heights[row2], 5, 409) + '" customHeight="1">' + cells.join("") + "</row>"
       ).join(""), cols = grid.columns.map((x, column) => {
         let span = grid.columnWidths?.[column] || (grid.columns[column + 1] ?? page2.width) - x;
-        return '<col min="' + (column + 1) + '" max="' + (column + 1) + '" width="' + clamp9(span / 5.25, 4, 255).toFixed(3) + '" customWidth="1"/>';
+        return '<col min="' + (column + 1) + '" max="' + (column + 1) + '" width="' + clamp10(span / 5.25, 4, 255).toFixed(3) + '" customWidth="1"/>';
       }).join(""), drawing = "";
       if (page2.images.length) {
         let pictures = [], imageRels = [];
@@ -47584,10 +49619,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function transform(item, fit2) {
     return {
-      x: integer3(fit2.x + item.x * fit2.scale * EMU),
-      y: integer3(fit2.y + item.y * fit2.scale * EMU),
-      cx: Math.max(1, integer3(item.width * fit2.scale * EMU)),
-      cy: Math.max(1, integer3(item.height * fit2.scale * EMU))
+      x: integer3(fit2.x + item.x * fit2.scale * EMU2),
+      y: integer3(fit2.y + item.y * fit2.scale * EMU2),
+      cx: Math.max(1, integer3(item.width * fit2.scale * EMU2)),
+      cy: Math.max(1, integer3(item.height * fit2.scale * EMU2))
     };
   }
   function pptxPicture(image2, relation, id2, fit2) {
@@ -47602,11 +49637,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         height: Math.max(item.height, item.fontSize * 1.3)
       },
       fit2
-    ), size3 = integer3(clamp9(item.fontSize * fit2.scale, 1, 400) * 100), properties = ' lang="zh-TW" sz="' + size3 + '"' + (item.bold ? ' b="1"' : "") + (item.italic ? ' i="1"' : ""), style = '<a:solidFill><a:srgbClr val="' + item.color + '"/></a:solidFill><a:latin typeface="' + escape(item.fontFamily) + '"/><a:ea typeface="Noto Sans TC"/><a:cs typeface="' + escape(item.fontFamily) + '"/>', paragraphs = item.text.split(`
+    ), size3 = integer3(clamp10(item.fontSize * fit2.scale, 1, 400) * 100), properties = ' lang="zh-TW" sz="' + size3 + '"' + (item.bold ? ' b="1"' : "") + (item.italic ? ' i="1"' : ""), style = '<a:solidFill><a:srgbClr val="' + item.color + '"/></a:solidFill><a:latin typeface="' + escape(item.fontFamily) + '"/><a:ea typeface="Noto Sans TC"/><a:cs typeface="' + escape(item.fontFamily) + '"/>', paragraphs2 = item.text.split(`
 `).map(
       (line) => '<a:p><a:pPr marL="0" indent="0"/><a:r><a:rPr' + properties + ">" + style + '</a:rPr><a:t xml:space="preserve">' + escape(line) + "</a:t></a:r><a:endParaRPr" + properties + "/></a:p>"
     ).join("");
-    return '<p:sp><p:nvSpPr><p:cNvPr id="' + id2 + '" name="Text ' + id2 + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm' + (item.rotation ? ' rot="' + integer3(item.rotation * 6e4) + '"' : "") + '><a:off x="' + box3.x + '" y="' + box3.y + '"/><a:ext cx="' + box3.cx + '" cy="' + box3.cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:spAutoFit/></a:bodyPr><a:lstStyle/>' + paragraphs + "</p:txBody></p:sp>";
+    return '<p:sp><p:nvSpPr><p:cNvPr id="' + id2 + '" name="Text ' + id2 + '"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm' + (item.rotation ? ' rot="' + integer3(item.rotation * 6e4) + '"' : "") + '><a:off x="' + box3.x + '" y="' + box3.y + '"/><a:ext cx="' + box3.cx + '" cy="' + box3.cy + '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="t"><a:spAutoFit/></a:bodyPr><a:lstStyle/>' + paragraphs2 + "</p:txBody></p:sp>";
   }
   function theme() {
     let fills = '<a:solidFill><a:schemeClr val="phClr"/></a:solidFill>'.repeat(3), lines = [9525, 25400, 38100].map(
@@ -47617,9 +49652,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     ).join("") + '<a:hlink><a:srgbClr val="0000FF"/></a:hlink><a:folHlink><a:srgbClr val="800080"/></a:folHlink></a:clrScheme><a:fontScheme name="PDF"><a:majorFont>' + fontSet + "</a:majorFont><a:minorFont>" + fontSet + '</a:minorFont></a:fontScheme><a:fmtScheme name="PDF"><a:fillStyleLst>' + fills + "</a:fillStyleLst><a:lnStyleLst>" + lines + "</a:lnStyleLst><a:effectStyleLst>" + "<a:effectStyle><a:effectLst/></a:effectStyle>".repeat(3) + "</a:effectStyleLst><a:bgFillStyleLst>" + fills + "</a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>";
   }
   async function pptx(zip, pages, state3, context2) {
-    let width2 = clamp9(integer3(pages[0].width * EMU), 914400, 51206400), height2 = clamp9(integer3(pages[0].height * EMU), 914400, 51206400), slides = [], relations = [{ id: "rIdMaster", type: NS.r + "/slideMaster", target: "slideMasters/slideMaster1.xml" }];
+    let width2 = clamp10(integer3(pages[0].width * EMU2), 914400, 51206400), height2 = clamp10(integer3(pages[0].height * EMU2), 914400, 51206400), slides = [], relations = [{ id: "rIdMaster", type: NS.r + "/slideMaster", target: "slideMasters/slideMaster1.xml" }];
     for (let index = 0; index < pages.length; index++) {
-      let page2 = pages[index], scale = Math.min(width2 / (page2.width * EMU), height2 / (page2.height * EMU)), fit2 = { scale, x: (width2 - page2.width * scale * EMU) / 2, y: (height2 - page2.height * scale * EMU) / 2 }, objects = [], rels = [{ id: "rIdLayout", type: NS.r + "/slideLayout", target: "../slideLayouts/slideLayout1.xml" }], objectId = 2;
+      let page2 = pages[index], scale = Math.min(width2 / (page2.width * EMU2), height2 / (page2.height * EMU2)), fit2 = { scale, x: (width2 - page2.width * scale * EMU2) / 2, y: (height2 - page2.height * scale * EMU2) / 2 }, objects = [], rels = [{ id: "rIdLayout", type: NS.r + "/slideLayout", target: "../slideLayouts/slideLayout1.xml" }], objectId = 2;
       (Math.abs(page2.width - pages[0].width) > 0.01 || Math.abs(page2.height - pages[0].height) > 0.01 || Math.abs(scale - 1) > 1e-3) && state3.warningKeys.add("reverse.warnings.pptxPageSizeScaled");
       for (let input3 of [...page2.images].sort(
         (a, b) => +!!b.isBackground - +!!a.isBackground
@@ -47684,16 +49719,16 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         abort();
         return;
       }
-      stream.on("data", (chunk) => {
-        settled || (chunks.push(chunk), size3 += chunk.length);
+      stream.on("data", (chunk2) => {
+        settled || (chunks.push(chunk2), size3 += chunk2.length);
       }).on("error", (error) => {
         settled || (settled = !0, cleanup(), reject(error));
       }).on("end", () => {
         if (settled) return;
         settled = !0, cleanup();
         let output = new Uint8Array(size3), offset = 0;
-        for (let chunk of chunks)
-          output.set(chunk, offset), offset += chunk.length;
+        for (let chunk2 of chunks)
+          output.set(chunk2, offset), offset += chunk2.length;
         resolve(output);
       }).resume();
     });
@@ -47720,15 +49755,16 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       warningKeys: [...state3.warningKeys]
     };
   }
-  var NS, EMU, XML, MIME, REL, group2, API, office_export_writers_default, init_office_export_writers = __esm({
+  var NS, EMU2, XML, MIME, REL, group2, API, office_export_writers_default, init_office_export_writers = __esm({
     "js/office-export-writers.js"() {
+      init_office_word_writer();
       NS = {
         r: "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
         a: "http://schemas.openxmlformats.org/drawingml/2006/main",
         p: "http://schemas.openxmlformats.org/presentationml/2006/main",
         w: "http://schemas.openxmlformats.org/wordprocessingml/2006/main",
         s: "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
-      }, EMU = 12700, XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', MIME = {
+      }, EMU2 = 12700, XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', MIME = {
         docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
         xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
         pptx: "application/vnd.openxmlformats-officedocument.presentationml.presentation"
@@ -47788,16 +49824,16 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return new Promise((resolve, reject) => {
       let picker = mountComponent("FileInput", document.body, { directory: !0 }).element;
       picker.hidden = !0;
-      let finish = (callback, value2) => {
+      let finish2 = (callback, value2) => {
         destroyWithin(picker, !0), callback(value2);
       };
-      picker.oncancel = () => finish(reject, new DOMException("Directory selection cancelled", "AbortError")), picker.onchange = () => {
+      picker.oncancel = () => finish2(reject, new DOMException("Directory selection cancelled", "AbortError")), picker.onchange = () => {
         let files = /* @__PURE__ */ new Map();
         for (let file of picker.files) {
           let relative = file.webkitRelativePath;
           files.set(relative.slice(relative.indexOf("/") + 1), file);
         }
-        finish(resolve, files);
+        finish2(resolve, files);
       }, picker.click();
     });
   }
@@ -47948,7 +49984,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     })), ocrPromise);
   }
   async function openPDF(data, context2) {
-    let library = await abortable(libraries(), context2.signal);
+    let library = context2.library = await abortable(libraries(), context2.signal);
     check7(context2.signal);
     let task = library.getDocument({
       data: data.slice(),
@@ -47957,6 +49993,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       cMapPacked: !0,
       standardFontDataUrl: asset2("vendor/pdfjs/standard_fonts/"),
       wasmUrl: asset2("vendor/pdfjs/wasm/"),
+      // Word pictures are read as plain pixels, the same way in every runtime.
+      ...context2.format === "docx" ? { isOffscreenCanvasSupported: !1, isImageDecoderSupported: !1 } : {},
       ...globalThis.Pdf4AgentFileEngines?.pdfOptions
     }), stop = () => task.destroy().catch(() => {
     });
@@ -47972,14 +50010,14 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     opened && (context2.signal?.removeEventListener("abort", opened.stop), await opened.pdf.destroy().catch(() => {
     }));
   }
-  function matrix(left, right3) {
+  function matrix(left, right4) {
     return [
-      left[0] * right3[0] + left[2] * right3[1],
-      left[1] * right3[0] + left[3] * right3[1],
-      left[0] * right3[2] + left[2] * right3[3],
-      left[1] * right3[2] + left[3] * right3[3],
-      left[0] * right3[4] + left[2] * right3[5] + left[4],
-      left[1] * right3[4] + left[3] * right3[5] + left[5]
+      left[0] * right4[0] + left[2] * right4[1],
+      left[1] * right4[0] + left[3] * right4[1],
+      left[0] * right4[2] + left[2] * right4[3],
+      left[1] * right4[2] + left[3] * right4[3],
+      left[0] * right4[4] + left[2] * right4[5] + left[4],
+      left[1] * right4[4] + left[3] * right4[5] + left[5]
     ];
   }
   function point(transform2, x, y) {
@@ -47992,11 +50030,16 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       viewport.width > 0 && viewport.height > 0 && viewport.width <= 14400 && viewport.height <= 14400,
       "PDF_OFFICE_LIMIT"
     );
-    let content = await abortable(page2.getTextContent({ includeMarkedContent: !1 }), context2.signal), items = [];
+    let content = await abortable(page2.getTextContent({ includeMarkedContent: !1 }), context2.signal), items = [], space2 = !1;
     for (let item of content.items) {
-      if (typeof item.str != "string" || !item.str.trim()) continue;
+      if (typeof item.str != "string" || !item.str.trim()) {
+        space2 ||= !!item.str && !item.hasEOL;
+        continue;
+      }
+      let spaceBefore = space2;
+      space2 = !1;
       let value2 = clean3(item.str);
-      if (!value2.trim() || (context2.itemCount++, context2.textCount += value2.length, ensure(context2.itemCount <= 2e5 && context2.textCount <= 2e6, "PDF_OFFICE_LIMIT"), !Array.isArray(item.transform) || item.transform.length !== 6 || !item.transform.every(Number.isFinite)))
+      if (!value2.trim() || (context2.itemCount++, context2.textCount += value2.length, ensure(context2.itemCount <= MAX_ITEMS && context2.textCount <= MAX_TEXT, "PDF_OFFICE_LIMIT"), !Array.isArray(item.transform) || item.transform.length !== 6 || !item.transform.every(Number.isFinite)))
         continue;
       let transform2 = matrix(viewport.transform, item.transform), height2 = Math.max(1, Math.hypot(transform2[2], transform2[3]) || Math.abs(item.height) || 10), style = content.styles[item.fontName] || {}, ascent = Number.isFinite(style.ascent) ? Math.max(0.4, Math.min(1.4, style.ascent)) : 0.8, viewportScale = Math.hypot(viewport.transform[0], viewport.transform[1]), width2 = Math.max(0.1, Math.abs(Number(item.width) || 0) * viewportScale), rotation = Math.atan2(transform2[1], transform2[0]) * 180 / Math.PI, family = String(style.fontFamily || "Arial"), top3 = [transform2[4] + transform2[2] * ascent, transform2[5] + transform2[3] * ascent], advance = [Math.cos(rotation * Math.PI / 180) * width2, Math.sin(rotation * Math.PI / 180) * width2], down = [-transform2[2], -transform2[3]], corners = [
         top3,
@@ -48024,18 +50067,56 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         dir: item.dir || "ltr",
         baseline: [transform2[4], transform2[5]],
         naturalWidth: width2,
-        fontHeight: height2
+        fontHeight: height2,
+        ...context2.format === "docx" ? { spaceBefore, vertical: !!style.vertical, fontId: item.fontName } : {}
       });
     }
+    let extra = context2.format === "docx" ? await wordLayer(page2, viewport, items, context2) : { items };
     return page2.cleanup(), {
       number: sourceNumber,
       sourceIndex: index,
       width: viewport.width,
       height: viewport.height,
-      items,
       images: [],
+      ...extra,
       ocrApplied: !1
     };
+  }
+  async function wordLayer(page2, viewport, items, context2) {
+    let { OPS, AnnotationMode } = context2.library, operators = await abortable(page2.getOperatorList({ intent: "display", annotationMode: AnnotationMode.ENABLE }), context2.signal), store = (id2) => String(id2).startsWith("g_") ? page2.commonObjs : page2.objs, object = (id2) => typeof id2 == "string" && store(id2).has(id2) ? store(id2).get(id2) : null, fontOf = (id2) => {
+      let font2 = object(id2);
+      return font2 && { fontMatrix: font2.fontMatrix, vertical: font2.vertical };
+    }, pending2 = operators.fnArray.flatMap((fn, index) => fn === OPS.dependency ? operators.argsArray[index] : []), timer;
+    await abortable(
+      Promise.race([
+        Promise.all([...new Set(pending2)].map((id2) => new Promise((resolve) => store(id2).get(id2, resolve)))),
+        new Promise((resolve) => timer = setTimeout(resolve, 15e3))
+      ]),
+      context2.signal
+    ).finally(() => clearTimeout(timer));
+    let { glyphs, paths: paths2, images, omitted, noteItems } = readGraphics(operators, OPS, viewport, { object, font: fontOf });
+    items.push(...noteItems.map((item) => ({ ...item, text: clean3(item.text) })));
+    for (let item of items) {
+      let name2 = String(object(item.fontId)?.name || "");
+      item.genericFamily = item.fontFamily, name2 && (item.fontName = name2.replace(/^[A-Z]{6}\+/, ""), item.bold ||= /bold|black|heavy|semibold|demi/i.test(item.fontName), item.italic ||= /italic|oblique/i.test(item.fontName));
+    }
+    let layer = { items: colorItems(items, glyphs), paths: paths2, images: [] };
+    if (context2.options.preserveGraphics === !1 || context2.options.preserveGraphics === "false") return { ...layer, paths: paths2.filter((path) => path.box[2] - path.box[0] < 3 || path.box[3] - path.box[1] < 3) };
+    let hidden = layer.items.length > 0 && layer.items.filter((item) => item.hidden).length > layer.items.length / 2, partial = omitted > 0;
+    for (let image2 of images) {
+      let [x0, y0, x1, y1] = image2.shown;
+      if (hidden && (x1 - x0) * (y1 - y0) > viewport.width * viewport.height * 0.5) {
+        context2.warningKeys.add("reverse.warnings.scanTextOnly");
+        continue;
+      }
+      let picture3 = await readPicture(image2, object);
+      if (!picture3) {
+        partial = !0;
+        continue;
+      }
+      context2.imageBytes += picture3.bytes.length, ensure(context2.imageBytes <= MAX_IMAGE_BYTES, "PDF_OFFICE_LIMIT"), layer.images.push(picture3), await yieldControl(context2.signal);
+    }
+    return partial && context2.warningKeys.add("reverse.warnings.figureSkipped"), layer;
   }
   function graphicsSafety(operators, viewport, OPS) {
     let transform2 = [1, 0, 0, 1, 0, 0], scan2 = !1, clipText = !1, ambiguousImages = !1, hasGraphics = !1, hasImages = !1, invisibleText = !1, stack2 = [], images = /* @__PURE__ */ new Set([
@@ -48115,8 +50196,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         context2.warningKeys.add("reverse.warnings.graphicsTextOnly");
         return;
       }
-      let scale = Math.min(1.5, Math.sqrt(16e6 / (model2.width * model2.height))), rendered = page2.getViewport({ scale }), pixels2 = Math.ceil(rendered.width) * Math.ceil(rendered.height);
-      if (context2.pixels += pixels2, ensure(context2.pixels <= 12e7, "PDF_OFFICE_LIMIT"), canvas = document.createElement("canvas"), canvas.width = Math.ceil(rendered.width), canvas.height = Math.ceil(rendered.height), await renderPage(page2, canvas, rendered, context2, { recordOperations: !0 }), !page2.recordedBBoxes || page2.recordedBBoxes.length !== operators.fnArray.length) {
+      let scale = Math.min(1.5, Math.sqrt(MAX_PAGE_PIXELS / (model2.width * model2.height))), rendered = page2.getViewport({ scale }), pixels3 = Math.ceil(rendered.width) * Math.ceil(rendered.height);
+      if (context2.pixels += pixels3, ensure(context2.pixels <= MAX_PIXELS, "PDF_OFFICE_LIMIT"), canvas = document.createElement("canvas"), canvas.width = Math.ceil(rendered.width), canvas.height = Math.ceil(rendered.height), await renderPage(page2, canvas, rendered, context2, { recordOperations: !0 }), !page2.recordedBBoxes || page2.recordedBBoxes.length !== operators.fnArray.length) {
         context2.warningKeys.add("reverse.warnings.graphicsTextOnly");
         return;
       }
@@ -48139,7 +50220,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         ),
         context2.signal
       ), data = new Uint8Array(await blob.arrayBuffer());
-      context2.imageBytes += data.length, ensure(context2.imageBytes <= 67108864, "PDF_OFFICE_LIMIT"), model2.images.push({
+      context2.imageBytes += data.length, ensure(context2.imageBytes <= MAX_IMAGE_BYTES, "PDF_OFFICE_LIMIT"), model2.images.push({
         bytes: data,
         mime: "image/png",
         x: 0,
@@ -48191,10 +50272,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   async function extractDocument({ format: format2 = "docx", file, files, options = {}, onProgress, signal } = {}) {
     let input3 = file || (Array.isArray(files) && files.length === 1 ? files[0] : null), data = bytes(input3?.bytes);
-    ensure(formats2.has(format2) && data?.length && (!files || files.length === 1), "PDF_OFFICE_INVALID_INPUT"), ensure(data.length <= 67108864, "PDF_OFFICE_LIMIT");
+    ensure(formats2.has(format2) && data?.length && (!files || files.length === 1), "PDF_OFFICE_INVALID_INPUT"), ensure(data.length <= MAX_BYTES, "PDF_OFFICE_LIMIT");
     let ocrMode = options.ocrMode || "off";
     ensure(["off", "auto"].includes(ocrMode), "PDF_OFFICE_INVALID_INPUT");
     let context2 = {
+      format: format2,
       options,
       onProgress,
       signal,
@@ -48206,14 +50288,14 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       imageBytes: 0
     }, opened;
     try {
-      check7(signal), notify2(context2, 0, "reader", {}, { phase: "office-reader" }), opened = await openPDF(data, context2), context2.library = opened.library, ensure(opened.pdf.numPages > 0 && opened.pdf.numPages <= 5e3, "PDF_OFFICE_LIMIT"), ensure(globalThis.PDFTools?.parseRange, "PDF_OFFICE_INVALID_INPUT");
+      check7(signal), notify2(context2, 0, "reader", {}, { phase: "office-reader" }), opened = await openPDF(data, context2), ensure(opened.pdf.numPages > 0 && opened.pdf.numPages <= 5e3, "PDF_OFFICE_LIMIT"), ensure(globalThis.PDFTools?.parseRange, "PDF_OFFICE_INVALID_INPUT");
       let indices;
       try {
         indices = globalThis.PDFTools.parseRange(options.range, opened.pdf.numPages);
       } catch {
         throw fail5("PDF_OFFICE_RANGE");
       }
-      ensure(indices.length > 0 && indices.length <= 200, "PDF_OFFICE_LIMIT");
+      ensure(indices.length > 0 && indices.length <= MAX_PAGES, "PDF_OFFICE_LIMIT");
       let pages = [];
       for (let index = 0; index < indices.length; index++)
         notify2(context2, 0.02 + 0.4 * index / indices.length, "reading", {
@@ -48226,7 +50308,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (ensure(editable.length, "PDF_OFFICE_NO_TEXT", { pages: skippedPages.join(",") }), skippedPages.length && context2.warningKeys.add("reverse.warnings.skippedPages"), format2 === "pptx" && options.preserveGraphics !== !1 && options.preserveGraphics !== "false")
         for (let index = 0; index < editable.length; index++)
           notify2(context2, 0.7 + 0.12 * index / editable.length, "graphics"), await graphicBackground(opened.pdf, editable[index], context2), await yieldControl(signal);
-      else format2 !== "pptx" && context2.warningKeys.add("reverse.warnings.graphicsOmitted");
+      else format2 === "xlsx" && context2.warningKeys.add("reverse.warnings.graphicsOmitted");
       let info = {};
       try {
         info = (await opened.pdf.getMetadata()).info || {};
@@ -48289,9 +50371,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
     ];
   }
-  var formats2, textMessages, pdfjsPromise, writersPromise, ocrPromise, asset2, API2, pdf_office_export_default, init_pdf_office_export = __esm({
+  var MAX_BYTES, MAX_PAGES, MAX_ITEMS, MAX_TEXT, MAX_PAGE_PIXELS, MAX_PIXELS, MAX_IMAGE_BYTES, formats2, textMessages, pdfjsPromise, writersPromise, ocrPromise, asset2, API2, pdf_office_export_default, init_pdf_office_export = __esm({
     "js/pdf-office-export.js"() {
-      formats2 = /* @__PURE__ */ new Set(["docx", "xlsx", "pptx"]), textMessages = {
+      init_office_word_graphics();
+      MAX_BYTES = 64 * 1048576, MAX_PAGES = 200, MAX_ITEMS = 2e5, MAX_TEXT = 2e6, MAX_PAGE_PIXELS = 16e6, MAX_PIXELS = 12e7, MAX_IMAGE_BYTES = 64 * 1048576, formats2 = /* @__PURE__ */ new Set(["docx", "xlsx", "pptx"]), textMessages = {
         "zh-TW": {
           reader: "正在載入 PDF 閱讀引擎…",
           writer: "正在載入 Office 文件寫入元件…",
@@ -48358,43 +50441,156 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       return "data:image/" + (/\.png$/i.test(path) ? "png" : "jpeg") + ";base64," + content;
     } };
   }
+  async function wordDrawing(parts, drawing, relations) {
+    let graphic = first(drawing, "graphicData"), shapes = elements(graphic, "wsp"), pictures = elements(graphic, "pic"), extent = first(drawing, "extent"), width2 = number3(extent, "cx") / emuPerPoint, height2 = number3(extent, "cy") / emuPerPoint;
+    if (!shapes.length && pictures.length === 1) {
+      let url = await parts.image(pictures[0], relations);
+      if (!url) return null;
+      let img = tag("img");
+      return img.alt = "", img.src = url, img.style.maxWidth = "100%", img.style.width = width2 + "pt", img;
+    }
+    let svg = svgTag("svg");
+    svg.setAttribute("viewBox", `0 0 ${width2} ${height2}`), svg.style.maxWidth = "100%", svg.style.width = width2 + "pt";
+    for (let node4 of [...shapes, ...pictures].sort((a, b) => a.compareDocumentPosition(b) & 4 ? -1 : 1)) {
+      let box3 = first(node4, "xfrm"), x = number3(first(box3, "off"), "x") / emuPerPoint, y = number3(first(box3, "off"), "y") / emuPerPoint, w8 = number3(first(box3, "ext"), "cx") / emuPerPoint, h2 = number3(first(box3, "ext"), "cy") / emuPerPoint, turn = number3(box3, "rot") / 6e4, group3 = svgTag("g");
+      if (turn && group3.setAttribute("transform", `rotate(${turn} ${x + w8 / 2} ${y + h2 / 2})`), node4.localName === "pic") {
+        let url = await parts.image(node4, relations);
+        if (!url) continue;
+        let img = svgTag("image");
+        for (let [key2, value2] of Object.entries({ x, y, width: w8, height: h2, href: url, preserveAspectRatio: "none" })) img.setAttribute(key2, value2);
+        group3.append(img);
+      } else if (first(node4, "txbxContent")) {
+        let text5 = svgTag("text"), style = first(node4, "rPr"), size3 = Number(wordAttribute(first(style, "sz"), "val")) / 2 || h2 / 1.3;
+        for (let [key2, value2] of Object.entries({ x: x + w8 / 2, y: y + h2 / 2, "text-anchor": "middle", "dominant-baseline": "central", "font-size": size3, fill: hexColor(wordAttribute(first(style, "color"), "val")) || "#171717" })) text5.setAttribute(key2, value2);
+        text5.textContent = literal(node4), group3.append(text5);
+      } else {
+        let outline = first(node4, "path");
+        if (!outline) continue;
+        let spots = (command) => elements(command, "pt").map((point2) => `${x + number3(point2, "x") / emuPerPoint} ${y + number3(point2, "y") / emuPerPoint}`).join(" "), letters = { moveTo: "M", lnTo: "L", cubicBezTo: "C", quadBezTo: "Q" }, path = svgTag("path"), properties = first(node4, "spPr"), line = childNamed(properties, "ln");
+        path.setAttribute("d", Array.from(outline.children).map((command) => command.localName === "close" ? "Z" : letters[command.localName] + spots(command)).join(" ")), path.setAttribute("fill", hexColor(first(childNamed(properties, "solidFill"), "srgbClr")?.getAttribute("val")) || "none"), path.setAttribute("stroke", hexColor(first(childNamed(line, "solidFill"), "srgbClr")?.getAttribute("val")) || "none"), path.setAttribute("stroke-width", number3(line, "w") / emuPerPoint), group3.append(path);
+      }
+      svg.append(group3);
+    }
+    return svg.hasChildNodes() ? svg : null;
+  }
   async function readWord(parts) {
-    let path = "word/document.xml", doc = await parts.xml(path), relations = await parts.relationships(path), sections = [[]];
-    for (let block2 of first(doc, "body").children)
-      block2.localName !== "sectPr" && (sections.at(-1).push(block2), first(block2, "sectPr") && sections.push([]));
+    let path = "word/document.xml", doc = await parts.xml(path), relations = await parts.relationships(path), styles = await parts.xml("word/styles.xml"), named = new Map(elements(styles, "style").map((style) => [wordAttribute(style, "styleId"), childNamed(style, "rPr")])), normal = first(first(styles, "rPrDefault"), "rPr"), lists = /* @__PURE__ */ new Map();
+    if (relations.size && [...relations.values()].includes("word/numbering.xml")) {
+      let numbering = await parts.xml("word/numbering.xml"), kinds = new Map(elements(numbering, "abstractNum").map((node4) => [wordAttribute(node4, "abstractNumId"), node4]));
+      for (let node4 of elements(numbering, "num")) {
+        let kind = kinds.get(wordAttribute(first(node4, "abstractNumId"), "val"));
+        lists.set(wordAttribute(node4, "numId"), {
+          format: wordAttribute(first(kind, "numFmt"), "val"),
+          text: wordAttribute(first(kind, "lvlText"), "val") || "",
+          next: Number(wordAttribute(first(kind, "start"), "val")) || 1
+        });
+      }
+    }
+    let chinese = (value2) => {
+      let digits = " 一二三四五六七八九";
+      return value2 < 10 ? digits[value2] : (value2 < 20 ? "" : digits[Math.floor(value2 / 10)]) + "十" + (value2 % 10 ? digits[value2 % 10] : "");
+    }, markers = /* @__PURE__ */ new Map();
+    for (let block2 of elements(doc, "p")) {
+      let list = lists.get(wordAttribute(first(childNamed(block2, "pPr"), "numId"), "val"));
+      if (!list) continue;
+      let value2 = list.format === "bullet" ? 0 : list.next++, label5 = list.format === "taiwaneseCountingThousand" ? chinese(value2) : list.format === "lowerLetter" ? String.fromCharCode(96 + value2) : list.format === "upperLetter" ? String.fromCharCode(64 + value2) : list.format === "decimalEnclosedCircle" ? String.fromCharCode(9311 + value2) : String(value2);
+      markers.set(block2, list.text.replace("%1", label5));
+    }
+    let pages = [[]], isMark = (node4) => !!first(node4, "lastRenderedPageBreak"), hasText2 = (node4) => elements(node4, "t").some((text5) => text5.textContent) || !!first(node4, "drawing");
+    function divide(block2) {
+      let kind = block2.localName === "tbl" ? "tr" : "r", parts2 = Array.from(block2.children).filter((node4) => node4.localName === kind), current = block2, filled = !1, start = () => {
+        if (pages.push([]), !filled) return;
+        let next = block2.cloneNode(!1);
+        for (let node4 of block2.children) {
+          if (!["pPr", "tblPr", "tblGrid"].includes(node4.localName)) continue;
+          let copy9 = node4.cloneNode(!0);
+          if (node4.localName === "pPr") {
+            childNamed(copy9, "numPr")?.remove();
+            for (let side of ["hanging", "firstLine"]) childNamed(copy9, "ind")?.removeAttribute("w:" + side);
+          }
+          next.append(copy9);
+        }
+        current = next, filled = !1;
+      }, place2 = () => {
+        pages.at(-1).at(-1) !== current && pages.at(-1).push(current);
+      };
+      for (let part of parts2) {
+        let mark2 = first(part, "lastRenderedPageBreak"), late = mark2 && elements(part, "t").some((text5) => text5.textContent && text5.compareDocumentPosition(mark2) & 4);
+        mark2 && !late && start(), current !== block2 && current.append(part), hasText2(part) && (filled = !0, place2()), late && start();
+      }
+      filled || place2();
+    }
+    for (let block2 of Array.from(first(doc, "body").children))
+      block2.localName !== "sectPr" && (isMark(block2) ? divide(block2) : pages.at(-1).push(block2));
+    let visible = (block2) => elements(block2, "t").some((text5) => text5.textContent.trim()) || first(block2, "drawing"), sections = pages.filter((blocks2) => blocks2.some(visible));
+    sections.length || sections.push([]);
     async function paragraph(block2) {
-      let p = tag("p"), align3 = wordAttribute(first(block2, "jc"), "val");
+      let settings = childNamed(block2, "pPr"), styleId = wordAttribute(childNamed(settings, "pStyle"), "val"), level = /^Heading([1-6])$/.exec(styleId || "")?.[1], p = tag(level ? "h" + Math.min(6, Number(level) + 2) : "p"), base2 = named.get(styleId), align3 = wordAttribute(childNamed(settings, "jc"), "val");
       ["center", "right", "left", "both"].includes(align3) && (p.style.textAlign = align3 === "both" ? "justify" : align3);
-      for (let run2 of elements(block2, "r")) {
-        let style = first(run2, "rPr"), parent = tag("span");
+      let indent = childNamed(settings, "ind"), left = Number(wordAttribute(indent, "left")) / 20 || 0, hanging = Number(wordAttribute(indent, "hanging")) / 20 || 0, opening = Number(wordAttribute(indent, "firstLine")) / 20 || 0;
+      left && (p.style.marginInlineStart = Math.min(left, 200) + "pt"), (hanging || opening) && (p.style.textIndent = (opening || -hanging) + "pt"), markers.has(block2) && p.append(document.createTextNode(markers.get(block2) + " "));
+      let runs = elements(block2, "r").filter((run2) => {
+        for (let node4 = run2.parentNode; node4 && node4 !== block2; node4 = node4.parentNode) if (node4.localName === "txbxContent") return !1;
+        return !0;
+      });
+      for (let run2 of runs) {
+        let style = childNamed(run2, "rPr"), read2 = (name2) => childNamed(style, name2) || childNamed(base2, name2) || childNamed(normal, name2), parent = tag("span");
         p.append(parent);
-        let size3 = Number(wordAttribute(first(style, "sz"), "val")) / 2;
+        let size3 = Number(wordAttribute(read2("sz"), "val")) / 2;
         size3 > 0 && (parent.style.fontSize = size3 + "pt");
-        let color3 = wordAttribute(first(style, "color"), "val");
-        /^[a-f0-9]{6}$/i.test(color3 || "") && (parent.style.color = "#" + color3);
-        for (let [value2, name2] of [
-          ["b", "strong"],
-          ["i", "em"]
-        ]) {
-          let property = first(style, value2);
-          if (property && !["0", "false", "off"].includes(wordAttribute(property, "val"))) {
+        let color3 = hexColor(wordAttribute(read2("color"), "val"));
+        color3 && color3 !== "#000000" && (parent.style.color = color3);
+        let shade = hexColor(wordAttribute(childNamed(style, "shd"), "fill"));
+        shade && (parent.style.backgroundColor = shade);
+        let raised = wordAttribute(childNamed(style, "vertAlign"), "val"), marks = [
+          [childNamed(style, "b") ? wordOn(style, "b") : wordOn(base2, "b"), "strong"],
+          [childNamed(style, "i") ? wordOn(style, "i") : wordOn(base2, "i"), "em"],
+          [wordOn(style, "u"), "u"],
+          [wordOn(style, "strike"), "s"],
+          [raised === "superscript", "sup"],
+          [raised === "subscript", "sub"]
+        ];
+        for (let [on, name2] of marks)
+          if (on) {
             let nested = tag(name2);
             parent.append(nested), parent = nested;
           }
-        }
         for (let child of run2.children)
           if (child.localName === "t") parent.append(document.createTextNode(child.textContent));
-          else if (child.localName === "br") parent.append(tag("br"));
+          else if (child.localName === "br" && wordAttribute(child, "type") !== "column") parent.append(tag("br"));
           else if (child.localName === "tab") parent.append(document.createTextNode("	"));
-          else if (child.localName === "drawing") {
-            let url = await parts.image(child, relations);
-            if (url) {
-              let img = tag("img");
-              img.alt = "", img.src = url, parent.append(img);
+          else if (child.localName === "drawing" || child.localName === "AlternateContent")
+            for (let drawing of child.localName === "drawing" ? [child] : elements(child, "drawing")) {
+              let figure = await wordDrawing(parts, drawing, relations);
+              figure && first(drawing, "anchor")?.getAttribute("behindDoc") !== "1" && parent.append(figure);
             }
-          }
       }
       return p;
+    }
+    async function wordTable(block2) {
+      let table = tag("table"), open3 = /* @__PURE__ */ new Map();
+      for (let row2 of Array.from(block2.children).filter((node4) => node4.localName === "tr")) {
+        let tr4 = table.insertRow(), column = 0;
+        for (let cell of Array.from(row2.children).filter((node4) => node4.localName === "tc")) {
+          let settings = childNamed(cell, "tcPr"), span = Number(wordAttribute(childNamed(settings, "gridSpan"), "val")) || 1, merge = childNamed(settings, "vMerge");
+          if (merge && wordAttribute(merge, "val") !== "restart" && open3.has(column)) open3.get(column).rowSpan++;
+          else {
+            let td = tr4.insertCell();
+            td.colSpan = span, merge ? open3.set(column, td) : open3.delete(column);
+            let shade = hexColor(wordAttribute(childNamed(settings, "shd"), "fill"));
+            shade && (td.style.backgroundColor = shade);
+            for (let edge of childNamed(settings, "tcBorders")?.children || [])
+              wordAttribute(edge, "val") === "nil" && (td.style["border" + edge.localName[0].toUpperCase() + edge.localName.slice(1) + "Style"] = "none");
+            for (let child of cell.children)
+              if (child.localName === "p") {
+                let p = await paragraph(child);
+                (p.textContent || p.querySelector("img,svg")) && td.append(p);
+              } else child.localName === "tbl" && td.append(await wordTable(child));
+          }
+          column += span;
+        }
+      }
+      return table;
     }
     return {
       count: sections.length,
@@ -48404,18 +50600,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         for (let block2 of sections[index])
           if (block2.localName === "p") {
             let p = await paragraph(block2);
-            (p.textContent || p.querySelector("img,br")) && element2.append(p);
-          } else if (block2.localName === "tbl") {
-            let table = tag("table");
-            for (let row2 of elements(block2, "tr")) {
-              let tr4 = table.insertRow();
-              for (let cell of elements(row2, "tc")) {
-                let td = tr4.insertCell();
-                for (let line of elements(cell, "p")) td.append(await paragraph(line));
-              }
-            }
-            element2.append(table);
-          }
+            (p.textContent || p.querySelector("img,br,svg")) && element2.append(p);
+          } else block2.localName === "tbl" && element2.append(await wordTable(block2));
         return { element: element2 };
       }
     };
@@ -48427,7 +50613,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return label5;
   }
   function excelText(value2) {
-    return value2.replace(/_x([0-9a-f]{4})_/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+    return value2.replace(/_x([0-9a-f]{4})_/gi, (_, hex2) => String.fromCharCode(parseInt(hex2, 16)));
   }
   async function readWorkbook(parts) {
     let path = "xl/workbook.xml", sheets = elements(await parts.xml(path), "sheet"), rels = await parts.relationships(path), styles = await parts.xml("xl/styles.xml"), numFormats = new Map(
@@ -48549,9 +50735,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     return previews.get(result);
   }
-  var previews, relNS, svgNS, emuPerPoint, elements, first, tag, svgTag, number3, wordAttribute, literal, cellColumn, init_office_export_preview = __esm({
+  var previews, relNS, svgNS, emuPerPoint, elements, first, tag, svgTag, number3, wordAttribute, literal, wordOn, childNamed, hexColor, cellColumn, init_office_export_preview = __esm({
     "js/office-export-preview.js"() {
       previews = /* @__PURE__ */ new WeakMap(), relNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships", svgNS = "http://www.w3.org/2000/svg", emuPerPoint = 12700, elements = (root, name2) => Array.from(root?.getElementsByTagNameNS("*", name2) || []), first = (root, name2) => root?.getElementsByTagNameNS("*", name2)[0], tag = (name2) => document.createElement(name2), svgTag = (name2) => document.createElementNS(svgNS, name2), number3 = (node4, name2, fallback2 = 0) => Number(node4?.getAttribute(name2) ?? fallback2), wordAttribute = (node4, name2) => node4?.getAttributeNS("http://schemas.openxmlformats.org/wordprocessingml/2006/main", name2), literal = (node4) => elements(node4, "t").map((part) => part.textContent).join("");
+      wordOn = (style, name2) => {
+        let property = first(style, name2);
+        return property && !["0", "false", "off", "none"].includes(wordAttribute(property, "val"));
+      }, childNamed = (node4, name2) => Array.from(node4?.children || []).find((child) => child.localName === name2), hexColor = (value2) => /^[a-f0-9]{6}$/i.test(value2 || "") ? "#" + value2 : "";
       cellColumn = (ref) => Array.from(ref.match(/^[A-Z]+/)[0]).reduce((n2, ch2) => n2 * 26 + ch2.charCodeAt(0) - 64, 0);
     }
   });
@@ -48832,8 +51022,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       add(Uint8Array.of(10));
     }
     let bytes2 = new Uint8Array(size3), offset = 0;
-    for (let chunk of chunks)
-      bytes2.set(chunk, offset), offset += chunk.length;
+    for (let chunk2 of chunks)
+      bytes2.set(chunk2, offset), offset += chunk2.length;
     return { bytes: bytes2, sources, original };
   }
   function showOperands(bytes2, draws) {
@@ -48873,9 +51063,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           requireSafe(depth === 1 && !actualText), skip();
           let at = i;
           if (requireSafe(token(depth + 1) === "string"), actualText = { blocked: !0 }, bytes2[at] === 60 && i - at < 8192) {
-            let hex = String.fromCharCode(...bytes2.subarray(at + 1, i - 1)).replace(/\s/g, "");
-            if (/^feff(?:[\da-f]{4})+$/i.test(hex)) {
-              let value2 = String.fromCharCode(...hex.slice(4).match(/.{4}/g).map((h2) => parseInt(h2, 16)));
+            let hex2 = String.fromCharCode(...bytes2.subarray(at + 1, i - 1)).replace(/\s/g, "");
+            if (/^feff(?:[\da-f]{4})+$/i.test(hex2)) {
+              let value2 = String.fromCharCode(...hex2.slice(4).match(/.{4}/g).map((h2) => parseInt(h2, 16)));
               actualText = { range: [at, i], text: canonical(value2) };
             }
           }
@@ -48974,7 +51164,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     let groups2 = [], a = 0, b = 0;
     for (; a < runs.length && b < parts.length; ) {
-      let indices = [], ranges = [], left = [], right3 = [], lenA = 0, lenB = 0, color3 = runs[a].color, valid2 = !!color3;
+      let indices = [], ranges = [], left = [], right4 = [], lenA = 0, lenB = 0, color3 = runs[a].color, valid2 = !!color3;
       do
         if (lenA <= lenB) {
           let run2 = runs[a++];
@@ -48982,10 +51172,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           for (let interval of run2.ranges) ranges.push(interval);
         } else {
           let item = parts[b++];
-          requireSafe(item), right3.push(item.text), lenB += item.text.length, indices.push(item.index);
+          requireSafe(item), right4.push(item.text), lenB += item.text.length, indices.push(item.index);
         }
       while (lenA !== lenB);
-      requireSafe(left.join("") === right3.join("")), valid2 && groups2.push({ indices, ranges, color: [1, 3, 5].map((i) => parseInt(color3.slice(i, i + 2), 16) / 255) });
+      requireSafe(left.join("") === right4.join("")), valid2 && groups2.push({ indices, ranges, color: [1, 3, 5].map((i) => parseInt(color3.slice(i, i + 2), 16) / 255) });
     }
     return requireSafe(a === runs.length && b === parts.length), groups2;
   }
@@ -49225,8 +51415,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let index of blank) {
       let { width: width2, height: height2 } = dimensions2[index], scale = Math.min(2, Math.sqrt(15e6 / (width2 * height2)), 14e3 / Math.max(width2, height2));
       if (!Number.isFinite(scale) || scale < 0.5) throw Error("limit");
-      let pixels2 = Math.ceil(width2 * scale) * Math.ceil(height2 * scale);
-      (!job || job.scale !== scale || job.pixels + pixels2 > 64e6) && (job = { scale, indices: [], pixels: 0 }, jobs.push(job)), job.indices.push(index), job.pixels += pixels2;
+      let pixels3 = Math.ceil(width2 * scale) * Math.ceil(height2 * scale);
+      (!job || job.scale !== scale || job.pixels + pixels3 > 64e6) && (job = { scale, indices: [], pixels: 0 }, jobs.push(job)), job.indices.push(index), job.pixels += pixels3;
     }
     return jobs;
   }
@@ -49383,9 +51573,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let { PDFDocument, rgb } = globalThis.PDFLib, pdf = await PDFDocument.create(), copy9 = labels[target];
     pdf.setTitle(copy9.title), pdf.setCreator("Pdf4Agent"), pdf.setLanguage(target);
     let ink2 = rgb(0.09, 0.17, 0.19), teal = rgb(0.02, 0.37, 0.33), muted = rgb(0.32, 0.39, 0.42), rule = rgb(0.8, 0.86, 0.85), style = await translationFonts(pdf, pages, { source, target, signal, bilingual, japaneseFont, loadJapaneseFont }), heading = style(target), sheet2, y, pageIndex;
-    function label5(text5, x, y2, size3, color3, right3 = !1) {
+    function label5(text5, x, y2, size3, color3, right4 = !1) {
       let row2 = Array.from(text5, heading.glyph);
-      right3 && (x -= size3 * row2.reduce((n2, g) => n2 + g.width, 0)), put(sheet2, row2, x, y2, size3, color3);
+      right4 && (x -= size3 * row2.reduce((n2, g) => n2 + g.width, 0)), put(sheet2, row2, x, y2, size3, color3);
     }
     function line(yPos) {
       sheet2.drawLine({ start: { x: margin, y: yPos }, end: { x: width - margin, y: yPos }, color: rule, thickness: 0.65 });
@@ -49394,7 +51584,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       if (signal?.throwIfAborted(), pdf.getPageCount() >= 1500) throw Error("limit");
       sheet2 = pdf.addPage([width, height]), label5(copy9.title, margin, height - 50, 17, ink2), label5(copy9.page(pageIndex), width - margin, height - 49, 10, muted, !0), line(height - 65), y = height - 92;
     }
-    function section2(key2, language2) {
+    function section(key2, language2) {
       label5(copy9[key2] + "   /   " + copy9[language2], margin, y, 10, teal), y -= 24;
     }
     for (let i = 0; i < pages.length; i++) {
@@ -49403,9 +51593,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let entries = [["translation", target, p.translation]];
       bilingual && entries.push(["original", source, p.source]);
       for (let [key2, language2, text5] of entries) {
-        if (y < 122 && next(), section2(key2, language2), text5?.trim())
+        if (y < 122 && next(), section(key2, language2), text5?.trim())
           for (let row2 of style(language2).wrap(text5))
-            y < 62 && (next(), section2(key2, language2)), put(sheet2, row2, margin, y, bodySize, ink2), y -= leading;
+            y < 62 && (next(), section(key2, language2)), put(sheet2, row2, margin, y, bodySize, ink2), y -= leading;
         else
           label5(copy9.empty, margin, y, bodySize, muted), y -= leading;
         y -= 20;
@@ -49479,14 +51669,14 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function frame(page2, view, { x, y, width: w8, height: h2 }, angle = 0) {
     let a = (angle % 360 + 360) % 360, origin = { 0: [x, y + h2], 90: [x, y], 180: [x + w8, y], 270: [x + w8, y + h2] }[a];
     check(origin);
-    let [left, bottom] = origin, [c, s3] = [[1, 0], [0, 1], [-1, 0], [0, -1]][a / 90], [ox, oy] = view.convertToPdfPoint(left, bottom), [xx, xy] = view.convertToPdfPoint(left + c, bottom + s3), [yx, yy] = view.convertToPdfPoint(left + s3, bottom - c);
+    let [left, bottom2] = origin, [c, s3] = [[1, 0], [0, 1], [-1, 0], [0, -1]][a / 90], [ox, oy] = view.convertToPdfPoint(left, bottom2), [xx, xy] = view.convertToPdfPoint(left + c, bottom2 + s3), [yx, yy] = view.convertToPdfPoint(left + s3, bottom2 - c);
     return page2.pushOperators(PDFLib.pushGraphicsState(), PDFLib.concatTransformationMatrix(xx - ox, xy - oy, yx - ox, yy - oy, ox, oy)), s3 ? { w: h2, h: w8 } : { w: w8, h: h2 };
   }
   function bounds(rect3, { width: width2, height: height2 }) {
     check(rect3 && [rect3.x, rect3.y, rect3.width, rect3.height].every(Number.isFinite)), check(rect3.width > 0 && rect3.height > 0 && rect3.x >= -0.01 && rect3.y >= -0.01 && rect3.x + rect3.width <= width2 + 0.01 && rect3.y + rect3.height <= height2 + 0.01);
   }
-  function color(hex) {
-    return check(/^#[0-9a-f]{6}$/i.test(hex)), PDFLib.rgb(...hex.slice(1).match(/../g).map((pair) => parseInt(pair, 16) / 255));
+  function color(hex2) {
+    return check(/^#[0-9a-f]{6}$/i.test(hex2)), PDFLib.rgb(...hex2.slice(1).match(/../g).map((pair) => parseInt(pair, 16) / 255));
   }
   async function typeset(pdf, edits, signal) {
     let texts = edits.filter((e) => e.kind === "text").map((e) => (check(typeof e.text == "string" && e.text.trim() && !/[\x00-\x08\x0b\x0c\x0e-\x1f]/u.test(e.text), "text"), { translation: e.text.normalize("NFC") }));
@@ -49520,19 +51710,19 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         trial ? (best = trial, lo = mid) : hi = mid;
       }
     }
-    let { rows } = best, left = 0, right3 = 0, top3 = -1 / 0, bottom = 1 / 0;
+    let { rows } = best, left = 0, right4 = 0, top3 = -1 / 0, bottom2 = 1 / 0;
     for (let [i, row2] of rows.entries()) {
       if (!row2.length) continue;
       let { font: font2, fontFeatures } = row2[0].font.embedder, unit = font2.unitsPerEm, x = 0;
       for (let glyph of font2.layout(row2.map((g) => g.text).join(""), fontFeatures).glyphs) {
         let b = glyph.bbox;
-        left = Math.min(left, x + b.minX / unit), right3 = Math.max(right3, x + b.maxX / unit), top3 = Math.max(top3, b.maxY / unit - 1.2 * i), bottom = Math.min(bottom, b.minY / unit - 1.2 * i), x += glyph.advanceWidth / unit;
+        left = Math.min(left, x + b.minX / unit), right4 = Math.max(right4, x + b.maxX / unit), top3 = Math.max(top3, b.maxY / unit - 1.2 * i), bottom2 = Math.min(bottom2, b.minY / unit - 1.2 * i), x += glyph.advanceWidth / unit;
       }
     }
-    check(top3 > bottom && right3 > left, "font");
-    let size3 = Math.min(best.size, w8 / (right3 - left), h2 / (top3 - bottom));
+    check(top3 > bottom2 && right4 > left, "font");
+    let size3 = Math.min(best.size, w8 / (right4 - left), h2 / (top3 - bottom2));
     check(Number.isFinite(size3) && size3 >= Math.min(max, 2) - 1e-3, "fit");
-    let lineHeight = 1.2 * size3, preferred = rows.length === 1 && !block2?.angle && Number.isFinite(block2?.baseline) && Math.abs(h2 - block2.height) < 0.01 ? block2.y + h2 - block2.baseline : (h2 + size3 + (rows.length - 1) * lineHeight) / 2 - 0.84 * size3, first2 = Math.max(-bottom * size3, Math.min(h2 - top3 * size3, preferred)), ink2 = color(edit2.color ?? block2?.color ?? "#111111");
+    let lineHeight = 1.2 * size3, preferred = rows.length === 1 && !block2?.angle && Number.isFinite(block2?.baseline) && Math.abs(h2 - block2.height) < 0.01 ? block2.y + h2 - block2.baseline : (h2 + size3 + (rows.length - 1) * lineHeight) / 2 - 0.84 * size3, first2 = Math.max(-bottom2 * size3, Math.min(h2 - top3 * size3, preferred)), ink2 = color(edit2.color ?? block2?.color ?? "#111111");
     rows.forEach((row2, i) => put(page2, row2, -left * size3, first2 - i * lineHeight, size3, ink2)), page2.pushOperators(PDFLib.popGraphicsState());
   }
   async function png(pdf, canvas, signal) {
@@ -49706,7 +51896,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let { x, y, width: width2, height: height2 } = box3;
     item.style.left = 100 * x / page2.width + "%", item.style.top = 100 * y / page2.height + "%", item.style.width = 100 * width2 / page2.width + "%", item.style.height = 100 * height2 / page2.height + "%";
   }
-  function initBlockEditor({ state: state3, changed, refresh: refresh2, clearResults: clearResults2 }) {
+  function initBlockEditor({ state: state3, changed, refresh: refresh3, clearResults: clearResults2 }) {
     let active2 = () => state3.tool === "edit" && enabled, enabled = !1, file, reader, controller, revision = 0, index = 0, page2, focus, drag, picking = !1, hidden = !1, zoom = 1, edits = [], history = [], future = [], dirty = !1, pending2 = !1, serial = 0, fields3 = {}, selected2, flat = [], narrow = () => matchMedia("(max-width:960px)").matches, blocked = () => state3.busy || state3.loading || pending2, closeReader = () => {
       controller?.abort(), controller = null, reader && reader.then((r) => r.close()).catch(() => {
       }), reader = null;
@@ -49794,7 +51984,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         if (token !== revision) return;
         let next = await source.read(index + 1);
         if (token !== revision) return;
-        page2 = next, draw2(), hint(), inspector(), refresh2();
+        page2 = next, draw2(), hint(), inspector(), refresh3();
       } catch {
         if (token !== revision) return;
         closeReader(), page2 = null, el("Status").textContent = tr("error"), refreshButtons();
@@ -49805,7 +51995,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       return signal.throwIfAborted(), flat = flattened, [{ name: (options.outputName || "edited").replace(/\.pdf$/i, "") + ".pdf", mime: "application/pdf", bytes: bytes2 }];
     }
     function mark2() {
-      dirty || (dirty = !0, clearResults2(), refresh2());
+      dirty || (dirty = !0, clearResults2(), refresh3());
     }
     function inspect2(block2) {
       if (blocked() || !page2) return;
@@ -49932,7 +52122,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }));
       let status2 = node(root, "p", "block-error");
       status2.id = "blockError", status2.setAttribute("role", "alert");
-      let actions2 = node(root, "div", "block-buttons block-main"), applyButton = button(actions2, "Apply", "apply", apply), tap;
+      let actions2 = node(root, "div", "block-buttons block-main"), applyButton = button(actions2, "Apply", "apply", apply2), tap;
       applyButton.addEventListener("touchstart", (e) => {
         tap = e.touches.length === 1 ? e.touches[0] : null;
       }, { passive: !0 }), applyButton.addEventListener("touchcancel", () => {
@@ -49950,7 +52140,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function validBox(b) {
       return keys.every((k) => Number.isFinite(b[k])) && b.x >= 0 && b.y >= 0 && b.width > 0 && b.height > 0 && b.x + b.width <= page2.width + 0.01 && b.y + b.height <= page2.height + 0.01;
     }
-    async function apply() {
+    async function apply2() {
       let d = focus;
       if (!d || blocked()) return;
       let error = (key2) => {
@@ -49967,7 +52157,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         if (!image2 && !d.imageBytes && (d.manual || selected2?.kind !== "image")) return error("invalid");
         if (image2) {
           if (image2.size > 20 * 1048576 || image2.size === 0) return error("invalid");
-          pending2 = !0, refresh2();
+          pending2 = !0, refresh3();
           try {
             let bytes2 = new Uint8Array(await image2.arrayBuffer());
             if (d !== focus) return;
@@ -49980,7 +52170,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           } catch {
             return error("invalid");
           } finally {
-            d === focus && (pending2 = !1, refresh2());
+            d === focus && (pending2 = !1, refresh3());
           }
         }
         if (edits.reduce((n2, e) => n2 + (e === old ? 0 : e.imageBytes?.length || 0), d.imageBytes?.length || 0) > 100 * 1048576) return error("tooMany");
@@ -49989,7 +52179,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       commit(edit2, d);
     }
     function cancel() {
-      focus = selected2 = null, dirty = pending2 = !1, draw2(), inspector(), refresh2(), narrow() && host("previewPanel").scrollIntoView({ block: "start" });
+      focus = selected2 = null, dirty = pending2 = !1, draw2(), inspector(), refresh3(), narrow() && host("previewPanel").scrollIntoView({ block: "start" });
     }
     function update(next, target) {
       edits = next, focus = selected2 = drag = null, dirty = pending2 = hidden = picking = !1, flat = [], index = target - 1, page2 = null, toolbar(), inspector(), changed(), narrow() && host("previewPanel").scrollIntoView({ block: "start", behavior: "instant" });
@@ -50033,7 +52223,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let end = point2(e), { grip, start, old } = drag, dx = end.x - start.x, dy = end.y - start.y;
       grip === "move" ? drag.box = { ...old, x: clamp4(old.x + dx, 0, page2.width - old.width), y: clamp4(old.y + dy, 0, page2.height - old.height) } : grip === "resize" ? drag.box = { ...old, width: clamp4(old.width + dx, 2, page2.width - old.x), height: clamp4(old.height + dy, 2, page2.height - old.y) } : drag.box = { x: Math.min(start.x, end.x), y: Math.min(start.y, end.y), width: Math.abs(dx), height: Math.abs(dy) }, pin(drag.marker, drag.box, page2);
     });
-    function finish(e) {
+    function finish2(e) {
       if (!drag || e.pointerId !== drag.id) return;
       let { box: box3, grip } = drag;
       if (drag = null, e.type !== "pointerup" || !box3 || box3.width < 2 || box3.height < 2) {
@@ -50047,7 +52237,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       } else
         inspect2({ id: "m" + ++serial, kind: "text", manual: !0, native: !1, ...box3 }), toolbar(), refreshButtons();
     }
-    for (let event of ["pointerup", "pointercancel", "lostpointercapture"]) stage2.addEventListener(event, finish);
+    for (let event of ["pointerup", "pointercancel", "lostpointercapture"]) stage2.addEventListener(event, finish2);
     return {
       open: open3,
       reset: reset2,
@@ -50067,20 +52257,20 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   init_bricks_ui();
 
   // js/image-gaps.js
-  var difference = (pixels2, i, j) => Math.max(
-    Math.abs(pixels2[i] - pixels2[j]),
-    Math.abs(pixels2[i + 1] - pixels2[j + 1]),
-    Math.abs(pixels2[i + 2] - pixels2[j + 2]),
-    Math.abs(pixels2[i + 3] - pixels2[j + 3])
+  var difference = (pixels3, i, j) => Math.max(
+    Math.abs(pixels3[i] - pixels3[j]),
+    Math.abs(pixels3[i + 1] - pixels3[j + 1]),
+    Math.abs(pixels3[i + 2] - pixels3[j + 2]),
+    Math.abs(pixels3[i + 3] - pixels3[j + 3])
   );
   function profile(img, vertical) {
     let length = vertical ? img.naturalWidth : img.naturalHeight, across = vertical ? img.naturalHeight : img.naturalWidth, w8 = Math.min(320, across), h2 = Math.min(8192, length), canvas = document.createElement("canvas");
     canvas.width = w8, canvas.height = h2;
     let ctx = canvas.getContext("2d", { willReadFrequently: !0 });
     if (!ctx) throw Error("Canvas unavailable");
-    let pixels2;
+    let pixels3;
     try {
-      vertical && ctx.setTransform(0, 1, 1, 0, 0, 0), ctx.drawImage(img, 0, 0, vertical ? h2 : w8, vertical ? w8 : h2), pixels2 = ctx.getImageData(0, 0, w8, h2).data;
+      vertical && ctx.setTransform(0, 1, 1, 0, 0, 0), ctx.drawImage(img, 0, 0, vertical ? h2 : w8, vertical ? w8 : h2), pixels3 = ctx.getImageData(0, 0, w8, h2).data;
     } finally {
       canvas.width = canvas.height = 0;
     }
@@ -50088,51 +52278,51 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let r = 0; r < h2; r++) {
       let from = r * w8 * 4, to = from + w8 * 4, ref = from, votes = 0;
       for (let i = from; i < to; i += 28)
-        votes || (ref = i), votes += difference(pixels2, i, ref) <= 10 ? 1 : -1;
+        votes || (ref = i), votes += difference(pixels3, i, ref) <= 10 ? 1 : -1;
       color3[r] = ref;
       let same = 0, white2 = 0;
       for (let i = from; i < to; i += 4)
-        difference(pixels2, i, ref) <= 10 && same++, (pixels2[i + 3] < 16 || Math.min(pixels2[i], pixels2[i + 1], pixels2[i + 2]) >= 239) && white2++;
+        difference(pixels3, i, ref) <= 10 && same++, (pixels3[i + 3] < 16 || Math.min(pixels3[i], pixels3[i + 1], pixels3[i + 2]) >= 239) && white2++;
       flat[r] = same >= w8 * 0.94, paper[r] = white2 >= w8 * 0.992;
     }
     function edge(ref, from, step, reach) {
       for (let row2 = from; row2 >= 0 && row2 < h2 && Math.abs(row2 - from) < reach; row2 += step) {
         let start = row2 * w8 * 4, count2 = 0;
-        for (let i = start; i < start + w8 * 4; i += 4) difference(pixels2, i, ref) >= 10 && count2++;
+        for (let i = start; i < start + w8 * 4; i += 4) difference(pixels3, i, ref) >= 10 && count2++;
         if (count2 < w8 * 0.68) continue;
         let beyond = row2 + step * Math.min(6, reach);
         if (beyond < 0 || beyond >= h2) return null;
         let away = beyond * w8 * 4, sustained = 0;
-        for (let i = away; i < away + w8 * 4; i += 4) difference(pixels2, i, ref) >= 10 && sustained++;
+        for (let i = away; i < away + w8 * 4; i += 4) difference(pixels3, i, ref) >= 10 && sustained++;
         if (sustained >= w8 * 0.58) return color3[row2];
       }
       return null;
     }
-    let bands = [], scale = h2 / length, cross = across * scale, minWidth = Math.max(2, Math.ceil(3 * scale), Math.ceil(25e-4 * Math.min(h2, cross))), minSpan = Math.max(6, Math.min(cross * 0.22, h2 * 0.14));
+    let bands2 = [], scale = h2 / length, cross = across * scale, minWidth = Math.max(2, Math.ceil(3 * scale), Math.ceil(25e-4 * Math.min(h2, cross))), minSpan = Math.max(6, Math.min(cross * 0.22, h2 * 0.14));
     for (let start = 0; start < h2; ) {
       if (!flat[start]) {
         start++;
         continue;
       }
       let end = start + 1;
-      for (; end < h2 && flat[end] && difference(pixels2, color3[start], color3[end]) <= 9; ) end++;
+      for (; end < h2 && flat[end] && difference(pixels3, color3[start], color3[end]) <= 9; ) end++;
       let width2 = end - start, mid = (end + start) / 2, ref = color3[Math.floor(mid)], reach = Math.max(2, Math.ceil(width2 * 0.22));
       if (width2 >= minWidth && width2 <= Math.min(h2 * 0.115, cross * 0.18) && mid >= minSpan && h2 - mid >= minSpan) {
-        let left = edge(ref, start - 1, -1, reach), right3 = edge(ref, end, 1, reach);
-        if (left !== null && right3 !== null) {
-          let matching = difference(pixels2, left, right3) < 18;
-          bands.push({ mid, width: width2, score: (matching ? 1 : 0) + width2 / h2 });
+        let left = edge(ref, start - 1, -1, reach), right4 = edge(ref, end, 1, reach);
+        if (left !== null && right4 !== null) {
+          let matching = difference(pixels3, left, right4) < 18;
+          bands2.push({ mid, width: width2, score: (matching ? 1 : 0) + width2 / h2 });
         }
       }
       start = end;
     }
-    let rules = bands.filter((b) => b.width <= Math.min(cross, h2) * 0.012), dense = /* @__PURE__ */ new Set();
+    let rules = bands2.filter((b) => b.width <= Math.min(cross, h2) * 0.012), dense = /* @__PURE__ */ new Set();
     for (let i = 1; i < rules.length - 1; i++) {
       let prev = rules[i - 1], current = rules[i], next = rules[i + 1];
       next.mid - prev.mid < Math.min(cross, h2) * 0.32 && (dense.add(prev), dense.add(current), dense.add(next));
     }
     let distinct = [];
-    for (let band of bands) {
+    for (let band of bands2) {
       if (dense.has(band)) continue;
       let last = distinct.at(-1);
       last && band.mid - last.mid < minSpan * 0.55 ? band.score > last.score && (distinct[distinct.length - 1] = band) : distinct.push(band);
@@ -50237,7 +52427,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let list = coords3(dir);
       return [i ? list[i - 1] + 1 : 1, (list[i + 1] ?? size3(dir)) - 1];
     }, summary = () => {
-      let n2 = count(layout2.cuts), total = state3.files.reduce((sum, f2) => sum + count(stored(f2)), 0);
+      let n2 = count(layout2.cuts), total = state3.files.reduce((sum2, f2) => sum2 + count(stored(f2)), 0);
       find("Count").textContent = tr2(state3.files.length === 1 ? n2 === 1 ? "first" : "only" : "count", { n: n2, total });
     };
     function message(key2, values) {
@@ -50260,8 +52450,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function detect() {
       if (!ready() || drag || pending2) return;
       let img = find("Bitmap").firstChild, token = {};
-      if (pending2 = token, message(), detection("busy"), refresh2(), await new Promise((resolve) => setTimeout(resolve, 24)), pending2 !== token) return;
-      if (pending2 = null, refresh2(), !ready() || drag || img !== find("Bitmap").firstChild) {
+      if (pending2 = token, message(), detection("busy"), refresh3(), await new Promise((resolve) => setTimeout(resolve, 24)), pending2 !== token) return;
+      if (pending2 = null, refresh3(), !ready() || drag || img !== find("Bitmap").firstChild) {
         detection();
         return;
       }
@@ -50303,7 +52493,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let control = mountComponent("Dropdown", find(host2), { clearable: !1, width: "100%", value: value2, items, onChange });
       return control.selector.setAttribute("aria-label", tr2(key2)), controls[key2] = control, control;
     }
-    function refresh2() {
+    function refresh3() {
       if (root.hidden) return;
       let locked = state3.loading || state3.busy;
       if (controls.toggle.setDisabled(locked), !enabled || !file) return;
@@ -50366,7 +52556,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let cell = cells.children[index];
         Object.assign(cell.style, { left: region2.x / width2 * 100 + "%", top: region2.y / height2 * 100 + "%", width: region2.width / width2 * 100 + "%", height: region2.height / height2 * 100 + "%" });
       }
-      position2(), summary(), refresh2();
+      position2(), summary(), refresh3();
     }
     function commit(next, focus = null, previous = layout2.cuts) {
       next !== previous && (pending2 = null, detection(), layout2.undo.push(previous), layout2.undo.length > 50 && layout2.undo.shift(), layout2.cuts = next, selected2 = focus, targetPage = 0, message(), draw2(), changed());
@@ -50451,7 +52641,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let { dir, i } = drag.selection, [a, b] = bounds3(dir, i), origin = Math.round(drag.before[dir][i] * size3(dir)), next = clamp5(origin + point2(e)[dir] - drag.cursor[dir], a, b);
       coords3(dir)[i] !== next && (layout2.cuts = shifted(dir, i, next), draw2());
     }
-    function finish(e) {
+    function finish2(e) {
       if (!drag || drag.id !== e.pointerId) return;
       let op = drag;
       if (drag = null, e.type !== "pointerup" || !ready()) {
@@ -50501,12 +52691,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function magnify(factor) {
       let el5 = find("Surface"), ratios = ["Width", "Height"].map((dim, i) => (el5[i ? "scrollTop" : "scrollLeft"] + el5["client" + dim] / 2) / el5["scroll" + dim]);
-      zoom = clamp5(zoom * factor, 1, 4), scale(), refresh2(), el5.scrollLeft = el5.scrollWidth * ratios[0] - el5.clientWidth / 2, el5.scrollTop = el5.scrollHeight * ratios[1] - el5.clientHeight / 2;
+      zoom = clamp5(zoom * factor, 1, 4), scale(), refresh3(), el5.scrollLeft = el5.scrollWidth * ratios[0] - el5.clientWidth / 2, el5.scrollTop = el5.scrollHeight * ratios[1] - el5.clientHeight / 2;
     }
     function select3(id2) {
       let current = state3.files.find((f2) => f2.id === id2) || state3.files[0];
       if (!current) return;
-      discardDrag(), detection(), file = current, activeId = file.id, selected2 = null, zoom = 1, loaded = !1, targetPage = 0, entries.has(file) || entries.set(file, { cuts: empty(), undo: [] }), layout2 = entries.get(file), controls.order.setValue(layout2.cuts.order), controls.source.setValue(activeId), summary(), refresh2(), message("load");
+      discardDrag(), detection(), file = current, activeId = file.id, selected2 = null, zoom = 1, loaded = !1, targetPage = 0, entries.has(file) || entries.set(file, { cuts: empty(), undo: [] }), layout2 = entries.get(file), controls.order.setValue(layout2.cuts.order), controls.source.setValue(activeId), summary(), refresh3(), message("load");
       let img = new Image(), stage2 = find("Stage");
       stage2.hidden = !0, img.draggable = !1, img.alt = file.name, img.dataset.userContent = "", find("Bitmap").replaceChildren(img), destroyWithin(find("Lines")), find("Lines").replaceChildren(), destroyWithin(find("Cells")), find("Cells").replaceChildren(), img.onload = () => {
         img !== find("Bitmap")?.firstChild || !enabled || (view = { width: img.naturalWidth, height: img.naturalHeight }, loaded = !0, message(), stage2.hidden = !1, scale(), find("Surface").scrollTo(0, 0), draw2());
@@ -50572,13 +52762,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       });
       let stage2 = find("Stage");
       stage2.addEventListener("pointerdown", start), stage2.addEventListener("pointermove", move);
-      for (let type of ["pointerup", "pointercancel", "lostpointercapture"]) stage2.addEventListener(type, finish);
+      for (let type of ["pointerup", "pointercancel", "lostpointercapture"]) stage2.addEventListener(type, finish2);
       stage2.addEventListener("keydown", keydown), stage2.addEventListener("focusin", (e) => {
         e.target.dataset.cutLine && !drag && (selected2 = onLine(e.target), draw2());
       }), observer2 = new ResizeObserver(scale), observer2.observe(find("Surface")), select3(activeId);
     }
     function render(force = !1) {
-      state3.tool === "images" && (!force && !root.hidden && state3.files.length === oldFiles.length && state3.files.every((f2, i) => f2 === oldFiles[i]) || (oldFiles = state3.files.slice(), discardDrag(), !state3.files.length && file && (enabled = !1, activeId = null, entries = /* @__PURE__ */ new WeakMap()), observer2?.disconnect(), file = layout2 = selected2 = view = null, loaded = !1, controls = {}, destroyWithin(root), root.replaceChildren(), root.hidden = !1, build(), refresh2()));
+      state3.tool === "images" && (!force && !root.hidden && state3.files.length === oldFiles.length && state3.files.every((f2, i) => f2 === oldFiles[i]) || (oldFiles = state3.files.slice(), discardDrag(), !state3.files.length && file && (enabled = !1, activeId = null, entries = /* @__PURE__ */ new WeakMap()), observer2?.disconnect(), file = layout2 = selected2 = view = null, loaded = !1, controls = {}, destroyWithin(root), root.replaceChildren(), root.hidden = !1, build(), refresh3()));
     }
     function reset2() {
       discardDrag(), observer2?.disconnect(), observer2 = null, destroyWithin(root), root.replaceChildren(), root.hidden = !0, enabled = !1, activeId = null, axis = "y", loaded = !1, controls = {}, oldFiles = [], entries = /* @__PURE__ */ new WeakMap(), file = layout2 = selected2 = view = null;
@@ -50590,7 +52780,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           return count(cuts) > 1 ? cuts : null;
         });
     }
-    return { render, refresh: refresh2, reset: reset2, options, page: () => enabled && file ? offset() + targetPage : 0 };
+    return { render, refresh: refresh3, reset: reset2, options, page: () => enabled && file ? offset() + targetPage : 0 };
   }
 
   // js/scan-copy.js
@@ -50718,7 +52908,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function setBoundary(file, points, edges) {
     file.scan.grid && (file.uvStatus = "uvOld"), Object.assign(file.scan, { points, edges, grid: void 0, strength: void 0 }), file.scanNotice = null;
   }
-  function initBoundary({ state: state3, active: active2, source, update, invalidate, refresh: refresh2, changed, setMode }) {
+  function initBoundary({ state: state3, active: active2, source, update, invalidate, refresh: refresh3, changed, setMode }) {
     let fixed, model2, job, expanded = !1, snapshots = /* @__PURE__ */ new WeakMap(), picker = $("uvPack"), link = $("uvDownload");
     globalThis.Pdf4AgentPrivacy?.sensitive || (link.href = "https://github.com/forself/Pdf4Agent/releases/download/v1.13.0/Pdf4Agent-uvdoc.zip", link.hidden = !1);
     function lockBatch(f2) {
@@ -50762,7 +52952,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     async function flatten2(f2, pack) {
       if (state3.loading || state3.busy || job || !f2 || !source() || source().dataset.id !== f2.id) return;
       let { signal } = job = new AbortController();
-      state3.loading = !0, f2.uvStatus = null, invalidate(), refresh2();
+      state3.loading = !0, f2.uvStatus = null, invalidate(), refresh3();
       try {
         model2 || (showProgress("uvVerify", 0), model2 = await PdfUVPack.load(pack, { signal, onProgress: (v) => showProgress("uvVerify", 0.4 * v) })), signal.throwIfAborted();
         let start = pack ? 0.4 : 0;
@@ -50779,7 +52969,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       } catch (error) {
         f2.uvStatus = signal.aborted ? "uvCancelled" : error.code === "UV_PACK_INVALID" ? "uvInvalid" : "uvFail";
       } finally {
-        state3.loading = !1, job = null, refresh2(), update(), changed();
+        state3.loading = !1, job = null, refresh3(), update(), changed();
       }
     }
     return picker.onchange = () => {
@@ -50978,13 +53168,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function frameChange(a, b) {
     if (!a || !b) return "motion";
     if (a.w !== b.w || a.h !== b.h) return "page";
-    let l = a.signature, r = b.signature, hot = 0, rows = 0, diff = 0, peak = 0, muted = (a.coverage > 3e-3 || b.coverage > 3e-3) && Math.max(a.coverage, b.coverage) < 0.35, left = Math.min(a.bounds[0], b.bounds[0]), top3 = Math.min(a.bounds[1], b.bounds[1]), right3 = Math.max(a.bounds[2], b.bounds[2]), bottom = Math.max(a.bounds[3], b.bounds[3]), values = new Int16Array(256);
-    for (let y = top3; y <= bottom; y += 16) {
+    let l = a.signature, r = b.signature, hot = 0, rows = 0, diff = 0, peak = 0, muted = (a.coverage > 3e-3 || b.coverage > 3e-3) && Math.max(a.coverage, b.coverage) < 0.35, left = Math.min(a.bounds[0], b.bounds[0]), top3 = Math.min(a.bounds[1], b.bounds[1]), right4 = Math.max(a.bounds[2], b.bounds[2]), bottom2 = Math.max(a.bounds[3], b.bounds[3]), values = new Int16Array(256);
+    for (let y = top3; y <= bottom2; y += 16) {
       let changed = 0;
-      for (let x = left; x <= right3; x += 16) {
+      for (let x = left; x <= right4; x += 16) {
         let mean = 0, n2 = 0, delta = 0;
-        for (let yy = y; yy <= bottom && yy < y + 16; yy++) {
-          let end = yy * 256 + Math.min(x + 16, right3 + 1);
+        for (let yy = y; yy <= bottom2 && yy < y + 16; yy++) {
+          let end = yy * 256 + Math.min(x + 16, right4 + 1);
           for (let i = yy * 256 + x; i < end; i++)
             muted && (a.mask[i] || b.mask[i]) || (values[n2++] = l[i] - r[i], mean += l[i] - r[i]);
         }
@@ -50996,7 +53186,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       changed >= 2 && rows++;
     }
-    return hot >= 16 && rows >= 5 ? "page" : diff > (right3 - left + 1) * (bottom - top3 + 1) * 1.5 || hot >= 4 || peak > 256 * 12 ? "motion" : "still";
+    return hot >= 16 && rows >= 5 ? "page" : diff > (right4 - left + 1) * (bottom2 - top3 + 1) * 1.5 || hot >= 4 || peak > 256 * 12 ? "motion" : "still";
   }
   function rank(frame4) {
     return frame4.sharpness / (1 + frame4.coverage * 10);
@@ -51006,9 +53196,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let frame4 of selection) if (frame4.coverage > 3e-3)
       for (let i = 0; i < counts.length; i++) counts[i] += frame4.mask[i];
     let scores = new Map(selection.map((frame4) => {
-      let unavailable2 = 0, covered = 0;
-      if (frame4.coverage > 3e-3) for (let i = 0; i < counts.length; i++) frame4.mask[i] && (covered++, counts[i] * 2 >= selection.length && unavailable2++);
-      return [frame4, rank(frame4) / (1 + 0.4 * unavailable2 / Math.max(1, covered))];
+      let unavailable2 = 0, covered2 = 0;
+      if (frame4.coverage > 3e-3) for (let i = 0; i < counts.length; i++) frame4.mask[i] && (covered2++, counts[i] * 2 >= selection.length && unavailable2++);
+      return [frame4, rank(frame4) / (1 + 0.4 * unavailable2 / Math.max(1, covered2))];
     }));
     return selection.slice().sort((a, b) => scores.get(b) - scores.get(a));
   }
@@ -51078,8 +53268,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     check2(signal);
     let sorted = rankSelection(selection), base2 = sorted[0], { w: w8, h: h2, time } = base2, warnings2 = [];
     base2.blur && warnings2.push("blur"), (Math.min(w8, h2) < 480 || sorted.length < 3) && warnings2.push("low");
-    let image2 = base2.image, covered = base2.coverage > 3e-3;
-    if (covered && base2.coverage < 0.4 && sorted.length >= 3 && typeof createImageBitmap == "function") {
+    let image2 = base2.image, covered2 = base2.coverage > 3e-3;
+    if (covered2 && base2.coverage < 0.4 && sorted.length >= 3 && typeof createImageBitmap == "function") {
       let ctx = context(w8, h2);
       try {
         let original = await decode(ctx, image2, signal), donors = [], required = Math.floor(sorted.length / 2) + 1;
@@ -51091,13 +53281,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         if (donors.length < required) warnings2.push("motion");
         else {
           let changed = await recover(original.data, donors, base2, required, signal);
-          changed > w8 * h2 * 5e-4 && changed < w8 * h2 * 0.25 && (ctx.putImageData(original, 0, 0), image2 = await encode(ctx.canvas, signal), covered = sampleFrame(ctx.canvas, time).coverage > 3e-3, warnings2.push("recovered"));
+          changed > w8 * h2 * 5e-4 && changed < w8 * h2 * 0.25 && (ctx.putImageData(original, 0, 0), image2 = await encode(ctx.canvas, signal), covered2 = sampleFrame(ctx.canvas, time).coverage > 3e-3, warnings2.push("recovered"));
         }
       } finally {
         ctx.canvas.width = 0;
       }
     }
-    return covered && warnings2.push("cover"), { image: image2, time, frames: sorted.map(({ image: image3, time: time2, coverage }) => ({ image: image3, time: time2, covered: coverage > 3e-3 })), warnings: warnings2 };
+    return covered2 && warnings2.push("cover"), { image: image2, time, frames: sorted.map(({ image: image3, time: time2, coverage }) => ({ image: image3, time: time2, covered: coverage > 3e-3 })), warnings: warnings2 };
   }
   function waitMedia(video, event, signal, start) {
     return check2(signal), new Promise((resolve, reject) => {
@@ -51212,10 +53402,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let input3, result;
         try {
           session || await init(assets), self.postMessage({ progress: 0.85 });
-          let pixels2 = new Float32Array(36864 * 3);
+          let pixels3 = new Float32Array(36864 * 3);
           for (let i = 0, j = 0; i < rgba.length; i += 4)
-            pixels2[j++] = rgba[i] / 255, pixels2[j++] = rgba[i + 1] / 255, pixels2[j++] = rgba[i + 2] / 255;
-          input3 = new self.ort.Tensor("float32", pixels2, [1, 192, 192, 3]), result = await session.run({ input_1: input3 });
+            pixels3[j++] = rgba[i] / 255, pixels3[j++] = rgba[i + 1] / 255, pixels3[j++] = rgba[i + 2] / 255;
+          input3 = new self.ort.Tensor("float32", pixels3, [1, 192, 192, 3]), result = await session.run({ input_1: input3 });
           let logits = result.Identity_1;
           if (logits.dims.join(",") !== "1,2016,1") throw Error("Unexpected palm output");
           let best = Math.max(...logits.data);
@@ -51428,7 +53618,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let cs = Math.round(sec * 100);
     return Math.floor(cs / 6e3) + ":" + (cs % 6e3 / 100).toFixed(2).padStart(5, "0");
   }
-  var selected = (p) => p.pick < 0 ? p : p.frames[p.pick], initial = () => ({ split: !1, spine: 50, rtl: !1 }), makePage = (p, settings) => ({ ...p, ...settings, pick: -1 }), budget = 180 * 1048576, size = (p) => Array.from(/* @__PURE__ */ new Set([p.image, ...p.frames.map((f2) => f2.image)])).reduce((sum, b) => sum + b.size, 0);
+  var selected = (p) => p.pick < 0 ? p : p.frames[p.pick], initial = () => ({ split: !1, spine: 50, rtl: !1 }), makePage = (p, settings) => ({ ...p, ...settings, pick: -1 }), budget = 180 * 1048576, size = (p) => Array.from(/* @__PURE__ */ new Set([p.image, ...p.frames.map((f2) => f2.image)])).reduce((sum2, b) => sum2 + b.size, 0);
   function bookInputs() {
     return `<div class="book-inputs">${buttons("live", "import")}
     <b4a-slot component="FileInput" id="bookFile" accept="video/*,.mp4,.webm,.mov" hidden></b4a-slot>
@@ -51837,7 +54027,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let ctx = canvas.getContext("2d");
     return ctx.fillStyle = "white", ctx.fillRect(0, 0, canvas.width, canvas.height), ctx.drawImage(image2, 0, 0, canvas.width, canvas.height), canvas;
   }
-  function initScanner({ state: state3, add, move, remove, changed, invalidate, refresh: refresh2, showPage }) {
+  function initScanner({ state: state3, add, move, remove, changed, invalidate, refresh: refresh3, showPage }) {
     let $9 = (id3) => document.getElementById(id3), root = $9("scanEditor"), command = (key2) => root.querySelector('[data-scan="' + key2 + '"]'), active2 = () => state3.files.find((f2) => f2.id === id2), id2, source, renderJob, detectJob, drag, replaceId, loading, mode = "raw", automatic = !0;
     setHTML(root, `
     <div class="scan-inputs">${group(["camera", "series", "album"])}
@@ -51872,13 +54062,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     </div>`);
     let camera = mountComponent("NativeDialog", root).element;
     camera.id = "scanLive", camera.setAttribute("aria-labelledby", "cameraHeading");
-    let begin = mountCamera(camera, add, () => 200 * 1048576 - state3.files.reduce((n2, f2) => n2 + f2.bytes.length, 0)), book = mountBook(root, add, () => 200 * 1048576 - state3.files.reduce((sum, f2) => sum + f2.bytes.length, 0), () => !root.hidden && !busy());
+    let begin = mountCamera(camera, add, () => 200 * 1048576 - state3.files.reduce((n2, f2) => n2 + f2.bytes.length, 0)), book = mountBook(root, add, () => 200 * 1048576 - state3.files.reduce((sum2, f2) => sum2 + f2.bytes.length, 0), () => !root.hidden && !busy());
     command("series").hidden = !navigator.mediaDevices?.getUserMedia;
     let toggle = mountComponent("Checkbox", $9("scanAuto"), { checked: !0, onChange: (value2) => {
       automatic = value2;
     } });
     toggle.input.id = "scanAutoInput";
-    let sheet2 = $9("scanSheet"), surface = $9("scanSurface"), stage2 = $9("scanStage"), strip = $9("scanStrip"), handles = () => Array.from(sheet2.querySelectorAll("[data-handle]")), busy = () => state3.busy || state3.loading || !!detectJob, boundary = initBoundary({ state: state3, active: active2, source: () => source, update, invalidate, refresh: refresh2, changed, setMode: (value2) => {
+    let sheet2 = $9("scanSheet"), surface = $9("scanSurface"), stage2 = $9("scanStage"), strip = $9("scanStrip"), handles = () => Array.from(sheet2.querySelectorAll("[data-handle]")), busy = () => state3.busy || state3.loading || !!detectJob, boundary = initBoundary({ state: state3, active: active2, source: () => source, update, invalidate, refresh: refresh3, changed, setMode: (value2) => {
       mode = value2;
     } });
     new ResizeObserver(fit2).observe(stage2);
@@ -51934,7 +54124,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           }
         }
       } finally {
-        detectJob = null, again && (mode = "raw", state3.loading = !1, refresh2(), update(), changed()), sync();
+        detectJob = null, again && (mode = "raw", state3.loading = !1, refresh3(), update(), changed()), sync();
       }
     }
     function fit2() {
@@ -52039,12 +54229,12 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let ctx = lens.getContext("2d"), k = 3 * rect3.width / source.width;
       ctx.fillStyle = themeValue("blue-grey-900"), ctx.fillRect(0, 0, 192, 192), ctx.drawImage(source, 96 - u * source.width * k, 96 - v * source.height * k, source.width * k, source.height * k), ctx.fillStyle = themeValue("teal-400"), ctx.fillRect(95, 0, 2, 192), ctx.fillRect(0, 95, 192, 2);
     });
-    function finish(e) {
+    function finish2(e) {
       if (!drag || drag.pointer !== e.pointerId) return;
       let { moved } = drag;
       drag = null, $9("scanLens").hidden = !0, moved && (sync(), changed());
     }
-    for (let name2 of ["pointerup", "pointercancel", "lostpointercapture"]) sheet2.addEventListener(name2, finish);
+    for (let name2 of ["pointerup", "pointercancel", "lostpointercapture"]) sheet2.addEventListener(name2, finish2);
     return sheet2.addEventListener("keydown", (e) => {
       let d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
       if (!d || busy() || !e.target.closest("[data-handle]")) return;
@@ -52083,7 +54273,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         }
         if (!(f2.scanLocked && ["detect", "full"].includes(key2))) {
           if (key2 === "detect") {
-            state3.loading = !0, invalidate(), refresh2(), detect([f2], !0);
+            state3.loading = !0, invalidate(), refresh3(), detect([f2], !0);
             return;
           }
           if (key2 === "raw" || key2 === "processed") {
@@ -52729,8 +54919,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         if (!box3 || lines.some((line, j) => j !== i && line.bbox && overlaps(box3, candidates[j] || line.bbox))) continue;
         let background = plainBackground(ctx, box3);
         if (!background) continue;
-        let [x, y] = viewport.convertToPdfPoint(box3.x0, box3.y1), [right3, top3] = viewport.convertToPdfPoint(box3.x1, box3.y0);
-        blocks2.push({ text: box3.text, confidence: box3.confidence, x, y, width: right3 - x, height: top3 - y, background });
+        let [x, y] = viewport.convertToPdfPoint(box3.x0, box3.y1), [right4, top3] = viewport.convertToPdfPoint(box3.x1, box3.y0);
+        blocks2.push({ text: box3.text, confidence: box3.confidence, x, y, width: right4 - x, height: top3 - y, background });
       }
       return report(1), { blocks: blocks2, skipped: Math.max(1, lines.length) - blocks2.length };
     } finally {
@@ -52778,19 +54968,19 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     signal?.addEventListener("abort", stop, { once: !0 });
     try {
       await task.promise;
-      let { width: width2, height: height2 } = canvas, pixels2 = ctx.getImageData(0, 0, width2, height2).data, budget2 = 24e6;
+      let { width: width2, height: height2 } = canvas, pixels3 = ctx.getImageData(0, 0, width2, height2).data, budget2 = 24e6;
       for (let b of blocks2) {
-        let [x0, y0] = view.convertToViewportPoint(b.x, top(b) + b.height * 0.13), [x1, y1] = view.convertToViewportPoint(right(b), b.y), start = Math.ceil(x1) + 1, end = Math.min(width2 - 2, start + Math.ceil(sx * Math.min(180, Math.max(32, b.width * 1.6)))), y = Math.max(0, Math.floor(y0)), bottom = Math.min(height2, Math.ceil(y1));
-        if (start >= end || bottom <= y || budget2 <= 0) continue;
-        let ref = (y * width2 + start) * 4, same = (i) => Math.abs(pixels2[i] - pixels2[ref]) + Math.abs(pixels2[i + 1] - pixels2[ref + 1]) + Math.abs(pixels2[i + 2] - pixels2[ref + 2]) < 15, edge = start;
+        let [x0, y0] = view.convertToViewportPoint(b.x, top(b) + b.height * 0.13), [x1, y1] = view.convertToViewportPoint(right(b), b.y), start = Math.ceil(x1) + 1, end = Math.min(width2 - 2, start + Math.ceil(sx * Math.min(180, Math.max(32, b.width * 1.6)))), y = Math.max(0, Math.floor(y0)), bottom2 = Math.min(height2, Math.ceil(y1));
+        if (start >= end || bottom2 <= y || budget2 <= 0) continue;
+        let ref = (y * width2 + start) * 4, same = (i) => Math.abs(pixels3[i] - pixels3[ref]) + Math.abs(pixels3[i + 1] - pixels3[ref + 1]) + Math.abs(pixels3[i + 2] - pixels3[ref + 2]) < 15, edge = start;
         across: for (; edge < end; edge++)
-          for (let t2 = y; t2 < bottom; t2++) if (--budget2 <= 0 || !same((t2 * width2 + edge) * 4)) break across;
+          for (let t2 = y; t2 < bottom2; t2++) if (--budget2 <= 0 || !same((t2 * width2 + edge) * 4)) break across;
         let extra = (edge - x1) / sx - 3;
         if (extra > 0 && (b.room = b.width + extra), extra < 2 || x0 < 0) continue;
-        let floor = bottom + Math.ceil(b.height * sx * 1.23) + 2;
+        let floor = bottom2 + Math.ceil(b.height * sx * 1.23) + 2;
         if (floor > height2) continue;
         let empty3 = !0;
-        below: for (let t2 = bottom; t2 < floor; t2++)
+        below: for (let t2 = bottom2; t2 < floor; t2++)
           for (let x = Math.floor(x0); x < edge; x++) if (--budget2 <= 0 || !same((t2 * width2 + x) * 4)) {
             empty3 = !1;
             break below;
@@ -52882,7 +55072,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     return Math.min(96, 0.88 * height2 / (1 + 1.18 * (lines - 1)));
   }
   function ink(rows, size3, baseline, { a, b, ox, oy }) {
-    let left = 1 / 0, right3 = -1 / 0, bottom = 1 / 0, top3 = -1 / 0;
+    let left = 1 / 0, right4 = -1 / 0, bottom2 = 1 / 0, top3 = -1 / 0;
     for (let [i, row2] of rows.entries()) {
       let x = 0, j = 0, y = baseline - i * 1.18 * size3;
       for (; j < row2.length; ) {
@@ -52891,11 +55081,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let face = embed.font, scale = size3 / face.unitsPerEm;
         for (let glyph of face.layout(text5, embed.fontFeatures).glyphs) {
           let box3 = glyph.bbox;
-          left = Math.min(left, x + box3.minX * scale), right3 = Math.max(right3, x + box3.maxX * scale), bottom = Math.min(bottom, y + box3.minY * scale), top3 = Math.max(top3, y + box3.maxY * scale), x += glyph.advanceWidth * scale;
+          left = Math.min(left, x + box3.minX * scale), right4 = Math.max(right4, x + box3.maxX * scale), bottom2 = Math.min(bottom2, y + box3.minY * scale), top3 = Math.max(top3, y + box3.maxY * scale), x += glyph.advanceWidth * scale;
         }
       }
     }
-    let x0 = ox + a * left - b * bottom, y0 = oy + b * left + a * bottom, x1 = ox + a * right3 - b * top3, y1 = oy + b * right3 + a * top3;
+    let x0 = ox + a * left - b * bottom2, y0 = oy + b * left + a * bottom2, x1 = ox + a * right4 - b * top3, y1 = oy + b * right4 + a * top3;
     return { x: Math.min(x0, x1), y: Math.min(y0, y1), width: Math.abs(x1 - x0), height: Math.abs(y1 - y0), size: size3, changed: !0 };
   }
   function inside(box3, view) {
@@ -53036,10 +55226,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   var word = /[\p{Script=Latin}\p{M}\p{N}_]/u;
   function occurrences(value2, part, stop = 1 / 0, found) {
     if (!part.length || value2.length < part.length) return 0;
-    let left = word.test(part[0]), right3 = word.test(part.at(-1)), count2 = 0;
+    let left = word.test(part[0]), right4 = word.test(part.at(-1)), count2 = 0;
     for (let i = 0; (i = value2.indexOf(part, i)) !== -1; ) {
       let end = i + part.length;
-      if (left && i > 0 && word.test(value2[i - 1]) || right3 && end < value2.length && word.test(value2[end])) {
+      if (left && i > 0 && word.test(value2[i - 1]) || right4 && end < value2.length && word.test(value2[end])) {
         if (i++, left) for (; i < value2.length && word.test(value2[i - 1]); ) i++;
         continue;
       }
@@ -53630,7 +55820,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let file = await saveProject(data, { signal, onProgress });
     return protection ? (signal?.throwIfAborted(), { bytes: await encryptProject(file.bytes, protection), mime: "application/octet-stream", name: "Pdf4Agent.p4a" }) : file;
   }
-  function projectProtection(s3, { dialog, command, work, refresh: refresh2, status: status2, snapshot, hasContent: hasContent2, accept }) {
+  function projectProtection(s3, { dialog, command, work, refresh: refresh3, status: status2, snapshot, hasContent: hasContent2, accept }) {
     let key2 = null, mode = "", opening = null, rows = [], target = null, autoCheck = null, busyChange = !1, alive = !0, secret, repeat, allowed = () => alive && !restricted(), label5 = (id2, k, params) => {
       let button7 = command(id2);
       button7.getAttribute("aria-label") !== w(k, params) && setButtonLabel(button7, "trans." + k, params);
@@ -53676,7 +55866,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function show(view) {
       mode = view, failure2(""), status2(""), dialog.scrollTop = 0;
       let unlock = view === "unlock", setting = view === "set", list = view === "list", title = setting ? key2 ? "changePassword" : "protection" : { unlock: "unlockProject", remove: "removePassword", list: "recovery", delete: "deleteDraft" }[view];
-      $2("VaultTitle").textContent = w(title), $2("VaultInfo").textContent = w("help_" + view, { time: target ? when(target.updated, !0) : "" }), $2("Vault").hidden = !1, $2("Credentials").hidden = !unlock && !setting, $2("Repeat").hidden = unlock, $2("PasswordLabel").textContent = w(unlock ? "enterPassword" : "newPassword"), $2("VaultActions").hidden = list, $2("DraftList").hidden = !list, command("closeRecovery").hidden = !list, command("applyPassword").hidden = !setting, command("removePassword").hidden = !setting || !key2, command("confirmRemoval").hidden = view !== "remove", command("confirmDelete").hidden = view !== "delete", command("unlockProject").hidden = !unlock, (setting || unlock) && (secret ??= password("Secret", "Password"), repeat ??= password("ConfirmSecret", "ConfirmPassword")), secret && (secret.setValue(""), repeat.setValue("")), list && showRows(), refresh2(), s3.controller || focusPanel();
+      $2("VaultTitle").textContent = w(title), $2("VaultInfo").textContent = w("help_" + view, { time: target ? when(target.updated, !0) : "" }), $2("Vault").hidden = !1, $2("Credentials").hidden = !unlock && !setting, $2("Repeat").hidden = unlock, $2("PasswordLabel").textContent = w(unlock ? "enterPassword" : "newPassword"), $2("VaultActions").hidden = list, $2("DraftList").hidden = !list, command("closeRecovery").hidden = !list, command("applyPassword").hidden = !setting, command("removePassword").hidden = !setting || !key2, command("confirmRemoval").hidden = view !== "remove", command("confirmDelete").hidden = view !== "delete", command("unlockProject").hidden = !unlock, (setting || unlock) && (secret ??= password("Secret", "Password"), repeat ??= password("ConfirmSecret", "ConfirmPassword")), secret && (secret.setValue(""), repeat.setValue("")), list && showRows(), refresh3(), s3.controller || focusPanel();
     }
     function focusPanel() {
       mode === "set" || mode === "unlock" ? secret.input.focus() : mode && command(mode === "list" ? "closeRecovery" : "cancelPassword").focus();
@@ -53700,7 +55890,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }), alive && focusPanel();
     }
     function change(next, signal) {
-      return signal.throwIfAborted(), busyChange = !0, refresh2(), auto.change(next, signal).finally(() => {
+      return signal.throwIfAborted(), busyChange = !0, refresh3(), auto.change(next, signal).finally(() => {
         busyChange = !1;
       });
     }
@@ -53774,7 +55964,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     }
     function cancel() {
       let back = mode === "delete" || mode === "unlock" && opening?.row;
-      hide(), back ? (show("list"), auto.list()) : (refresh2(), status2(""), command("protection").focus());
+      hide(), back ? (show("list"), auto.list()) : (refresh3(), status2(""), command("protection").focus());
     }
     function action3(k, element2) {
       switch (k) {
@@ -53899,7 +56089,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let el5 = textElement("bdi", short(text5));
     el5.setAttribute("translate", "no"), el5.dataset.userContent = "", host2.append(el5);
   }
-  function projectDesk(s3, { command, work, page: page2, current, dialog, refresh: refresh2, status: status2, download: download3, names: names2 }) {
+  function projectDesk(s3, { command, work, page: page2, current, dialog, refresh: refresh3, status: status2, download: download3, names: names2 }) {
     let pending2 = null, library = !1, fields3, kind = "term", scope = "current", selected2 = null, undo = null, deleted = null, plan = null, matches2 = 0, shown = 0, filtered = [], last = null, here = () => current(s3), route = () => ({ from: s3.from, to: s3.to }), sameRoute = (e) => e.from === s3.from && e.to === s3.to, on = (key2, checked) => command(key2).setAttribute("aria-pressed", String(checked)), go = (id2) => $3(id2).scrollIntoView({ block: "nearest", behavior: "instant" }), memory = (source, target) => upsertEntry(s3.library, { ...route(), kind: "memory", source, target });
     function clearPlan() {
       plan = null, matches2 = 0, destroyWithin($3("Matches")), $3("Matches").replaceChildren(), $3("MatchCount").textContent = $3("Skip").textContent = "", command("applyMatches").hidden = command("moreMatches").hidden = !0;
@@ -53935,7 +56125,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function accept(project, name2) {
       pending2 = project, $3("ReplaceName").textContent = name2, hasText(s3) ? (status2(""), dialog.scrollTop = 0) : restore2();
     }
-    let vault = projectProtection(s3, { dialog, command, work, refresh: refresh2, status: status2, snapshot, hasContent: () => hasText(s3), accept });
+    let vault = projectProtection(s3, { dialog, command, work, refresh: refresh3, status: status2, snapshot, hasContent: () => hasText(s3), accept });
     function save() {
       return work(async (signal, progress3) => {
         let file = await vault.save(signal, progress3);
@@ -54008,7 +56198,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       $3("FieldPrevious").parentElement.hidden = kind === "memory", $3("EntryHint").textContent = w2(kind === "term" ? "termHint" : "memoryHint"), on("addTerm", kind === "term"), on("addMemory", kind === "memory"), command("deleteEntry").hidden = !selected2, command("undoDelete").hidden = !deleted, fields3.include.setChecked(!1), selectScope("scopeBlock"), command("undoMatches").hidden = !undo;
     }
     function openLibrary(entry) {
-      library = !0, init(), fields3.filter.setValue(""), listEntries(), fill(entry || { kind: "term" }), refresh2(), dialog.scrollTop = 0, entry && go("TermEditor");
+      library = !0, init(), fields3.filter.setValue(""), listEntries(), fill(entry || { kind: "term" }), refresh3(), dialog.scrollTop = 0, entry && go("TermEditor");
     }
     function closeLibrary() {
       library = !1, clearLibraryView(), page2(), dialog.scrollTop = 0, status2("");
@@ -54045,7 +56235,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let { changes, skipped } = plan;
       $3("MatchCount").textContent = w2(all ? "memoryCount" : "matchCount", { n: changes.length }), $3("Skip").textContent = Object.entries(skipped).filter(([, n2]) => n2).map(([k, n2]) => w2("skip_" + k, { n: n2 })).join(" · "), moreMatches(), command("applyMatches").hidden = !changes.length, go("MatchCount");
     }
-    function apply() {
+    function apply2() {
       if (!plan?.changes.length) return;
       let n2 = plan.changes.length, pages = applyPlan(s3.pages, plan);
       undo = { pages: s3.pages, history: s3.history, translated: s3.translated }, s3.pages = pages, s3.history = [];
@@ -54089,7 +56279,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             pending2 && restore2();
             break;
           case "cancelProject":
-            pending2 = null, $3("ReplaceName").textContent = "", status2(""), refresh2();
+            pending2 = null, $3("ReplaceName").textContent = "", status2(""), refresh3();
             break;
           case "library":
             openLibrary();
@@ -54098,7 +56288,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             closeLibrary();
             break;
           case "remember":
-            s3.library = memory(here().source, here().translation), refresh2(), status2("stored");
+            s3.library = memory(here().source, here().translation), refresh3(), status2("stored");
             break;
           case "libraryExport":
             download3({ bytes: new TextEncoder().encode(encodeLibrary(s3.library)), name: "Pdf4Agent-library.json", mime: "application/json" }), status2("librarySaved");
@@ -54142,7 +56332,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             plan && moreMatches();
             break;
           case "applyMatches":
-            apply();
+            apply2();
             break;
           case "undoMatches":
             undo && (Object.assign(s3, undo), undo = null, clearPlan(), page2(), status2("restored"));
@@ -54260,10 +56450,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       clearTimeout(timer), press = over = null, peek.hidden || (peek.hidden = !0, crop.width = crop.height = 1, source.textContent = target.textContent = "");
     }
     function place2(r) {
-      let a = canvas.getBoundingClientRect(), b = view.getBoundingClientRect(), left = Math.max(a.left, b.left), right3 = Math.min(a.right, b.right), top3 = Math.max(a.top, b.top, dialog.querySelector("header").getBoundingClientRect().bottom), bottom = Math.min(a.bottom, b.bottom, dialog.querySelector("footer").getBoundingClientRect().top), x = a.left + a.width * (r.x + r.width / 2), y = a.top + a.height * r.y, after = y + a.height * r.height;
-      peek.style.width = Math.min(340, Math.max(0, right3 - left - 20)) + "px", peek.style.maxHeight = Math.min(250, Math.max(0, bottom - top3 - 16)) + "px";
-      let width2 = peek.offsetWidth, height2 = peek.offsetHeight, preferred = after + height2 + 14 <= bottom || bottom - after > y - top3 ? after + 10 : y - height2 - 10;
-      peek.style.left = clamp7(x - width2 / 2, left + 8, right3 - width2 - 8) - a.left + "px", peek.style.top = clamp7(preferred, top3 + 6, bottom - height2 - 6) - a.top + "px";
+      let a = canvas.getBoundingClientRect(), b = view.getBoundingClientRect(), left = Math.max(a.left, b.left), right4 = Math.min(a.right, b.right), top3 = Math.max(a.top, b.top, dialog.querySelector("header").getBoundingClientRect().bottom), bottom2 = Math.min(a.bottom, b.bottom, dialog.querySelector("footer").getBoundingClientRect().top), x = a.left + a.width * (r.x + r.width / 2), y = a.top + a.height * r.y, after = y + a.height * r.height;
+      peek.style.width = Math.min(340, Math.max(0, right4 - left - 20)) + "px", peek.style.maxHeight = Math.min(250, Math.max(0, bottom2 - top3 - 16)) + "px";
+      let width2 = peek.offsetWidth, height2 = peek.offsetHeight, preferred = after + height2 + 14 <= bottom2 || bottom2 - after > y - top3 ? after + 10 : y - height2 - 10;
+      peek.style.left = clamp7(x - width2 / 2, left + 8, right4 - width2 - 8) - a.left + "px", peek.style.top = clamp7(preferred, top3 + 6, bottom2 - height2 - 6) - a.top + "px";
     }
     function showPeek(index, atSource) {
       if (!active2() || over !== index) return;
@@ -54303,7 +56493,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let index = hit(e);
       index !== void 0 && (hidePeek(), select3(index));
     }, !0), view.addEventListener("scroll", hidePeek, { passive: !0 }), dialog.addEventListener("scroll", hidePeek, { passive: !0 }), dialog.addEventListener("close", () => dialog.removeEventListener("scroll", hidePeek), { once: !0 });
-    function refresh2(busy, layout2) {
+    function refresh3(busy, layout2) {
       locked = busy, geometry2 = layout2;
       let next = s3.pages[s3.pdf.index];
       next !== page2 && (clearPage(), page2 = next), tools2.hidden = locked || !geometry2, (locked || s3.controller) && (hidePeek(), drag = null), locked && (mode = modes[0]), paint2();
@@ -54317,7 +56507,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function escape2() {
       return peek.hidden ? active2() && mode !== modes[0] ? action3(modes[0]) : !1 : (hidePeek(), !0);
     }
-    return { refresh: refresh2, action: action3, reset: reset2, escape: escape2 };
+    return { refresh: refresh3, action: action3, reset: reset2, escape: escape2 };
   }
 
   // js/translation-review.js
@@ -54390,8 +56580,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function compare(leftTokens, rightTokens, warn) {
     let from = leftTokens.sets, to = rightTokens.sets, checkPairs = !0;
     for (let code of /* @__PURE__ */ new Set([...Object.keys(from), ...Object.keys(to)])) {
-      let a = from[code] || [], b = to[code] || [], left = different(a, b), right3 = different(b, a);
-      (left.length || right3.length) && (warn(code, left.slice(0, 4).join(", "), right3.slice(0, 4).join(", ")), (code === "number" || code === "unit") && (checkPairs = !1));
+      let a = from[code] || [], b = to[code] || [], left = different(a, b), right4 = different(b, a);
+      (left.length || right4.length) && (warn(code, left.slice(0, 4).join(", "), right4.slice(0, 4).join(", ")), (code === "number" || code === "unit") && (checkPairs = !1));
     }
     if (checkPairs && leftTokens.measurements.length) {
       let a = leftTokens.measurements, b = rightTokens.measurements, left = different(a, b);
@@ -54469,8 +56659,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         if ((box3?.changed === !1 && a !== b || outside(box3, p.view)) && warn("fit"), !a) continue;
         let words3 = a;
         if (/\d/.test(a) || /\d/.test(b)) {
-          let left = tokens(a), right3 = tokens(b);
-          words3 = left.words, compare(left, right3, warn);
+          let left = tokens(a), right4 = tokens(b);
+          words3 = left.words, compare(left, right4, warn);
         }
         untranslated(a, b, source, target) && /\p{L}/u.test(words3) && warn("missing"), negative[source]?.test(a) && !negative[target]?.test(b) && warn("negation"), repeated(b) && !repeated(a) && warn("duplicate");
         let id2 = key(a);
@@ -54517,7 +56707,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }
       command("moreIssues").hidden = rendered >= issues.length;
     }
-    function refresh2(locked, draft) {
+    function refresh3(locked, draft) {
       let next = s3.pdf.file.report;
       if (report !== next) {
         report = next, current = -1, locations.clear(), issues = checkTranslation(s3.pages, report, { source: s3.from, target: s3.to });
@@ -54525,7 +56715,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           let k = key2(issue.page, issue.index);
           locations.has(k) || locations.set(k, []), locations.get(k).push(issue);
         }
-        let n2 = s3.pages.reduce((sum, p) => sum + p.blocks.filter((b) => !b.keep).length, 0);
+        let n2 = s3.pages.reduce((sum2, p) => sum2 + p.blocks.filter((b) => !b.keep).length, 0);
         $4("Scope").textContent = n2 ? w4("checkScope", { n: n2 }) + (issues.length ? "" : " " + w4("checkEmpty")) : w4("checkBlank"), destroyWithin(list), list.replaceChildren(), rendered = 0, setButtonLabel(command("quality"), "trans.issueCount", { n: issues.length });
       }
       let trigger = command("quality");
@@ -54571,7 +56761,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     function escape2() {
       return opened ? (show(!1), command("quality").focus(), !0) : !1;
     }
-    return { action: action3, refresh: refresh2, reset: reset2, escape: escape2 };
+    return { action: action3, refresh: refresh3, reset: reset2, escape: escape2 };
   }
 
   // js/translation-region.js
@@ -54661,7 +56851,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let lines = blocks2.flatMap((b) => (b.paragraphs || []).flatMap((p) => p.lines || [])).filter((l) => l.text?.trim());
         if (text5 = lines.map((l) => l.text.trim()).join(`
 `).replace(/[\x00-\x09\x0b-\x1f\x7f]/g, ""), source !== "en" && (text5 = text5.replace(/([\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}]) +(?=[\p{sc=Han}\p{sc=Hiragana}\p{sc=Katakana}])/gu, "$1")), text5.length > 5e5) throw Error("limit");
-        text5 && (confidence = Math.round(lines.reduce((sum, l) => sum + Math.min(100, Math.max(0, Number(l.confidence) || 0)), 0) / lines.length));
+        text5 && (confidence = Math.round(lines.reduce((sum2, l) => sum2 + Math.min(100, Math.max(0, Number(l.confidence) || 0)), 0) / lines.length));
       }
       return report(1), { text: text5, confidence, background, complex };
     } finally {
@@ -55058,13 +57248,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   function request(worker2, message, signal) {
     return signal?.throwIfAborted(), new Promise((resolve, reject) => {
-      let finish = (error, result) => {
+      let finish2 = (error, result) => {
         worker2.onmessage = worker2.onerror = worker2.onmessageerror = null, clearTimeout(timer), signal?.removeEventListener("abort", abort), error ? reject(error) : resolve(result);
-      }, failed = () => finish(Error("engine")), abort = () => finish(signal.reason), timer = setTimeout(failed, 18e4);
+      }, failed = () => finish2(Error("engine")), abort = () => finish2(signal.reason), timer = setTimeout(failed, 18e4);
       signal?.addEventListener("abort", abort, { once: !0 }), worker2.onerror = worker2.onmessageerror = failed, worker2.onmessage = ({ data }) => {
-        if (message.type === "init" && data?.type === "ready") return finish();
+        if (message.type === "init" && data?.type === "ready") return finish2();
         if (message.type === "translate" && data?.type === "result" && Array.isArray(data.translations) && data.translations.length === message.sentences.length && data.translations.every((x) => message.partial && x === null || typeof x == "string" && x.trim()))
-          return finish(null, data.translations);
+          return finish2(null, data.translations);
         failed();
       };
       try {
@@ -55180,8 +57370,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let [key2, value2] of Object.entries({ left: r.x, top: r.y, width: r.width, height: r.height })) node4.style[key2] = value2 * 100 + "%";
   };
   function pageGeometry(page2) {
-    let [left, bottom, right3, top3] = page2.view, unit = page2.userUnit || 1, rotation = page2.rotation || 0, width2 = (rotation % 180 ? top3 - bottom : right3 - left) * unit, height2 = (rotation % 180 ? right3 - left : top3 - bottom) * unit, origin = { 0: [left, top3], 90: [left, bottom], 180: [right3, bottom], 270: [right3, top3] }[rotation];
-    function orient(x, y) {
+    let [left, bottom2, right4, top3] = page2.view, unit = page2.userUnit || 1, rotation = page2.rotation || 0, width2 = (rotation % 180 ? top3 - bottom2 : right4 - left) * unit, height2 = (rotation % 180 ? right4 - left : top3 - bottom2) * unit, origin = { 0: [left, top3], 90: [left, bottom2], 180: [right4, bottom2], 270: [right4, top3] }[rotation];
+    function orient2(x, y) {
       switch (rotation) {
         case 90:
           return { x: y, y: x };
@@ -55198,16 +57388,16 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       height: height2,
       unit,
       toView: (b) => bounds2(b, (x, y) => {
-        let v = orient(x - origin[0], y - origin[1]);
+        let v = orient2(x - origin[0], y - origin[1]);
         return { x: v.x * unit / width2, y: v.y * unit / height2 };
       }),
       toPdf: (b) => bounds2(b, (x, y) => {
-        let v = orient(x * width2 / unit, y * height2 / unit);
+        let v = orient2(x * width2 / unit, y * height2 / unit);
         return { x: v.x + origin[0], y: v.y + origin[1] };
       }),
-      offsets: ({ dx = 0, dy = 0 } = {}) => orient(dx * unit, dy * unit),
+      offsets: ({ dx = 0, dy = 0 } = {}) => orient2(dx * unit, dy * unit),
       move: (x, y) => {
-        let p = orient(x / unit, y / unit);
+        let p = orient2(x / unit, y / unit);
         return { dx: p.x, dy: p.y };
       }
     };
@@ -55243,7 +57433,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       </aside>
     </div>`;
   }
-  function previewEditor(s3, { dialog, work, status: status2, settings, sheet: sheet2, refresh: refresh2, command }) {
+  function previewEditor(s3, { dialog, work, status: status2, settings, sheet: sheet2, refresh: refresh3, command }) {
     let canvas = $5("Canvas"), zones = $5("Zones"), outline = $5("Outline"), viewport = $5("Viewport"), lens = previewLens(s3, { canvas, zones, command, status: status2, select: select3 }), review = qualityReview(s3, { command, zones, jump });
     async function jump(page2, index, issue) {
       if (!canAct() || draft || drawing || !s3.pages[page2]?.blocks[index] || (s3.pdf.index !== page2 && await work((signal) => sheet2(s3.pdf, page2, signal)), !dialog.open || !canAct() || s3.pdf.index !== page2) || (select3(index, null, issue), !draft)) return;
@@ -55305,7 +57495,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       fields3.source = area2("RegionFrom", "Source", "source"), fields3.text = area2("RegionTo", "Text", "text"), fields3.remember = mountComponent("Checkbox", $5("Remember"), { label: w5("rememberApply") }), fields3.reviewed = mountComponent("Checkbox", $5("Reviewed"), { label: w5("qaReviewed"), onChange: (value2) => {
         draft && (draft.block.ocrReviewed = value2);
       } }), fields3.keep = mountComponent("Checkbox", $5("RegionKeep"), { label: w5("keep"), onChange: (value2) => {
-        draft && (draft.keep = value2, refresh2());
+        draft && (draft.keep = value2, refresh3());
       } });
       for (let id2 of ["Size", "X", "Y"]) {
         let size3 = id2 === "Size", f2 = fields3[id2] = mountComponent("NumberInput", $5("Input" + id2), {
@@ -55345,7 +57535,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         text: block2.translation || "",
         pivot: block2.pivot,
         custom: !!block2.placement?.size
-      }, drawing = !1, fields3.source.textarea.lang = s3.from, fields3.text.textarea.lang = s3.to, fields3.source.setValue(draft.source), fields3.text.setValue(draft.text), fields3.keep.setChecked(draft.keep), fields3.X.setValue(initial2.x), fields3.Y.setValue(initial2.y), fields3.Size.setValue(initial2.size), fields3.remember.setChecked(!1), fields3.reviewed.setChecked(!!block2.ocrReviewed), $5("Confidence").textContent = Number.isFinite(block2.confidence) ? w5("confidence", { n: Math.round(block2.confidence) }) : "", $5("Inspector").scrollTop = 0, $5("BlockTitle").textContent = issue ? w5("regionPage", { i: s3.pdf.index + 1, j: index + 1 }) : fresh ? w5("newRegion") : w5("regionName", { i: index + 1 }), status2(""), refresh2(), !issue && innerWidth < 860 && $5("Inspector").scrollIntoView({ block: "nearest" });
+      }, drawing = !1, fields3.source.textarea.lang = s3.from, fields3.text.textarea.lang = s3.to, fields3.source.setValue(draft.source), fields3.text.setValue(draft.text), fields3.keep.setChecked(draft.keep), fields3.X.setValue(initial2.x), fields3.Y.setValue(initial2.y), fields3.Size.setValue(initial2.size), fields3.remember.setChecked(!1), fields3.reviewed.setChecked(!!block2.ocrReviewed), $5("Confidence").textContent = Number.isFinite(block2.confidence) ? w5("confidence", { n: Math.round(block2.confidence) }) : "", $5("Inspector").scrollTop = 0, $5("BlockTitle").textContent = issue ? w5("regionPage", { i: s3.pdf.index + 1, j: index + 1 }) : fresh ? w5("newRegion") : w5("regionName", { i: index + 1 }), status2(""), refresh3(), !issue && innerWidth < 860 && $5("Inspector").scrollIntoView({ block: "nearest" });
     }
     async function ocr() {
       let edit2 = draft, r = geometry2.toView(edit2.block), x = Math.max(0, r.x), y = Math.max(0, r.y), rect3 = { x, y, width: Math.min(1, r.x + r.width) - x, height: Math.min(1, r.y + r.height) - y };
@@ -55446,17 +57636,17 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       zone && canAct() && !drawing && !draft && select3(Number(zone.dataset.zone));
     });
     function dismissDraft() {
-      cancelDrag(), drawing = !1, draft = null, status2(""), refresh2();
+      cancelDrag(), drawing = !1, draft = null, status2(""), refresh3();
     }
     function action3(key2) {
       if (!s3.pdf || !s3.preserve) return !1;
       if (!draft && !drawing && (review.action(key2) || lens.action(key2))) return !0;
       switch (key2) {
         case "region":
-          drawing = !drawing, status2(""), refresh2();
+          drawing = !drawing, status2(""), refresh3();
           break;
         case "hideRegions":
-          visible = !visible, refresh2();
+          visible = !visible, refresh3();
           break;
         case "zoomIn":
         case "zoomOut":
@@ -55553,7 +57743,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let s3 = session;
       s3 && (session = null, s3.controller?.abort(), s3.desk.vault.close(), s3.editor?.reset(), d.open && d.close(), destroyWithin(d), d.replaceChildren());
     }
-    async function finish() {
+    async function finish2() {
       let s3 = session;
       !s3 || s3.desk.vault.committing() || s3.closing || (s3.closing = !0, d.inert = !0, s3.controller?.abort(), await s3.desk.vault.flush(), session === s3 && (d.inert = !1, dismiss()));
     }
@@ -55721,7 +57911,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let key2 = event.target.closest("[data-mt]")?.dataset.mt, s3 = session;
       if (!(!key2 || !s3)) {
         if (key2 === "cancel") return s3.controller?.abort();
-        if (key2 === "close") return finish();
+        if (key2 === "close") return finish2();
         if (!(s3.controller || !secure()) && !(s3.editor.action(key2) || s3.desk.action(key2, event.target.closest("[data-mt]"))))
           if (key2 === "select") $6("Pack").click();
           else if (key2 === "upload") $6("File").click();
@@ -55744,11 +57934,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           else key2 === "preview" ? output("pdf") : key2 === "editOriginal" ? (s3.pdf = null, $6("PageImage").removeAttribute("src"), s3.layout.setChecked(!0), page2(), await loadFile(s3.file, !0, !0), session === s3 && s3.preserve && s3.translated && !s3.controller && await output("pdf")) : key2 === "editing" || key2 === "reviewBlock" ? (s3.preserve && (s3.pdf.index !== s3.index && (s3.block = 0), s3.index = s3.pdf.index, key2 === "reviewBlock" && (s3.block = s3.pdf.file.report.pages[s3.index].indices[0] - 1)), s3.editor.reset(), s3.pdf = null, $6("PageImage").removeAttribute("src"), d.scrollTop = 0, status2(""), page2()) : key2 === "save" ? download3(s3.pdf.file) : (key2 === "txt" || key2 === "json") && output(key2);
       }
     }), d.addEventListener("cancel", (e) => {
-      e.preventDefault(), !session?.desk.escape() && !session?.editor.escape() && finish();
+      e.preventDefault(), !session?.desk.escape() && !session?.editor.escape() && finish2();
     }), d.addEventListener("close", () => {
       d.open || dismiss();
     }), window.addEventListener("pagehide", () => {
-      globalThis.Pdf4AgentPrivacy?.sensitive ? dismiss() : finish();
+      globalThis.Pdf4AgentPrivacy?.sensitive ? dismiss() : finish2();
     }), globalThis.Pdf4AgentPrivacy?.sensitive) {
       let check8 = () => {
         secure() || dismiss();
@@ -56214,10 +58404,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       function cancel() {
         stop(signal.reason);
       }
-      signal?.addEventListener("abort", cancel, { once: !0 }), stream.on("data", (chunk, meta) => {
+      signal?.addEventListener("abort", cancel, { once: !0 }), stream.on("data", (chunk2, meta) => {
         if (!signal?.aborted)
           try {
-            chunks.push(chunk), size3 += chunk.length, notify3(meta.percent / 100);
+            chunks.push(chunk2), size3 += chunk2.length, notify3(meta.percent / 100);
           } catch (error) {
             stop(error);
           }
@@ -56226,8 +58416,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         try {
           signal?.throwIfAborted();
           let bytes2 = new Uint8Array(size3), offset = 0;
-          for (let chunk of chunks)
-            bytes2.set(chunk, offset), offset += chunk.length;
+          for (let chunk2 of chunks)
+            bytes2.set(chunk2, offset), offset += chunk2.length;
           resolve(bytes2);
         } catch (error) {
           reject(error);
@@ -56252,7 +58442,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let { steps } = validatePlan(plan, locale);
     check5(Array.isArray(files) && files.length > 0 && files.length <= workflowLimits.files, t2("files")), sourceIndices !== void 0 && check5(Array.isArray(sourceIndices) && files.length === sourceIndices.length && sourceIndices.every((i) => Number.isInteger(i) && i >= 0 && i < workflowLimits.files) && new Set(sourceIndices).size === files.length, t2("files"));
     let data = files.map((file) => file instanceof Blob ? file : file?.bytes), ppBytes = size2(handwritingPack);
-    capacity(ppBytes <= workflowLimits.fileBytes && size2(glmPack) <= workflowLimits.glmBytes && data.reduce((sum, v) => sum + size2(v), ppBytes) <= workflowLimits.totalBytes, t2);
+    capacity(ppBytes <= workflowLimits.fileBytes && size2(glmPack) <= workflowLimits.glmBytes && data.reduce((sum2, v) => sum2 + size2(v), ppBytes) <= workflowLimits.totalBytes, t2);
     let total = files.length * steps.length + 1, entries = [], errors2 = [], rows = [], warnings2 = [], outputs = [], zip = new globalThis.JSZip(), taken = /* @__PURE__ */ new Set(), resultBytes = 0, last = 0, fieldChars = 0, columns = /* @__PURE__ */ new Set();
     function progress3(index, name2, step, type) {
       let previous = -1;
@@ -56440,7 +58630,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       spec = validate(value2), cancelTrial(), resetMessage(), options.onChange(spec), showSampleButton();
     }
     function changeMode(mode) {
-      spec.mode === "regions" && (draft = spec), commit(mode === "regions" && draft ? draft : { version: 1, mode }), refresh2();
+      spec.mode === "regions" && (draft = spec), commit(mode === "regions" && draft ? draft : { version: 1, mode }), refresh3();
     }
     function showSampleButton() {
       if (!sampleBar) return;
@@ -56548,10 +58738,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       }), button4(toolbar, "delete", remove);
     }
     function bindDrawing(target) {
-      let start, clamp10 = (value2) => Math.max(0, Math.min(1, value2));
+      let start, clamp11 = (value2) => Math.max(0, Math.min(1, value2));
       function point2(event) {
         let rect3 = target.getBoundingClientRect();
-        return { x: clamp10((event.clientX - rect3.left) / rect3.width), y: clamp10((event.clientY - rect3.top) / rect3.height) };
+        return { x: clamp11((event.clientX - rect3.left) / rect3.width), y: clamp11((event.clientY - rect3.top) / rect3.height) };
       }
       function rectangle(end) {
         let left = rounded2(Math.min(start.x, end.x)), top3 = rounded2(Math.min(start.y, end.y));
@@ -56637,7 +58827,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         controller === load && error(e);
       }
     }
-    function refresh2() {
+    function refresh3() {
       if (disposed) return;
       release2(), spec = validate(options.getTemplate?.()), spec.mode === "regions" && (draft = spec), selected2 >= spec.fields.length && (selected2 = 0);
       let top3 = node2(host2, "div", "field-top");
@@ -56652,7 +58842,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
             let data = JSON.parse(await file.text());
             if (disposed || !host2.contains(picker)) return;
             if (!data || data.mode === "regions" && !data.fields?.length) throw Error(label2("bad"));
-            commit(data), draft = null, selected2 = 0, viewPage = 1, refresh2();
+            commit(data), draft = null, selected2 = 0, viewPage = 1, refresh3();
           } catch (e) {
             error(e instanceof SyntaxError ? Error(label2("bad")) : e);
           }
@@ -56669,7 +58859,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       } else node2(host2, "p", "help", label2("acroHint"));
       sampleBar = node2(host2, "div", "field-actions"), status2 = node2(host2, "p", "help"), status2.setAttribute("role", "status"), results = node2(host2, "div", "field-output"), showSampleButton(), openSource();
     }
-    return refresh2(), { refresh: refresh2, destroy() {
+    return refresh3(), { refresh: refresh3, destroy() {
       disposed = !0, release2(), draft = null, host2.classList.remove("field-editor");
     } };
   }
@@ -56743,11 +58933,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function validateTerm(entry) {
     if (!exactKeys(entry, ["from", "to", "left", "right", "count"]) || !entry.from || !validText(entry.from, 16) || !validText(entry.to, 16) || Array.from(entry.from).length !== Array.from(entry.to).length || !validText(entry.left, 1) || !validText(entry.right, 1) || !Number.isSafeInteger(entry.count) || entry.count < 1 || entry.count > 999999)
       throw new TypeError("Invalid handwriting rule");
-    let { from, to, left, right: right3, count: count2 } = entry;
-    return { from, to, left, right: right3, count: count2 };
+    let { from, to, left, right: right4, count: count2 } = entry;
+    return { from, to, left, right: right4, count: count2 };
   }
-  function termKey({ from, to, left, right: right3 }) {
-    return JSON.stringify([from, to, left, right3]);
+  function termKey({ from, to, left, right: right4 }) {
+    return JSON.stringify([from, to, left, right4]);
   }
   function validateDictionary(data) {
     if (!exactKeys(data, ["kind", "version", "entries"]) || data.kind !== dictionaryKind || data.version !== 1 || !Array.isArray(data.entries) || data.entries.length > 2e3) throw new TypeError("Invalid dictionary");
@@ -56930,11 +59120,11 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       window.confirm(personalLabel("clearPrompt")) && commit(() => replacePersonalEntries([]));
     }), addForm = block(root, "personal-add");
     note(addForm, "rule");
-    let grid = block(addForm, "personal-grid"), from = field2(grid, "from", "personalFrom", 16), to = field2(grid, "to", "personalTo", 16), left = field2(grid, "left", "personalLeft", 1), right3 = field2(grid, "right", "personalRight", 1);
+    let grid = block(addForm, "personal-grid"), from = field2(grid, "from", "personalFrom", 16), to = field2(grid, "to", "personalTo", 16), left = field2(grid, "left", "personalLeft", 1), right4 = field2(grid, "right", "personalRight", 1);
     button5(addForm, personalLabel("remember"), "personalRemember", async () => {
-      let entry = { from: from.value.trim(), to: to.value.trim(), left: left.value.trim(), right: right3.value.trim() };
+      let entry = { from: from.value.trim(), to: to.value.trim(), left: left.value.trim(), right: right4.value.trim() };
       if (await commit(() => confirmPersonalEntry(entry), "saved")) {
-        for (let box3 of [from, to, left, right3])
+        for (let box3 of [from, to, left, right4])
           box3.value = "", box3.dispatchEvent(new Event("input", { bubbles: !0 }));
         from.focus();
       }
@@ -57002,9 +59192,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         function select3(column) {
           reset(detail);
           for (let glyph of letters.children) glyph.setAttribute("aria-pressed", String(+glyph.dataset.column === column));
-          let original = source[column], left = context2(column - 1), right3 = context2(column + 1), rowInfo = block(detail, "personal-row");
-          el3("strong", rowInfo, "", personalLabel("raw", { char: original })), el3("span", rowInfo, "", left + "[" + original + "]" + right3);
-          let target = field2(detail, "to", "personalReplacement", 1, displayed[column]), limit2 = (left || right3) && check6(detail, "restrict", "personalRestrict", !0), status2 = notice(detail);
+          let original = source[column], left = context2(column - 1), right4 = context2(column + 1), rowInfo = block(detail, "personal-row");
+          el3("strong", rowInfo, "", personalLabel("raw", { char: original })), el3("span", rowInfo, "", left + "[" + original + "]" + right4);
+          let target = field2(detail, "to", "personalReplacement", 1, displayed[column]), limit2 = (left || right4) && check6(detail, "restrict", "personalRestrict", !0), status2 = notice(detail);
           button5(detail, personalLabel("apply"), "personalApply", async () => {
             let replacement = target.value.trim();
             if (!isTermCharacter(replacement)) return status2("invalidLetter", !0);
@@ -57014,7 +59204,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
                 from: original,
                 to: replacement,
                 left: limit2 && limit2.input.checked ? left : "",
-                right: limit2 && limit2.input.checked ? right3 : ""
+                right: limit2 && limit2.input.checked ? right4 : ""
               });
               root.close(), notify(personalLabel(state3.persistent ? "saved" : "volatile")), onApply({ row: row2, column, replacement });
             } catch (error) {
@@ -57235,7 +59425,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       clear3(inputs);
       let top3 = el4(inputs, "div", "flow-files"), label5 = el4(top3, "label", "flow-drop"), picker = mountComponent("FileInput", label5, { multiple: !0, accept: ".pdf,application/pdf" }).element;
       picker.id = "flowFiles", picker.setAttribute("aria-label", copy6("inputs")), el4(label5, "strong", "", "＋ " + copy6("pick"));
-      let total = active2.files.reduce((sum, file) => sum + file.size, 0), size3 = total < MiB3 ? Math.ceil(total / 1024) + " KiB" : (total / MiB3).toFixed(2) + " MiB";
+      let total = active2.files.reduce((sum2, file) => sum2 + file.size, 0), size3 = total < MiB3 ? Math.ceil(total / 1024) + " KiB" : (total / MiB3).toFixed(2) + " MiB";
       el4(top3, "span", "flow-tip", active2.files.length ? active2.files.length + " PDF · " + size3 : copy6("limit"));
       function assign(files) {
         active2.files = files, active2.failed = [], changed(), renderFiles2(), editor?.refresh(), renderActions();
@@ -57310,8 +59500,8 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       checkOrder();
       let step = steps[active2.selected], heading = el4(detail, "div", "flow-heading");
       el4(heading, "span", "flow-id", String(active2.selected + 1).padStart(2, "0")), el4(heading, "h3", "", copy6(step.type));
-      let update = (key2, refresh2 = !1) => (value2) => {
-        step[key2] = value2, changed(), refresh2 && renderSteps();
+      let update = (key2, refresh3 = !1) => (value2) => {
+        step[key2] = value2, changed(), refresh3 && renderSteps();
       }, group3 = el4(detail, "div", "flow-settings");
       if (step.type === "ocr")
         if (select2(group3, "mode", copy6("source"), step.ocrMode, [["print"], ["handwriting"], ["glm", "GLM-OCR"]], (mode) => {
@@ -57425,17 +59615,17 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
           el4(panel, "h4", "", copy6("preview"));
           let host2 = el4(panel, "div", "flow-preview");
           for (let p of a.previews) {
-            let section2 = mountComponent("Disclosure", host2, { summary: p.name + " · " + (p.step + 1) + " " + copy6(p.type) }).element;
-            section2.classList.add("flow-info"), section2.dataset.preview = p.type, section2.ontoggle = async () => {
-              if (!(!section2.open || section2.childElementCount > 1) && (el4(section2, "pre", "flow-entries", [p.paths.join(`
+            let section = mountComponent("Disclosure", host2, { summary: p.name + " · " + (p.step + 1) + " " + copy6(p.type) }).element;
+            section.classList.add("flow-info"), section.dataset.preview = p.type, section.ontoggle = async () => {
+              if (!(!section.open || section.childElementCount > 1) && (el4(section, "pre", "flow-entries", [p.paths.join(`
 `), p.text, p.rows].filter(Boolean).join(`
 
 `)), !!p.bytes)) {
-                button6(section2, "step-download", copy6("stepFile"), () => download2("preview-" + (p.step + 1) + ".pdf", p.bytes, "application/pdf"));
+                button6(section, "step-download", copy6("stepFile"), () => download2("preview-" + (p.step + 1) + ".pdf", p.bytes, "application/pdf"));
                 try {
                   let size3 = (await PDFTools.inspectPDF(p.bytes.slice())).pages?.[0], scale = size3 ? Math.min(1, 720 / Math.max(size3.width, size3.height)) : 0.45, { url } = await PDFTools.thumbnail(p.bytes.slice(), 0, scale);
-                  if (section2.isConnected) {
-                    let image2 = el4(section2, "img");
+                  if (section.isConnected) {
+                    let image2 = el4(section, "img");
                     image2.alt = p.name, image2.src = url;
                   }
                 } catch {
@@ -58013,7 +60203,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   var messages7 = {
     "zh-TW": {
       docxTitle: "PDF 轉 Word",
-      docxDescription: "把 PDF 文字整理成可修改的 DOCX 段落。",
+      docxDescription: "把 PDF 重建成可修改的 DOCX，保留段落、表格、圖片與顏色。",
       xlsxTitle: "PDF 轉 Excel",
       xlsxDescription: "把對齊的文字與數字轉成 XLSX 儲存格，每頁一張工作表。",
       pptxTitle: "PDF 轉 PowerPoint",
@@ -58021,13 +60211,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       source: "文字來源",
       textLayer: "使用 PDF 文字層",
       recognize: "無文字的頁面使用 OCR",
-      docxHelp: "Word 會依文字位置重組段落。多欄、直排或跨頁表格請核對閱讀順序。掃描文件可選用 OCR 並指定語言。",
+      docxHelp: "換行的文字會接成同一段，表格、分欄、標題與清單由位置推算，請核對沒有框線的表格。掃描文件可選用 OCR 並指定語言。",
       xlsxHelp: "工具依文字間距推算列與欄。請核對空欄、合併欄位及數值；PDF 通常只保存顯示的計算結果。",
       pptxHelp: "文字可在 PowerPoint 中編輯。各頁會配合簡報尺寸，圖表資料、投影片母片及動畫需另行建立。",
       previewTitle: "Office 輸出內容預覽",
       preview: "內容取自即將下載的檔案。字型與分頁可能因 Office 軟體而異。",
       sheetScroll: "左右滑動或捲動表格可查看其餘欄位。內容取自即將下載的 XLSX。",
-      docxPage: "文件區段 {page}／{total}",
+      docxPage: "文件第 {page}／{total} 部分",
       xlsxPage: "工作表 {page}／{total} · {name}",
       pptxPage: "投影片 {page}／{total}",
       emptyPage: "這一頁沒有可編輯文字。",
@@ -58037,7 +60227,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     },
     en: {
       docxTitle: "PDF to Word",
-      docxDescription: "Reconstruct PDF text as editable DOCX paragraphs.",
+      docxDescription: "Rebuild a PDF as an editable DOCX with paragraphs, tables, pictures and colours.",
       xlsxTitle: "PDF to Excel",
       xlsxDescription: "Turn aligned text and numbers into XLSX cells, one worksheet per page.",
       pptxTitle: "PDF to PowerPoint",
@@ -58045,13 +60235,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       source: "Text source",
       textLayer: "Use the PDF text layer",
       recognize: "Run OCR on pages without text",
-      docxHelp: "Word paragraphs are inferred from text positions. Check the reading order of columns, vertical writing and tables that span pages. Scans support optional OCR in the selected language.",
+      docxHelp: "Wrapped lines are joined into paragraphs. Tables, columns, headings and lists are inferred from positions, so check tables without borders. Scans support optional OCR in the selected language.",
       xlsxHelp: "Rows and columns are inferred from text spacing. Check empty columns, merged fields and numbers. PDFs generally contain only displayed formula results.",
       pptxHelp: "Text can be edited in PowerPoint. Each page fits the presentation size. Chart data, slide masters and animations need to be recreated.",
       previewTitle: "Office file preview",
       preview: "This view reads the file you will download. Fonts and pagination can vary between Office applications.",
       sheetScroll: "Scroll the table horizontally to see more columns. The cells come from the XLSX you will download.",
-      docxPage: "Section {page} of {total}",
+      docxPage: "Part {page} of {total}",
       xlsxPage: "Sheet {page} of {total} · {name}",
       pptxPage: "Slide {page} of {total}",
       emptyPage: "This page contains no editable text.",
@@ -58061,7 +60251,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     },
     ja: {
       docxTitle: "PDF を Word に",
-      docxDescription: "PDF の文字から編集可能な DOCX の段落を作成します。",
+      docxDescription: "PDF を段落、表、画像、色を保った編集可能な DOCX に作り直します。",
       xlsxTitle: "PDF を Excel に",
       xlsxDescription: "並んだ文字と数値を XLSX のセルに変換し、ページごとにシートを作成します。",
       pptxTitle: "PDF を PowerPoint に",
@@ -58069,13 +60259,13 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       source: "テキストの取得方法",
       textLayer: "PDF のテキスト層を使用",
       recognize: "文字のないページに OCR を使用",
-      docxHelp: "文字の位置から段落を組み立てます。段組み、縦書き、ページをまたぐ表の読み順をご確認ください。スキャンには言語を指定して OCR を使えます。",
+      docxHelp: "折り返した行は一つの段落にまとめます。表、段組み、見出し、リストは位置から推定するため、罫線のない表をご確認ください。スキャンには言語を指定して OCR を使えます。",
       xlsxHelp: "文字の間隔から行と列を推定します。空列、結合セル、数値をご確認ください。PDF に保存されるのは通常、数式の計算結果です。",
       pptxHelp: "PowerPoint で文字を編集できます。各ページをスライドのサイズに合わせます。グラフの元データ、スライドマスター、アニメーションは再作成が必要です。",
       previewTitle: "Office ファイルのプレビュー",
       preview: "保存するファイルの内容を表示しています。フォントや改ページは Office アプリによって異なります。",
       sheetScroll: "表を左右にスクロールすると残りの列を確認できます。保存する XLSX のセルを表示しています。",
-      docxPage: "セクション {page}／{total}",
+      docxPage: "文書 {page}／{total}",
       xlsxPage: "シート {page}／{total} · {name}",
       pptxPage: "スライド {page}／{total}",
       emptyPage: "このページには編集できる文字がありません。",
@@ -58086,6 +60276,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }, warnings = {
     graphicsBackground: ["投影片圖形已合成背景圖片，文字可以逐框編輯。", "Slide graphics are combined into a background image. Text boxes can be edited individually.", "図形を背景画像にまとめました。テキストボックスは個別に編集できます。"],
     graphicsOmitted: ["此格式僅匯出文字內容。", "This format exports text content only.", "この形式では文字のみを出力します。"],
+    figureSkipped: ["部分圖形太複雜或格式無法讀取，已省略；文字仍保留。", "Some graphics were too complex or could not be read and are omitted. Their text is kept.", "複雑すぎる、または読み取れない図形を省略しました。文字は残しています。"],
     graphicsTextOnly: ["部分頁面的文字與圖形無法可靠分離，這些投影片只匯出文字。", "Some pages could not be separated into text and graphics. Those slides contain text only.", "文字と図形を分離できないページは、文字のみのスライドにしました。"],
     scanTextOnly: ["掃描頁以可編輯文字呈現，原始掃描影像已省略。", "Scanned pages contain editable text. The original scan image is omitted.", "スキャンページは編集可能な文字で表示します。元のスキャン画像は省略しました。"],
     imagePages: ["部分頁面只有圖片。", "Some pages contain only pictures.", "一部のページには画像だけが含まれます。"],
@@ -58238,14 +60429,14 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     formFields: [],
     status: { key: "startHint", params: {}, error: !1 },
     previewStatus: { key: "previewEmpty", params: {} }
-  }, blocks = initBlockEditor({ state: state2, changed: scheduleCandidate, clearResults, refresh }), scanner = initScanner({
+  }, blocks = initBlockEditor({ state: state2, changed: scheduleCandidate, clearResults, refresh: refresh2 }), scanner = initScanner({
     state: state2,
     add: addFiles,
     move: moveFile,
     remove: removeFile,
     changed: scheduleCandidate,
     invalidate: invalidatePreview,
-    refresh,
+    refresh: refresh2,
     showPage: (index) => {
       state2.previewRevision === state2.revision && state2.candidate.length && (state2.pageIndex = index, renderCandidatePage());
     }
@@ -58255,9 +60446,9 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let el5 = document.createElement(tag2);
     return className && (el5.className = className), text5 != null && (el5.textContent = text5), el5;
   }, isSecurity = () => securityTools.has(state2.tool), currentTool = () => toolDefinitions.find((tool) => tool.id === state2.tool), ocrModeFor = ({ ocrMode, handwritingModel }) => ocrMode === "handwriting" && handwritingModel === "glm" ? "glm" : ocrMode, explicitOcrScale = !1, isExplicit = () => !!currentTool()?.explicit, explicitHint = () => state2.tool === "ocr" ? "ocrStartHint" : "advanced.explicitHint", isImages = () => currentTool()?.input === "images", officeFormat = () => ["docx", "xlsx", "pptx"].includes(currentTool()?.input) ? currentTool().input : null, editableFields = () => state2.formFields.filter((field3) => !field3.readOnly && ["text", "checkbox", "dropdown", "option-list", "radio"].includes(field3.type) && (!Array.isArray(field3.value) || field3.value.length <= 1));
-  function sameOptions(left, right3) {
+  function sameOptions(left, right4) {
     let keys5 = Object.keys(left);
-    return keys5.length === Object.keys(right3).length && keys5.every((key2) => left[key2] === right3[key2]);
+    return keys5.length === Object.keys(right4).length && keys5.every((key2) => left[key2] === right4[key2]);
   }
   function label4(el5, key2, params) {
     let values = params?.messageKey ? { ...params, message: t(params.messageKey, params.messageParams) } : params;
@@ -58282,7 +60473,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     for (let [name2, value2] of Object.entries(options.attributes || {})) control.element.setAttribute(name2, value2);
     return control;
   }
-  function refresh() {
+  function refresh2() {
     scanner.sync(), imageCuts.refresh(), setDisabled($8("runBtn"), state2.busy || state2.loading || !state2.files.length || !isExplicit() && state2.previewRevision !== state2.revision), setDisabled($8("clearBtn"), state2.busy || state2.loading || !state2.files.length), $8("cancelBtn").classList.toggle("hidden", !state2.busy && !state2.preparing), $8("progressArea").classList.toggle("hidden", !!runningResource || !state2.busy && !state2.preparing), $8("fileInput").disabled = state2.busy || state2.loading, setFormDisabled($8("toolOptions"), state2.busy), setDisabled($8("reverseBtn"), state2.busy || state2.loading);
     let ocr = state2.tool === "ocr";
     setDisabled($8("showPreviewBtn"), !state2.files.length || ocr && (state2.busy || state2.loading)), $8("translateOcr").classList.toggle("hidden", !hasModule("packs") || !ocr || state2.busy || state2.loading || state2.previewRevision !== state2.revision || !state2.candidate[0]?.ocrTextPages?.length), $8("ocrStartBtn").classList.toggle("hidden", !ocr || !state2.files.length || state2.busy || state2.previewRevision === state2.revision), $8("resultPreview").classList.toggle("hidden", ocr && state2.busy && state2.previewRevision !== state2.revision), $8("ocrReview").setAttribute("aria-busy", String(ocr && !!state2.operationController)), ocr && $8("personalOpen") && (setDisabled($8("personalOpen"), state2.busy || state2.loading), $8("personalRerun").classList.toggle("hidden", state2.busy || state2.loading || !state2.options.smartCorrection || state2.previewRevision !== state2.revision)), blocks.refresh();
@@ -58295,10 +60486,10 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   function invalidatePreview() {
     blocks.invalidate(), showResource(null), setProgress(0), clearTimeout(candidateTimer), state2.candidateController?.abort(), state2.candidateController = null, state2.revision++, state2.previewRevision = -1, state2.candidate = [], state2.rendered = null, state2.previewToken++, state2.preparing = !1, state2.outputIndex = 0, state2.pageIndex = 0, $8("resultPreviewImg").removeAttribute("src"), $8("resultPreviewImg").classList.add("hidden"), $8("resultPreviewText").textContent = "", $8("resultPreviewText").classList.add("hidden"), clearOcrReview(), $8("resultPreviewOffice").replaceChildren(), $8("resultPreviewOffice").classList.add("hidden"), $8("resultPreviewOffice").removeAttribute("tabindex"), $8("resultWarnings").textContent = "";
     let emptyKey = state2.tool === "ocr" ? "ocrStartHint" : isSecurity() ? "securityPreview" : "previewEmpty";
-    $8("previewEmpty").classList.remove("hidden"), $8("previewEmpty").dataset.i18n = "work." + emptyKey, label4($8("previewEmpty"), emptyKey), $8("previewPageLabel").textContent = "", destroyWithin($8("previewOutputControl")), $8("previewOutputControl").replaceChildren(), setDisabled($8("previewPrevBtn"), !0), setDisabled($8("previewNextBtn"), !0), clearResults(), refresh();
+    $8("previewEmpty").classList.remove("hidden"), $8("previewEmpty").dataset.i18n = "work." + emptyKey, label4($8("previewEmpty"), emptyKey), $8("previewPageLabel").textContent = "", destroyWithin($8("previewOutputControl")), $8("previewOutputControl").replaceChildren(), setDisabled($8("previewPrevBtn"), !0), setDisabled($8("previewNextBtn"), !0), clearResults(), refresh2();
   }
   function resetFiles() {
-    blocks.reset(), imageCuts.reset(), invalidatePreview(), state2.sourceToken++, state2.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)), state2.files = [], state2.order = [], state2.selection = null, state2.tool === "scan" && scanner.reset(), state2.previewLimit = 24, state2.formFields = [], $8("fileInput").value = "", destroyWithin($8("fileList")), $8("fileList").replaceChildren(), destroyWithin($8("pageGrid")), $8("pageGrid").replaceChildren(), $8("sourcePanel").classList.add("hidden"), $8("previewPanel").classList.add("hidden"), label4($8("fileSummary"), "noFiles"), refresh();
+    blocks.reset(), imageCuts.reset(), invalidatePreview(), state2.sourceToken++, state2.files.forEach((file) => file.url && URL.revokeObjectURL(file.url)), state2.files = [], state2.order = [], state2.selection = null, state2.tool === "scan" && scanner.reset(), state2.previewLimit = 24, state2.formFields = [], $8("fileInput").value = "", destroyWithin($8("fileList")), $8("fileList").replaceChildren(), destroyWithin($8("pageGrid")), $8("pageGrid").replaceChildren(), $8("sourcePanel").classList.add("hidden"), $8("previewPanel").classList.add("hidden"), label4($8("fileSummary"), "noFiles"), refresh2();
   }
   function renderTools() {
     destroyWithin($8("toolGrid")), $8("toolGrid").replaceChildren();
@@ -58371,7 +60562,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       notify(w7("onePdf"));
       return;
     }
-    state2.loading = !0, refresh();
+    state2.loading = !0, refresh2();
     let changed = !1;
     try {
       let staged = [];
@@ -58379,7 +60570,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         let existing = (multiple ? state2.files : []).concat(staged);
         if (state2.tool !== "compare" && state2.tool !== "scan" && existing.some((item) => item.name === file.name && item.bytes.length === file.size && item.modified === file.lastModified)) continue;
         if (!file.size) throw new Error(w7("emptyFile", { name: file.name }));
-        if (file.size > 100 * 1048576 || existing.reduce((sum, item) => sum + (item.id === replaceId ? 0 : item.bytes.length), 0) + file.size > 200 * 1048576) throw new Error(w7("sizeLimit"));
+        if (file.size > 100 * 1048576 || existing.reduce((sum2, item) => sum2 + (item.id === replaceId ? 0 : item.bytes.length), 0) + file.size > 200 * 1048576) throw new Error(w7("sizeLimit"));
         status("reading", { name: file.name });
         let bytes2 = new Uint8Array(await file.arrayBuffer()), info;
         if (["decrypt", "repair"].includes(state2.tool)) {
@@ -58396,7 +60587,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     } catch (error) {
       changed = !1, status("previewError", { message: localizedError(error) }, !0);
     } finally {
-      state2.loading = !1, $8("fileInput").value = "", refresh(), changed && scheduleCandidate();
+      state2.loading = !1, $8("fileInput").value = "", refresh2(), changed && scheduleCandidate();
     }
   }
   function removeFile(index) {
@@ -58431,7 +60622,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
         () => removeFile(index),
         { disabled: state2.busy, className: "icon-button remove", params: { name: file.name }, attributes: { "data-remove": index, "aria-label": w7("remove", { name: file.name }) } }
       ), row2.append(buttons2), root.append(row2);
-    }), label4($8("fileSummary"), state2.files.length === 1 ? "singleFile" : state2.files.length ? "fileSummary" : "noFiles", { count: state2.files.length, size: bytesLabel(state2.files.reduce((sum, file) => sum + file.bytes.length, 0)) }), refresh();
+    }), label4($8("fileSummary"), state2.files.length === 1 ? "singleFile" : state2.files.length ? "fileSummary" : "noFiles", { count: state2.files.length, size: bytesLabel(state2.files.reduce((sum2, file) => sum2 + file.bytes.length, 0)) }), refresh2();
   }
   function moveFile(from, offset) {
     if (state2.busy || state2.loading) return;
@@ -58543,17 +60734,17 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       return;
     }
     if (isExplicit()) {
-      state2.tool === "ocr" ? (status("ocrStartHint"), previewStatus("ocrPreviewHint")) : previewStatus(explicitHint()), refresh();
+      state2.tool === "ocr" ? (status("ocrStartHint"), previewStatus("ocrPreviewHint")) : previewStatus(explicitHint()), refresh2();
       return;
     }
-    previewStatus("previewDirty"), state2.preparing = !0, refresh();
+    previewStatus("previewDirty"), state2.preparing = !0, refresh2();
     let revision = state2.revision;
     candidateTimer = setTimeout(() => buildCandidate(revision), 300);
   }
   async function buildCandidate(revision, explicit = !1) {
     if (revision !== state2.revision || !state2.files.length) return !1;
     let controller = new AbortController();
-    state2.candidateController = controller, state2.preparing = !0, refresh(), previewStatus("previewBuilding");
+    state2.candidateController = controller, state2.preparing = !0, refresh2(), previewStatus("previewBuilding");
     try {
       let options = await collectOptions();
       if (revision !== state2.revision || controller.signal.aborted) return !1;
@@ -58597,7 +60788,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let errorParams = currentTool().engine === "officeExport" && error.code?.startsWith("PDF_OFFICE_") ? { messageKey: `reverse.errors.${error.code.slice(11)}`, messageParams: error.params } : { message: error.code === "OFFICE_ENGINE_UNAVAILABLE" ? w7("office.officeUnavailable") : error.code === "OFFICE_ISOLATION_REQUIRED" ? w7("office.officeIsolation") : state2.tool === "repair" ? w7("advanced.repairError") : ["advanced", "ocr", "office", "officeExport"].includes(currentTool().engine) ? error.message : localizedError(error) };
       return previewStatus("previewError", errorParams), status("previewError", errorParams, !0), !1;
     } finally {
-      revision === state2.revision && (showResource(null), state2.preparing = !1, state2.candidateController = null, refresh());
+      revision === state2.revision && (showResource(null), state2.preparing = !1, state2.candidateController = null, refresh2());
     }
   }
   function renderOutputSelector() {
@@ -58663,7 +60854,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
     let skipped = new Set(review.skipped);
     id2 === "ocrRevertAll" ? review.changes.forEach((list) => list.forEach((change) => skipped.add(change.id))) : id2 === "ocrApplyAll" ? skipped.clear() : !lesson && !skipped.delete(id2) && skipped.add(id2);
     let controller = new AbortController();
-    state2.operationController = controller, state2.busy = state2.preparing = !0, setProgress(0), refresh(), status("ocrReviewUpdating"), previewStatus("ocrReviewUpdating");
+    state2.operationController = controller, state2.busy = state2.preparing = !0, setProgress(0), refresh2(), status("ocrReviewUpdating"), previewStatus("ocrReviewUpdating");
     try {
       let revised = await window.Pdf4AgentHandwriting.revise(review, skipped, controller.signal);
       if (controller.signal.throwIfAborted(), revision !== state2.revision || result !== state2.candidate[outputIndex]) return;
@@ -58673,7 +60864,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let cancelled = error.name === "AbortError", key2 = cancelled ? "cancelled" : "ocrReviewFailed";
       status(key2, {}, !cancelled), previewStatus(key2);
     } finally {
-      state2.operationController = null, state2.busy = state2.preparing = !1, refresh(), $8("ocrReview").querySelector('[data-ocr-change="' + id2 + '"]')?.focus({ preventScroll: !0 });
+      state2.operationController = null, state2.busy = state2.preparing = !1, refresh2(), $8("ocrReview").querySelector('[data-ocr-change="' + id2 + '"]')?.focus({ preventScroll: !0 });
     }
   }
   async function renderCandidatePage() {
@@ -58736,14 +60927,14 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   async function run() {
     if (blocks.active() && blocks.dirty()) return blocks.discard();
     if (!(state2.busy || state2.loading || !state2.files.length)) {
-      state2.busy = !0, refresh();
+      state2.busy = !0, refresh2();
       try {
         if ((state2.tool === "ocr" || ["office", "officeExport"].includes(currentTool().engine) && state2.previewRevision !== state2.revision) && ($8("previewTitle").focus({ preventScroll: !0 }), $8("previewPanel").scrollIntoView({ block: "start" })), isExplicit() && state2.previewRevision !== state2.revision && (invalidatePreview(), !await buildCandidate(state2.revision, !0)) || state2.previewRevision !== state2.revision || !state2.candidate.length) return;
         if (state2.results = state2.candidate.slice(), renderResults(), status("prepared", { count: state2.results.length }), isSecurity())
           for (let name2 of ["password", "ownerPassword", "confirmPassword"]) setControlValue(name2, "", $8("toolOptions"));
         state2.tool !== "ocr" && $8("resultPanel").scrollIntoView({ behavior: "smooth", block: "nearest" });
       } finally {
-        state2.busy = !1, refresh();
+        state2.busy = !1, refresh2();
       }
     }
   }
@@ -58770,7 +60961,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   }
   async function saveZip() {
     if (!(state2.busy || state2.results.length < 2)) {
-      state2.busy = !0, state2.operationController = new AbortController(), setProgress(0), refresh(), status("zipping");
+      state2.busy = !0, state2.operationController = new AbortController(), setProgress(0), refresh2(), status("zipping");
       try {
         let zip = new JSZip(), names2 = /* @__PURE__ */ new Set();
         state2.results.forEach((result, index) => {
@@ -58785,7 +60976,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       } catch (error) {
         status(error.name === "AbortError" ? "cancelled" : "genericError", {}, !0);
       } finally {
-        state2.busy = !1, state2.operationController = null, refresh();
+        state2.busy = !1, state2.operationController = null, refresh2();
       }
     }
   }
@@ -58802,7 +60993,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
       let values = readToolOptions($8("toolOptions"));
       renderSettings(values), renderFiles(), renderSourcePages(), renderResults(), renderOutputSelector(), state2.candidate.length && renderCandidatePage();
     }
-    status(state2.status.key, state2.status.params, state2.status.error), previewStatus(state2.previewStatus.key, state2.previewStatus.params), runningResource && showResource(runningResource), applyTheme(document.documentElement.dataset.theme || "light"), refresh();
+    status(state2.status.key, state2.status.params, state2.status.error), previewStatus(state2.previewStatus.key, state2.previewStatus.params), runningResource && showResource(runningResource), applyTheme(document.documentElement.dataset.theme || "light"), refresh2();
   }
   $8("resetFilter").onclick = () => {
     state2.query = "", mountSearch(), showHome(), $8("toolSearch").focus({ preventScroll: !0 });
@@ -58893,7 +61084,7 @@ ${strings2.vertexCount || "Vertices"}: ${this.measurePoints.length}`
   mountSearch();
   updateHeadings();
   renderTools();
-  refresh();
+  refresh2();
   hasModule("pipeline") ? initStudio() : $8("studioLaunch").classList.add("hidden");
   $8("translateOpen").classList.toggle("hidden", !hasModule("packs"));
   var openTranslation = createTranslator();

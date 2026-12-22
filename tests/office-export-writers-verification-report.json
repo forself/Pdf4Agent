@@ -1,6 +1,6 @@
 {
   "suite": "editable-ooxml-writers",
-  "recordedAt": "2026-12-22T04:49:18.594Z",
+  "recordedAt": "2026-12-22T05:47:45.610Z",
   "pass": true,
   "checks": 10,
   "reports": [
@@ -32,7 +32,7 @@
     {
       "name": "20,000 distinct rows without quadratic search",
       "pass": true,
-      "milliseconds": 247
+      "milliseconds": 168
     },
     {
       "name": "docx standard editable package",

@@ -518,7 +518,7 @@
     ["lib/ui_components/viz/index.js",1581,"173a6adbe0f11c2215abe257504b12fd62ff57ad0c9215b3b11d72c8d1bac0a4"],
     ["lib/ui_components/viz/standard/VizEngine.js",6044,"ae68ec83abf85d322095cd93e3b8fe887d06a3b11f8f47eaa8d9fd84c4807e4e"],
     ["lib/ui_components/viz/symbol-paint.js",2432,"4cbdba5d3fc9e1fe70e6ca77cfefe3676a8006580d5025169e5b9547999a5ac7"],
-    ["portable/app.js",3402400,"2326f6e985075091b4517e415aa5c527b97e73cf6ab9e4a2a091b27ffcbe5282"],
+    ["portable/app.js",3579398,"b0bc19412fe2e0a94d9a836c6644ec39e17e658d8d22e99b0dadb3a535da0b8b"],
     ["portable/chi_tra.js",2217401,"13957be05adb2aec3fa5e83c1a262d5da40a5f3ad5dd8d3f193472ba57594007"],
     ["portable/eng.js",2616353,"fceb5d217c4b681f3bec61440b4324efdbcae978e1959f3cf80a24b6eee397eb"],
     ["portable/font.js",7577958,"442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8"],
