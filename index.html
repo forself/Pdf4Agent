@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="css/dialogs.css">
   <link rel="stylesheet" href="css/workroom.css">
   <link rel="stylesheet" href="css/image-cuts.css">
+  <link rel="stylesheet" href="css/block-editor.css">
   <link rel="stylesheet" href="css/scan.css">
   <link rel="stylesheet" href="css/translation.css">
   <link rel="stylesheet" href="css/translation-lens.css">
@@ -71,7 +72,7 @@
       <a class="agent-docs" href="api/README.md" data-i18n="work.agentAPI"></a>
       <button id="helpBtn" class="footer-link" data-i18n="work.help"></button>
       <div class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></div>
-      <div class="sidebar-bottom">Pdf4Agent · v1.22</div>
+      <div class="sidebar-bottom">Pdf4Agent · v1.23</div>
     </div>
   </aside>
   <main id="main" tabindex="-1">
@@ -100,6 +101,7 @@
     <section id="workspace" class="hidden" aria-labelledby="workTitle">
       <button class="back-link" id="backBtn" data-i18n="work.back"></button>
       <div class="work-heading"><div><span class="eyebrow" data-i18n="work.workspaceEyebrow"></span><h1 id="workTitle"></h1><p id="workDescription"></p></div><span class="work-badge" data-i18n="work.offline"></span></div>
+      <div id="blockModes" class="block-switch" hidden></div>
       <div class="workspace-grid"><div class="file-area">
         <div class="panel upload-panel"><div class="section-title"><h2 data-i18n="work.addFiles"></h2><button id="clearBtn" class="text-button" data-i18n="work.clear"></button></div>
           <label id="dropzone" class="dropzone" tabindex="0" role="button"><span class="upload-icon" aria-hidden="true">↥</span><strong id="uploadTitle" data-i18n="work.selectPdf"></strong><span data-i18n="work.drop"></span><span id="fileHint" class="file-hint" data-i18n="work.pdfHint"></span><input id="fileInput" type="file" accept=".pdf,application/pdf" multiple></label>
@@ -113,12 +115,13 @@
             <div id="resourceProgressTrack"></div>
             <button id="resourceCancelBtn" class="text-button" data-i18n="work.cancel"></button>
           </div><div id="previewOutputControl"></div>
+          <div id="blockToolbar" hidden></div>
           <div class="preview-toolbar"><button id="previewPrevBtn" class="secondary" data-i18n="work.previous"></button><span id="previewPageLabel" aria-live="polite"></span><button id="previewNextBtn" class="secondary" data-i18n="work.next"></button></div>
-          <div class="result-preview-stage" id="resultPreview"><img id="resultPreviewImg" class="hidden" alt=""><pre id="resultPreviewText" class="hidden"></pre><div id="resultPreviewOffice" class="hidden" data-user-content></div><p id="previewEmpty" data-i18n="work.previewEmpty"></p></div><p id="previewStatus" class="help preview-status" role="status" aria-live="polite"></p><p id="resultWarnings" class="help output-warnings" role="status"></p>
+          <div class="result-preview-stage" id="resultPreview"><div id="blockStage" hidden><div id="blockLayer"></div></div><img id="resultPreviewImg" class="hidden" alt=""><pre id="resultPreviewText" class="hidden"></pre><div id="resultPreviewOffice" class="hidden" data-user-content></div><p id="previewEmpty" data-i18n="work.previewEmpty"></p></div><p id="previewStatus" class="help preview-status" role="status" aria-live="polite"></p><p id="resultWarnings" class="help output-warnings" role="status"></p>
           <section id="ocrReview" class="hidden" aria-busy="false" aria-labelledby="ocrReviewTitle"></section>
         </div>
         <div id="sourcePanel" class="panel hidden"><div class="section-title"><h2 data-i18n="work.sourceTitle"></h2><button id="reverseBtn" class="text-button hidden" data-i18n="work.reverse"></button></div><p class="help" id="previewHelp" data-i18n="work.sourceHelp"></p><div id="pageGrid" class="page-grid"></div><button id="morePagesBtn" class="secondary hidden" data-i18n="work.more"></button></div>
-      </div><aside class="settings-area"><div class="panel settings-panel"><div class="section-title"><h2 data-i18n="work.options"></h2></div><form id="settingsForm"><div id="toolOptions"></div></form><div class="action-zone"><button id="showPreviewBtn" class="secondary" data-i18n="work.showPreview"></button><button id="runBtn" class="primary" disabled data-i18n="work.generate"></button><button id="cancelBtn" class="secondary hidden" data-i18n="work.cancel"></button><div class="progress hidden" id="progressArea"></div><p id="status" role="status" aria-live="polite" data-i18n="work.startHint"></p></div><p class="privacy-line" data-i18n="work.privacyBody"></p></div></aside></div>
+      </div><aside class="settings-area"><div class="panel settings-panel"><div class="section-title"><h2 data-i18n="work.options"></h2></div><div id="blockInspector" hidden></div><form id="settingsForm"><div id="toolOptions"></div></form><div class="action-zone"><button id="showPreviewBtn" class="secondary" data-i18n="work.showPreview"></button><button id="runBtn" class="primary" disabled data-i18n="work.generate"></button><button id="cancelBtn" class="secondary hidden" data-i18n="work.cancel"></button><div class="progress hidden" id="progressArea"></div><p id="status" role="status" aria-live="polite" data-i18n="work.startHint"></p></div><p class="privacy-line" data-i18n="work.privacyBody"></p></div></aside></div>
       <section id="resultPanel" class="panel result-panel hidden" aria-labelledby="resultTitle"><div class="section-title"><h2 id="resultTitle" data-i18n="work.resultTitle"></h2><button id="zipBtn" class="secondary hidden" data-i18n="work.zip"></button></div><div id="resultList"></div><p class="help" data-i18n="work.resultHint"></p></section>
     </section>
     <footer><span data-i18n="work.footer"></span><a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" data-i18n="advanced.licenses"></a><span data-i18n="work.footerPrivacy"></span></footer>

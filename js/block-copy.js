@@ -1,0 +1,50 @@
+import {registerMessages,t} from './bricks-ui.js';
+
+const copy={
+  add:['新增內容','Add content','内容を追加'],
+  mode:['編輯原有區塊','Edit existing blocks','既存のブロックを編集'],
+  start:['加入 PDF，點選預覽裡的文字或圖片。','Add a PDF, then select text or an image in the preview.','PDF を追加し、プレビューで文字か画像を選択します。'],
+  choose:['點選文字或圖片。掃描頁可用「框選區域」。','Select text or an image. For scans, use Select area.','文字か画像を選択します。スキャンは「範囲選択」を使います。'],
+  grab:['在頁面上拖曳框出要置換的區域。','Drag across the area to replace.','置き換える範囲をドラッグします。'],
+  help:['套用後可繼續編輯其他區塊。輸出前請確認預覽。','Apply a change to keep editing other blocks. Review the preview before exporting.','適用後は別のブロックも編集できます。出力前にプレビューを確認してください。'],
+  unsafe:['機密資料請改用「永久遮蔽」。','For confidential content use Permanent redaction.','機密情報には墨消し機能を使用してください。'],
+  area:['框選區域','Select area','範囲選択'],
+  undo:['復原','Undo','元に戻す'],redo:['重做','Redo','やり直す'],
+  reset:['還原此區塊','Restore block','元に戻す（選択中）'],
+  restore:['還原','Restore','復元'],
+  apply:['套用置換','Apply change','変更を適用'],
+  cancel:['取消','Cancel','キャンセル'],
+  discard:['請先套用或取消目前的修改。','Apply or cancel this edit first.','現在の編集を適用するかキャンセルしてください。'],
+  delete:['移除區塊','Remove block','ブロックを削除'],
+  text:['文字','Text','テキスト'],image:['圖片','Image','画像'],
+  kind:['置換為','Replace with','置換後の種類'],
+  hide:['隱藏框線','Hide outlines','枠を隠す'],show:['顯示框線','Show outlines','枠を表示'],
+  zoomIn:['放大預覽','Zoom in','拡大'],zoomOut:['縮小預覽','Zoom out','縮小'],
+  pick:['選擇替換圖片','Choose replacement image','置換画像を選択'],
+  keep:['不選新圖可直接移動原圖或調整大小。','Leave the file empty to move or resize the current image.','新しい画像を指定せずに移動やサイズ変更もできます。'],
+  invalid:['請選擇 20 MiB 以內的 PNG 或 JPG。','Choose a PNG or JPEG up to 20 MiB.','20 MiB 以下の PNG または JPEG を選択してください。'],
+  fit:['圖片配置','Image fit','画像の配置'],
+  contain:['完整置入','Fit inside','全体を表示'],cover:['填滿裁切','Crop to fill','切り抜いて表示'],stretch:['拉伸填滿','Stretch','引き伸ばす'],
+  value:['替換文字','Replacement text','置換テキスト'],
+  empty:['請輸入文字，若要刪除請按「移除區塊」。','Enter text or choose Remove block.','テキストを入力するか、削除を選択してください。'],
+  size:['字級上限 (pt)','Max size (pt)','最大文字サイズ (pt)'],
+  color:['文字顏色','Text color','文字色'],background:['原區域底色','Source fill','元領域の塗り色'],
+  bounds:['位置與尺寸 (pt)','Position and size (pt)','位置とサイズ (pt)'],
+  x:['距左','Left','左'],y:['距上','Top','上'],width:['寬度','Width','幅'],height:['高度','Height','高さ'],
+  move:['拖曳移動','Drag to move','ドラッグで移動'],resize:['拖曳縮放','Drag to resize','ドラッグでサイズ変更'],
+  range:['請確認字級和框的位置、尺寸。區塊不可超出頁面。','Check the font size and keep the box inside the page.','文字サイズと範囲を確認してください。ページ内に収めてください。'],
+  warn:['此區域需重建頁面。原頁會轉為影像，原文字無法搜尋或選取，其他頁不受影響。','This edit flattens the original page into an image. Its original text will no longer be selectable or searchable. Other pages are unaffected.','このページの元の内容は画像になり、元の文字は選択や検索ができなくなります。他のページには影響しません。'],
+  flat:['已轉成影像的原頁面為第 {pages} 頁。新增的文字仍可搜尋。','Original pages converted to images · {pages}. New text stays searchable.','元の内容を画像に変換したページは {pages} です。追加テキストは検索できます。'],
+  progress:['正在分析這一頁…','Reading this page…','ページを解析中…'],
+  none:['未找到可單選的區塊，請使用「框選區域」。','No individual blocks found. Use Select area.','ブロックが見つかりません。「範囲選択」をお使いください。'],
+  count:['文字 {texts} · 圖片 {images}','Text {texts} · Images {images}','文字 {texts} · 画像 {images}'],
+  edits:['已套用 {n} 處修改','Changes applied · {n}','適用済みの変更 · {n}'],
+  changed:['第 {page} 頁 · {kind}','Page {page} · {kind}','{page} ページ · {kind}'],
+  more:['本頁區塊較多，可用框選編輯未標示的區域。','Use Select area for unmarked blocks on this dense page.','未表示のブロックは範囲選択で編集できます。'],
+  tooMany:['本次修改含太多圖片，請先匯出再繼續編輯。','Export before adding more images.','画像の追加を続ける前に書き出してください。'],
+  error:['讀取頁面失敗，請重新載入文件。','Cannot read the page. Reopen the PDF.','ページを読み取れません。PDF を開き直してください。']
+};
+for(const [i,lang] of ['zh-TW','en','ja'].entries()){
+  registerMessages(lang,'blocks',Object.fromEntries(Object.entries(copy).map(([key,labels])=>[key,labels[i]])));
+}
+export const tr=(key,params)=>t('blocks.'+key,params);

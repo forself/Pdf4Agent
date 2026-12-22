@@ -1,6 +1,6 @@
 {
-  "version": "9bb80ada233a8a6232ac",
-  "bytes": 56321696,
+  "version": "3dba924bf4183c337d06",
+  "bytes": 56380693,
   "files": [
     "LICENSE",
     "THIRD_PARTY_NOTICES.md",
@@ -19,6 +19,7 @@
     "api/runtime.js",
     "api/workflow-schema.js",
     "css/app.css",
+    "css/block-editor.css",
     "css/desk.css",
     "css/dialogs.css",
     "css/editor.css",
@@ -41,6 +42,10 @@
     "js/advanced-copy.js",
     "js/app-copy.js",
     "js/app.js",
+    "js/block-copy.js",
+    "js/block-editor.js",
+    "js/block-native.js",
+    "js/block-writer.js",
     "js/bricks-ui.js",
     "js/desk.js",
     "js/entry-policy.js",

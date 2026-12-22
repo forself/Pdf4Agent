@@ -59,7 +59,7 @@ async function contents(page,signal){
 
 // Byte positions must survive literal strings with escapes and nested
 // parentheses, hex strings, kerning arrays, comments and marked content.
-function showOperands(bytes){
+function showOperands(bytes,draws){
   let i=0,run=0,inText=false;
   const shows=[],marks=[];
   let actualText;
@@ -138,7 +138,14 @@ function showOperands(bytes){
       requireSafe(marks.length<32);
       marks.push(key==='BDC'?(last?.actualText||(last?.key==='name'?{blocked:true}:null)):null);
     }else if(key==='EMC')requireSafe(marks.pop()!==undefined);
-    else if(key==='Do')for(const mark of marks)if(mark)mark.blocked=true;
+    else if(key==='Do'){
+      for(const mark of marks)if(mark)mark.blocked=true;
+      if(draws){
+        requireSafe(!inText&&last?.key==='name'&&last.end-last.start<=512&&draws.length<4096);
+        const name=String.fromCharCode(...bytes.subarray(last.start+1,last.end));
+        draws.push({name,start:last.start,end:i,tagged:marks.some(Boolean)});
+      }
+    }
     // Do not attempt to tokenize a binary inline image by scanning for EI.
     requireSafe(key!=='BI' && key!=='ID' && key!=='EI');
     if(key==='BT'){requireSafe(!inText);inText=true;run++;}
@@ -256,34 +263,38 @@ function align(runs,items){
 
 // Image paints use a unit square in the current transformation matrix.
 // Track saved graphics states and nested forms without decoding any pixels.
-function imageBounds(ops,O) {
+function imageBounds(ops,O,trace) {
   const boxes=[],stack=[];
-  let matrix=[1,0,0,1,0,0];
+  let matrix=[1,0,0,1,0,0],depth=0;
   function concat([a,b,c,d,e,f],[u,v,w,x,y,z]){
     return [a*u+c*v,b*u+d*v,a*w+c*x,b*w+d*x,a*y+c*z+e,b*y+d*z+f];
   }
-  function paint([a,b,c,d,e,f]){
+  function paint([a,b,c,d,e,f],external=false){
     const x=e+Math.min(0,a)+Math.min(0,c),y=f+Math.min(0,b)+Math.min(0,d);
     const width=Math.abs(a)+Math.abs(c),height=Math.abs(b)+Math.abs(d);
-    if(Number.isFinite(x+y+width+height)&&width>1&&height>1&&boxes.length<4096)
-      boxes.push({x,y,width,height});
+    const visible=Number.isFinite(x+y+width+height)&&width>1&&height>1&&boxes.length<4096;
+    if(trace&&external&&!depth)trace.push({index:visible?boxes.length:null,matrix:[a,b,c,d,e,f]});
+    if(visible)boxes.push({x,y,width,height});
   }
   for(let i=0;i<ops.fnArray.length&&boxes.length<4096;i++){
     const args=ops.argsArray[i];
     switch(ops.fnArray[i]){
       case O.save: stack.push(matrix);break;
-      case O.restore:case O.paintFormXObjectEnd: matrix=stack.pop()||matrix;break;
+      case O.paintFormXObjectEnd:depth--;matrix=stack.pop()||matrix;break;
+      case O.restore:matrix=stack.pop()||matrix;break;
       case O.transform:matrix=concat(matrix,args);break;
       case O.paintFormXObjectBegin:
+        depth++;
         stack.push(matrix);
         if(args[0])matrix=concat(matrix,args[0]);
         break;
-      case O.paintImageXObject:case O.paintInlineImageXObject:case O.paintImageMaskXObject:
+      case O.paintImageXObject:paint(matrix,true);break;
+      case O.paintInlineImageXObject:case O.paintImageMaskXObject:
         paint(matrix);break;
       case O.paintImageXObjectRepeat:{
         const [,sx,sy,positions]=args;
         for(let j=0;j<positions.length&&boxes.length<4096;j+=2)
-          paint(concat(matrix,[sx,0,0,sy,positions[j],positions[j+1]]));
+          paint(concat(matrix,[sx,0,0,sy,positions[j],positions[j+1]]),true);
         break;
       }
       case O.paintInlineImageXObjectGroup:
@@ -316,12 +327,20 @@ export async function planNative(pdfLibPage,pdfJsPage,items,signal){
   }
 }
 
-export async function applyNative(page,plan,chosen,signal){
-  if(!chosen.size)return true;
+// The block editor needs the same byte tokenizer and graphics-state walk on
+// image-only pages, even when the text on a page cannot be aligned.
+export {contents,sha as contentDigest,showOperands,decodeRuns,align,imageBounds};
+
+export async function applyNative(page,plan,chosen,signal,draws=[]){
+  if(!chosen.size&&!draws.length)return true;
   try{
     const {PDFName,PDFRef}=globalThis.PDFLib;
     const {bytes,sources,original}=await contents(page,signal);
     requireSafe(plan.digest===await sha(bytes));
+    for(const {start,end} of draws){
+      requireSafe(start>=0&&end<=bytes.length&&bytes[start]===47&&bytes[end-2]===68&&bytes[end-1]===111);
+      bytes.fill(32,start,end);
+    }
     for(const index of chosen){
       const group=plan.groups[index];
       requireSafe(group?.ranges.length);
