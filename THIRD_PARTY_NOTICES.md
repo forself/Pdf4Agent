@@ -135,3 +135,9 @@ The Bricks4Agent snapshot contains committed upstream controls with no local cod
 GLM-OCR 模型與 ONNX 轉換版採 MIT。選用包保留模型卡、執行環境通知、Eigen 的 MPL-2.0 對應原始碼及其取得方式。散布時請保留原文與適用通知。[繁體中文授權說明](licenses/glm-pack/README.zh-TW.md)
 
 The optional GLM-OCR pack includes the original model cards, runtime notices and corresponding MPL-2.0 source. The English guide identifies each component's terms and locates the source inside the offline ZIP. [English license notices](licenses/glm-pack/README.en.md)
+
+### Knowledge4Agent 1.0.0
+
+內含 [Knowledge4Agent](https://github.com/forself/Knowledge4Agent) 的 [MIT 授權](knowledge/LICENSE)、[中英文第三方聲明](knowledge/THIRD_PARTY_NOTICES.md)及附帶授權原文。整合頁面共用 Pdf4Agent 的 PDF.js。
+
+The embedded Knowledge4Agent application retains its MIT copyright notice and third-party license texts. The integrated page uses the shared PDF.js file. See the [snapshot](knowledge/SNAPSHOT.json) for exact hashes.

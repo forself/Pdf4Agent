@@ -32,12 +32,25 @@ await build({
 });
 // Both transports execute the same shell. Keep public imports in the source
 // and prune unused re-exports only at the library's two explicit barrel levels.
+// One module can be reached via both the public barrel and a component's
+// ../ import. Esbuild keeps the first resolution per file, so classify the
+// re-export target, never the order in which importers happened to load.
+const reexports=new Set();
+async function publicTargets(filename,depth){
+  const source=await readFile(filename,'utf8');
+  for(const [,relative] of source.matchAll(/^\s*export\s+[^;'"]*?\s+from\s+['"](\.\/[^'"]+)['"]/gm)){
+    const target=path.resolve(path.dirname(filename),relative);
+    reexports.add(target);
+    if(depth && path.basename(target)==='index.js')await publicTargets(target,depth-1);
+  }
+}
+await publicTargets(path.join(root,'lib/ui_components/index.js'),1);
 const originalModules={
   name:'original-module-locations',
   setup(builder) {
-    builder.onResolve({filter:/^\.\//},args=>{
-      if(!/^lib\/ui_components\/(?:[\w-]+\/)?index\.js$/.test(relativeToRoot(args.importer)))return;
-      return {path:path.resolve(args.resolveDir,args.path),sideEffects:false};
+    builder.onResolve({filter:/^\.\.?\//},args=>{
+      const target=path.resolve(args.resolveDir,args.path);
+      if(reexports.has(target))return {path:target,sideEffects:false};
     });
     builder.onLoad({filter:/\.js$/}, async ({path:source})=>{
       const contents=await readFile(source,'utf8');

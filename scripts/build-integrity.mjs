@@ -1,4 +1,5 @@
 /** Pin the application code shipped in both browser editions. No document data. */
+import {offlinePages,archivePath} from './offline-pages.mjs';
 import {engineFiles} from '../js/engine-loader.js';
 import {createHash} from 'node:crypto';
 import {lstat, readFile, readdir, writeFile} from 'node:fs/promises';
@@ -32,7 +33,7 @@ export async function collectReleasePaths(profile = deploymentProfile) {
       await walk(child);
     }
   }
-  for (const directory of ['api','css','fonts','js','lib','licenses','mcp','portable','scripts','tests','vendor']) {
+  for (const directory of ['api','css','fonts','js','knowledge','lib','licenses','mcp','portable','scripts','tests','vendor']) {
     await walk(directory);
   }
   const modules = await lstat(path.join(root, 'modules')).catch(() => null);
@@ -43,14 +44,22 @@ export async function collectReleasePaths(profile = deploymentProfile) {
 function isCode(name) {
   // The pin table is the comparison baseline. It cannot contain its own hash.
   if (name === output || name.startsWith('vendor/licenses/')) return false;
-  if (['index.html', 'sw.js', 'vendor/office-full/frame.html'].includes(name)) return true;
-  return /^(?:js|css|lib|portable|vendor|api)\/.*\.(?:js|css|wasm|mjs)$/.test(name) && name !== 'api/build-catalog.mjs';
+  if (['index.html', 'sw.js', 'knowledge/index.html', 'vendor/office-full/frame.html'].includes(name)) return true;
+  return /^(?:js|css|knowledge|lib|portable|vendor|api)\/.*\.(?:js|css|wasm|mjs)$/.test(name) && name !== 'api/build-catalog.mjs';
 }
 
 async function build() {
   const paths = new Set(await collectReleasePaths());
   for (const item of [output, 'release-manifest.json', 'downloads/Pdf4Agent.zip', 'downloads/Pdf4Agent.zip.sha256']) {
     paths.add(item);
+  }
+  const {archive,worker}=await offlinePages(paths,read);
+  for (const [name,content] of [[archivePath,archive],['sw.js',worker]]) {
+    paths.add(name);
+    const prior=await read(name).catch(error=>{if(error.code!=='ENOENT')throw error;});
+    if(prior?.equals(Buffer.from(content)))continue;
+    if(process.argv.includes('--check'))throw Error('Stale offline HTML backup: '+name);
+    await writeFile(path.join(root,name),content);
   }
   const index = (await read('index.html')).toString();
   const boot = Array.from(index.matchAll(/<script\b[^>]*?\ssrc=["']([^"']+)["']/gi), match => match[1]);

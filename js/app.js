@@ -2,6 +2,7 @@ import './app-copy.js';
 import {initDesk,toolGraphics,visibleTools,refreshDesk} from './desk.js';
 import {initWorkroom} from './workroom.js';
 import { initPrivacy } from './privacy-ui.js';
+import { initKnowledge } from './knowledge-bridge.js';
 import './advanced-copy.js';
 import './office-copy.js';
 import './office-export-copy.js';
@@ -145,6 +146,8 @@ const state = {
   outputIndex: 0, pageIndex: 0, rendered: null, candidateController: null, operationController: null,
   formFields: [], status: { key: 'startHint', params: {}, error: false }, previewStatus: { key: 'previewEmpty', params: {} }
 };
+const refreshKnowledge = initKnowledge(() => state.tool === 'ocr' && !state.busy && !state.loading &&
+  state.previewRevision === state.revision && state.candidate[0]?.ocrTextPages?.length ? state.candidate[0] : null);
 let blocks,scanner,imageCuts,writer;
 function initEditors({blockEditor,scanEditor,imagesEditor,officeExport}){
   if(officeExport) writer=officeExport;
@@ -188,7 +191,7 @@ function action(host, key, onClick, options = {}) {
   return control;
 }
 function refresh() {
-  scanner?.sync();imageCuts?.refresh();
+  scanner?.sync();imageCuts?.refresh();refreshKnowledge();
   setDisabled($('runBtn'), state.busy || state.loading || !state.files.length || (!isExplicit() && state.previewRevision !== state.revision));
   setDisabled($('clearBtn'), state.busy || state.loading || !state.files.length);
   $('cancelBtn').classList.toggle('hidden', !state.busy && !state.preparing);
@@ -246,8 +249,12 @@ function renderTools() {
   filtered.forEach(tool => featureCard($('toolGrid'), tool, openTool, toolGraphics(tool)));
   const translationHit = hasModule('packs') && !!query && !filtered.length && ['翻譯','翻訳','translate','translation',w('translateOpen').toLowerCase()].some(k=>k.includes(query));
   $('translateOpen').classList.toggle('search-match', translationHit);
-  refreshDesk(state.category,query,filtered.length + Number(translationHit));
-  $('emptySearch').classList.toggle('hidden', filtered.length > 0 || translationHit);
+  const knowledgeHit = !sensitive && !!query && !filtered.length && !translationHit &&
+    [w('knowledge.open').toLowerCase(),'knowledge4agent','文件知識庫','全文檢索','全文搜尋','混合搜尋','向量搜尋',
+      '文書ライブラリ','文書検索','ナレッジ','library','full text','vector search','hybrid search'].some(k=>k.includes(query));
+  $('knowledgeOpen').classList.toggle('search-match', knowledgeHit);
+  refreshDesk(state.category,query,filtered.length + Number(translationHit || knowledgeHit));
+  $('emptySearch').classList.toggle('hidden', filtered.length > 0 || translationHit || knowledgeHit);
 }
 function updateHeadings() {
   if (state.tool) {

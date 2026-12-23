@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 16630,
-      "sha256": "235cbc431505ad0a38cd01e147ee05e58d9123b61e801887ae11358a3768949e"
+      "bytes": 17109,
+      "sha256": "c3bd245e7e7b57f5c764ce16487b3c7ace91b3734e99ca72a53d05d9dd61ee7f"
     },
     {
       "path": "fonts/OFL.txt",
@@ -20,6 +20,86 @@
       "path": "fonts/SOURCE.json",
       "bytes": 559,
       "sha256": "2d19704652140f720d431df485d2a713e9a21ca54df49975af0971dea3e9ac55"
+    },
+    {
+      "path": "knowledge/LICENSE",
+      "bytes": 1085,
+      "sha256": "a566232ec53e602521d4d350c41cf116f25c870b346f8b68b2c12ee69c15b32f"
+    },
+    {
+      "path": "knowledge/THIRD_PARTY_NOTICES.md",
+      "bytes": 3716,
+      "sha256": "a5bda6e445f165fd02a4f590aaddd4ce6712e8a6c3c47bf990bb0b89fa442543"
+    },
+    {
+      "path": "knowledge/licenses/Pdf4Agent-MIT.txt",
+      "bytes": 1079,
+      "sha256": "3ccc41794daadd295bf2d90dbd76e73a4216fd76408f9f8a4201e152c6a04df3"
+    },
+    {
+      "path": "knowledge/licenses/cmaps-LICENSE.txt",
+      "bytes": 2080,
+      "sha256": "aa92ab5a472974865a96fd4a4e9c13bb41bf6fe1b309cb6b8da48bc9e19839a2"
+    },
+    {
+      "path": "knowledge/licenses/core-js-3.47.0-MIT.txt",
+      "bytes": 1085,
+      "sha256": "1f9573d2dd24dbeed40bd90f76e08f7b2ce178259d33c3636d20d71f03eea067"
+    },
+    {
+      "path": "knowledge/licenses/esbuild-MIT.txt",
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    {
+      "path": "knowledge/licenses/iccs-LICENSE.txt",
+      "bytes": 6553,
+      "sha256": "286e4fd7b447330b2c88e23890e3cd0a9d38cb398d4a59cb247f578ccbda3213"
+    },
+    {
+      "path": "knowledge/licenses/pdfjs.txt",
+      "bytes": 10174,
+      "sha256": "0d542e0c8804e39aa7f37eb00da5a762149dc682d7829451287e11b938e94594"
+    },
+    {
+      "path": "knowledge/licenses/standard_fonts-LICENSE_FOXIT.txt",
+      "bytes": 1553,
+      "sha256": "b578cdd2345840ada550bd12519533812320d5f1d21cf4c1c7e1b1b0a31c98b7"
+    },
+    {
+      "path": "knowledge/licenses/standard_fonts-LICENSE_LIBERATION.txt",
+      "bytes": 4414,
+      "sha256": "93fed46019c38bbe566b479d22148e2e8a1e85ada614accb0211c37b2c61c19b"
+    },
+    {
+      "path": "knowledge/licenses/wasm-LICENSE_JBIG2.txt",
+      "bytes": 12862,
+      "sha256": "9e66b7f1b934a28b37f3bc4dac97915de1674271e79a0a88182a18ed9731b4d1"
+    },
+    {
+      "path": "knowledge/licenses/wasm-LICENSE_OPENJPEG.txt",
+      "bytes": 2112,
+      "sha256": "a6af136f3e15038a666b61f376612a07d9a4e48cb7c01adbf3e33b3f14ab49b6"
+    },
+    {
+      "path": "knowledge/licenses/wasm-LICENSE_PDFJS_JBIG2.txt",
+      "bytes": 555,
+      "sha256": "aad3cce09842e00e9e11ad5e8fef8cc02fbc3a3768fe2f007443b9cee37aaee5"
+    },
+    {
+      "path": "knowledge/licenses/wasm-LICENSE_PDFJS_OPENJPEG.txt",
+      "bytes": 1285,
+      "sha256": "717fc62da03292dbb4dd0c8280bd4ce7bb8550dcf31d772bc93455fb50313425"
+    },
+    {
+      "path": "knowledge/licenses/wasm-LICENSE_PDFJS_QCMS.txt",
+      "bytes": 1285,
+      "sha256": "eb5104ca33552be007857a28351bc408f379ddd4bfacab1226b09c6d1e9fd7c4"
+    },
+    {
+      "path": "knowledge/licenses/wasm-LICENSE_QCMS.txt",
+      "bytes": 1121,
+      "sha256": "36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc"
     },
     {
       "path": "licenses/DEPENDENCY-NOTICES.en.md",

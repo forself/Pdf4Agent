@@ -1,7 +1,8 @@
 import {mountComponent, destroyWithin, setDisabled, notify} from './bricks-ui.js';
 import {personalLabel as l} from './personal-copy.js';
+import {confirmCopy,withLibrary,libraryLabel as k} from './knowledge-bridge.js';
 import {readPersonalState, exportPersonalDictionary, replacePersonalEntries, setPersonalEnabled, removePersonalEntry,
-  confirmPersonalEntry, validateDictionary, fileLimit, isTermCharacter} from './personal-state.js';
+  confirmPersonalEntry, compatiblePersonalEntries, appendPersonalEntries, validateDictionary, fileLimit, isTermCharacter, entryLimit} from './personal-state.js';
 export {exportPersonalDictionary, getPersonalTerms} from './personal-state.js';
 
 const el = (tag,host,cls,text) => {
@@ -48,9 +49,9 @@ function modal(id,title) {
 function notice(host) {
   const output=el('p',host,'personal-note');
   output.setAttribute('role','status');
-  return (key,isError=false) => {
+  return (key,isError=false,text='') => {
     output.classList.toggle('personal-warning',isError);
-    output.textContent = key ? l(key) : '';
+    output.textContent = key ? l(key) : text;
   };
 }
 function download(data) {
@@ -89,6 +90,21 @@ export async function openPersonalDictionary() {
   };
   button(toolbar,l('export'),'personalExport',async()=>{
     try { download(await exportPersonalDictionary()); } catch { status('error',true); }
+  });
+  const libraryImport=button(toolbar,k('import'),'personalKnowledgeImport',async()=>{
+    setDisabled(libraryImport,true);
+    try {
+      const pairs=await withLibrary(db=>db.corrections());
+      if(!root.open)return;
+      const eligible=compatiblePersonalEntries(entries,pairs);
+      if(!eligible.length)return status('',false,k('noNew'));
+      if(entries.length+eligible.length>entryLimit)return status('full',true);
+      if(!await confirmCopy('import','importConsent',eligible.map(({from,to})=>from+' → '+to)) || !root.open)return;
+      if(await commit(()=>appendPersonalEntries(eligible))) {
+        status('',false,k('added',{count:eligible.length}));
+      }
+    } catch {status('',true,k('unavailable'));}
+    finally {if(root.open)setDisabled(libraryImport,false);}
   });
   const clear=button(toolbar,l('deleteAll'),'personalClear',()=>{
     if (window.confirm(l('clearPrompt'))) commit(()=>replacePersonalEntries([]));
@@ -130,6 +146,20 @@ export async function openPersonalDictionary() {
       const info=block(line,'');
       el('span',info,'',entry.left+'['+entry.from+']'+entry.right+' → '+entry.to);
       el('small',info,'',l('times',{count:entry.count}));
+      if(!entry.left && !entry.right && entry.from!==entry.to) {
+        const pair=entry.from+' → '+entry.to;
+        const learn=button(line,k('learn'),'',async()=>{
+          if(!await confirmCopy('learn','learnConsent',[pair]) || !root.open)return;
+          setDisabled(learn,true);
+          try {
+            await withLibrary(db=>db.learn(entry.from,entry.to));
+            status('',false,k('copied'));
+          } catch {status('',true,k('unavailable'));}
+          finally {if(learn.isConnected)setDisabled(learn,false);}
+        });
+        learn.dataset.knowledgeLearn='';
+        learn.setAttribute('aria-label',k('learn')+' '+pair);
+      }
       const remove=button(line,l('remove'),'',()=>commit(()=>removePersonalEntry(entry)));
       remove.dataset.personalRemove='';
       remove.setAttribute('aria-label',l('remove')+' '+entry.from+' → '+entry.to);

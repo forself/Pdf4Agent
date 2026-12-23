@@ -1,6 +1,6 @@
 {
   "name": "pdf4agent",
-  "version": "1.26.0",
+  "version": "1.27.0",
   "private": true,
   "type": "module",
   "description": "Private, browser-based PDF tools with a static JavaScript API and local MCP server",
@@ -39,8 +39,12 @@
     "test:api": "node tests/api-catalog.mjs && node tests/api-browser.mjs && node tests/api-cross-origin.mjs",
     "verify:ui": "npm run verify:bricks && node scripts/audit-ui.mjs",
     "pretest": "npm run verify:ui",
+    "test:cache-integrity": "node tests/cache-integrity.mjs",
     "test:startup": "node tests/startup-performance.mjs",
-    "test:controls": "node tests/file-ui.mjs"
+    "test:controls": "node tests/file-ui.mjs",
+    "vendor:knowledge": "node scripts/vendor-knowledge.mjs",
+    "verify:knowledge": "node scripts/vendor-knowledge.mjs --verify",
+    "test:knowledge": "node tests/knowledge.mjs"
   },
   "dependencies": {
     "@neslinesli93/qpdf-wasm": "0.3.1",

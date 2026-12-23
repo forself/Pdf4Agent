@@ -77,6 +77,7 @@
           <div class="quick-launch">
             <div id="studioLaunch"></div>
             <b4a-slot component="BasicButton" id="translateOpen" type="button" data-i18n="work.translateOpen" aria-haspopup="dialog"></b4a-slot>
+            <b4a-slot component="BasicButton" id="knowledgeOpen" type="button" data-i18n="knowledge.open" data-i18n-aria-label="knowledge.openLabel" hidden></b4a-slot>
           </div>
         </header>
         <section class="catalogue" aria-labelledby="toolsTitle">
@@ -137,6 +138,11 @@
           <div id="blockToolbar" hidden></div>
           <div class="preview-toolbar"><b4a-slot component="BasicButton" id="previewPrevBtn" class="secondary" data-i18n="work.previous"></b4a-slot><span id="previewPageLabel" aria-live="polite"></span><b4a-slot component="BasicButton" id="previewNextBtn" class="secondary" data-i18n="work.next"></b4a-slot></div>
           <div class="result-preview-stage" id="resultPreview"><div id="blockStage" hidden><div id="blockLayer"></div></div><img id="resultPreviewImg" class="hidden" alt=""><pre id="resultPreviewText" class="hidden"></pre><div id="resultPreviewOffice" class="hidden" data-user-content></div><p id="previewEmpty" data-i18n="work.previewEmpty"></p></div><p id="previewStatus" class="help preview-status" role="status" aria-live="polite"></p><p id="resultWarnings" class="help output-warnings" role="status"></p>
+          <div id="knowledgeOcr" hidden>
+            <b4a-slot component="BasicButton" id="knowledgeSave" class="secondary" data-i18n="knowledge.save" aria-haspopup="dialog"></b4a-slot>
+            <span class="help" id="knowledgeStatus" role="status"></span>
+            <b4a-slot component="BasicButton" id="knowledgeView" class="text-button" data-i18n="knowledge.view" data-i18n-aria-label="knowledge.viewLabel" hidden></b4a-slot>
+          </div>
           <section id="ocrReview" class="hidden" aria-busy="false" aria-labelledby="ocrReviewTitle"></section>
         </div>
         <div id="sourcePanel" class="panel hidden"><div class="section-title"><h2 data-i18n="work.sourceTitle"></h2><b4a-slot component="BasicButton" id="reverseBtn" class="text-button hidden" data-i18n="work.reverse"></b4a-slot></div><p class="help" id="previewHelp" data-i18n="work.sourceHelp"></p><div id="pageGrid" class="page-grid"></div><b4a-slot component="BasicButton" id="morePagesBtn" class="secondary hidden" data-i18n="work.more"></b4a-slot></div>
@@ -147,7 +153,7 @@
   <footer class="closing">
     <div class="wrap site-foot">
       <div class="footer-meta">
-        <strong>Pdf4Agent · v1.26</strong>
+        <strong>Pdf4Agent · v1.27.0</strong>
         <span data-i18n="work.footerPrivacy"></span>
       </div>
       <div class="footer-links">

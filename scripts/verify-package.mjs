@@ -1,3 +1,4 @@
+import {offlinePages,archivePath} from './offline-pages.mjs';
 import {engineFiles} from '../js/engine-loader.js';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -13,6 +14,11 @@ const archive=await JSZip.loadAsync(packaged);
 const bytes=async file=>{if(!archive.file(file))throw Error('ZIP missing '+file);return archive.file(file).async('nodebuffer');};
 const json=async file=>JSON.parse((await bytes(file)).toString());
 const hash=value=>createHash('sha256').update(value).digest('hex');
+const library=await json('knowledge/SNAPSHOT.json');
+if(library.sharedPDF!==hash(await bytes('portable/pdfjs.js')))throw Error('Shared PDF runtime mismatch');
+for (const [name,pin] of Object.entries(library.entries)) {
+  if(hash(await bytes('knowledge/'+name))!==pin.sha256) throw Error('Knowledge4Agent archive mismatch: '+name);
+}
 const snapshot=await json('lib/SNAPSHOT.json');let componentFiles=0;
 for(const [library,manifest]of Object.entries(snapshot.content.libraries))for(const entry of manifest.entries){const name='lib/'+library+'/'+entry.path,content=await bytes(name);if(hash(content)!==entry.sha256)throw Error('ZIP component mismatch: '+name);componentFiles++;}
 const lock=await json('b4a.lock.json');
@@ -24,12 +30,25 @@ const offline=await json('offline-manifest.json'),digest=createHash('sha256');
 const shell=new Set(offline.shell);
 if(shell.size>35 || !shell.has('portable/app.js') || !shell.has('index.html'))
   throw Error('Unexpected startup cache contents');
-for(const file of [...shell,...engineFiles]){
+const libraryAssets=['portable/pdfjs.js',...Object.keys(library.entries).map(name=>'knowledge/'+name)];
+if(libraryAssets.some(f=>shell.has(f)))throw Error('Library loaded during startup');
+for(const file of [...shell,...engineFiles,...libraryAssets]){
   if(!offline.files.includes(file)||offline.hashes[file]!==hash(await bytes(file)))
     throw Error('Missing or unpinned runtime file '+file);
 }
 for(const file of engineFiles)if(shell.has(file))throw Error('Eager tool engine '+file);
 await bytes('tests/startup-performance.mjs');
+const expectedPages=await offlinePages(offline.files,bytes);
+if ((await bytes('sw.js')).toString()!==expectedPages.worker ||
+    (await bytes(archivePath)).toString()!==expectedPages.archive ||
+    hash(await bytes(archivePath))!==offline.hashes[archivePath] ||
+    Object.entries(expectedPages.pins).some(([file,pin])=>pin!==offline.hashes[file]))
+  throw Error('The offline HTML copies must match the release HTML byte for byte');
+const {manifest:testedCache}=await json('tests/offline-verification-report.json');
+if(testedCache.version!==offline.version || testedCache.workerVersion!==offline.version ||
+    testedCache.resources!==offline.files.length || testedCache.bytes!==offline.bytes)
+  throw Error('Offline browser checks do not match the packaged release');
+await bytes('tests/cache-integrity.mjs');
 const legalFileCount=await verifyArchivedNotices(bytes,offline.files);
 const descriptorBytes=await bytes(descriptor), release=await readDescriptor(descriptorBytes);
 if(!descriptorBytes.equals(await readFile(path.join(root,descriptor))))throw Error('Release descriptor differs from workspace');
@@ -222,7 +241,7 @@ if (dictionary.pageErrors.length || dictionary.webRequests.length || !dictionary
   throw Error('Personal rules need explicit consent, storage fallback, review, removal and PDF verification');
 }
 for(const file of ['WORKFLOWS.md','FIELD-EXTRACTION.md','api/examples/workflow.json','tests/fixtures/workflow.pdf']) await bytes(file);
-const tested = release.files.map(e=>e.path).filter(f=>f==='index.html'||/^(?:portable|js|css|vendor|fonts|lib)\//.test(f)).sort();
+const tested = release.files.map(e=>e.path).filter(f=>f==='index.html'||/^(?:portable|js|css|vendor|fonts|lib|knowledge)\//.test(f)).sort();
 const testedHash = createHash('sha256');
 for (const f of tested) testedHash.update(f).update(Buffer.from([0])).update(await bytes(f));
 const runtimeHash=testedHash.digest('hex');

@@ -1,5 +1,12 @@
 # 驗證紀錄
 
+## v1.27.0 網站離線快取與完整性檢查
+
+- 使用 Chrome 與 Edge 的乾淨瀏覽環境，分別在桌面與 390 像素觸控模擬下測試。先讓本機測試網站額外插入無執行能力的測試節點。初始畫面仍須警告，快取的 HTML 與離線重新整理的頁面都必須與發行檔逐位元組一致。斷網分割三頁 PDF，獨立讀回下載檔並比對預覽。
+- 驗證被改過的首頁副本、資源清單、樣式、其他頁面備份與既有快取均會遭拒。實際測試 404、重新導向、失敗後重試，並核對內容安全政策、權限、來源與類型保護標頭。測試不會變更現有瀏覽器設定，所有快取都在獨立測試環境建立。
+- 執行 `npm run test:cache-integrity`。要用解壓後的檔案啟動測試網站，可執行 `node tests/cache-integrity.mjs --root <解壓目錄>`。執行 `npm run verify:package` 核對 ZIP 中的 HTML、備份、固定摘要、快取清單和實測版本。版本不符就停止發行。
+- 自動化案例另見 [HTML 完整性檢查](tests/cache-integrity.mjs)、[隱私測試](tests/privacy-report.json)、[離線網站測試](tests/offline-verification-report.json) 及 [載入進度與快取](tests/resource-progress-report.json)。完整快取從 1,179 項調整為 1,180 項，增加一份按需載入的備份資料檔。首次快取仍為 28 項啟動資源和一份清單。
+
 <a id="v126"></a>
 ## v1.26 首頁載入和工具驗證
 
@@ -671,3 +678,7 @@ node tests/handwriting-ablation-ui.mjs --variant grid-final
 - 輕量三格式之前沒有請求完整引擎。完整模式首次只有四個官方 CDN GET，沒有 POST、Cookie、文件上傳或其他外部請求；每項先核對 SHA 才執行。兩模式暖機後都在真正斷網及重新載入下完成 UI 轉換、預覽與下載。
 - 完整引擎另以三格式皆斷網轉換、損毀快取拒絕執行、容量不足仍完成並警告、跨語言警告不重新轉檔等檢查通過。停用巨集與連結更新使用正確 UNO short 型別。
 - Office 原生檔案未納入 ZIP；供應商授權來源、Qt 重新連結資料未能確認的限制、直接下載及快取政策見 `licenses/office-full.json`。
+
+### Knowledge4Agent
+
+Run `npm run verify:knowledge` and `npm run test:knowledge`. Repeat `node tests/knowledge.mjs` with `--edge`, `--mobile`, an extracted `--root` or a static `--url`. Check a three-page image-only PDF with a blank second page, cancellation before storage, explicit save, matching text, page three highlight, correction transfer and the sensitive file entry. The ZIP verifier checks each embedded file and the shared PDF runtime. The upstream repository tests persistence, atomic replacement, encrypted backups, search rankings and private mode independently.

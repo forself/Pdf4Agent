@@ -99,7 +99,23 @@ if ('serviceWorker' in navigator && location.protocol!=='file:') {
       const cache=await caches.open('pdf4agent-static-'+encodeURIComponent(base.href)+'-'+info.version);
       await Promise.all(groupFiles.map(async file=>{
         const url=new URL(file,base);
-        if (!await cache.match(url)) await cache.add(url);
+        if(!url.href.startsWith(base.href) || !info.hashes[file])throw Error('Unknown offline asset');
+        if (file.endsWith('.html')) {
+          // Let the verified worker own all HTML writes, including the Office frame.
+          service.ready.then(registration=>{
+            const target=registration.active;
+            if (target && new URL(target.scriptURL).searchParams.get('v')===info.version)
+              target.postMessage({type:'pdf4agent-cache-early',version:info.version,files:[file]});
+          }).catch(()=>{});
+          return;
+        }
+        if(await cache.match(url))return;
+        const response=await fetch(url,{redirect:'error'});
+        if (!response.ok || response.status===206)throw Error('Offline asset unavailable');
+        const digest=await crypto.subtle.digest('SHA-256',await response.clone().arrayBuffer());
+        const sha=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');
+        if (sha!==info.hashes[file])throw Error('Unexpected offline asset');
+        await cache.put(url,response);
       }));
     }).catch(()=>{pending.delete(group);}));
     return pending.get(group);

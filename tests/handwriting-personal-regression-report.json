@@ -7,11 +7,11 @@
   "inputSHA256": "c02da9ad60b534778868217bab2c722e997ba92f5de804994c62a73e99ee7211",
   "versions": {
     "before": {
-      "version": "1.26.0",
-      "allJsDirectorySHA256": "4b97ef79934d707090957f386566b1890370aa2cf4cdbd634ef975301d67af0f",
+      "version": "1.27.0",
+      "allJsDirectorySHA256": "7a8caac1ed62dd3b11f9dffd5302089c60e8ee32ddc8a2aa682dfe454af3196d",
       "runtimeSHA256": {
-        "index.html": "60565048d8804b93327432083f24a1a9f7d65f45bd50e269421b7acc4bb6d2d1",
-        "portable/app.js": "9167c08a0c32bdc8b8223d11f8d64e0f2182a10fcd8f9fff6e33ec743a4797b6",
+        "index.html": "c47532f323a5d01b0b9e343584190daa2ab04facb0784e716f9b3c8b9af90fb3",
+        "portable/app.js": "3d4f0cec599189316209b71ad242560d5cff4b42ca62a448acde54aabd594680",
         "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
         "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
         "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
@@ -23,11 +23,11 @@
       }
     },
     "after": {
-      "version": "1.26.0",
-      "allJsDirectorySHA256": "4b97ef79934d707090957f386566b1890370aa2cf4cdbd634ef975301d67af0f",
+      "version": "1.27.0",
+      "allJsDirectorySHA256": "7a8caac1ed62dd3b11f9dffd5302089c60e8ee32ddc8a2aa682dfe454af3196d",
       "runtimeSHA256": {
-        "index.html": "60565048d8804b93327432083f24a1a9f7d65f45bd50e269421b7acc4bb6d2d1",
-        "portable/app.js": "9167c08a0c32bdc8b8223d11f8d64e0f2182a10fcd8f9fff6e33ec743a4797b6",
+        "index.html": "c47532f323a5d01b0b9e343584190daa2ab04facb0784e716f9b3c8b9af90fb3",
+        "portable/app.js": "3d4f0cec599189316209b71ad242560d5cff4b42ca62a448acde54aabd594680",
         "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
         "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
         "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
@@ -269,56 +269,56 @@
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 6.184,
+      "seconds": 6.594,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 6.214,
+      "seconds": 7.071,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.984,
+      "seconds": 7.024,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 5.261,
+      "seconds": 6.619,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 5.085,
+      "seconds": 6.492,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.641,
+      "seconds": 7.027,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.596,
+      "seconds": 6.47,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 5.079,
+      "seconds": 5.754,
       "webRequests": [],
       "pageErrors": []
     }
@@ -343,7 +343,7 @@
       "cer": 0.19753086419753085,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 5.173
+      "medianSeconds": 6.543
     },
     "after": {
       "errors": 4,
@@ -351,7 +351,7 @@
       "cer": 0.04938271604938271,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 5.8125
+      "medianSeconds": 7.0255
     }
   },
   "pass": true

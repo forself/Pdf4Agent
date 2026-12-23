@@ -107,7 +107,7 @@ async function fingerprint() {
       else if(entry.isFile())files.push(name);
     }
   }
-  const directories=['portable','js','css','vendor','fonts','lib'];
+  const directories=['portable','js','css','vendor','fonts','lib','knowledge'];
   for(const dir of directories)await collect(dir);
   const hash=createHash('sha256');
   for(const file of files.sort())hash.update(file,'utf8').update(Buffer.from([0])).update(await readFile(path.join(app,file)));

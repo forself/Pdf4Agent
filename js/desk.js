@@ -122,7 +122,7 @@ function addGraphics(){
     control('themeBtn',dark?'theme-light':'theme-dark'),control('helpBtn','help'),
     control('packageBtn','download'),[document.querySelector('.agent-docs'),'code'],
     [document.querySelector('.desk-find'),'search'],control('privacyOpen','privacy'),
-    control('viewGrid','all'),control('viewList','list'),control('translateOpen','translate'),
+    control('viewGrid','all'),control('viewList','list'),control('translateOpen','translate'),control('knowledgeOpen','bookmarks'),
     ...[['new','workflow'],['forms','fields'],['terms','dictionary']].map(([id,iconName])=>
       [el('studioLaunch').querySelector('[data-flow="'+id+'"]'),iconName])
   ]) {
@@ -135,7 +135,7 @@ function addGraphics(){
 
 function gotoResult(){
   const first=el('toolGrid').firstElementChild;
-  const target=el('toolGrid').childElementCount===1?first:document.querySelector('#translateOpen.search-match');
+  const target=el('toolGrid').childElementCount===1?first:document.querySelector('.quick-launch .search-match');
   if(target)return target.click();
   if(!first){el('toolSearch').focus();el('toolSearch').select();return;}
   first.focus({preventScroll:true});

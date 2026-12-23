@@ -1,7 +1,7 @@
 // The release builder, static-cache planner and runtime share this whitelist.
 // Keep this module free of DOM operations at import time.
 const scripts=Object.freeze({
-  pdf:'vendor/pdf-lib.min.js',core:'js/pdf-tools.js',font:'vendor/fontkit.umd.min.js',
+  knowledge:'knowledge/knowledge.js',pdf:'vendor/pdf-lib.min.js',core:'js/pdf-tools.js',font:'vendor/fontkit.umd.min.js',
   zip:'vendor/jszip.min.js',security:'js/pdf-security.js',advanced:'js/pdf-advanced.js',
   html:'js/pdf-html.js',ocr:'js/pdf-ocr.js',office:'js/pdf-office.js',
   scan:'js/scan-image.js',detector:'js/scan-detector.js',uvdoc:'js/uvdoc-pack.js',flatten:'js/scan-unwarp.js'
@@ -23,7 +23,7 @@ const extras={
   repair:['security'],edit:['blockEditor'],watermark:['font'],'page-numbers':['font']
 };
 export function dependencies({id,engine}){
-  if(id==='zip')return ['zip'];
+  if(id==='zip'||id==='knowledge')return [id];
   if(!Object.hasOwn(groups,engine))throw new Error('Unknown document engine');
   return [...new Set(['pdf','core',...groups[engine],...(Object.hasOwn(extras,id)?extras[id]:[])])];
 }

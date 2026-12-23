@@ -2,6 +2,14 @@
 
 ## 繁體中文
 
+### 網站離線快取與內容變動
+
+瀏覽器可能收到防護程式、外掛或網路設備改寫的 HTML。看見額外指令碼時，先別在目前頁面選取私人文件。網站快取成功只代表相關資源可供之後載入，不證明目前開啟的頁面或整套執行環境可信。若有疑慮，請用經核對的 ZIP，斷網後從本機開啟並使用敏感文件模式。
+
+安裝快取時，網站會核對首頁內容。遇到同一網址回傳完整的 HTML，重新取得仍不符合發行摘要時，服務工作者只會採用建置時保存的原始位元組。首頁副本隨服務工作者發行，API、Office 與授權頁面另有按需讀取的資料檔。副本必須同時符合工作者內的固定 SHA-256 和同版資源清單。已快取的 HTML 在每次回傳前也會核對。改寫過的內容不會成為新的信任基準。
+
+這項核對依賴原發行程式本身可信。如果整個網站、服務工作者與基準一起被替換，摘要無法證明來源。應用程式不會辨認安裝了哪家防護軟體，不會將頁面差異、憑證、文件或網址傳送給我們。網站不會自動信任陌生指令碼或要求關閉安全軟體。
+
 透視鏡在需要時於本機渲染當頁原稿。品質檢查只在瀏覽器內對照原文、譯文、辨識分數與版面座標。縮圖和提示只供預覽，OCR 核對狀態可隨專案儲存。畫面可能顯示未遮蓋的原稿，分享螢幕前請留意。
 
 翻譯預覽的「框選 OCR」及「重新 OCR」會在瀏覽器內從原始 PDF 取出選定區域。辨識與翻譯在裝置上執行。返回編輯頁時保留復原紀錄，關閉翻譯視窗會捨棄尚未儲存的工作。手動覆蓋的原始影像或文字可能仍可從下載的 PDF 取出，請勿用於遮密。
@@ -56,6 +64,14 @@
 
 ## English
 
+### Browser cache and changed HTML
+
+Security products, extensions or network equipment can change HTML. If the page reports additional scripts, avoid opening private files in that tab. A successfully installed cache does not attest to the running page. For sensitive files, verify the ZIP, disconnect and use sensitive mode locally.
+
+When a complete HTML response at the expected address still differs after a fresh request, the worker can use the exact original bytes supplied at build time. The entry copy is included in the worker. Secondary API, Office and license pages have a separate on-demand archive. Both the worker's SHA-256 pins and the current manifest must agree. Cached HTML is checked again before use. A page with extra code never becomes the reference.
+
+These checks assume a trustworthy original release. They cannot authenticate a site where the worker and pins have also been replaced. The app does not identify installed security products or report page differences, certificates, documents or URLs to us. No security product needs to be disabled.
+
 The lens renders the current original page locally on demand. Quality checks compare source text, translations, OCR scores and positions in the browser. Thumbnails and warnings are for preview only. OCR confirmations can be saved with the project. Consider what the lens reveals before sharing your screen.
 
 Region OCR reads the selected area of the original PDF in the browser. OCR and translation run locally. Undo history survives leaving the preview. Closing the dialog discards unsaved work. Original images or text beneath a manual overlay may remain recoverable in the downloaded PDF. Do not use these tools for redaction.
@@ -98,3 +114,9 @@ The bundled baseline cannot authenticate itself, running memory, unlisted files 
 The page observes script elements and changes, resource timing, content security policy events and common browser request APIs. The rules check shipped paths and known version parameters, including same-origin requests. Blocked attempts can appear and one attempt can generate multiple signals. Only the last 48 event times, types and technical codes are held in tab memory. Reloading clears them. Examples include `source` for unexpected script locations, `inline` for embedded scripts, `policy` for a policy violation and `fetch` for a request API call. Alerts can result from security software or extensions. They do not establish that data was sent.
 
 Coverage excludes activity outside this page's visibility, including some extensions, OS traffic, earlier code, other tabs, isolated frames and worker internals. Local PDF.js and OCR need blob workers and module imports. Browser connectivity hints cannot establish actual disconnection. Physically disconnect a trusted device for sensitive work and avoid synced folders.
+
+### 本機知識庫 / Local library
+
+使用者確認後，知識庫以 IndexedDB 保存原檔、名稱、逐頁文字及規則。搜尋索引在記憶體中建立。同一瀏覽器來源內的其他網頁可能存取資料，檔案網址的儲存隔離取決於瀏覽器。清除網站資料、切換瀏覽器或儲存配額不足可能導致資料無法取回。備份含原始檔，密碼只加密匯出檔。主程式的敏感模式不載入引擎、開啟知識庫或交換詞條。已開啟的一般分頁不會自動切換。
+
+The library stores original files, names, page text and approved corrections in plaintext IndexedDB after consent. Search indexes are built in memory. Same-origin pages may share storage. File URL handling varies. Back up before clearing browser data. An optional password encrypts only the exported backup. Sensitive sessions block library access but cannot change another tab's mode.

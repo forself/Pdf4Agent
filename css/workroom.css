@@ -164,6 +164,8 @@
 #workspace .preview-toolbar:has(#previewPrevBtn:disabled):has(#previewNextBtn:disabled)>button,
 #workspace .preview-toolbar:has(#previewPageLabel:empty):has(#previewPrevBtn:disabled):has(#previewNextBtn:disabled),
 #workspace .help:empty {display:none}
+#knowledgeOcr:not([hidden]) {display:flex;align-items:center;flex-wrap:wrap;gap:var(--cl-space-lg);margin-top:var(--cl-space-xl)}
+#knowledgeOcr [role=status] {flex:1 1 9rem;overflow-wrap:anywhere}
 #workspace #previewOutputControl:not(:empty) {margin-bottom:var(--cl-space-xl)}
 #workspace #previewOutputSelect {width:100%;max-width:100%;min-width:0}
 #workspace #resultPreview {

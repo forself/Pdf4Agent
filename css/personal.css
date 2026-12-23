@@ -34,6 +34,9 @@
 .personal-entry {border-top:var(--panel-line);padding-top:var(--cl-space-xl)}
 .personal-entry > :first-child {flex-basis:8rem}
 .personal-entry small {display:block;color:var(--cl-text-secondary);font-size:var(--cl-font-size-lg)}
+#knowledgeDialog ul {max-height:34dvh;overflow-y:auto;list-style:none;padding:0}
+#knowledgeDialog li {padding-block:var(--cl-space-sm);border-bottom:var(--panel-line);overflow-wrap:anywhere}
+#knowledgeDialog #knowledgeConfirm {width:100%}
 .personal-dialog input[type=text] {min-width:0;font-size:var(--cl-font-size-xl)}
 .personal-letters {
   display:flex;
@@ -49,7 +52,7 @@
 #personalOpen,#personalRerun {margin-block:var(--cl-space-xs);max-width:100%;white-space:normal}
 @media (max-width:525px) {
   .personal-dialog .personal-row:has(#personalImport) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .personal-dialog #personalClear {grid-column:1/-1;margin:0}
+  .personal-dialog #personalClear {margin:0}
   .personal-dialog [data-bricks-mounted=BasicButton] {padding-inline:var(--cl-space-lg)}
   .personal-dialog :is(#personalRemember,#personalApply) {width:100%}
 }

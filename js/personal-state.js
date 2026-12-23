@@ -128,6 +128,31 @@ export async function exportPersonalDictionary() {
 export function replacePersonalEntries(entries) {
   return access(state => ({...state,entries}));
 }
+// Knowledge4Agent supports edits of unequal length. PP requires one output
+// glyph per input glyph, and an existing context-specific rule must not be
+// widened by importing a context-free rule for the same word.
+export function compatiblePersonalEntries(current,pairs) {
+  const known=new Set(current.map(({from})=>from));
+  const eligible=[];
+  for(const {from,to} of pairs) {
+    if(known.has(from) || from===to)continue;
+    try {
+      eligible.push(validateTerm({from,to,left:'',right:'',count:1}));
+      known.add(from);
+    } catch(error) {
+      if(!(error instanceof TypeError))throw error;
+    }
+  }
+  return eligible;
+}
+export function appendPersonalEntries(pairs) {
+  return access(state=>{
+    const next=compatiblePersonalEntries(state.entries,pairs);
+    if(next.length!==pairs.length)throw new Error('Dictionary changed');
+    if(state.entries.length+next.length>entryLimit)throw new RangeError('Personal dictionary full');
+    return {...state,entries:[...next,...state.entries]};
+  });
+}
 export function setPersonalEnabled(enabled) {
   return access(state => ({...state,enabled}));
 }

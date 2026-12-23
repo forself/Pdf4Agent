@@ -7,7 +7,7 @@ import {verifyDependencyNotices} from './dependency-notices.mjs';
 const root=path.resolve(fileURLToPath(new URL('../',import.meta.url)));
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const read=relative=>readFile(path.join(root,relative));
-const required=['LICENSE','THIRD_PARTY_NOTICES.md','licenses/PROJECT-LICENSE-SCOPE.md','fonts/OFL.txt','fonts/SOURCE.json','vendor/licenses/MIT-permission-reference.txt','vendor/licenses/fontkit-bundled-original-notices.txt','vendor/licenses/qpdf-notice.md',
+const required=['knowledge/LICENSE','knowledge/THIRD_PARTY_NOTICES.md','LICENSE','THIRD_PARTY_NOTICES.md','licenses/PROJECT-LICENSE-SCOPE.md','fonts/OFL.txt','fonts/SOURCE.json','vendor/licenses/MIT-permission-reference.txt','vendor/licenses/fontkit-bundled-original-notices.txt','vendor/licenses/qpdf-notice.md',
  ...await verifyDependencyNotices(read),
  'vendor/pdfjs/cmaps/LICENSE','vendor/pdfjs/iccs/LICENSE','vendor/pdfjs/standard_fonts/LICENSE_FOXIT','vendor/pdfjs/standard_fonts/LICENSE_LIBERATION',
  ...['JBIG2','OPENJPEG','QCMS','PDFJS_JBIG2','PDFJS_OPENJPEG','PDFJS_QCMS'].map(name=>'vendor/pdfjs/wasm/LICENSE_'+name)];
@@ -57,7 +57,7 @@ for(const language of ['zh-TW','en']){
 }
 const paths=new Set(required);
 async function walk(relative){for(const entry of await readdir(path.join(root,relative),{withFileTypes:true})){const child=relative+'/'+entry.name;if(entry.isDirectory())await walk(child);else if(child!=='licenses/license-files.json')paths.add(child);}}
-await walk('vendor/licenses');await walk('licenses');
+await walk('knowledge/licenses');await walk('vendor/licenses');await walk('licenses');
 const entries=[];for(const file of Array.from(paths).sort()){const content=await read(file);entries.push({path:file,bytes:content.length,sha256:hash(content)});}
 const target='licenses/license-files.json';
 if(process.argv.includes('--refresh'))await writeFile(path.join(root,target),JSON.stringify({schemaVersion:1,entries},null,2)+'\n');

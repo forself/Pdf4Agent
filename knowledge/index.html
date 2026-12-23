@@ -1,0 +1,119 @@
+<!doctype html>
+<html data-pdf4agent lang="zh-Hant" data-theme="light" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="description" content="在本機檢索 PDF、文字與 Markdown 文件，從搜尋結果開啟原始頁面，建立 OCR 校正詞庫。">
+  <title>我的知識庫 · Knowledge4Agent</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="vendor/theme.css">
+  <link rel="stylesheet" href="vendor/buttons.css">
+  <link rel="stylesheet" href="vendor/cards.css">
+  <link rel="stylesheet" href="app.css">
+  <script defer src="vendor/bricks.js"></script>
+  <script defer src="knowledge.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body spellcheck="false" translate="no">
+  <a class="skip" href="#main">跳到知識庫</a>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">Knowledge<span>4Agent</span></div>
+      <nav id="nav" aria-label="知識庫管理"></nav>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript>請啟用 JavaScript 才能開啟本機知識庫。</noscript>
+    <div class="intro">
+      <div>
+        <h1>我的知識庫</h1>
+        <p id="scope">正在準備本機環境…</p>
+      </div>
+      <div id="modeSlot"></div>
+    </div>
+    <section aria-label="搜尋文件" class="find">
+      <div id="querySlot"></div>
+      <div id="method"></div>
+      <div id="go"></div>
+      <p id="tip"></p>
+    </section>
+    <section id="collection" aria-labelledby="heading">
+      <div class="bar heading">
+        <h2 id="heading">所有文件</h2>
+        <span id="count"></span>
+        <div id="tools" class="actions"></div>
+      </div>
+      <div id="activity" hidden></div>
+      <p id="status" role="status" aria-live="polite"></p>
+      <div id="drop">
+        <div id="results"></div>
+        <div id="empty" hidden>
+          <div id="folder" aria-hidden="true"></div>
+          <h3 id="emptyTitle">把文件拖到這裡</h3>
+          <p id="emptyNote">可一次加入多份 PDF、TXT 或 Markdown 文件。</p>
+          <div id="emptyActions" class="actions"></div>
+        </div>
+      </div>
+      <div id="moreSlot"></div>
+    </section>
+  </main>
+  <footer class="wrap bar">
+    <span>文件僅在此裝置處理。</span>
+    <div class="footlinks">
+      <a href="THIRD_PARTY_NOTICES.md" id="licenses">授權資訊</a>
+      <a href="downloads/Knowledge4Agent.zip" download id="zip" hidden>下載離線 ZIP</a>
+    </div>
+  </footer>
+
+  <template id="wordsPanel">
+    <div class="bar dialog-top">
+      <h2 id="wordsTitle">OCR 校正詞庫</h2>
+      <div id="wordsExit"></div>
+    </div>
+    <p id="rulesNote"></p>
+    <div class="pair">
+      <div id="source"><label for="from">辨識錯字</label></div>
+      <div id="target"><label for="to">正確文字</label></div>
+    </div>
+    <div id="learnSlot" class="actions"></div>
+    <p id="wordsStatus" role="status"></p>
+    <div id="rules"></div>
+    <div id="sampleSlot"><label for="sample">貼上辨識文字，試用已確認的詞條</label></div>
+    <div id="applySlot" class="actions"></div>
+    <p id="corrected" role="status"></p>
+  </template>
+  <template id="transferPanel">
+    <div class="bar dialog-top">
+      <h2 id="transferTitle">備份與還原</h2>
+      <div id="transferExit"></div>
+    </div>
+    <p>備份含原始文件、頁面文字與校正詞庫。還原時會重新建立索引。</p>
+    <div id="keySlot"><label for="password">備份密碼（選填）</label></div>
+    <p>留空會匯出未加密檔案。若已加密，還原時須使用相同密碼。密碼遺失無法復原。</p>
+    <div id="transferActions" class="actions"></div>
+    <p id="transferStatus" role="status"></p>
+  </template>
+  <template id="readerPanel">
+    <div class="bar dialog-top">
+      <h2 id="readerTitle"></h2>
+      <div id="readerExit"></div>
+    </div>
+    <div id="pages" class="bar"><span id="number"></span></div>
+    <div id="reviewSlot"></div>
+    <p id="reading" role="status"></p>
+    <div id="pagesView">
+      <canvas id="paper" aria-label="PDF 原始頁面" hidden></canvas>
+      <div id="excerpt" tabindex="0" role="region" aria-label="頁面文字"></div>
+    </div>
+  </template>
+  <template id="decisionPanel">
+    <h2 id="decisionTitle"></h2>
+    <p id="decisionNote"></p>
+    <div id="decide" class="actions"></div>
+  </template>
+</body>
+</html>
