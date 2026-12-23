@@ -4,9 +4,8 @@
   const scriptURL = document.currentScript && document.currentScript.src;
   const asset = path => new URL('../' + path, scriptURL || document.baseURI).href;
   const languages = new Set(['eng', 'chi_tra', 'jpn']);
-  const pageLayouts = Object.freeze({ auto: '3', block: '6', line: '7' });
+  const pageLayouts = new Set(['auto','block','line']);
   const MAX_PAGE_PIXELS = 16000000, MAX_DOCUMENT_PIXELS = 120000000;
-  let librariesPromise;
   const messages = {
     'zh-TW': { cancelled: '已取消文字辨識。', file: '請選取一份 PDF。', language: '請選擇英文、繁體中文或日文辨識模型。', scale: '辨識解析度必須介於 0.5 至 3。', library: '無法載入離線文字辨識元件。', pdf: '無法讀取 PDF；若有密碼，請先解除加密。', size: '文件或頁面過大，請降低解析度或先分割 PDF。', preparing: '正在載入本機文字辨識模型…', page: '正在辨識第 {current} / {total} 頁…', done: '文字辨識完成。', failed: '文字辨識失敗，請確認文件清晰且可讀取。' },
     en: { cancelled: 'OCR cancelled.', file: 'Select one PDF.', language: 'Choose the English, Traditional Chinese or Japanese model.', scale: 'OCR resolution must be between 0.5 and 3.', library: 'The offline OCR engine could not be loaded.', pdf: 'Cannot read the PDF. Unlock password-protected files first.', size: 'The page or document is too large. Lower the resolution or split the PDF.', preparing: 'Loading the local OCR model…', page: 'Recognizing page {current} / {total}…', done: 'OCR complete.', failed: 'OCR failed. Check that the document is clear and readable.' },
@@ -115,83 +114,22 @@
     if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength).slice();
     return null;
   }
-  async function libraries() {
-    if (global.Pdf4AgentFileEngines) {
-      await global.Pdf4AgentAssets.prepare('ocr');
-      const [pdfjs, module] = await Promise.all([pdfLibrary(), import(global.Pdf4AgentAssets.url('vendor/tesseract/tesseract.esm.min.js'))]);
-      return {pdfjs, Tesseract:module.default};
-    }
-    if (!librariesPromise) librariesPromise = Promise.all([pdfLibrary(), import(asset('vendor/tesseract/tesseract.esm.min.js'))]).then(([pdfjs, module]) => {
-      return { pdfjs, Tesseract: module.default };
-    }).catch(error => { librariesPromise = null; throw error; });
-    return librariesPromise;
-  }
-  async function printWorker(Tesseract, language, signal, t, resourceProgress, onPage) {
-    let workerLanguage = language;
-    const modelName = {name:language + '.traineddata.gz'};
-    if (global.Pdf4AgentFileEngines) {
-      resourceProgress(0.02, 'languageModel', 'languageModel', modelName);
-      await abortable(global.Pdf4AgentAssets.prepare(language), signal, t);
-      workerLanguage = [{code:language, data:global.Pdf4AgentAssets.bytes('vendor/tesseract/lang/' + language + '.traineddata.gz')}];
-    }
+  async function engine(t, signal) {
     check(signal, t);
-    resourceProgress(0.03, 'runtime', 'core');
-    const stages = {
-      'loading tesseract core': ['runtime', 'core', 0.03, 0.02],
-      'initializing tesseract': ['runtime', 'printRuntime', 0.05, 0.02],
-      'loading language traineddata': ['languageModel', 'languageModel', 0.07, 0.03],
-      'initializing api': ['engineInit', 'engineInit', 0.10, 0.02]
-    };
-    const initializing = Tesseract.createWorker(workerLanguage, Tesseract.OEM.LSTM_ONLY, {
-      workerPath: global.Pdf4AgentFileEngines?.ocrWorker() || asset('vendor/tesseract/worker.min.js'), corePath: asset('vendor/tesseract/'), langPath: asset('vendor/tesseract/lang'),
-      workerBlobURL: false, gzip: true, cacheMethod: 'none', legacyCore: false, legacyLang: false,
-      logger: item => {
-        const value = Math.max(0, Math.min(1, Number(item.progress) || 0));
-        if (item.status === 'recognizing text') {
-          onPage(value);
-        } else if (stages[item.status]) {
-          const [phase, key, start, span] = stages[item.status];
-          const model = phase === 'languageModel';
-          resourceProgress(start + span * value, phase, key, model ? modelName : undefined,
-            model ? {loaded:Math.round(value * 100), total:100, unit:'percent'} : undefined);
-        }
-      },
-      errorHandler: () => {}
+    if (!global.Model4AgentOCR) await abortable(loadScript('js/ocr-runtime.js'), signal, t);
+    check(signal, t);
+    const file = global.Pdf4AgentFileEngines;
+    return global.Model4AgentOCR.create({
+      asset, loadScript, t, zip:global.JSZip,
+      assets:file && global.Pdf4AgentAssets, ocrWorker:file?.ocrWorker
     });
-    // createWorker only exposes its public terminate method after startup.
-    // An aborted initialization is terminated as soon as that handle exists.
-    initializing.then(value => { if (signal?.aborted) value.terminate().catch(() => {}); }, () => {});
-    return abortable(initializing, signal, t);
   }
 
-  // Layout translation needs word boxes and confidence, without building an
-  // intermediate searchable PDF. Use the same pinned local engine as print OCR.
-  async function recognizeLines(image, {language, layout, signal, onProgress = () => {}}) {
+  // Layout translation needs boxes and confidence, without a PDF export.
+  async function recognizeLines(image, options) {
     const t = translator(global.document.documentElement.lang);
-    if (!languages.has(language)) throw new Error(t('language'));
-    check(signal, t);
-    const {Tesseract} = await abortable(libraries(), signal, t);
-    let done = false, fraction = 0;
-    function report(value) {
-      if (!done && !signal?.aborted) onProgress(fraction = Math.max(fraction, value));
-    }
-    let worker;
-    try {
-      worker = await printWorker(Tesseract, language, signal, t, report, value => report(0.12 + 0.88 * value));
-      check(signal, t);
-      // Sparse English labels should stay in separate table cells. Automatic
-      // segmentation keeps CJK phrases and trailing punctuation together.
-      // A manually selected region is already isolated by the caller.
-      const mode=Object.hasOwn(pageLayouts,layout)?pageLayouts[layout]:(language==='eng'?'11':'3');
-      await abortable(worker.setParameters({user_defined_dpi:'216', tessedit_pageseg_mode:mode}), signal, t);
-      check(signal, t);
-      const result = await abortable(worker.recognize(image, {}, {blocks:true}), signal, t);
-      check(signal, t);
-      return result.data.blocks || [];
-    } finally {
-      done = true;
-      if (worker) await worker.terminate().catch(() => {});
-    }
+    const runtime = await engine(t, options.signal);
+    return runtime.recognizeLines(image, options);
   }
 
   function outputName(options, file) {
@@ -204,10 +142,8 @@
     const pack = glm ? options.glmPack : options.handwritingPack;
     if (!['handwriting','print','glm'].includes(mode)) throw new Error(t('mode'));
     if (handwriting && !pack) throw new Error(t(glm ? 'glmMissing' : 'packMissing'));
-    if (glm && !await global.navigator.gpu?.requestAdapter({powerPreference:'high-performance'}).catch(() => null))
-      throw new Error(t('glmUnsupported'));
     if (!handwriting && !languages.has(language)) throw new Error(t('language'));
-    if (!handwriting && !Object.prototype.hasOwnProperty.call(pageLayouts, layout)) throw new Error(t('layout'));
+    if (!handwriting && !pageLayouts.has(layout)) throw new Error(t('layout'));
     const useDefaultScale = options.scale == null || options.scale === '';
     if (useDefaultScale && !global.Pdf4AgentOcrScales) await loadScript('js/ocr-settings.js');
     const scale = useDefaultScale ? global.Pdf4AgentOcrScales[mode] : Number(options.scale);
@@ -217,7 +153,7 @@
     check(signal, t);
     if (!global.PDFLib) throw new Error(t('library'));
     const offlineReady = handwriting ? undefined : global.primeEarlyPdfAssets?.(language);
-    let worker, loading, document, canvas, renderTask, disposed = false, pageIndex = 0, pageCount = 1;
+    let session, loading, document, canvas, renderTask, disposed = false, pageIndex = 0, pageCount = 1;
     const progress = (fraction, message, resource) => {
       if (!disposed && !signal?.aborted && onProgress) {
         onProgress({ current: Math.min(1, Math.max(0, fraction)), total: 1, message, ...(resource && {resource}) });
@@ -228,11 +164,11 @@
         phase, messageKey, ...(messageArgs && {messageArgs}), ...measurement
       });
     };
-    const stop = () => { if (renderTask) renderTask.cancel(); if (worker) worker.terminate().catch(() => {}); if (loading && !document) loading.destroy().catch(() => {}); };
+    const stop = () => { if (renderTask) renderTask.cancel(); if (loading && !document) loading.destroy().catch(() => {}); };
     if (signal) signal.addEventListener('abort', stop, { once: true });
     try {
       resourceProgress(0, 'libraries', handwriting ? 'librariesHand' : 'librariesPrint');
-      const { pdfjs, Tesseract } = handwriting ? {pdfjs:await abortable(pdfLibrary(), signal, t)} : await abortable(libraries(), signal, t);
+      const [pdfjs, runtime] = await abortable(Promise.all([pdfLibrary(), engine(t, signal)]), signal, t);
       check(signal, t);
       resourceProgress(0.01, 'document', 'document');
       loading = pdfjs.getDocument({ data, isEvalSupported: false, cMapUrl: asset('vendor/pdfjs/cmaps/'), cMapPacked: true, standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'), wasmUrl: asset('vendor/pdfjs/wasm/'), ...global.Pdf4AgentFileEngines?.pdfOptions });
@@ -250,38 +186,19 @@
       }
       if (handwriting) {
         resourceProgress(0.02, 'handwritingScripts', 'handwritingScripts');
-        const paths = glm ? ['js/glm-pack-info.js', 'js/glm-pack.js', 'js/pdf-handwriting.js'] : ['js/handwriting-pack-info.js', 'js/pdf-handwriting.js'];
-        if (global.location.protocol === 'file:') {
-          paths.push(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js');
-          if (!glm) paths.push('js/handwriting-preprocess.js');
-        }
-        await abortable(Promise.all(paths.map(loadScript)), signal, t);
+        await abortable(loadScript('js/pdf-handwriting.js'), signal, t);
         const smartCorrection = !glm && options.smartCorrection !== false && options.smartCorrection !== 'false';
-        if (smartCorrection && global.location.protocol === 'file:') {
-          resourceProgress(0.022, 'correctionLoad', 'correctionLoad');
-          const files = ['js/handwriting-correction.js', 'js/handwriting-correction-data.js'];
-          try {
-            await abortable(Promise.all(files.map(loadScript)), signal, t);
-            if (typeof global.createHandwritingCorrection !== 'function' || !global.Pdf4AgentCorrectionData) {
-              throw new Error('Missing correction data');
-            }
-          } catch (error) {
-            check(signal, t);
-            throw new Error(t('correctionUnavailable'));
-          }
-        }
         const output = await global.Pdf4AgentHandwriting.process({
-          source:document, sourceBytes:files[0].bytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress,
+          source:document, sourceBytes:files[0].bytes, dimensions, scale, pack, mode, runtime, signal, t, progress, resourceProgress,
           smartCorrection, interactive:smartCorrection && options.reviewCorrections === true,
           personalTerms:options.personalTerms, allowLearning:options.allowLearning === true
         });
         check(signal, t); progress(1, t('done'));
         return [{ name:outputName(options, files[0]), mime:'application/pdf', ...output }];
       }
-      worker = await printWorker(Tesseract,language,signal,t,resourceProgress,value => {
+      session = await runtime.print({language, layout, signal, resourceProgress, onPage:value => {
         progress(0.12 + 0.85 * (pageIndex + value) / pageCount, t('page', {current:pageIndex + 1, total:pageCount}));
-      });
-      await abortable(worker.setParameters({ user_defined_dpi: '150', tessedit_pageseg_mode: pageLayouts[layout] }), signal, t);
+      }});
       const merged = await global.PDFLib.PDFDocument.create();
       const ocrTextPages = [];
       for (pageIndex = 0; pageIndex < pageCount; pageIndex++) {
@@ -290,17 +207,11 @@
         canvas = global.document.createElement('canvas'); canvas.width = Math.ceil(viewport.width); canvas.height = Math.ceil(viewport.height);
         renderTask = page.render({ canvasContext: canvas.getContext('2d', { alpha: false }), viewport, background: 'rgb(255,255,255)' });
         await abortable(renderTask.promise, signal, t); renderTask = null;
-        // Tesseract serializes canvas inputs asynchronously. Encode first so a
-        // cancellation during PNG encoding cannot post to a terminated worker.
-        const png = await abortable(new Promise(resolve => canvas.toBlob(resolve)), signal, t);
-        if (!png) throw new Error(t('failed'));
-        const image = await abortable(png.arrayBuffer(), signal, t);
+        const recognized = await session.recognize(canvas, {pdfTitle:outputName(options, files[0])});
         check(signal, t);
-        const recognized = await abortable(worker.recognize(image, { pdfTitle: outputName(options, files[0]), pdfTextOnly: false }, { pdf: true, text: true }), signal, t);
-        check(signal, t);
-        if (!recognized.data.pdf || !recognized.data.pdf.length) throw new Error(t('failed'));
-        ocrTextPages.push(recognized.data.text ?? '');
-        const ocrPDF = await global.PDFLib.PDFDocument.load(recognized.data.pdf);
+        if (!recognized.pdf?.length) throw new Error(t('failed'));
+        ocrTextPages.push(recognized.text ?? '');
+        const ocrPDF = await global.PDFLib.PDFDocument.load(recognized.pdf);
         const [ocrPage] = await merged.copyPages(ocrPDF, [0]);
         const size = dimensions[pageIndex]; ocrPage.scale(size.width / ocrPage.getWidth(), size.height / ocrPage.getHeight()); merged.addPage(ocrPage);
         canvas.width = canvas.height = 1; canvas = null; page.cleanup();
@@ -317,7 +228,7 @@
     } finally {
       disposed = true; if (signal) signal.removeEventListener('abort', stop);
       if (canvas) canvas.width = canvas.height = 1;
-      if (worker) await worker.terminate().catch(() => {});
+      session?.close();
       if (document) await document.destroy().catch(() => {}); else if (loading) await loading.destroy().catch(() => {});
     }
   }

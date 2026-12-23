@@ -1,0 +1,117 @@
+{
+  "source": "https://github.com/forself/Model4Agent",
+  "version": "1.2.0",
+  "commit": "4f7293624736dce7201fca84ee06c62121a66f83",
+  "engines": {
+    "print-ocr": [
+      "js/ocr-runtime.js",
+      "js/ocr-settings.js"
+    ],
+    "pp-ocr": [
+      "js/handwriting-pack-info.js",
+      "js/handwriting-preprocess.js",
+      "js/handwriting-correction.js",
+      "js/handwriting-worker.js"
+    ],
+    "glm-ocr": [
+      "js/glm-pack-info.js",
+      "js/glm-pack.js",
+      "js/glm-worker.js"
+    ],
+    "translation": [
+      "js/translation-engine.js",
+      "js/translation-pins.js",
+      "js/translation-worker.js"
+    ],
+    "docaligner": [
+      "js/scan-detector.js"
+    ],
+    "uvdoc": [
+      "js/scan-unwarp.js",
+      "js/uvdoc-pack.js"
+    ],
+    "palm": [
+      "js/scan-palm.js",
+      "js/scan-palm-worker.js"
+    ]
+  },
+  "recipes": [
+    "scripts/build-handwriting-correction.mjs",
+    "scripts/glm-archive.py",
+    "scripts/glm-pack.mjs",
+    "scripts/handwriting-pack.mjs",
+    "scripts/translation-pack.mjs",
+    "scripts/uvdoc-pack.mjs",
+    "scripts/vendor-ocr.mjs",
+    "scripts/vendor-palm.mjs",
+    "scripts/vendor-scan.mjs"
+  ],
+  "packs": {
+    "pp-ocr": {
+      "name": "Pdf4Agent-handwriting.zip",
+      "bytes": 26958866,
+      "sha256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
+      "url": "https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip"
+    },
+    "glm-ocr": {
+      "name": "Pdf4Agent-glm-ocr.zip",
+      "bytes": 775849539,
+      "sha256": "403b36f36d09d28d218ce54c01e5ae0da6dbaa516b5514c9ef02264b9da90a88",
+      "url": "https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip"
+    },
+    "translation": {
+      "name": "Pdf4Agent-translation.zip",
+      "bytes": 154434082,
+      "sha256": "34f58773ee4fc89c886fd32dd6e1eaeb87c6123ce2738a2c1680dc0be3dbcb82",
+      "url": "https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip"
+    },
+    "uvdoc": {
+      "name": "Pdf4Agent-uvdoc.zip",
+      "bytes": 29412653,
+      "sha256": "9582b0eaa3ae558bd2221f9cabd645f3a4dc10a08914599bbc2fa1db98a099ee",
+      "url": "https://github.com/forself/Pdf4Agent/releases/download/v1.13.0/Pdf4Agent-uvdoc.zip"
+    }
+  },
+  "hostAssets": {
+    "js/handwriting-correction-data.js": "8587d8d4da9438c64b7da503b47b4affdbb1006ae417f9a31b6ddcf31b8428ea",
+    "vendor/scan/docaligner.js": "b0c4f1ad3f42f0c4b5e50eb0d4f301dd26fb99dc6c51e55704caf7d2f5ead93f",
+    "vendor/scan/palm.js": "b0e07cb487870c0102c5773520298da62213b96e25c8c3ff5140800d6f676474",
+    "vendor/tesseract/tesseract-core-lstm.wasm": "220e2e87551edccb85519796a170469f8ab2a8055216789e3b8b1ada18b7bc2b",
+    "vendor/tesseract/tesseract-core-lstm.wasm.js": "48a3ee8e00924cb8c7f0cc0d099b1318fea120af56b3ee8fb3a70dd2311806c2",
+    "vendor/tesseract/tesseract-core-simd-lstm.wasm": "187d76742dfc0d8929f0b49a619f145bb6370730776c7bd0d3e20c6b2098808d",
+    "vendor/tesseract/tesseract-core-simd-lstm.wasm.js": "be3504705d7111d1d1f3f7f9dff326c26d334031ede36e31c4d3cf883027e982",
+    "vendor/tesseract/tesseract.esm.min.js": "da6267cfe5036ae718a59eece3b5744a4655b0b8faa9f16259362b783d74c9bb",
+    "vendor/tesseract/worker.min.js": "38645599043239c0eb6db08a6504a92dcdc292200535f3e9339cd77c4443b842",
+    "vendor/tesseract/lang/chi_tra.traineddata.gz": "e79a6f953b9ed3c42375ab85780affb9d9aeaf84bbb68e534904937fcdf38b6e",
+    "vendor/tesseract/lang/eng.traineddata.gz": "b130d16b69e3888bc099133991a50a5b50e1da0e3ff6ca31a5496fab0fb386c3",
+    "vendor/tesseract/lang/jpn.traineddata.gz": "0f17a5debe8c3a9e4d22df45ed6a1d86332af4fc29ad672de399e95b8aa80843"
+  },
+  "entries": {
+    "js/glm-pack-info.js": "a5b25e2d45dcb5520dc5afdef2f370a26eefab8cf70136a1ffd81d47e0b79d69",
+    "js/glm-pack.js": "52cc10ed7daac5abdeb3c0ef8a1fe9bc87d6670c57d54a48260e264289fe383a",
+    "js/glm-worker.js": "11250b0e0f509748911a79801622680b3337d4c441d1e86a7994fbea705f4ef5",
+    "js/handwriting-correction.js": "f0a6da2cc0beb9dcdab77369e13f2a50fa6afe75d1984ace75b84b8342e96bd2",
+    "js/handwriting-pack-info.js": "b5656d4a3d3e89dd844370d15dc565dda51e1012657066338f5ab70c9e897b29",
+    "js/handwriting-preprocess.js": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76",
+    "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
+    "js/ocr-runtime.js": "84860bd8b92b61c1e985a07b82fd5fb20bcb555639842d88d6c0178ac8f0d947",
+    "js/ocr-settings.js": "01a35b47d720cad3e34a83758b7a37cbad04a0bc19fd3e3f8a6c70116a6c8b80",
+    "js/scan-detector.js": "ba48f010108096e62a26a8a6f6912133021e2599f13c3219a0071cb8dd3ab064",
+    "js/scan-palm-worker.js": "01de4acd32dbe62107f8272d49bda5ca98dba7ab5e97bd2f1889f33aba396c32",
+    "js/scan-palm.js": "1fe0e9db7d5355ac9dabb94f7c3a579eaf69e9eb78a0ad1b05e6a90c0111e653",
+    "js/scan-unwarp.js": "6fe22ce69f811bc1d2c5af87fea844b82731f9b5a3a9185c8fb45a38985bd08a",
+    "js/translation-engine.js": "c2d046cff63ae3033e24d2d968257551806ee45fe6448a13e122d8a8eb40710c",
+    "js/translation-pins.js": "798ed3cd3a2c9be2afba9cfeee4fc4efa569254dfcb5f6ff2f459dcf64753b28",
+    "js/translation-worker.js": "85c14dc7bbc6bd1e1d8110b5aa116e9181dac0b2910cee91cb6b80d4def7ac3d",
+    "js/uvdoc-pack.js": "da17d01d3a3f1b13a0a9e7fc1d869aac27596993bc546c69da2e39aac5accb3f",
+    "scripts/build-handwriting-correction.mjs": "b06eeeaee19abe4840c18fd17896e3cfc6bafd397144906209b43b8786c319b4",
+    "scripts/glm-archive.py": "3fd9fbfe9f851787ea8d750844d28c06f21f0a98426b4fb9b435f040059a8c47",
+    "scripts/glm-pack.mjs": "56e3bb93be3a913043f6321515d4726ec13972ebd299dd85755fb4877a7194e9",
+    "scripts/handwriting-pack.mjs": "32aff25c1558b372f7d2331fd1e1e8113fb0a94845fe96b011a93114b2382707",
+    "scripts/translation-pack.mjs": "437ea1560ad8e7a32c8379f9a47ad49cc91d430a43a96619e41bd129dca5224a",
+    "scripts/uvdoc-pack.mjs": "f8a8fa0873f49b10c09c7700128b237180b04149a0cd9454768b8dc5f07b308a",
+    "scripts/vendor-ocr.mjs": "e659e14ce41a5897b24a6aff8597714f1ceb991ecd440853eb79b1ec7894edc2",
+    "scripts/vendor-palm.mjs": "0eacea3487d4b8fd91812a001665ff85d9714336a77e72bdb8e453b3cb4a5ff8",
+    "scripts/vendor-scan.mjs": "5d46d75e8d9eac1019aa2268fdcab97ee8b96066fee6a05083ac295f09c73569"
+  }
+}

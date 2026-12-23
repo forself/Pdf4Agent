@@ -1,87 +1,6 @@
-/* The optional pack is selected by the user. Only bytes from the pinned release
-   may be passed to the worker, including its JavaScript and WebAssembly. */
+/* PDF rendering, searchable overlays, and review of Model4Agent handwriting results. */
 (function (global) {
   'use strict';
-  function readPackFile(file, signal, report) {
-    signal?.throwIfAborted();
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      const abort = () => reader.abort();
-      reader.onprogress = event => report(event.loaded);
-      reader.onloadend = () => {
-        signal?.removeEventListener('abort', abort);
-        if (signal?.aborted) reject(signal.reason);
-        else if (reader.error) reject(reader.error);
-        else resolve(reader.result);
-      };
-      signal?.addEventListener('abort', abort, {once:true});
-      reader.readAsArrayBuffer(file);
-    });
-  }
-
-  async function unpack(pack, t, signal, resourceProgress) {
-    const info = global.Pdf4AgentHandwritingPackInfo;
-    const size = pack?.size ?? pack?.byteLength;
-    if (!(size > 0 && size <= 64 * 1048576)) throw Error(t('packIncorrect'));
-    const read = loaded => resourceProgress(0.025 + 0.02 * loaded / size, 'packRead', 'packRead',
-      undefined, {loaded, total:size, unit:'bytes'});
-    let bytes = pack;
-    if (pack instanceof Blob) {
-      read(0);
-      bytes = await readPackFile(pack, signal, read);
-    }
-    read(bytes.byteLength);
-    signal?.throwIfAborted();
-    resourceProgress(0.045, 'packVerify', 'packVerify');
-    const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
-    const hex = Array.from(digest, item => item.toString(16).padStart(2, '0')).join('');
-    if (hex !== info.sha256) throw Error(t('packIncorrect'));
-    signal?.throwIfAborted();
-    const paths = Object.entries(info.files), total = paths.length;
-    const parts = {};
-    const unpacked = (name, loaded) => resourceProgress(0.05 + 0.04 * loaded / total,
-      'packUnpack', 'packUnpack', {name}, {loaded, total, unit:'items'});
-    const zip = await global.JSZip.loadAsync(bytes);
-    for (const [index, [key, path]] of paths.entries()) {
-      signal?.throwIfAborted();
-      const name = path.split('/').pop();
-      unpacked(name, index);
-      parts[key] = await zip.file(path).async('uint8array');
-      if (index + 1 === total) unpacked(name, total);
-    }
-    const {ortJS, wasmLoader, wasmBinary, ...models} = parts;
-    return {runtime:{ortJS, wasmLoader, wasmBinary}, models};
-  }
-
-  function request(worker, message, transfers, signal, t, onStage, errorKey = 'handFailure') {
-    signal?.throwIfAborted();
-    return new Promise((resolve, reject) => {
-      const finish = (callback, value) => {
-        worker.removeEventListener('message', reply);
-        worker.removeEventListener('error', failure);
-        worker.removeEventListener('messageerror', failure);
-        signal?.removeEventListener('abort', abort);
-        callback(value);
-      };
-      const failure = () => finish(reject, Error(t(errorKey)));
-      const reply = ({data}) => {
-        if (data.type === 'progress' || data.type === 'stage') onStage?.(data.stage, data);
-        else if (data.type === 'error') {
-          const key = data.code === 'PACK_INVALID' ? 'glmIncorrect'
-            : ['glmUnsupported','glmMemory','glmLimit','correctionUnavailable'].includes(data.code) ? data.code : errorKey;
-          finish(reject, Error(t(key)));
-        }
-        else finish(resolve, data);
-      };
-      const abort = () => finish(reject, new DOMException(t('cancelled'), 'AbortError'));
-      worker.addEventListener('message', reply);
-      worker.addEventListener('error', failure);
-      worker.addEventListener('messageerror', failure);
-      signal?.addEventListener('abort', abort, {once:true});
-      try { worker.postMessage(message, transfers); } catch (error) { finish(reject, error); }
-    });
-  }
-
   // Map the oriented, bottom-left OCR overlay back into the copied page's
   // original PDF coordinate system, including rotation, crop origin and UserUnit.
   function overlayMatrix(view) {
@@ -153,48 +72,6 @@
     page.pushOperators(pdf.popGraphicsState());
   }
 
-  // Apply only explicitly supplied user rules. Match the immutable raw PP
-  // spelling so that accepted terms do not cascade or jump between lines.
-  function buildTermIndex(terms) {
-    if (!terms?.length) return;
-    const byInitial = new Map();
-    for (const term of terms) {
-      const spelling = Array.from(term.from);
-      const key = spelling[0];
-      if (!byInitial.has(key)) byInitial.set(key,[]);
-      byInitial.get(key).push({...term,spelling});
-    }
-    return byInitial;
-  }
-  function personalizeLine(line, index) {
-    const raw = line.originalText ?? line.text;
-    const chars = Array.from(raw), output = Array.from(line.text);
-    for (let i=0; i<chars.length; i++) {
-      const rules = index.get(chars[i]);
-      if (!rules) continue;
-      let preferred, priority = 0, votes = 0, ambiguous = false;
-      for (const {spelling,left,right,to,count} of rules) {
-        if (left && left !== chars[i-1] || right && right !== chars[i+spelling.length] ||
-            !spelling.every((c,j) => chars[i+j] === c)) continue;
-        // Prefer longer and more contextual matches. Within that group
-        // weigh alternatives by observed confirmations, keeping PP on ties.
-        const score = spelling.length * 3 + Number(Boolean(left)) + Number(Boolean(right));
-        if (score > priority || score === priority && count > votes) {
-          preferred = to;
-          priority = score;
-          votes = count;
-          ambiguous = false;
-        } else if (score === priority && count === votes && preferred !== to) ambiguous = true;
-      }
-      if (preferred && !ambiguous) {
-        const replacement = Array.from(preferred);
-        replacement.forEach((c,j) => { output[i+j] = c; });
-        i += replacement.length - 1;
-      }
-    }
-    return {...line,originalText:raw,text:output.join('')};
-  }
-
   function pageChanges({lines}, pageIndex) {
     const changes = [];
     lines.forEach(({text, originalText}, row) => {
@@ -264,35 +141,14 @@
     return saveWithText(output, review.pages, {...review, skipped}, signal);
   }
 
-  async function process({source, sourceBytes, dimensions, scale, pack, mode, asset, signal, t, progress, resourceProgress, smartCorrection, interactive, personalTerms, allowLearning}) {
-    const glm = mode === 'glm', errorKey = glm ? 'glmFailure' : 'handFailure';
-    const index = !glm && smartCorrection && buildTermIndex(personalTerms);
-    let worker, workerURL, renderTask, original;
-    const stop = () => { worker?.terminate(); renderTask?.cancel(); };
+  async function process({source, sourceBytes, dimensions, scale, pack, mode, runtime, signal, t, progress, resourceProgress, smartCorrection, interactive, personalTerms, allowLearning}) {
+    const glm = mode === 'glm';
+    let session, renderTask, original;
+    const stop = () => renderTask?.cancel();
     signal?.addEventListener('abort', stop, {once:true});
     try {
-      const parts = glm ? {files:await global.Pdf4AgentGlmPack.read(pack, signal, t, resourceProgress)}
-        : await unpack(pack, t, signal, resourceProgress);
+      session = await runtime.handwriting({pack, mode, signal, resourceProgress, smartCorrection, personalTerms});
       signal?.throwIfAborted();
-      resourceProgress(0.09, glm ? 'glmRuntime' : 'runtime', glm ? 'glmRuntime' : 'handRuntime');
-      if (global.location.protocol === 'file:') {
-        const sources = glm ? [global.Pdf4AgentGlmWorkerSource]
-          : [global.ppPreprocess.toString(), '\n', global.Pdf4AgentHandwritingWorkerSource];
-        if (smartCorrection) {
-          sources.unshift(global.createHandwritingCorrection.toString(), '\n');
-          parts.correctionData = global.Pdf4AgentCorrectionData;
-        }
-        workerURL = URL.createObjectURL(new Blob(sources, {type:'text/javascript'}));
-      }
-      worker = new Worker(workerURL || asset(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js'));
-      const assets = glm ? Object.values(parts.files) : [...Object.values(parts.runtime), ...Object.values(parts.models)];
-      const buffers = [...new Set(assets.map(data => data.buffer))];
-      await request(worker, {type:'init', ...parts, smartCorrection, reportProgress:true}, buffers, signal, t, stage => {
-        if (glm && stage === 'model') resourceProgress(0.10, 'glmModel', 'glmModel');
-        if (stage === 'detector') resourceProgress(0.10, stage, stage);
-        if (stage === 'recognizer') resourceProgress(0.11, stage, stage);
-        if (stage === 'correction') resourceProgress(0.115, stage, stage);
-      }, errorKey);
       const output = await global.PDFLib.PDFDocument.create(), pages = [];
       for (let i = 0; i < dimensions.length; i++) {
         signal?.throwIfAborted();
@@ -304,13 +160,12 @@
           const context = canvas.getContext('2d', {alpha:false, willReadFrequently:true});
           renderTask = page.render({canvasContext:context, viewport, background:'rgb(255,255,255)'});
           await renderTask.promise; renderTask = null;
-          const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data;
+          const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
           const pageProgress = (_stage, detail) => resourceProgress(0.12 + 0.85 * i / dimensions.length,
             'glmRecognize', 'glmRecognize', {current:i + 1, total:dimensions.length},
             detail?.total > 0 ? {loaded:detail.loaded, total:detail.total, unit:'items'} : undefined);
           if (glm) pageProgress();
-          const {lines} = await request(worker, {type:'page', rgba, width:canvas.width, height:canvas.height, scale},
-            [rgba.buffer], signal, t, glm ? pageProgress : undefined, errorKey);
+          const lines = await session.recognize(pixels, {scale, onProgress:pageProgress});
           const {width, height} = dimensions[i];
           const [content, annotations] = await Promise.all([page.getTextContent(), page.getAnnotations()]);
           let matrix;
@@ -328,7 +183,7 @@
             result.drawImage(image, {x:0, y:0, width, height});
             matrix = [1,0,0,1,0,0];
           }
-          pages.push({lines:index ? lines.map(line=>personalizeLine(line,index)) : lines,
+          pages.push({lines,
             scaleX:width / canvas.width, scaleY:height / canvas.height, height, matrix});
         } finally {
           canvas.width = canvas.height = 1;
@@ -350,8 +205,7 @@
       return saveWithText(output, pages, review, signal, resourceProgress);
     } finally {
       signal?.removeEventListener('abort', stop);
-      worker?.terminate();
-      if (workerURL) URL.revokeObjectURL(workerURL);
+      session?.close();
     }
   }
   global.Pdf4AgentHandwriting = Object.freeze({process, revise, amend});

@@ -269,6 +269,7 @@ for (const arm of ['before','after']) {
   for (const name of scripts) codeDigest.update(name+'\0').update(await readFile(path.join(root,'js',name)));
   const runtimeSHA256 = {};
   const resources = ['index.html','portable/app.js','portable/pdfjs.js','portable/font.js','js/handwriting-worker.js','js/pdf-handwriting.js','js/pdf-ocr.js'];
+  if (scripts.includes('ocr-runtime.js')) resources.push('js/ocr-runtime.js');
   if (scripts.includes('handwriting-preprocess.js')) resources.push('js/handwriting-preprocess.js');
   if (correction) resources.push('js/handwriting-correction.js','js/handwriting-correction-data.js');
   for (const resource of resources) {

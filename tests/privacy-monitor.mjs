@@ -8,12 +8,13 @@ import {chromium} from 'playwright';
 
 const monitor = await readFile(new URL('../js/privacy-monitor.js', import.meta.url), 'utf8');
 const boot = ['js/pins.js','js/privacy-monitor.js','js/entry.js'];
-const paths = [...boot,'js/app.js','js/office-lite.js','portable/app.js','known.json','sw.js','downloads/Pdf4Agent.zip'];
+const paths = [...boot,'js/ocr-runtime.js','js/ocr-preview.js','js/app.js','js/office-lite.js','portable/app.js','known.json','sw.js','downloads/Pdf4Agent.zip'];
 const pins = {boot,paths,imports:['js/app.js?v=42'],hashes:Object.fromEntries(paths.map(path => [path,'test']))};
 const fixture = {
   'js/pins.js':'globalThis.Pdf4AgentPins = ' + JSON.stringify(pins),
   'js/privacy-monitor.js':monitor,
   'js/entry.js':'window.ready = true',
+  'js/ocr-runtime.js':'', 'js/ocr-preview.js':'',
   'js/app.js':'', 'js/office-lite.js':'', 'portable/app.js':'',
   'removed.js':'document.currentScript.remove()',
   'known.json':'{}',
@@ -36,6 +37,15 @@ try {
       body:pageHTML(path ? '<script src="removed.js"></script>' : '')});
     return route.fulfill({contentType:'text/javascript',body:fixture[path] ?? ''});
   });
+  // Pinning a file is necessary but insufficient for use as a script tag.
+  // Verify only the real on-demand OCR runtime is allowed in either mode.
+  const insertTag=(tab,src)=>tab.evaluate(src=>new Promise((done,fail)=>{
+    const script=document.createElement('script');
+    script.onload=()=>done();
+    script.onerror=()=>fail(new Error('script fixture failed'));
+    script.src=src;
+    document.head.append(script);
+  }),src);
   const page = await online.newPage();
   await page.goto(url + 'early');
   assert.equal(await page.locator('script[src="removed.js"]').count(), 0);
@@ -46,6 +56,7 @@ try {
     await import('./js/app.js');
     await import('./js/app.js?v=42');
   });
+  await insertTag(page,'js/ocr-runtime.js');
   await page.waitForTimeout(120);
   assert.deepEqual(await read(page),{scripts:0,connections:0,events:[],supported:true});
   await page.evaluate(()=>import('./js/app.js?v=43').then(()=>{}));
@@ -105,7 +116,10 @@ try {
     await done;
     script.remove();
   });
+  await insertTag(file,'js/ocr-runtime.js');
   assert.deepEqual(await read(file),{scripts:0,connections:0,events:[],supported:true});
+  await insertTag(file,'js/ocr-preview.js');
+  await has(file,'source');
   await file.evaluate(() => {
     const script = document.createElement('script');
     script.src = URL.createObjectURL(new Blob(['/* local test */'],{type:'text/javascript'}));
@@ -113,7 +127,7 @@ try {
     script.remove();
   });
   await has(file,'blob');
-  console.log('PASS privacy monitor: early removal, DOM mutations, blob, methods, timing, CSP, redaction, HTTP and file.');
+  console.log('PASS privacy monitor: early removal, DOM mutations, blob, methods, timing, CSP, redaction, approved OCR runtime only, HTTP and file.');
 } finally {
   await browser.close();
   await rm(tmp,{recursive:true,force:true});

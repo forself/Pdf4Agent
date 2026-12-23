@@ -2,6 +2,23 @@ import {createHash} from 'node:crypto';
 
 // Check the CSP of each shipped entry on disk and inside the self-generated ZIP.
 export async function verifyModelBoundaries(bytes) {
+  const documentEngines=JSON.parse(await bytes('scripts/model4agent.json'));
+  const libraryEngines=JSON.parse(await bytes('knowledge/models/SNAPSHOT.json'));
+  if (documentEngines.source!=='https://github.com/forself/Model4Agent'||
+      !/^[a-f0-9]{40}$/.test(documentEngines.commit)||
+      ['commit','version','source'].some(key=>documentEngines[key]!==libraryEngines[key]))
+    throw Error('Library and document engines must share a single Model4Agent release');
+  const hash=value=>createHash('sha256').update(value).digest('hex');
+  const search='retrieval.js';
+  if (hash(await bytes('knowledge/models/'+search))!==libraryEngines.entries[search])
+    throw Error('Unverified Model4Agent retrieval engine');
+  for (const name of ['js/ocr-runtime.js','js/translation-engine.js','js/scan-detector.js','js/handwriting-worker.js']){
+    if (!documentEngines.entries[name]) throw Error('Missing Model4Agent engine '+name);
+  }
+  for (const [name,expected] of Object.entries(documentEngines.entries)) {
+    if (!/^(?:js\/[a-z0-9-]+\.js|scripts\/[a-z0-9-]+\.(?:mjs|py))$/.test(name)||
+        hash(await bytes(name))!==expected) throw Error('Invalid document engine '+name);
+  }
   const lock=JSON.parse(await bytes('b4a.lock.json'));
   const {bricks,files}=JSON.parse(await bytes('knowledge/vendor/sources.json'));
   if (bricks.repository!=='https://github.com/forself/Bricks4Agent'||bricks.commit!==lock.repositoryCommit)
@@ -14,6 +31,9 @@ export async function verifyModelBoundaries(bytes) {
     if (files[name]!==digest) throw Error('Library bundle differs from the Bricks4Agent build: '+name);
   }
   const controller=(await bytes('knowledge/index.html')).toString();
+  const retrieval=controller.indexOf('src="models/retrieval.js"');
+  if (retrieval<0 || controller.indexOf('src="knowledge.js"')<=retrieval)
+    throw Error('Load Model4Agent retrieval before opening the library');
   let prior=-1;
   for(const script of ['models/catalog.js','models/manager.js','models/panel.js','models/providers.js','models/connection.js','model.js','app.js']){
     const position=controller.indexOf('src="'+script+'"');

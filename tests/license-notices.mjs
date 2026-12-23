@@ -37,7 +37,7 @@ const modelGuide='knowledge/models/model-notices/README.md';
 const modelLicense='knowledge/models/LICENSE';
 const modelTerms='knowledge/models/THIRD_PARTY_NOTICES.md';
 await rejectChange(modelSnapshot,'{}',/Review the Model4Agent snapshot/);
-for(const file of [modelGuide,modelLicense,modelTerms]){
+for(const file of [modelGuide,modelLicense,modelTerms,'knowledge/models/model-notices/Qwen-original.md','knowledge/models/model-notices/sources.json']){
   await rejectChange(file,null,{message:'ZIP missing '+file});
   await rejectChange(file,'truncated',/Model4Agent asset differs/);
   await assert.rejects(verifyArchivedNotices(read,offline.filter(name=>name!==file)),

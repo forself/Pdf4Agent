@@ -30,6 +30,7 @@ const {Pdf4AgentPins:pins, Pdf4AgentIntegrity:local} = load(localURL);
 const {Pdf4AgentIntegrity:remote} = load(base);
 for (const name of await collectReleasePaths()) assert(pins.paths.includes(name), name);
 for (const name of ['index.html','sw.js','js/privacy-monitor.js','js/privacy-integrity.js','js/app.js',
+    'js/ocr-runtime.js','js/translation-engine.js','knowledge/models/retrieval.js',
     'lib/ui_components/index.js','css/app.css','vendor/pdfjs/pdf.worker.mjs','portable/app.js']) {
   assert(local.paths.includes(name), name);
 }

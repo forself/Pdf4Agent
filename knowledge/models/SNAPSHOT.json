@@ -1,17 +1,17 @@
 {
-  "version": "1.1.0",
-  "commit": "62648da700c8e6965a7c7451698fabe471037711",
+  "version": "1.2.0",
+  "commit": "4f7293624736dce7201fca84ee06c62121a66f83",
   "source": "https://github.com/forself/Model4Agent",
   "entries": {
     "CONNECT.md": "1bb76bcc1387f03854509751da977bb7355a1238d8b523cb7fc04e82978cc82f",
     "LICENSE": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
-    "THIRD_PARTY_NOTICES.md": "e88d8e043ddd7704cf4efa1e3043e1c79e2dcc76ad5b525190e861aa5ff63570",
+    "THIRD_PARTY_NOTICES.md": "9ff0782975405fcf8e97f6f84ec29cd04744b66bfc84840ae9834e5a03acc90e",
     "bridge.html": "d3f6002352e71f4cd7c84b66d9f55c3cb7c0d338535072767720feb551209ca7",
     "bridge.js": "b5b5f3590b9f06b29d3d5f066672a94ecb70ef908709706d6fa0274cc2ba0998",
     "catalog.js": "4a41f543053fabba7fdacc633f80c1f0afaf45a51e91da150446dcb0069ac567",
     "connection.css": "e6b042715c07f448fde3d3f23cb17217cc7ef3518a51bd2288b5745a4adf8f7b",
     "connection.js": "b863e4df0e4e474450ef47a67ed700e4d53db0584880d62ec9f6f6021837b62b",
-    "manager.js": "de4dbf44d1f7c2c6ef8e678a62e8ef4824338702c2e78eeb92872adaacb145e7",
+    "manager.js": "da17b3291454a8aaf5ffa183fdfc92b53e2f36d40deadb41b48a878a33ef1bfc",
     "model-notices/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "model-notices/Knowledge4Agent-MIT.txt": "a566232ec53e602521d4d350c41cf116f25c870b346f8b68b2c12ee69c15b32f",
     "model-notices/Model4Agent-MIT.txt": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
@@ -46,6 +46,7 @@
     "panel.css": "ce34ed383064c88824ae097d7a1022d5bb581c1d704b1c371771cf07f7da5983",
     "panel.js": "86bcacca2153c7ea5ab4ed44f0aeefa016dc011f9d222b980a77f8a8626a6fdd",
     "providers.js": "b99e9c0f2215e30f0f57662be6bd434ff864d124686159a031c6155bc6f9f094",
-    "relay.mjs": "2e6c17fb1b70346ceb0c8cc911708734bbfe4d18101145e293220f65daea0de6"
+    "relay.mjs": "2e6c17fb1b70346ceb0c8cc911708734bbfe4d18101145e293220f65daea0de6",
+    "retrieval.js": "2d3cbbec9e98dcbace7a5097b507c94c37a05b11cd8752c5c46fc571f7d00701"
   }
 }

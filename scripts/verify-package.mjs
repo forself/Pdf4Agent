@@ -19,6 +19,12 @@ const library=await json('knowledge/SNAPSHOT.json');
 if (Object.keys(archive.files).some(name=>/\.gguf$|(?:^|\/)(?:Model4Agent|Knowledge4Agent)[^/]*\.zip$|^knowledge\/.*\.(?:onnx|safetensors|wasm)$/i.test(name)))
   throw Error('The knowledge base must not include optional inference packs or model weights');
 await verifyModelBoundaries(bytes);
+await bytes('scripts/vendor-ai.mjs');
+const engines=await json('scripts/model4agent.json');
+const documentAssets=Object.keys(engines.entries).filter(f=>f.startsWith('js/'));
+for (const [path,digest] of Object.entries(engines.hostAssets)) {
+  if (hash(await bytes(path))!==digest) throw Error('Changed host asset for Model4Agent: '+path);
+}
 if(library.sharedPDF!==hash(await bytes('portable/pdfjs.js')))throw Error('Shared PDF runtime mismatch');
 for (const [name,pin] of Object.entries(library.entries)) {
   if(hash(await bytes('knowledge/'+name))!==pin.sha256) throw Error('Knowledge4Agent archive mismatch: '+name);
@@ -36,11 +42,11 @@ if(shell.size>35 || !shell.has('portable/app.js') || !shell.has('index.html'))
   throw Error('Unexpected startup cache contents');
 const libraryAssets=['portable/pdfjs.js',...Object.keys(library.entries).map(name=>'knowledge/'+name)];
 if(libraryAssets.some(f=>shell.has(f)))throw Error('Library loaded during startup');
-for(const file of [...shell,...engineFiles,...libraryAssets]){
+for(const file of [...shell,...engineFiles,...libraryAssets,...documentAssets]){
   if(!offline.files.includes(file)||offline.hashes[file]!==hash(await bytes(file)))
     throw Error('Missing or unpinned runtime file '+file);
 }
-for(const file of engineFiles)if(shell.has(file))throw Error('Eager tool engine '+file);
+for(const file of [...engineFiles,...documentAssets])if(shell.has(file))throw Error('Eager tool engine '+file);
 await bytes('tests/startup-performance.mjs');
 const expectedPages=await offlinePages(offline.files,bytes);
 if ((await bytes('sw.js')).toString()!==expectedPages.worker ||
@@ -167,6 +173,9 @@ if (!correction.pass || correction.version!==release.version || correction.model
     !['individualRevert','individualReapply','revertAll','applyAll','localeRoundTrip','selectableText',
       'unchangedPixels','bothReadersMatch'].every(key=>ppUI.review?.[key]===true) || ppUI.review.mobileWidth>400) {
   throw Error('Missing offline verification of PP correction, cancellation, text review or PDF round-trip');
+}
+for(const version of [ppUI.versions.before,ppUI.versions.after]){
+  if(!version.runtimeSHA256['js/ocr-runtime.js']) throw Error('Handwriting regression missed Model4Agent OCR');
 }
 for (const runtime of [correction.runtimeSHA256,ppUI.versions.before.runtimeSHA256,ppUI.versions.after.runtimeSHA256]) {
   for (const asset of ['handwriting-preprocess','handwriting-worker','handwriting-correction','handwriting-correction-data']) {

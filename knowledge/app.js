@@ -570,6 +570,7 @@
 
   // The pack stays in RAM. Never load or download a model on first visit.
   const models = globalThis.Model4Agent;
+  const retrieval = globalThis.Model4AgentRetrieval;
   const modelUI = globalThis.Model4AgentPanel;
   const connector = globalThis.Model4AgentConnection;
   let link, enteringPrivate = false;
@@ -738,20 +739,7 @@
     }
     $('evidence').hidden = !sources.length;
   }
-  function answerWarning(answer,sources) {
-    answer = answer.normalize('NFKC');
-    if (/[資资]料不足|[無无]法(?:判[斷断]|確[認认]|回答)|insufficient|not enough information/i.test(answer))
-      return '模型無法從相關段落確認答案。請查看原文，或補充文件後再試。';
-    const refs = [...answer.matchAll(/\[(\d+)\]/g)];
-    const numbers = value => value.normalize('NFKC').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').match(/\d+(?:\.\d+)?/g) || [];
-    const used = refs.length ? refs.map(ref => sources[Number(ref[1]) - 1]).filter(Boolean) : sources;
-    const facts = new Set(used.flatMap(source => numbers(source.snippet)));
-    if (refs.some(ref => +ref[1] < 1 || +ref[1] > sources.length) ||
-        numbers(answer.replace(/\[\d+\]/g,'')).some(n => !facts.has(n))) {
-      return '回答有未能對應原文的數字或引註，請以文件內容為準。';
-    }
-    return '';
-  }
+
   async function answerQuestion() {
     if (!qa.element.open || qaBusy || enteringPrivate) return;
     clearAnswer();
@@ -762,49 +750,37 @@
     }
     const epoch = ++qaEpoch;
     const useLink = external();
-    const mode = useLink ? link.mode : 'device';
     const limit = useLink ? Number(passageCount.getValue() || 1) : 4;
     setQA('retrieving','正在查找相關段落…');
     $('qaCancel').focus();
     let evidence;
     try {
       controller = new AbortController();
-      evidence = await db.retrieve(value,{
-        ...qaScope, limit, models:mode === 'cloud' ? undefined : models,
-        onProgress:updateQA(epoch), signal:controller.signal
+      const {sources,answer,warning} = await retrieval.answer(value,{
+        retrieve:db.retrieve, scope:{...qaScope,limit}, models,
+        connection:useLink ? link : undefined,
+        allowExternal:() => external() && epoch === qaEpoch && qa.element.open,
+        signal:controller.signal, onProgress:updateQA(epoch),
+        onSources:items=>{evidence = {sources:items};},
+        onGenerate:({remote,count})=>{
+          if (epoch !== qaEpoch || !qa.element.open) throw new DOMException('','AbortError');
+          setQA('generating',remote ? '請先核對本次要送出的內容。' :
+            '本機模型正在閱讀 ' + count + ' 段原文…');
+        },
+        onToken:partial=>{
+          if (epoch !== qaEpoch || !qaBusy) return;
+          $('qaStatus').textContent = '正在產生回答，已寫入 ' + partial.length + ' 個字…';
+        }
       });
       if (epoch !== qaEpoch || !qa.element.open) return;
-      const {sources,system,prompt} = evidence;
       if (!sources.length) return setQA('unsupported',types.size ?
         '文件中找不到足夠的依據。請換個說法或加入相關文件。' : '目前沒有文件。請先關閉問答並加入文件。');
-      if (!useLink && !models?.active('llm')) {
+      if (!answer) {
         cite(sources);
         return setQA('evidence','找到 ' + sources.length + ' 段原文。需要整理成回答時，請載入語言模型後再提問。');
       }
-      let result;
-      if (useLink) {
-        if (!external() || link.mode !== mode) throw new DOMException('','AbortError');
-        setQA('generating','請先核對本次要送出的內容。');
-        // Only the same bounded, quoted excerpts used by on-device generation.
-        // No source titles, paths, raw files, model state or history are shared.
-        result = await link.generate({system,prompt},{
-          signal:controller.signal, onProgress:updateQA(epoch)
-        });
-      } else {
-        setQA('generating','本機模型正在閱讀 ' + sources.length + ' 段原文…');
-        result = await models.generate({system,prompt},{
-          onProgress:updateQA(epoch),
-          onToken:partial => {
-            if (epoch !== qaEpoch || !qaBusy) return;
-            $('qaStatus').textContent = '正在產生回答，已寫入 ' + partial.length + ' 個字…';
-          }
-        });
-      }
-      if (epoch !== qaEpoch || !qa.element.open) return;
-      if (!result?.trim()) throw Error('Empty result');
       if (useLink) $('answerTitle').textContent = link.label + ' 回答';
-      $('answer').textContent = result.trim();
-      const warning = answerWarning(result,sources);
+      $('answer').textContent = answer;
       if (warning) {
         $('answerTitle').textContent = '模型回覆待查證';
         $('answerWarning').dataset.error = 'true';

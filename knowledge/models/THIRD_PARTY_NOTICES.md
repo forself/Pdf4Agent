@@ -17,3 +17,9 @@ The [bilingual model and runtime notice](model-notices/README.md) details source
 Model4Agent 1.1 的連線介面、瀏覽器端連線頁面與選用本機中繼為本專案原創 MIT 程式。中繼使用 Node.js 內建模組。Node.js、Ollama、LM Studio、雲端 SDK、服務商金鑰及商用模型權重均未隨包散布。服務名稱僅用於相容性說明。使用者另行取得的軟體、模型、雲端服務、計費及資料處理依其各自條款。詳見[連線與服務文件](CONNECT.md)。
 
 The connection UI, browser connector and optional loopback relay are original MIT code. The relay uses built-in Node.js modules. No Node.js runtime, Ollama, LM Studio, cloud SDK, provider credential or commercial model weight is distributed with this integration. Provider names identify compatibility. Separately obtained software, models and services remain subject to the respective terms, pricing and data policies. See [connection and service documentation](CONNECT.md).
+
+## 共用文件引擎 / Shared document engines
+
+文件檢索、分類、相似度、問答與舊版 Qwen 建置流程源自 Knowledge4Agent 1.3.0。OCR、手寫辨識、翻譯及掃描推論介面源自 Pdf4Agent 1.30.0。兩者皆為 MIT，原始聲明見上方連結。這些介面由 Model4Agent 維護。文件用的第三方執行庫、字型、訓練資料和權重由使用端或另附模型包提供，請保留各包的原始授權與通知。
+
+Retrieval, classification, similarity, question answering and the legacy Qwen build originate in Knowledge4Agent 1.3.0. OCR, handwriting, translation and scanning adapters originate in Pdf4Agent 1.30.0. Both are MIT licensed with the original notices linked above. Model4Agent maintains these adapters. The host or separate packs supply third-party document runtimes, fonts, training data and weights. Retain each distribution’s licenses and notices.

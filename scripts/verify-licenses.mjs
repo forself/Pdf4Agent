@@ -57,7 +57,7 @@ for(const language of ['zh-TW','en']){
 }
 const paths=new Set(required);
 async function walk(relative){for(const entry of await readdir(path.join(root,relative),{withFileTypes:true})){const child=relative+'/'+entry.name;if(entry.isDirectory())await walk(child);else if(child!=='licenses/license-files.json')paths.add(child);}}
-await walk('knowledge/model-notices');await walk('knowledge/licenses');await walk('vendor/licenses');await walk('licenses');
+await walk('knowledge/models/model-notices');await walk('knowledge/licenses');await walk('vendor/licenses');await walk('licenses');
 const entries=[];for(const file of Array.from(paths).sort()){const content=await read(file);entries.push({path:file,bytes:content.length,sha256:hash(content)});}
 const target='licenses/license-files.json';
 if(process.argv.includes('--refresh'))await writeFile(path.join(root,target),JSON.stringify({schemaVersion:1,entries},null,2)+'\n');

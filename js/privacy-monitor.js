@@ -55,7 +55,7 @@
       return lazy.has(path) || path==='portable/app.js' || (local && path.startsWith('portable/')) ||
         path === 'vendor/scan/docaligner.js' || path === 'vendor/scan/palm.js' ||
         path === 'lib/ui_components/vendor/html2canvas/html2canvas.min.js' ||
-        /^js\/(app|file-assets|file-engine-assets|office-(lite|full)|ocr-settings|pdf-ocr|pdf-handwriting|handwriting-(pack-info|preprocess|worker|correction(-data)?)|glm-(pack(-info)?|worker))\.js$/.test(path);
+        /^js\/(app|file-assets|file-engine-assets|office-(lite|full)|ocr-(settings|runtime)|pdf-ocr|pdf-handwriting|handwriting-(pack-info|preprocess|worker|correction(-data)?)|glm-(pack(-info)?|worker))\.js$/.test(path);
     } catch { return false; }
   }
 

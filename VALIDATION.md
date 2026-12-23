@@ -679,11 +679,17 @@ node tests/handwriting-ablation-ui.mjs --variant grid-final
 - 完整引擎另以三格式皆斷網轉換、損毀快取拒絕執行、容量不足仍完成並警告、跨語言警告不重新轉檔等檢查通過。停用巨集與連結更新使用正確 UNO short 型別。
 - Office 原生檔案未納入 ZIP；供應商授權來源、Qt 重新連結資料未能確認的限制、直接下載及快取政策見 `licenses/office-full.json`。
 
+### Model4Agent 引擎與模型包
+
+執行 `npm run verify:ai` 及 `npm run verify:knowledge`，比對兩處使用的 Model4Agent 版本、原始碼雜湊、授權文件及知識庫載入順序。執行 `npm run verify:package` 核對最終 ZIP。這些檢查都能在安裝過開發依賴的獨立專案副本上完成。
+
+Run `npm run verify:ai` and `npm run verify:knowledge` on the packaged source. Compare both Model4Agent snapshots with their pinned commit. Test a fresh offline browser profile before adding the optional model archives. Check print OCR, handwriting with and without correction, scan and translation output, cross-origin API and MCP, then the library’s retrieval, local answers, consent and sensitive mode. Repeat the browser workflows using the extracted ZIP and the loopback server.
+
 ### Knowledge4Agent
 
 Run `npm run verify:knowledge` and `npm run test:knowledge`. Repeat `node tests/knowledge.mjs` with `--edge`, `--mobile`, an extracted `--root` or a static `--url`. Check a three-page image-only PDF with a blank second page, cancellation before storage, explicit save, matching text, page three highlight, correction transfer and the sensitive file entry. The ZIP verifier checks each embedded file and the shared PDF runtime. The upstream repository tests persistence, atomic replacement, encrypted backups, search rankings and private mode independently.
 
-For release 1.30.0, verify the embedded Knowledge4Agent release with its upstream test suite. From the Pdf4Agent root with the upstream checkout alongside it, run `node ../Knowledge4Agent/tests/analysis-ui.mjs --root knowledge --pack ../Knowledge4Agent/dist/Knowledge4Agent-Qwen.zip`. Repeat with --mobile, --edge or --url pointing to the published knowledge/index.html. Verify partial corruption fails using the upstream model-pack test. This optional artifact is deliberately separate from both app archives.
+For release 1.31.0, verify the embedded Knowledge4Agent release with its upstream test suite. From the Pdf4Agent root with the upstream checkout alongside it, run `node ../Knowledge4Agent/tests/analysis-ui.mjs --root knowledge --pack ../Knowledge4Agent/dist/Knowledge4Agent-Qwen.zip`. Repeat with --mobile, --edge or --url pointing to the published knowledge/index.html. Verify partial corruption fails using the upstream model-pack test. This optional artifact is deliberately separate from both app archives.
 
 Run `node ../Knowledge4Agent/tests/model-ui.mjs --root knowledge` from the same checkout with the original model packs in the sibling projects' dist directories. The model panel is part of the library. Check both embeddings and reranking, Q&A citation navigation, independent unloading, offline operation and sensitive mode. Run `npm run verify:licenses` and `npm run verify:package` to verify the nested Model4Agent snapshot, license inventory, archived notices, runtime file hashes and separation of optional model packs from this release.
 

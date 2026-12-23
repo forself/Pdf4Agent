@@ -26,9 +26,9 @@ const modelSnapshot='knowledge/models/SNAPSHOT.json';
 async function verifyModelNotices(read) {
   const sha=data=>createHash('sha256').update(data).digest('hex');
   const source=await read(modelSnapshot);
-  if (sha(source)!=='7f22387d7593f8d088bd61bdc029fa9ab1242321b8f91e4f85b1b5bca0dcd594') throw Error('Review the Model4Agent snapshot');
+  if (sha(source)!=='d34d75498292989a8160f7e3ff023b9dd31cb472a99a482694d15c211add6494') throw Error('Review the Model4Agent snapshot');
   const pin=JSON.parse(source);
-  if (pin.version!=='1.1.0'||pin.source!=='https://github.com/forself/Model4Agent'||!/^([a-f0-9]{40})$/.test(pin.commit))
+  if (pin.version!=='1.2.0'||pin.source!=='https://github.com/forself/Model4Agent'||!/^([a-f0-9]{40})$/.test(pin.commit))
     throw Error('Invalid Model4Agent origin');
   const required=[modelSnapshot];
   for (const [name,digest] of Object.entries(pin.entries)){
@@ -37,21 +37,21 @@ async function verifyModelNotices(read) {
     if (name.startsWith('model-notices/')||name==='LICENSE'||name==='THIRD_PARTY_NOTICES.md') required.push(file);
   }
   const index=(await read('THIRD_PARTY_NOTICES.md')).toString('utf8');
-  for (const name of ['LICENSE','THIRD_PARTY_NOTICES.md','model-notices/README.md','CONNECT.md']){
+  for (const name of ['LICENSE','THIRD_PARTY_NOTICES.md','model-notices/README.md','model-notices/Qwen-original.md','CONNECT.md']){
     if (!pin.entries[name]||!index.includes('](knowledge/models/'+name+')')) throw Error('Missing Model4Agent notice link: '+name);
   }
   const manual=(await read('knowledge/models/model-notices/README.md')).toString('utf8');
   if (!manual.includes('## 繁體中文')||!manual.includes('## English')) throw Error('Missing bilingual Model4Agent guide');
-  const legacy='knowledge/model-notices/';
+  const legacy='knowledge/models/model-notices/';
   const licenses=await read(legacy+'sources.json');
   if (sha(licenses)!=='3fe2de1477d6c170a4cab974c96a209db6b31f0fb5d51f3acb3d374afc3da557'||
-      sha(await read(legacy+'README.md'))!=='3c36a3919be0b92529b664229dd8a90e2c41f4fbd06ef9eb2c7906d7f342149b'||
+      sha(await read(legacy+'Qwen-original.md'))!=='3c36a3919be0b92529b664229dd8a90e2c41f4fbd06ef9eb2c7906d7f342149b'||
       !(await read('knowledge/models/catalog.js')).includes('5bf437ef5061644bc4a78df455db0990001e0982009a7fead87b928f2187a172'))
     throw Error('Review changes to the original Knowledge4Agent Qwen pack');
-  required.push(legacy+'sources.json',legacy+'README.md');
+  if (!pin.entries['model-notices/sources.json']) throw Error('Missing original Qwen sources');
   for(const [file,info] of Object.entries(JSON.parse(licenses))){
     if(info.sha256!==sha(await read(legacy+file)))throw Error('Model notice mismatch '+file);
-    required.push(legacy+file);
+    if (!pin.entries['model-notices/'+file]) throw Error('Untracked original model notice '+file);
   }
   return required;
 }

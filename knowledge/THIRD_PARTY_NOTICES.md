@@ -34,15 +34,15 @@ The PDF resources come from the Pdf4Agent portable distribution. It packages the
 
 ## 選用的本機模型 / Optional local generation
 
-[模型離線包的中英文聲明與來源](model-notices/README.md)涵蓋 Qwen2.5 0.5B Instruct（Apache-2.0）、wllama 4.1.0 與 llama.cpp（MIT）及其相依元件。模型與推論程式另行提供，主程式只內含驗證及載入程式與授權文件。
+[模型離線包的中英文聲明與來源](models/model-notices/Qwen-original.md)涵蓋 Qwen2.5 0.5B Instruct（Apache-2.0）、wllama 4.1.0 與 llama.cpp（MIT）及其相依元件。模型與推論程式另行提供，主程式只內含驗證及載入程式與授權文件。
 
-The [optional pack notices](model-notices/README.md) identify the unchanged Qwen GGUF weights, bundled wllama binding, llama.cpp runtime and additional attributions. The app includes a local verifier and loader. The independent model ZIP carries the runtime and weights under their original terms.
+The [optional pack notices](models/model-notices/Qwen-original.md) identify the unchanged Qwen GGUF weights, bundled wllama binding, llama.cpp runtime and additional attributions. The app includes a local verifier and loader. The independent model ZIP carries the runtime and weights under their original terms.
 
 ## 模型管理中心 / Model manager
 
-本專案引用 [Model4Agent](https://github.com/forself/Model4Agent) 的目錄、載入程式、控制面板和樣式。隨附 [MIT 授權](models/LICENSE)、[中英文聲明](models/THIRD_PARTY_NOTICES.md)、[各模型及推論引擎的原始授權與來源](models/model-notices/README.md)及[檔案雜湊與提交版本](models/SNAPSHOT.json)。選用的語言模型、向量模型和重排序模型由使用者另行下載，適用各自的條款。
+本專案引用 [Model4Agent](https://github.com/forself/Model4Agent) 的目錄、檢索與問答引擎、載入程式、控制面板和樣式。隨附 [MIT 授權](models/LICENSE)、[中英文聲明](models/THIRD_PARTY_NOTICES.md)、[各模型及推論引擎的原始授權與來源](models/model-notices/README.md)及[檔案雜湊與提交版本](models/SNAPSHOT.json)。選用的語言模型、向量模型和重排序模型由使用者另行下載，適用各自的條款。
 
-The catalog, loader, control panel and stylesheet come from Model4Agent. This distribution includes the [MIT license](models/LICENSE), [bilingual notices](models/THIRD_PARTY_NOTICES.md), [original licensing and sources for the optional packs](models/model-notices/README.md) and [pinned source revision and file digests](models/SNAPSHOT.json). Optional LLM, embedding and reranking packs are separate downloads and retain their respective terms.
+The catalog, retrieval and answer engine, loader, control panel and stylesheet come from Model4Agent. This distribution includes the [MIT license](models/LICENSE), [bilingual notices](models/THIRD_PARTY_NOTICES.md), [original licensing and sources for the optional packs](models/model-notices/README.md) and [pinned source revision and file digests](models/SNAPSHOT.json). Optional LLM, embedding and reranking packs are separate downloads and retain their respective terms.
 
 ## 選用的服務連線 / Optional service connections
 
