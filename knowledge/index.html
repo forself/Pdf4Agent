@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src data: blob:; worker-src blob:; connect-src blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data: blob:; font-src data: blob:; worker-src blob:; frame-src 'self'; connect-src blob:; base-uri 'none'; object-src 'none'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
@@ -17,9 +17,12 @@
   <script defer src="vendor/bricks.js"></script>
   <script defer src="knowledge.js"></script>
   <link rel="stylesheet" href="models/panel.css">
+  <link rel="stylesheet" href="models/connection.css">
   <script defer src="models/catalog.js"></script>
   <script defer src="models/manager.js"></script>
   <script defer src="models/panel.js"></script>
+  <script defer src="models/providers.js"></script>
+  <script defer src="models/connection.js"></script>
   <script defer src="model.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -91,6 +94,11 @@
       <div id="qaExit"></div>
     </div>
     <p id="qaScope"></p>
+    <div id="qaConnection"></div>
+    <div id="sharing" hidden>
+      <p id="sharingTitle">隨問題送出的原文上限</p>
+      <div id="passageSlot"></div>
+    </div>
     <div id="questionSlot"><label for="question">想從文件查到什麼？</label></div>
     <div id="qaActions" class="actions"></div>
     <div id="qaProgress" hidden></div>

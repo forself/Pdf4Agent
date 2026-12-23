@@ -53,10 +53,11 @@ if (!verify) {
 }
 const pin=JSON.parse(await read(root,manifest));
 assert.equal(pin.source,source);
-assert.equal(pin.version,'1.2.0');
+assert.equal(pin.version,'1.3.0');
 assert.match(pin.commit,/^[a-f0-9]{40}$/);
 assert.equal(sha(await read(root,'../portable/pdfjs.js')),pin.sharedPDF);
 for(const f of ['models/SNAPSHOT.json','models/catalog.js','models/manager.js','models/panel.js','models/panel.css',
+ 'models/bridge.html','models/bridge.js','models/providers.js','models/connection.js','models/connection.css','models/relay.mjs','models/CONNECT.md',
  'models/LICENSE','models/THIRD_PARTY_NOTICES.md','models/model-notices/README.md','model.js','model-notices/README.md','model-notices/sources.json','knowledge.js','index.html','app.js','app.css','vendor/bricks.js','LICENSE','THIRD_PARTY_NOTICES.md'])
   assert.ok(pin.entries[f],f);
 assert.deepEqual(await all(root),[...Object.keys(pin.entries),manifest].sort());

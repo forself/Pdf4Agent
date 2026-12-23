@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 18058,
-      "sha256": "241c8d4b38610d09b33d2c73a5d7e271562741241bb52e47703641385aeae950"
+      "bytes": 18601,
+      "sha256": "23607ab28d9311904d44f59ea8018561d74a9b40bccbfc3905df38eecd5693ae"
     },
     {
       "path": "fonts/OFL.txt",
@@ -28,8 +28,8 @@
     },
     {
       "path": "knowledge/THIRD_PARTY_NOTICES.md",
-      "bytes": 5277,
-      "sha256": "2f5325c353bec560abd8d971eeeef69a14a242ee6db62c9bb964d54695bd205d"
+      "bytes": 6183,
+      "sha256": "e8807293fce476759d42ff1b589afa2268f7457fe2b7db71c7dfaf56f937633e"
     },
     {
       "path": "knowledge/licenses/Pdf4Agent-MIT.txt",
@@ -218,13 +218,13 @@
     },
     {
       "path": "knowledge/models/SNAPSHOT.json",
-      "bytes": 4090,
-      "sha256": "2e75a3f02d135a53b993b1e053313099a4d2ec658c129640fc001ea7c187fcb9"
+      "bytes": 4700,
+      "sha256": "7f22387d7593f8d088bd61bdc029fa9ab1242321b8f91e4f85b1b5bca0dcd594"
     },
     {
       "path": "knowledge/models/THIRD_PARTY_NOTICES.md",
-      "bytes": 2086,
-      "sha256": "582f8342563ae2ad5f5386aa327bcf2ed54ffa96e3edaebe66cb0413e3c63ec5"
+      "bytes": 3033,
+      "sha256": "e88d8e043ddd7704cf4efa1e3043e1c79e2dcc76ad5b525190e861aa5ff63570"
     },
     {
       "path": "knowledge/models/model-notices/Apache-2.0.txt",

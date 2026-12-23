@@ -1,6 +1,6 @@
 {
   "name": "pdf4agent",
-  "version": "1.29.0",
+  "version": "1.30.0",
   "private": true,
   "type": "module",
   "description": "Private, browser-based PDF tools with a static JavaScript API and local MCP server",
@@ -10,7 +10,7 @@
     "vendor:bricks": "node scripts/vendor-bricks.mjs",
     "verify:bricks": "node scripts/vendor-bricks.mjs --verify",
     "verify:licenses": "node scripts/verify-licenses.mjs",
-    "verify:package": "node scripts/verify-package.mjs && node tests/license-notices.mjs",
+    "verify:package": "node scripts/verify-package.mjs && node tests/license-notices.mjs && node tests/model-boundary.mjs",
     "start": "node scripts/serve.mjs",
     "test": "node tests/engine.cjs && node tests/locales.mjs",
     "test:tiers": "node tests/tiers.mjs",
@@ -43,7 +43,7 @@
     "test:startup": "node tests/startup-performance.mjs",
     "test:controls": "node tests/file-ui.mjs",
     "vendor:knowledge": "node scripts/vendor-knowledge.mjs",
-    "verify:knowledge": "node scripts/vendor-knowledge.mjs --verify",
+    "verify:knowledge": "node scripts/vendor-knowledge.mjs --verify && node tests/model-boundary.mjs",
     "test:knowledge": "node tests/knowledge.mjs"
   },
   "dependencies": {

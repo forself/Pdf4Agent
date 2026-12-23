@@ -22,6 +22,8 @@ async function checkModelCatalog(tab) {
   assert.deepEqual(active,[]);
   assert.ok(inputs>0);
   const touch=await tab.evaluate(()=>navigator.maxTouchPoints>0);
+  const connectorFrame='iframe[src*="bridge.html"]';
+  assert.equal(await tab.locator(connectorFrame).count(),0,'connecting a model must require an explicit action');
   const click=target=>touch?target.tap():target.click();
   const options=await tab.evaluate(()=>Model4Agent.catalog.map(({id,url})=>({id,url})));
   await click(tab.locator('#ask'));
@@ -39,6 +41,7 @@ async function checkModelCatalog(tab) {
   await click(tab.locator('.dropdown__menu:visible [data-value=""]'));
   assert.equal(await selector.innerText(),last);
   assert.equal(await tab.locator('#m4a-download').getAttribute('href'),options.at(-1).url);
+  assert.equal(await tab.locator(connectorFrame).count(),0,'choosing an offline ZIP must not connect to a provider');
   await click(tab.locator('#qaClose'));
 }
 export async function checkOfflineLibrary(page,context,base){
@@ -210,7 +213,12 @@ try{
     await page.goto(url+'?sensitive=1');
     await page.locator('#privacyBar[data-level=sensitive]').waitFor();
     assert.equal(await page.locator('#knowledgeOpen').isVisible(),false);
-    await page.evaluate(()=>document.querySelector('#knowledgeOpen').click());
+    const opened=context.pages().length;
+    await page.evaluate(()=>{
+      for(const id of ['knowledgeOpen','knowledgeView'])document.getElementById(id).click();
+    });
+    assert.equal(context.pages().length,opened);
+    assert.equal(await page.locator('iframe[src*="bridge.html"]').count(),0);
     assert.equal(context.pages().length,1);
     assert.equal(await page.evaluate(()=>!!globalThis.Knowledge4Agent),false);
     assert.equal(await page.evaluate(()=>!!globalThis.Model4Agent),false);

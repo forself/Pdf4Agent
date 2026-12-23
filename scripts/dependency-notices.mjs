@@ -26,9 +26,9 @@ const modelSnapshot='knowledge/models/SNAPSHOT.json';
 async function verifyModelNotices(read) {
   const sha=data=>createHash('sha256').update(data).digest('hex');
   const source=await read(modelSnapshot);
-  if (sha(source)!=='2e75a3f02d135a53b993b1e053313099a4d2ec658c129640fc001ea7c187fcb9') throw Error('Review the Model4Agent snapshot');
+  if (sha(source)!=='7f22387d7593f8d088bd61bdc029fa9ab1242321b8f91e4f85b1b5bca0dcd594') throw Error('Review the Model4Agent snapshot');
   const pin=JSON.parse(source);
-  if (pin.source!=='https://github.com/forself/Model4Agent'||!/^([a-f0-9]{40})$/.test(pin.commit))
+  if (pin.version!=='1.1.0'||pin.source!=='https://github.com/forself/Model4Agent'||!/^([a-f0-9]{40})$/.test(pin.commit))
     throw Error('Invalid Model4Agent origin');
   const required=[modelSnapshot];
   for (const [name,digest] of Object.entries(pin.entries)){
@@ -37,7 +37,7 @@ async function verifyModelNotices(read) {
     if (name.startsWith('model-notices/')||name==='LICENSE'||name==='THIRD_PARTY_NOTICES.md') required.push(file);
   }
   const index=(await read('THIRD_PARTY_NOTICES.md')).toString('utf8');
-  for (const name of ['LICENSE','THIRD_PARTY_NOTICES.md','model-notices/README.md']){
+  for (const name of ['LICENSE','THIRD_PARTY_NOTICES.md','model-notices/README.md','CONNECT.md']){
     if (!pin.entries[name]||!index.includes('](knowledge/models/'+name+')')) throw Error('Missing Model4Agent notice link: '+name);
   }
   const manual=(await read('knowledge/models/model-notices/README.md')).toString('utf8');

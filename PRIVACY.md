@@ -121,8 +121,14 @@ Coverage excludes activity outside this page's visibility, including some extens
 
 The library stores original files, names, page text and approved corrections in plaintext IndexedDB after consent. Search indexes are built in memory. Same-origin pages may share storage. File URL handling varies. Back up before clearing browser data. An optional password encrypts only the exported backup. Sensitive sessions block library access but cannot change another tab's mode.
 
-### 本地文件問答 / Local question answering
+### 文件問答與連線 / Document Q&A and connections
 
-分類、相似度、搜尋與問答均在本機處理。只有使用者點擊下載才會前往 GitHub，模型不會隨首頁載入或自動加入快取。手動選檔後，知識庫會逐塊核對模型包，在專用工作執行緒中讀取最多四段原文及提問。問答紀錄與模型不會寫入 IndexedDB。關閉問答會卸載模型。敏感模式維持停用整合，已開啟的其他分頁請另行關閉。
+分類、相似度與原文檢索在瀏覽器處理。預設離線模式下，使用者點擊下載才會前往 GitHub，模型不會隨首頁載入或自動加入網站快取。手動選檔後，知識庫逐塊核對模型包，再由本機工作執行緒執行。問答紀錄與模型不會加入知識庫備份。請按卸載或關閉分頁來釋放模型。
 
-Retrieval and generation use local data. The explicit pack link opens GitHub without a referrer. The browser verifies the selected archive before running its worker. Chat history and model weights are not added to the library database. Close the Q&A dialog to unload the model.
+若選擇本機 Ollama 或 LM Studio，需信任電腦上執行的服務及其設定。「本機」只描述瀏覽器連到本機位址，無法保證該服務是否記錄、轉送或同步內容。選擇雲端或混合模式時，使用者確認的問題、提示及節錄內容會經本機轉接程式送往所選供應商，可能包含個人資料、機密或足以識別文件的內容。請細讀確認畫面，留意費用與資料保留規則。若不同意請取消。先前已送出的內容無法由工具箱撤回。
+
+[連線指南](knowledge/models/CONNECT.md)說明啟動方式及金鑰設定。請勿在瀏覽器、文件、快取或 ZIP 中放置 API 金鑰。敏感文件模式封鎖知識庫入口與交換操作。知識庫自身的敏感模式禁止連線。模式範圍限於當前分頁，請關閉其他一般分頁。
+
+Classification and retrieval run in the browser. The default offline mode fetches no model automatically. Selecting the download link opens GitHub. The app verifies a manually supplied ZIP before running its worker. Release loaded models using the unload action or close the tab.
+
+An optional local endpoint is another process on your computer. Review its logging and forwarding settings. In cloud and hybrid modes, the selected provider receives the confirmed prompt, question and excerpts via the local relay. These may contain sensitive details. Inspect the destination, exact request and service terms before approving. Cancelling prevents a pending transfer. It cannot recall a request already sent. Keep API keys in the relay environment, away from documents and distributed files. See the [connection guide](knowledge/models/CONNECT.md). Sensitive mode blocks the library entry in the toolbox, and the library’s own sensitive session blocks service calls. Other tabs keep their own state.

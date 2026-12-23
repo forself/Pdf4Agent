@@ -35,6 +35,7 @@ const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/jav
   '.mjs':'text/javascript','.json':'application/json','.wasm':'application/wasm'};
 const allowed=new Set([...manifest.files,'offline-manifest.json']);
 const prefix='/Pdf4Agent/';
+const secondaryPages=['api/host.html','knowledge/models/bridge.html'];
 const policy={
   'content-security-policy':"base-uri 'self'; object-src 'none'; frame-ancestors 'none'",
   'x-content-type-options':'nosniff',
@@ -69,7 +70,7 @@ async function serve(initial) {
         // A manifest that agrees with the injected HTML must not redefine
         // the worker’s independent identity for the entry page.
         bytes=JSON.stringify(wrongManifest);
-      }else if(name==='api/host.html'){
+      }else if(secondaryPages.includes(name)){
         bytes=Buffer.concat([await read(name),Buffer.from('\n<!-- modified -->')]);
       }else if(name==='js/offline-html.json'&&fault==='archive'){
         bytes=Buffer.concat([await read(name),Buffer.from(' ')]);
@@ -157,19 +158,19 @@ async function split(page,mobile) {
 }
 
 async function secondary(page,site) {
-  const readHost=()=>page.evaluate(async()=>{
-    const response=await fetch('api/host.html');
-    return response.text();
-  });
-  // The entry shell must not depend on a supplemental archive. Exercise
-  // both refusal of modified archive bytes and a successful on-demand retry.
+  const readPage=name=>page.evaluate(async file=>(await fetch(file)).text(),name);
+  // Neither a changed host page nor a changed model connector should enter
+  // the cache from the network or from a damaged archive. Read only the HTML.
   assert.ok(!site.events.some(item=>item.name==='js/offline-html.json'));
   site.change('archive');
-  await assert.rejects(readHost(),/Failed to fetch/);
+  for (const name of secondaryPages) {
+    await assert.rejects(readPage(name),/Failed to fetch/);
+    assert.ok(site.events.some(item=>item.name===name&&item.fault==='archive'));
+    assert.equal(await page.evaluate(async file=>!!(await caches.match(file)),name),false);
+  }
   assert.ok(site.events.some(item=>item.name==='js/offline-html.json'&&item.fault==='archive'));
-  assert.equal(await page.evaluate(async()=>!!(await caches.match('api/host.html'))),false);
   site.change(null);
-  assert.equal(hash(await readHost()),manifest.hashes['api/host.html']);
+  for (const name of secondaryPages) assert.equal(hash(await readPage(name)),manifest.hashes[name]);
 }
 
 async function changedCache(page){
@@ -242,7 +243,7 @@ async function run(browser,mobile,fault=null) {
     }
     assert.deepEqual(site.errors,[]);
     console.log('PASS',viewport.width,'px',fault?'rejected changed '+fault+' and retried':
-      'live warning, pinned bytes, offline reload, split/download, rejected archive and changed cache');
+      'live warning, pinned bytes, offline reload, split/download, restored API and model pages, rejected archive and changed cache');
   }finally{
     await context.close();
     site.stop();

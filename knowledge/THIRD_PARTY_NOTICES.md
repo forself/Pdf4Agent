@@ -43,3 +43,9 @@ The [optional pack notices](model-notices/README.md) identify the unchanged Qwen
 本專案引用 [Model4Agent](https://github.com/forself/Model4Agent) 的目錄、載入程式、控制面板和樣式。隨附 [MIT 授權](models/LICENSE)、[中英文聲明](models/THIRD_PARTY_NOTICES.md)、[各模型及推論引擎的原始授權與來源](models/model-notices/README.md)及[檔案雜湊與提交版本](models/SNAPSHOT.json)。選用的語言模型、向量模型和重排序模型由使用者另行下載，適用各自的條款。
 
 The catalog, loader, control panel and stylesheet come from Model4Agent. This distribution includes the [MIT license](models/LICENSE), [bilingual notices](models/THIRD_PARTY_NOTICES.md), [original licensing and sources for the optional packs](models/model-notices/README.md) and [pinned source revision and file digests](models/SNAPSHOT.json). Optional LLM, embedding and reranking packs are separate downloads and retain their respective terms.
+
+## 選用的服務連線 / Optional service connections
+
+問答連線介面、隔離頁面和本機轉接程式來自 Model4Agent，隨附其 [MIT 授權](models/LICENSE)、[來源及聲明](models/THIRD_PARTY_NOTICES.md)與[使用說明](models/CONNECT.md)。本發行未附 Ollama、LM Studio、外部模型權重或商用服務的金鑰。第三方名稱僅用於識別相容介面。外部服務與自行下載的模型分別依提供者的條款使用。
+
+Model4Agent provides the connection controls, isolated bridge and optional local relay. Its [MIT license](models/LICENSE), [attribution](models/THIRD_PARTY_NOTICES.md) and [setup guide](models/CONNECT.md) accompany this release. Ollama, LM Studio, external model weights and cloud API credentials are not bundled. Third-party names identify compatible interfaces. External services and separately acquired models retain their respective terms.

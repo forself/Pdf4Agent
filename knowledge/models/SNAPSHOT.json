@@ -1,12 +1,17 @@
 {
-  "version": "1.0.0",
-  "commit": "525fb81709545dc0a0249d25155116f766b224c8",
+  "version": "1.1.0",
+  "commit": "62648da700c8e6965a7c7451698fabe471037711",
   "source": "https://github.com/forself/Model4Agent",
   "entries": {
+    "CONNECT.md": "1bb76bcc1387f03854509751da977bb7355a1238d8b523cb7fc04e82978cc82f",
     "LICENSE": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
-    "THIRD_PARTY_NOTICES.md": "582f8342563ae2ad5f5386aa327bcf2ed54ffa96e3edaebe66cb0413e3c63ec5",
+    "THIRD_PARTY_NOTICES.md": "e88d8e043ddd7704cf4efa1e3043e1c79e2dcc76ad5b525190e861aa5ff63570",
+    "bridge.html": "d3f6002352e71f4cd7c84b66d9f55c3cb7c0d338535072767720feb551209ca7",
+    "bridge.js": "b5b5f3590b9f06b29d3d5f066672a94ecb70ef908709706d6fa0274cc2ba0998",
     "catalog.js": "4a41f543053fabba7fdacc633f80c1f0afaf45a51e91da150446dcb0069ac567",
-    "manager.js": "d1848c09493d7f9b00c96460db82d2c2c76c8d2e0af630e7777fdd5a80f3ac5e",
+    "connection.css": "e6b042715c07f448fde3d3f23cb17217cc7ef3518a51bd2288b5745a4adf8f7b",
+    "connection.js": "b863e4df0e4e474450ef47a67ed700e4d53db0584880d62ec9f6f6021837b62b",
+    "manager.js": "de4dbf44d1f7c2c6ef8e678a62e8ef4824338702c2e78eeb92872adaacb145e7",
     "model-notices/Apache-2.0.txt": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
     "model-notices/Knowledge4Agent-MIT.txt": "a566232ec53e602521d4d350c41cf116f25c870b346f8b68b2c12ee69c15b32f",
     "model-notices/Model4Agent-MIT.txt": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68",
@@ -39,6 +44,8 @@
     "model-notices/wasm-feature-detect-LICENSE.txt": "bcf29b4fd3ec2cb5f9d40a0866da446f6da62170d2ccedf4aeca9cf9406dd20c",
     "model-notices/wllama-MIT.txt": "5866e3bd7e3cbd3f7c8bea6efd8a1e7fa7cc8de68c30f428aff7c6584a0fb720",
     "panel.css": "ce34ed383064c88824ae097d7a1022d5bb581c1d704b1c371771cf07f7da5983",
-    "panel.js": "86bcacca2153c7ea5ab4ed44f0aeefa016dc011f9d222b980a77f8a8626a6fdd"
+    "panel.js": "86bcacca2153c7ea5ab4ed44f0aeefa016dc011f9d222b980a77f8a8626a6fdd",
+    "providers.js": "b99e9c0f2215e30f0f57662be6bd434ff864d124686159a031c6155bc6f9f094",
+    "relay.mjs": "2e6c17fb1b70346ceb0c8cc911708734bbfe4d18101145e293220f65daea0de6"
   }
 }

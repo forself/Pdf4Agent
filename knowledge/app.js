@@ -164,7 +164,7 @@
     event.preventDefault();
     $('main').focus();
   });
-  $('zip').hidden = embedded || location.protocol === 'file:';
+  $('zip').hidden = privateSession || embedded || location.protocol === 'file:';
   if (embedded) $('licenses').href = '../THIRD_PARTY_NOTICES.md';
 
   function highlight(element, source, ranges) {
@@ -571,10 +571,18 @@
   // The pack stays in RAM. Never load or download a model on first visit.
   const models = globalThis.Model4Agent;
   const modelUI = globalThis.Model4AgentPanel;
+  const connector = globalThis.Model4AgentConnection;
+  let link, enteringPrivate = false;
+  // Latch privacy at startup. Changing or removing the hash cannot unlock an
+  // already private tab. Stop any pending preview before entering private mode.
+  const localOnly = () => privateSession || enteringPrivate || location.hash === '#private';
+  const external = () => !localOnly() && !!link?.remote;
   let controller, panel, clearing = false;
   let qaScope, qaEpoch = 0, qaBusy = false;
   const qa = dialog('qa',() => {
     if (qaBusy || panel?.busy || privateSession) releaseModel();
+    else link?.reset();
+    passageCount.setValue('1');
     qaEpoch++;
     qaBusy = false;
     qaScope = undefined;
@@ -599,14 +607,40 @@
     qaIdle();
   });
   button('askSlot','ask','文件問答',() => openQA(),'secondary');
-  button('qaActions','askSubmit','本機查詢',answerQuestion,'primary');
+  button('qaActions','askSubmit','查詢文件',answerQuestion,'primary');
   button('qaActions','qaCancel','停止',() => {
     if (!qaBusy) return;
-    releaseModel();
-    setQA('cancelled','已停止。需要模型回答時，請重新載入 ZIP。');
+    if (external()) {
+      qaEpoch++;
+      controller?.abort();
+      link.cancel();
+      clearAnswer();
+      setQA('cancelled','已停止等候。若資料已送出，無法撤回。');
+    } else {
+      releaseModel();
+      setQA('cancelled','已停止。需要模型回答時，請重新載入 ZIP。');
+    }
   });
   const qaProgress = mount('qaProgress','Progress',{controlOnly:true,max:100,value:0});
-  qaProgress.element.setAttribute('aria-label','本機問答進度');
+  qaProgress.element.setAttribute('aria-label','文件問答進度');
+  // Start with the smallest disclosure, and reset it whenever Q&A closes.
+  const passageCount = mount('passageSlot','Dropdown',{
+    value:'1', size:'large', items:[1,2,3,4].map(n=>({value:String(n),label:n+' 段'})),
+    onChange(value) {
+      if (!value) passageCount.setValue('1');
+      if (clearing || !qa.element.open || qaBusy) return;
+      clearAnswer();
+      qaIdle();
+    }
+  },'qaPassages');
+  passageCount.selector.setAttribute('aria-labelledby','sharingTitle');
+  if (connector) {
+    link = connector.mount($('qaConnection'), {privateSession,onChange() {
+      if (clearing || !qa.element.open || qaBusy) return;
+      clearAnswer();
+      qaIdle();
+    }});
+  } else $('qaConnection').hidden = true;
   if (models && modelUI) {
     panel = modelUI.mount($('modelPanel'), {privateSession, compact:true, onChange({state,message}) {
       if (clearing || !qa.element.open) return;
@@ -625,6 +659,9 @@
     try {
       controller?.abort();
       controller = undefined;
+      link?.cancel();
+      link?.reset();
+      link?.setDisabled(false);
       panel?.cancel();
       models?.unload();
       panel?.setDisabled(false);
@@ -653,8 +690,17 @@
     question.setReadonly(qaBusy);
     if (processing) qaProgress.element.removeAttribute('value');
     if (state !== 'loading') panel?.setDisabled(processing);
+    link?.setDisabled(qaBusy);
+    passageCount.setDisabled(qaBusy);
   }
   function qaIdle() {
+    const cloud = external() && link.mode === 'cloud';
+    $('modelPanel').hidden = cloud;
+    $('sharing').hidden = !external();
+    if (external()) {
+      const method = cloud ? '本機字詞檢索' : '本機檢索';
+      return setQA('ready',method + '後，會先顯示要交給「' + link.label + '」的內容。確認後才送出。');
+    }
     const retrieval = [];
     if (models?.active('embedding')) retrieval.push('語意向量');
     if (models?.active('reranker')) retrieval.push('重新排序');
@@ -707,7 +753,7 @@
     return '';
   }
   async function answerQuestion() {
-    if (!qa.element.open || qaBusy) return;
+    if (!qa.element.open || qaBusy || enteringPrivate) return;
     clearAnswer();
     const value = question.getValue().trim();
     if (!value) {
@@ -715,30 +761,48 @@
       return question.focus();
     }
     const epoch = ++qaEpoch;
+    const useLink = external();
+    const mode = useLink ? link.mode : 'device';
+    const limit = useLink ? Number(passageCount.getValue() || 1) : 4;
     setQA('retrieving','正在查找相關段落…');
     $('qaCancel').focus();
     let evidence;
     try {
       controller = new AbortController();
-      evidence = await db.retrieve(value,{...qaScope,limit:4,models,onProgress:updateQA(epoch),signal:controller.signal});
+      evidence = await db.retrieve(value,{
+        ...qaScope, limit, models:mode === 'cloud' ? undefined : models,
+        onProgress:updateQA(epoch), signal:controller.signal
+      });
       if (epoch !== qaEpoch || !qa.element.open) return;
       const {sources,system,prompt} = evidence;
       if (!sources.length) return setQA('unsupported',types.size ?
         '文件中找不到足夠的依據。請換個說法或加入相關文件。' : '目前沒有文件。請先關閉問答並加入文件。');
-      if (!models?.active('llm')) {
+      if (!useLink && !models?.active('llm')) {
         cite(sources);
         return setQA('evidence','找到 ' + sources.length + ' 段原文。需要整理成回答時，請載入語言模型後再提問。');
       }
-      setQA('generating','本機模型正在閱讀 ' + sources.length + ' 段原文…');
-      const result = await models.generate({system,prompt},{
-        onProgress:updateQA(epoch),
-        onToken:partial => {
-          if (epoch !== qaEpoch || !qaBusy) return;
-          $('qaStatus').textContent = '正在產生回答，已寫入 ' + partial.length + ' 個字…';
-        }
-      });
+      let result;
+      if (useLink) {
+        if (!external() || link.mode !== mode) throw new DOMException('','AbortError');
+        setQA('generating','請先核對本次要送出的內容。');
+        // Only the same bounded, quoted excerpts used by on-device generation.
+        // No source titles, paths, raw files, model state or history are shared.
+        result = await link.generate({system,prompt},{
+          signal:controller.signal, onProgress:updateQA(epoch)
+        });
+      } else {
+        setQA('generating','本機模型正在閱讀 ' + sources.length + ' 段原文…');
+        result = await models.generate({system,prompt},{
+          onProgress:updateQA(epoch),
+          onToken:partial => {
+            if (epoch !== qaEpoch || !qaBusy) return;
+            $('qaStatus').textContent = '正在產生回答，已寫入 ' + partial.length + ' 個字…';
+          }
+        });
+      }
       if (epoch !== qaEpoch || !qa.element.open) return;
       if (!result?.trim()) throw Error('Empty result');
+      if (useLink) $('answerTitle').textContent = link.label + ' 回答';
       $('answer').textContent = result.trim();
       const warning = answerWarning(result,sources);
       if (warning) {
@@ -751,6 +815,11 @@
       setQA('answered','本次檢索找到 ' + sources.length + ' 段原文。');
     } catch (error) {
       if (epoch !== qaEpoch) return;
+      if (useLink && evidence?.sources.length) {
+        cite(evidence.sources);
+        if (error?.name === 'AbortError') return setQA('cancelled','已取消。仍可核對下方原文。');
+        return setQA('error',error?.safeMessage || '無法取得回答。請確認服務設定，或改用瀏覽器離線模式。');
+      }
       releaseModel();
       if (error.name === 'AbortError') return setQA('cancelled','已停止。');
       if (evidence?.sources.length) {
@@ -759,6 +828,13 @@
       } else setQA('error','檢索失敗。模型已卸載，請先重試原文檢索，並檢查文件與裝置記憶體。');
     }
   }
+  addEventListener('hashchange',() => {
+    if (!privateSession && location.hash === '#private' && !enteringPrivate) {
+      enteringPrivate = true;
+      releaseModel();
+      location.reload();
+    }
+  });
   addEventListener('pagehide',() => {
     if (qa.element.open) qa.close();
     releaseModel();

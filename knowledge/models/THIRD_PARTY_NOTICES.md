@@ -11,3 +11,9 @@
 [MIT](LICENSE) covers original Model4Agent code. This integration uses the project owner's selected [Bricks4Agent components and theme](https://github.com/forself/Bricks4Agent/tree/0420b3d591e5db1d57f0452f74f56726f21326d0/packages/javascript/browser/ui_components) for this project. It does not relicense the rest of that repository. See the retained [Pdf4Agent](model-notices/Pdf4Agent-MIT.txt) and [Knowledge4Agent](model-notices/Knowledge4Agent-MIT.txt) notices. The UI build, archive verification and worker adapters adapt Knowledge4Agent's MIT code to support multiple independently verified models. [esbuild](model-notices/esbuild-MIT.txt) bundles and minifies JavaScript.
 
 The [bilingual model and runtime notice](model-notices/README.md) details sources, changes and terms. Models and inference engines are optional separate downloads. Preserve applicable licenses, notices, change declarations and disclaimers when redistributing. Original license texts govern.
+
+## 選用服務 / Optional services
+
+Model4Agent 1.1 的連線介面、瀏覽器端連線頁面與選用本機中繼為本專案原創 MIT 程式。中繼使用 Node.js 內建模組。Node.js、Ollama、LM Studio、雲端 SDK、服務商金鑰及商用模型權重均未隨包散布。服務名稱僅用於相容性說明。使用者另行取得的軟體、模型、雲端服務、計費及資料處理依其各自條款。詳見[連線與服務文件](CONNECT.md)。
+
+The connection UI, browser connector and optional loopback relay are original MIT code. The relay uses built-in Node.js modules. No Node.js runtime, Ollama, LM Studio, cloud SDK, provider credential or commercial model weight is distributed with this integration. Provider names identify compatibility. Separately obtained software, models and services remain subject to the respective terms, pricing and data policies. See [connection and service documentation](CONNECT.md).

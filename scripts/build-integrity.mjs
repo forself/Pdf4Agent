@@ -44,7 +44,7 @@ export async function collectReleasePaths(profile = deploymentProfile) {
 function isCode(name) {
   // The pin table is the comparison baseline. It cannot contain its own hash.
   if (name === output || name.startsWith('vendor/licenses/')) return false;
-  if (['index.html', 'sw.js', 'knowledge/index.html', 'vendor/office-full/frame.html'].includes(name)) return true;
+  if (['index.html', 'sw.js', 'vendor/office-full/frame.html'].includes(name) || /^knowledge\/.*\.html$/i.test(name)) return true;
   return /^(?:js|css|knowledge|lib|portable|vendor|api)\/.*\.(?:js|css|wasm|mjs)$/.test(name) && name !== 'api/build-catalog.mjs';
 }
 

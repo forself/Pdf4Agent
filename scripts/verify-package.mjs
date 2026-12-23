@@ -1,3 +1,4 @@
+import {verifyModelBoundaries} from './model-boundary.mjs';
 import {offlinePages,archivePath} from './offline-pages.mjs';
 import {engineFiles} from '../js/engine-loader.js';
 import {readFile} from 'node:fs/promises';
@@ -17,13 +18,7 @@ const hash=value=>createHash('sha256').update(value).digest('hex');
 const library=await json('knowledge/SNAPSHOT.json');
 if (Object.keys(archive.files).some(name=>/\.gguf$|(?:^|\/)(?:Model4Agent|Knowledge4Agent)[^/]*\.zip$|^knowledge\/.*\.(?:onnx|safetensors|wasm)$/i.test(name)))
   throw Error('The knowledge base must not include optional inference packs or model weights');
-const controller=(await bytes('knowledge/index.html')).toString();
-let prior=-1;
-for(const script of ['models/catalog.js','models/manager.js','models/panel.js','model.js','app.js']){
-  const position=controller.indexOf('src="'+script+'"');
-  if(position<=prior)throw Error('Missing or misplaced library script '+script);
-  prior=position;
-}
+await verifyModelBoundaries(bytes);
 if(library.sharedPDF!==hash(await bytes('portable/pdfjs.js')))throw Error('Shared PDF runtime mismatch');
 for (const [name,pin] of Object.entries(library.entries)) {
   if(hash(await bytes('knowledge/'+name))!==pin.sha256) throw Error('Knowledge4Agent archive mismatch: '+name);
@@ -58,6 +53,7 @@ if(testedCache.version!==offline.version || testedCache.workerVersion!==offline.
     testedCache.resources!==offline.files.length || testedCache.bytes!==offline.bytes)
   throw Error('Offline browser checks do not match the packaged release');
 await bytes('tests/cache-integrity.mjs');
+await bytes('tests/model-boundary.mjs');
 const legalFileCount=await verifyArchivedNotices(bytes,offline.files);
 const descriptorBytes=await bytes(descriptor), release=await readDescriptor(descriptorBytes);
 if(!descriptorBytes.equals(await readFile(path.join(root,descriptor))))throw Error('Release descriptor differs from workspace');
