@@ -682,3 +682,5 @@ node tests/handwriting-ablation-ui.mjs --variant grid-final
 ### Knowledge4Agent
 
 Run `npm run verify:knowledge` and `npm run test:knowledge`. Repeat `node tests/knowledge.mjs` with `--edge`, `--mobile`, an extracted `--root` or a static `--url`. Check a three-page image-only PDF with a blank second page, cancellation before storage, explicit save, matching text, page three highlight, correction transfer and the sensitive file entry. The ZIP verifier checks each embedded file and the shared PDF runtime. The upstream repository tests persistence, atomic replacement, encrypted backups, search rankings and private mode independently.
+
+For release 1.28.0, verify the embedded Knowledge4Agent release with its upstream test suite. From the Pdf4Agent root with the upstream checkout alongside it, run `node ../Knowledge4Agent/tests/analysis-ui.mjs --root knowledge --pack ../Knowledge4Agent/dist/Knowledge4Agent-Qwen.zip`. Repeat with --mobile, --edge or --url pointing to the published knowledge/index.html. Verify partial corruption fails using the upstream model-pack test. This optional artifact is deliberately separate from both app archives.

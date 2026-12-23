@@ -120,3 +120,9 @@ Coverage excludes activity outside this page's visibility, including some extens
 使用者確認後，知識庫以 IndexedDB 保存原檔、名稱、逐頁文字及規則。搜尋索引在記憶體中建立。同一瀏覽器來源內的其他網頁可能存取資料，檔案網址的儲存隔離取決於瀏覽器。清除網站資料、切換瀏覽器或儲存配額不足可能導致資料無法取回。備份含原始檔，密碼只加密匯出檔。主程式的敏感模式不載入引擎、開啟知識庫或交換詞條。已開啟的一般分頁不會自動切換。
 
 The library stores original files, names, page text and approved corrections in plaintext IndexedDB after consent. Search indexes are built in memory. Same-origin pages may share storage. File URL handling varies. Back up before clearing browser data. An optional password encrypts only the exported backup. Sensitive sessions block library access but cannot change another tab's mode.
+
+### 本地文件問答 / Local question answering
+
+分類、相似度、搜尋與問答均在本機處理。只有使用者點擊下載才會前往 GitHub，模型不會隨首頁載入或自動加入快取。手動選檔後，知識庫會逐塊核對模型包，在專用工作執行緒中讀取最多四段原文及提問。問答紀錄與模型不會寫入 IndexedDB。關閉問答會卸載模型。敏感模式維持停用整合，已開啟的其他分頁請另行關閉。
+
+Retrieval and generation use local data. The explicit pack link opens GitHub without a referrer. The browser verifies the selected archive before running its worker. Chat history and model weights are not added to the library database. Close the Q&A dialog to unload the model.

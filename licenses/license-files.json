@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 17109,
-      "sha256": "c3bd245e7e7b57f5c764ce16487b3c7ace91b3734e99ca72a53d05d9dd61ee7f"
+      "bytes": 17514,
+      "sha256": "c3a02b0bcd04cab21a6f450b9699eec6ffa000480029d6c3ea1b9e985bb9d3b7"
     },
     {
       "path": "fonts/OFL.txt",
@@ -28,8 +28,8 @@
     },
     {
       "path": "knowledge/THIRD_PARTY_NOTICES.md",
-      "bytes": 3716,
-      "sha256": "a5bda6e445f165fd02a4f590aaddd4ce6712e8a6c3c47bf990bb0b89fa442543"
+      "bytes": 4335,
+      "sha256": "3bb995284d00ac8f7ae953b0a92ce2cb93989c768298dc7d0e0ce4841f537306"
     },
     {
       "path": "knowledge/licenses/Pdf4Agent-MIT.txt",
@@ -100,6 +100,116 @@
       "path": "knowledge/licenses/wasm-LICENSE_QCMS.txt",
       "bytes": 1121,
       "sha256": "36d847ae882f6574ebc72f56a4f354e4f104fde4a584373496482e97d52d31bc"
+    },
+    {
+      "path": "knowledge/model-notices/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "knowledge/model-notices/Knowledge4Agent-MIT.txt",
+      "bytes": 1085,
+      "sha256": "a566232ec53e602521d4d350c41cf116f25c870b346f8b68b2c12ee69c15b32f"
+    },
+    {
+      "path": "knowledge/model-notices/Qwen-Apache-2.0.txt",
+      "bytes": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    {
+      "path": "knowledge/model-notices/README.md",
+      "bytes": 2833,
+      "sha256": "3c36a3919be0b92529b664229dd8a90e2c41f4fbd06ef9eb2c7906d7f342149b"
+    },
+    {
+      "path": "knowledge/model-notices/detect-browser.txt",
+      "bytes": 1106,
+      "sha256": "865e4172abe65f4ad1fe3d73fb21d7b9a16588c68597753470b2078bedf3b54a"
+    },
+    {
+      "path": "knowledge/model-notices/emscripten.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "knowledge/model-notices/esbuild-MIT.txt",
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    {
+      "path": "knowledge/model-notices/licenses-LICENSE-jsonhpp.txt",
+      "bytes": 1075,
+      "sha256": "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86"
+    },
+    {
+      "path": "knowledge/model-notices/licenses-LICENSE-shaderc.txt",
+      "bytes": 23737,
+      "sha256": "41441f1c0fbb0da00f21c706a4a7ef1bc1e83327161520d59f7ae75eaef3b256"
+    },
+    {
+      "path": "knowledge/model-notices/llama.cpp.txt",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    {
+      "path": "knowledge/model-notices/llvm.txt",
+      "bytes": 15141,
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+    },
+    {
+      "path": "knowledge/model-notices/musl-COPYRIGHT.txt",
+      "bytes": 6196,
+      "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
+    },
+    {
+      "path": "knowledge/model-notices/sources.json",
+      "bytes": 4526,
+      "sha256": "3fe2de1477d6c170a4cab974c96a209db6b31f0fb5d51f3acb3d374afc3da557"
+    },
+    {
+      "path": "knowledge/model-notices/vendor-cpp-httplib-LICENSE.txt",
+      "bytes": 1075,
+      "sha256": "4b45cbe16d7b71b89ae6127e26e0d90a029198ca5e958ad8e3d0b8bbed364d8b"
+    },
+    {
+      "path": "knowledge/model-notices/vendor-hash-rotate-bits-LICENSE.txt",
+      "bytes": 1088,
+      "sha256": "ca0b44aec101afb6b46f4c39b23369fa06a64fb9c0add37c2689d702156fee55"
+    },
+    {
+      "path": "knowledge/model-notices/vendor-hash-sha256-LICENSE.txt",
+      "bytes": 41,
+      "sha256": "b81d0022ca6367918c67b57e9647d3513ee58809fd4b0ef0b3492f1356bced25"
+    },
+    {
+      "path": "knowledge/model-notices/vendor-hash-xxhash-LICENSE.txt",
+      "bytes": 1389,
+      "sha256": "6ffedbc0f7878612d2b23589f1ff2ab15633e1df7963a5d9fc750ec5500c7e7a"
+    },
+    {
+      "path": "knowledge/model-notices/vendor-miniaudio-miniaudio-license.txt",
+      "bytes": 2604,
+      "sha256": "3a0fd41237bf8341d1e4cdd89a52ff4a96228c4fad26e272840ed0ee03efcaf7"
+    },
+    {
+      "path": "knowledge/model-notices/vendor-sheredom-subprocess-license.txt",
+      "bytes": 1390,
+      "sha256": "0bc26379d10e8dc97d4bab5b007391e3ce25454f080fd0f2b12be4afe238e6df"
+    },
+    {
+      "path": "knowledge/model-notices/vendor-wuffs-LICENSE.txt",
+      "bytes": 11372,
+      "sha256": "f8ac2c75e7f629a87565c80d61ff9fe5aa15cdea0bda997d52a4dc13fdbd19cb"
+    },
+    {
+      "path": "knowledge/model-notices/wasm-feature-detect-LICENSE.txt",
+      "bytes": 11341,
+      "sha256": "bcf29b4fd3ec2cb5f9d40a0866da446f6da62170d2ccedf4aeca9cf9406dd20c"
+    },
+    {
+      "path": "knowledge/model-notices/wllama-MIT.txt",
+      "bytes": 1071,
+      "sha256": "5866e3bd7e3cbd3f7c8bea6efd8a1e7fa7cc8de68c30f428aff7c6584a0fb720"
     },
     {
       "path": "licenses/DEPENDENCY-NOTICES.en.md",

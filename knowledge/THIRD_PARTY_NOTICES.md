@@ -32,3 +32,8 @@ The PDF resources come from the Pdf4Agent portable distribution. It packages the
 | JBIG2 | [PDFium](licenses/wasm-LICENSE_JBIG2.txt) · [PDF.js adapter](licenses/wasm-LICENSE_PDFJS_JBIG2.txt) |
 | qcms | [qcms](licenses/wasm-LICENSE_QCMS.txt) · [PDF.js adapter](licenses/wasm-LICENSE_PDFJS_QCMS.txt) |
 
+## 選用的本機模型 / Optional local generation
+
+[模型離線包的中英文聲明與來源](model-notices/README.md)涵蓋 Qwen2.5 0.5B Instruct（Apache-2.0）、wllama 4.1.0 與 llama.cpp（MIT）及其相依元件。模型與推論程式另行提供，主程式只內含驗證及載入程式與授權文件。
+
+The [optional pack notices](model-notices/README.md) identify the unchanged Qwen GGUF weights, bundled wllama binding, llama.cpp runtime and additional attributions. The app includes a local verifier and loader. The independent model ZIP carries the runtime and weights under their original terms.

@@ -7,7 +7,7 @@
   <meta name="referrer" content="no-referrer">
   <meta name="page-type" content="software">
   <meta name="site-kind" content="software">
-  <meta name="description" content="在本機檢索 PDF、文字與 Markdown 文件，從搜尋結果開啟原始頁面，建立 OCR 校正詞庫。">
+  <meta name="description" content="在本機分類 PDF、文字與 Markdown 文件，找出相似內容、建立 OCR 詞庫，並從文件問答回到原始頁面。">
   <title>我的知識庫 · Knowledge4Agent</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="vendor/theme.css">
@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="app.css">
   <script defer src="vendor/bricks.js"></script>
   <script defer src="knowledge.js"></script>
+  <script defer src="model.js"></script>
   <script defer src="app.js"></script>
 </head>
 <body spellcheck="false" translate="no">
@@ -39,12 +40,14 @@
       <div id="querySlot"></div>
       <div id="method"></div>
       <div id="go"></div>
+      <div id="askSlot"></div>
       <p id="tip"></p>
     </section>
     <section id="collection" aria-labelledby="heading">
       <div class="bar heading">
         <h2 id="heading">所有文件</h2>
         <span id="count"></span>
+        <div id="categorySlot" hidden></div>
         <div id="tools" class="actions"></div>
       </div>
       <div id="activity" hidden></div>
@@ -69,6 +72,43 @@
     </div>
   </footer>
 
+  <template id="relatedPanel">
+    <div class="bar dialog-top">
+      <h2 id="relatedTitle">相似文件</h2>
+      <div id="relatedExit"></div>
+    </div>
+    <p id="relatedSource"></p>
+    <p id="relatedStatus" role="status"></p>
+    <div id="matches"></div>
+  </template>
+  <template id="qaPanel">
+    <div class="bar dialog-top">
+      <h2 id="qaTitle">文件問答</h2>
+      <div id="qaExit"></div>
+    </div>
+    <p id="qaScope"></p>
+    <div id="questionSlot"><label for="question">想從文件查到什麼？</label></div>
+    <div id="qaActions" class="actions"></div>
+    <div id="qaProgress" hidden></div>
+    <p id="qaStatus" role="status" aria-live="polite"></p>
+    <section id="response" aria-labelledby="answerTitle" hidden>
+      <h3 id="answerTitle">本機模型回答</h3>
+      <p id="answerWarning"></p>
+      <p id="answer" dir="auto"></p>
+    </section>
+    <section id="evidence" aria-labelledby="evidenceHeading" hidden>
+      <h3 id="evidenceHeading">原文依據</h3>
+      <p>點選段落可回到文件原頁。</p>
+      <div id="citations"></div>
+    </section>
+    <section id="modelOptions" aria-labelledby="modelTitle">
+      <h3 id="modelTitle">離線模型</h3>
+      <p id="modelNote"></p>
+      <div class="actions" id="modelActions">
+        <a id="modelDownload" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>下載模型 ZIP</a>
+      </div>
+    </section>
+  </template>
   <template id="wordsPanel">
     <div class="bar dialog-top">
       <h2 id="wordsTitle">OCR 校正詞庫</h2>

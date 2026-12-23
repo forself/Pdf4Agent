@@ -15,6 +15,15 @@ const bytes=async file=>{if(!archive.file(file))throw Error('ZIP missing '+file)
 const json=async file=>JSON.parse((await bytes(file)).toString());
 const hash=value=>createHash('sha256').update(value).digest('hex');
 const library=await json('knowledge/SNAPSHOT.json');
+const loader=(await bytes('knowledge/model.js')).toString();
+const modelPin=JSON.parse(loader.match(/^  const pin = (\{.*\});$/m)[1]);
+if (!modelPin.url.endsWith('/v'+library.version+'/Knowledge4Agent-Qwen.zip') ||
+    modelPin.licenses!==hash(await bytes('knowledge/model-notices/sources.json')) ||
+    modelPin.readme!==hash(await bytes('knowledge/model-notices/README.md')) ||
+    Object.keys(archive.files).some(name=>/\.gguf$|Knowledge4Agent-Qwen\.zip$/i.test(name)))throw Error('Offline model pack references');
+for(const [file,info] of Object.entries(await json('knowledge/model-notices/sources.json'))){
+  if(info.sha256!==hash(await bytes('knowledge/model-notices/'+file)))throw Error('Model notice mismatch '+file);
+}
 if(library.sharedPDF!==hash(await bytes('portable/pdfjs.js')))throw Error('Shared PDF runtime mismatch');
 for (const [name,pin] of Object.entries(library.entries)) {
   if(hash(await bytes('knowledge/'+name))!==pin.sha256) throw Error('Knowledge4Agent archive mismatch: '+name);

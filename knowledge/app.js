@@ -82,6 +82,8 @@
     if (busy || !db) return;
     busy = true;
     report = destination;
+    category.setDisabled(true);
+    strategy.setDisabled(true);
     const active = [...document.querySelectorAll('header button:enabled, main button:enabled, dialog[open] button:enabled')];
     active.forEach(el => { el.disabled = true; });
     announce('');
@@ -90,6 +92,8 @@
     finally {
       $('activity').hidden = true;
       active.forEach(el => { el.disabled = false; });
+      category.setDisabled(false);
+      strategy.setDisabled(false);
       busy = false;
       report = 'status';
     }
@@ -112,6 +116,29 @@
     }
   }, 'strategy');
   strategy.selector.setAttribute('aria-label','搜尋方式');
+  const types = new Map();
+  const category = mount('categorySlot','Dropdown',{
+    size:'large', items:[], onChange:() => submit()
+  },'category');
+  category.selector.setAttribute('aria-label','依自動分類篩選文件');
+  const filter = () => category.getValue() || '*';
+  const filteredIds = () => filter() === '*' ? undefined :
+    [...types].filter(([,type]) => type.category === filter()).map(([id]) => id);
+  async function classify() {
+    const selected = filter();
+    const counts = new Map();
+    const assignments = await db.classify();
+    types.clear();
+    for (const assignment of assignments) {
+      types.set(assignment.id,assignment);
+      counts.set(assignment.category, (counts.get(assignment.category) || 0) + 1);
+    }
+    const ordered = [...counts].sort(([,a],[,b]) => b - a);
+    category.setItems([{value:'*',label:'全部分類（' + types.size + '）'},
+      ...ordered.map(([value,count]) => ({value,label:value + '（' + count + '）'}))]);
+    category.setValue(counts.has(selected) ? selected : '*');
+    $('categorySlot').hidden = !types.size;
+  }
   $('tip').textContent = strategyList[0][2];
   button('go','search','搜尋',submit,'primary','search');
   query.input.addEventListener('keydown', event => {
@@ -125,6 +152,7 @@
   const files = picker('tools','files','.pdf,.txt,.md,.markdown',true,add);
   const all = button('tools','all','所有文件',() => run(async () => {
     query.clear();
+    category.setValue('*');
     await list();
   }), 'text','arrow-back');
   const importFiles = button('tools','add','加入文件',() => files.element.click(), 'primary','add-row');
@@ -151,21 +179,40 @@
     }
     element.append(source.slice(end));
   }
+  function rowAction(host, item, data, label, handler, warning = false) {
+    const action = button(host,null,label,handler,'text');
+    if (warning) action.element.classList.add('petition');
+    action.element.dataset[data] = item.id;
+    action.element.setAttribute('aria-label',label + ' · ' + item.title);
+    rowComponents.push(action);
+  }
   function appendRows() {
     const next = Math.min(shown + 30, view.length);
     for (; shown < next; shown++) {
       const item = view[shown];
       const row = document.createElement('div');
-      row.className = 'row';
+      row.className = 'row document';
       const title = hits ? item.title + ' · 第 ' + item.page + ' 頁' : item.title;
       const description = hits ? item.snippet : item.pages + ' 頁　' + new Date(item.created).toLocaleDateString('zh-TW');
-      const snippet = hits ? document.createElement('p') : null;
+      const detail = document.createElement('div');
+      detail.className = 'metadata';
+      const type = types.get(item.id);
+      const label = document.createElement('strong');
+      label.textContent = label.dataset.category = type?.category || '未分類';
+      if (type?.terms.length) label.title = '分類依據　' + type.terms.join('、');
+      const snippet = document.createElement('p');
+      detail.append(label, snippet);
       const card = mount(row,'FeatureCard',{
-        title, description:hits ? '' : description, trailing:snippet, styleMode:'stylesheet', elevated:false,
+        title, trailing:detail, styleMode:'stylesheet', elevated:false,
         onClick:() => openPage(item.id, item.page || 1, item.ranges || [])
       });
       rowComponents.push(card);
       card.element.dataset.result = item.id;
+      const actions = document.createElement('div');
+      actions.className = 'document-actions';
+      row.append(actions);
+      rowAction(actions,item,'ask','提問',() => openQA(item));
+      if (types.size > 1) rowAction(actions,item,'similar','相似文件',() => openRelated(item));
       if (hits) {
         const ranges = item.terms.map(term => {
           const start = description.indexOf(term);
@@ -174,16 +221,14 @@
         card.element.dataset.snippet = '';
         highlight(snippet,description,ranges);
       } else {
-        const remove = button(row,null,'移除',() => run(async () => {
+        snippet.textContent = description;
+        rowAction(actions,item,'remove','移除',() => run(async () => {
           if (!await ask('移除文件？','將從這個知識庫移除「' + item.title + '」及其索引。','移除文件')) return;
           await db.remove(item.id);
+          releaseModel();
           await list();
           announce('已移除文件。');
-        }), 'text');
-        remove.element.classList.add('petition');
-        remove.element.dataset.remove = item.id;
-        remove.element.setAttribute('aria-label','移除 ' + item.title);
-        rowComponents.push(remove);
+        }), true);
       }
       $('results').append(row);
     }
@@ -196,13 +241,13 @@
     view = items;
     shown = 0;
     const empty = !items.length;
-    $('heading').textContent = hits ? '搜尋結果' : '所有文件';
+    $('heading').textContent = hits ? '搜尋結果' : filter() === '*' ? '所有文件' : filter();
     $('count').setAttribute('aria-live','polite');
     $('count').textContent = hits ? (items.length === 50 ? '前 50 筆' : items.length + ' 筆') :
       items.length + ' 份 · ' + items.reduce((sum,row) => sum + row.pages,0) + ' 頁';
     $('empty').hidden = !empty;
     $('emptyTitle').textContent = hits ? '找不到相符的段落' : '把文件拖到這裡';
-    $('emptyNote').textContent = hits ? '試試其他關鍵字，或改用混合搜尋。' :
+    $('emptyNote').textContent = hits ? (filter() !== '*' ? '試試其他關鍵字，或改選全部分類。' : '試試其他關鍵字，或改用混合搜尋。') :
       '可一次加入多份 PDF、TXT 或 Markdown 文件。\n掃描檔請先用 Pdf4Agent 做 OCR 文字辨識。';
     all.element.hidden = !hits || empty;
     importFiles.element.hidden = empty && !hits;
@@ -210,13 +255,21 @@
     switchLibrary.element.hidden = !hits;
     appendRows();
   }
-  async function list() { display(await db.list(),false); }
+  async function list() {
+    await classify();
+    const ids = filteredIds();
+    const items = await db.list();
+    if (!ids) return display(items,false);
+    const selected = new Set(ids);
+    display(items.filter(item => selected.has(item.id)),false);
+  }
   function submit() {
     run(async () => {
       const search = query.input.value.trim();
       if (!search) return list();
       announce('正在搜尋文件…');
-      const results = await db.search(search,{mode:strategy.getValue(),limit:50});
+      await classify();
+      const results = await db.search(search,{mode:strategy.getValue(),limit:50,ids:filteredIds()});
       display(results,true);
       announce('');
     });
@@ -360,6 +413,7 @@
         }
       }
       query.clear();
+      category.setValue('*');
       await list();
       announce(['已加入 ' + imported + ' 份文件。',...errors].join('\n'), errors.length > 0);
     });
@@ -425,6 +479,8 @@
     run(async () => {
       const item = await db.get(id);
       if (!item) {
+        if (qa.element.open) qa.close();
+        if (related.element.open) related.close();
         await list();
         return announce('這份文件已從其他分頁移除。');
       }
@@ -464,6 +520,251 @@
     }
   }
 
+
+  // A single source format for similarity matches and RAG evidence. The only
+  // destinations are documents and offsets supplied by the local index.
+  const matchCards = [], sourceCards = [];
+  const destroyCards = cards => cards.splice(0).forEach(card => card.destroy());
+  function sourceCard(host, data, line, note) {
+    const excerpt = document.createElement('p');
+    excerpt.dir = 'auto';
+    excerpt.textContent = data.snippet;
+    const card = mount(host,'FeatureCard',{
+      title:line + '　' + data.title + ' · 第 ' + data.page + ' 頁',
+      description:note, trailing:excerpt, styleMode:'stylesheet', elevated:false,
+      onClick:() => openPage(data.id, data.page, data.ranges || [])
+    });
+    card.element.dataset.snippet = '';
+    return card;
+  }
+  let matchEpoch = 0;
+  const related = dialog('related',() => {
+    matchEpoch++;
+    destroyCards(matchCards);
+    $('relatedSource').textContent = $('relatedStatus').textContent = '';
+  });
+  async function openRelated(item) {
+    if (busy || related.element.open) return;
+    const epoch = ++matchEpoch;
+    $('relatedSource').textContent = '比對「' + item.title + '」與其他文件';
+    announce('正在比對文字…',false,'relatedStatus');
+    related.showModal();
+    related.element.scrollTop = 0;
+    try {
+      const matches = await db.related(item.id,{limit:10});
+      if (epoch !== matchEpoch || !related.element.open) return;
+      announce(matches.length ? '依文字相似度排序，最多顯示 10 份。文字相同的檔案仍可能有不同圖片或排版。' :
+        '沒有找到足夠相似的文件。',false,'relatedStatus');
+      for (const match of matches) {
+        const identical = match.kind === 'identical';
+        const line = identical ? '文字相同 · 100%' : '相似度 ' + Math.min(99.9,Math.round(match.score * 1000) / 10) + '%';
+        const note = match.terms.length ? '共同詞彙　' + match.terms.slice(0,6).join('、') : '';
+        const card = sourceCard('matches',match,line,note);
+        Object.assign(card.element.dataset,{related:match.id,kind:match.kind,score:String(match.score)});
+        matchCards.push(card);
+      }
+    } catch {
+      if (epoch === matchEpoch) announce('無法比對，請檢查文件是否仍在知識庫。',true,'relatedStatus');
+    }
+  }
+
+  // The pack stays in RAM. Never load or download a model on first visit.
+  const model = globalThis.KnowledgeModel;
+  let qaScope, qaEpoch = 0, qaBusy = false;
+  const qa = dialog('qa',() => {
+    if (qaBusy || privateSession) releaseModel();
+    qaEpoch++;
+    qaBusy = false;
+    qaScope = undefined;
+    question.clear();
+    clearAnswer();
+    $('qaScope').textContent = $('qaStatus').textContent = '';
+  });
+  const question = mount('questionSlot','TextArea',{
+    rows:2, maxLength:128, sizing:'fixed', sizingToggle:false,
+    placeholder:'例如「提前解約要付多少違約金？」'
+  });
+  question.textarea.id = 'question';
+  question.textarea.addEventListener('keydown',event => {
+    if (event.key === 'Enter' && !event.isComposing && (event.ctrlKey || event.metaKey)) {
+      event.preventDefault();
+      answerQuestion();
+    }
+  });
+  question.textarea.addEventListener('input',() => {
+    if (qaBusy) return;
+    clearAnswer();
+    qaIdle();
+  });
+  button('askSlot','ask','文件問答',() => openQA(),'secondary');
+  button('qaActions','askSubmit','本機查詢',answerQuestion,'primary');
+  button('qaActions','qaCancel','停止',() => {
+    if (!qaBusy) return;
+    releaseModel();
+    setQA('cancelled','已停止。需要模型回答時，請重新載入 ZIP。');
+  });
+  const packFile = picker('modelActions','modelPack','.zip',false,([file]) => loadPack(file));
+  button('modelActions','modelLoad','載入模型 ZIP',() => packFile.element.click(),'secondary','upload');
+  button('modelActions','modelUnload','卸載模型',() => {
+    releaseModel();
+    setQA('empty','已卸載模型。仍可查閱原文依據。');
+  });
+  const qaProgress = mount('qaProgress','Progress',{controlOnly:true,max:100,value:0});
+  qaProgress.element.setAttribute('aria-label','本機問答進度');
+  if (model?.url && !privateSession) $('modelDownload').href = model.url;
+  function releaseModel() {
+    qaEpoch++;
+    if (qaBusy || model?.ready) model?.unload();
+    qaBusy = false;
+    clearAnswer();
+  }
+  function clearAnswer() {
+    destroyCards(sourceCards);
+    $('evidence').hidden = $('response').hidden = true;
+    $('answer').textContent = $('answerWarning').textContent = '';
+    $('answerTitle').textContent = '本機模型回答';
+    $('answerWarning').removeAttribute('data-error');
+  }
+  function setQA(state,message) {
+    qaBusy = ['loading','retrieving','generating'].includes(state);
+    $('qaStatus').dataset.state = state;
+    announce(message,state === 'error','qaStatus');
+    $('qaProgress').hidden = !qaBusy;
+    $('qaCancel').hidden = !qaBusy;
+    $('askSubmit').disabled = qaBusy;
+    question.setReadonly(qaBusy);
+    if (qaBusy) qaProgress.element.removeAttribute('value');
+    $('modelLoad').hidden = qaBusy || !!model?.ready || !model;
+    $('modelUnload').hidden = qaBusy || !model?.ready;
+    $('modelDownload').hidden = !model?.url || privateSession || qaBusy || model.ready;
+    $('modelTitle').textContent = model ? model.name + (model.ready ? ' · 已載入' : ' · 選用') : '離線模型';
+    $('modelNote').textContent = !model ? '找不到模型載入工具。請解壓縮完整程式後重開。' :
+      model.ready ? (privateSession ? '關閉問答視窗時會卸載模型。' : '模型只留在本分頁。卸載可釋放記憶體。') :
+      '離線包約 ' + model.size + '。請直接選取原始 ZIP，無須解壓縮。下載與推論可能耗時，記憶體不足的裝置可能無法執行。' +
+      (privateSession ? '敏感模式下請使用預先下載的離線包。' : '');
+  }
+  function qaIdle() {
+    if (model?.ready) setQA('ready','模型已就緒。回答前會先檢索相關段落。');
+    else setQA('empty','可先查看原文依據。載入離線模型後可產生回答。');
+  }
+  function openQA(item) {
+    if (!db || busy || qa.element.open) return;
+    qaScope = item ? {id:item.id} : {ids:filteredIds()};
+    const name = item ? '「' + item.title + '」' : filter() === '*' ? '全部文件' : filter();
+    $('qaScope').textContent = '提問範圍　' + name;
+    clearAnswer();
+    question.setValue(query.input.value.trim());
+    qaIdle();
+    qa.showModal();
+    qa.element.scrollTop = 0;
+    question.focus();
+  }
+  function updateQA(epoch) {
+    return ({phase,percent}) => {
+      if (epoch !== qaEpoch || !qaBusy) return;
+      const amount = Math.max(0,Math.min(100,Math.round(percent) || 0));
+      if (amount) qaProgress.setValue(amount);
+      $('qaStatus').textContent = phase + (amount ? '　' + amount + '%' : '…');
+    };
+  }
+  async function loadPack(file) {
+    if (!model || qaBusy || !qa.element.open || !file) return;
+    const epoch = ++qaEpoch;
+    clearAnswer();
+    setQA('loading','正在核對模型離線包…');
+    $('qaCancel').focus();
+    try {
+      await model.load(file,{onProgress:updateQA(epoch)});
+      if (epoch !== qaEpoch) return;
+      if (!model.ready) throw Error('Model unavailable');
+      qaIdle();
+      question.focus();
+    } catch (error) {
+      if (epoch !== qaEpoch) return;
+      releaseModel();
+      if (error.name === 'AbortError') setQA('cancelled','已停止載入。');
+      else setQA('error',error instanceof Error && !(error instanceof DOMException) && /[\u4e00-\u9fff]/.test(error.message) ?
+        error.message : '載入失敗。請確認使用完整的模型 ZIP，並檢查裝置記憶體是否足夠。');
+    }
+  }
+  function cite(sources) {
+    for (const [index,source] of sources.entries()) {
+      const card = sourceCard('citations',source,'[' + (index + 1) + ']','');
+      card.element.dataset.citation = String(index + 1);
+      sourceCards.push(card);
+    }
+    $('evidence').hidden = !sources.length;
+  }
+  function answerWarning(answer,sources) {
+    answer = answer.normalize('NFKC');
+    if (/[資资]料不足|[無无]法(?:判[斷断]|確[認认]|回答)|insufficient|not enough information/i.test(answer))
+      return '模型無法從相關段落確認答案。請查看原文，或補充文件後再試。';
+    const refs = [...answer.matchAll(/\[(\d+)\]/g)];
+    const numbers = value => value.normalize('NFKC').replace(/(\d),(?=\d{3}(?:\D|$))/g,'$1').match(/\d+(?:\.\d+)?/g) || [];
+    const used = refs.length ? refs.map(ref => sources[Number(ref[1]) - 1]).filter(Boolean) : sources;
+    const facts = new Set(used.flatMap(source => numbers(source.snippet)));
+    if (refs.some(ref => +ref[1] < 1 || +ref[1] > sources.length) ||
+        numbers(answer.replace(/\[\d+\]/g,'')).some(n => !facts.has(n))) {
+      return '回答有未能對應原文的數字或引註，請以文件內容為準。';
+    }
+    return '';
+  }
+  async function answerQuestion() {
+    if (!qa.element.open || qaBusy) return;
+    clearAnswer();
+    const value = question.getValue().trim();
+    if (!value) {
+      setQA('error','請先輸入問題。');
+      return question.focus();
+    }
+    const epoch = ++qaEpoch;
+    setQA('retrieving','正在查找相關段落…');
+    $('qaCancel').focus();
+    let evidence;
+    try {
+      evidence = await db.retrieve(value,{...qaScope,limit:4});
+      if (epoch !== qaEpoch || !qa.element.open) return;
+      const {sources,system,prompt} = evidence;
+      if (!sources.length) return setQA('unsupported',types.size ?
+        '文件中找不到足夠的依據。請換個說法或加入相關文件。' : '目前沒有文件。請先關閉問答並加入文件。');
+      if (!model?.ready) {
+        cite(sources);
+        return setQA('evidence','找到 ' + sources.length + ' 段原文。需要整理成回答時，請載入離線模型後再提問。');
+      }
+      setQA('generating','本機模型正在閱讀 ' + sources.length + ' 段原文…');
+      const result = await model.generate({system,prompt},{
+        onProgress:updateQA(epoch),
+        onToken:partial => {
+          if (epoch !== qaEpoch || !qaBusy) return;
+          $('qaStatus').textContent = '正在產生回答，已寫入 ' + partial.length + ' 個字…';
+        }
+      });
+      if (epoch !== qaEpoch || !qa.element.open) return;
+      if (!result?.trim()) throw Error('Empty result');
+      $('answer').textContent = result.trim();
+      const warning = answerWarning(result,sources);
+      if (warning) {
+        $('answerTitle').textContent = '模型回覆待查證';
+        $('answerWarning').dataset.error = 'true';
+      }
+      $('answerWarning').textContent = warning || '模型可能誤讀文件。請點選下方原文核對內容與引註。';
+      $('response').hidden = false;
+      cite(sources);
+      setQA('answered','本次檢索找到 ' + sources.length + ' 段原文。');
+    } catch (error) {
+      if (epoch !== qaEpoch) return;
+      releaseModel();
+      if (error.name === 'AbortError') return setQA('cancelled','已停止。');
+      if (evidence?.sources.length) {
+        cite(evidence.sources);
+        setQA('error','模型無法完成回答。請查看下方原文，或重新載入離線模型。');
+      } else setQA('error','檢索失敗，請檢查文件是否仍在知識庫。');
+    }
+  }
+  addEventListener('pagehide',() => {
+    if (qa.element.open) qa.close();
+    releaseModel();
+  });
 
   const fromText = '辨識錯字', toText = '正確文字';
   const words = dialog('words', clearWords);
@@ -561,6 +862,8 @@
     }
     clearWords();
     query.clear();
+    category.setValue('*');
+    releaseModel();
     await list();
     transfer.close();
     announce('已還原知識庫。',false,'status');
@@ -577,6 +880,8 @@
     }
     db?.close();
     db = next;
+    category.setValue('*');
+    releaseModel();
     query.clear();
     clearWords();
     if (mode) mode.destroy();
