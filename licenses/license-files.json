@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 17514,
-      "sha256": "c3a02b0bcd04cab21a6f450b9699eec6ffa000480029d6c3ea1b9e985bb9d3b7"
+      "bytes": 18058,
+      "sha256": "241c8d4b38610d09b33d2c73a5d7e271562741241bb52e47703641385aeae950"
     },
     {
       "path": "fonts/OFL.txt",
@@ -28,8 +28,8 @@
     },
     {
       "path": "knowledge/THIRD_PARTY_NOTICES.md",
-      "bytes": 4335,
-      "sha256": "3bb995284d00ac8f7ae953b0a92ce2cb93989c768298dc7d0e0ce4841f537306"
+      "bytes": 5277,
+      "sha256": "2f5325c353bec560abd8d971eeeef69a14a242ee6db62c9bb964d54695bd205d"
     },
     {
       "path": "knowledge/licenses/Pdf4Agent-MIT.txt",
@@ -208,6 +208,176 @@
     },
     {
       "path": "knowledge/model-notices/wllama-MIT.txt",
+      "bytes": 1071,
+      "sha256": "5866e3bd7e3cbd3f7c8bea6efd8a1e7fa7cc8de68c30f428aff7c6584a0fb720"
+    },
+    {
+      "path": "knowledge/models/LICENSE",
+      "bytes": 1081,
+      "sha256": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68"
+    },
+    {
+      "path": "knowledge/models/SNAPSHOT.json",
+      "bytes": 4090,
+      "sha256": "2e75a3f02d135a53b993b1e053313099a4d2ec658c129640fc001ea7c187fcb9"
+    },
+    {
+      "path": "knowledge/models/THIRD_PARTY_NOTICES.md",
+      "bytes": 2086,
+      "sha256": "582f8342563ae2ad5f5386aa327bcf2ed54ffa96e3edaebe66cb0413e3c63ec5"
+    },
+    {
+      "path": "knowledge/models/model-notices/Apache-2.0.txt",
+      "bytes": 11358,
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+    },
+    {
+      "path": "knowledge/models/model-notices/Knowledge4Agent-MIT.txt",
+      "bytes": 1085,
+      "sha256": "a566232ec53e602521d4d350c41cf116f25c870b346f8b68b2c12ee69c15b32f"
+    },
+    {
+      "path": "knowledge/models/model-notices/Model4Agent-MIT.txt",
+      "bytes": 1081,
+      "sha256": "0bd7e360e2842cb011e611335d730c6a147a5f843a1135b4630993bbe9645c68"
+    },
+    {
+      "path": "knowledge/models/model-notices/Pdf4Agent-MIT.txt",
+      "bytes": 1079,
+      "sha256": "3ccc41794daadd295bf2d90dbd76e73a4216fd76408f9f8a4201e152c6a04df3"
+    },
+    {
+      "path": "knowledge/models/model-notices/Qwen-Apache-2.0.txt",
+      "bytes": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    {
+      "path": "knowledge/models/model-notices/Qwen-original.md",
+      "bytes": 2833,
+      "sha256": "3c36a3919be0b92529b664229dd8a90e2c41f4fbd06ef9eb2c7906d7f342149b"
+    },
+    {
+      "path": "knowledge/models/model-notices/README.md",
+      "bytes": 4068,
+      "sha256": "8b4c8c3cda29b4f261c085f4ab34cee4d0b9350003d29b20a556800d4933a985"
+    },
+    {
+      "path": "knowledge/models/model-notices/detect-browser.txt",
+      "bytes": 1106,
+      "sha256": "865e4172abe65f4ad1fe3d73fb21d7b9a16588c68597753470b2078bedf3b54a"
+    },
+    {
+      "path": "knowledge/models/model-notices/emscripten.txt",
+      "bytes": 5093,
+      "sha256": "620a78084fc7ca97c0b5dea9abf891f3ffcadfdbf305276f099c9c4e12fc1d86"
+    },
+    {
+      "path": "knowledge/models/model-notices/esbuild-MIT.txt",
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    {
+      "path": "knowledge/models/model-notices/licenses-LICENSE-jsonhpp.txt",
+      "bytes": 1075,
+      "sha256": "c0d068392ea65358b798b8c165103560f06e9e3b38c4ab4e2d8810a7b931af86"
+    },
+    {
+      "path": "knowledge/models/model-notices/licenses-LICENSE-shaderc.txt",
+      "bytes": 23737,
+      "sha256": "41441f1c0fbb0da00f21c706a4a7ef1bc1e83327161520d59f7ae75eaef3b256"
+    },
+    {
+      "path": "knowledge/models/model-notices/llama.cpp.txt",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    },
+    {
+      "path": "knowledge/models/model-notices/llvm.txt",
+      "bytes": 15141,
+      "sha256": "8d85c1057d742e597985c7d4e6320b015a9139385cff4cbae06ffc0ebe89afee"
+    },
+    {
+      "path": "knowledge/models/model-notices/musl-COPYRIGHT.txt",
+      "bytes": 6196,
+      "sha256": "b870108ec5e7790e9f9919064f1b9421d62d5f9b0e6c230c6adf7ea2da62e97b"
+    },
+    {
+      "path": "knowledge/models/model-notices/origins.json",
+      "bytes": 1710,
+      "sha256": "7a50912a55efbf0a6ede25f3b32d21060997bedb026233108a4ba5eecff38a22"
+    },
+    {
+      "path": "knowledge/models/model-notices/ort-MIT.txt",
+      "bytes": 1073,
+      "sha256": "2f07c72751aed99790b8a4869cf2311df85a860b22ded05fa22803587a48922c"
+    },
+    {
+      "path": "knowledge/models/model-notices/ort-ThirdPartyNotices.txt",
+      "bytes": 338088,
+      "sha256": "143764b952fdb1a7c69ce653bfba74a7744d6a8a573bfb73e235fba356c83de3"
+    },
+    {
+      "path": "knowledge/models/model-notices/qwen15.txt",
+      "bytes": 11343,
+      "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+    },
+    {
+      "path": "knowledge/models/model-notices/sources.json",
+      "bytes": 4526,
+      "sha256": "3fe2de1477d6c170a4cab974c96a209db6b31f0fb5d51f3acb3d374afc3da557"
+    },
+    {
+      "path": "knowledge/models/model-notices/tokenizers.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "knowledge/models/model-notices/unicode.txt",
+      "bytes": 1995,
+      "sha256": "e7a93b009565cfce55919a381437ac4db883e9da2126fa28b91d12732bc53d96"
+    },
+    {
+      "path": "knowledge/models/model-notices/vendor-cpp-httplib-LICENSE.txt",
+      "bytes": 1075,
+      "sha256": "4b45cbe16d7b71b89ae6127e26e0d90a029198ca5e958ad8e3d0b8bbed364d8b"
+    },
+    {
+      "path": "knowledge/models/model-notices/vendor-hash-rotate-bits-LICENSE.txt",
+      "bytes": 1088,
+      "sha256": "ca0b44aec101afb6b46f4c39b23369fa06a64fb9c0add37c2689d702156fee55"
+    },
+    {
+      "path": "knowledge/models/model-notices/vendor-hash-sha256-LICENSE.txt",
+      "bytes": 41,
+      "sha256": "b81d0022ca6367918c67b57e9647d3513ee58809fd4b0ef0b3492f1356bced25"
+    },
+    {
+      "path": "knowledge/models/model-notices/vendor-hash-xxhash-LICENSE.txt",
+      "bytes": 1389,
+      "sha256": "6ffedbc0f7878612d2b23589f1ff2ab15633e1df7963a5d9fc750ec5500c7e7a"
+    },
+    {
+      "path": "knowledge/models/model-notices/vendor-miniaudio-miniaudio-license.txt",
+      "bytes": 2604,
+      "sha256": "3a0fd41237bf8341d1e4cdd89a52ff4a96228c4fad26e272840ed0ee03efcaf7"
+    },
+    {
+      "path": "knowledge/models/model-notices/vendor-sheredom-subprocess-license.txt",
+      "bytes": 1390,
+      "sha256": "0bc26379d10e8dc97d4bab5b007391e3ce25454f080fd0f2b12be4afe238e6df"
+    },
+    {
+      "path": "knowledge/models/model-notices/vendor-wuffs-LICENSE.txt",
+      "bytes": 11372,
+      "sha256": "f8ac2c75e7f629a87565c80d61ff9fe5aa15cdea0bda997d52a4dc13fdbd19cb"
+    },
+    {
+      "path": "knowledge/models/model-notices/wasm-feature-detect-LICENSE.txt",
+      "bytes": 11341,
+      "sha256": "bcf29b4fd3ec2cb5f9d40a0866da446f6da62170d2ccedf4aeca9cf9406dd20c"
+    },
+    {
+      "path": "knowledge/models/model-notices/wllama-MIT.txt",
       "bytes": 1071,
       "sha256": "5866e3bd7e3cbd3f7c8bea6efd8a1e7fa7cc8de68c30f428aff7c6584a0fb720"
     },

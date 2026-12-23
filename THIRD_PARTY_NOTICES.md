@@ -136,12 +136,14 @@ GLM-OCR 模型與 ONNX 轉換版採 MIT。選用包保留模型卡、執行環�
 
 The optional GLM-OCR pack includes the original model cards, runtime notices and corresponding MPL-2.0 source. The English guide identifies each component's terms and locates the source inside the offline ZIP. [English license notices](licenses/glm-pack/README.en.md)
 
-### Knowledge4Agent 1.1.0
+### Knowledge4Agent 1.2.0
 
 內含 [Knowledge4Agent](https://github.com/forself/Knowledge4Agent) 的 [MIT 授權](knowledge/LICENSE)、[中英文第三方聲明](knowledge/THIRD_PARTY_NOTICES.md)及附帶授權原文。整合頁面共用 Pdf4Agent 的 PDF.js。
 
 The embedded Knowledge4Agent application retains its MIT copyright notice and third-party license texts. The integrated page uses the shared PDF.js file. See the [snapshot](knowledge/SNAPSHOT.json) for exact hashes.
 
-可選的 [Qwen 模型包與本機執行引擎聲明](knowledge/model-notices/README.md)及其上游授權均已保留。模型包另行提供。
+### Model4Agent 1.0.0
 
-The optional model pack retains [its own terms and notices](knowledge/model-notices/README.md). The main application includes the verified loader, license texts and source references. The Qwen weights, wllama binding and WebAssembly binary ship separately.
+「文件問答」內含 [Model4Agent](https://github.com/forself/Model4Agent) 的模型清單、管理介面及驗證程式。請保留 [MIT 授權](knowledge/models/LICENSE)、[第三方聲明](knowledge/models/THIRD_PARTY_NOTICES.md)、[模型與執行環境的中英文通知](knowledge/models/model-notices/README.md)及各項授權原文。原有 [Qwen 0.5B 離線包通知](knowledge/model-notices/README.md)仍適用於該版本。
+
+Document Q&A includes the [Model4Agent catalogue, panel and verifier](knowledge/models/SNAPSHOT.json). Keep the [MIT license](knowledge/models/LICENSE), [third-party notices](knowledge/models/THIRD_PARTY_NOTICES.md), [bilingual guide and license texts](knowledge/models/model-notices/README.md). Model weights and inference engines for these optional packs ship separately and retain their own terms. See also the [original Qwen 0.5B pack notices](knowledge/model-notices/README.md).

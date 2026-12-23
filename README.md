@@ -4,17 +4,23 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 41 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
-## v1.28.0 自動分類、相似文件與本地問答 / Local document intelligence
+## v1.29.0 文件問答與模型管理 / Model selection for document Q&A
 
-「文件知識庫」內含 [Knowledge4Agent 1.1.0](https://github.com/forself/Knowledge4Agent/releases/tag/v1.1.0) 與 Bricks4Agent 公開元件。先完成 OCR 並確認「將 OCR 存入知識庫」，或在知識庫中直接選擇 PDF、TXT、Markdown。
+「文件知識庫」內含 [Knowledge4Agent 1.2.0](https://github.com/forself/Knowledge4Agent/releases/tag/v1.2.0) 與 [Model4Agent 1.0.0](https://github.com/forself/Model4Agent/releases/tag/v1.0.0)，介面使用 Bricks4Agent 公開元件。兩者均隨主程式提供。**只需解壓 Pdf4Agent.zip，模型 ZIP 請保留原檔。**
 
-- 自動分類依中、英、日文內容的詞彙分數選擇主要類別。可選擇類別篩選，缺乏線索的文件列為未分類。
-- 在每份文件旁查看相似項目和共同詞。文字相同依正規化後的內容判斷，圖像和檔案仍可能不同。這項功能不會自動刪除任何文件。
-- 用「文件問答」向全部文件、目前類別或單一文件提問。無模型時先看相關段落，點來源可回到原始頁碼。
-- 如需本機生成回答，請另下載 [Qwen2.5 0.5B Instruct 離線包，478.5 MiB](https://github.com/forself/Knowledge4Agent/releases/download/v1.1.0/Knowledge4Agent-Qwen.zip)，保留模型 ZIP 原檔，在問答視窗按「載入模型 ZIP」。兩個專案共用同一份檔案。下載與推論耗時，需要支援 WebAssembly SIMD 的瀏覽器及充足記憶體。關閉問答或卸載後釋放模型。
-- 使用前可核對[模型雜湊](https://github.com/forself/Knowledge4Agent/releases/download/v1.1.0/Knowledge4Agent-Qwen.zip.sha256)。請保留[中英文授權及來源](knowledge/model-notices/README.md)。網站快取與主程式 ZIP 不會下載或封裝權重。小模型會誤讀數字及條款，請點開原文核對。掃描文件的反白位置以 OCR 文字稿為準。
+1. 開啟 `index.html`，進入「文件知識庫」加入 PDF、TXT 或 Markdown。掃描件可先在工具箱做 OCR，確認「將 OCR 存入知識庫」。掃描頁的反白位置以 OCR 文字稿為準。
+2. 進入「文件問答」，在下方模型管理中心選擇所需的模型，查閱容量、裝置需求及授權後自行下載。已備妥 ZIP 時可斷網操作，直接選檔載入。原有 [Qwen2.5 0.5B 模型包](https://github.com/forself/Knowledge4Agent/releases/download/v1.1.0/Knowledge4Agent-Qwen.zip)可沿用。
+3. 可針對全部文件、指定分類或單一文件提問。點選來源回到原始頁面，核對金額、日期及條款。模型可能漏掉段落或誤解原文。未載入模型仍可做字詞檢索、分類、相似文件比對及原文問答。
 
-Open **Library** for local classification, related documents and scoped Q&A. Retrieval is available without a model. The optional Qwen pack is shared with Knowledge4Agent. Extract the app only, then select the intact model ZIP in the Q&A dialog. Desktop browsers can run it directly from index.html without a server. Generation runs locally on CPU and may be slow or fail on low-memory devices. Check cited pages before relying on the answer.
+| 自選用途 | 功能 |
+|---|---|
+| 語言模型（LLM） | 根據引用段落生成回答。 |
+| 語意向量（Embedding） | 比較問題與候選原文的語意，找到措辭不同的相關段落。 |
+| 重新排序（Reranker） | 比較問題和候選段落，調整來源順序。 |
+
+每種用途可分別載入一個模型。模型只在目前分頁使用，可手動卸載。網站快取與主程式 ZIP 不含這些選配模型或推論引擎。下載及推論需要時間、足夠記憶體與支援 WebAssembly SIMD 的瀏覽器，手機可能無法載入大型模型。檢索模型只比較有限的候選原文，請盡量縮小文件範圍。一般搜尋、分類與相似文件比對維持原本的字詞分析。敏感文件模式停用工具箱的知識庫入口。詳見[中英文授權及來源](knowledge/models/model-notices/README.md)。
+
+Open **Library** and select document Q&A to choose an optional language model, embedding model or reranker. Extract the app and select each model ZIP intact, even when offline. The app and site cache exclude these weights and inference engines. Models can use substantial CPU and memory. Retrieval compares a limited set of passages. Check citations before relying on generated answers. The toolbox disables the library entry in sensitive mode.
 
 ## v1.27.0 文件知識庫 / Local document library
 
@@ -24,10 +30,11 @@ Open **Library** for local classification, related documents and scoped Q&A. Ret
 2. 文字 PDF 可直接搜尋。掃描檔請先執行「OCR 文字辨識」，檢查預覽後按「將 OCR 存入知識庫」並確認。點選搜尋結果可回到原頁。原圖沒有字元座標時，以頁面下方的辨識文字反白為準。
 3. 在知識庫中確認 OCR 替換規則後，從手寫 OCR 個人詞庫按「從知識庫加入」核對相容項目。也可以逐筆送出已確認的規則。不自動套用衝突、不同長度或帶有前後文條件的詞條。
 4. 全文檢索適合原句。向量搜尋使用稀疏 TF-IDF 與內建多語近義詞，混合搜尋會合併兩種排名。檢索本身不需要下載模型。
+5. 自動分類依中、英、日文內容的詞彙分數選擇主要類別，缺乏線索的文件列為未分類。可在每份文件旁查看相似項目和共同詞。文字相同依正規化後的內容判斷，圖像與檔案仍可能不同。程式不會自動刪除文件。
 
 **隱私**　瀏覽器保存的內容是明文。敏感文件模式停用知識庫與匯入、匯出。瀏覽器對本機檔案的儲存範圍可能不同，切換裝置或網址請用加密備份移轉。詳見[知識庫說明](https://github.com/forself/Knowledge4Agent#readme)及[版本與來源](knowledge/SNAPSHOT.json)。
 
-Open **Library** to search PDF, text or Markdown locally. Choose persistent storage before adding files, or stay in a transient session. OCR results and compatible corrections are copied only on confirmation. Backup passwords protect exported files only. The desktop offline entry is still `index.html`. The integrated library uses the same pinned engine and Bricks controls as the [standalone release](https://github.com/forself/Knowledge4Agent/releases/tag/v1.1.0).
+Open **Library** to search PDF, text or Markdown locally. Choose persistent storage before adding files, or stay in a transient session. OCR results and compatible corrections are copied only on confirmation. Backup passwords protect exported files only. The desktop offline entry is still `index.html`. The integrated library uses the same pinned engine and Bricks controls as the [standalone release](https://github.com/forself/Knowledge4Agent/releases/tag/v1.2.0).
 
 ## v1.27.0 網站離線快取 / Verified offline cache
 
@@ -50,7 +57,7 @@ Search filters the catalogue as you type. Press Enter or select **Results** to o
 - **找工具**　搜尋工具名稱、格式或 API ID。在搜尋結果上方切換分類，右側可選卡片或清單。返回工具箱時保留篩選條件、捲動位置與焦點。
 - **處理文件**　桌面並排顯示預覽和設定。手機加入檔案後，使用快速導覽切換檔案、預覽、設定和下載區。選取檔案後才會出現需要檔案的操作。
 - **進階工具**　搜尋框下方可建立流程、擷取表單、管理詞庫或翻譯文件。敏感文件模式會隱藏詞庫和離線包下載。
-- **斷網使用**　下載並完整解壓 [v1.28.0 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.28.0/Pdf4Agent.zip)，直接開啟 `index.html`。翻譯、手寫等選用模型請另行預先下載。手機需使用可存取同一目錄資源的瀏覽器，系統檔案預覽器可能只開啟單一 HTML。
+- **斷網使用**　下載並完整解壓 [v1.29.0 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.29.0/Pdf4Agent.zip)，直接開啟 `index.html`。翻譯、手寫等選用模型請另行預先下載。手機需使用可存取同一目錄資源的瀏覽器，系統檔案預覽器可能只開啟單一 HTML。
 
 Switch between grid and list views, search by tool or format, then return to the same filtered list. The desktop editor places settings beside the preview. The mobile section links move keyboard focus as well as the viewport. Extract the entire ZIP before opening `index.html`. Keep optional language and handwriting packs locally for offline use.
 
@@ -88,7 +95,7 @@ The default Tier 3 includes all 41 tools, optional model support, translation an
 
 優先移除所選物件在該頁的繪製指令。手動框選或無法安全分離時，受影響頁面的原內容會轉為影像，原有文字不再可搜尋或選取。新增的文字仍可搜尋。原字型、粗細與圖層次序可能改變，請核對重疊處。這是編輯功能，涉及機密資料請使用「永久遮蔽」。本次區塊操作在網頁編輯器提供，既有 `edit` API 和 MCP 仍用於新增內容。
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.28.0/Pdf4Agent.zip)，斷網開啟 `index.html` 即可使用。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.29.0/Pdf4Agent.zip)，斷網開啟 `index.html` 即可使用。
 
 Open **Edit PDF → Edit existing blocks**. Select a text or image outline, edit its contents, move or resize the box and choose **Apply change**. You can switch between text and images, remove an object, undo, redo or restore a single change. Hide outlines to check the actual PDF before downloading. Switching to **Add content** shows a separate overlay preview. Return to the block editor to export block changes.
 
@@ -100,7 +107,7 @@ For a scan, drag **Select area** across the content to replace and choose the fi
 2. 確認圖片上的頁碼與分割線。拖曳或輸入像素調整位置，點頁碼預覽，最後產生 PDF。「復原」可一次撤回剛加入的整組線。
 3. 多張圖請逐張偵測。再次偵測會保留已調整的位置、手動畫的線及出頁順序。想重新開始，可以先按「清除分割線」。
 
-適合長截圖、並排文件與間隔對齊的多頁圖片。分割線放在間隔中間，原圖像素會保留，頁邊可能包含部分間隔。找不到明顯間隔時請手動加線。每張最多分成 100 頁。解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.28.0/Pdf4Agent.zip) 後可斷網開啟 `index.html`，不需模型包。
+適合長截圖、並排文件與間隔對齊的多頁圖片。分割線放在間隔中間，原圖像素會保留，頁邊可能包含部分間隔。找不到明顯間隔時請手動加線。每張最多分成 100 頁。解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.29.0/Pdf4Agent.zip) 後可斷網開啟 `index.html`，不需模型包。
 
 In **Images to PDF**, enable **Split images into pages** and choose **Detect page gaps** for the current image. Review the page numbers, drag a guide or enter its pixel position, then tap a number to preview. Undo removes the last set of added guides in one step. Detect again to fill missing gaps without moving existing guides. Clear lines first for a fresh start.
 
@@ -108,7 +115,7 @@ Detection runs locally, including offline. It works best with straight gaps that
 
 ## v1.21 一張圖片分成多頁 / Split one image into multiple PDF pages
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.28.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。可直接斷網操作。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.29.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。可直接斷網操作。
 
 1. 選「圖片轉 PDF」，加入 PNG 或 JPG，勾選「一張圖片分成多頁」。未勾選時保留每張圖片一頁。
 2. **長截圖**選「水平線」，在每個換頁處點一下。**書本跨頁**選「垂直線」，點在書脊或按「對半分」。一條水平線加一條垂直線會分成四頁。
@@ -119,7 +126,7 @@ Open **Images to PDF**, add a PNG or JPEG and enable **Split images into pages**
 
 ## v1.20 專案密碼、自動儲存與復原 / Project passwords, autosave and recovery
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.28.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。開啟或復原專案不需要 Node.js，也不用重新下載模型。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.29.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。開啟或復原專案不需要 Node.js，也不用重新下載模型。
 
 1. **加密與開啟**　按「設定密碼」，輸入兩次至少 8 個字元的密碼。按「套用密碼」後，再按「儲存 .p4a」下載加密檔。開啟時輸入密碼，後續儲存會沿用加密。舊版未加密的 .p4a 仍可使用。
 2. **自動儲存**　一般模式下，勾選「自動儲存」才會在此瀏覽器保留副本。需要保密時請先設定密碼。等到顯示「已存於本機」再離開。取消勾選會刪除目前副本。
@@ -134,7 +141,7 @@ Enable **Autosave** for a local recovery copy, encrypted if the project is prote
 
 ## v1.19 可攜式翻譯專案、術語庫與翻譯記憶 / Portable projects, glossary and translation memory
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.28.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.29.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
 
 1. **帶走進度**　按「儲存 .p4a」下載專案。純文字草稿尚未翻譯也能存。PDF 預覽中請先套用或取消目前修改。到另一台裝置按「開啟專案」即可回到儲存的頁面。若已有工作，會先讓你選擇是否取代。
 2. **記住已確認的句子**　在文件編輯頁按「記住這組譯文」，或在 PDF 預覽勾選「套用時記住這組譯文」。遇到同方向、完整原文相同的區塊，可從建議採用。也可在「術語與記憶」按「比對全文件記憶」，一次預覽多組已確認譯文。
@@ -149,7 +156,7 @@ Protect your project as needed. It may include the original PDF, previous wordin
 
 ## v1.18 翻譯透視鏡與品質檢查 / Translation lens and quality review
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.28.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.29.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
 
 - **隨手核對**　滑鼠停留、鍵盤移到區塊或手指長按，可查看原稿局部、辨識文字與譯文。點一下即可編輯。
 - **翻譯透視鏡**　切換「原稿」、「譯文」、「辨識文字」或「滑動對照」。拖動分隔線，或選取滑桿後用方向鍵調整原稿比例。左側顯示原稿，右側顯示譯文。
@@ -162,7 +169,7 @@ In **Document translation**, enable **Keep PDF layout** and preview your transla
 
 ## v1.17 直接在預覽中校對 / Edit translations in the PDF preview
 
-下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.28.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
+下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.29.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
 
 1. **修改譯文**　點選頁面上的文字方框，直接改譯文。若原文有錯，可按「重新 OCR」或手動校對，再按「翻譯此區」。
 2. **補上漏讀文字**　按「框選 OCR」，在沒有既有方框的地方拖曳圈住文字。即使先前關閉整頁 OCR，也會讀取原始 PDF 的這一區。檢查辨識文字後翻譯或直接輸入譯文。與既有區塊重疊時，請點選既有區塊重試。
@@ -188,7 +195,7 @@ Select **Keep PDF layout** before opening a PDF or switch after translation. Rev
 
 ## v1.15 離線翻譯 / Offline translation
 
-1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.28.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
+1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.29.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
 2. 用近期 Chrome 或 Edge 開啟 `index.html`，選「PDF 與文字翻譯」，設定原文與譯文語言，再選取翻譯包。可貼上文字或讀入一份 PDF。已有 OCR 預覽時，直接選「翻譯辨識結果」。先校閱原文，尤其是掃描頁。
 3. 按「開始翻譯」。繁中 ↔ 英文、日文 ↔ 英文直接翻譯。繁中 ↔ 日文先翻成英文，再翻到目標語言。兩段依序執行，時間較長，展開「英文中介文字」可逐頁核對。
 4. 校對譯文後可複製、下載 TXT 或 JSON，或預覽並下載 PDF。PDF 與 TXT 可選擇是否附原文。預設的 PDF 會重新排版，並依語言嵌入 Noto Sans TC、JP 的字形。JSON 固定收錄原文、譯文與適用的中介文字。關閉視窗會結束本次作業。

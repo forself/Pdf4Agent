@@ -724,7 +724,64 @@
     };
   }
 
-  async function grounded(index, question, limit, ids, checkOpen) {
+  // Use the selected document scope before invoking either model. Both signals
+  // are optional. Only concrete page excerpts can enter the LLM prompt.
+  async function scorePassages(pool, question, models, mode, checkOpen, onProgress) {
+    const texts = pool.map(hit => hit.source.snippet);
+    const options = {onProgress};
+    let similarity, logits;
+    if (mode.embedding) {
+      const vectors = await models.embed([question, ...texts], options);
+      checkOpen();
+      check(Array.isArray(vectors) && vectors.length === texts.length + 1);
+      const [q,...docs] = vectors;
+      const norm = v => {
+        check(Array.isArray(v) && v.length === q.length && v.length && v.every(Number.isFinite));
+        const n = Math.sqrt(v.reduce((sum,x) => sum + x*x,0));
+        check(n > 0 && Number.isFinite(n));
+        return n;
+      };
+      const scale = norm(q);
+      similarity = docs.map(v => {
+        const denominator = scale * norm(v);
+        const dot = v.reduce((sum,x,j) => sum + x*q[j],0);
+        return Math.max(0,Math.min(1,dot / denominator));
+      });
+    }
+    if (mode.reranker) {
+      logits = await models.rank(question, texts, options);
+      checkOpen();
+      check(Array.isArray(logits) && logits.length === texts.length && logits.every(Number.isFinite));
+    }
+    // Keep reliable term matches. For weaker matches require a high cosine
+    // similarity or a confident cross-encoder logit; combine both when available.
+    const results = [];
+    pool.forEach(({source,weak},i) => {
+      const cosine = similarity?.[i];
+      const logit = logits?.[i];
+      if (weak) {
+        if (similarity && cosine < 0.48) return;
+        if (logits && logit < (similarity ? -2 : 0)) return;
+      }
+      const signals = [source.score];
+      if (similarity) signals.push(cosine);
+      if (logits) signals.push(1 / (1 + Math.exp(-logit / 2)));
+      source.score = signals.reduce((sum,v) => sum + v,0) / signals.length;
+      results.push(source);
+    });
+    return results.sort((a,b) => b.score - a.score);
+  }
+
+  function semanticExcerpt({row,score}, size) {
+    // No lexical anchor. Highlight exactly the excerpt sent to the model.
+    const raw = row.raw.slice(0,size).replace(/^[\udc00-\udfff]|[\ud800-\udbff]$/g,'');
+    const snippet = raw.trim();
+    if (!snippet) return null;
+    const start = row.start + row.raw.indexOf(snippet);
+    return {id:row.id, title:row.title, page:row.page, score, snippet, ranges:[[start,start+snippet.length]]};
+  }
+
+  async function grounded(index, question, limit, ids, checkOpen, models, onProgress) {
     const none = {sources: [], system, prompt: ''};
     const clear = fold(question).replace(qaStop, ' ').trim();
     const focus = clear.replace(generic, ' ').trim();
@@ -744,11 +801,23 @@
     const wantsEmail = /電郵|電子郵件|电子邮件|信箱|郵箱|邮箱|メール|\be-?mail\b/i.test(question);
     const wantsDate = /日期|哪一天|幾月幾日|何月何日|日付|\bwhat date\b/i.test(question);
     const rate = /稅率|税率|\btax rate\b/i.test(question);
+    // A high semantic score for two monetary fields does not make their amounts
+    // interchangeable. Require the requested field in the actual cited excerpt.
+    const deposit = /押金|保證金|保证金|擔保金|担保金|敷金|\bdeposits?\b/i;
+    const taxAmount = /[稅税](?:[額额]|金(?![額额]))|\b(?:tax|vat)\s+amount\b|\bamount of (?:the )?(?:tax|vat)\b/i;
+    const wantsDeposit = deposit.test(fold(question));
+    const wantsTaxAmount = taxAmount.test(fold(question));
+    const taxLabel = /消費税|消費稅|消费税|\b(?:tax|vat)\s*(?:[:=$£€¥\d]|(?:is|was)\s+(?:[a-z]{3}\s*)?[$£€¥\d]|(?:paid|due|charged|payable)\b)/i;
     const number = /[\p{N}零一二三四五六七八九十百千萬億壹貳參肆伍陸柒捌玖拾佰仟]/u;
+    const mode = {embedding:!!models?.active('embedding'), reranker:!!models?.active('reranker')};
+    const useModels = mode.embedding || mode.reranker;
+    // Bound CPU, memory and latency. Primary lexical matches are never displaced
+    // by the wider candidate pool before model scoring.
+    const maxPool = useModels ? 11 : limit;
     const candidates = [];
     let due = performance.now() + 32;
     for (let i = 0; i < rows.length; i++) {
-      if (!scores[i]) continue;
+      if (!scores[i] && !useModels) continue;
       const row = rows[i];
       if (ids && !ids.has(row.id)) continue;
       if (performance.now() > due) {
@@ -758,39 +827,51 @@
       }
       const terms = [];
       let wordsInRow;
-      for (const group of groups) {
+      if (scores[i]) for (const group of groups) {
         const matched = group.find(word => row.text.includes(word) && (cjk.test(word) ||
           (wordsInRow ??= new Set(row.text.match(words))).has(word)));
         if (matched) terms.push(matched);
       }
       const coverage = terms.length / groups.length;
-      if (coverage < 0.45 || (numeric && !number.test(row.raw))) continue;
+      const weak = coverage < 0.45;
+      if ((!useModels && weak) || (numeric && !number.test(row.raw))) continue;
       const score = 0.58 * Math.min(1, scores[i]) + 0.42 * coverage;
       terms.sort((a, b) => b.length - a.length);
-      candidates.push({row, score, terms});
+      candidates.push({row, score, terms, weak});
     }
-    const sources = [], pages = new Set(), seen = new Set();
+    const pool = [], pages = new Set(), seen = new Set();
     const prefix = '參考資料：\n';
     const suffix = '問題：' + quote(question) + '\n答案：';
     const size = Math.min(320, Math.floor((1100 - system.length - prefix.length - suffix.length) / limit) - 5);
     let prompt = prefix;
-    for (const hit of candidates.sort((a, b) => b.score - a.score)) {
+    for (const hit of candidates.sort((a, b) => Number(a.weak) - Number(b.weak) || b.score - a.score)) {
       const key = hit.row.id + ':' + hit.row.page;
       if (pages.has(key)) continue;
-      const source = evidence(hit, hit.terms, size);
+      const source = hit.terms.length ? evidence(hit, hit.terms, size) : semanticExcerpt(hit, size);
       if (!source || (numeric && !number.test(source.snippet))) continue;
       const excerpt = source.snippet.normalize('NFKC');
       if (wantsPhone && !(contact.test(excerpt) || /\btel\b|☎/i.test(excerpt))) continue;
       if (wantsEmail && !/[@＠]|信箱|電子郵件|メール|\be-?mail\b/i.test(excerpt)) continue;
       if (wantsDate && !/日期|日付|\bdate\b|\d{1,4}[-/.年月]\d{1,2}|\d{1,2}日|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* +\d/i.test(excerpt)) continue;
       if (rate && !/稅率|税率|\btax rate\b|[%％]/i.test(source.snippet)) continue;
+      if (wantsDeposit || wantsTaxAmount) {
+        const field = fold(excerpt);
+        if (wantsDeposit && !deposit.test(field)) continue;
+        if (wantsTaxAmount && !taxAmount.test(field) && !taxLabel.test(field)) continue;
+      }
       const normalized = compact(source.snippet);
       if (seen.has(normalized)) continue;
       seen.add(normalized);
       pages.add(key);
-      sources.push(source);
-      prompt += '[' + sources.length + '] ' + quote(source.snippet) + '\n';
-      if (sources.length === limit) break;
+      pool.push({source,weak:hit.weak});
+      if (pool.length === maxPool) break;
+    }
+    if (!pool.length) return none;
+    const sorted = useModels ? await scorePassages(pool,question,models,mode,checkOpen,onProgress) :
+      pool.map(hit => hit.source);
+    const sources = sorted.slice(0,limit);
+    for (const [i,source] of sources.entries()) {
+      prompt += '[' + (i + 1) + '] ' + quote(source.snippet) + '\n';
     }
     return sources.length ? {sources, system, prompt: prompt + suffix} : none;
   }
@@ -1029,7 +1110,7 @@
         checkOpen();
         return relatedDocs(index, vectors, id, limit);
       },
-      async retrieve(question, {limit = 4, id, ids} = {}) {
+      async retrieve(question, {limit = 4, id, ids, models, onProgress, signal} = {}) {
         checkOpen();
         check(typeof question === 'string' && Number.isInteger(limit) && limit >= 1 && limit <= 4);
         check(id === undefined || typeof id === 'string');
@@ -1037,7 +1118,14 @@
         let selected = selection(ids);
         if (id !== undefined) selected = new Set(!selected || selected.has(id) ? [id] : []);
         if (!question.trim() || selected?.size === 0) return {sources: [], system, prompt: ''};
-        return grounded(await current(), question.trim(), limit, selected, checkOpen);
+        const active = () => {
+          checkOpen();
+          signal?.throwIfAborted();
+        };
+        active();
+        const index = await current();
+        active();
+        return grounded(index, question.trim(), limit, selected, active, models, onProgress);
       },
       async learn(from, to) {
         const rule = validateRule(from, to);

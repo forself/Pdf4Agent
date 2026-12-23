@@ -16,6 +16,10 @@
   <link rel="stylesheet" href="app.css">
   <script defer src="vendor/bricks.js"></script>
   <script defer src="knowledge.js"></script>
+  <link rel="stylesheet" href="models/panel.css">
+  <script defer src="models/catalog.js"></script>
+  <script defer src="models/manager.js"></script>
+  <script defer src="models/panel.js"></script>
   <script defer src="model.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -101,13 +105,7 @@
       <p>點選段落可回到文件原頁。</p>
       <div id="citations"></div>
     </section>
-    <section id="modelOptions" aria-labelledby="modelTitle">
-      <h3 id="modelTitle">離線模型</h3>
-      <p id="modelNote"></p>
-      <div class="actions" id="modelActions">
-        <a id="modelDownload" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer" hidden>下載模型 ZIP</a>
-      </div>
-    </section>
+    <div id="modelPanel"></div>
   </template>
   <template id="wordsPanel">
     <div class="bar dialog-top">

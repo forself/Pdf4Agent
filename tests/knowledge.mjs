@@ -8,6 +8,39 @@ import {chromium} from 'playwright';
 // Exercise the hosted library for the first time only AFTER disconnecting.
 import {PDFDocument} from 'pdf-lib';
 
+// Only the explicitly opened library should instantiate the embedded panel.
+// Loading the catalogue must never allocate a model or start a download.
+async function checkModelCatalog(tab) {
+  await tab.locator('body[data-ready=true]').waitFor({timeout:20000});
+  const {kinds,active,inputs}=await tab.evaluate(()=>{
+    const center=globalThis.Model4Agent;
+    const kinds=[...new Set(center.catalog.map(item=>item.kind))].sort();
+    return {kinds,active:kinds.filter(kind=>center.active(kind)),
+      inputs:document.querySelectorAll('#modelPanel input[type=file]').length};
+  });
+  assert.deepEqual(kinds,['embedding','llm','reranker']);
+  assert.deepEqual(active,[]);
+  assert.ok(inputs>0);
+  const touch=await tab.evaluate(()=>navigator.maxTouchPoints>0);
+  const click=target=>touch?target.tap():target.click();
+  const options=await tab.evaluate(()=>Model4Agent.catalog.map(({id,url})=>({id,url})));
+  await click(tab.locator('#ask'));
+  const selector=tab.locator('#m4a-select[data-bricks-mounted="Dropdown"] [role=combobox]');
+  for (const {id,url} of options){
+    await selector.scrollIntoViewIfNeeded();
+    await click(selector);
+    await click(tab.locator('.dropdown__menu:visible [data-value="'+id+'"]'));
+    assert.equal(await tab.locator('#m4a-download').getAttribute('href'),url);
+    assert.equal(await tab.evaluate(()=>Model4Agent.catalog.some(m=>!!Model4Agent.active(m.kind))),false);
+  }
+  // The generic dropdown's empty option must not disconnect selection and download.
+  const last=await selector.innerText();
+  await click(selector);
+  await click(tab.locator('.dropdown__menu:visible [data-value=""]'));
+  assert.equal(await selector.innerText(),last);
+  assert.equal(await tab.locator('#m4a-download').getAttribute('href'),options.at(-1).url);
+  await click(tab.locator('#qaClose'));
+}
 export async function checkOfflineLibrary(page,context,base){
   assert.equal(await page.evaluate(()=>navigator.onLine),false);
   const [tab]=await Promise.all([
@@ -16,6 +49,7 @@ export async function checkOfflineLibrary(page,context,base){
   ]);
   await tab.locator('body[data-ready=true]').waitFor({timeout:20000});
   assert.equal(tab.url(),new URL('knowledge/index.html',base).href);
+  await checkModelCatalog(tab);
   assert.equal(await tab.evaluate(()=>navigator.onLine),false);
   const pdf=await PDFDocument.create();
   for(const title of ['First','RIVER'])pdf.addPage([240,160]).drawText(title,{x:21,y:96});
@@ -63,7 +97,9 @@ for lines in json.load(sys.stdin):
 sys.stdout.buffer.write(scan.tobytes(deflate=True))
 `, Buffer.from(JSON.stringify(fixtureLines)));
 const url=deployed?.href || pathToFileURL(path.join(root,'index.html')).href;
-const out='output/knowledge-'+(deployed?deployed.hostname:'file')+'-'+channel+(touch?'-mobile':'');
+const label=process.argv.includes('--label')?process.argv[process.argv.indexOf('--label')+1]:'';
+assert.match(label,/^[a-zA-Z0-9_-]*$/);
+const out='output/knowledge-'+(deployed?deployed.hostname:'file')+'-'+channel+(touch?'-mobile':'')+(label?'-'+label:'');
 const browser=await chromium.launch({channel,headless:true});
 const context=await browser.newContext({offline:!deployed,serviceWorkers:'block',viewport:touch?{width:390,height:844}:{width:1366,height:900},hasTouch:touch,isMobile:touch,locale:'zh-TW'});
 const page=await context.newPage();
@@ -96,7 +132,10 @@ try{
   await page.locator('#knowledgeOpen').waitFor();
   await noOverflow(page);
   assert.equal(await page.evaluate(()=>!!globalThis.Knowledge4Agent),false,'initial load must not initialize the library');
+  assert.equal(await page.evaluate(()=>!!globalThis.Model4Agent),false);
   const empty=await library('knowledgeOpen');
+  await checkModelCatalog(empty);
+  passed('embedded model panel and all three roles without eager model activation');
   assert.equal(await empty.locator('[data-result]').count(),0);
   await empty.close();
   passed('lazy library entry without an opener');
@@ -174,6 +213,7 @@ try{
     await page.evaluate(()=>document.querySelector('#knowledgeOpen').click());
     assert.equal(context.pages().length,1);
     assert.equal(await page.evaluate(()=>!!globalThis.Knowledge4Agent),false);
+    assert.equal(await page.evaluate(()=>!!globalThis.Model4Agent),false);
     passed('sensitive session blocks launch and storage initialization');
   }
   assert.deepEqual(requests,[]);

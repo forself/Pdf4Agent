@@ -112,9 +112,8 @@ dialog .actions, #keySlot, #sampleSlot, #rules, .pair, #decisionNote { margin-to
 #relatedSource, #qaScope { color: var(--cl-teal-800); font-weight: 600; }
 #qaActions { justify-content: end; margin-top: var(--cl-space-lg); }
 #questionSlot, #qaProgress, #citations { margin-top: var(--cl-space-xl); }
-#modelOptions, #evidence { border-top: 1px solid var(--cl-border); padding-top: var(--cl-space-xl); margin-top: calc(2 * var(--cl-space-lg)); }
-#modelOptions p, #answerWarning { margin-top: var(--cl-space-md); }
-#modelActions { margin-top: var(--cl-space-lg); }
+#modelPanel, #evidence { border-top: 1px solid var(--cl-border); padding-top: var(--cl-space-xl); margin-top: calc(2 * var(--cl-space-lg)); }
+#answerWarning { margin-top: var(--cl-space-md); }
 #response { padding: var(--cl-space-xl); border-radius: var(--cl-radius-lg); background: var(--cl-bg-tertiary); }
 #answer { margin-top: var(--cl-space-md); font-size: var(--cl-font-size-xl); white-space: pre-wrap; color: var(--cl-text); }
 @media (prefers-reduced-motion:no-preference) {
@@ -149,7 +148,6 @@ dialog .actions, #keySlot, #sampleSlot, #rules, .pair, #decisionNote { margin-to
   #tools:not(:empty) { width: 100%; }
   #tools:empty { display: none; }
   #categorySlot { width: 100%; }
-  #modelActions { justify-content: center; }
   .pair { grid-template-columns: 1fr; }
   .heading { margin-top: calc(2 * var(--cl-space-xl)); }
   #empty { padding: calc(2 * var(--cl-space-xl)) var(--cl-space-xl); }

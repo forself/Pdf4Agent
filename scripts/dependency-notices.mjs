@@ -20,6 +20,42 @@ const requiredFontNotices = [
   'symbol.txt', 'zapfdingbats.txt', 'win1252.txt', 'PDFKit-LICENSE.txt', 'Unicode-LICENSE.txt'
 ];
 
+// The Model4Agent snapshot pins the exact code and notices reviewed for the
+// release. The old 0.5B ZIP still carries the original Knowledge4Agent terms.
+const modelSnapshot='knowledge/models/SNAPSHOT.json';
+async function verifyModelNotices(read) {
+  const sha=data=>createHash('sha256').update(data).digest('hex');
+  const source=await read(modelSnapshot);
+  if (sha(source)!=='2e75a3f02d135a53b993b1e053313099a4d2ec658c129640fc001ea7c187fcb9') throw Error('Review the Model4Agent snapshot');
+  const pin=JSON.parse(source);
+  if (pin.source!=='https://github.com/forself/Model4Agent'||!/^([a-f0-9]{40})$/.test(pin.commit))
+    throw Error('Invalid Model4Agent origin');
+  const required=[modelSnapshot];
+  for (const [name,digest] of Object.entries(pin.entries)){
+    const file='knowledge/models/'+name;
+    if (sha(await read(file))!==digest) throw Error('Model4Agent asset differs: '+file);
+    if (name.startsWith('model-notices/')||name==='LICENSE'||name==='THIRD_PARTY_NOTICES.md') required.push(file);
+  }
+  const index=(await read('THIRD_PARTY_NOTICES.md')).toString('utf8');
+  for (const name of ['LICENSE','THIRD_PARTY_NOTICES.md','model-notices/README.md']){
+    if (!pin.entries[name]||!index.includes('](knowledge/models/'+name+')')) throw Error('Missing Model4Agent notice link: '+name);
+  }
+  const manual=(await read('knowledge/models/model-notices/README.md')).toString('utf8');
+  if (!manual.includes('## 繁體中文')||!manual.includes('## English')) throw Error('Missing bilingual Model4Agent guide');
+  const legacy='knowledge/model-notices/';
+  const licenses=await read(legacy+'sources.json');
+  if (sha(licenses)!=='3fe2de1477d6c170a4cab974c96a209db6b31f0fb5d51f3acb3d374afc3da557'||
+      sha(await read(legacy+'README.md'))!=='3c36a3919be0b92529b664229dd8a90e2c41f4fbd06ef9eb2c7906d7f342149b'||
+      !(await read('knowledge/models/catalog.js')).includes('5bf437ef5061644bc4a78df455db0990001e0982009a7fead87b928f2187a172'))
+    throw Error('Review changes to the original Knowledge4Agent Qwen pack');
+  required.push(legacy+'sources.json',legacy+'README.md');
+  for(const [file,info] of Object.entries(JSON.parse(licenses))){
+    if(info.sha256!==sha(await read(legacy+file)))throw Error('Model notice mismatch '+file);
+    required.push(legacy+file);
+  }
+  return required;
+}
+
 export async function readCorrectionManifest(read) {
   const bytes = await read(correctionManifest);
   // Independently pin the source revisions, expected files and derived asset.
@@ -212,7 +248,7 @@ export async function verifyDependencyNotices(read) {
       if (!contents.includes('](' + relative + ')')) throw Error(guide + ' lacks an offline link to ' + source.path);
     }
   }
-  return [standardFontsManifest, ...guides, ...sources.map(entry => entry.path),
+  return [standardFontsManifest, ...guides, ...await verifyModelNotices(read), ...sources.map(entry => entry.path),
     ...await verifyCorrectionNotices(read), ...await verifyScanNotices(read), ...(await verifyUvdocNotices(read)).required,
     ...await verifyPalmNotices(read), ...await verifyTranslationNotices(read)];
 }

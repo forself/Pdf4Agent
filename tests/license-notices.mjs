@@ -32,6 +32,18 @@ async function rejectChange(file, replacement, expected) {
   }
 }
 
+const modelSnapshot='knowledge/models/SNAPSHOT.json';
+const modelGuide='knowledge/models/model-notices/README.md';
+const modelLicense='knowledge/models/LICENSE';
+const modelTerms='knowledge/models/THIRD_PARTY_NOTICES.md';
+await rejectChange(modelSnapshot,'{}',/Review the Model4Agent snapshot/);
+for(const file of [modelGuide,modelLicense,modelTerms]){
+  await rejectChange(file,null,{message:'ZIP missing '+file});
+  await rejectChange(file,'truncated',/Model4Agent asset differs/);
+  await assert.rejects(verifyArchivedNotices(read,offline.filter(name=>name!==file)),
+    {message:'Offline manifest omits '+file});
+  altered++;
+}
 const manifestFile = 'licenses/standard-fonts.json';
 const fonts = JSON.parse(await read(manifestFile));
 const core = 'vendor/licenses/core-js-3.47.0-MIT.txt';

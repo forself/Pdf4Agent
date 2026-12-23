@@ -569,10 +569,12 @@
   }
 
   // The pack stays in RAM. Never load or download a model on first visit.
-  const model = globalThis.KnowledgeModel;
+  const models = globalThis.Model4Agent;
+  const modelUI = globalThis.Model4AgentPanel;
+  let controller, panel, clearing = false;
   let qaScope, qaEpoch = 0, qaBusy = false;
   const qa = dialog('qa',() => {
-    if (qaBusy || privateSession) releaseModel();
+    if (qaBusy || panel?.busy || privateSession) releaseModel();
     qaEpoch++;
     qaBusy = false;
     qaScope = undefined;
@@ -603,20 +605,34 @@
     releaseModel();
     setQA('cancelled','已停止。需要模型回答時，請重新載入 ZIP。');
   });
-  const packFile = picker('modelActions','modelPack','.zip',false,([file]) => loadPack(file));
-  button('modelActions','modelLoad','載入模型 ZIP',() => packFile.element.click(),'secondary','upload');
-  button('modelActions','modelUnload','卸載模型',() => {
-    releaseModel();
-    setQA('empty','已卸載模型。仍可查閱原文依據。');
-  });
   const qaProgress = mount('qaProgress','Progress',{controlOnly:true,max:100,value:0});
   qaProgress.element.setAttribute('aria-label','本機問答進度');
-  if (model?.url && !privateSession) $('modelDownload').href = model.url;
+  if (models && modelUI) {
+    panel = modelUI.mount($('modelPanel'), {privateSession, compact:true, onChange({state,message}) {
+      if (clearing || !qa.element.open) return;
+      clearAnswer();
+      if (state === 'loading') return setQA('loading','正在載入模型，請查看下方進度。');
+      if (state === 'abort') return setQA('cancelled','已停止載入。');
+      if (state === 'error') return setQA('error',message || '請選取完整的模型 ZIP。');
+      qaIdle();
+    }});
+  } else {
+    $('modelPanel').textContent = '找不到模型管理工具。仍可查閱原文。請解壓縮完整程式後重開。';
+  }
   function releaseModel() {
     qaEpoch++;
-    if (qaBusy || model?.ready) model?.unload();
-    qaBusy = false;
-    clearAnswer();
+    clearing = true;
+    try {
+      controller?.abort();
+      controller = undefined;
+      panel?.cancel();
+      models?.unload();
+      panel?.setDisabled(false);
+    } finally {
+      clearing = false;
+      qaBusy = false;
+      clearAnswer();
+    }
   }
   function clearAnswer() {
     destroyCards(sourceCards);
@@ -629,23 +645,24 @@
     qaBusy = ['loading','retrieving','generating'].includes(state);
     $('qaStatus').dataset.state = state;
     announce(message,state === 'error','qaStatus');
-    $('qaProgress').hidden = !qaBusy;
-    $('qaCancel').hidden = !qaBusy;
+    // The shared panel handles loading progress and cancellation itself.
+    const processing = qaBusy && state !== 'loading';
+    $('qaProgress').hidden = !processing;
+    $('qaCancel').hidden = !processing;
     $('askSubmit').disabled = qaBusy;
     question.setReadonly(qaBusy);
-    if (qaBusy) qaProgress.element.removeAttribute('value');
-    $('modelLoad').hidden = qaBusy || !!model?.ready || !model;
-    $('modelUnload').hidden = qaBusy || !model?.ready;
-    $('modelDownload').hidden = !model?.url || privateSession || qaBusy || model.ready;
-    $('modelTitle').textContent = model ? model.name + (model.ready ? ' · 已載入' : ' · 選用') : '離線模型';
-    $('modelNote').textContent = !model ? '找不到模型載入工具。請解壓縮完整程式後重開。' :
-      model.ready ? (privateSession ? '關閉問答視窗時會卸載模型。' : '模型只留在本分頁。卸載可釋放記憶體。') :
-      '離線包約 ' + model.size + '。請直接選取原始 ZIP，無須解壓縮。下載與推論可能耗時，記憶體不足的裝置可能無法執行。' +
-      (privateSession ? '敏感模式下請使用預先下載的離線包。' : '');
+    if (processing) qaProgress.element.removeAttribute('value');
+    if (state !== 'loading') panel?.setDisabled(processing);
   }
   function qaIdle() {
-    if (model?.ready) setQA('ready','模型已就緒。回答前會先檢索相關段落。');
-    else setQA('empty','可先查看原文依據。載入離線模型後可產生回答。');
+    const retrieval = [];
+    if (models?.active('embedding')) retrieval.push('語意向量');
+    if (models?.active('reranker')) retrieval.push('重新排序');
+    const llm = models?.active('llm');
+    if (llm || retrieval.length) {
+      const scope = retrieval.length ? ' · ' + retrieval.join('、') + '（最多 11 段候選原文）' : '';
+      setQA('ready',(llm ? '由 ' + llm.name + ' 回答' : '僅顯示原文依據') + scope);
+    } else setQA('empty','可直接查閱原文。若要整理成回答，請在下方載入語言模型。');
   }
   function openQA(item) {
     if (!db || busy || qa.element.open) return;
@@ -666,26 +683,6 @@
       if (amount) qaProgress.setValue(amount);
       $('qaStatus').textContent = phase + (amount ? '　' + amount + '%' : '…');
     };
-  }
-  async function loadPack(file) {
-    if (!model || qaBusy || !qa.element.open || !file) return;
-    const epoch = ++qaEpoch;
-    clearAnswer();
-    setQA('loading','正在核對模型離線包…');
-    $('qaCancel').focus();
-    try {
-      await model.load(file,{onProgress:updateQA(epoch)});
-      if (epoch !== qaEpoch) return;
-      if (!model.ready) throw Error('Model unavailable');
-      qaIdle();
-      question.focus();
-    } catch (error) {
-      if (epoch !== qaEpoch) return;
-      releaseModel();
-      if (error.name === 'AbortError') setQA('cancelled','已停止載入。');
-      else setQA('error',error instanceof Error && !(error instanceof DOMException) && /[\u4e00-\u9fff]/.test(error.message) ?
-        error.message : '載入失敗。請確認使用完整的模型 ZIP，並檢查裝置記憶體是否足夠。');
-    }
   }
   function cite(sources) {
     for (const [index,source] of sources.entries()) {
@@ -722,17 +719,18 @@
     $('qaCancel').focus();
     let evidence;
     try {
-      evidence = await db.retrieve(value,{...qaScope,limit:4});
+      controller = new AbortController();
+      evidence = await db.retrieve(value,{...qaScope,limit:4,models,onProgress:updateQA(epoch),signal:controller.signal});
       if (epoch !== qaEpoch || !qa.element.open) return;
       const {sources,system,prompt} = evidence;
       if (!sources.length) return setQA('unsupported',types.size ?
         '文件中找不到足夠的依據。請換個說法或加入相關文件。' : '目前沒有文件。請先關閉問答並加入文件。');
-      if (!model?.ready) {
+      if (!models?.active('llm')) {
         cite(sources);
-        return setQA('evidence','找到 ' + sources.length + ' 段原文。需要整理成回答時，請載入離線模型後再提問。');
+        return setQA('evidence','找到 ' + sources.length + ' 段原文。需要整理成回答時，請載入語言模型後再提問。');
       }
       setQA('generating','本機模型正在閱讀 ' + sources.length + ' 段原文…');
-      const result = await model.generate({system,prompt},{
+      const result = await models.generate({system,prompt},{
         onProgress:updateQA(epoch),
         onToken:partial => {
           if (epoch !== qaEpoch || !qaBusy) return;
@@ -758,7 +756,7 @@
       if (evidence?.sources.length) {
         cite(evidence.sources);
         setQA('error','模型無法完成回答。請查看下方原文，或重新載入離線模型。');
-      } else setQA('error','檢索失敗，請檢查文件是否仍在知識庫。');
+      } else setQA('error','檢索失敗。模型已卸載，請先重試原文檢索，並檢查文件與裝置記憶體。');
     }
   }
   addEventListener('pagehide',() => {
