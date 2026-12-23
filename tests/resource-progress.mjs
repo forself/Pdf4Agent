@@ -142,6 +142,7 @@ async function exercise(browser, entry, locale, mobile) {
     assert.ok(startup.some(row => row.loaded < row.total && /\.js\b/.test(row.message)), 'Name the pending boot script');
     if (locale !== 'zh-TW') await select(page, '#language-select', locale);
     await page.locator('[data-tool="ocr"]').click();
+    await page.locator('#workspace').waitFor();
     await page.locator('#fileInput').setInputFiles(fixture('advanced-scan.pdf'));
     await select(page, '#select-language', 'eng');
     await resetTrace(page);
@@ -229,6 +230,7 @@ async function exercise(browser, entry, locale, mobile) {
     // A new page resets the Office engine loader in the same browser context.
     await page.goto(entry, {waitUntil:'domcontentloaded'});
     await page.locator('[data-tool="docx-pdf"][data-bricks-mounted]').click();
+    await page.locator('#workspace').waitFor();
     await page.locator('#fileInput').setInputFiles(fixture('office-sample.docx'));
     await select(page, '#select-officeMode', 'light');
     await resetTrace(page);
@@ -244,22 +246,165 @@ async function exercise(browser, entry, locale, mobile) {
   } finally { await context.close(); }
 }
 
+async function splitDocument(page) {
+  await page.locator('[data-tool="split"]').click();
+  await page.locator('#workspace').waitFor();
+  await page.locator('#fileInput').setInputFiles(fixture('sample-three-pages.pdf'));
+  await page.locator('#runBtn').click();
+  await waitOutput(page);
+  assert.equal(await page.locator('[data-save]').count(),3);
+  await page.locator('#backBtn').click();
+}
+
+async function verifyEarlyLaunch(browser,url) {
+  const context=await browser.newContext({serviceWorkers:'allow'});
+  let release;
+  const delay=new Promise(resolve=>{release=resolve;});
+  try {
+    const page=await context.newPage();
+    await page.route('**/offline-manifest.json',async route=>{
+      await delay;
+      await route.continue();
+    },{times:1});
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    // The first operation must finish even while installation is blocked.
+    await splitDocument(page);
+    assert.equal(await page.evaluate(()=>!!navigator.serviceWorker.controller),false);
+    release();
+    await page.locator('#cacheBtn[data-bricks-mounted]').waitFor();
+    await page.waitForFunction(async()=>{
+      const resources=['vendor/pdf-lib.min.js','js/pdf-tools.js','vendor/pdfjs/pdf.mjs','vendor/pdfjs/pdf.worker.mjs'];
+      return (await Promise.all(resources.map(file=>caches.match(file)))).every(Boolean);
+    });
+    await context.setOffline(true);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await splitDocument(page);
+    console.log('PASS first split before worker installation and offline replay');
+    return {beforeController:true,offlineReplay:true,pass:true};
+  } finally {
+    release();
+    await context.close();
+  }
+}
+
+async function verifyLazyLoading(browser,url,mobile) {
+  const viewport=mobile?{width:390,height:844}:{width:1280,height:840};
+  const context=await browser.newContext({serviceWorkers:'block',viewport,isMobile:mobile,hasTouch:mobile});
+  const gates=new Map();
+  try {
+    const page=await context.newPage();
+    const errors=[],requests={};
+    page.on('pageerror',e=>errors.push(e.message));
+    await page.route(/\/(?:js\/pdf-(?:tools|ocr|office)|vendor\/(?:pdf-lib|jszip)\.min)\.js$/,async route=>{
+      const file=new URL(route.request().url()).pathname.split('/').at(-1);
+      requests[file]=(requests[file]||0)+1;
+      if(file==='pdf-tools.js' && requests[file]===1) return route.fulfill({status:404,body:'Unavailable'});
+      if(['pdf-ocr.js','pdf-office.js'].includes(file)&&requests[file]===1) {
+        await new Promise(resolve=>gates.set(file,resolve));
+      }
+      await route.continue();
+    });
+    const choose=id=>page.locator('[data-tool="'+id+'"][data-bricks-mounted]').click();
+    const opened=async id=>{
+      await page.locator('#workspace').waitFor();
+      assert.equal(await page.evaluate(async()=>(await window.pdfToolboxDiagnostics()).tool),id);
+    };
+    const loading=page.locator('#toolLoading');
+    await page.goto(url,{waitUntil:'domcontentloaded'});
+    await page.locator('[data-tool="split"][data-bricks-mounted]').waitFor();
+    assert.deepEqual(requests,{});
+    await choose('split');
+    await page.locator('#toolLoading[data-state="failed"]').waitFor();
+    assert.ok((await loading.innerText()).trim());
+    assert.ok(await page.locator('#homeView').isVisible());
+    await splitDocument(page);
+    assert.equal(requests['pdf-tools.js'],2);
+    assert.equal(requests['pdf-lib.min.js'],1);
+
+    // Click twice before a slow engine finishes, then cancel via search.
+    await choose('ocr');
+    await loading.waitFor();
+    assert.equal(await loading.getAttribute('data-state'),'loading');
+    await choose('ocr');
+    await page.locator('#toolSearch').fill('split');
+    await loading.waitFor({state:'hidden'});
+    gates.get('pdf-ocr.js')();
+    await page.waitForFunction(()=>!!window.PDFOCR);
+    await page.locator('#resetFilter').click();
+    assert.ok(await page.locator('#homeView').isVisible());
+    await choose('ocr');
+    await opened('ocr');
+    await page.locator('#backBtn').click();
+
+    // A completed request for an abandoned tool cannot replace the new one.
+    await choose('docx-pdf');
+    await loading.waitFor();
+    await choose('split');
+    await opened('split');
+    gates.get('pdf-office.js')();
+    await page.waitForFunction(()=>!!window.PDFOffice);
+    await opened('split');
+    await page.locator('#backBtn').click();
+    await choose('docx-pdf');
+    await opened('docx-pdf');
+    assert.deepEqual(requests,{'pdf-lib.min.js':1,'pdf-tools.js':2,'pdf-ocr.js':1,'pdf-office.js':1,'jszip.min.js':1});
+    assert.deepEqual(errors,[]);
+    console.log('PASS lazy engines',viewport.width,'px, 404 retry, cancellation, tool change, reuse');
+    return {viewport,retry:true,cancelled:true,switched:true,requests,pass:true};
+  } finally {
+    for(const resume of gates.values()) resume();
+    await context.close();
+  }
+}
+
 async function verifyColdCache(browser, url) {
   const context = await browser.newContext({serviceWorkers:'allow', viewport:{width:390,height:844}});
   try {
     await context.addInitScript(observeUI);
     const page = await context.newPage();
     await page.goto(url,{waitUntil:'domcontentloaded'});
-    await page.evaluate(() => navigator.serviceWorker.ready);
     await page.waitForFunction(() => !!navigator.serviceWorker.controller);
+    await page.locator('#cacheBtn[data-bricks-mounted="BasicButton"]').waitFor();
+    const initial=await page.evaluate(async()=>{
+      const [name]=(await caches.keys()).filter(key=>key.startsWith('pdf4agent-static-'));
+      const cache=await caches.open(name);
+      const {shell}=await (await cache.match('offline-manifest.json')).json();
+      const stored=(await cache.keys()).map(item=>item.url).sort();
+      const expected=[...shell,'offline-manifest.json'].map(file=>new URL(file,document.baseURI).href).sort();
+      return {stored,expected,shell};
+    });
+    assert.deepEqual(initial.stored,initial.expected,'Only the launch resources belong in the cold cache');
+    assert.ok(initial.shell.length<100 && initial.shell.includes('portable/app.js'));
+    assert.ok(!initial.shell.some(file=>file.startsWith('vendor/')||file.startsWith('fonts/')));
+    await splitDocument(page);
+    const selected=await page.evaluate(async()=>{
+      const [name]=(await caches.keys()).filter(key=>key.startsWith('pdf4agent-static-'));
+      return (await (await caches.open(name)).keys()).map(item=>item.url);
+    });
+    assert.ok(selected.includes(new URL('vendor/pdf-lib.min.js',page.url()).href));
+    assert.ok(!selected.some(url=>/\/tests\/fixtures\/|\/vendor\/(?:tesseract|office-full)\/|\/js\/office-(?:lite|full)\.js|\/downloads\//.test(url)));
+    await context.setOffline(true);
+    await page.reload({waitUntil:'domcontentloaded'});
+    await splitDocument(page);
+    await context.setOffline(false);
+    await page.locator('#cacheBtn').click();
+    await page.locator('#offlineCacheProgress:is([data-state="ready"],[data-state="failed"])').waitFor({state:'attached',timeout:180000});
+    assert.equal(await page.locator('#offlineCacheProgress').getAttribute('data-state'),'ready','Offline cache preparation failed');
     await page.locator('#offlineCacheProgress').waitFor({state:'hidden'});
     const result = await page.evaluate(async () => {
       const keys = (await caches.keys()).filter(key => key.startsWith('pdf4agent-static-'));
       if (keys.length !== 1) throw Error('Expected one new release cache in a clean browser');
       const requests = await (await caches.open(keys[0])).keys();
       const count = requests.filter(req => !new URL(req.url).pathname.endsWith('/offline-manifest.json')).length;
-      return {count, rows:window.progressTest.cache.filter(row => row.total > 0)};
+      const manifest=await (await (await caches.open(keys[0])).match('offline-manifest.json')).json();
+      const expected=manifest.files.filter(file=>!file.startsWith('vendor/tesseract/') &&
+        !file.startsWith('vendor/office-full/') && !['js/office-lite.js','js/office-full.js'].includes(file));
+      const stored=new Set(requests.map(item=>item.url));
+      return {count,expected:expected.length,missing:expected.filter(file=>!stored.has(new URL(file,document.baseURI).href)),
+        rows:window.progressTest.cache.filter(row => row.total > 0)};
     });
+    assert.deepEqual(result.missing,[]);
+    assert.equal(result.count,result.expected);
     assert.ok(result.rows.some(row => row.loaded > 0 && row.loaded < row.total && row.message.includes('/')), 'Cache installation must report intermediate completed items');
     let previous = 0;
     for (const row of result.rows) {
@@ -271,8 +416,8 @@ async function verifyColdCache(browser, url) {
     await page.reload({waitUntil:'domcontentloaded'});
     await page.locator('[data-tool="ocr"][data-bricks-mounted]').waitFor();
     await page.locator('#offlineCacheProgress').waitFor({state:'hidden'});
-    console.log('PASS fresh offline cache', result.count, 'resources; offline reload');
-    return {items:result.count,intermediate:true,offlineReload:true,pass:true};
+    console.log('PASS cold shell', initial.shell.length, 'assets; split replayed offline; explicit base cache', result.count, 'resources; offline reload');
+    return {shellItems:initial.shell.length,afterSplit:selected.length-1,usedToolOffline:true,explicit:true,items:result.count,intermediate:true,offlineReload:true,pass:true};
   } finally { await context.close(); }
 }
 
@@ -293,7 +438,12 @@ try {
     report.cases.push(await exercise(browser, entry, locale, mobile));
     console.log('PASS', new URL(entry).protocol, locale, mobile ? '390px' : '1280px', 'OCR and Office resource progress');
   }
-  if (!url) report.coldCache = await verifyColdCache(browser, http);
+  if (!url) {
+    report.lazyLoading=[];
+    for (const mobile of [false,true]) report.lazyLoading.push(await verifyLazyLoading(browser,http,mobile));
+    report.earlyLaunch=await verifyEarlyLaunch(browser,http);
+    report.coldCache=await verifyColdCache(browser,http);
+  }
   report.pass = true;
   const destination = record ? path.join(repo,'tests') : output;
   await writeFile(path.join(destination,'resource-progress-report.json'), JSON.stringify(report,null,2)+'\n');

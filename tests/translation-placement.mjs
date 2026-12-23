@@ -155,6 +155,8 @@ try{
       errors.push(req.resourceType());return route.abort();
     });
     await p.goto(offline?pathToFileURL(path.join(root,'index.html')).href:site);
+    await p.locator('#translateOpen').click();
+    await p.locator('#translationDialog[open]').waitFor();
     await p.waitForFunction(()=>globalThis.PDFTools?.renderDocument&&globalThis.PDFLib);
     await p.evaluate(code);
     const results=await p.evaluate(exercise);

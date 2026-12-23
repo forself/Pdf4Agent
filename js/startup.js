@@ -3,7 +3,7 @@ import {Progress} from '../lib/ui_components/common/Progress/index.js';
 (() => {
   let meter;
   const local = location.protocol === 'file:';
-  const entry = local ? ['js/file-assets.js','js/file-engine-assets.js','portable/app.js'] : ['js/app.js'];
+  const entry = [...(local ? ['js/file-assets.js','js/file-engine-assets.js'] : []), 'portable/app.js'];
   const copy = {
     'zh-TW':['正在載入工具箱','無法載入資源','請確認檔案完整，再重新開啟頁面。'],
     en:['Loading the toolbox','Could not load resource','Check the application files and reopen the page.'],

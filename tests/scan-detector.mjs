@@ -88,6 +88,9 @@ try {
     await page.goto(url);
     await page.waitForFunction(()=>!!globalThis.pdfToolboxDiagnostics,null,{timeout:15000});
     assert.equal(loads,0,'The model must not load at startup');
+    await page.locator('[data-tool=scan]').tap();
+    await page.waitForFunction(()=>!!globalThis.PdfScanDetector);
+    assert.equal(loads,0,'The model must wait for a scan');
     if (!local) {
       // The first attempt fails before a worker exists. Retry without a page reload.
       await page.route('**/vendor/scan/docaligner.js',route=>route.abort('failed'),{times:1});

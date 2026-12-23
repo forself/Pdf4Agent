@@ -119,6 +119,7 @@ async function test(url,offline) {
     await p.goto(url);
     if(offline)await locate('html[data-privacy-gate="open"]').waitFor();
     await press('#translateOpen');active=true;
+    await p.locator('#translationDialog[open]').waitFor();
     const before=await p.evaluate(()=>Pdf4AgentMonitor.snapshot());
     const input=Buffer.from(await p.evaluate(fixture),'base64');
     await writeFile(path.join(out,'original.pdf'),input);

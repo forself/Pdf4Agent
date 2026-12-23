@@ -35,6 +35,7 @@ try {
     p.on('request',r=>{if (/^https?:/.test(r.url()) && (local || !r.url().startsWith(site+'/') || r.method()!=='GET'))issues.push(r.method()+' '+r.url());});
     await p.goto(url);
     await p.tap('[data-tool="scan"]');
+    await p.locator('#workspace').waitFor();
     const [note,blank]=(await p.evaluate(fixtures)).map((base,i)=>({name:(i?'blank':'scan')+'.png',mimeType:'image/png',buffer:Buffer.from(base,'base64')}));
     assert.equal(await p.locator('#fileInput').getAttribute('capture'),null);
     assert.equal(await p.locator('#scanCamera').getAttribute('capture'),'environment');

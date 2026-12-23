@@ -285,6 +285,8 @@ async function exercise(page,[tool,inputFiles,options={}],suffix=''){
   if(await page.locator('#workspace').isVisible())await activate(page.locator('#backBtn'));
   const before=touches.get(page);
   await activate(page.locator('[data-tool="'+tool+'"]'));
+  await page.locator('#workspace').waitFor();
+  assert.equal(await page.evaluate(async()=>(await pdfToolboxDiagnostics()).tool),tool);
   const files=(Array.isArray(inputFiles)?inputFiles:[inputFiles]).map(name=>path.join(generated.has(name)?output:fixtures,name));
   await choose(page,files);
   await page.waitForFunction(n=>document.querySelectorAll('#fileList .file-row').length===n&&!document.getElementById('fileInput').disabled,files.length);
@@ -343,6 +345,8 @@ async function exercise(page,[tool,inputFiles,options={}],suffix=''){
     // must round-trip without being opened by an image decoder in the UI.
     await activate(page.locator('#backBtn'));
     await activate(page.locator('[data-tool="attachments"]'));
+    await page.locator('#workspace').waitFor();
+    assert.equal(await page.evaluate(async()=>(await pdfToolboxDiagnostics()).tool),'attachments');
     await choose(page,path.join(output,'attachments-0.pdf'));
     await page.waitForFunction(()=>document.querySelectorAll('#fileList .file-row').length===1&&!document.getElementById('fileInput').disabled);
     await field(page,'attachmentMode','extract');

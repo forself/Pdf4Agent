@@ -61,7 +61,8 @@ try {
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(pathToFileURL(file('index.html')).href);
   assert.equal(await page.evaluate(()=>navigator.onLine),false);
-  await page.locator('[data-tool="ocr"][data-bricks-mounted]').waitFor();
+  await page.locator('[data-tool="ocr"][data-bricks-mounted]').click();
+  await page.waitForFunction(()=>!!globalThis.PDFOCR);
   // Set up a browser FileList without storing model bytes in the report.
   await page.evaluate(()=>{
     const upload=document.createElement('input');

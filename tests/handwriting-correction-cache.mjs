@@ -27,14 +27,19 @@ try {
     const [cache]=await caches.keys();
     return (await (await caches.open(cache)).keys()).map(request=>request.url).sort();
   });
+  const scripts=['handwriting-worker','handwriting-correction','handwriting-correction-data']
+    .map(file=>new URL('js/'+file+'.js',url).href);
+  const before=await cached();
+  for (const file of scripts) assert.ok(!before.includes(file),file);
+  await page.locator('#cacheBtn').tap();
+  await page.locator('#offlineCacheProgress[data-state=ready]').waitFor({state:'attached',timeout:180000});
   const initial=await cached();
-  for (const file of ['handwriting-worker','handwriting-correction','handwriting-correction-data']) {
-    assert.ok(initial.includes(new URL('js/'+file+'.js',url).href),file);
-  }
+  for (const file of scripts) assert.ok(initial.includes(file),file);
   await context.setOffline(true);
   await page.reload({waitUntil:'domcontentloaded'});
   assert.equal(await page.evaluate(()=>navigator.onLine),false);
   await page.locator('[data-tool="ocr"][data-bricks-mounted]').tap();
+  await page.locator('#workspace').waitFor();
   await page.locator('#fileInput').setInputFiles('output/handwriting-corpus/pangchisang-sector.pdf');
   await page.locator('#select-ocrMode').tap();
   await page.locator('.dropdown__menu:visible [data-value="handwriting"]').tap();

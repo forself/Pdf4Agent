@@ -46,6 +46,7 @@ try {
   await page.goto(pathToFileURL(path.join(root,'index.html')).href);
   assert.equal(await page.evaluate(()=>navigator.onLine),false);
   await page.locator('[data-tool="ocr"][data-bricks-mounted]').click();
+  await page.locator('#workspace').waitFor();
   await page.locator('#fileInput').setInputFiles(scan);
   const selection=await page.locator('#handwritingModel').count() ? [['ocrMode','handwriting'],['handwritingModel','glm']] : [['ocrMode','glm']];
   for(const [name,value] of [...selection,['scale','1.5']]){

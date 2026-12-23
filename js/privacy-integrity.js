@@ -8,7 +8,7 @@
   const root = new URL('./', location.href);
   // Match the installed web edition's core. A check must not cause optional
   // OCR/Office engines or file-only bundles to download in a hosted session.
-  const web = paths.filter(name => !/^(?:portable\/|vendor\/(?:tesseract|office-full)\/|js\/office-(?:lite|full)\.js$)/.test(name));
+  const web = paths.filter(name => name==='portable/app.js' || !/^(?:portable\/|vendor\/(?:tesseract|office-full)\/|js\/office-(?:lite|full)\.js$)/.test(name));
 
   function directory(files) {
     const selected = new Map();

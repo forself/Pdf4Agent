@@ -48,6 +48,8 @@ try {
   const page=await context.newPage();
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(url,{waitUntil:'domcontentloaded'});
+  await page.locator('[data-flow=new]').click();
+  await page.locator('#flowDialog[open]').waitFor();
   if (handwriting) {
     await page.evaluate(()=>{
       const input=document.createElement('input');

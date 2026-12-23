@@ -2,7 +2,21 @@
 import {mkdir, readFile, readdir, writeFile} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {build, transform} from 'esbuild';
+import {build as compile, transform} from 'esbuild';
+import {features,featureFile} from '../js/engine-loader.js';
+
+// A browser may keep a local script memory-mapped during verification.
+// Do not truncate an identical file when rebuilding the portable edition.
+async function build(settings){
+  const result=await compile({...settings,write:false});
+  for(const {path:target,contents} of result.outputFiles){
+    const prior=await readFile(target).catch(error=>{if(error.code!=='ENOENT')throw error;});
+    if(prior?.equals(contents))continue;
+    await mkdir(path.dirname(target),{recursive:true});
+    await writeFile(target,contents);
+  }
+  return result;
+}
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = path.join(root, 'portable');
@@ -16,26 +30,57 @@ await build({
   treeShaking:true, minify:true, legalComments:'inline', define:{'import.meta.url':'document.baseURI'},
   banner:{js:'/*! Bricks4Agent Progress • esbuild\n' + license + '\n*/'}
 });
-await build({
-  absWorkingDir:root, entryPoints:['js/app.js'], outfile:path.join(output, 'app.js'),
-  bundle:true, format:'iife', platform:'browser', target:'es2022', charset:'utf8',
-  treeShaking:true, minifySyntax:true, legalComments:'inline',
-  banner:{js:'/*! Pdf4Agent file edition. Component and engine notices: ../THIRD_PARTY_NOTICES.md\n' +
-    'Bundler helper code: esbuild\n' + license + '\n*/'},
-  plugins:[{
-    name:'original-module-locations',
-    setup(builder) {
-      // Bricks4Agent resolves its per-component styles from each original
-      // module's directory. A classic bundle has no native import.meta.url.
-      builder.onLoad({filter:/\.js$/}, async ({path:source}) => {
-        const contents = await readFile(source,'utf8');
-        if (!contents.includes('import.meta.url')) return {contents};
-        const url = 'new URL(' + JSON.stringify(relativeToRoot(source)) + ', document.baseURI).href';
-        return {contents:contents.replaceAll('import.meta.url', url)};
-      });
-    }
-  }]
-});
+// Both transports execute the same shell. Keep public imports in the source
+// and prune unused re-exports only at the library's two explicit barrel levels.
+const originalModules={
+  name:'original-module-locations',
+  setup(builder) {
+    builder.onResolve({filter:/^\.\//},args=>{
+      if(!/^lib\/ui_components\/(?:[\w-]+\/)?index\.js$/.test(relativeToRoot(args.importer)))return;
+      return {path:path.resolve(args.resolveDir,args.path),sideEffects:false};
+    });
+    builder.onLoad({filter:/\.js$/}, async ({path:source})=>{
+      const contents=await readFile(source,'utf8');
+      if(!contents.includes('import.meta.url'))return {contents};
+      const url='new URL('+JSON.stringify(relativeToRoot(source))+', document.baseURI).href';
+      return {contents:contents.replaceAll('import.meta.url',url)};
+    });
+  }
+};
+const sharedAdapter={
+  name:'shared-app-context',
+  setup(builder) {
+    builder.onResolve({filter:/\/(bricks-ui|personal-dictionary|tier)\.js$/},args=>{
+      const name=path.basename(args.path,'.js');
+      return {path:name+'.cjs',namespace:'shared'};
+    });
+    builder.onLoad({filter:/\.cjs$/,namespace:'shared'},args=>{
+      const module=path.basename(args.path,'.cjs');
+      return {contents:'module.exports=document.currentScript.pdf4AgentContext['+JSON.stringify(module)+'];'};
+    });
+  }
+};
+const banner='/*! Pdf4Agent browser edition. See THIRD_PARTY_NOTICES.md.\nBundler helper code: esbuild\n'+license+'\n*/';
+const settings={
+  absWorkingDir:root,bundle:true,format:'iife',platform:'browser',target:'es2022',charset:'utf8',
+  treeShaking:true,minify:true,keepNames:true,legalComments:'inline',metafile:true
+};
+const shell=await build({...settings,entryPoints:['js/app.js'],outfile:path.join(output,'app.js'),
+  banner:{js:banner},plugins:[originalModules]});
+const shellOutput=Object.values(shell.metafile.outputs)[0];
+for(const source of Object.values(features))if(shellOutput.inputs[source])throw Error('Engine leaked into startup: '+source);
+if(shellOutput.bytes>650*1024)throw Error('Toolbox startup bundle exceeds 650 KiB');
+for(const [id,entry] of Object.entries(features)){
+  // A private IIFE returns its exports via currentScript even on file://.
+  // Keep serialized worker functions self-contained for opaque file origins.
+  const feature=await build({...settings,keepNames:false,entryPoints:[entry],outfile:path.join(root,featureFile(id)),
+    globalName:'feature',banner:{js:banner+'\n(()=>{'},footer:{js:'document.currentScript.pdf4AgentFeature=feature;})();'},
+    plugins:[sharedAdapter,originalModules]});
+  if((await readFile(path.join(root,featureFile(id)),'utf8')).includes('module.exports=document.currentScript'))throw Error('Unbound shared adapter in '+id);
+  if(Object.keys(feature.metafile.inputs).some(s=>s.startsWith('lib/ui_components/')))
+    throw Error('Duplicate Bricks adapter in '+id);
+}
+console.log('Startup '+shellOutput.bytes+' bytes, '+Object.keys(features).length+' lazy feature bundles.');
 
 async function files(directory, accept = () => true) {
   const result = [];

@@ -91,6 +91,7 @@ try {
       page.on('pageerror', err => errors.push(err.message));
       await page.goto(entry,{waitUntil:'domcontentloaded'});
       await page.locator('[data-tool="ocr"][data-bricks-mounted]').click();
+      await page.locator('#workspace').waitFor();
       assert.equal(await page.evaluate(()=>navigator.onLine),!disk);
       await page.locator('#fileInput').setInputFiles({name:'three-scanned-pages.pdf',mimeType:'application/pdf',buffer:source});
       await page.locator('#select-language').click();

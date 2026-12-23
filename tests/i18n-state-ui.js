@@ -11,7 +11,12 @@ async (page) => {
     await page.waitForFunction(async value=>(await import('/js/bricks-ui.js')).getLanguage()===value,value);
   }
   async function select(name,value){await page.locator('#select-'+name).click();await page.locator(`.dropdown__menu:visible .dropdown__option[data-value="${value}"]`).click();}
-  async function open(tool){if(await page.locator('#workspace').isVisible())await page.locator('#backBtn').click();await page.locator(`[data-tool="${tool}"]`).click();}
+  async function open(tool){
+    if(await page.locator('#workspace').isVisible())await page.locator('#backBtn').click();
+    await page.locator(`[data-tool="${tool}"]`).click();
+    await page.locator('#workspace').waitFor();
+    await page.waitForFunction(async expected=>(await pdfToolboxDiagnostics()).tool===expected,tool);
+  }
   async function upload(){await page.locator('#fileInput').setInputFiles('tests/fixtures/sample-three-pages.pdf');await page.waitForFunction(()=>document.querySelector('#fileList .file-name')&&!document.querySelector('#fileInput').disabled);}
   async function ready(){const result=await page.waitForFunction(async()=>{const d=await window.pdfToolboxDiagnostics();return d.previewReady&&d.rendered&&document.querySelector('#resultPreviewImg').src===d.rendered.url?d:false;},{},{timeout:45000});const value=await result.jsonValue();await result.dispose();return value;}
   async function snapshot(){for(let attempt=0;attempt<100;attempt++){await ready();const captured=await page.evaluate(async()=>{

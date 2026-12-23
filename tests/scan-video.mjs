@@ -237,6 +237,7 @@ async function test(browser,url,width,height,clips) {
   try {
     await p.goto(url);
     await p.tap('[data-tool=scan]');
+    await p.locator('#workspace').waitFor();
     assert.equal(await p.evaluate(()=>Pdf4AgentPrivacy.sensitive),local);
     await p.setInputFiles('#bookFile',{name:'broken.webm',mimeType:'video/webm',buffer:Buffer.from('invalid')});
     await step('error');assert.match(await status(),/影片/);await cancel();

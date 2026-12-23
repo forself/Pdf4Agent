@@ -178,6 +178,7 @@ async function test(browser,url,offline=false,sensitive=false){
     if(hosted)assert.ok(response.ok(),'Site returned '+response.status());
     if(sensitive)await loc('html[data-privacy-gate=open]').waitFor();
     await press('#toolGrid [data-tool=images]');active=true;
+    await page.locator('#workspace').waitFor();
     const before=await page.evaluate(()=>Pdf4AgentMonitor.snapshot());
     const [png,jpg,long]=await page.evaluate(fixtures,rgb);
     const grid={name:'sheets.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')};

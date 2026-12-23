@@ -106,6 +106,7 @@ async function test(url,width,height) {
   };
   try{
     await p.goto(url);await p.tap('[data-tool=scan]');
+    await p.locator('#workspace').waitFor();
     const photo={name:'bent.png',mimeType:'image/png',buffer:Buffer.from(await p.evaluate(fixture),'base64')};
     await p.tap('label[for=scanAutoInput]');
     await p.setInputFiles('#fileInput',photo);

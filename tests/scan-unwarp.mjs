@@ -115,6 +115,8 @@ try {
     await page.goto(url);
     await page.waitForFunction(()=>!!globalThis.pdfToolboxDiagnostics,null,{timeout:15000});
     if (local) assert.equal(await page.locator('html').getAttribute('data-privacy-gate'),'open');
+    await page.locator('[data-tool=scan]').click();
+    await page.waitForFunction(()=>globalThis.PdfUVPack&&globalThis.PdfScanUnwarp);
     // A separate picker tests the engine against the actual release pack
     // without injecting the weights as a large string or posting to a server.
     await page.evaluate(()=>{

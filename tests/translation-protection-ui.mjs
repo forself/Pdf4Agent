@@ -111,6 +111,7 @@ async function test(browser,url,offline){
     if(sensitive)await loc('html[data-privacy-gate=open]').waitFor();
     await loc('#toolGrid [data-tool]').first().waitFor();
     await press('#translateOpen');active=true;
+    await p.locator('#translationDialog[open]').waitFor();
     await ready();assert.equal(await source(),'');
     await state(sensitive?'sensitive':'off');
   }

@@ -42,6 +42,7 @@ async function open(width,blockStorage=false) {
 }
 async function loadPP(page) {
   await page.locator('[data-tool="ocr"][data-bricks-mounted]').click();
+  await page.locator('#workspace').waitFor();
   await page.locator('#fileInput').setInputFiles(scan);
   await page.locator('#select-ocrMode').click();
   await page.locator('.dropdown__menu:visible [data-value="handwriting"]').click();

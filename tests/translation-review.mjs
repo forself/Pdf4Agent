@@ -213,6 +213,7 @@ async function test(browser,url,offline){
     if(offline)await loc('html[data-privacy-gate="open"]').waitFor();
     await loc('#toolGrid [data-tool]').first().waitFor();
     await press('#translateOpen');active=true;
+    await p.locator('#translationDialog[open]').waitFor();
     const before=await p.evaluate(()=>Pdf4AgentMonitor.snapshot());
     const original=Buffer.from(await p.evaluate(fixture,rows.map(row=>row[0])),'base64');
     await writeFile(path.join(out,tag+'-original.pdf'),original);

@@ -54,6 +54,7 @@ for(const [channel,width] of [['chrome',1360],['msedge',390]]) {
     assert.equal(await p.evaluate(()=>navigator.onLine),false);
     assert.equal(await f('new').getAttribute('data-bricks-mounted'),'BasicButton');
     if(width<500)await f('new').tap();else await f('new').click();
+    await p.locator('#flowDialog[open]').waitFor();
     await p.locator('#flowFiles').setInputFiles([scan,'tests/fixtures/broken.pdf']);
     await snapshot('batch');
     await row('folder').locator('[data-flow="up"]').click();

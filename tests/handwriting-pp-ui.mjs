@@ -188,6 +188,7 @@ async function run(arm) {
     await page.goto(pathToFileURL(path.join(root,'index.html')).href);
     assert.equal(await page.evaluate(() => navigator.onLine), false);
     await page.locator('[data-tool="ocr"][data-bricks-mounted]').click();
+    await page.locator('#workspace').waitFor();
     await page.locator('#fileInput').setInputFiles(scan);
     if (correction) assert.equal(await page.locator('[data-field="smartCorrection"]').isVisible(),false);
     await choose(page,'ocrMode','handwriting');

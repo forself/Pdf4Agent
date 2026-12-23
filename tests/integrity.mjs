@@ -82,9 +82,12 @@ pass(good);
 assert.equal(requested.length, good.total);
 assert(requested.some(item => item.name === 'index.html'));
 assert(requested.some(item => item.name === 'sw.js'));
+for (const file of ['portable/app.js',...pins.engines]) {
+  assert(requested.some(item=>item.name===file),'Unchecked web runtime '+file);
+}
 for (const {url, name, options} of requested) {
   assert(url.href.startsWith(base));
-  assert(!/^portable\/|\/tesseract\/|\/office-(?:lite|full)/.test(name), name);
+  assert(name==='portable/app.js' || !/^portable\/|\/tesseract\/|\/office-(?:lite|full)/.test(name), name);
   assert.equal(options.mode, 'same-origin');
   assert.equal(options.credentials, 'omit');
   assert.equal(options.redirect, 'error');

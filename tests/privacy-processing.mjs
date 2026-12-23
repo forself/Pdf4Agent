@@ -135,6 +135,7 @@ try{
   assert.ok(await p.locator('#privacyBar').isVisible());
 
   await f('new').click();
+  await p.locator('#flowDialog[open]').waitFor();
   const upload=data=>p.locator('#planInput').setInputFiles({name:'plan.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});
   const before=await save(f('save'),'.json');
   await upload({version:1,kind:'pdf4agent-profile',plan:ppPlan,dictionary});
@@ -162,6 +163,7 @@ try{
   }
   await f('close').click();
   await p.locator('[data-tool="ocr"][data-bricks-mounted]').click();
+  await p.locator('#workspace').waitFor();
   const choose=async(id,value)=>{
     await p.locator('#select-'+id).click();
     await p.locator('.dropdown__menu:visible [data-value="'+value+'"]').click();

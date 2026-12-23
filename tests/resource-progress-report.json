@@ -1,6 +1,6 @@
 {
   "suite": "resource-loading-progress",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "cases": [
     {
       "protocol": "http:",
@@ -10,7 +10,7 @@
         "width": 1280,
         "height": 900
       },
-      "startupResourceCount": 14,
+      "startupResourceCount": 1,
       "packBytes": 26958866,
       "print": [
         {
@@ -139,7 +139,7 @@
         "width": 390,
         "height": 844
       },
-      "startupResourceCount": 16,
+      "startupResourceCount": 3,
       "packBytes": 26958866,
       "print": [
         {
@@ -278,7 +278,7 @@
         "width": 1280,
         "height": 900
       },
-      "startupResourceCount": 16,
+      "startupResourceCount": 3,
       "packBytes": 26958866,
       "print": [
         {
@@ -411,8 +411,53 @@
     }
   ],
   "browser": "159.0.8154.108",
+  "lazyLoading": [
+    {
+      "viewport": {
+        "width": 1280,
+        "height": 840
+      },
+      "retry": true,
+      "cancelled": true,
+      "switched": true,
+      "requests": {
+        "pdf-lib.min.js": 1,
+        "pdf-tools.js": 2,
+        "pdf-ocr.js": 1,
+        "jszip.min.js": 1,
+        "pdf-office.js": 1
+      },
+      "pass": true
+    },
+    {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "retry": true,
+      "cancelled": true,
+      "switched": true,
+      "requests": {
+        "pdf-lib.min.js": 1,
+        "pdf-tools.js": 2,
+        "pdf-ocr.js": 1,
+        "jszip.min.js": 1,
+        "pdf-office.js": 1
+      },
+      "pass": true
+    }
+  ],
+  "earlyLaunch": {
+    "beforeController": true,
+    "offlineReplay": true,
+    "pass": true
+  },
   "coldCache": {
-    "items": 1170,
+    "shellItems": 28,
+    "afterSplit": 32,
+    "usedToolOffline": true,
+    "explicit": true,
+    "items": 1179,
     "intermediate": true,
     "offlineReload": true,
     "pass": true

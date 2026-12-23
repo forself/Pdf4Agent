@@ -2,6 +2,15 @@ import { registerMessages, t } from './bricks-ui.js';
 
 // Application copy lives in catalogs, never in component implementations.
 const messages = {
+  translateOpen:['PDF 與文字翻譯','Translate PDF or text','PDF・テキスト翻訳'],
+  translateSend:['翻譯辨識結果','Translate OCR text','認識結果を翻訳'],
+  gotoResult:['查看結果','Results','結果を表示'],
+  cachePrepare:['備妥離線快取','Prepare offline cache','オフライン用に保存'],
+  cacheOnDemand:['已使用的工具會留在這台裝置','Tools are cached as you use them','使用したツールはこの端末に保存されます'],
+  cacheFailed:['快取未完成，請連線後重試','Cache incomplete. Reconnect and try again.','保存が完了しませんでした。再接続してお試しください。'],
+  cacheUpdate:['新版已就緒，請關閉所有工具箱分頁後重新開啟。','Close all toolbox tabs and reopen to use the update.','最新版を使うにはツールのタブをすべて閉じてから、もう一度開いてください。'],
+  toolLoading:['正在載入工具… {loaded} / {total}','Loading tool… {loaded} / {total}','ツールを読み込み中… {loaded} / {total}'],
+  toolFailed:['無法載入工具。請確認連線或離線包是否完整，再點一次工具重試。','Unable to load. Check your connection or offline files, then select the tool again.','接続またはオフラインファイルを確認し、ツールを選び直してください。'],
   cutInvalid:['圖片分割線設定無效。請依序放置分割線，避免重疊或超出邊界。','Invalid cuts. Use distinct positions inside the image in ascending order.','画像の内側で重ならない位置に順番に線を設定してください。'],
   cutLimit:['每張圖片最多可分割成 100 頁。','Each image can produce up to 100 pages.','画像 1 枚につき 100 ページまで分割できます。'],
   skip:['跳到主要內容','Skip to content','本文へ移動'],

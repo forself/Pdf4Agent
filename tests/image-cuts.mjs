@@ -167,6 +167,7 @@ try{
       return route.abort();
     });
     await p.goto(url);
+    await p.locator('[data-tool=images]').click();
     await p.waitForFunction(()=>globalThis.PDFTools?.imageRegions&&globalThis.PDFLib);
     const {streams,rejected}=await p.evaluate(exercise);
     await verifyStreams(streams);

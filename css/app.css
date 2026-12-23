@@ -107,5 +107,5 @@ dialog code {background:var(--cl-bg-secondary);border-radius:var(--cl-radius-sm)
 @media(max-width:480px) {
   .work-badge {display:none}
   .page-card img,.page-placeholder {height:145px}
-  footer span:last-child {width:100%}
+  dialog footer span:last-child {width:100%}
 }

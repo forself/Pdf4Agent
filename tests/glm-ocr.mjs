@@ -163,6 +163,7 @@ async function fresh(browser,entry,{gpuSetup,mobile=false}={}) {
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto(entry,{waitUntil:'domcontentloaded'});
   await page.locator('[data-tool="ocr"][data-bricks-mounted]').click();
+  await page.locator('#workspace').waitFor();
   assert.equal(await page.evaluate(()=>navigator.onLine),!disk);
   await page.locator('#fileInput').setInputFiles(pdf);
   return {context,page,external,errors,modelRequests};

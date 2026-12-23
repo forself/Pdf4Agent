@@ -1,3 +1,4 @@
+import {engineFiles} from '../js/engine-loader.js';
 import {readFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
@@ -20,6 +21,15 @@ if (lock.repositoryCommit!==snapshot.bricks4agent.repositoryCommit || lock.conte
   throw Error('ZIP contains an untracked Bricks4Agent revision or local patches.');
 for (const f of ['scripts/audit-ui.mjs','tests/bricks-runtime.mjs','js/boot-meter.js','lib/ui_components/common/BasicButton/BasicButton.theme.css']) await bytes(f);
 const offline=await json('offline-manifest.json'),digest=createHash('sha256');
+const shell=new Set(offline.shell);
+if(shell.size>35 || !shell.has('portable/app.js') || !shell.has('index.html'))
+  throw Error('Unexpected startup cache contents');
+for(const file of [...shell,...engineFiles]){
+  if(!offline.files.includes(file)||offline.hashes[file]!==hash(await bytes(file)))
+    throw Error('Missing or unpinned runtime file '+file);
+}
+for(const file of engineFiles)if(shell.has(file))throw Error('Eager tool engine '+file);
+await bytes('tests/startup-performance.mjs');
 const legalFileCount=await verifyArchivedNotices(bytes,offline.files);
 const descriptorBytes=await bytes(descriptor), release=await readDescriptor(descriptorBytes);
 if(!descriptorBytes.equals(await readFile(path.join(root,descriptor))))throw Error('Release descriptor differs from workspace');
@@ -58,6 +68,12 @@ if(ocrPreview.version!==release.version || !ocrPreview.pass ||
   throw Error('Missing OCR text preview verification for this release');
 }
 const resource=await json('tests/resource-progress-report.json');
+if(resource.coldCache?.shellItems!==shell.size || !resource.coldCache?.usedToolOffline ||
+   !resource.coldCache?.explicit || !resource.earlyLaunch?.offlineReplay ||
+   ![390,1280].every(width=>resource.lazyLoading?.some(item=>item.viewport.width===width &&
+     item.pass && item.cancelled && item.retry && item.switched))) {
+  throw Error('Missing on-demand desktop/phone cache and recovery tests');
+}
 if(resource.version!==release.version || !resource.pass || !resource.coldCache?.pass ||
    !['zh-TW','en','ja'].every(locale=>resource.cases.some(c=>c.locale===locale && c.pass &&
      c.cancelledDuringRead && c.rejectedBeforeUnpack && c.startupResourceCount>0)) ||

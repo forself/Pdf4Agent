@@ -4,12 +4,22 @@ Pdf4Agent 在瀏覽器內處理 PDF，提供 41 項工具、繁體中文／Engli
 
 [開啟網頁](https://forself.github.io/Pdf4Agent/) · [下載完整 ZIP](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip) · [SHA-256](https://forself.github.io/Pdf4Agent/downloads/Pdf4Agent.zip.sha256) · [代理整合](AGENTS.md)
 
-## v1.25 工具箱與工作區 / Toolbox and workspace
+## v1.26 首次載入與搜尋 / Startup and search
+
+- **搜尋**　輸入時立即篩選。「查看結果」和 Enter 都能開啟唯一的結果。有多項時，焦點移到第一項，找不到時則選取搜尋文字，方便重新輸入。
+- **開啟工具**　首頁先顯示目錄。選擇工具才讀取 PDF、OCR、掃描、翻譯或 Office 所需的程式。載入較久時會顯示進度。點選另一個工具或重新搜尋可取消原本的開啟動作。下載失敗可再點一次。
+- **網站離線使用**　連線時可按頁尾的「備妥離線快取」，等待完成後再斷網。未按時，瀏覽器只保存首頁及已載入的資源。OCR 語言、Office 引擎須先連線使用一次，外掛模型包另行準備。清除瀏覽器資料也會移除快取。
+- **本機離線使用**　完整解壓 ZIP，直接開啟 `index.html`。按需載入從同一資料夾讀取，不必另裝 Node.js 或預先連線。手機瀏覽器須允許讀取相鄰檔案。
+- [19 項設計複查及載入測試](VALIDATION.md#v126) · [元件來源](BRICKS4AGENT.md)
+
+Search filters the catalogue as you type. Press Enter or select **Results** to open a single match or focus the first of several. Processing engines load when selected. To take the hosted site offline, choose **Prepare offline cache** in the footer and wait for completion. Use each required OCR language and Office engine once online. Keep optional packs separately. The extracted ZIP works directly from `index.html` without a network connection or Node.js.
+
+## 工具箱與工作區 / Toolbox and workspace
 
 - **找工具**　搜尋工具名稱、格式或 API ID。在搜尋結果上方切換分類，右側可選卡片或清單。返回工具箱時保留篩選條件、捲動位置與焦點。
 - **處理文件**　桌面並排顯示預覽和設定。手機加入檔案後，使用快速導覽切換檔案、預覽、設定和下載區。選取檔案後才會出現需要檔案的操作。
 - **進階工具**　搜尋框下方可建立流程、擷取表單、管理詞庫或翻譯文件。敏感文件模式會隱藏詞庫和離線包下載。
-- **斷網使用**　下載並完整解壓 [v1.25.0 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.25.0/Pdf4Agent.zip)，直接開啟 `index.html`。翻譯、手寫等選用模型請另行預先下載。手機需使用可存取同一目錄資源的瀏覽器，系統檔案預覽器可能只開啟單一 HTML。
+- **斷網使用**　下載並完整解壓 [v1.26.0 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.26.0/Pdf4Agent.zip)，直接開啟 `index.html`。翻譯、手寫等選用模型請另行預先下載。手機需使用可存取同一目錄資源的瀏覽器，系統檔案預覽器可能只開啟單一 HTML。
 
 Switch between grid and list views, search by tool or format, then return to the same filtered list. The desktop editor places settings beside the preview. The mobile section links move keyboard focus as well as the viewport. Extract the entire ZIP before opening `index.html`. Keep optional language and handwriting packs locally for offline use.
 
@@ -47,7 +57,7 @@ The default Tier 3 includes all 41 tools, optional model support, translation an
 
 優先移除所選物件在該頁的繪製指令。手動框選或無法安全分離時，受影響頁面的原內容會轉為影像，原有文字不再可搜尋或選取。新增的文字仍可搜尋。原字型、粗細與圖層次序可能改變，請核對重疊處。這是編輯功能，涉及機密資料請使用「永久遮蔽」。本次區塊操作在網頁編輯器提供，既有 `edit` API 和 MCP 仍用於新增內容。
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.25.0/Pdf4Agent.zip)，斷網開啟 `index.html` 即可使用。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.26.0/Pdf4Agent.zip)，斷網開啟 `index.html` 即可使用。
 
 Open **Edit PDF → Edit existing blocks**. Select a text or image outline, edit its contents, move or resize the box and choose **Apply change**. You can switch between text and images, remove an object, undo, redo or restore a single change. Hide outlines to check the actual PDF before downloading. Switching to **Add content** shows a separate overlay preview. Return to the block editor to export block changes.
 
@@ -59,7 +69,7 @@ For a scan, drag **Select area** across the content to replace and choose the fi
 2. 確認圖片上的頁碼與分割線。拖曳或輸入像素調整位置，點頁碼預覽，最後產生 PDF。「復原」可一次撤回剛加入的整組線。
 3. 多張圖請逐張偵測。再次偵測會保留已調整的位置、手動畫的線及出頁順序。想重新開始，可以先按「清除分割線」。
 
-適合長截圖、並排文件與間隔對齊的多頁圖片。分割線放在間隔中間，原圖像素會保留，頁邊可能包含部分間隔。找不到明顯間隔時請手動加線。每張最多分成 100 頁。解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.25.0/Pdf4Agent.zip) 後可斷網開啟 `index.html`，不需模型包。
+適合長截圖、並排文件與間隔對齊的多頁圖片。分割線放在間隔中間，原圖像素會保留，頁邊可能包含部分間隔。找不到明顯間隔時請手動加線。每張最多分成 100 頁。解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.26.0/Pdf4Agent.zip) 後可斷網開啟 `index.html`，不需模型包。
 
 In **Images to PDF**, enable **Split images into pages** and choose **Detect page gaps** for the current image. Review the page numbers, drag a guide or enter its pixel position, then tap a number to preview. Undo removes the last set of added guides in one step. Detect again to fill missing gaps without moving existing guides. Clear lines first for a fresh start.
 
@@ -67,7 +77,7 @@ Detection runs locally, including offline. It works best with straight gaps that
 
 ## v1.21 一張圖片分成多頁 / Split one image into multiple PDF pages
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.25.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。可直接斷網操作。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.26.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。可直接斷網操作。
 
 1. 選「圖片轉 PDF」，加入 PNG 或 JPG，勾選「一張圖片分成多頁」。未勾選時保留每張圖片一頁。
 2. **長截圖**選「水平線」，在每個換頁處點一下。**書本跨頁**選「垂直線」，點在書脊或按「對半分」。一條水平線加一條垂直線會分成四頁。
@@ -78,7 +88,7 @@ Open **Images to PDF**, add a PNG or JPEG and enable **Split images into pages**
 
 ## v1.20 專案密碼、自動儲存與復原 / Project passwords, autosave and recovery
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.25.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。開啟或復原專案不需要 Node.js，也不用重新下載模型。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.26.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。開啟或復原專案不需要 Node.js，也不用重新下載模型。
 
 1. **加密與開啟**　按「設定密碼」，輸入兩次至少 8 個字元的密碼。按「套用密碼」後，再按「儲存 .p4a」下載加密檔。開啟時輸入密碼，後續儲存會沿用加密。舊版未加密的 .p4a 仍可使用。
 2. **自動儲存**　一般模式下，勾選「自動儲存」才會在此瀏覽器保留副本。需要保密時請先設定密碼。等到顯示「已存於本機」再離開。取消勾選會刪除目前副本。
@@ -93,7 +103,7 @@ Enable **Autosave** for a local recovery copy, encrypted if the project is prote
 
 ## v1.19 可攜式翻譯專案、術語庫與翻譯記憶 / Portable projects, glossary and translation memory
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.25.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.26.0/Pdf4Agent.zip)，開啟 `index.html` →「文件翻譯」。不需登入或安裝 Node.js。若要執行機器翻譯或使用日文字型，請選取原有的 [v1.15 翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，翻譯包保持 ZIP 原樣。
 
 1. **帶走進度**　按「儲存 .p4a」下載專案。純文字草稿尚未翻譯也能存。PDF 預覽中請先套用或取消目前修改。到另一台裝置按「開啟專案」即可回到儲存的頁面。若已有工作，會先讓你選擇是否取代。
 2. **記住已確認的句子**　在文件編輯頁按「記住這組譯文」，或在 PDF 預覽勾選「套用時記住這組譯文」。遇到同方向、完整原文相同的區塊，可從建議採用。也可在「術語與記憶」按「比對全文件記憶」，一次預覽多組已確認譯文。
@@ -108,7 +118,7 @@ Protect your project as needed. It may include the original PDF, previous wordin
 
 ## v1.18 翻譯透視鏡與品質檢查 / Translation lens and quality review
 
-解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.25.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
+解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.26.0/Pdf4Agent.zip)，用瀏覽器開啟 `index.html`。在「文件翻譯」選取[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)，可直接沿用原本的 ZIP。勾選「保留 PDF 原版面」，翻譯後按「預覽 PDF」。
 
 - **隨手核對**　滑鼠停留、鍵盤移到區塊或手指長按，可查看原稿局部、辨識文字與譯文。點一下即可編輯。
 - **翻譯透視鏡**　切換「原稿」、「譯文」、「辨識文字」或「滑動對照」。拖動分隔線，或選取滑桿後用方向鍵調整原稿比例。左側顯示原稿，右側顯示譯文。
@@ -121,7 +131,7 @@ In **Document translation**, enable **Keep PDF layout** and preview your transla
 
 ## v1.17 直接在預覽中校對 / Edit translations in the PDF preview
 
-下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.25.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
+下載[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.26.0/Pdf4Agent.zip) 和[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)。只解壓主程式。用瀏覽器開啟 `index.html`，在「文件翻譯」選取翻譯包、語言和 PDF，勾選「保留 PDF 原版面」，按「開始翻譯」及「預覽 PDF」。若已在重新排版的 PDF 預覽，選「在原版面編輯」。
 
 1. **修改譯文**　點選頁面上的文字方框，直接改譯文。若原文有錯，可按「重新 OCR」或手動校對，再按「翻譯此區」。
 2. **補上漏讀文字**　按「框選 OCR」，在沒有既有方框的地方拖曳圈住文字。即使先前關閉整頁 OCR，也會讀取原始 PDF 的這一區。檢查辨識文字後翻譯或直接輸入譯文。與既有區塊重疊時，請點選既有區塊重試。
@@ -147,7 +157,7 @@ Select **Keep PDF layout** before opening a PDF or switch after translation. Rev
 
 ## v1.15 離線翻譯 / Offline translation
 
-1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.25.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
+1. 解壓[主程式 ZIP](https://github.com/forself/Pdf4Agent/releases/download/v1.26.0/Pdf4Agent.zip)。另下載[翻譯包](https://github.com/forself/Pdf4Agent/releases/download/v1.15.0/Pdf4Agent-translation.zip)（147.3 MiB），翻譯包保持 ZIP 原樣。兩者備妥即可斷網。
 2. 用近期 Chrome 或 Edge 開啟 `index.html`，選「PDF 與文字翻譯」，設定原文與譯文語言，再選取翻譯包。可貼上文字或讀入一份 PDF。已有 OCR 預覽時，直接選「翻譯辨識結果」。先校閱原文，尤其是掃描頁。
 3. 按「開始翻譯」。繁中 ↔ 英文、日文 ↔ 英文直接翻譯。繁中 ↔ 日文先翻成英文，再翻到目標語言。兩段依序執行，時間較長，展開「英文中介文字」可逐頁核對。
 4. 校對譯文後可複製、下載 TXT 或 JSON，或預覽並下載 PDF。PDF 與 TXT 可選擇是否附原文。預設的 PDF 會重新排版，並依語言嵌入 Noto Sans TC、JP 的字形。JSON 固定收錄原文、譯文與適用的中介文字。關閉視窗會結束本次作業。
@@ -197,7 +207,7 @@ UVDoc 在圈選範圍內估算頁面形狀，每頁有獨立的校正結果。�
 2. 點選「校正效果」，可向右旋轉、去陰影、轉灰階或黑白。套用到全部只會共用濾鏡，各頁仍有自己的四角及旋轉角度。縮圖保留原照，選取後可以重拍、前後移動及刪除。檢查下方實際 PDF 預覽再按「合併為 PDF」及「儲存」。
 3. 如需搜尋文字，先儲存掃描結果，再按「接著辨識文字」。程式會將合併後的 PDF 直接交給既有 OCR 工具。請先確認掃描內容，OCR 無法復原被裁掉的文字。
 
-本機下載包已包含 DocAligner LCNet100 及瀏覽器推論引擎，無須另選模型包。介面到偵測時才啟動模型。網站首次準備離線快取時會一併儲存資源。所有影像處理均在本機執行。平面文件只需四角校正。彎曲書頁可使用手動或 AI 攤平。紙角缺失或書脊擋住文字時請重拍。掃描會將透明背景轉為白色，長邊限制為 3,200 像素。保留透明度或原尺寸可用「圖片轉 PDF」。
+本機下載包已包含 DocAligner LCNet100 及瀏覽器推論引擎，無須另選模型包。介面到偵測時才啟動模型。網站可按頁尾「備妥離線快取」儲存掃描資源。所有影像處理均在本機執行。平面文件只需四角校正。彎曲書頁可使用手動或 AI 攤平。紙角缺失或書脊擋住文字時請重拍。掃描會將透明背景轉為白色，長邊限制為 3,200 像素。保留透明度或原尺寸可用「圖片轉 PDF」。
 
 **Scan to PDF.** Add PNG and JPEG photos from the native picker or use Multi-shot on a supported device. Leaving the tab ends the camera session and discards unconfirmed captures. Inspect the detected paper corners, drag or fine-tune with the arrow keys, and review the result before exporting. A failed detection keeps the full photo. Rotation and filters are per page. **Apply filter to all** preserves individual crops and rotations. Check the PDF preview, combine and save, then optionally continue to OCR. Scanning uses local resources, a white background and a maximum long edge of 3,200 pixels. Perspective correction is for flat pages. The unmodified source photo stays on the device.
 
@@ -257,7 +267,7 @@ UVDoc 在圈選範圍內估算頁面形狀，每頁有獨立的校正結果。�
 
 請特別核對姓名、地名及異體字。校正只在同一行內選字，無法補回漏字或重建錯誤的分行。若有校正建議，頁面會暫存一份加上文字層前的 PDF，大檔會多用一些記憶體。[校正實測](VALIDATION.md) · [校正資料授權說明](licenses/handwriting-correction/README.zh-TW.md)
 
-載入時會顯示目前使用的資源。讀取手寫 ZIP 時顯示容量與百分比，解壓時顯示檔名與完成件數。核對 SHA-256、初始化模型時會顯示對應步驟，也可直接取消。網站首次準備離線快取時，頁首會顯示已儲存的資源件數。
+載入時會顯示目前使用的資源。讀取手寫 ZIP 時顯示容量與百分比，解壓時顯示檔名與完成件數。核對 SHA-256、初始化模型時會顯示對應步驟，也可直接取消。在網站選擇備妥離線快取時，頁尾會顯示已儲存的資源件數。
 
 兩個 ZIP 先下載好，即可在斷網的桌面瀏覽器直接開啟 `index.html`。模型包按需從本機選取，頁面會核對 SHA-256。支援度取決於瀏覽器的 WebAssembly SIMD 和 OffscreenCanvas。模型可能讀錯連筆、標點及繁簡字形，簽名、直排與複雜多欄目前未驗證。
 
@@ -267,7 +277,7 @@ UVDoc 在圈選範圍內估算頁面形狀，每頁有獨立的校正結果。�
 
 **需要啟動本機網站時**，在已安裝 Node.js 的 Windows 電腦雙擊 **`start.cmd`**。macOS、Linux 與 Windows 也可執行 `node scripts/serve.mjs --open`，它會選擇可用的本機埠。手動固定埠請執行 `node scripts/serve.mjs`，預設網址為 <http://127.0.0.1:8095/>。靜態服務只監聽 loopback。
 
-手機可用 HTTPS 網站，等待頁首顯示離線就緒再斷網重開。如需從網站快取使用 OCR，請先使用所選語言一次。
+手機可用 HTTPS 網站，按頁尾「備妥離線快取」並等候完成再斷網重開。如需從網站快取使用 OCR，請先使用所選語言一次。
 
 Windows 桌面直接開檔的 Chrome、Edge 測試項目、逐項輸出與行動版面檢查見[驗證紀錄](VALIDATION.md)。
 

@@ -104,6 +104,8 @@ try {
       errors.push(req.resourceType());return route.abort();
     });
     await page.goto(offline?pathToFileURL(path.join(root,'index.html')).href:site);
+    await page.locator('#translateOpen').click();
+    await page.locator('#translationDialog[open]').waitFor();
     await page.waitForFunction(()=>globalThis.PDFTools && globalThis.PDFOCR);
     await page.evaluate(code);
     const result=await page.evaluate(exercise);

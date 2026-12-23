@@ -34,76 +34,78 @@
   <link rel="stylesheet" href="css/translation-review.css">
   <link rel="stylesheet" href="css/translation-desk.css">
   <script src="js/boot-meter.js"></script>
-  <script defer data-boot-resource src="vendor/pdf-lib.min.js"></script>
-  <script defer data-boot-resource src="vendor/fontkit.umd.min.js"></script>
-  <script defer data-boot-resource src="vendor/jszip.min.js"></script>
-  <script defer data-boot-resource src="js/scan-image.js"></script>
-  <script defer data-boot-resource src="js/scan-detector.js"></script>
-  <script defer data-boot-resource src="js/uvdoc-pack.js"></script>
-  <script defer data-boot-resource src="js/scan-unwarp.js"></script>
-  <script defer data-boot-resource src="js/pdf-tools.js"></script>
-  <script defer data-boot-resource src="js/pdf-security.js"></script>
-  <script defer data-boot-resource src="js/pdf-advanced.js"></script>
-  <script defer data-boot-resource src="js/pdf-html.js"></script>
-  <script defer data-boot-resource src="js/pdf-ocr.js"></script>
-  <script defer data-boot-resource src="js/pdf-office.js"></script>
   <script defer src="js/entry.js"></script>
 </head>
 <body>
-  <a class="desk-skip" href="#main" data-i18n="work.skip"></a>
-  <header id="mast">
-    <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"><i></i></span><span data-i18n="work.brand"></span></a>
-    <section id="privacyBar" aria-labelledby="privacyOpen">
-      <div id="privacySummary"><span class="privacy-shield" aria-hidden="true"></span><span id="privacyState" role="status"></span></div>
-      <b4a-slot component="BasicButton" id="privacyOpen" class="text-button" data-i18n="privacy.open" aria-haspopup="dialog"></b4a-slot>
-    </section>
-    <div class="mast-actions">
-      <div id="languageControl"></div>
-      <b4a-slot component="BasicButton" id="themeBtn" class="text-button" data-i18n="work.dark"></b4a-slot>
-      <div class="distribution"><b4a-slot component="BasicButton" id="packageBtn" class="secondary" data-i18n="work.downloadApp"></b4a-slot></div>
+  <header id="mast" class="nav">
+    <a class="desk-skip" href="#main" data-i18n="work.skip"></a>
+    <div class="wrap mast-bar">
+      <a class="brand" href="#main"><span class="brand-mark" aria-hidden="true"><i></i></span><span data-i18n="work.brand"></span></a>
+      <section id="privacyBar" aria-labelledby="privacyOpen">
+        <div id="privacySummary"><span class="privacy-shield" aria-hidden="true"></span><span id="privacyState" role="status"></span></div>
+        <b4a-slot component="BasicButton" id="privacyOpen" class="text-button" data-i18n="privacy.open" aria-haspopup="dialog"></b4a-slot>
+      </section>
+      <div class="mast-actions">
+        <div id="languageControl"></div>
+        <b4a-slot component="BasicButton" id="themeBtn" class="text-button" data-i18n="work.dark"></b4a-slot>
+        <div class="distribution"><b4a-slot component="BasicButton" id="packageBtn" class="secondary" data-i18n="work.downloadApp"></b4a-slot></div>
+      </div>
     </div>
-  </header>
-  <main id="main" class="wrap" tabindex="-1">
     <div id="startupStatus" class="startup-status" role="status">
       <span id="startupLabel">正在載入工具箱…</span>
+      <noscript>請啟用 JavaScript 後重新開啟 Pdf4Agent。Enable JavaScript and reopen the toolbox. JavaScript を有効にして開き直してください。</noscript>
       <span id="startupMeter"></span>
     </div>
-    <span id="packageStatus" role="status" aria-live="polite"></span>
-    <div id="offlineCacheProgress" class="cache-progress hidden"></div>
+    <span id="packageStatus" class="wrap" role="status" aria-live="polite"></span>
+    <div id="toolLoading" role="status" hidden></div>
     <div class="breadcrumb" id="breadcrumb" data-i18n="work.desk"></div>
+  </header>
+  <main id="main" tabindex="-1">
     <section id="homeView" aria-labelledby="deskTitle">
-      <div class="desk-head" data-enter>
-        <div class="desk-type">
-          <h1 id="deskTitle"><span>PDF</span> <span data-i18n="work.toolbox"></span></h1>
-          <p data-i18n="work.deskLead"></p>
-          <div class="desk-find" role="search"><label for="toolSearch" data-i18n="work.find"></label><div id="searchControl"></div><kbd aria-hidden="true">Ctrl K</kbd></div>
-        </div>
-        <div class="quick-launch">
-          <div id="studioLaunch"></div>
-          <b4a-slot component="BasicButton" id="translateOpen" type="button" data-i18n="trans.open" aria-haspopup="dialog"></b4a-slot>
-        </div>
-      </div>
-      <div class="tools-heading">
-        <div id="deskNav">
-          <b4a-slot component="BasicButton" class="nav-home active" id="homeBtn" data-i18n="work.tabAll"></b4a-slot>
-
-          <nav id="categoryNav" data-i18n-aria-label="work.categories">
-          <b4a-slot component="BasicButton" data-category="pages" data-i18n="work.tabPages"></b4a-slot><b4a-slot component="BasicButton" data-category="images" data-i18n="work.tabImages"></b4a-slot><b4a-slot component="BasicButton" data-category="edit" data-i18n="work.tabEdit"></b4a-slot><b4a-slot component="BasicButton" data-category="security" data-i18n="work.tabSecurity"></b4a-slot><b4a-slot component="BasicButton" data-category="convert" data-i18n="work.tabConvert"></b4a-slot>
-          </nav>
-        </div>
-        <div class="tools-display">
-          <div class="tools-count" aria-live="polite"><h2 id="toolsTitle" data-i18n="work.all"></h2> <span id="toolCount"></span></div>
-          <b4a-slot component="BasicButton" class="text-button" id="resetFilter" data-i18n="work.resetFilter" hidden></b4a-slot>
-          <div class="view-switch" role="group" data-i18n-aria-label="work.appearance">
-            <b4a-slot component="BasicButton" id="viewGrid" data-i18n="work.gridView" aria-pressed="true"></b4a-slot>
-            <b4a-slot component="BasicButton" id="viewList" data-i18n="work.listView" aria-pressed="false"></b4a-slot>
+      <div class="wrap">
+        <header class="desk-head" data-enter>
+          <div class="desk-type">
+            <h1 id="deskTitle"><span>PDF</span> <span data-i18n="work.toolbox"></span></h1>
+            <p data-i18n="work.deskLead"></p>
+            <div class="desk-find" role="search">
+              <label for="toolSearch" data-i18n="work.find"></label>
+              <div id="searchControl"></div>
+              <kbd aria-hidden="true">Ctrl K</kbd>
+              <b4a-slot component="BasicButton" id="gotoResult" data-i18n="work.gotoResult" aria-controls="toolGrid"></b4a-slot>
+            </div>
           </div>
-        </div>
+          <div class="quick-launch">
+            <div id="studioLaunch"></div>
+            <b4a-slot component="BasicButton" id="translateOpen" type="button" data-i18n="work.translateOpen" aria-haspopup="dialog"></b4a-slot>
+          </div>
+        </header>
+        <section class="catalogue" aria-labelledby="toolsTitle">
+          <div class="tools-heading">
+            <div class="tools-count" aria-live="polite" aria-atomic="true"><h2 id="toolsTitle" data-i18n="work.all"></h2> <span id="toolCount"></span></div>
+            <div id="deskNav">
+              <b4a-slot component="BasicButton" class="nav-home active" id="homeBtn" data-i18n="work.tabAll"></b4a-slot>
+              <nav id="categoryNav" data-i18n-aria-label="work.categories">
+                <b4a-slot component="BasicButton" data-category="pages" data-i18n="work.tabPages"></b4a-slot>
+                <b4a-slot component="BasicButton" data-category="images" data-i18n="work.tabImages"></b4a-slot>
+                <b4a-slot component="BasicButton" data-category="edit" data-i18n="work.tabEdit"></b4a-slot>
+                <b4a-slot component="BasicButton" data-category="security" data-i18n="work.tabSecurity"></b4a-slot>
+                <b4a-slot component="BasicButton" data-category="convert" data-i18n="work.tabConvert"></b4a-slot>
+              </nav>
+            </div>
+            <div class="tools-display">
+              <b4a-slot component="BasicButton" class="text-button" id="resetFilter" data-i18n="work.resetFilter" hidden></b4a-slot>
+              <div class="view-switch" role="group" data-i18n-aria-label="work.appearance">
+                <b4a-slot component="BasicButton" id="viewGrid" data-i18n="work.gridView" aria-pressed="true"></b4a-slot>
+                <b4a-slot component="BasicButton" id="viewList" data-i18n="work.listView" aria-pressed="false"></b4a-slot>
+              </div>
+            </div>
+          </div>
+          <div id="toolGrid" class="tool-grid"></div>
+          <p id="emptySearch" class="empty hidden" data-i18n="work.noTools" role="status"></p>
+        </section>
       </div>
-      <div id="toolGrid" class="tool-grid"></div>
-      <p id="emptySearch" class="empty hidden" data-i18n="work.noTools"></p>
     </section>
-    <section id="workspace" class="hidden" aria-labelledby="workTitle">
+    <section id="workspace" class="wrap hidden" aria-labelledby="workTitle">
       <b4a-slot component="BasicButton" class="back-link" id="backBtn" data-i18n="work.back"></b4a-slot>
       <div class="work-heading"><div><h1 id="workTitle"></h1><p id="workDescription"></p></div></div>
       <div id="blockModes" class="block-switch" hidden></div>
@@ -127,7 +129,7 @@
           <section id="imageCuts" hidden aria-labelledby="imageCutsToggle"></section>
         </div>
         <div id="previewPanel" class="panel hidden" aria-labelledby="previewTitle">
-          <div class="section-title"><h2 id="previewTitle" tabindex="-1" data-i18n="work.previewTitle"></h2><b4a-slot component="BasicButton" id="ocrStartBtn" class="secondary hidden" data-i18n="work.startOcrPreview"></b4a-slot><b4a-slot component="BasicButton" id="translateOcr" type="button" data-i18n="trans.send" class="secondary hidden" aria-haspopup="dialog"></b4a-slot></div><div id="resourceProgress" class="resource-progress hidden">
+          <div class="section-title"><h2 id="previewTitle" tabindex="-1" data-i18n="work.previewTitle"></h2><b4a-slot component="BasicButton" id="ocrStartBtn" class="secondary hidden" data-i18n="work.startOcrPreview"></b4a-slot><b4a-slot component="BasicButton" id="translateOcr" type="button" data-i18n="work.translateSend" class="secondary hidden" aria-haspopup="dialog"></b4a-slot></div><div id="resourceProgress" class="resource-progress hidden">
             <div class="resource-progress-heading"><span id="resourceProgressLabel" role="status"></span><span id="resourceProgressValue"></span></div>
             <div id="resourceProgressTrack"></div>
             <b4a-slot component="BasicButton" id="resourceCancelBtn" class="text-button" data-i18n="work.cancel"></b4a-slot>
@@ -141,10 +143,11 @@
       </div><aside class="settings-area"><div class="panel settings-panel"><div class="section-title"><h2 data-i18n="work.options"></h2></div><div id="blockInspector" hidden></div><form id="settingsForm"><div id="toolOptions"></div></form><div class="action-zone"><b4a-slot component="BasicButton" id="showPreviewBtn" class="secondary" data-i18n="work.showPreview"></b4a-slot><b4a-slot component="BasicButton" id="runBtn" class="primary" disabled data-i18n="work.generate"></b4a-slot><b4a-slot component="BasicButton" id="cancelBtn" class="secondary hidden" data-i18n="work.cancel"></b4a-slot><div class="progress hidden" id="progressArea"></div><p id="status" role="status" aria-live="polite" data-i18n="work.startHint"></p></div><p class="privacy-line" data-i18n="work.privacyBody"></p></div></aside></div>
       <section id="resultPanel" class="panel result-panel hidden" aria-labelledby="resultTitle"><div class="section-title"><h2 id="resultTitle" data-i18n="work.resultTitle"></h2><b4a-slot component="BasicButton" id="zipBtn" class="secondary hidden" data-i18n="work.zip"></b4a-slot></div><div id="resultList"></div><p class="help" data-i18n="work.resultHint"></p></section>
     </section>
-    <footer>
+  </main>
+  <footer class="closing">
+    <div class="wrap site-foot">
       <div class="footer-meta">
-        <strong>Pdf4Agent · v1.25</strong>
-        <div class="local-status"><i></i><span id="environment" data-i18n="work.local"></span></div>
+        <strong>Pdf4Agent · v1.26</strong>
         <span data-i18n="work.footerPrivacy"></span>
       </div>
       <div class="footer-links">
@@ -152,8 +155,13 @@
         <a class="agent-docs" href="api/README.md" data-i18n="work.agentAPI"></a>
         <a href="THIRD_PARTY_NOTICES.md" target="_blank" rel="noopener" data-i18n="advanced.licenses"></a>
       </div>
-    </footer>
-  </main>
+      <div class="cache-strip">
+        <div class="local-status"><span id="environment" data-i18n="work.local" role="status"></span><i aria-hidden="true"></i></div>
+        <b4a-slot component="BasicButton" id="cacheBtn" class="secondary" data-i18n="work.cachePrepare" hidden></b4a-slot>
+        <div id="offlineCacheProgress" class="cache-progress hidden"></div>
+      </div>
+    </div>
+  </footer>
   <b4a-slot component="NativeDialog" id="helpDialog"><div class="section-title"><h2 data-i18n="work.helpTitle"></h2><b4a-slot component="BasicButton" id="closeHelpBtn" class="icon-button" data-i18n="work.close"></b4a-slot></div><p data-i18n="work.helpFlow"></p><p data-i18n="work.helpPages"></p><p data-i18n="work.helpSecurity"></p><p data-i18n="work.helpPrivacy"></p><p data-i18n="work.helpLimit"></p></b4a-slot>
   <b4a-slot component="NativeDialog" id="privacyDialog" aria-labelledby="privacyTitle">
     <div class="privacy-head"><h2 id="privacyTitle" data-i18n="privacy.title"></h2><b4a-slot component="BasicButton" class="text-button" id="privacyClose" data-i18n="work.close"></b4a-slot></div>

@@ -1,11 +1,6 @@
 import './app-copy.js';
-import {initBlockEditor} from './block-editor.js';
-import {initImageCuts} from './image-cuts.js';
-import {initScanner} from './scan-editor.js';
 import {initDesk,toolGraphics,visibleTools,refreshDesk} from './desk.js';
 import {initWorkroom} from './workroom.js';
-import { createTranslator } from './translation-ui.js';
-import { initStudio } from './studio.js';
 import { initPrivacy } from './privacy-ui.js';
 import './advanced-copy.js';
 import './office-copy.js';
@@ -22,12 +17,60 @@ import { openPersonalDictionary, showLesson } from './personal-dictionary.js';
 import { readPersonalState } from './personal-state.js';
 import { hasModule } from './tier.js';
 
+import * as ui from './bricks-ui.js';
+import * as personal from './personal-dictionary.js';
+import * as tier from './tier.js';
+import {createLoader} from './engine-loader.js';
+import {copy as studioLabel} from './studio-copy.js';
+import {button} from './studio-button.js';
+
 const sensitive = globalThis.Pdf4AgentPrivacy?.sensitive === true;
 initializeUI();
 window.pdfToolboxComponentRoots=componentRoots;
 const $ = id => document.getElementById(id);
 mountProgress($('progressArea'));
 const w = (key, params) => t(key.includes('.')?key:'work.' + key, params);
+const loadResources=createLoader({'bricks-ui':ui,'personal-dictionary':personal,tier});
+function prepare(id,onProgress) {
+  const tool=toolDefinitions.find(item=>item.id===id) || (['translate','pipeline','zip'].includes(id)?{id,engine:id}:null);
+  if(!tool) throw new Error('Unknown tool');
+  return loadResources(tool,onProgress);
+}
+window.pdfToolboxPrepare=async id=>{await prepare(id);};
+let sequence=0,hideTimer;
+function cancelOpening() {
+  sequence++;
+  clearTimeout(hideTimer);
+  $('toolLoading').hidden=true;
+  $('homeView').removeAttribute('aria-busy');
+}
+async function activate(id,run) {
+  cancelOpening();
+  const token=sequence, panel=$('toolLoading');
+  $('homeView').setAttribute('aria-busy','true');
+  panel.dataset.state='loading';
+  hideTimer=setTimeout(()=>{panel.hidden=false;},140);
+  let modules;
+  try {
+    modules=await prepare(id,(loaded,total)=>{
+      if(token===sequence) panel.textContent=w('toolLoading',{loaded,total});
+    });
+  } catch(error) {
+    if(token!==sequence)return false;
+    cancelOpening();
+    panel.dataset.state='failed';
+    panel.textContent=w('toolFailed');
+    panel.hidden=false;
+    hideTimer=setTimeout(cancelOpening,6500);
+    console.warn('Tool resources unavailable',id,error.message);
+    return false;
+  }
+  if(token!==sequence)return false;
+  cancelOpening();
+  run(modules);
+  return true;
+}
+
 const resourceMeter = createMeter($('resourceProgressTrack'), 'resourceProgressLabel', 'resourceProgressBar');
 let runningResource;
 function showResource(item) {
@@ -79,6 +122,7 @@ $('packageBtn').onclick = async () => {
   setDisabled($('packageBtn'), true);
   packageStatus(location.protocol === 'file:' ? 'packageFolder' : 'packageStart');
   try {
+    await prepare('zip');
     const { downloadOfflineBundle } = await import('./self-package.js');
     await downloadOfflineBundle(percent => packageStatus('packageProgress', {percent}));
     packageStatus('packageDone');
@@ -101,17 +145,21 @@ const state = {
   outputIndex: 0, pageIndex: 0, rendered: null, candidateController: null, operationController: null,
   formFields: [], status: { key: 'startHint', params: {}, error: false }, previewStatus: { key: 'previewEmpty', params: {} }
 };
-const blocks=initBlockEditor({state,changed:scheduleCandidate,clearResults,refresh});
-const scanner = initScanner({state,add:addFiles,move:moveFile,remove:removeFile,changed:scheduleCandidate,invalidate:invalidatePreview,refresh,
-  showPage:index=>{ if(state.previewRevision===state.revision && state.candidate.length){ state.pageIndex=index; renderCandidatePage(); } }
-});
-const imageCuts=initImageCuts({state,changed:scheduleCandidate,showPage:(index,jump)=>{
-  if(state.previewRevision===state.revision&&state.candidate.length){state.pageIndex=index;renderCandidatePage();}
-  if(jump){
-    $('previewPanel').scrollIntoView({block:'start',behavior:'instant'});
-    $('previewTitle').focus({preventScroll:true});
-  }
-}});
+let blocks,scanner,imageCuts,writer;
+function initEditors({blockEditor,scanEditor,imagesEditor,officeExport}){
+  if(officeExport) writer=officeExport;
+  if(blockEditor) blocks??=blockEditor.initBlockEditor({state,changed:scheduleCandidate,clearResults,refresh});
+  if(scanEditor) scanner??=scanEditor.initScanner({state,add:addFiles,move:moveFile,remove:removeFile,changed:scheduleCandidate,invalidate:invalidatePreview,refresh,
+    showPage:index=>{ if(state.previewRevision===state.revision && state.candidate.length){ state.pageIndex=index; renderCandidatePage(); } }
+  });
+  if(imagesEditor) imageCuts??=imagesEditor.initImageCuts({state,changed:scheduleCandidate,showPage:(index,jump)=>{
+    if(state.previewRevision===state.revision&&state.candidate.length){state.pageIndex=index;renderCandidatePage();}
+    if(jump){
+      $('previewPanel').scrollIntoView({block:'start',behavior:'instant'});
+      $('previewTitle').focus({preventScroll:true});
+    }
+  }});
+}
 let candidateTimer, draggedId, searchControl;
 const bytesLabel = n => n < 1048576 ? (n / 1024).toFixed(1) + ' KB' : (n / 1048576).toFixed(1) + ' MB';
 const node = (tag, className, text) => { const el = document.createElement(tag); if (className) el.className = className; if (text != null) el.textContent = text; return el; };
@@ -140,7 +188,7 @@ function action(host, key, onClick, options = {}) {
   return control;
 }
 function refresh() {
-  scanner.sync();imageCuts.refresh();
+  scanner?.sync();imageCuts?.refresh();
   setDisabled($('runBtn'), state.busy || state.loading || !state.files.length || (!isExplicit() && state.previewRevision !== state.revision));
   setDisabled($('clearBtn'), state.busy || state.loading || !state.files.length);
   $('cancelBtn').classList.toggle('hidden', !state.busy && !state.preparing);
@@ -159,14 +207,14 @@ function refresh() {
     $('personalRerun').classList.toggle('hidden',state.busy || state.loading ||
       !state.options.smartCorrection || state.previewRevision !== state.revision);
   }
-  blocks.refresh();
+  blocks?.refresh();
   for (const button of document.querySelectorAll('#ocrReview button, [data-save]')) {
     setDisabled(button, state.busy || state.loading || button.hasAttribute('data-no-change'));
   }
 }
 function clearResults() { state.results = []; destroyWithin($('resultList')); $('resultList').replaceChildren(); $('resultPanel').classList.add('hidden'); }
 function invalidatePreview() {
-  blocks.invalidate();
+  blocks?.invalidate();
   showResource(null); setProgress(0);
   clearTimeout(candidateTimer); state.candidateController?.abort(); state.candidateController = null;
   state.revision++; state.previewRevision = -1; state.candidate = []; state.rendered = null; state.previewToken++;
@@ -182,9 +230,9 @@ function invalidatePreview() {
   setDisabled($('previewPrevBtn'), true); setDisabled($('previewNextBtn'), true); clearResults(); refresh();
 }
 function resetFiles() {
-  blocks.reset();imageCuts.reset();invalidatePreview(); state.sourceToken++; state.files.forEach(file => file.url && URL.revokeObjectURL(file.url));
+  blocks?.reset();imageCuts?.reset();invalidatePreview(); state.sourceToken++; state.files.forEach(file => file.url && URL.revokeObjectURL(file.url));
   state.files = []; state.order = []; state.selection = null;
-  if (state.tool==='scan') scanner.reset(); state.previewLimit = 24; state.formFields=[];
+  if (state.tool==='scan') scanner?.reset(); state.previewLimit = 24; state.formFields=[];
   $('fileInput').value = ''; destroyWithin($('fileList')); $('fileList').replaceChildren();
   destroyWithin($('pageGrid')); $('pageGrid').replaceChildren();
   $('sourcePanel').classList.add('hidden'); $('previewPanel').classList.add('hidden');
@@ -196,7 +244,7 @@ function renderTools() {
   const filtered = visibleTools.filter(tool => (state.category === 'all' || tool.category === state.category) &&
     [t(tool.titleKey), t(tool.descriptionKey), tool.id, tool.id === 'images' ? 'PNG JPG JPEG' : ''].join(' ').toLocaleLowerCase().includes(query));
   filtered.forEach(tool => featureCard($('toolGrid'), tool, openTool, toolGraphics(tool)));
-  const translationHit = hasModule('packs') && !!query && !filtered.length && ['翻譯','翻訳','translate','translation',t('trans.open').toLowerCase()].some(k=>k.includes(query));
+  const translationHit = hasModule('packs') && !!query && !filtered.length && ['翻譯','翻訳','translate','translation',w('translateOpen').toLowerCase()].some(k=>k.includes(query));
   $('translateOpen').classList.toggle('search-match', translationHit);
   refreshDesk(state.category,query,filtered.length + Number(translationHit));
   $('emptySearch').classList.toggle('hidden', filtered.length > 0 || translationHit);
@@ -218,6 +266,7 @@ function updateHeadings() {
 let catalogueScroll=0;
 function showHome(category = 'all', restore = false) {
   if (state.busy || state.loading) { notify(w('busy')); return; }
+  cancelOpening();
   const previous=state.tool;
   resetFiles(); state.tool = null; state.category = category;
   $('homeView').classList.remove('hidden'); $('workspace').classList.add('hidden');
@@ -265,25 +314,28 @@ function renderSettings(values = {}) {
 }
 function openTool(id) {
   if (state.busy || state.loading) { notify(w('busy')); return; }
-  catalogueScroll=window.scrollY;
-  resetFiles(); state.tool = id; state.options = {};
-  explicitOcrScale = false;
-  $('homeView').classList.add('hidden'); $('workspace').classList.remove('hidden');
-  renderSettings(); updateHeadings();blocks.open();
-  $('fileInput').accept = officeFormat()?'.'+officeFormat():currentTool().input==='html'?'.html,.htm,text/html':isImages()?'.png,.jpg,.jpeg,image/png,image/jpeg':'.pdf,application/pdf';
-  if (id==='scan') $('fileInput').accept+=',video/*,.mp4,.webm,.mov';
-  $('fileInput').multiple = Boolean(currentTool().multiple);
-  scanner.open(id==='scan');imageCuts.render();
-  setButtonLabel($('runBtn'),id==='scan'?'scan.output':'work.generate');
-  $('reverseBtn').classList.toggle('hidden', id !== 'reorder');
-  status(isExplicit() ? explicitHint() : 'startHint'); window.scrollTo(0, 0);
-  $('workTitle').tabIndex=-1; $('workTitle').focus({preventScroll:true});
+  return activate(id,modules=>{
+    initEditors(modules);
+    catalogueScroll=window.scrollY;
+    resetFiles(); state.tool = id; state.options = {};
+    explicitOcrScale = false;
+    $('homeView').classList.add('hidden'); $('workspace').classList.remove('hidden');
+    renderSettings(); updateHeadings();blocks?.open();
+    $('fileInput').accept = officeFormat()?'.'+officeFormat():currentTool().input==='html'?'.html,.htm,text/html':isImages()?'.png,.jpg,.jpeg,image/png,image/jpeg':'.pdf,application/pdf';
+    if (id==='scan') $('fileInput').accept+=',video/*,.mp4,.webm,.mov';
+    $('fileInput').multiple = Boolean(currentTool().multiple);
+    scanner?.open(id==='scan');imageCuts?.render();
+    setButtonLabel($('runBtn'),id==='scan'?'scan.output':'work.generate');
+    $('reverseBtn').classList.toggle('hidden', id !== 'reorder');
+    status(isExplicit() ? explicitHint() : 'startHint'); window.scrollTo(0, 0);
+    $('workTitle').tabIndex=-1; $('workTitle').focus({preventScroll:true});
+  });
 }
 async function addFiles(incoming,replaceId=null) {
   if (state.busy || state.loading || !state.tool) return;
   if (state.tool==='scan' && Array.from(incoming).some(f=>/^video\//i.test(f.type) || /\.(mp4|m4v|mov|webm|ogv)$/i.test(f.name))) {
     if (incoming.length!==1) { notify(t('book.only')); return; }
-    return scanner.importVideo(incoming[0]);
+    return scanner?.importVideo(incoming[0]);
   }
   const images = isImages(), html=currentTool().input==='html', format=officeFormat(), multiple = currentTool().multiple;
   const valid = Array.from(incoming).filter(file => format?file.name.toLowerCase().endsWith('.'+format):html?/\.html?$/i.test(file.name)||file.type==='text/html':images ? /\.(png|jpe?g)$/i.test(file.name) || /^image\/(png|jpeg)$/.test(file.type) : /\.pdf$/i.test(file.name) || file.type === 'application/pdf');
@@ -309,7 +361,7 @@ async function addFiles(incoming,replaceId=null) {
     if (images) for (const f of staged) f.url = URL.createObjectURL(new Blob([f.bytes], {type:f.type}));
     if (state.tool==='scan') {
       invalidatePreview();
-      await scanner.prepare(staged,replaceId);
+      await scanner?.prepare(staged,replaceId);
     }
     const index=state.files.findIndex(file=>file.id===replaceId);
     if (index<0) state.files.push(...staged);
@@ -328,7 +380,7 @@ async function addFiles(incoming,replaceId=null) {
 }
 function removeFile(index) {
   if (state.busy || state.loading) return;
-  if(blocks.active()||state.tool==='edit')blocks.reset();
+  if(blocks?.active()||state.tool==='edit')blocks?.reset();
   const removed = state.files.splice(index, 1)[0];
   if (removed.url) URL.revokeObjectURL(removed.url);
   state.selection = null;
@@ -336,8 +388,8 @@ function removeFile(index) {
   renderFiles(); renderSourcePages(); scheduleCandidate();
 }
 function renderFiles() {
-  if(state.tool==='scan') scanner.rebuild();
-  imageCuts.render();
+  if(state.tool==='scan') scanner?.rebuild();
+  imageCuts?.render();
   const root = $('fileList'); destroyWithin(root); root.replaceChildren();
   state.files.forEach((file, index) => {
     const row = node('div', 'file-row'); row.dataset.id = file.id; row.draggable = state.files.length > 1;
@@ -373,7 +425,7 @@ function selectedSourcePages() {
 }
 async function renderSourcePages() {
   const token = ++state.sourceToken, root = $('pageGrid'); destroyWithin(root); root.replaceChildren();
-  const file = state.files[0], visible = Boolean(file) && !blocks.active() && !officeFormat()&&!['merge', 'encrypt', 'decrypt','repair','html','compare','scan'].includes(state.tool);
+  const file = state.files[0], visible = Boolean(file) && !blocks?.active() && !officeFormat()&&!['merge', 'encrypt', 'decrypt','repair','html','compare','scan'].includes(state.tool);
   $('sourcePanel').classList.toggle('hidden', !visible); if (!visible) return;
   const images = isImages(); let selected = [];
   try { if (!images) selected = selectedSourcePages(); } catch { /* invalid input remains visible in preview */ }
@@ -415,10 +467,10 @@ async function renderSourcePages() {
 }
 async function collectOptions() {
   const values = readToolOptions($('toolOptions')); state.options = values;
-  if(blocks.active())return {outputName:values.outputName};
+  if(blocks?.active())return {outputName:values.outputName};
   if (!validateToolOptions($('toolOptions'))) throw new Error(w('genericError'));
   const options = { ...values,locale:getLanguage() };
-  const cuts=imageCuts.options();
+  const cuts=imageCuts?.options();
   if(cuts)options.imageCuts=cuts;
   if (state.tool === 'ocr') {
     options.ocrMode = ocrModeFor(values);
@@ -491,14 +543,13 @@ async function buildCandidate(revision, explicit = false) {
     if (revision !== state.revision || controller.signal.aborted) return false;
     const engineName = currentTool().engine;
     let engine;
-    if (blocks.active())engine=blocks;
+    if (blocks?.active())engine=blocks;
     else if (engineName === 'officeExport') {
       showResource({resource:{phase:'office-export-library'},formatMessage:()=>w('exportLoading')});
-      try { engine = await import('./pdf-office-export.js'); }
-      catch { throw new Error(w('reverse.unavailable')); }
+      engine=writer;
       if (revision !== state.revision || controller.signal.aborted) return false;
     } else {
-      engine = ({security:PDFSecurity,core:PDFTools,advanced:window.PDFAdvanced,html:window.PDFHTML,ocr:window.PDFOCR,office:window.PDFOffice})[engineName];
+      engine = ({security:window.PDFSecurity,core:window.PDFTools,advanced:window.PDFAdvanced,html:window.PDFHTML,ocr:window.PDFOCR,office:window.PDFOffice})[engineName];
     }
     const results = await engine.process({ tool: state.tool==='scan'?'images':state.tool, files: state.files, options, signal: controller.signal,
       onProgress: item => {
@@ -512,7 +563,7 @@ async function buildCandidate(revision, explicit = false) {
       } });
     if (controller.signal.aborted || revision !== state.revision) return false;
     if(!options.outputName){const stem=state.files[0].name.replace(/\.[^.]+$/,'');results.forEach((result,index)=>{const extension=result.name.split('.').pop();result.name=stem+'_'+state.tool+(results.length>1?'_'+String(index+1).padStart(3,'0'):'')+'.'+extension;});}
-    state.candidate = results; state.previewRevision = revision; state.outputIndex = 0; state.pageIndex = blocks.active()?blocks.page():state.tool==='scan'?scanner.pageIndex():imageCuts.page();
+    state.candidate = results; state.previewRevision = revision; state.outputIndex = 0; state.pageIndex = blocks?.active()?blocks?.page():state.tool==='scan'?scanner?.pageIndex():(imageCuts?.page()??0);
     renderOutputSelector(); const rendered = await renderCandidatePage();
     if (revision !== state.revision) return false;
     if (rendered === false && ['ocr', 'officeExport'].includes(engineName)) throw new Error(engineName === 'ocr' ? w('previewUnsupported') : w('reverse.previewFailed'));
@@ -703,7 +754,7 @@ async function renderCandidatePage() {
     }
     const info = pdf ? await PDFTools.inspectPDF(result.bytes) : { pageCount: 1 };
     const pageIndex = Math.min(state.pageIndex, info.pageCount - 1);
-    const scale = blocks.active()?1.5:1;
+    const scale = blocks?.active()?1.5:1;
     let url;
     if (pdf) url = (await PDFTools.thumbnail(result.bytes, pageIndex, scale)).url;
     else url = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(new Blob([result.bytes], { type: result.mime })); });
@@ -713,7 +764,7 @@ async function renderCandidatePage() {
     state.pageIndex = pageIndex; state.rendered = { resultIndex: state.outputIndex, pageIndex, scale, url };
     img.classList.remove('hidden'); $('previewEmpty').classList.add('hidden');
     showPageNumber(pageIndex, info.pageCount); previewStatus('previewReady');
-    if(blocks.active())await blocks.preview(pageIndex);
+    if(blocks?.active())await blocks?.preview(pageIndex);
   } catch (error) { if (token === state.previewToken && revision === state.revision) { state.rendered = null; previewStatus('previewError', { message: officeExport ? w('reverse.previewFailed') : localizedError(error) }); return false; } }
 }
 function updateSheetNavigation() {
@@ -725,7 +776,7 @@ function updateSheetNavigation() {
 }
 if ('ResizeObserver' in window) new ResizeObserver(updateSheetNavigation).observe($('resultPreviewOffice'));
 async function run() {
-  if(blocks.active()&&blocks.dirty())return blocks.discard();
+  if(blocks?.active()&&blocks?.dirty())return blocks?.discard();
   if (state.busy || state.loading || !state.files.length) return;
   state.busy = true; refresh();
   try {
@@ -749,10 +800,10 @@ function renderResults() {
     const row = node('div', 'file-row'); row.append(node('span', 'file-symbol', result.name.split('.').pop().toUpperCase()));
     const meta = node('div', 'file-meta'); const name = node('div', 'file-name', result.name); name.dataset.userContent = ''; meta.append(name, node('div', 'file-detail', bytesLabel(result.bytes.length))); row.append(meta);
     action(row, 'save', () => saveResult(result), { attributes: { 'data-save': index } });
-    if (state.tool==='scan') action(row,'scan.send',()=>{
+    if (state.tool==='scan') action(row,'scan.send',async()=>{
       if (state.busy || state.loading) return;
       const pdf = new File([result.bytes], result.name, {type:'application/pdf'});
-      openTool('ocr'); addFiles([pdf]);
+      if(await openTool('ocr'))await addFiles([pdf]);
     }, {attributes:{id:'scanToOcr'}});
     root.append(row);
   });
@@ -767,6 +818,7 @@ async function saveZip() {
   if (state.busy || state.results.length < 2) return;
   state.busy = true; state.operationController = new AbortController(); setProgress(0); refresh(); status('zipping');
   try {
+    await prepare('zip');
     const zip = new JSZip(), names = new Set();
     state.results.forEach((result, index) => { let name = safeFilename(result.name); if (names.has(name)) name = (index + 1) + '_' + name; names.add(name); zip.file(name, result.bytes); });
     const bytes = await zip.generateAsync({ type: 'uint8array', compression: 'STORE' }, progress => { if (state.operationController.signal.aborted) throw new DOMException('', 'AbortError'); setProgress(progress.percent); });
@@ -777,7 +829,7 @@ async function saveZip() {
 }
 function mountSearch() {
   destroyWithin($('searchControl')); $('searchControl').replaceChildren();
-  searchControl = mountComponent('TextInput', $('searchControl'), { type: 'search', value: state.query, placeholder: w('search'), enableSecurity: false, onChange: value => { state.query = value; renderTools(); } });
+  searchControl = mountComponent('TextInput', $('searchControl'), { type: 'search', value: state.query, placeholder: w('search'), enableSecurity: false, onChange: value => { cancelOpening();state.query = value; renderTools(); } });
   searchControl.input.id = 'toolSearch'; searchControl.input.setAttribute('aria-keyshortcuts','/ Control+k Meta+k'); searchControl.input.setAttribute('aria-label', w('find'));
 }
 function applyTheme(theme) {
@@ -788,7 +840,7 @@ function applyTheme(theme) {
 function languageChanged() {
   translateDOM(document.body); mountSearch(); updateHeadings(); renderTools();
   if (state.tool==='scan') setButtonLabel($('runBtn'),'scan.output');
-  imageCuts.render(true);blocks.language();
+  imageCuts?.render(true);blocks?.language();
   if (state.tool) { const values = readToolOptions($('toolOptions')); renderSettings(values); renderFiles(); renderSourcePages(); renderResults(); renderOutputSelector(); if (state.candidate.length) renderCandidatePage(); }
   status(state.status.key, state.status.params, state.status.error); previewStatus(state.previewStatus.key, state.previewStatus.params);
   if (runningResource) showResource(runningResource);
@@ -799,7 +851,7 @@ $('resetFilter').onclick=()=>{
 };
 $('homeBtn').onclick = () => {if (!state.busy&&!state.loading) {state.query='';mountSearch();}showHome();}; $('backBtn').onclick = () => showHome(state.category,true); document.querySelector('.brand').onclick = event => { event.preventDefault(); showHome(); };
 $('categoryNav').onclick = event => { const button = event.target.closest('[data-category]'); if (button) showHome(button.dataset.category); };
-$('fileInput').onchange = event => addFiles(event.target.files); $('clearBtn').onclick = () => { if (state.busy || state.loading) return; resetFiles(); imageCuts.render(); status('noFiles'); };
+$('fileInput').onchange = event => addFiles(event.target.files); $('clearBtn').onclick = () => { if (state.busy || state.loading) return; resetFiles(); imageCuts?.render(); status('noFiles'); };
 $('dropzone').onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); $('fileInput').click(); } };
 for (const type of ['dragenter', 'dragover']) $('dropzone').addEventListener(type, event => { event.preventDefault(); $('dropzone').classList.add('dragover'); });
 for (const type of ['dragleave', 'drop']) $('dropzone').addEventListener(type, event => { event.preventDefault(); $('dropzone').classList.remove('dragover'); if (type === 'drop') addFiles(event.dataTransfer.files); });
@@ -810,7 +862,7 @@ $('morePagesBtn').onclick = () => { state.previewLimit += 24; renderSourcePages(
 $('settingsForm').onsubmit = event => event.preventDefault(); $('runBtn').onclick = run;
 $('ocrStartBtn').onclick = run;
 $('showPreviewBtn').onclick = () => {
-  if(blocks.active()&&blocks.dirty())return blocks.discard();
+  if(blocks?.active()&&blocks?.dirty())return blocks?.discard();
   if (state.tool === 'ocr') return run();
   if (state.tool==='scan' && !state.preparing && state.previewRevision!==state.revision) scheduleCandidate();
   $('previewPanel').scrollIntoView({behavior:'smooth',block:'start'});
@@ -826,9 +878,35 @@ let theme = 'light'; try { theme = localStorage.getItem('pdfToolbox.theme') === 
 applyTheme(theme); $('themeBtn').onclick = () => { const value = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; applyTheme(value); try { localStorage.setItem('pdfToolbox.theme', value); } catch { /* optional setting */ } };
 mountLanguageSelector($('languageControl')); window.addEventListener('app-language-changed', languageChanged);
 mountSearch(); updateHeadings(); renderTools(); refresh();
+function initStudio(){
+  const launch=$('studioLaunch');
+  let show;
+  const open=mode=>activate('pipeline',modules=>{
+    show??=modules.pipeline.initStudio();
+    show(mode);
+  });
+  function menu(){
+    destroyWithin(launch);
+    launch.replaceChildren();
+    const links=document.createElement('div');
+    links.className='flow-actions';
+    launch.append(links);
+    button(links,'new',studioLabel('create'),()=>open('batch'),{primary:true});
+    button(links,'forms',studioLabel('forms'),()=>open('forms'));
+    if(!sensitive)button(links,'terms',studioLabel('terms'),()=>{cancelOpening();openPersonalDictionary();});
+  }
+  menu();
+  window.addEventListener('app-language-changed',menu);
+}
 if (hasModule('pipeline')) initStudio(); else $('studioLaunch').classList.add('hidden');
 $('translateOpen').classList.toggle('hidden', !hasModule('packs'));
-const openTranslation = createTranslator();
+let translator;
+function openTranslation(...args){
+  return activate('translate',modules=>{
+    translator??=modules.translation.createTranslator();
+    translator(...args);
+  });
+}
 $('translateOpen').onclick = () => openTranslation();
 $('translateOcr').onclick = () => {
   const result = state.candidate[0];

@@ -111,6 +111,8 @@ try{
       errors.push(req.resourceType());return route.abort();
     });
     await p.goto(offline?pathToFileURL(path.join(root,'index.html')).href:site);
+    await p.locator('#translateOpen').click();
+    await p.locator('#translationDialog[open]').waitFor();
     await p.waitForFunction(()=>globalThis.JSZip&&globalThis.PDFTools);
     await p.evaluate(code);
     const {sealed,plain,failures}=await p.evaluate(exercise,{password,previous});

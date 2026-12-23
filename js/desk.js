@@ -133,7 +133,16 @@ function addGraphics(){
   paintIcons();
 }
 
+function gotoResult(){
+  const first=el('toolGrid').firstElementChild;
+  const target=el('toolGrid').childElementCount===1?first:document.querySelector('#translateOpen.search-match');
+  if(target)return target.click();
+  if(!first){el('toolSearch').focus();el('toolSearch').select();return;}
+  first.focus({preventScroll:true});
+  first.scrollIntoView({block:'center'});
+}
 export function initDesk() {
+  el('gotoResult').onclick=gotoResult;
   const head=document.querySelector('.desk-head');
   head.prepend(illustration('left'),illustration('right'));
   if(/mac/i.test(navigator.platform))head.querySelector('kbd').textContent='⌘ K';
@@ -156,8 +165,7 @@ export function initDesk() {
     }else if(event.key==='Escape' && event.target===el('toolSearch') && el('toolSearch').value){
       event.preventDefault();el('toolSearch').value='';el('toolSearch').dispatchEvent(new Event('input',{bubbles:true}));
     }else if(event.key==='Enter' && event.target===el('toolSearch')){
-      const target=el('toolGrid').childElementCount===1?el('toolGrid').firstElementChild:document.querySelector('#translateOpen.search-match');
-      if(target){event.preventDefault();target.click();}
+      event.preventDefault();gotoResult();
     }
   });
 }

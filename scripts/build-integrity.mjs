@@ -1,4 +1,5 @@
 /** Pin the application code shipped in both browser editions. No document data. */
+import {engineFiles} from '../js/engine-loader.js';
 import {createHash} from 'node:crypto';
 import {lstat, readFile, readdir, writeFile} from 'node:fs/promises';
 import {fileURLToPath} from 'node:url';
@@ -56,6 +57,8 @@ async function build() {
   if (!boot.length || !boot.every(name => paths.has(name) && (name === output || isCode(name)))) {
     throw Error('Unknown bootstrap script in index.html');
   }
+  if (!engineFiles.every(file=>paths.has(file)&&isCode(file)&&!boot.includes(file)))
+    throw Error('Missing or eager engine entry');
   const files = [], imports = new Set();
   const code = new Set([...paths].filter(isCode));
   for (const name of [...code].sort()) {
@@ -79,13 +82,14 @@ async function build() {
     files.map(entry => '    ' + JSON.stringify(entry)).join(',\n'),
     '  ];',
     '  const boot = Object.freeze(' + JSON.stringify(boot) + ');',
+    '  const engines = Object.freeze(' + JSON.stringify(engineFiles) + ');',
     '  const imports = Object.freeze(' + JSON.stringify([...imports].sort()) + ');',
     '  const hashes = Object.freeze(Object.fromEntries(code.map(([name, , hash]) => [name,hash])));',
     '  const sizes = Object.freeze(Object.fromEntries(code.map(([name, size]) => [name,size])));',
     '  const paths = Object.freeze([...Object.keys(hashes),',
     [...paths].sort().map(name => '    ' + JSON.stringify(name)).join(',\n'),
     '  ]);',
-    '  Object.defineProperty(globalThis, "Pdf4AgentPins", {value:Object.freeze({boot, imports, hashes, sizes, paths})});',
+    '  Object.defineProperty(globalThis, "Pdf4AgentPins", {value:Object.freeze({boot, imports, hashes, sizes, paths, engines})});',
     '})();',
     ''
   ].join('\n');

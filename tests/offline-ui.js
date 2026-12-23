@@ -7,6 +7,8 @@ async (page)=>{
   await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Offline installation timeout')),120000))]);
   if(!navigator.serviceWorker.controller)await new Promise(resolve=>navigator.serviceWorker.addEventListener('controllerchange',resolve,{once:true}));
  });
+ await page.locator('#cacheBtn[data-bricks-mounted="BasicButton"]').click();
+ await page.locator('#offlineCacheProgress[data-state="ready"]').waitFor({state:'attached',timeout:180000});
  report.manifest=await page.evaluate(async()=>{
   const info=await(await fetch('/offline-manifest.json')).json(),keys=await caches.keys(),cache=await caches.open(keys.find(key=>key.endsWith(info.version))),stored=(await cache.keys()).map(request=>new URL(request.url).pathname);
   const workerURL=new URL(navigator.serviceWorker.controller.scriptURL),workerVersion=workerURL.searchParams.get('v');if(workerVersion!==info.version)throw Error('Active worker version does not match the current resource manifest');
@@ -18,31 +20,40 @@ async (page)=>{
   return {version:info.version,resources:info.files.length,cached:stored.length,bytes:info.bytes,workerURL:workerURL.href,workerVersion};
  });
  report.checks.push({name:'complete-base-cache-ocr-lazy',pass:true});
- await page.evaluate(async()=>{
-  const bytes=new Uint8Array(await(await fetch('/tests/fixtures/advanced-scan.pdf')).arrayBuffer());
-  const output=await PDFOCR.process({tool:'ocr',files:[{name:'scan.pdf',bytes}],options:{language:'eng',scale:1.5,layout:'auto'}});
-  if(!output[0].bytes.length)throw Error('OCR priming failed');
- });
+ async function prime(tool,fixture,select,value) {
+  await page.locator('[data-tool="'+tool+'"]').click();
+  await page.locator('#workspace').waitFor();
+  await page.locator('#fileInput').setInputFiles('tests/fixtures/'+fixture);
+  await page.locator('#select-'+select).click();
+  await page.locator('.dropdown__menu:visible [data-value="'+value+'"]').click();
+  await page.locator(tool==='ocr'?'#ocrStartBtn':'#runBtn').click();
+  await page.locator('[data-save="0"]').waitFor({timeout:180000});
+  const outputs=await page.evaluate(async()=>(await window.pdfToolboxDiagnostics()).previewResults);
+  assert(outputs.length===1 && outputs[0].sha256,tool+' priming failed');
+  await page.locator('#backBtn').click();
+ }
+ await prime('ocr','advanced-scan.pdf','language','eng');
  report.ocrCached=await page.evaluate(async()=>{const all=[];for(const name of await caches.keys())for(const request of await(await caches.open(name)).keys())if(request.url.includes('/vendor/tesseract/'))all.push(new URL(request.url).pathname);return all;});
  assert(report.ocrCached.some(path=>path.endsWith('/eng.traineddata.gz')),'English model was not cached');
  assert(!report.ocrCached.some(path=>/chi_tra|jpn/.test(path)),'Unused language models were fetched');
  report.checks.push({name:'selected-ocr-model-cache-only',pass:true});
- await page.evaluate(async()=>{const bytes=new Uint8Array(await(await fetch('/tests/fixtures/office-sample.xlsx')).arrayBuffer());const outputs=await PDFOffice.process({tool:'xlsx-pdf',files:[{name:'office-sample.xlsx',bytes}],options:{officeMode:'light',locale:'en'}});if(outputs.length!==1||!outputs[0].bytes.length)throw Error('Office light priming failed');});
+ await prime('xlsx-pdf','office-sample.xlsx','officeMode','light');
  report.officeCached=await page.evaluate(async()=>{const paths=[];for(const name of await caches.keys())for(const request of await(await caches.open(name)).keys())if(/\/js\/office-(?:lite|full)\.js$|\/vendor\/office-full\//.test(new URL(request.url).pathname))paths.push(new URL(request.url).pathname);return paths;});
  assert(JSON.stringify(report.officeCached)===JSON.stringify(['/js/office-lite.js']),'Office selected-mode cache mismatch');report.checks.push({name:'office-only-selected-light-engine-loads',pass:true});
  await page.context().setOffline(true);
  try{
   await page.reload({waitUntil:'domcontentloaded'});
   await page.locator('[data-tool=ocr]').click();
+  await page.locator('#workspace').waitFor();
   await page.locator('#fileInput').setInputFiles('tests/fixtures/advanced-scan.pdf');
-  await page.locator('#language-select').waitFor();
+  await page.locator('#select-language').waitFor();
   await page.locator('#select-language').click();await page.locator('.dropdown__menu:visible .dropdown__option[data-value="eng"]').click();
-  await page.locator('#runBtn').click();await page.locator('#resultPanel').waitFor({state:'visible',timeout:180000});
+  await page.locator('#ocrStartBtn').click();await page.locator('#resultPanel').waitFor({state:'visible',timeout:180000});
   report.output=await page.evaluate(async()=>{const value=await window.pdfToolboxDiagnostics();const text=document.getElementById('resultPreviewText');if(!value.previewReady||!text.getClientRects().length||!/OFFLINE\s+OCR\s+TEST/i.test(text.textContent)||document.getElementById('resultPreviewImg').getClientRects().length)throw Error('No offline recognized-text preview');return value.previewResults;});
   report.checks.push({name:'offline-reload-ui-ocr-pdf-preview',pass:true});
   const fileEvent=page.waitForEvent('download');await page.locator('[data-save="0"]').click();const file=await fileEvent;await file.saveAs('output/playwright/offline/searchable-offline.pdf');
   report.download=file.suggestedFilename();report.checks.push({name:'offline-real-result-download',pass:true});
-  await page.locator('#backBtn').click();await page.locator('[data-tool="xlsx-pdf"]').click();await page.locator('#fileInput').setInputFiles('tests/fixtures/office-sample.xlsx');
+  await page.locator('#backBtn').click();await page.locator('[data-tool="xlsx-pdf"]').click();await page.locator('#workspace').waitFor();await page.locator('#fileInput').setInputFiles('tests/fixtures/office-sample.xlsx');
   await page.locator('#select-officeMode').click();await page.locator('.dropdown__menu:visible .dropdown__option[data-value="light"]').click();
   await page.locator('#runBtn').click();await page.locator('#resultPanel').waitFor({state:'visible',timeout:90000});
   report.officeOutput=await page.evaluate(async()=>{const state=await window.pdfToolboxDiagnostics();if(!state.previewReady||!document.getElementById('resultPreviewImg').src.startsWith('data:image'))throw Error('No offline Office result preview');return state.previewResults;});

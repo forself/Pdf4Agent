@@ -2,6 +2,14 @@
 
 本版鎖定 [forself/Bricks4Agent @ 0420b3d591e5db1d57f0452f74f56726f21326d0](https://github.com/forself/Bricks4Agent/commit/0420b3d591e5db1d57f0452f74f56726f21326d0)。入口維持根目錄 `index.html`，直接使用元件 API。這個專案自行維護編輯器和工具設定，沒有透過 SPA 產生器輸出整個頁面。
 
+## v1.26 啟動與元件生命週期
+
+兩種入口都執行 `portable/app.js`。由 `js/bricks-ui.js` 匯入上游公開入口，建置時移除未使用的匯出。首頁的「查看結果」和「備妥離線快取」沿用 BasicButton，啟動與資源進度使用 Progress，未另建控制項。色彩與尺寸沿用上游主題變數。
+
+`js/engine-loader.js` 列出允許載入的工具群組。`scripts/build-portable.mjs` 產生六個功能檔，透過載入當下的 script 取得同一份元件登錄資料，完成即清除參照。首次啟用時建立編輯器或對話框，後續沿用同一個實例。建置若發現功能檔另外包含 Bricks4Agent、首頁夾帶功能入口或超出大小上限就停止。
+
+執行 `npm run verify:ui` 比對原始碼和上游鎖定版本。使用 `node tests/desk.mjs`、`npm run test:ui` 及 `node tests/file-ui.mjs` 檢查實際視窗。這些檢查從正在顯示的頁面取得控制項，核對元件與登錄建構函式的 instanceof 結果、根節點及其連線狀態。
+
 ## 介面責任
 
 | 使用位置 | Bricks4Agent 公開介面 |

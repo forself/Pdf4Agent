@@ -114,6 +114,7 @@ async function test(browser,url,offline){
     if(sensitive)await loc('html[data-privacy-gate="open"]').waitFor();
     await loc('#toolGrid [data-tool]').first().waitFor();
     await press('#translateOpen');active=true;
+    await p.locator('#translationDialog[open]').waitFor();
     before=await p.evaluate(()=>Pdf4AgentMonitor.snapshot());
     assert.equal(await loc('#mtPackRow.mt-ready').count(),0);
     assert.equal(await get('Source'),'');

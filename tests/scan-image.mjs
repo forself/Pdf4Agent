@@ -12,6 +12,8 @@ try {
   });
   await page.goto(new URL('../index.html',import.meta.url).href);
   assert.equal(await page.evaluate(()=>location.protocol),'file:');
+  await page.locator('[data-tool=scan]').click();
+  await page.waitForFunction(()=>!!globalThis.PdfScanImage);
   const report=await page.evaluate(async()=>{
     const {valid,render,quality,midpoints}=PdfScanImage;
     function canvas(w,h,colour) {

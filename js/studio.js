@@ -1,4 +1,5 @@
 import {getLanguage, setLanguage, mountComponent, destroyWithin, t} from './bricks-ui.js';
+import {button} from './studio-button.js';
 import {additionalSchemas} from './advanced-config.js';
 import {runWorkflow, validatePlan} from './workflow.js';
 import {createFieldEditor} from './field-editor.js';
@@ -13,17 +14,6 @@ function el(parent,tag,cls,text) {
   return item;
 }
 function clear(host) {destroyWithin(host);host.replaceChildren();}
-function button(host,id,text,onClick,{disabled=false,primary=false,aria=text}={}) {
-  const item=mountComponent('BasicButton',host,{
-    type:'custom',variant:'plain',showIcon:false,customLabel:text,disabled,onClick
-  }).element;
-  item.dataset.flow=id;
-  item.title=aria;
-  item.setAttribute('aria-label',aria);
-  item.classList.add('flow-btn');
-  if(primary)item.classList.add('flow-primary');
-  return item;
-}
 function download(name,data,mime='application/json') {
   const link=document.createElement('a');
   link.download=name;
@@ -63,19 +53,11 @@ const newSession=mode=>({mode,files:[],packs:{},selected:0,dirty:false,attempts:
 
 export function initStudio() {
   const sensitive=globalThis.Pdf4AgentPrivacy?.sensitive===true;
-  const launch=document.getElementById('studioLaunch');
   const dialog=mountComponent('NativeDialog',document.body).element;
   dialog.classList.add('flow-dialog');
   dialog.id='flowDialog';dialog.setAttribute('aria-labelledby','flowTitle');
   let active, editor, controller, dragged, area, detail, nav, inputs, log, status, actions, progress, stale, attemptId=0;
   const sessions=new Map();
-  function menu(){
-    clear(launch);
-    const links=el(launch,'div','flow-actions');
-    button(links,'new',w('create'),()=>open('batch'),{primary:true});
-    button(links,'forms',w('forms'),()=>open('forms'));
-    if(!sensitive)button(links,'terms',w('terms'),()=>openPersonalDictionary());
-  }
   function open(mode){
     if(!sessions.has(mode))sessions.set(mode,newSession(mode));
     active=sessions.get(mode);
@@ -85,7 +67,7 @@ export function initStudio() {
   }
   dialog.addEventListener('cancel',event=>{if(controller)event.preventDefault();});
   dialog.addEventListener('close',()=>{editor?.destroy();editor=null;clear(dialog);active=null;});
-  window.addEventListener('app-language-changed',()=>{menu();if(dialog.open&&!controller)render();});
+  window.addEventListener('app-language-changed',()=>{if(dialog.open&&!controller)render();});
   window.addEventListener('beforeunload',event=>{
     if(controller||[...sessions.values()].some(s=>s.attempts.some(a=>a.output&&!a.saved))){
       event.preventDefault();event.returnValue='';
@@ -405,5 +387,5 @@ export function initStudio() {
       progress.hidden=true;renderActions();
     }
   }
-  menu();
+  return open;
 }

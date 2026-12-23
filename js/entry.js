@@ -1,4 +1,4 @@
-// file: uses classic scripts from the extracted folder; HTTP(S) uses native modules.
+// Load the same compact toolbox on HTTPS and from an extracted directory.
 (async () => {
   const startup = globalThis.Pdf4AgentStartup;
   if (location.protocol==='file:' && new URLSearchParams(location.search).get('sensitive')==='1' &&
@@ -11,7 +11,6 @@
     try {
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
-        if (location.protocol !== 'file:') script.type = 'module';
         script.src = new URL(path, document.baseURI).href;
         script.onload = resolve;
         script.onerror = () => reject(new Error('Unable to load ' + path));

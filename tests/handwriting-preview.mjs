@@ -226,6 +226,7 @@ try {
       page.on('pageerror',error=>errors.push(error.message));
       await page.goto(entry,{waitUntil:'domcontentloaded'});
       await page.locator('[data-tool="ocr"][data-bricks-mounted]').click();
+      await page.locator('#workspace').waitFor();
       assert.equal(await page.evaluate(()=>navigator.onLine),!disk);
       const baselines = new Map();
       for (const scan of scans.filter(scan => scan.id.startsWith('real-'))) {
