@@ -269,7 +269,12 @@
     }).then(buffer => new Uint8Array(buffer)).catch(error => { cjkFontPromise = null; throw error; });
     doc.registerFontkit(global.fontkit);
     // Static OTF subsetting preserves both outlines and mixed-digit Unicode.
-    if (!fonts.cjk) fonts.cjk = await doc.embedFont((await cjkFontPromise).slice(), { subset: true });
+    if (!fonts.cjk) {
+      fonts.cjk = await doc.embedFont((await cjkFontPromise).slice(), { subset: true });
+      // An unselected choice field asks for this font but draws nothing with it.
+      // The CFF subset writer needs at least one glyph, or saving never finishes.
+      fonts.cjk.encodeText(' ');
+    }
     return fonts.cjk;
   }
   async function embeddedImage(doc, data, type, t) {
