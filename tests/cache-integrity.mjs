@@ -74,7 +74,7 @@ async function serve(initial) {
         bytes=Buffer.concat([await read(name),Buffer.from('\n<!-- modified -->')]);
       }else if(name==='js/offline-html.json'&&fault==='archive'){
         bytes=Buffer.concat([await read(name),Buffer.from(' ')]);
-      }else if(name==='css/desk.css'&&fault==='stylesheet'){
+      }else if(name==='css/toolbox.min.css'&&fault==='stylesheet'){
         bytes=Buffer.concat([await read(name),Buffer.from('\n/* changed */')]);
       }else bytes=await read(name);
       const headers=name==='index.html'?{...policy,'Content-Length':bytes.length}:{};
@@ -204,7 +204,7 @@ async function run(browser,mobile,fault=null) {
     assert.equal(hash(await response.body()),hash(modified),'Test requires the modified online page');
     if(fault){
       await rejected(page);
-      const target={copy:'sw.js',manifest:'offline-manifest.json',stylesheet:'css/desk.css'}[fault];
+      const target={copy:'sw.js',manifest:'offline-manifest.json',stylesheet:'css/toolbox.min.css'}[fault];
       assert.ok(site.events.some(item=>item.fault===fault&&(target?item.name===target:item.explicit)),
         'Fault was never exercised');
       site.change(null);

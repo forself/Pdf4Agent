@@ -7,6 +7,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'sha256-UP0QZg7irvSMvOBz9mH2PIIE28+57UiavRfeVea0l3g='; img-src 'self' blob: data:; media-src blob:; font-src 'self' blob: data:; connect-src 'self' blob: data:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
   <script src="js/entry-policy.js"></script>
+  <!-- Fetch in parallel after the transport policy. Keep execution order unchanged. -->
+  <link rel="preload" href="portable/app.js" as="script">
+  <link rel="preload" href="js/privacy-monitor.js" as="script">
+  <link rel="preload" href="js/privacy-integrity.js" as="script">
   <script src="js/privacy-hashes.js"></script>
   <script src="js/privacy-monitor.js"></script>
   <script src="js/privacy-integrity.js"></script>
@@ -14,25 +18,11 @@
   <title>Pdf4Agent · PDF 工具箱</title>
   <link rel="icon" href="data:,">
   <link rel="describedby" type="application/json" href="api/catalog.json" title="Pdf4Agent tool catalog">
+  <link rel="preload" href="lib/ui_components/palette.css" as="style">
   <link rel="stylesheet" href="lib/ui_components/theme.css">
   <link rel="stylesheet" href="lib/ui_components/common/BasicButton/BasicButton.theme.css">
   <link rel="stylesheet" href="lib/ui_components/common/FeatureCard/FeatureCard.theme.css">
-  <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/editor.css">
-  <link rel="stylesheet" href="css/studio.css">
-  <link rel="stylesheet" href="css/field-editor.css">
-  <link rel="stylesheet" href="css/personal.css">
-  <link rel="stylesheet" href="css/privacy.css">
-  <link rel="stylesheet" href="css/desk.css">
-  <link rel="stylesheet" href="css/dialogs.css">
-  <link rel="stylesheet" href="css/workroom.css">
-  <link rel="stylesheet" href="css/image-cuts.css">
-  <link rel="stylesheet" href="css/block-editor.css">
-  <link rel="stylesheet" href="css/scan.css">
-  <link rel="stylesheet" href="css/translation.css">
-  <link rel="stylesheet" href="css/translation-lens.css">
-  <link rel="stylesheet" href="css/translation-review.css">
-  <link rel="stylesheet" href="css/translation-desk.css">
+  <link rel="stylesheet" href="css/toolbox.min.css">
   <script src="js/boot-meter.js"></script>
   <script defer src="js/entry.js"></script>
 </head>

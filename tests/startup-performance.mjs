@@ -135,7 +135,7 @@ async function test(browser,entry,mobile){
     row.cache=await totals(appCache);
     row.unique=await totals(home);
     row.deferredLoaded=home.filter(name=>startupOnly.test(name)||otherEngines.test(name));
-    assert.ok(home.includes('index.html')&&home.includes('js/entry.js')&&home.includes('css/desk.css'),'Missing request observations');
+    assert.ok(home.includes('index.html')&&home.includes('js/entry.js')&&home.includes(opts.baseline?'css/desk.css':'css/toolbox.min.css'),'Missing request observations');
     if(!opts.baseline){
       assert.deepEqual(row.deferredLoaded,[],'Startup or search loaded an engine, model or ZIP');
       assert.deepEqual(await page.evaluate(keys=>keys.filter(k=>window[k]),['PDFLib','PDFTools',...optionalGlobals]),[]);

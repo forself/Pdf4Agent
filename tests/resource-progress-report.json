@@ -453,11 +453,11 @@
     "pass": true
   },
   "coldCache": {
-    "shellItems": 28,
-    "afterSplit": 32,
+    "shellItems": 13,
+    "afterSplit": 17,
     "usedToolOffline": true,
     "explicit": true,
-    "items": 1259,
+    "items": 1260,
     "intermediate": true,
     "offlineReload": true,
     "pass": true

@@ -329,7 +329,7 @@ async function exercise(page,[tool,inputFiles,options={}],suffix=''){
     for(;;){
       try{bytes=await readFile(downloadedPath);break;}
       catch(error){
-        if(!['EPERM','EBUSY','EACCES'].includes(error.code) || Date.now()>=deadline)throw error;
+        if(!['EPERM','EBUSY','EACCES','EBADF'].includes(error.code) || Date.now()>=deadline)throw error;
         await delay(100);
       }
     }

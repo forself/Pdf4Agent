@@ -20,13 +20,14 @@ async function checkModelCatalog(tab) {
   });
   assert.deepEqual(kinds,['embedding','llm','reranker']);
   assert.deepEqual(active,[]);
-  assert.ok(inputs>0);
+  assert.equal(inputs,0,'Model controls must be deferred until the first question');
   const touch=await tab.evaluate(()=>navigator.maxTouchPoints>0);
   const connectorFrame='iframe[src*="bridge.html"]';
   assert.equal(await tab.locator(connectorFrame).count(),0,'connecting a model must require an explicit action');
   const click=target=>touch?target.tap():target.click();
   const options=await tab.evaluate(()=>Model4Agent.catalog.map(({id,url})=>({id,url})));
   await click(tab.locator('#ask'));
+  await tab.locator('#modelPanel input[type=file]').first().waitFor({state:'attached'});
   const selector=tab.locator('#m4a-select[data-bricks-mounted="Dropdown"] [role=combobox]');
   for (const {id,url} of options){
     await selector.scrollIntoViewIfNeeded();

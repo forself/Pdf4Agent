@@ -48,6 +48,9 @@ for(const file of [...shell,...engineFiles,...libraryAssets,...documentAssets]){
 }
 for(const file of [...engineFiles,...documentAssets])if(shell.has(file))throw Error('Eager tool engine '+file);
 await bytes('tests/startup-performance.mjs');
+await bytes('tests/loading-layout.mjs');
+await bytes('scripts/build-styles.mjs');
+if(!shell.has('css/toolbox.min.css') || [...shell].filter(p=>p.startsWith('css/')).length!==1)throw Error('Expected one startup stylesheet for application styling');
 const expectedPages=await offlinePages(offline.files,bytes);
 if ((await bytes('sw.js')).toString()!==expectedPages.worker ||
     (await bytes(archivePath)).toString()!==expectedPages.archive ||

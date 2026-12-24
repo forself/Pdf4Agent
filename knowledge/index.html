@@ -10,6 +10,7 @@
   <meta name="description" content="在本機分類 PDF、文字與 Markdown 文件，找出相似內容、建立 OCR 詞庫，並從文件問答回到原始頁面。">
   <title>我的知識庫 · Knowledge4Agent</title>
   <link rel="icon" href="data:,">
+  <link rel="preload" href="vendor/palette.css" as="style">
   <link rel="stylesheet" href="vendor/theme.css">
   <link rel="stylesheet" href="vendor/buttons.css">
   <link rel="stylesheet" href="vendor/cards.css">
@@ -17,13 +18,15 @@
   <script defer src="vendor/bricks.js"></script>
   <script defer src="models/retrieval.js"></script>
   <script defer src="knowledge.js"></script>
-  <link rel="stylesheet" href="models/panel.css">
-  <link rel="stylesheet" href="models/connection.css">
   <script defer src="models/catalog.js"></script>
   <script defer src="models/manager.js"></script>
-  <script defer src="models/panel.js"></script>
-  <script defer src="models/providers.js"></script>
-  <script defer src="models/connection.js"></script>
+  <template id="modelControls">
+    <link rel="stylesheet" href="models/panel.css">
+    <link rel="stylesheet" href="models/connection.css">
+    <script src="models/panel.js"></script>
+    <script src="models/providers.js"></script>
+    <script src="models/connection.js"></script>
+  </template>
   <script defer src="model.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -49,7 +52,7 @@
       <div id="method"></div>
       <div id="go"></div>
       <div id="askSlot"></div>
-      <p id="tip"></p>
+      <p id="tip">合併全文與向量排名，點選結果即可回到原文。</p>
     </section>
     <section id="collection" aria-labelledby="heading">
       <div class="bar heading">
@@ -65,7 +68,8 @@
         <div id="empty" hidden>
           <div id="folder" aria-hidden="true"></div>
           <h3 id="emptyTitle">把文件拖到這裡</h3>
-          <p id="emptyNote">可一次加入多份 PDF、TXT 或 Markdown 文件。</p>
+          <p id="emptyNote">可一次加入多份 PDF、TXT 或 Markdown 文件。
+掃描檔請先用 Pdf4Agent 做 OCR 文字辨識。</p>
           <div id="emptyActions" class="actions"></div>
         </div>
       </div>
@@ -75,8 +79,8 @@
   <footer class="wrap bar">
     <span>文件僅在此裝置處理。</span>
     <div class="footlinks">
-      <a href="THIRD_PARTY_NOTICES.md" id="licenses">授權資訊</a>
       <a href="downloads/Knowledge4Agent.zip" download id="zip" hidden>下載離線 ZIP</a>
+      <a href="THIRD_PARTY_NOTICES.md" id="licenses">授權資訊</a>
     </div>
   </footer>
 

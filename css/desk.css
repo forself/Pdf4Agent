@@ -279,7 +279,8 @@ html[data-sensitive] .agent-docs,html[data-sensitive] #mast .distribution {displ
   #mast #languageControl {width:112px}
   #privacyBar {grid-row:2;grid-column:1/-1;width:100%;justify-content:space-between;border-top:var(--desk-rule);padding-top:var(--cl-space-xs)}
   #mast #privacyOpen {gap:var(--cl-space-md);font-size:var(--cl-font-size-md);padding-inline:var(--cl-space-md)}
-  #privacySummary {font-size:var(--cl-font-size-md)}
+  /* Reserve the second masthead row before the Bricks privacy action mounts. */
+  #privacySummary {font-size:var(--cl-font-size-md);min-height:var(--desk-target)}
   #privacySummary .privacy-shield {order:1}
   .tools-heading {padding-top:var(--cl-space-xl);margin-bottom:var(--cl-space-lg)}
   #deskNav {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cl-space-sm)}

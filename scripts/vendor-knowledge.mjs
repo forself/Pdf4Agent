@@ -52,7 +52,7 @@ if (!verify) {
 }
 const pin=JSON.parse(await read(root,manifest));
 assert.equal(pin.source,source);
-assert.equal(pin.version,'1.4.0');
+assert.equal(pin.version,'1.4.1');
 assert.match(pin.commit,/^[a-f0-9]{40}$/);
 assert.equal(sha(await read(root,'../portable/pdfjs.js')),pin.sharedPDF);
 for(const f of ['models/SNAPSHOT.json','models/catalog.js','models/manager.js','models/panel.js','models/panel.css',

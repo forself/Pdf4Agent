@@ -9,7 +9,7 @@ import {collectReleasePaths} from './build-integrity.mjs';
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = relative => readFile(path.join(root, relative));
 const metadata = JSON.parse(await read('package.json'));
-for (const args of [['scripts/vendor-ai.mjs','--check'], ['scripts/vendor-knowledge.mjs','--verify'], ['tests/model-boundary.mjs'], ['scripts/audit-ui.mjs'], ['scripts/build-portable.mjs'], ['scripts/audit-publication.mjs','--check'], ['api/build-catalog.mjs','--check'], ['scripts/build-integrity.mjs'], ['scripts/build-offline.mjs']]) {
+for (const args of [['scripts/vendor-ai.mjs','--check'], ['scripts/vendor-knowledge.mjs','--verify'], ['tests/model-boundary.mjs'], ['scripts/build-styles.mjs'], ['scripts/audit-ui.mjs'], ['scripts/build-portable.mjs'], ['scripts/audit-publication.mjs','--check'], ['api/build-catalog.mjs','--check'], ['scripts/build-integrity.mjs'], ['scripts/build-offline.mjs']]) {
   const result = spawnSync(process.execPath, args, {cwd:root, stdio:'inherit'});
   if (result.status !== 0) throw Error('Release check failed: ' + args[0]);
 }

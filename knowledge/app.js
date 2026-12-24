@@ -99,7 +99,7 @@
     }
   }
   const strategyList = [
-    ['hybrid','混合搜尋','合併全文與向量排名，點選結果即可回到原文。'],
+    ['hybrid','混合搜尋',$('tip').textContent],
     ['text','全文檢索','輸入原文關鍵字。多個詞以空格分開，會尋找同時包含這些詞的段落。'],
     ['vector','向量搜尋','用字詞權重和內建近義詞尋找相似段落，無須下載模型。']
   ];
@@ -139,7 +139,6 @@
     category.setValue(counts.has(selected) ? selected : '*');
     $('categorySlot').hidden = !types.size;
   }
-  $('tip').textContent = strategyList[0][2];
   button('go','search','搜尋',submit,'primary','search');
   query.input.addEventListener('keydown', event => {
     if (event.key === 'Enter' && !event.isComposing) submit();
@@ -159,7 +158,7 @@
   const more = button('moreSlot','more','顯示更多',appendRows);
   const choose = button('emptyActions','pick','選擇文件',() => files.element.click(), 'primary','folder');
   const switchLibrary = button('emptyActions','return','查看所有文件',() => all.element.click());
-  mount('folder','Icon',{name:'folder', size:42});
+  mount('folder','Icon',{name:'folder', size:parseFloat(getComputedStyle($('folder')).getPropertyValue('--folder-size'))});
   document.querySelector('.skip').addEventListener('click', event => {
     event.preventDefault();
     $('main').focus();
@@ -234,6 +233,7 @@
     }
     more.element.hidden = shown >= view.length;
   }
+  const emptyHelp = $('emptyNote').textContent;
   function display(items, searching) {
     rowComponents.splice(0).forEach(instance => instance.destroy());
     $('results').replaceChildren();
@@ -248,7 +248,7 @@
     $('empty').hidden = !empty;
     $('emptyTitle').textContent = hits ? '找不到相符的段落' : '把文件拖到這裡';
     $('emptyNote').textContent = hits ? (filter() !== '*' ? '試試其他關鍵字，或改選全部分類。' : '試試其他關鍵字，或改用混合搜尋。') :
-      '可一次加入多份 PDF、TXT 或 Markdown 文件。\n掃描檔請先用 Pdf4Agent 做 OCR 文字辨識。';
+      emptyHelp;
     all.element.hidden = !hits || empty;
     importFiles.element.hidden = empty && !hits;
     choose.element.hidden = hits;
@@ -571,8 +571,6 @@
   // The pack stays in RAM. Never load or download a model on first visit.
   const models = globalThis.Model4Agent;
   const retrieval = globalThis.Model4AgentRetrieval;
-  const modelUI = globalThis.Model4AgentPanel;
-  const connector = globalThis.Model4AgentConnection;
   let link, enteringPrivate = false;
   // Latch privacy at startup. Changing or removing the hash cannot unlock an
   // already private tab. Stop any pending preview before entering private mode.
@@ -635,24 +633,52 @@
     }
   },'qaPassages');
   passageCount.selector.setAttribute('aria-labelledby','sharingTitle');
-  if (connector) {
-    link = connector.mount($('qaConnection'), {privateSession,onChange() {
-      if (clearing || !qa.element.open || qaBusy) return;
-      clearAnswer();
-      qaIdle();
-    }});
-  } else $('qaConnection').hidden = true;
-  if (models && modelUI) {
-    panel = modelUI.mount($('modelPanel'), {privateSession, compact:true, onChange({state,message}) {
-      if (clearing || !qa.element.open) return;
-      clearAnswer();
-      if (state === 'loading') return setQA('loading','正在載入模型，請查看下方進度。');
-      if (state === 'abort') return setQA('cancelled','已停止載入。');
-      if (state === 'error') return setQA('error',message || '請選取完整的模型 ZIP。');
-      qaIdle();
-    }});
-  } else {
-    $('modelPanel').textContent = '找不到模型管理工具。仍可查閱原文。請解壓縮完整程式後重開。';
+  // Keep the public Model4Agent API available at startup. Only Q&A needs the
+  // controls. Ordered classic scripts also work when launched directly from a ZIP.
+  let controls;
+  function modelControls() {
+    if (!controls) {
+      const resources = Array.from($('modelControls').content.children, source => new Promise(resolve => {
+        const el = document.createElement(source.localName);
+        if (source.hasAttribute('src')) {
+          el.async = false;
+          el.src = source.getAttribute('src');
+        } else {
+          el.rel = 'stylesheet';
+          el.href = source.getAttribute('href');
+        }
+        el.onload = () => resolve(true);
+        el.onerror = () => resolve(false);
+        document.head.append(el);
+      }));
+      controls = Promise.all(resources).then(mountModelControls);
+    }
+    return controls;
+  }
+  function mountModelControls(loaded) {
+    // Stay local and offer source passages if a partial ZIP lacks any controls.
+    const complete = loaded.every(Boolean);
+    const modelUI = complete && globalThis.Model4AgentPanel;
+    const connector = complete && globalThis.Model4AgentConnection;
+    if (connector) {
+      link = connector.mount($('qaConnection'), {privateSession,onChange() {
+        if (clearing || !qa.element.open || qaBusy) return;
+        clearAnswer();
+        qaIdle();
+      }});
+    } else $('qaConnection').hidden = true;
+    if (models && modelUI) {
+      panel = modelUI.mount($('modelPanel'), {privateSession, compact:true, onChange({state,message}) {
+        if (clearing || !qa.element.open) return;
+        clearAnswer();
+        if (state === 'loading') return setQA('loading','正在載入模型，請查看下方進度。');
+        if (state === 'abort') return setQA('cancelled','已停止載入。');
+        if (state === 'error') return setQA('error',message || '請選取完整的模型 ZIP。');
+        qaIdle();
+      }});
+    } else {
+      $('modelPanel').textContent = '找不到模型管理工具。仍可查閱原文。請解壓縮完整程式後重開。';
+    }
   }
   function releaseModel() {
     qaEpoch++;
@@ -711,8 +737,17 @@
       setQA('ready',(llm ? '由 ' + llm.name + ' 回答' : '僅顯示原文依據') + scope);
     } else setQA('empty','可直接查閱原文。若要整理成回答，請在下方載入語言模型。');
   }
-  function openQA(item) {
-    if (!db || busy || qa.element.open) return;
+  async function openQA(item) {
+    if (!db || busy || qa.element.open || enteringPrivate) return;
+    const epoch = ++qaEpoch;
+    const wait = setTimeout(() => {
+      if (epoch === qaEpoch) announce('正在準備文件問答…');
+    }, 200);
+    try { await modelControls(); }
+    catch { return announce('無法開啟問答控制項，請確認程式檔案完整。',true); }
+    finally { clearTimeout(wait); }
+    if (epoch !== qaEpoch || busy || qa.element.open || enteringPrivate) return;
+    if ($('status').textContent === '正在準備文件問答…') announce('');
     qaScope = item ? {id:item.id} : {ids:filteredIds()};
     const name = item ? '「' + item.title + '」' : filter() === '*' ? '全部文件' : filter();
     $('qaScope').textContent = '提問範圍　' + name;

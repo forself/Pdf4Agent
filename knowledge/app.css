@@ -4,6 +4,8 @@
   --cl-primary: var(--cl-teal-800);
   --cl-primary-light: var(--cl-teal-50);
   --cl-dropdown-min-height: 48px;
+  --cl-button-min-height: 44px;
+  --folder-size: 42px;
   --cl-card-padding: calc(2 * var(--cl-space-lg));
   --cl-card-title-size: var(--cl-font-size-xl);
   --cl-card-muted: var(--cl-blue-grey-700);
@@ -37,6 +39,11 @@ a:hover { color: var(--cl-teal-900); text-decoration-thickness: 2px; }
 .bar, .intro { justify-content: space-between; }
 header { background: var(--cl-bg); border-bottom: 1px solid var(--cl-border-light); }
 header .wrap { padding-block: var(--cl-space-xl); }
+/* Let the first layout use the same dimensions as the mounted Bricks controls. */
+#nav, #modeSlot, #go, #askSlot, #emptyActions { min-height: var(--cl-button-min-height); }
+#querySlot, #method { min-height: var(--cl-dropdown-min-height); }
+#folder { min-height: var(--folder-size); }
+body:not([data-ready]) #results:empty + #empty[hidden] { display: block !important; visibility: hidden; }
 .brand { font-size: var(--cl-font-size-2xl); font-weight: 750; letter-spacing: -.025em; }
 .brand span { color: var(--cl-teal-800); }
 main { flex: 1; padding-block: clamp(24px,6vw,68px) var(--gap); }
@@ -80,7 +87,7 @@ body[data-drag] #drop { background: var(--cl-teal-50); outline: 2px dashed var(-
 [data-snippet] .metadata { display: grid; gap: var(--cl-space-sm); }
 [data-snippet] mark, #excerpt mark { background-color: var(--cl-amber-100); color: var(--cl-ink); }
 footer { padding-block: var(--cl-space-xl); border-top: 1px solid var(--cl-border); }
-.footlinks { gap: var(--cl-space-xl); }
+.footlinks { flex: 1; justify-content: flex-end; gap: var(--cl-space-xl); }
 
 dialog {
   background: var(--cl-bg); color: var(--cl-blue-grey-900); border: none; border-radius: var(--cl-radius-xl);
@@ -141,12 +148,16 @@ dialog .actions, #keySlot, #sampleSlot, #rules, .pair, #decisionNote { margin-to
   #pagesView:has(#paper:not([hidden])) { grid-template-columns: minmax(0,1fr); }
   #excerpt { max-height: 42dvh; }
 }
+@media (max-width: 640px) {
+  .intro { flex-direction: column; align-items: stretch; }
+  #mode { width: 100%; }
+}
 @media (max-width: 540px) {
-  header .wrap, .intro, footer { flex-direction: column; align-items: stretch; }
+  header .wrap, footer { flex-direction: column; align-items: stretch; }
   nav, .brand { justify-content: center; text-align: center; }
   nav > *, .actions > * { flex: 1 0 auto; }
   .intro { margin-bottom: var(--cl-space-xl); }
-  #mode, #learn { width: 100%; }
+  #learn { width: 100%; }
   #tools:not(:empty) { width: 100%; }
   #tools:empty { display: none; }
   #categorySlot { width: 100%; }
@@ -156,6 +167,7 @@ dialog .actions, #keySlot, #sampleSlot, #rules, .pair, #decisionNote { margin-to
   .actions [data-bricks-mounted="BasicButton"] { padding-inline: var(--cl-space-lg); }
 }
 @media (max-width: 460px) {
+  #scope { min-height: 2lh; }
   .find { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
   #method { grid-column: 1/-1; }
 }
