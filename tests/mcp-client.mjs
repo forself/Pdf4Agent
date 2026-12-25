@@ -5,9 +5,9 @@ import {setTimeout as delay} from 'node:timers/promises';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 export class MCPClient {
-  constructor(workspace,args=[]){
+  constructor(workspace,args=[],env={}){
     this.serial=0;this.pending=new Map();this.messages=[];this.notifications=[];this.stderr='';this.invalid=[];
-    this.child=spawn(process.execPath,[path.join(root,'mcp/server.mjs'),'--workspace',workspace,...args],{cwd:root,stdio:['pipe','pipe','pipe'],windowsHide:true});
+    this.child=spawn(process.execPath,[path.join(root,'mcp/server.mjs'),'--workspace',workspace,...args],{cwd:root,env:{...process.env,...env},stdio:['pipe','pipe','pipe'],windowsHide:true});
     this.child.stderr.on('data',chunk=>{this.stderr+=chunk.toString();});
     let buffer='';this.child.stdout.setEncoding('utf8');
     this.child.stdout.on('data',chunk=>{buffer+=chunk;let i;while((i=buffer.indexOf('\n'))!==-1){const line=buffer.slice(0,i);buffer=buffer.slice(i+1);let packet;try{packet=JSON.parse(line);}catch{this.invalid.push(line);continue;}this.messages.push(packet);if(packet.id!==undefined&&this.pending.has(packet.id)){const p=this.pending.get(packet.id);this.pending.delete(packet.id);clearTimeout(p.timer);p.resolve(packet);}else if(packet.method){this.notifications.push(packet);this.onNotification?.(packet);}}});

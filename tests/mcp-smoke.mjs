@@ -20,12 +20,14 @@ async function test(name,run){const start=Date.now();try{const details=await run
 const args=(...inputs)=>({inputs:inputs.map(p=>({path:p}))});
 const readOutput=async result=>{assert.equal(result.isError,false,JSON.stringify(result.structuredContent));const meta=result.structuredContent.outputs[0];const bytes=await fs.readFile(path.join(workspace,meta.path));assert.equal(bytes.length,meta.size);assert.equal(createHash('sha256').update(bytes).digest('hex'),meta.sha256);return {bytes,meta};};
 const inspect=async relative=>{const r=await client.call('inspect',{input:relative});assert.equal(r.isError,false,JSON.stringify(r));return r.structuredContent;};
+// The 2026-07-28 schema requires both fields; strict clients reject a result without them.
+const cacheHints=result=>{assert(Number.isSafeInteger(result.ttlMs)&&result.ttlMs>=0);assert(['public','private'].includes(result.cacheScope));};
 const pageCount=info=>info.pageCount??info.pages?.length??info.numPages;
 try{
   for(const name of ['sample-three-pages.pdf','sample-two-pages.pdf','advanced-scan.pdf','broken.pdf','advanced-form.pdf','sample.png','advanced-signature.png','office-sample.docx','reverse-office-source.pdf','advanced-local.html'])await fs.copyFile(path.join(fixtures,name),path.join(workspace,name));
   client=new MCPClient(workspace);
-  await test('modern discovery without initialize',async()=>{const r=await client.request('server/discover').promise;assert.equal(r.result.resultType,'complete');assert(r.result.supportedVersions.includes('2026-07-28'));assert.equal(r.result._meta['io.modelcontextprotocol/serverInfo'].name,'Pdf4Agent');return {supportedVersions:r.result.supportedVersions};});
-  await test('complete generated tool catalog and local schemas',async()=>{const r=await client.request('tools/list').promise;assert(!r.error,JSON.stringify(r.error));const catalog=JSON.parse(await fs.readFile(path.join(root,'api/catalog.json'),'utf8'));assert.equal(r.result.tools.length,catalog.tools.length+catalog.operations.length+1);for(const t of [...catalog.tools,...catalog.operations])assert(r.result.tools.some(s=>s.name===`pdf4agent.${t.id}`));const image=r.result.tools.find(t=>t.name==='pdf4agent.watermark');assert(image.inputSchema.properties.options.properties.watermarkImage.properties.path);assert.equal(r.result.tools.find(t=>t.name==='pdf4agent.docx-pdf').inputSchema.properties.options.properties.officeMode.enum.join(','),'light');return {count:r.result.tools.length};});
+  await test('modern discovery without initialize',async()=>{const r=await client.request('server/discover').promise;assert.equal(r.result.resultType,'complete');assert(r.result.supportedVersions.includes('2026-07-28'));cacheHints(r.result);assert.equal(r.result._meta['io.modelcontextprotocol/serverInfo'].name,'Pdf4Agent');return {supportedVersions:r.result.supportedVersions};});
+  await test('complete generated tool catalog and local schemas',async()=>{const r=await client.request('tools/list').promise;assert(!r.error,JSON.stringify(r.error));cacheHints(r.result);const catalog=JSON.parse(await fs.readFile(path.join(root,'api/catalog.json'),'utf8'));assert.equal(r.result.tools.length,catalog.tools.length+catalog.operations.length+1);for(const t of [...catalog.tools,...catalog.operations])assert(r.result.tools.some(s=>s.name===`pdf4agent.${t.id}`));const image=r.result.tools.find(t=>t.name==='pdf4agent.watermark');assert(image.inputSchema.properties.options.properties.watermarkImage.properties.path);assert.equal(r.result.tools.find(t=>t.name==='pdf4agent.docx-pdf').inputSchema.properties.options.properties.officeMode.enum.join(','),'light');return {count:r.result.tools.length};});
   await test('protocol version and required metadata errors',async()=>{const version=await client.request('ping',{_meta:{'io.modelcontextprotocol/protocolVersion':'1900-01-01'}}).promise;assert.equal(version.error.code,-32022);const missing=await client.request('ping',{},false).promise;assert.equal(missing.error.code,-32602);const method=await client.request('does/not/exist').promise;assert.equal(method.error.code,-32601);const invalid=await client.request('tools/call',{name:'pdf4agent.reorder',arguments:args('sample-three-pages.pdf')}).promise;assert.equal(invalid.error.code,-32602);});
   await test('legacy initialize and initialized notification',async()=>{const r=await client.request('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'Legacy-verifier',version:'1'}},false).promise;assert.equal(r.result.protocolVersion,'2025-11-25');assert(!r.result.resultType);client.notify('notifications/initialized',{});assert((await client.request('tools/list',{},false).promise).result.tools.length>30);});
   await test('UTF-8 framing, parse errors, invalid batches and modern metadata isolation',async()=>{
@@ -57,6 +59,26 @@ try{
   await test('cancel active OCR: no response/output and reusable frontend client',async()=>{const before=(await fs.readdir(workspace)).filter(n=>n.startsWith('pdf4agent-output-')).length;let active,cancelled=false,received;client.onNotification=packet=>{if(packet.params?.progressToken==='cancel-active'&&!cancelled){cancelled=true;client.notify('notifications/cancelled',{requestId:active.id,reason:'Verification cancellation'});}};active=client.request('tools/call',{name:'pdf4agent.ocr',arguments:{...args('advanced-scan.pdf'),options:{language:'eng',scale:2}},_meta:{progressToken:'cancel-active'}},true,120000);active.promise.then(r=>{received=r;});const deadline=Date.now()+40000;while(!cancelled&&!received&&Date.now()<deadline)await delay(20);assert(cancelled,JSON.stringify(received)||'No OCR progress before timeout.');client.onNotification=null;const info=await inspect('sample-two-pages.pdf');assert.equal(pageCount(info),2);await delay(300);assert(!client.messages.some(m=>m.id===active.id));assert.equal((await fs.readdir(workspace)).filter(n=>n.startsWith('pdf4agent-output-')).length,before);const p=client.pending.get(active.id);if(p){clearTimeout(p.timer);client.pending.delete(active.id);}return {cancelledRequest:active.id};});
   await test('all outputs unique, original inputs unchanged, pure JSON stdout',async()=>{const a=await readOutput(await client.call('extract',{...args('sample-two-pages.pdf'),options:{range:'1',outputName:'same'}}));const b=await readOutput(await client.call('extract',{...args('sample-two-pages.pdf'),options:{range:'1',outputName:'same'}}));assert.notEqual(a.meta.path,b.meta.path);assert.deepEqual(await fs.readFile(path.join(workspace,'sample-two-pages.pdf')),await fs.readFile(path.join(fixtures,'sample-two-pages.pdf')));assert.deepEqual(client.invalid,[]);assert.equal(client.stderr,'');return {first:a.meta.path,second:b.meta.path};});
   await client.close();
+  await test('closed stdin and termination signals stop the server and remove its browser profile',async()=>{
+    // Windows cannot deliver these signals to a Node child; there the client closes stdin.
+    const details={};
+    for(const how of process.platform==='win32'?['stdin']:['stdin','SIGINT','SIGTERM'])for(const started of [false,true]){
+      const temporary=await fs.mkdtemp(path.join(os.tmpdir(),'pdf4agent-mcp-exit-'));
+      const other=new MCPClient(workspace,[],{TMPDIR:temporary,TEMP:temporary,TMP:temporary});
+      try{
+        await other.request('ping').promise;
+        const profiles=async()=>(await fs.readdir(temporary)).filter(n=>n.startsWith('pdf4agent-browser-')).length;
+        if(started){assert.equal((await other.call('inspect',{input:'sample-two-pages.pdf'})).isError,false);assert.equal(await profiles(),1);}
+        const exited=new Promise(resolve=>other.child.once('exit',(code,signal)=>resolve({code,signal}))),start=Date.now();
+        if(how==='stdin')other.child.stdin.end();else other.child.kill(how);
+        const result=await Promise.race([exited,delay(8000)]);
+        assert.deepEqual(result,{code:0,signal:null},`${how} did not stop the server`);
+        assert.equal(await profiles(),0,`${how} left the browser profile behind`);
+        details[`${how}${started?' with browser':''}`]=Date.now()-start;
+      }finally{if(other.exitCode===undefined)other.child.kill('SIGKILL');await fs.rm(temporary,{recursive:true,force:true,maxRetries:5,retryDelay:200});}
+    }
+    return {exitMs:details};
+  });
   await test('browser external network blocked in page and worker; static server confines assets',async()=>{
     driver=new BrowserEngine();await driver.ready();
     const page=await driver.evaluate(`fetch('https://example.com/mcp-verification').then(()=>false,()=>true)`);assert.equal(page,true);

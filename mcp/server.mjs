@@ -12,6 +12,9 @@ const modern='2026-07-28',legacy='2025-11-25';
 const serverInfo={name:'Pdf4Agent',version:'1.0.0'};
 const capabilities={tools:{listChanged:false}};
 const metaPrefix='io.modelcontextprotocol/';
+// Required on these 2026-07-28 results. Zero keeps a client from reusing the
+// list of an older copy after this program or its tier changes.
+const cacheable=new Set(['server/discover','tools/list']),cacheHints={ttlMs:0,cacheScope:'private'};
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
 const args=process.argv.slice(2);
 if(args.includes('--help')){
@@ -137,11 +140,18 @@ async function handle(request){
         const task=queue.then(()=>{record.controller.signal.throwIfAborted();return executeCall(request.params,record.controller.signal,progress);});queue=task.catch(()=>{});result=await task;
       }else throw Object.assign(new Error('Method not found.'),{rpcCode:-32601});
     }
-    if(!record.cancelled)output({jsonrpc:'2.0',id:request.id,result:version===modern?{...result,resultType:'complete',_meta:{[`${metaPrefix}serverInfo`]:serverInfo}}:result});
+    if(!record.cancelled)output({jsonrpc:'2.0',id:request.id,result:version===modern?{...result,...(cacheable.has(request.method)?cacheHints:{}),resultType:'complete',_meta:{[`${metaPrefix}serverInfo`]:serverInfo}}:result});
   }catch(error){if(!record.cancelled&&error.name!=='AbortError'){if(error instanceof PolicyError)output({jsonrpc:'2.0',id:request.id,result:{...toolResult({ok:false,error:{code:error.code,message:error.message}},true),...(version===modern?{resultType:'complete',_meta:{[`${metaPrefix}serverInfo`]:serverInfo}}:{})}});else rpcError(request.id,error.rpcCode||-32603,error.rpcCode?error.message:'Internal server error.',error.data);}}
   finally{pending.delete(request.id);}
 }
-async function shutdown(){if(closing)return;closing=true;for(const r of pending.values()){r.cancelled=true;r.controller.abort(abortError());}await engine?.close();process.exitCode=0;}
+async function shutdown(){
+  if(closing)return;closing=true;process.exitCode=0;
+  // After a signal the client may still hold stdin open, and an open stdin keeps Node running.
+  process.stdin.destroy();setTimeout(()=>process.exit(),10000).unref();
+  for(const r of pending.values()){r.cancelled=true;r.controller.abort(abortError());}
+  await engine?.dispose();await queue;
+  setTimeout(()=>process.exit(),250).unref();
+}
 try{
   const [nodeMajor,nodeMinor]=process.versions.node.split('.').map(Number);
   if(nodeMajor<22||nodeMajor===22&&nodeMinor<15||typeof WebSocket!=='function')throw new Error('Node.js 22.15 or newer with built-in WebSocket is required.');

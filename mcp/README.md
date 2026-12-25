@@ -157,11 +157,13 @@ For horizontal handwriting, put the matching release’s model ZIP inside the wo
 }
 ```
 
-支援 `server/discover`、`ping`、`tools/list`、`tools/call`。新版回覆附 `resultType: "complete"`。亦支援 [2025-11-25 initialize 流程](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle)，供既有 MCP 客戶端使用。
+支援 `server/discover`、`ping`、`tools/list`、`tools/call`。新版回覆附 `resultType: "complete"`，其中 `server/discover` 與 `tools/list` 依規格另附 `ttlMs: 0` 與 `cacheScope: "private"`，更新程式後客戶端會重新讀取工具清單。亦支援 [2025-11-25 initialize 流程](https://modelcontextprotocol.io/specification/2025-11-25/basic/lifecycle)，供既有 MCP 客戶端使用。
 
 載入模型或執行引擎時，進度通知的 `params.message` 顯示階段名稱。`params._meta["io.github.forself/pdf4agent-resource"]` 提供 `phase`，可量測時另提供 `loaded`、`total`、`unit`。初始化期間可能沒有總量。
 
 如要求的 `_meta.progressToken` 為字串或整數，會回傳遞增的 `notifications/progress`；進度為事件序號，沒有假定跨不同引擎一致的百分比。依[取消規範](https://modelcontextprotocol.io/specification/2026-07-28/basic/patterns/cancellation)，送出 `notifications/cancelled` 與 `requestId` 後，該要求不再收到回覆，並中止瀏覽器工作。不回應取消的引擎會連同該暫存瀏覽器重啟，後續要求可繼續。
+
+客戶端關閉 stdin，或送出 SIGINT、SIGTERM 時，伺服器會中止工作、關閉瀏覽器、刪除暫存設定檔後結束。若被強制終止則來不及清理，可能留下名稱以 `pdf4agent-browser-` 開頭的暫存目錄。
 
 ## 驗證
 
