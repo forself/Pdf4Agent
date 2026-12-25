@@ -241,11 +241,11 @@ Extract the main ZIP. Keep the [translation pack](https://github.com/forself/Pdf
 
 若 OCR 預覽有漏行，可試「單一文字區塊」並改變解析度。文字較大的單欄文件也可測試 72 dpi。提高解析度未必有幫助。請先比對頁面和金額，再儲存可搜尋 PDF。
 
-讀取影片時，三分鐘內每秒取樣約 8 次，較長影片約 4 次。單段上限 24 分鐘、200 個畫面或 180 MiB 的候選影像，先達到的限制優先。擷取畫面的長邊最多 2,560 像素，面積最多約 360 萬像素。長片請先分段。接近靜止的頁面才會嘗試對齊，只有多數候選畫面吻合才取用其他幀實際拍到的像素。色彩相近的印章和暖色插畫、晃動、相似頁或快速翻頁都可能造成誤判，請核對頁碼和原始畫面。影片與相機操作限網頁，靜態 API 與 MCP 的 `scan` 維持 PNG／JPEG 輸入。
+讀取影片時，三分鐘內每秒取樣約 8 次，較長影片約 4 次。單段上限 24 分鐘、200 個畫面或 180 MiB 的候選影像，先達到的限制優先。擷取畫面的長邊最多 2,560 像素，面積最多約 360 萬像素。長片請先分段。接近靜止的頁面才會嘗試對齊，只有多數候選畫面吻合才取用其他幀實際拍到的像素。色彩相近的印章和暖色插畫、晃動、相似頁或快速翻頁都可能造成誤判，請核對頁碼和原始畫面。相機操作限網頁。API 與 MCP 的 `scan` 和 `video-pages` 也接受影片檔。
 
 **Book scanning.** Open **Scan to PDF** and choose **Scan a book live** or **Import video**. Keep the camera still and hold each view for about two seconds. Wait for the capture cue, or capture a view manually. Choose an original frame or use the timeline to replace or insert a page. **Check for palms** runs an optional bundled model locally on the selected views. A warning does not change the image. Check fingers, page numbers and margins even when no palm is detected. Only aligned observations can supply missing pixels. Retake continuously obscured pages. **Split spread** supports a movable gutter and right-page-first order. Choose **Add to scan** to crop, flatten and combine the pages. Select **Continue to OCR** to create a searchable PDF.
 
-Use one seekable, browser-decodable clip at a time. Limits are 24 minutes, 200 views, 180 MiB of candidates, 2,560 pixels on the long side and approximately 3.6 MP per view. Camera and video input are interactive browser features. API and MCP scan jobs still accept PNG and JPEG. [Palm detector attribution](licenses/palm/README.en.md)
+Use one seekable, browser-decodable clip at a time. Limits are 24 minutes, 200 views, 180 MiB of candidates, 2,560 pixels on the long side and approximately 3.6 MP per view. The camera is available on the web only. The API and MCP accept a video file in `scan` and `video-pages`. [Palm detector attribution](licenses/palm/README.en.md)
 
 ## v1.13 手動固定邊界與書頁攤平
 

@@ -123,7 +123,8 @@ try {
       const settings={paper:'original',margin:0,...options};
       if(transport==='browser') return driver.execute({tool:'scan',files,options:settings});
       if (settings.uvdocPack) settings.uvdocPack={path:settings.uvdocPack.name};
-      const args={inputs:files.map(f=>({path:f.name})),options:settings};
+      // These corners are known from drawing the photo, not from looking at it.
+      const args={inputs:files.map(f=>({path:f.name})),options:settings,...(settings.corners||settings.edges?{coordinatesFrom:'user'}:{})};
       const packet=await client.request('tools/call',{name:'pdf4agent.scan',arguments:args}).promise;
       if (packet.error) throw Object.assign(new Error(packet.error.message),{code:packet.error.code});
       const result=packet.result.structuredContent;

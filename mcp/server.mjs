@@ -5,6 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {Workspace,PolicyError,limits} from './paths.mjs';
 import {BrowserEngine} from './browser.mjs';
 import {validate} from './schema.mjs';
+import {VisionGate} from './vision.mjs';
 import {resolveProfile,catalogFor,assertRequest} from '../api/tiers.js';
 import {deploymentProfile} from '../api/deployment-profile.js';
 
@@ -23,12 +24,25 @@ if(args.includes('--help')){
 function arg(name,fallback){const i=args.indexOf(name);if(i<0)return fallback;if(i+1>=args.length||args[i+1].startsWith('--'))throw new Error(`Missing ${name} value.`);return args[i+1];}
 function output(packet){if(!closing)process.stdout.write(`${JSON.stringify(packet)}\n`);}
 function rpcError(id,code,message,data){output({jsonrpc:'2.0',...(id!==null&&id!==undefined?{id}:legacyStarted?{id:null}:{}),error:{code,message,...(data!==undefined?{data}:{})}});}
+const gate=new VisionGate();
 let closing=false,engine,workspace,catalog,tools,profile,legacyStarted=false,legacyReady=false;
 const pending=new Map();let queue=Promise.resolve();
 const abortError=()=>Object.assign(new Error('Request cancelled.'),{name:'AbortError'});
-function toolResult(value,isError=false){return {content:[{type:'text',text:isError?`${value.error.code}: ${value.error.message}`:`${value.outputs?`Created ${value.outputs.length} file(s) inside the configured workspace.`:'PDF inspection completed.'}\n${JSON.stringify(value,null,2)}`}],structuredContent:value,isError};}
+const visionCodes=['VISION_REQUIRED','VISION_UNAVAILABLE'];
+const failure=error=>({code:String(error.code||'ENGINE'),message:String(error.message||'Document processing failed.').slice(0,1500),...(visionCodes.includes(error.code)?{retryable:false}:{}),
+  ...(error.code==='VISION_REQUIRED'&&!gate.locked()?{ifYouCanSeeImages:'Call pdf4agent.vision-check once, then repeat this call with its visionToken.'}:{})});
+function toolResult(value,isError=false){return {content:[{type:'text',text:isError?`${value.error.code}: ${value.error.message}${value.error.retryable===false?' (not retryable)':''}${value.error.ifYouCanSeeImages?'\n'+value.error.ifYouCanSeeImages:''}`:`${value.outputs?`Created ${value.outputs.length} file(s) inside the configured workspace.`:'Completed.'}\n${JSON.stringify(value,null,2)}`}],structuredContent:value,isError};}
 const pathSchema={type:'string',minLength:1,maxLength:2048,description:'Relative local file path inside the --workspace directory. Absolute paths, URLs, parent traversal, links, and hardlinks are rejected.'};
 const fileSchema={type:'object',additionalProperties:false,required:['path'],properties:{path:pathSchema,range:{type:'string',maxLength:4096,description:'Optional per-input merge page range, 1-based, e.g. 1-3,5.'}}};
+const visionNotes={
+  required:'Needs vision: pass pdf4agent.vision-check first and send its visionToken. Do not call this tool if you cannot see images.\n',
+  conditional:'Positions picked by looking at a picture or a page without text need a visionToken from pdf4agent.vision-check. Positions from read-blocks or analyze-images do not.\n'
+};
+const visionFields={
+  visionToken:{type:'string',maxLength:100,description:'From pdf4agent.vision-check, for an agent that can see images.'},
+  coordinatesFrom:{type:'string',enum:['user'],description:'Set only when the person gave you these exact positions.'}
+};
+const visionTool={name:'pdf4agent.vision-check',title:'Check that you can see images',description:'Call it once, without arguments, before the first tool that needs vision. It returns a picture. Read the code from it and call again with challenge and answer to get a visionToken. There are three tries. Skip this if you cannot see images; every task that does not need vision works without it.',inputSchema:{type:'object',additionalProperties:false,properties:{challenge:{type:'string',maxLength:100},answer:{type:'string',minLength:1,maxLength:40}},anyOf:[{maxProperties:0},{required:['challenge','answer']}]},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:false,openWorldHint:false}};
 function adaptTool(tool){
   const options=structuredClone(tool.optionsSchema);
   for(const key of ['watermarkImage','editImage','signatureImage'])if(options.properties?.[key])options.properties[key]={...fileSchema,description:'Local PNG/JPEG attachment inside the workspace (maximum 20 MiB).'};
@@ -39,7 +53,7 @@ function adaptTool(tool){
   if(options.properties.uvdocPack)options.properties.uvdocPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Verified Pdf4Agent-uvdoc.zip inside the workspace. Enables curved-page flattening on every input.'};
   if(options.properties.handwritingPack)options.properties.handwritingPack={type:'object',required:['path'],additionalProperties:false,properties:{path:pathSchema},description:'Matching offline Pdf4Agent handwriting model ZIP inside the workspace (maximum 64 MiB).'};
   if(options.properties?.officeMode){options.properties.officeMode={...options.properties.officeMode,enum:['light'],description:'Offline light OOXML mode only. Full mode requires provider downloads and is intentionally unavailable through this offline MCP server.'};}
-  return {name:`pdf4agent.${tool.id}`,title:tool.title,description:`${tool.description}\nInputs and newly created outputs stay within the configured workspace. Processing runs in a headless local browser with external requests blocked.${tool.id.startsWith('pdf-')&&['pdf-docx','pdf-xlsx','pdf-pptx'].includes(tool.id)?' Editable layout is inferred; scan pages need ocrMode="auto".':''}`,inputSchema:{type:'object',additionalProperties:false,required:['inputs',...(options.required?.length?['options']:[])],properties:{inputs:{type:'array',minItems:tool.fileConstraints.minFiles,maxItems:tool.fileConstraints.maxFiles,items:fileSchema},options}},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false}};
+  return {name:`pdf4agent.${tool.id}`,title:tool.title,description:`${tool.description}\n${visionNotes[tool.vision]||''}Inputs and newly created outputs stay within the configured workspace. Processing runs in a headless local browser with external requests blocked.${tool.acceptsVideo?' A video may be up to 4 GiB; photos up to 20 MiB each. Whether H.265 (HEVC) plays depends on the installed browser; H.264, VP8, VP9 and AV1 play in Chrome and Edge.':''}${tool.id.startsWith('pdf-')&&['pdf-docx','pdf-xlsx','pdf-pptx'].includes(tool.id)?' Editable layout is inferred; scan pages need ocrMode="auto".':''}`,inputSchema:{type:'object',additionalProperties:false,required:['inputs',...(options.required?.length?['options']:[])],properties:{inputs:{type:'array',minItems:tool.fileConstraints.minFiles,maxItems:tool.fileConstraints.maxFiles,items:fileSchema},options,...(tool.vision==='required'?{visionToken:visionFields.visionToken}:tool.vision?visionFields:{})}},...(tool.vision?{_meta:{'io.github.forself/pdf4agent-vision':tool.vision}}:{}),annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:false}};
 }
 const inspectTool={name:'pdf4agent.inspect',title:'Inspect PDF pages and form fields',description:'Read PDF page count, page sizes/rotations, and supported AcroForm field names/types/options before arranging pages or filling a form. The file must be inside the configured workspace.',inputSchema:{type:'object',additionalProperties:false,required:['input'],properties:{input:pathSchema}},annotations:{readOnlyHint:true,destructiveHint:false,idempotentHint:true,openWorldHint:false}};
 async function executeCall(params,signal,progress){
@@ -48,13 +62,20 @@ async function executeCall(params,signal,progress){
   try{validate(params.arguments||{},definition.inputSchema);}catch(error){throw Object.assign(error,{rpcCode:-32602});}
   const input=params.arguments||{};
   const entry=[...catalog.tools,...catalog.operations].find(t=>`pdf4agent.${t.id}`===params.name);
+  if(params.name===visionTool.name){
+    if(input.challenge)return toolResult(gate.answer(input));
+    const {image,value}=await gate.open(engine,signal),result=toolResult(value);
+    result.content=[{type:'text',text:value.question+'\n'+JSON.stringify(value)},image];return result;
+  }
+  let vision;
+  if(entry?.vision)vision=gate.check(entry,input);
   if(entry){try{assertRequest(profile,entry,input.options||{});}catch(error){throw new PolicyError(error.code,error.message);}}
-  let directory,model;
+  let directory,model;const media=[];
   try{
     signal.throwIfAborted();
     const inspection=params.name===inspectTool.name;
     const files=[];let total=0;
-    for(const file of inspection?[{path:input.input}]:input.inputs){const loaded=await workspace.read(file.path);if(file.range!==undefined)loaded.range=file.range;total+=loaded.bytes.length;files.push(loaded);}
+    for(const file of inspection?[{path:input.input}]:input.inputs){const loaded=await(entry?.acceptsVideo?workspace.readMedia(file.path):workspace.read(file.path,Math.max(limits.file,entry?.fileConstraints.maxFileBytes||0)));if(loaded.fd)media.push(loaded);if(file.range!==undefined)loaded.range=file.range;total+=loaded.bytes?.length||0;files.push(loaded);}
     const options={...(input.options||{})};
     for(const key of ['watermarkImage','editImage','signatureImage'])if(options[key]){options[key]=await workspace.read(options[key].path);if(options[key].bytes.length>20*1024*1024)throw new PolicyError('LIMIT','An image attachment exceeds 20 MiB.');total+=options[key].bytes.length;}
     if(options.attachmentFile){options.attachmentFile=await workspace.read(options.attachmentFile.path);if(options.attachmentFile.bytes.length>20*1024*1024)throw new PolicyError('LIMIT','The attachment exceeds 20 MiB.');total+=options.attachmentFile.bytes.length;}
@@ -65,7 +86,7 @@ async function executeCall(params,signal,progress){
     }
     if(options.uvdocPack){options.uvdocPack=await workspace.read(options.uvdocPack.path);total+=options.uvdocPack.bytes.length;}
     if(options.handwritingPack){options.handwritingPack=await workspace.read(options.handwritingPack.path);total+=options.handwritingPack.bytes.length;}
-    if(total>limits.total)throw new PolicyError('LIMIT','Total input exceeds 128 MiB.');
+    if(total>limits.total)throw new PolicyError('LIMIT','Total input exceeds 200 MiB.');
     if(options.glmPack) {
       if(!(params.name==='pdf4agent.ocr' && options.ocrMode==='glm') &&
          !(params.name==='pdf4agent.workflow' && options.plan.steps.some(s=>s.type==='ocr' && s.ocrMode==='glm')))throw new PolicyError('VALIDATION_ERROR','glmPack requires GLM-OCR mode.');
@@ -75,14 +96,31 @@ async function executeCall(params,signal,progress){
       model=await workspace.openInput(options.translationPack.path,catalog.limits.maxTranslationPackBytes,'The translation pack exceeds 256 MiB.');
       options.translationPack=model;
     }
-    const result=await engine.execute({tool:params.name.slice('pdf4agent.'.length),files,options,inspect:inspection},signal,progress);
+    const result=await engine.execute({tool:params.name.slice('pdf4agent.'.length),files,options,inspect:inspection,vision},signal,progress);
     signal.throwIfAborted();
     if(inspection)return toolResult({ok:true,...result});
-    if(!Array.isArray(result.outputs)||!result.outputs.length)throw new PolicyError('NO_OUTPUT','The frontend engine did not produce an output.');
-    directory=await workspace.createOutput();const outputs=[];
+    if(entry.id==='analyze-images')gate.remember(result.data.images);
+    if(entry.id==='view'){
+      const reply=toolResult({ok:true,pageCount:result.pageCount,views:result.outputs.map(o=>o.view)});
+      reply.content.push(...result.outputs.map(o=>({type:'image',data:o.bytes.toString('base64'),mimeType:o.mime})));return reply;
+    }
+    if(!Array.isArray(result.outputs)||!result.outputs.length&&result.data===undefined)throw new PolicyError('NO_OUTPUT','The frontend engine did not produce an output.');
+    if(result.outputs.length)directory=await workspace.createOutput();const outputs=[];
     for(let i=0;i<result.outputs.length;i++){signal.throwIfAborted();const item=result.outputs[i];const metadata=Object.fromEntries(Object.entries(item).filter(([key])=>!['bytes','name','size'].includes(key)));outputs.push({...metadata,...await workspace.write(directory,item.name,item.bytes,i),mime:item.mime});}
     signal.throwIfAborted();
-    return toolResult({ok:true,outputs,warnings:result.warnings||[],...(result.skippedPages?{skippedPages:result.skippedPages}:{}),...(result.ocrPages?{ocrPages:result.ocrPages}:{})});
+    const value={ok:true,outputs,warnings:result.warnings||[],...Object.fromEntries(['video','data','errors'].filter(key=>result[key]!==undefined).map(key=>[key,result[key]])),...(result.skippedPages?{skippedPages:result.skippedPages}:{}),...(result.ocrPages?{ocrPages:result.ocrPages}:{})};
+    const text=JSON.stringify(value,null,2);
+    if(text.length>40000){
+      // Keep long lists out of the conversation. The complete result is a file.
+      directory??=await workspace.createOutput();
+      const full=await workspace.write(directory,'result.json',Buffer.from(text),outputs.length);
+      if(outputs.length>20)value.outputs=outputs.slice(0,20);
+      for(const item of value.outputs)if(JSON.stringify(item.report||'').length>4000)delete item.report;
+      if(value.warnings.length>20)value.warnings=value.warnings.slice(0,20);
+      if(value.data!==undefined&&JSON.stringify(value.data).length>12000)value.data={preview:JSON.stringify(value.data).slice(0,6000)};
+      value.fullResult={path:full.path,note:`This answer is shortened. It has ${outputs.length} output(s) and ${(result.warnings||[]).length} warning(s); read this JSON file for all of them.`};
+    }
+    return toolResult(value);
   }catch(error){
     if(directory)await workspace.removeOutput(directory);
     if(signal.aborted||error.name==='AbortError')throw abortError();
@@ -90,8 +128,8 @@ async function executeCall(params,signal,progress){
     // Paths/passwords/file contents are never logged. Error strings originate in the engine,
     // except filesystem errors, which are replaced by a workspace-scoped description.
     const filesystem=['ENOENT','EACCES','EPERM','ENOTDIR','EISDIR','ELOOP'].includes(error.code);
-    return toolResult({ok:false,error:{code:filesystem?'FILE':String(error.code||'ENGINE'),message:filesystem?'Cannot read that regular file inside the configured workspace.':String(error.message||'Document processing failed.').slice(0,1500)}},true);
-  }finally{await model?.fd.close();}
+    return toolResult({ok:false,error:filesystem?{code:'FILE',message:'Cannot read that regular file inside the configured workspace.'}:failure(error)},true);
+  }finally{await model?.fd.close();for(const file of media)await file.fd.close();}
 }
 function versionFor(request){
   const m=request.params?._meta;
@@ -141,7 +179,7 @@ async function handle(request){
       }else throw Object.assign(new Error('Method not found.'),{rpcCode:-32601});
     }
     if(!record.cancelled)output({jsonrpc:'2.0',id:request.id,result:version===modern?{...result,...(cacheable.has(request.method)?cacheHints:{}),resultType:'complete',_meta:{[`${metaPrefix}serverInfo`]:serverInfo}}:result});
-  }catch(error){if(!record.cancelled&&error.name!=='AbortError'){if(error instanceof PolicyError)output({jsonrpc:'2.0',id:request.id,result:{...toolResult({ok:false,error:{code:error.code,message:error.message}},true),...(version===modern?{resultType:'complete',_meta:{[`${metaPrefix}serverInfo`]:serverInfo}}:{})}});else rpcError(request.id,error.rpcCode||-32603,error.rpcCode?error.message:'Internal server error.',error.data);}}
+  }catch(error){if(!record.cancelled&&error.name!=='AbortError'){if(error instanceof PolicyError||error.code==='VISION_REQUIRED')output({jsonrpc:'2.0',id:request.id,result:{...toolResult({ok:false,error:failure(error)},true),...(version===modern?{resultType:'complete',_meta:{[`${metaPrefix}serverInfo`]:serverInfo}}:{})}});else rpcError(request.id,error.rpcCode||-32603,error.rpcCode?error.message:'Internal server error.',error.data);}}
   finally{pending.delete(request.id);}
 }
 async function shutdown(){
@@ -162,7 +200,7 @@ try{
   profile=requested===undefined?deployed:resolveProfile({tier:/^\d+$/.test(requested)?Number(requested):NaN});
   if(profile.tier>deployed.tier)throw new Error(`--tier ${profile.tier} exceeds this deployment's tier ${deployed.tier}.`);
   workspace=await new Workspace(directory).init();
-  catalog=catalogFor(JSON.parse(await fs.readFile(path.join(root,'api/catalog.json'),'utf8')),profile);tools=[...catalog.tools.map(adaptTool),...catalog.operations.map(adaptTool),inspectTool].sort((a,b)=>a.name.localeCompare(b.name,'en'));
+  catalog=catalogFor(JSON.parse(await fs.readFile(path.join(root,'api/catalog.json'),'utf8')),profile);tools=[...catalog.tools.map(adaptTool),...catalog.operations.map(adaptTool),inspectTool,visionTool].sort((a,b)=>a.name.localeCompare(b.name,'en'));
   engine=new BrowserEngine({browser:arg('--browser',process.env.PDF4AGENT_BROWSER),timeout});
   // Buffer bytes, not JS string slices: UTF-8 characters may span stdin chunks.
   let buffer=Buffer.alloc(0),discard=false;

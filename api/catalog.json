@@ -8,9 +8,11 @@
     "maxFiles": 100,
     "maxGlmPackBytes": 1073741824,
     "maxTranslationPackBytes": 268435456,
-    "maxFileBytes": 67108864,
-    "maxTotalBytes": 134217728,
+    "maxFileBytes": 104857600,
+    "maxTotalBytes": 209715200,
     "maxAttachmentBytes": 20971520,
+    "maxVideoBytes": 4294967296,
+    "maxLibraryBytes": 201326592,
     "maxOutputBytes": 268435456,
     "maxConcurrentJobs": 1
   },
@@ -73,8 +75,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 100,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -915,7 +917,8 @@
       },
       "requires": [
         "pipeline"
-      ]
+      ],
+      "vision": "conditional"
     },
     {
       "id": "translate",
@@ -933,8 +936,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -1268,6 +1271,2917 @@
       "requires": [
         "packs"
       ]
+    },
+    {
+      "id": "video-pages",
+      "title": "Pages from a video",
+      "description": "Find the steady pages in a video of someone turning pages and return each one as a JPEG with its time and quality warnings. Set frames to get the alternative frames of a page, or times to capture exact moments. To build a PDF straight from a video, pass it to scan instead. To choose pages first, use this tool, then pass the JPEGs you keep to scan, or to ocr after scan.",
+      "engine": "ops",
+      "requires": [
+        "core"
+      ],
+      "inputTypes": [
+        "video/mp4",
+        "video/quicktime",
+        "video/webm",
+        "video/x-matroska",
+        "video/ogg",
+        "video/x-msvideo"
+      ],
+      "outputTypes": [
+        "image/jpeg"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 4294967296,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "frames": {
+            "type": "string",
+            "enum": [
+              "best",
+              "flagged",
+              "all"
+            ],
+            "default": "best",
+            "description": "best returns one frame per page. flagged adds up to five alternatives for pages with a warning. all adds them for every page."
+          },
+          "times": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 200,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "description": "Exact moments in seconds. Replaces automatic page detection."
+          },
+          "handCheck": {
+            "type": "boolean",
+            "default": false,
+            "description": "Score each returned page for a visible hand with the local palm model. A score of 0.55 or more adds a warning."
+          },
+          "bookSpread": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "spine": {
+                "type": "integer",
+                "minimum": 15,
+                "maximum": 85,
+                "default": 50,
+                "description": "Position of the gutter as a percentage of the width."
+              },
+              "rtl": {
+                "type": "boolean",
+                "default": false,
+                "description": "Put the right-hand page first, as in vertical Chinese and Japanese books."
+              }
+            },
+            "description": "Split every photo or video page into two pages at the gutter of an open book. Pass {} for the middle."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "video-pages"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "frames": {
+                "type": "string",
+                "enum": [
+                  "best",
+                  "flagged",
+                  "all"
+                ],
+                "default": "best",
+                "description": "best returns one frame per page. flagged adds up to five alternatives for pages with a warning. all adds them for every page."
+              },
+              "times": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 200,
+                "items": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 86400
+                },
+                "description": "Exact moments in seconds. Replaces automatic page detection."
+              },
+              "handCheck": {
+                "type": "boolean",
+                "default": false,
+                "description": "Score each returned page for a visible hand with the local palm model. A score of 0.55 or more adds a warning."
+              },
+              "bookSpread": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "spine": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 85,
+                    "default": 50,
+                    "description": "Position of the gutter as a percentage of the width."
+                  },
+                  "rtl": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Put the right-hand page first, as in vertical Chinese and Japanese books."
+                  }
+                },
+                "description": "Split every photo or video page into two pages at the gutter of an open book. Pass {} for the middle."
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      },
+      "acceptsVideo": true
+    },
+    {
+      "id": "view",
+      "title": "Look at pages or pictures",
+      "description": "Render up to 6 PDF pages, or PNG/JPEG files, as pictures to look at. Set grid to draw percentage lines that match the x, y, width and height options of edit, sign, redact and edit-blocks areas. Set region to zoom in. Only useful to a caller that can see images. To work from text instead, use read-blocks, extract-text, ocr, analyze-images or inspect.",
+      "engine": "ops",
+      "requires": [
+        "core"
+      ],
+      "inputTypes": [
+        "application/pdf",
+        "image/png",
+        "image/jpeg"
+      ],
+      "outputTypes": [
+        "image/jpeg"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 6,
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pages": {
+            "type": "string",
+            "maxLength": 200,
+            "default": "1",
+            "description": "1-based PDF pages, e.g. 1-3,5. At most 6."
+          },
+          "region": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "x",
+              "y",
+              "width",
+              "height"
+            ],
+            "description": "Part of the page to enlarge, in percent from the top left.",
+            "properties": {
+              "x": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "y": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "width": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              },
+              "height": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "maximum": 100
+              }
+            }
+          },
+          "grid": {
+            "type": "boolean",
+            "default": false,
+            "description": "Draw labelled percentage lines."
+          },
+          "maxEdge": {
+            "type": "integer",
+            "minimum": 256,
+            "maximum": 2400,
+            "default": 1200,
+            "description": "Longest side of each picture in pixels."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "view"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 6,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "type": "string",
+                "maxLength": 200,
+                "default": "1",
+                "description": "1-based PDF pages, e.g. 1-3,5. At most 6."
+              },
+              "region": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "x",
+                  "y",
+                  "width",
+                  "height"
+                ],
+                "description": "Part of the page to enlarge, in percent from the top left.",
+                "properties": {
+                  "x": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "y": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "width": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  },
+                  "height": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "maximum": 100
+                  }
+                }
+              },
+              "grid": {
+                "type": "boolean",
+                "default": false,
+                "description": "Draw labelled percentage lines."
+              },
+              "maxEdge": {
+                "type": "integer",
+                "minimum": 256,
+                "maximum": 2400,
+                "default": 1200,
+                "description": "Longest side of each picture in pixels."
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      },
+      "vision": "required"
+    },
+    {
+      "id": "analyze-images",
+      "title": "Measure photos for scan and images",
+      "description": "Find the paper corners in photos and the gaps between pages in long pictures or contact sheets. Returns numbers only, in the form that scan (corners) and images (imageCuts) accept, so no picture has to be looked at.",
+      "engine": "ops",
+      "requires": [
+        "core"
+      ],
+      "inputTypes": [
+        "image/png",
+        "image/jpeg"
+      ],
+      "outputTypes": [],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 100,
+        "maxFileBytes": 20971520,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "detect": {
+            "type": "string",
+            "enum": [
+              "both",
+              "paper",
+              "cuts"
+            ],
+            "default": "both"
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "analyze-images"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "detect": {
+                "type": "string",
+                "enum": [
+                  "both",
+                  "paper",
+                  "cuts"
+                ],
+                "default": "both"
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "read-blocks",
+      "title": "Read text and picture blocks",
+      "description": "List every text and picture block on PDF pages with its id, position, text, size and colour. Use the ids with edit-blocks to replace, move or delete them.",
+      "engine": "ops",
+      "requires": [
+        "core"
+      ],
+      "inputTypes": [
+        "application/pdf"
+      ],
+      "outputTypes": [],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pages": {
+            "type": "string",
+            "maxLength": 4096,
+            "default": "1",
+            "description": "1-based pages, e.g. 1-3,5. Empty means every page."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "read-blocks"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "pages": {
+                "type": "string",
+                "maxLength": 4096,
+                "default": "1",
+                "description": "1-based pages, e.g. 1-3,5. Empty means every page."
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "edit-blocks",
+      "title": "Edit text and picture blocks",
+      "description": "Change blocks found by read-blocks: replace text, replace a picture, move or resize a block, or delete it. Pass the PDF first, then any PNG/JPEG files. Positions are PDF points from the top left of the displayed page. Unchanged pages keep their original content.",
+      "engine": "ops",
+      "requires": [
+        "core"
+      ],
+      "inputTypes": [
+        "application/pdf",
+        "image/png",
+        "image/jpeg"
+      ],
+      "outputTypes": [
+        "application/pdf"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 100,
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "edits": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "page",
+                "action"
+              ],
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "action": {
+                  "type": "string",
+                  "enum": [
+                    "text",
+                    "image",
+                    "move",
+                    "delete"
+                  ],
+                  "description": "text writes new text, image places a picture, move changes position or size, delete removes the block."
+                },
+                "id": {
+                  "type": "string",
+                  "maxLength": 40,
+                  "description": "Block id from read-blocks."
+                },
+                "area": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "description": "Instead of id: a rectangle to cover and replace, for scans. The page becomes an image.",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 14400
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 14400
+                    },
+                    "width": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 14400
+                    },
+                    "height": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 14400
+                    }
+                  }
+                },
+                "box": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "description": "New position and size. Defaults to the original place.",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 14400
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 14400
+                    },
+                    "width": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 14400
+                    },
+                    "height": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 14400
+                    }
+                  }
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 100000
+                },
+                "image": {
+                  "type": "integer",
+                  "minimum": 2,
+                  "maximum": 100,
+                  "description": "1-based number of the PNG/JPEG in the inputs. The PDF is 1."
+                },
+                "fit": {
+                  "type": "string",
+                  "enum": [
+                    "contain",
+                    "cover",
+                    "stretch"
+                  ]
+                },
+                "fontSize": {
+                  "type": "number",
+                  "minimum": 1,
+                  "maximum": 720
+                },
+                "color": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$"
+                },
+                "background": {
+                  "type": "string",
+                  "pattern": "^#[0-9a-fA-F]{6}$",
+                  "description": "Colour that covers an area. White when omitted."
+                }
+              }
+            }
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        },
+        "required": [
+          "edits"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files",
+          "options"
+        ],
+        "properties": {
+          "tool": {
+            "const": "edit-blocks"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "edits": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 2000,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "page",
+                    "action"
+                  ],
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "action": {
+                      "type": "string",
+                      "enum": [
+                        "text",
+                        "image",
+                        "move",
+                        "delete"
+                      ],
+                      "description": "text writes new text, image places a picture, move changes position or size, delete removes the block."
+                    },
+                    "id": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "description": "Block id from read-blocks."
+                    },
+                    "area": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "description": "Instead of id: a rectangle to cover and replace, for scans. The page becomes an image.",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 14400
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 14400
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 14400
+                        },
+                        "height": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 14400
+                        }
+                      }
+                    },
+                    "box": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "description": "New position and size. Defaults to the original place.",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 14400
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 14400
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 14400
+                        },
+                        "height": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 14400
+                        }
+                      }
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 100000
+                    },
+                    "image": {
+                      "type": "integer",
+                      "minimum": 2,
+                      "maximum": 100,
+                      "description": "1-based number of the PNG/JPEG in the inputs. The PDF is 1."
+                    },
+                    "fit": {
+                      "type": "string",
+                      "enum": [
+                        "contain",
+                        "cover",
+                        "stretch"
+                      ]
+                    },
+                    "fontSize": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 720
+                    },
+                    "color": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$"
+                    },
+                    "background": {
+                      "type": "string",
+                      "pattern": "^#[0-9a-fA-F]{6}$",
+                      "description": "Colour that covers an area. White when omitted."
+                    }
+                  }
+                }
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            },
+            "required": [
+              "edits"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      },
+      "vision": "conditional"
+    },
+    {
+      "id": "ocr-review",
+      "title": "Review handwriting corrections",
+      "description": "Continue from ocr with reviewCorrections=true. Pass its ocr-review-scan.pdf and ocr-review.json. Undo or restore single corrections, or rewrite lines, and get a new searchable PDF. dictionaryTerms in the result can be taught with handwriting-dictionary.",
+      "engine": "ops",
+      "requires": [
+        "packs"
+      ],
+      "inputTypes": [
+        "application/pdf",
+        "application/json"
+      ],
+      "outputTypes": [
+        "application/pdf",
+        "application/json"
+      ],
+      "fileConstraints": {
+        "minFiles": 2,
+        "maxFiles": 2,
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "revert": {
+            "type": "array",
+            "maxItems": 10000,
+            "default": [],
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "description": "Correction ids to undo, restoring what was recognized."
+          },
+          "apply": {
+            "type": "array",
+            "maxItems": 10000,
+            "default": [],
+            "items": {
+              "type": "string",
+              "maxLength": 40
+            },
+            "description": "Correction ids to apply again."
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 10000,
+            "default": [],
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "page",
+                "line",
+                "text"
+              ],
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 5000,
+                  "description": "The whole line. It must have the same number of characters."
+                }
+              }
+            }
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "ocr-review"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "revert": {
+                "type": "array",
+                "maxItems": 10000,
+                "default": [],
+                "items": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "description": "Correction ids to undo, restoring what was recognized."
+              },
+              "apply": {
+                "type": "array",
+                "maxItems": 10000,
+                "default": [],
+                "items": {
+                  "type": "string",
+                  "maxLength": 40
+                },
+                "description": "Correction ids to apply again."
+              },
+              "lines": {
+                "type": "array",
+                "maxItems": 10000,
+                "default": [],
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "page",
+                    "line",
+                    "text"
+                  ],
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "line": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "text": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 5000,
+                      "description": "The whole line. It must have the same number of characters."
+                    }
+                  }
+                }
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "handwriting-dictionary",
+      "title": "Edit the handwriting dictionary",
+      "description": "List, add or remove personal correction rules for handwriting OCR. Pass an existing dictionary JSON, or no input to start one. Use the result as dictionaryFile in ocr or workflow, or import it on the web.",
+      "engine": "ops",
+      "requires": [
+        "packs"
+      ],
+      "inputTypes": [
+        "application/json"
+      ],
+      "outputTypes": [
+        "application/json"
+      ],
+      "fileConstraints": {
+        "minFiles": 0,
+        "maxFiles": 1,
+        "maxFileBytes": 1048576,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "add": {
+            "type": "array",
+            "maxItems": 2000,
+            "default": [],
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "to": {
+                  "type": "string",
+                  "maxLength": 32,
+                  "description": "Must have the same number of characters as from."
+                },
+                "left": {
+                  "type": "string",
+                  "maxLength": 2,
+                  "default": "",
+                  "description": "Apply only after or before this one character."
+                },
+                "right": {
+                  "type": "string",
+                  "maxLength": 2,
+                  "default": "",
+                  "description": "Apply only after or before this one character."
+                }
+              }
+            }
+          },
+          "remove": {
+            "type": "array",
+            "maxItems": 2000,
+            "default": [],
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 32
+                },
+                "to": {
+                  "type": "string",
+                  "maxLength": 32,
+                  "description": "Must have the same number of characters as from."
+                },
+                "left": {
+                  "type": "string",
+                  "maxLength": 2,
+                  "default": "",
+                  "description": "Apply only after or before this one character."
+                },
+                "right": {
+                  "type": "string",
+                  "maxLength": 2,
+                  "default": "",
+                  "description": "Apply only after or before this one character."
+                }
+              }
+            }
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "handwriting-dictionary"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 0,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "add": {
+                "type": "array",
+                "maxItems": 2000,
+                "default": [],
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "to": {
+                      "type": "string",
+                      "maxLength": 32,
+                      "description": "Must have the same number of characters as from."
+                    },
+                    "left": {
+                      "type": "string",
+                      "maxLength": 2,
+                      "default": "",
+                      "description": "Apply only after or before this one character."
+                    },
+                    "right": {
+                      "type": "string",
+                      "maxLength": 2,
+                      "default": "",
+                      "description": "Apply only after or before this one character."
+                    }
+                  }
+                }
+              },
+              "remove": {
+                "type": "array",
+                "maxItems": 2000,
+                "default": [],
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 32
+                    },
+                    "to": {
+                      "type": "string",
+                      "maxLength": 32,
+                      "description": "Must have the same number of characters as from."
+                    },
+                    "left": {
+                      "type": "string",
+                      "maxLength": 2,
+                      "default": "",
+                      "description": "Apply only after or before this one character."
+                    },
+                    "right": {
+                      "type": "string",
+                      "maxLength": 2,
+                      "default": "",
+                      "description": "Apply only after or before this one character."
+                    }
+                  }
+                }
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "translation-project",
+      "title": "Start a translation project",
+      "description": "Open a PDF or a UTF-8 text file for translation and save an editable .p4a project, which the web can also open. Pass translationPack to translate with the local model. Without it, the project lists the source text and you supply the translations with translation-edit. A second input may be a translation library JSON whose memories are reused.",
+      "engine": "ops",
+      "requires": [
+        "packs"
+      ],
+      "inputTypes": [
+        "application/pdf",
+        "text/plain",
+        "application/json"
+      ],
+      "outputTypes": [
+        "application/zip"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 2,
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "zh-Hant",
+              "en",
+              "ja"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "zh-Hant",
+              "en",
+              "ja"
+            ]
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "reflow",
+              "preserve"
+            ],
+            "default": "reflow",
+            "description": "preserve replaces each text item in place on the original pages. reflow translates page by page into a new document."
+          },
+          "ocr": {
+            "type": "boolean",
+            "default": true,
+            "description": "Read scanned pages with local OCR."
+          },
+          "bilingual": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include the source text in reflowed PDF and TXT exports."
+          },
+          "translationPack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "description": "Local Pdf4Agent-translation.zip. Also needed to write a Japanese PDF.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "type": "object",
+                "description": "A local File or Blob containing Pdf4Agent-translation.zip (maximum 256 MiB)."
+              }
+            }
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "writeOnly": true,
+            "description": "Protect the project with this password."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files",
+          "options"
+        ],
+        "properties": {
+          "tool": {
+            "const": "translation-project"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "source": {
+                "type": "string",
+                "enum": [
+                  "zh-Hant",
+                  "en",
+                  "ja"
+                ]
+              },
+              "target": {
+                "type": "string",
+                "enum": [
+                  "zh-Hant",
+                  "en",
+                  "ja"
+                ]
+              },
+              "layout": {
+                "type": "string",
+                "enum": [
+                  "reflow",
+                  "preserve"
+                ],
+                "default": "reflow",
+                "description": "preserve replaces each text item in place on the original pages. reflow translates page by page into a new document."
+              },
+              "ocr": {
+                "type": "boolean",
+                "default": true,
+                "description": "Read scanned pages with local OCR."
+              },
+              "bilingual": {
+                "type": "boolean",
+                "default": true,
+                "description": "Include the source text in reflowed PDF and TXT exports."
+              },
+              "translationPack": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "bytes"
+                ],
+                "description": "Local Pdf4Agent-translation.zip. Also needed to write a Japanese PDF.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "bytes": {
+                    "type": "object",
+                    "description": "A local File or Blob containing Pdf4Agent-translation.zip (maximum 256 MiB)."
+                  }
+                }
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "writeOnly": true,
+                "description": "Protect the project with this password."
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            },
+            "required": [
+              "source",
+              "target"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "translation-edit",
+      "title": "Edit and export a translation project",
+      "description": "Change translations or source text, keep items untranslated, move or resize them, add regions the reader missed, apply glossary terms and memories, check the result, and export PDF, TXT, JSON or the library. Pass the .p4a first and optionally a translation library JSON to merge. Writes a new project file on every change; go back to an earlier file to undo.",
+      "engine": "ops",
+      "requires": [
+        "packs"
+      ],
+      "inputTypes": [
+        "application/zip",
+        "application/json"
+      ],
+      "outputTypes": [
+        "application/zip",
+        "application/pdf",
+        "text/plain",
+        "application/json"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 2,
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "edits": {
+            "type": "array",
+            "maxItems": 25000,
+            "default": [],
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "page"
+              ],
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "block": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Item number on the page. Leave out for a reflow project."
+                },
+                "translation": {
+                  "type": "string",
+                  "maxLength": 1500000
+                },
+                "source": {
+                  "type": "string",
+                  "maxLength": 20000,
+                  "description": "Correct the recognized source. Clears the translation unless you pass one."
+                },
+                "keep": {
+                  "type": "boolean",
+                  "description": "Leave the original text in place."
+                },
+                "placement": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "description": "Points to the right and down from the original place, and the font size.",
+                  "properties": {
+                    "right": {
+                      "type": "number",
+                      "minimum": -50000,
+                      "maximum": 50000
+                    },
+                    "down": {
+                      "type": "number",
+                      "minimum": -50000,
+                      "maximum": 50000
+                    },
+                    "size": {
+                      "type": "number",
+                      "minimum": 1,
+                      "maximum": 720
+                    }
+                  }
+                },
+                "remember": {
+                  "type": "boolean",
+                  "default": false,
+                  "description": "Also store this pair as a translation memory."
+                }
+              }
+            }
+          },
+          "regions": {
+            "type": "array",
+            "maxItems": 200,
+            "default": [],
+            "description": "Text that was not extracted, such as text inside a picture. The region is read with OCR unless you pass text.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "page",
+                "area"
+              ],
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "area": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "x",
+                    "y",
+                    "width",
+                    "height"
+                  ],
+                  "description": "Percent of the displayed page, from its top left.",
+                  "properties": {
+                    "x": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "y": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "width": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 100
+                    },
+                    "height": {
+                      "type": "number",
+                      "exclusiveMinimum": 0,
+                      "maximum": 100
+                    }
+                  }
+                },
+                "text": {
+                  "type": "string",
+                  "maxLength": 20000
+                },
+                "translation": {
+                  "type": "string",
+                  "maxLength": 3000
+                }
+              }
+            }
+          },
+          "remove": {
+            "type": "array",
+            "maxItems": 200,
+            "default": [],
+            "description": "Added regions to remove.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "page",
+                "block"
+              ],
+              "properties": {
+                "page": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "block": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Item number on the page. Leave out for a reflow project."
+                }
+              }
+            }
+          },
+          "terms": {
+            "type": "array",
+            "maxItems": 2000,
+            "default": [],
+            "description": "Glossary terms to store and apply to the whole document. previous is the wording to replace in existing translations.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "target"
+              ],
+              "properties": {
+                "source": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "target": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 3000
+                },
+                "previous": {
+                  "type": "string",
+                  "maxLength": 3000
+                }
+              }
+            }
+          },
+          "reuseMemories": {
+            "type": "boolean",
+            "default": false,
+            "description": "Fill in translations from stored memories."
+          },
+          "includeEdited": {
+            "type": "boolean",
+            "default": false,
+            "description": "Let terms and memories change items that were edited by hand."
+          },
+          "translate": {
+            "type": "boolean",
+            "default": false,
+            "description": "Translate the items that have no translation yet with translationPack."
+          },
+          "check": {
+            "type": "boolean",
+            "default": false,
+            "description": "Report missing text, changed numbers, dates, units, names, negation, inconsistent terms, overlaps and text that does not fit."
+          },
+          "list": {
+            "type": "boolean",
+            "default": false,
+            "description": "List every item in the result, not only the changed ones."
+          },
+          "export": {
+            "type": "string",
+            "enum": [
+              "none",
+              "pdf",
+              "txt",
+              "json",
+              "library"
+            ],
+            "default": "none"
+          },
+          "bilingual": {
+            "type": "boolean",
+            "description": "Change the setting saved in the project."
+          },
+          "translationPack": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "description": "Local Pdf4Agent-translation.zip. Also needed to write a Japanese PDF.",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "type": "object",
+                "description": "A local File or Blob containing Pdf4Agent-translation.zip (maximum 256 MiB)."
+              }
+            }
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "writeOnly": true,
+            "description": "Password of a protected project."
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 4096,
+            "writeOnly": true,
+            "description": "Change the password. An empty string removes the protection."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "translation-edit"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "edits": {
+                "type": "array",
+                "maxItems": 25000,
+                "default": [],
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "page"
+                  ],
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "block": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Item number on the page. Leave out for a reflow project."
+                    },
+                    "translation": {
+                      "type": "string",
+                      "maxLength": 1500000
+                    },
+                    "source": {
+                      "type": "string",
+                      "maxLength": 20000,
+                      "description": "Correct the recognized source. Clears the translation unless you pass one."
+                    },
+                    "keep": {
+                      "type": "boolean",
+                      "description": "Leave the original text in place."
+                    },
+                    "placement": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "description": "Points to the right and down from the original place, and the font size.",
+                      "properties": {
+                        "right": {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        },
+                        "down": {
+                          "type": "number",
+                          "minimum": -50000,
+                          "maximum": 50000
+                        },
+                        "size": {
+                          "type": "number",
+                          "minimum": 1,
+                          "maximum": 720
+                        }
+                      }
+                    },
+                    "remember": {
+                      "type": "boolean",
+                      "default": false,
+                      "description": "Also store this pair as a translation memory."
+                    }
+                  }
+                }
+              },
+              "regions": {
+                "type": "array",
+                "maxItems": 200,
+                "default": [],
+                "description": "Text that was not extracted, such as text inside a picture. The region is read with OCR unless you pass text.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "page",
+                    "area"
+                  ],
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "area": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "x",
+                        "y",
+                        "width",
+                        "height"
+                      ],
+                      "description": "Percent of the displayed page, from its top left.",
+                      "properties": {
+                        "x": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "y": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "width": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100
+                        },
+                        "height": {
+                          "type": "number",
+                          "exclusiveMinimum": 0,
+                          "maximum": 100
+                        }
+                      }
+                    },
+                    "text": {
+                      "type": "string",
+                      "maxLength": 20000
+                    },
+                    "translation": {
+                      "type": "string",
+                      "maxLength": 3000
+                    }
+                  }
+                }
+              },
+              "remove": {
+                "type": "array",
+                "maxItems": 200,
+                "default": [],
+                "description": "Added regions to remove.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "page",
+                    "block"
+                  ],
+                  "properties": {
+                    "page": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "block": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Item number on the page. Leave out for a reflow project."
+                    }
+                  }
+                }
+              },
+              "terms": {
+                "type": "array",
+                "maxItems": 2000,
+                "default": [],
+                "description": "Glossary terms to store and apply to the whole document. previous is the wording to replace in existing translations.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "source",
+                    "target"
+                  ],
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 160
+                    },
+                    "target": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 3000
+                    },
+                    "previous": {
+                      "type": "string",
+                      "maxLength": 3000
+                    }
+                  }
+                }
+              },
+              "reuseMemories": {
+                "type": "boolean",
+                "default": false,
+                "description": "Fill in translations from stored memories."
+              },
+              "includeEdited": {
+                "type": "boolean",
+                "default": false,
+                "description": "Let terms and memories change items that were edited by hand."
+              },
+              "translate": {
+                "type": "boolean",
+                "default": false,
+                "description": "Translate the items that have no translation yet with translationPack."
+              },
+              "check": {
+                "type": "boolean",
+                "default": false,
+                "description": "Report missing text, changed numbers, dates, units, names, negation, inconsistent terms, overlaps and text that does not fit."
+              },
+              "list": {
+                "type": "boolean",
+                "default": false,
+                "description": "List every item in the result, not only the changed ones."
+              },
+              "export": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "pdf",
+                  "txt",
+                  "json",
+                  "library"
+                ],
+                "default": "none"
+              },
+              "bilingual": {
+                "type": "boolean",
+                "description": "Change the setting saved in the project."
+              },
+              "translationPack": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "bytes"
+                ],
+                "description": "Local Pdf4Agent-translation.zip. Also needed to write a Japanese PDF.",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "bytes": {
+                    "type": "object",
+                    "description": "A local File or Blob containing Pdf4Agent-translation.zip (maximum 256 MiB)."
+                  }
+                }
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "writeOnly": true,
+                "description": "Password of a protected project."
+              },
+              "newPassword": {
+                "type": "string",
+                "maxLength": 4096,
+                "writeOnly": true,
+                "description": "Change the password. An empty string removes the protection."
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      },
+      "vision": "conditional"
+    },
+    {
+      "id": "library-update",
+      "title": "Update a document library",
+      "description": "Create or change a searchable library file (.p4adb), the same format as the backup of the web knowledge base. Pass the library, if there is one, together with the PDF, TXT or Markdown files to add. Scans need ocr first. The original library file is not changed.",
+      "engine": "ops",
+      "requires": [
+        "core"
+      ],
+      "inputTypes": [
+        "application/octet-stream",
+        "application/pdf",
+        "text/plain",
+        "text/markdown"
+      ],
+      "outputTypes": [
+        "application/octet-stream"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 100,
+        "maxFileBytes": 201326592,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "remove": {
+            "type": "array",
+            "maxItems": 2000,
+            "default": [],
+            "items": {
+              "type": "string",
+              "maxLength": 32
+            },
+            "description": "Document ids to remove."
+          },
+          "learn": {
+            "type": "array",
+            "maxItems": 2000,
+            "default": [],
+            "description": "OCR correction rules to store.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                "to": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              }
+            }
+          },
+          "forget": {
+            "type": "array",
+            "maxItems": 2000,
+            "default": [],
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "description": "The from text of correction rules to delete."
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "writeOnly": true,
+            "description": "Password of the library, also used for the new file."
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 4096,
+            "writeOnly": true,
+            "description": "Change the password. An empty string removes it."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        }
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files"
+        ],
+        "properties": {
+          "tool": {
+            "const": "library-update"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "remove": {
+                "type": "array",
+                "maxItems": 2000,
+                "default": [],
+                "items": {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                "description": "Document ids to remove."
+              },
+              "learn": {
+                "type": "array",
+                "maxItems": 2000,
+                "default": [],
+                "description": "OCR correction rules to store.",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "from",
+                    "to"
+                  ],
+                  "properties": {
+                    "from": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    },
+                    "to": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 128
+                    }
+                  }
+                }
+              },
+              "forget": {
+                "type": "array",
+                "maxItems": 2000,
+                "default": [],
+                "items": {
+                  "type": "string",
+                  "maxLength": 128
+                },
+                "description": "The from text of correction rules to delete."
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "writeOnly": true,
+                "description": "Password of the library, also used for the new file."
+              },
+              "newPassword": {
+                "type": "string",
+                "maxLength": 4096,
+                "writeOnly": true,
+                "description": "Change the password. An empty string removes it."
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            }
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "library-query",
+      "title": "Search a document library",
+      "description": "Search a .p4adb library. search finds passages by keyword or by similar meaning. passages returns the best excerpts for a question, so that you can answer it with sources. similar lists related documents, read returns the full text, export returns the original file, correct applies the stored OCR rules to query, and list shows documents, categories and rules.",
+      "engine": "ops",
+      "requires": [
+        "core"
+      ],
+      "inputTypes": [
+        "application/octet-stream"
+      ],
+      "outputTypes": [
+        "application/pdf",
+        "text/plain",
+        "text/markdown"
+      ],
+      "fileConstraints": {
+        "minFiles": 1,
+        "maxFiles": 1,
+        "maxFileBytes": 201326592,
+        "maxTotalBytes": 209715200
+      },
+      "optionsSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "list",
+              "search",
+              "passages",
+              "similar",
+              "read",
+              "export",
+              "correct"
+            ]
+          },
+          "query": {
+            "type": "string",
+            "maxLength": 100000,
+            "description": "Search words or a question, at most 128 characters. For correct, the text to correct."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "hybrid",
+              "text",
+              "vector"
+            ],
+            "default": "hybrid"
+          },
+          "category": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Limit to one category from list."
+          },
+          "document": {
+            "type": "string",
+            "maxLength": 32,
+            "description": "Document id."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 20
+          },
+          "password": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "writeOnly": true,
+            "description": "Password of a protected library."
+          },
+          "locale": {
+            "type": "string",
+            "enum": [
+              "en",
+              "zh-TW",
+              "ja"
+            ],
+            "default": "en",
+            "description": "Progress and error language."
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tool",
+          "files",
+          "options"
+        ],
+        "properties": {
+          "tool": {
+            "const": "library-query"
+          },
+          "files": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 1,
+            "items": {
+              "$ref": "#/$defs/file"
+            }
+          },
+          "options": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "list",
+                  "search",
+                  "passages",
+                  "similar",
+                  "read",
+                  "export",
+                  "correct"
+                ]
+              },
+              "query": {
+                "type": "string",
+                "maxLength": 100000,
+                "description": "Search words or a question, at most 128 characters. For correct, the text to correct."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "hybrid",
+                  "text",
+                  "vector"
+                ],
+                "default": "hybrid"
+              },
+              "category": {
+                "type": "string",
+                "maxLength": 100,
+                "description": "Limit to one category from list."
+              },
+              "document": {
+                "type": "string",
+                "maxLength": 32,
+                "description": "Document id."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "default": 20
+              },
+              "password": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4096,
+                "writeOnly": true,
+                "description": "Password of a protected library."
+              },
+              "locale": {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "zh-TW",
+                  "ja"
+                ],
+                "default": "en",
+                "description": "Progress and error language."
+              }
+            },
+            "required": [
+              "action"
+            ]
+          }
+        },
+        "$defs": {
+          "file": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "type": {
+                "type": "string",
+                "maxLength": 150
+              },
+              "range": {
+                "type": "string",
+                "maxLength": 4096,
+                "description": "Optional 1-based page range for this merge input, e.g. 1-3,5."
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "tools": [
@@ -1288,8 +4202,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 100,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -1441,8 +4355,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -1666,7 +4580,7 @@
         "minFiles": 1,
         "maxFiles": 100,
         "maxFileBytes": 20971520,
-        "maxTotalBytes": 134217728
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -1963,7 +4877,8 @@
             }
           }
         }
-      }
+      },
+      "vision": "conditional"
     },
     {
       "id": "pdf-images",
@@ -1983,8 +4898,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -2222,8 +5137,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -2395,8 +5310,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -2556,8 +5471,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -2729,8 +5644,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -2924,8 +5839,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -3371,8 +6286,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -3628,8 +6543,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -3885,8 +6800,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -4036,8 +6951,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -4212,8 +7127,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -4433,8 +7348,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -4905,7 +7820,8 @@
             }
           }
         }
-      }
+      },
+      "vision": "conditional"
     },
     {
       "id": "sign",
@@ -4924,8 +7840,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -5232,7 +8148,8 @@
             }
           }
         }
-      }
+      },
+      "vision": "conditional"
     },
     {
       "id": "redact",
@@ -5251,8 +8168,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -5561,7 +8478,8 @@
             }
           }
         }
-      }
+      },
+      "vision": "conditional"
     },
     {
       "id": "redact-raster",
@@ -5580,8 +8498,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -5805,7 +8723,8 @@
           }
         }
       },
-      "rasterizesPages": true
+      "rasterizesPages": true,
+      "vision": "conditional"
     },
     {
       "id": "repair",
@@ -5824,8 +8743,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -5955,8 +8874,8 @@
       "fileConstraints": {
         "minFiles": 2,
         "maxFiles": 2,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -6110,8 +9029,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -6259,8 +9178,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -6408,8 +9327,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -6617,8 +9536,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -6757,6 +9676,44 @@
             ],
             "default": "en",
             "description": "Progress/error language. API defaults to English; UI language is independent."
+          },
+          "reviewCorrections": {
+            "type": "boolean",
+            "default": false,
+            "description": "PP handwriting with smartCorrection only. Also return the clean scan and ocr-review.json, which lists every line and automatic correction. Continue with ocr-review."
+          },
+          "dictionaryFile": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "bytes"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "bytes": {
+                "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "contentEncoding": "base64"
+                  },
+                  {
+                    "type": "object",
+                    "description": "Browser binary object (not a JSON object containing numeric keys)."
+                  }
+                ]
+              },
+              "mime": {
+                "type": "string",
+                "maxLength": 150
+              }
+            },
+            "description": "Personal dictionary JSON for PP handwriting with smartCorrection, maximum 1 MiB. Create it with handwriting-dictionary or export it on the web."
           }
         },
         "allOf": [
@@ -6952,6 +9909,44 @@
                 ],
                 "default": "en",
                 "description": "Progress/error language. API defaults to English; UI language is independent."
+              },
+              "reviewCorrections": {
+                "type": "boolean",
+                "default": false,
+                "description": "PP handwriting with smartCorrection only. Also return the clean scan and ocr-review.json, which lists every line and automatic correction. Continue with ocr-review."
+              },
+              "dictionaryFile": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "bytes"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "bytes": {
+                    "description": "Browser: Uint8Array, ArrayBuffer or Blob. JSON: standard base64 string. No URL fetching is performed.",
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "contentEncoding": "base64"
+                      },
+                      {
+                        "type": "object",
+                        "description": "Browser binary object (not a JSON object containing numeric keys)."
+                      }
+                    ]
+                  },
+                  "mime": {
+                    "type": "string",
+                    "maxLength": 150
+                  }
+                },
+                "description": "Personal dictionary JSON for PP handwriting with smartCorrection, maximum 1 MiB. Create it with handwriting-dictionary or export it on the web."
               }
             },
             "allOf": [
@@ -7076,7 +10071,7 @@
         "minFiles": 1,
         "maxFiles": 1,
         "maxFileBytes": 5242880,
-        "maxTotalBytes": 134217728
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -7191,15 +10186,21 @@
     },
     {
       "id": "scan",
-      "title": "Photos to PDF",
-      "description": "Combine photos with optional local edge detection, perspective correction, rotation and shadow removal. No camera permission required.",
+      "title": "Photos or a video to PDF",
+      "description": "Combine photos with optional local edge detection, perspective correction, rotation and shadow removal. Alternatively pass one video (MP4, MOV or WebM, up to 24 minutes) of someone turning pages: each steady page becomes one PDF page and is cropped to the paper automatically. report.video lists the time and warnings of every page. No camera permission required.",
       "engine": "core",
       "requires": [
         "core"
       ],
       "inputTypes": [
         "image/png",
-        "image/jpeg"
+        "image/jpeg",
+        "video/mp4",
+        "video/quicktime",
+        "video/webm",
+        "video/x-matroska",
+        "video/ogg",
+        "video/x-msvideo"
       ],
       "outputTypes": [
         "application/pdf"
@@ -7208,7 +10209,7 @@
         "minFiles": 1,
         "maxFiles": 100,
         "maxFileBytes": 20971520,
-        "maxTotalBytes": 134217728
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -7275,7 +10276,7 @@
           "autoCrop": {
             "type": "boolean",
             "default": false,
-            "description": "Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning."
+            "description": "Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning. For a video this is on unless you set it to false or supply corners."
           },
           "corners": {
             "type": "array",
@@ -7359,6 +10360,96 @@
             ],
             "default": 0,
             "description": "Clockwise degrees after perspective correction."
+          },
+          "bookSpread": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "spine": {
+                "type": "integer",
+                "minimum": 15,
+                "maximum": 85,
+                "default": 50,
+                "description": "Position of the gutter as a percentage of the width."
+              },
+              "rtl": {
+                "type": "boolean",
+                "default": false,
+                "description": "Put the right-hand page first, as in vertical Chinese and Japanese books."
+              }
+            },
+            "description": "Split every photo or video page into two pages at the gutter of an open book. Pass {} for the middle."
+          },
+          "pages": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "description": "Different settings per photo, one entry in input order. Use null to keep the shared settings. Fields that you leave out also keep the shared value. Not for a video: get its pages with video-pages first.",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "null"
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "autoCrop": {
+                      "type": "boolean",
+                      "description": "Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning. For a video this is on unless you set it to false or supply corners."
+                    },
+                    "corners": {
+                      "type": "array",
+                      "minItems": 8,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "description": "Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop."
+                    },
+                    "edges": {
+                      "type": "array",
+                      "minItems": 8,
+                      "maxItems": 8,
+                      "items": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "description": "Fixed curved boundaries. Supply normalized x,y at the top, right, bottom and left edge midpoints, in that order. Requires corners."
+                    },
+                    "unwarpStrength": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1,
+                      "description": "UVDoc strength from 0 to 1. Requires uvdocPack. Defaults to 1 when the model is supplied."
+                    },
+                    "filter": {
+                      "type": "string",
+                      "enum": [
+                        "original",
+                        "enhance",
+                        "gray",
+                        "bw"
+                      ],
+                      "description": "Image filter. Enhance brightens the paper and reduces shadows."
+                    },
+                    "rotation": {
+                      "type": "integer",
+                      "enum": [
+                        0,
+                        90,
+                        180,
+                        270
+                      ],
+                      "description": "Clockwise degrees after perspective correction."
+                    }
+                  }
+                }
+              ]
+            }
           }
         }
       },
@@ -7446,7 +10537,7 @@
               "autoCrop": {
                 "type": "boolean",
                 "default": false,
-                "description": "Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning."
+                "description": "Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning. For a video this is on unless you set it to false or supply corners."
               },
               "corners": {
                 "type": "array",
@@ -7530,6 +10621,96 @@
                 ],
                 "default": 0,
                 "description": "Clockwise degrees after perspective correction."
+              },
+              "bookSpread": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "spine": {
+                    "type": "integer",
+                    "minimum": 15,
+                    "maximum": 85,
+                    "default": 50,
+                    "description": "Position of the gutter as a percentage of the width."
+                  },
+                  "rtl": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Put the right-hand page first, as in vertical Chinese and Japanese books."
+                  }
+                },
+                "description": "Split every photo or video page into two pages at the gutter of an open book. Pass {} for the middle."
+              },
+              "pages": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 100,
+                "description": "Different settings per photo, one entry in input order. Use null to keep the shared settings. Fields that you leave out also keep the shared value. Not for a video: get its pages with video-pages first.",
+                "items": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "autoCrop": {
+                          "type": "boolean",
+                          "description": "Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning. For a video this is on unless you set it to false or supply corners."
+                        },
+                        "corners": {
+                          "type": "array",
+                          "minItems": 8,
+                          "maxItems": 8,
+                          "items": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "description": "Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop."
+                        },
+                        "edges": {
+                          "type": "array",
+                          "minItems": 8,
+                          "maxItems": 8,
+                          "items": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 1
+                          },
+                          "description": "Fixed curved boundaries. Supply normalized x,y at the top, right, bottom and left edge midpoints, in that order. Requires corners."
+                        },
+                        "unwarpStrength": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1,
+                          "description": "UVDoc strength from 0 to 1. Requires uvdocPack. Defaults to 1 when the model is supplied."
+                        },
+                        "filter": {
+                          "type": "string",
+                          "enum": [
+                            "original",
+                            "enhance",
+                            "gray",
+                            "bw"
+                          ],
+                          "description": "Image filter. Enhance brightens the paper and reduces shadows."
+                        },
+                        "rotation": {
+                          "type": "integer",
+                          "enum": [
+                            0,
+                            90,
+                            180,
+                            270
+                          ],
+                          "description": "Clockwise degrees after perspective correction."
+                        }
+                      }
+                    }
+                  ]
+                }
               }
             }
           }
@@ -7578,6 +10759,8 @@
           }
         }
       },
+      "acceptsVideo": true,
+      "vision": "conditional",
       "optionRequirements": {
         "uvdocPack": [
           "packs"
@@ -7601,8 +10784,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -7767,8 +10950,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -7933,8 +11116,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -8099,8 +11282,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -8242,8 +11425,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -8493,8 +11676,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -8696,8 +11879,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -8940,8 +12123,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -9233,8 +12416,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -9554,8 +12737,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -9755,8 +12938,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -9908,8 +13091,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -10039,8 +13222,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -10230,8 +13413,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",
@@ -10421,8 +13604,8 @@
       "fileConstraints": {
         "minFiles": 1,
         "maxFiles": 1,
-        "maxFileBytes": 67108864,
-        "maxTotalBytes": 134217728
+        "maxFileBytes": 104857600,
+        "maxTotalBytes": 209715200
       },
       "optionsSchema": {
         "type": "object",

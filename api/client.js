@@ -14,6 +14,12 @@ function copyTransfer(value, state, key = '', modelPath = -1) {
     if (value.size > 1024 * 1048576) throw new Pdf4AgentError('RESOURCE_LIMIT','The GLM-OCR pack exceeds 1 GiB.');
     return value;
   }
+  // A video File also crosses by reference. The runtime checks its signature and
+  // applies the ordinary limit to anything else.
+  if (state.video && key === 'bytes' && value instanceof Blob) {
+    if (value.size > 4096 * 1048576) throw new Pdf4AgentError('RESOURCE_LIMIT','The video exceeds 4 GiB.');
+    return value;
+  }
   if (value instanceof Blob) { state.bytes += value.size; if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.'); return value; }
   if (value instanceof ArrayBuffer || ArrayBuffer.isView(value)) { const view = value instanceof ArrayBuffer ? new Uint8Array(value) : new Uint8Array(value.buffer, value.byteOffset, value.byteLength); state.bytes += view.length; if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.'); const copy = view.slice(); state.transfers.push(copy.buffer); return copy; }
   if (value === null || typeof value !== 'object') { if (typeof value === 'function' || typeof value === 'symbol' || typeof value === 'bigint') throw new Pdf4AgentError('VALIDATION_ERROR', 'Requests must contain only data, not functions or symbols.'); if (key === 'bytes' && typeof value === 'string') { state.bytes += Math.floor(value.length * 0.75); if (state.bytes > state.maximum) throw new Pdf4AgentError('RESOURCE_LIMIT', 'Input transfer exceeds its byte limit.'); } return value; }
@@ -31,7 +37,7 @@ function copyTransfer(value, state, key = '', modelPath = -1) {
 }
 /** Each client owns one private iframe and one authenticated MessagePort. */
 export class Pdf4AgentClient {
-  constructor({ hostUrl = new URL('./host.html', import.meta.url).href, allowNetwork = false, initializationTimeoutMs = 20000, jobTimeoutMs = 300000, cancellationGraceMs = 10000, maxTransferBytes = 128 * 1048576 } = {}) {
+  constructor({ hostUrl = new URL('./host.html', import.meta.url).href, allowNetwork = false, initializationTimeoutMs = 20000, jobTimeoutMs = 300000, cancellationGraceMs = 10000, maxTransferBytes = 200 * 1048576 } = {}) {
     const url = new URL(hostUrl, location.href);
     if (!['http:', 'https:'].includes(url.protocol) || !['http:', 'https:'].includes(location.protocol)) throw new Pdf4AgentError('INVALID_ORIGIN', 'Pdf4Agent requires HTTP(S) origins, not file:// or opaque origins.');
     for (const [key, value, minimum] of [['initializationTimeoutMs', initializationTimeoutMs, 1], ['jobTimeoutMs', jobTimeoutMs, 0], ['cancellationGraceMs', cancellationGraceMs, 1], ['maxTransferBytes', maxTransferBytes, 1]]) if (!Number.isSafeInteger(value) || value < minimum || value > 2147483647) throw new Pdf4AgentError('VALIDATION_ERROR', key + ' must be a bounded integer.');
@@ -83,10 +89,11 @@ export class Pdf4AgentClient {
   async call(method, params = {}, { signal, onProgress, timeoutMs = this.jobTimeoutMs } = {}) {
     if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 0 || timeoutMs > 2147483647) throw new Pdf4AgentError('VALIDATION_ERROR', 'timeoutMs must be a bounded integer.');
     if (signal?.aborted) throw aborted(); await this.ready(); if (signal?.aborted) throw aborted();
-    const state = { bytes:0, maximum:this.maxTransferBytes, seen:new WeakSet(), transfers:[] };
+    const state = { bytes:0, maximum:this.maxTransferBytes, seen:new WeakSet(), transfers:[],
+      video:method === 'run' && ['scan','video-pages'].includes(params.tool) && params.files?.length === 1 };
     const glm = method === 'run' && ((params.tool === 'ocr' && params.options?.ocrMode === 'glm') ||
       (params.tool==='workflow' && Array.isArray(params.options?.plan?.steps) && params.options.plan.steps.some(step=>step?.type==='ocr' && step.ocrMode==='glm')));
-    state.modelKey = glm ? 'glmPack' : method === 'run' && params.tool === 'translate' ? 'translationPack' : null;
+    state.modelKey = glm ? 'glmPack' : method === 'run' && ['translate','translation-project','translation-edit'].includes(params.tool) && params.options?.translationPack ? 'translationPack' : null;
     const cloned = copyTransfer(params, state, '', state.modelKey ? 0 : -1), id = randomId();
     return new Promise((resolve, reject) => {
       let timer, grace;

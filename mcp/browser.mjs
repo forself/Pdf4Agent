@@ -101,45 +101,45 @@ export class BrowserEngine {
       await this.evaluate(`(()=>{const s=atob(${JSON.stringify(encoded)}),a=${target}.bytes;for(let i=0;i<s.length;i++)a[${offset}+i]=s.charCodeAt(i);})()`);
     }
   }
-  async attachModelPack(pack,filename,signal,key){
-    if(!pack.size)throw new PolicyError('VALIDATION_ERROR','The model pack is empty.');
+  async attachFile(pack,filename,signal,target){
+    if(!pack.size)throw new PolicyError('VALIDATION_ERROR','The input file is empty.');
     // Stage exactly the bounded, already-opened descriptor into our private profile.
     // CDP gives the frontend a sliceable File without exposing a workspace URL.
     await pipeline(pack.fd.createReadStream({start:0,end:pack.size-1,autoClose:false}),
       createWriteStream(filename,{flags:'wx',mode:0o600}),{signal});
-    const inputId='mcp-model';
+    const inputId='mcp-file';
     await this.evaluate(`(()=>{const e=document.createElement('input');e.type='file';e.hidden=true;e.id=${JSON.stringify(inputId)};document.body.append(e);})()`);
     try{
       const {root}=await this.cdp.send('DOM.getDocument',{},this.session);
       const {nodeId}=await this.cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#'+inputId},this.session);
       await this.cdp.send('DOM.setFileInputFiles',{nodeId,files:[filename]},this.session);
-      await this.evaluate(`window.__mcpJob.options[${JSON.stringify(key)}]={name:${JSON.stringify(pack.name)},bytes:document.getElementById(${JSON.stringify(inputId)}).files[0]};void 0`);
+      await this.evaluate(`${target}={name:${JSON.stringify(pack.name)},bytes:document.getElementById(${JSON.stringify(inputId)}).files[0]};void 0`);
     }finally{await this.evaluate(`document.getElementById(${JSON.stringify(inputId)})?.remove()`).catch(()=>{});}
   }
-  async execute({tool,files,options={},inspect=false},signal,onProgress=()=>{}){
+  async execute({tool,files,options={},inspect=false,vision},signal,onProgress=()=>{}){
     await this.ready();signal?.throwIfAborted();
     if(options.officeMode==='full'||options.allowNetwork===true)throw new PolicyError('OFFLINE_ONLY','This MCP server permits offline local engines only. Choose officeMode="light".');
     const wireOptions={...options};
     for(const key of attachmentKeys)if(wireOptions[key]?.bytes)delete wireOptions[key];
-    const modelKey=tool==='translate'?'translationPack':'glmPack';
+    const modelKey=tool?.startsWith('transla')?'translationPack':'glmPack';
     const modelPack=wireOptions[modelKey];delete wireOptions[modelKey];
     await this.evaluate(`window.__mcpJob={files:[],options:${JSON.stringify(wireOptions)},controller:new AbortController(),done:false,events:[]}`);
-    let invoked=false,stagedModel;
+    let invoked=false;const staged=[];
+    const stage=(file,target)=>{const filename=path.join(this.profile,`pdf4agent-input-${staged.length}`);staged.push(filename);return this.attachFile(file,filename,signal,target);};
     try{
-      if(modelPack){
-        stagedModel=path.join(this.profile,'pdf4agent-model.zip');
-        await this.attachModelPack(modelPack,stagedModel,signal,modelKey);
-      }
-      for(let i=0;i<files.length;i++){signal?.throwIfAborted();await this.upload(files[i],`window.__mcpJob.files[${i}]`,signal);}
+      if(modelPack)await stage(modelPack,`window.__mcpJob.options[${JSON.stringify(modelKey)}]`);
+      for(let i=0;i<files.length;i++){signal?.throwIfAborted();const target=`window.__mcpJob.files[${i}]`;if(files[i].fd)await stage(files[i],target);else await this.upload(files[i],target,signal);}
       for(const key of attachmentKeys)if(options[key]?.bytes)await this.upload(options[key],`window.__mcpJob.options[${JSON.stringify(key)}]`,signal);
       signal?.throwIfAborted();
-      const invocation=inspect?'window.pdf4agent.inspectPdf(j.files[0],{includeForms:true,signal:j.controller.signal,timeoutMs:0})':`window.pdf4agent.run({tool:${JSON.stringify(tool)},files:j.files,options:j.options},{signal:j.controller.signal,timeoutMs:0,onProgress:event=>{if(j.events.length<100)j.events.push(typeof event==='string'?{message:event}:event);}})`;
+      const invocation=inspect?'window.pdf4agent.inspectPdf(j.files[0],{includeForms:true,signal:j.controller.signal,timeoutMs:0})':`window.pdf4agent.run({tool:${JSON.stringify(tool)},files:j.files,options:j.options${vision===false?',vision:false':''}},{signal:j.controller.signal,timeoutMs:0,onProgress:event=>{if(j.events.length<100)j.events.push(typeof event==='string'?{message:event}:event);}})`;
       await this.evaluate(`void (async()=>{const j=window.__mcpJob;try{j.result=await ${invocation};j.done=true;}catch(e){j.error={name:e.name,message:e.message,code:e.code};j.done=true;}})()`);
       invoked=true;
-      const started=Date.now();
+      let moved=Date.now();
       while(true){
-        signal?.throwIfAborted();if(Date.now()-started>this.timeout)throw new PolicyError('TIMEOUT','Document processing exceeded the configured timeout.');
+        // Long videos and OCR jobs keep reporting. Only a silent job has stalled.
+        signal?.throwIfAborted();if(Date.now()-moved>this.timeout)throw new PolicyError('TIMEOUT','Document processing made no progress within the configured timeout.');
         const status=await this.evaluate(`(()=>{const j=window.__mcpJob;return {done:j.done,error:j.error,events:j.events.splice(0),outputs:j.done&&!j.error?(j.result.outputs||[]).map(o=>({...Object.fromEntries(Object.entries(o).filter(([k])=>k!=='bytes')),size:o.bytes.byteLength})):undefined,metadata:j.done&&!j.error?Object.fromEntries(Object.entries(j.result).filter(([k])=>k!=='outputs')):undefined};})()`);
+        if(status.events?.length)moved=Date.now();
         for(const event of status.events||[])onProgress(event);
         if(status.error)throw new PolicyError(status.error.code||status.error.name||'ENGINE',status.error.message||'Frontend document processing failed.');
         if(status.done){
@@ -168,7 +168,7 @@ export class BrowserEngine {
       throw error;
     }finally{
       await this.evaluate('window.__mcpJob=null').catch(()=>{});
-      if(stagedModel)await fs.rm(stagedModel,{force:true,maxRetries:3,retryDelay:80});
+      for(const filename of staged)await fs.rm(filename,{force:true,maxRetries:3,retryDelay:80});
     }
   }
   /** Close for good, also while the browser is still starting. */

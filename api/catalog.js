@@ -4,10 +4,12 @@ import { defaultOcrScales } from '../js/advanced-config.js';
 import {workflowSchema} from './workflow-schema.js';
 import { catalogs } from '../js/i18n/catalogs.js';
 import { TIERS, catalogRequirements } from './tiers.js';
+import { visionLevel } from './ops/sight.js';
+import { agentOperations, bookSpread, videoTypes } from './ops/schema.js';
 
 export const PROTOCOL_VERSION = 1;
 export const API_VERSION = '1.0.0';
-export const LIMITS = Object.freeze({ maxFiles: 100, maxGlmPackBytes: 1024 * 1048576, maxTranslationPackBytes: 256 * 1048576, maxFileBytes: 64 * 1048576, maxTotalBytes: 128 * 1048576, maxAttachmentBytes: 20 * 1048576, maxOutputBytes: 256 * 1048576, maxConcurrentJobs: 1 });
+export const LIMITS = Object.freeze({ maxFiles: 100, maxGlmPackBytes: 1024 * 1048576, maxTranslationPackBytes: 256 * 1048576, maxFileBytes: 100 * 1048576, maxTotalBytes: 200 * 1048576, maxAttachmentBytes: 20 * 1048576, maxVideoBytes: 4096 * 1048576, maxLibraryBytes: 192 * 1048576, maxOutputBytes: 256 * 1048576, maxConcurrentJobs: 1 });
 const copy = value => JSON.parse(JSON.stringify(value));
 const metadata = {
   merge: ['Merge PDF', 'Combine PDFs in input order; each input may specify its own 1-based page range.'],
@@ -44,7 +46,7 @@ const metadata = {
   forms: ['Fill PDF forms', 'Fill supported AcroForm fields by name and optionally flatten the widgets. Use inspectPdf to discover fields.'],
   ocr: ['Searchable PDF OCR', 'Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, use handwriting (PP-OCRv6, the default handwriting model) and its offline ZIP. To use GLM-OCR Q4 instead, select glm and supply its separate ZIP. GLM needs WebGPU and a high-performance computer. Allow substantially more time for downloading and recognition.'],
   html: ['Local HTML to PDF', 'Render restricted local HTML. Scripts, external links, styles and remote resources are omitted.'],
-  scan: ['Photos to PDF', 'Combine photos with optional local edge detection, perspective correction, rotation and shadow removal. No camera permission required.'],
+  scan: ['Photos or a video to PDF', 'Combine photos with optional local edge detection, perspective correction, rotation and shadow removal. Alternatively pass one video (MP4, MOV or WebM, up to 24 minutes) of someone turning pages: each steady page becomes one PDF page and is cropped to the paper automatically. report.video lists the time and warnings of every page. No camera permission required.'],
   'docx-pdf': ['Word to PDF', 'Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.'],
   'xlsx-pdf': ['Excel to PDF', 'Convert XLSX sheets using explicit light or full mode. Light mode uses cached formula results.'],
   'pptx-pdf': ['PowerPoint to PDF', 'Convert PPTX using explicit light or full mode. Inspect the PDF for layout differences.'],
@@ -106,6 +108,8 @@ function optionsFor(tool) {
   }
   if (tool.id === 'ocr') {
     properties.smartCorrection.description = 'PP handwriting only. Prefer following characters when reranking Chinese candidates and convert to Traditional Chinese. Set false to retain raw OCR, including original character forms.';
+    properties.reviewCorrections = {type:'boolean',default:false,description:'PP handwriting with smartCorrection only. Also return the clean scan and ocr-review.json, which lists every line and automatic correction. Continue with ocr-review.'};
+    properties.dictionaryFile = {type:'object',additionalProperties:false,required:['name','bytes'],properties:{name:copy(fileDefinition.properties.name),bytes:copy(binary),mime:copy(fileDefinition.properties.mime)},description:'Personal dictionary JSON for PP handwriting with smartCorrection, maximum 1 MiB. Create it with handwriting-dictionary or export it on the web.'};
     // A single JSON Schema default would mislead callers that fill defaults before sending a job.
     delete properties.scale.default;
     properties.scale['x-default-by-ocrMode'] = {...defaultOcrScales};
@@ -131,13 +135,18 @@ function optionsFor(tool) {
     };
   }
   if (tool.id === 'scan') {
-    properties.autoCrop = {type:'boolean',default:false,description:'Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning.'};
+    properties.autoCrop = {type:'boolean',default:false,description:'Use local DocAligner to detect each page. No detection keeps the entire photo and emits a warning. For a video this is on unless you set it to false or supply corners.'};
     properties.corners = {type:'array',minItems:8,maxItems:8,items:{type:'number',minimum:0,maximum:1},description:'Normalized x,y pairs for TL, TR, BR, BL (one crop for all photos). Mutually exclusive with autoCrop.'};
     properties.edges = {type:'array',minItems:8,maxItems:8,items:{type:'number',minimum:0,maximum:1},description:'Fixed curved boundaries. Supply normalized x,y at the top, right, bottom and left edge midpoints, in that order. Requires corners.'};
     properties.uvdocPack = {type:'object',additionalProperties:false,required:['name','bytes'],properties:{name:copy(fileDefinition.properties.name),bytes:copy(binary),mime:copy(fileDefinition.properties.mime)},description:'Optional verified Pdf4Agent-uvdoc.zip. Flatten each page inside the selected boundary locally.'};
     properties.unwarpStrength = {type:'number',minimum:0,maximum:1,description:'UVDoc strength from 0 to 1. Requires uvdocPack. Defaults to 1 when the model is supplied.'};
     properties.filter = {type:'string',enum:['original','enhance','gray','bw'],default:'original',description:'Image filter. Enhance brightens the paper and reduces shadows.'};
     properties.rotation = {type:'integer',enum:[0,90,180,270],default:0,description:'Clockwise degrees after perspective correction.'};
+    properties.bookSpread = copy(bookSpread);
+    const {autoCrop,corners,edges,unwarpStrength,filter,rotation} = properties;
+    const own = ({default:_, ...schema}) => copy(schema);
+    properties.pages = {type:'array',minItems:1,maxItems:LIMITS.maxFiles,description:'Different settings per photo, one entry in input order. Use null to keep the shared settings. Fields that you leave out also keep the shared value. Not for a video: get its pages with video-pages first.',
+      items:{anyOf:[{type:'null'},{type:'object',additionalProperties:false,properties:{autoCrop:own(autoCrop),corners:own(corners),edges:own(edges),unwarpStrength:own(unwarpStrength),filter:own(filter),rotation:own(rotation)}}]}};
   }
   if (tool.id === 'pdf-pptx') properties.preserveGraphics = { type: 'boolean', default: true, description: 'Keep a verified text-free image/vector background where safe. Unsafe/scan backgrounds fall back to editable text with warnings.' };
   const schema = { type: 'object', additionalProperties: false, properties, ...(required.length ? { required } : {}), ...(allOf.length ? { allOf } : {}) };
@@ -184,12 +193,12 @@ export function getCatalog() {
     methods: ['listTools', 'getCatalog', 'run', 'inspectPdf', 'capabilities', 'cancel'],
     source: { definitions: 'js/tool-config.js', options: ['js/tool-config.js', 'js/advanced-config.js', 'js/office-export-config.js'], generator: 'api/build-catalog.mjs' },
     tiers: Object.fromEntries(Object.entries(TIERS).map(([tier, modules]) => [tier, [...modules]])),
-    operations: [workflowSchema(LIMITS,copy(fileDefinition),optionsFor(toolDefinitions.find(t=>t.id==='ocr'))), translationOperation()].map(operation => ({...operation, requires: catalogRequirements(operation.id).requires})),
+    operations: [workflowSchema(LIMITS,copy(fileDefinition),optionsFor(toolDefinitions.find(t=>t.id==='ocr'))), translationOperation()].map(operation => ({...operation, requires: catalogRequirements(operation.id).requires, ...(visionLevel(operation.id) ? {vision: visionLevel(operation.id)} : {})})).concat(agentOperations(LIMITS,copy(fileDefinition))),
     tools: toolDefinitions.map(tool => {
       const [title, description] = metadata[tool.id] || [tool.id, tool.id], optionsSchema = optionsFor(tool), maxFiles = tool.input === 'pdf-pair' ? 2 : tool.multiple ? LIMITS.maxFiles : 1, minFiles = tool.input === 'pdf-pair' ? 2 : 1;
       const files = { type: 'array', minItems: minFiles, maxItems: maxFiles, items: { $ref: '#/$defs/file' } };
       const needs = catalogRequirements(tool.id);
-      return { id: tool.id, title, description, engine: tool.engine, requires: needs.requires, inputTypes: mimeByInput[tool.input] || ['application/pdf'], outputTypes: outputTypes(tool.id), fileConstraints: { minFiles, maxFiles, maxFileBytes: tool.id === 'html' ? 5 * 1048576 : tool.input === 'images' ? LIMITS.maxAttachmentBytes : LIMITS.maxFileBytes, maxTotalBytes: LIMITS.maxTotalBytes }, optionsSchema,
+      return { id: tool.id, title, description, engine: tool.engine, requires: needs.requires, inputTypes: tool.id === 'scan' ? [...mimeByInput.images, ...videoTypes] : mimeByInput[tool.input] || ['application/pdf'], outputTypes: outputTypes(tool.id), fileConstraints: { minFiles, maxFiles, maxFileBytes: tool.id === 'html' ? 5 * 1048576 : tool.input === 'images' ? LIMITS.maxAttachmentBytes : LIMITS.maxFileBytes, maxTotalBytes: LIMITS.maxTotalBytes }, optionsSchema,
         inputSchema: { type: 'object', additionalProperties: false, required: ['tool', 'files'], properties: { tool: { const: tool.id }, files, options: optionsSchema }, $defs: { file: copy(fileDefinition) } },
         ...(tool.id === 'ocr' ? {modeRequirements:{
           print:{network:false}, handwriting:{network:false,attachment:'handwritingPack',requires:needs.modeModules.handwriting},
@@ -197,6 +206,8 @@ export function getCatalog() {
         }} : {}),
         ...(tool.engine === 'office' ? { modeRequirements: { light: { network: false }, full: { explicitNetworkOptIn: true, crossOriginIsolated: true, completeRuntimeCacheForOffline: true, initialRuntimeBytesApprox: 263000000 } } } : {}),
         ...(tool.id === 'compress' || tool.id === 'redact-raster' ? { rasterizesPages: true } : {}),
+        ...(tool.id === 'scan' ? { acceptsVideo: true } : {}),
+        ...(visionLevel(tool.id) ? { vision: visionLevel(tool.id) } : {}),
         ...(needs.optionModules ? { optionRequirements: needs.optionModules } : {}),
       };
     })
@@ -235,6 +246,15 @@ export function normalizeOptions(id, input = {}) {
     if (input.autoCrop && input.corners) throw validationError('Choose fixed corners or autoCrop.', 'options.corners');
     if (input.edges && !input.corners) throw validationError('Curved edges require fixed corners.', 'options.edges');
     if (input.unwarpStrength!==undefined && !input.uvdocPack) throw validationError('UVDoc strength requires uvdocPack.', 'options.unwarpStrength');
+    (Array.isArray(input.pages) ? input.pages : []).forEach((page, i) => {
+      const at = 'options.pages[' + i + ']';
+      if (page?.autoCrop && page.corners) throw validationError('Choose fixed corners or autoCrop.', at + '.corners');
+      if (page?.edges && !page.corners && !input.corners) throw validationError('Curved edges require fixed corners.', at + '.edges');
+      if (page?.unwarpStrength !== undefined && !input.uvdocPack) throw validationError('UVDoc strength requires uvdocPack.', at + '.unwarpStrength');
+    });
+  }
+  if (id === 'ocr') for (const key of ['reviewCorrections','dictionaryFile']) {
+    if (input[key] && (result.ocrMode !== 'handwriting' || !result.smartCorrection)) throw validationError(key + ' requires ocrMode="handwriting" with smartCorrection.', 'options.' + key);
   }
   if (id === 'ocr' && !Object.hasOwn(input,'scale')) result.scale = defaultOcrScales[result.ocrMode];
   validate(result, tool.optionsSchema, 'options');

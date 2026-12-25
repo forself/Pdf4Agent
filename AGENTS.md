@@ -40,6 +40,14 @@ Use `scan` for photographed documents. Supply PNG or JPEG inputs in page order. 
 
 For curved boundaries, pass `corners` and `edges` together. The latter gives normalized x/y at the middle of the top, right, bottom and left edges in order. Both are shared across the job. For optional neural correction, supply the unmodified Pdf4Agent-uvdoc.zip as `uvdocPack` with a name and bytes for the API, or a workspace path for MCP. Set `unwarpStrength` between 0 and 1. This operation is per photo. Inspect small print, tables and page edges before deciding whether to retain it. These tools cannot reconstruct hidden text.
 
+For a video of someone turning pages, pass that one file to `scan`, or to `video-pages` first when pages must be chosen. Report the per-page warnings. If the result is `VIDEO_UNSUPPORTED`, ask for an H.264 MP4.
+
+## Interactive steps and vision
+
+The web's interactive tools exist as staged operations. Read first, then send changes: `read-blocks` and `edit-blocks`, `ocr` with `reviewCorrections` and `ocr-review`, `translation-project` and `translation-edit`, `analyze-images` before `scan` or `images`, `library-update` and `library-query`. See the [table](mcp/README.md).
+
+If you can see images, call `pdf4agent.vision-check` once and pass its `visionToken` with later calls. If you cannot, never call `view` or guess positions. A `VISION_REQUIRED` or `VISION_UNAVAILABLE` error is final for that call. Use the alternative named in the message. Set `coordinatesFrom:"user"` only for numbers the person gave you.
+
 ## Batch operation
 
 Discover `workflow` in `getCatalog().operations` alongside the 41 individual tools. Use `run({tool:"workflow",files,options:{plan}})` or MCP `pdf4agent.workflow` with `inputs` and `options.plan`. Read [the plan example](api/examples/workflow.json) and [workflow guide](WORKFLOWS.md). Return the ZIP, report failed files and check warnings. Never assume that every source succeeded just because the ZIP exists. Never assume access to browser dictionary settings. Attach a dictionary file to a PP workflow only when the user chooses to provide one.
