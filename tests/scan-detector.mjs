@@ -6,6 +6,7 @@ import {once} from 'node:events';
 import path from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {chromium} from 'playwright';
+import {printedSheets,printLost} from './scan-print-fixture.mjs';
 
 const channel=process.argv[2] || process.env.PDF4AGENT_BROWSER_CHANNEL || 'chrome';
 const cwd=path.resolve(process.argv[3] || fileURLToPath(new URL('../',import.meta.url)));
@@ -105,12 +106,31 @@ try {
     }
     assert.ok(cases.slice(4).every(row=>!row.detected));
     assert.deepEqual(interrupted,['AbortError','AbortError']);
-    assert.equal(loads,local?3:4,'Reuse the model until a cancellation or disposal');
+    const printed=await page.evaluate(async source=>{
+      const rows=[];
+      for (const {name,png,ink,outline} of Function('return '+source)()()) {
+        const image=new Image();image.src='data:image/png;base64,'+png;await image.decode();
+        const canvas=document.createElement('canvas');canvas.width=900;canvas.height=1200;
+        canvas.getContext('2d').drawImage(image,0,0);
+        rows.push({name,ink,outline,corners:await PdfScanDetector.detect(canvas)});
+      }
+      PdfScanDetector.dispose();
+      return rows;
+    },printedSheets.toString());
+    for (const {name,ink,outline,corners} of printed) {
+      // Unsure means the whole photo. It never means a crop through the print.
+      if (corners) assert.equal(printLost(corners,ink),0,name+' lost print: '+JSON.stringify(corners));
+      if (['heading band','white on white','whole page'].includes(name)) continue;
+      assert.ok(corners,name+' was not found');
+      const error=Math.max(...corners.flatMap((p,i)=>p.map((v,j)=>Math.abs(v-outline[i][j]))));
+      assert.ok(error<0.02,name+' is off by '+error);
+    }
+    assert.equal(loads,local?4:5,'Reuse the model until a cancellation or disposal');
     assert.deepEqual(errors,[]);
     assert.deepEqual(network,[]);
     assert.deepEqual((await page.evaluate(()=>Pdf4AgentMonitor.snapshot())).events,[]);
     if (local) assert.equal(await page.locator('html').getAttribute('data-privacy-gate'),'open');
-    console.log('PASS',channel,local?'offline file':'loopback HTTP','4 sheets, 3 blanks, cancel, dispose, retry',
+    console.log('PASS',channel,local?'offline file':'loopback HTTP','4 sheets, 3 blanks, '+printed.length+' printed pages, cancel, dispose, retry',
       {maxCoordinateError:Math.max(...cases.slice(0,4).map(c=>c.error)),ms:cases.map(c=>c.ms)});
     await page.close();
   }

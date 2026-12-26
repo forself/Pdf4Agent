@@ -9,6 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {BrowserEngine} from '../mcp/browser.mjs';
 import {VisionGate} from '../mcp/vision.mjs';
 import {MCPClient} from './mcp-client.mjs';
+import {printedSheets,printLost} from './scan-print-fixture.mjs';
 import {videoFixture} from './scan-video-fixture.mjs';
 
 const parts=process.argv.slice(2), wants=name=>!parts.length || parts.includes(name);
@@ -22,6 +23,20 @@ const call=async(tool,inputs,options,more)=>(await client.call(tool,{inputs:inpu
 const good=async(...args)=>{const result=await call(...args);assert.equal(result.ok,true,args[0]+': '+JSON.stringify(result.error));return result;};
 const bad=async(code,...args)=>{const {ok,error}=await call(...args);assert.equal(ok,false,args[0]+' must fail');assert.equal(error.code,code,JSON.stringify(error));return error;};
 const pageCount=async file=>(await client.call('inspect',{input:file})).structuredContent.pageCount;
+// Two seconds of a sheet lying still, as a camera would record it.
+async function filmSheet(png) {
+  const image=new Image();image.src='data:image/png;base64,'+png;await image.decode();
+  const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
+  const ctx=canvas.getContext('2d'), chunks=[], recorder=new MediaRecorder(canvas.captureStream(15),{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:12000000});
+  recorder.ondataavailable=e=>chunks.push(e.data);
+  const stopped=new Promise(done=>recorder.onstop=done);
+  recorder.start();
+  for (let i=0; i<30; i++) {ctx.drawImage(image,0,0);ctx.fillStyle=i%2?'#000':'#111';ctx.fillRect(0,0,2,2);await new Promise(done=>setTimeout(done,67));}
+  recorder.stop();await stopped;
+  const bytes=new Uint8Array(await new Blob(chunks).arrayBuffer());
+  let binary='';for (let i=0; i<bytes.length; i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
+  return btoa(binary);
+}
 let passed=0;
 async function test(name,work) {const start=Date.now();await work();passed++;console.log('PASS '+name+' ('+((Date.now()-start)/1000).toFixed(1)+' s)');}
 
@@ -74,6 +89,40 @@ try {
       for (const tool of tools.filter(t=>t._meta)) assert.match(tool.description,/vision/);
     });
     const corners=[.1,.1,.9,.1,.9,.9,.1,.9];
+    let sheets;
+    const driver=new BrowserEngine({timeout:60000});
+    try {
+      await driver.ready();
+      sheets=await driver.evaluate('('+printedSheets+')()');
+      for (const {name,png} of sheets) await put(name+'.png',Buffer.from(png,'base64'));
+      const {png}=sheets.find(s=>s.name==='numbers at the right');
+      const {result}=await driver.cdp.send('Runtime.evaluate',{expression:'('+filmSheet+')('+JSON.stringify(png)+')',awaitPromise:true,returnByValue:true},driver.session,60000);
+      await put('printed.webm',Buffer.from(result.value,'base64'));
+    } finally {await driver.dispose();}
+    await test('automatic crops keep every line whole, or keep the photo and say so',async()=>{
+      const {data:{images}}=await good('analyze-images',sheets.map(s=>s.name+'.png'),{detect:'paper'});
+      const result=await good('scan',sheets.map(s=>s.name+'.png'),{autoCrop:true,paper:'original',margin:0});
+      for (const [i,{name,ink,outline}] of sheets.entries()) {
+        const flat=images[i].corners, warned=result.warnings.some(w=>w.startsWith('Page '+(i+1)+':'));
+        assert.equal(warned,!flat,name+': a photo that stays whole is reported, a crop is not');
+        if (!flat) {assert.ok(['heading band','white on white','whole page'].includes(name),name+' was not found');continue;}
+        const found=[0,2,4,6].map(k=>flat.slice(k,k+2));
+        assert.equal(printLost(found,ink),0,name+' lost print');
+        const error=Math.max(...found.flatMap((p,j)=>p.map((v,k)=>Math.abs(v-outline[j][k]))));
+        assert.ok(error<.02,name+' is off by '+error);
+      }
+      const read=async inputs=>{
+        const {outputs:[pdf]}=await good('scan',inputs,{autoCrop:true});
+        const {outputs:[seen]}=await good('ocr',[pdf.path],{language:'eng',scale:2});
+        const {outputs:[plain]}=await good('extract-text',[seen.path]);
+        return (await text(plain)).split('\f');
+      };
+      const [lines,numbers]=await read(['serif 26.png','numbers at the right.png']);
+      for (const n of [1,11,21]) assert.match(lines,new RegExp('line '+n+'\\b'));
+      for (const n of [1090,1468,1846]) assert.ok(numbers.includes(n),numbers);
+      const [filmed]=await read(['printed.webm']);
+      for (const n of [1090,1468,1846]) assert.ok(filmed.includes(n),filmed);
+    });
     await test('a caller without vision is refused before any work, and told what to use',async()=>{
       for (const args of [['view',['sample-three-pages.pdf']],['scan',['sample.png'],{corners}],['images',['sample.png'],{imageCuts:[{y:[.5]}]}]]) {
         const start=Date.now(), error=await bad('VISION_REQUIRED',...args);
@@ -92,17 +141,10 @@ try {
       await good('scan',['sample.png'],{autoCrop:true});
       await good('scan',['sample.png'],{corners},{coordinatesFrom:'user'});
       await good('redact',['advanced-scan.pdf'],{x:10,y:10,width:20,height:5},{coordinatesFrom:'user'});
-      const driver=new BrowserEngine({timeout:60000});
-      try {
-        await driver.ready();
-        await put('desk.png',Buffer.from(await driver.evaluate(`(()=>{const c=document.createElement('canvas');c.width=900;c.height=1200;const x=c.getContext('2d');x.fillStyle='#4a3626';x.fillRect(0,0,900,1200);
-          x.fillStyle='#fbfaf5';x.fillRect(120,140,660,920);x.fillStyle='#222';x.font='26px serif';for(let i=0;i<24;i++)x.fillText('Measured document line '+i,170,210+34*i);return c.toDataURL('image/png').split(',')[1];})()`),'base64'));
-      } finally {await driver.dispose();}
-      const {data:{images:[photo]}}=await good('analyze-images',['desk.png']);
+      const {data:{images:[photo]}}=await good('analyze-images',['serif 26.png']);
       assert.equal(photo.corners?.length,8,'the paper is found');
-      assert.ok(Math.abs(photo.corners[0]-120/900)<.03 && Math.abs(photo.corners[1]-140/1200)<.03,JSON.stringify(photo.corners));
-      await good('scan',['desk.png'],{corners:photo.corners});
-      await bad('VISION_REQUIRED','scan',['desk.png'],{corners:photo.corners.map(v=>v+.01)});
+      await good('scan',['serif 26.png'],{corners:photo.corners});
+      await bad('VISION_REQUIRED','scan',['serif 26.png'],{corners:photo.corners.map(v=>v+.01)});
     });
     await test('three wrong answers close the picture test for good',async()=>{
       const check=args=>client.call('vision-check',args);

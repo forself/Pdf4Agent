@@ -1,6 +1,6 @@
 {
-  "version": "342e3ba53c9456ad5c3f",
-  "bytes": 67248541,
+  "version": "e91b071348a470090ea9",
+  "bytes": 67255607,
   "shell": [
     "css/toolbox.min.css",
     "index.html",
@@ -123,7 +123,7 @@
     "js/personal-dictionary.js": "ac0294d4fb0638653a92154fdb585bf365eff59558cdb0b5a1821431bbbd72af",
     "js/personal-state.js": "187cbc60f1f809e0aa4a92151d5b7657126d952d051cdf89db1241f13dd19cf5",
     "js/privacy-copy.js": "d4432f9774471426ff7943233174fd2fba075963f807ab219856627a2f3d8de8",
-    "js/privacy-hashes.js": "9fedecb51e8f61be19d28624fd6499e3563bc3183601fc3352e20590df473f49",
+    "js/privacy-hashes.js": "b59db58bcd56c517f8fea351a92371758125028ad0417ccbb1e800e8defa2c87",
     "js/privacy-integrity.js": "def47b0b5fdb34a55ec484879531ed03114feb3062224fb82ceac9c900a637d2",
     "js/privacy-monitor.js": "e4401f2f75539dd9b4e21c7c8908ca23066583c9ecfd65278a5669e1eff6ef12",
     "js/privacy-ui.js": "2aba79024c7aedd55abcfee54229d3bb9068ea4547860507b05ed1d0414739e4",
@@ -134,7 +134,7 @@
     "js/scan-boundary.js": "b660f4b43c98f47a8c787f608fa0687e19f34ca333b5c0e5e6569d5e552decc6",
     "js/scan-camera.js": "1d5246094434d023d990690f7ed97233af05b6b314657e56aceb568ef0cde9fc",
     "js/scan-copy.js": "730cd3dbf8d91ef378d7b9f7b407c581171f244c498f91e7a72b2d27d8d5cf43",
-    "js/scan-detector.js": "ba48f010108096e62a26a8a6f6912133021e2599f13c3219a0071cb8dd3ab064",
+    "js/scan-detector.js": "33204b4b2a93b13476d3d81b5358d3e76e4414eefe99cc1600242fdbf08dedf9",
     "js/scan-editor.js": "631ba985ee90d5ecb486a5749c7cf960429e2dc0960744ed503941b296a3eda0",
     "js/scan-image.js": "098df54c76a3a6a115accd0da9c9ac56bf9c87919664e03754c53a45db6b9086",
     "js/scan-palm-worker.js": "01de4acd32dbe62107f8272d49bda5ca98dba7ab5e97bd2f1889f33aba396c32",

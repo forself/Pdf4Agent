@@ -266,9 +266,9 @@ const result = await client.run({
 });
 ```
 
-Supply photos in order. The default preserves the previous photo conversion. Enable local detection with `autoCrop` or pass one four-corner crop as `corners: [0.15,0.10, 0.9,0.1, 0.95,0.9, 0.07,0.9]` using normalized x/y pairs clockwise from the top left. The two options are mutually exclusive. Choose `filter` from `original`, `enhance`, `gray` and `bw`. A clockwise `rotation` of 0, 90, 180 or 270 follows cropping. Review the resulting pages and warnings. Missed edges retain the full frame. All inputs use the same options. The caller supplies PNG or JPEG files and does not need camera access.
+Supply photos in order. The default preserves the previous photo conversion. Enable local detection with `autoCrop` or pass one four-corner crop as `corners: [0.15,0.10, 0.9,0.1, 0.95,0.9, 0.07,0.9]` using normalized x/y pairs clockwise from the top left. The two options are mutually exclusive. Choose `filter` from `original`, `enhance`, `gray` and `bw`. A clockwise `rotation` of 0, 90, 180 or 270 follows cropping. Review the resulting pages and warnings. Missed or doubtful edges, such as print beyond the detected outline, retain the full frame and add a warning. All inputs use the same options. The caller supplies PNG or JPEG files and does not need camera access.
 
-依序提供照片。開啟 `autoCrop` 會在本機逐頁偵測，找不到紙邊會保留全圖並回傳警告。可改用 `corners` 指定左上、右上、右下、左下四點的 x、y 比例，所有照片共用同一組設定。請檢查結果是否誤裁。
+依序提供照片。開啟 `autoCrop` 會在本機逐頁偵測，找不到紙邊或沒把握時（例如偵測範圍外還有文字）會保留全圖並回傳警告。可改用 `corners` 指定左上、右上、右下、左下四點的 x、y 比例，所有照片共用同一組設定。請檢查結果是否誤裁。
 
 ### Curved edges and UVDoc / 曲邊及 AI 攤平
 

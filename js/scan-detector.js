@@ -78,60 +78,190 @@
       }
       return point;
     }
-    // On tightly ruled pages the neural peaks sometimes bound the printed
-    // area. Check for a continuous lighter-to-darker paper edge just outside
-    // each prediction. Only move a side if most of its samples agree on a line.
-    function paperSide(a,b,lum) {
-      const x=a[0]*256, y=a[1]*256, dx=b[0]*256-x, dy=b[1]*256-y;
-      const len=Math.hypot(dx,dy), nx=dy/len, ny=-dx/len;
-      const along=(u,v,d)=>{
-        const i=Math.floor(u+d*nx), j=Math.floor(v+d*ny);
-        return i<0 || j<0 || i>=256 || j>=256 ? NaN : lum[j*256+i];
-      };
-      const hits=[];
-      for (let k=0; k<33; k++) {
-        const t=0.1+0.025*k, u=x+dx*t, v=y+dy*t;
-        let best=24, distance;
-        for (let s=-4; s<=46; s++) {
-          // Thin black rules have no sustained change across this strip.
-          const drop=Math.min(along(u,v,s-2),along(u,v,s-4))-
-            Math.max(along(u,v,s+2),along(u,v,s+4));
-          const score=(drop+along(u,v,s-1)-along(u,v,s+1))/2;
-          if (drop>16 && score>best) { best=score; distance=s; }
-        }
-        if (distance!==undefined) hits.push([t,distance]);
-      }
-      let inliers=[];
-      for (const [t,d] of hits) {
-        for (const [t2,d2] of hits) {
-          if (t2-t<0.4) continue;
-          const slope=(d2-d)/(t2-t);
-          if (Math.abs(slope)>0.33*len) continue;
-          const fit=hits.filter(([u,w])=>Math.abs(w-d-(u-t)*slope)<2);
-          if (fit.length>inliers.length) inliers=fit;
-        }
-      }
-      if (inliers.length<22) return [x,y,dx,dy];
-      let st=0,sd=0,stt=0,std=0;
-      for (const [t,d] of inliers) { st+=t; sd+=d; stt+=t*t; std+=t*d; }
-      const n=inliers.length, slope=(n*std-st*sd)/(n*stt-st*st), offset=(sd-st*slope)/n;
-      return [x+offset*nx,y+offset*ny,dx+slope*nx,dy+slope*ny];
+    // The model may miss a sheet, or take a block of print for one. So believe a
+    // side only where the photo shows a paper edge, or where nothing beyond it
+    // could be print. Otherwise report no paper: every caller then keeps the
+    // whole photo and says so, instead of cutting off the ends of the lines.
+    const SIZE=256, STEPS=Array.from({length:33},(_,k)=>0.1+0.025*k);
+    const inside=(x,y)=>x>=0 && y>=0 && x<SIZE && y<SIZE;
+    const at=(map,x,y)=>inside(x,y) ? map[Math.floor(y)*SIZE+Math.floor(x)] : NaN;
+    const colour=(maps,x,y)=>inside(x,y) ? maps.map(map=>map[Math.floor(y)*SIZE+Math.floor(x)]) : null;
+    const apart=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2]);
+    // A side, with its unit normal pointing out of the clockwise quad.
+    function side([ax,ay],[bx,by]) {
+      const len=Math.hypot(bx-ax,by-ay);
+      return {x:ax,y:ay,dx:bx-ax,dy:by-ay,nx:(by-ay)/len,ny:(ax-bx)/len,len};
     }
-    function refine(points,rgba) {
-      if (!points) return null;
-      const lum=new Uint8Array(256*256);
-      for (let i=0; i<lum.length; i++) lum[i]=(rgba[i*4]+2*rgba[i*4+1]+rgba[i*4+2])/4;
-      const sides=points.map((p,i)=>paperSide(p,points[(i+1)%4],lum));
-      const adjusted=[];
-      for (let i=0; i<4; i++) {
-        const [x,y,dx,dy]=sides[i], [u,v,du,dv]=sides[(i+3)%4];
-        const t=((u-x)*dv-(v-y)*du)/(dx*dv-dy*du);
-        const a=(x+t*dx)/256, b=(y+t*dy)/256;
-        if (!Number.isFinite(a+b) || a<0 || b<0 || a>1 || b>1 ||
-            Math.hypot(a-points[i][0],b-points[i][1])>0.21) return points;
-        adjusted.push([a,b]);
+    // Continuous lighter-to-darker edges beyond a side, nearest first. 33 rays
+    // look outward. An edge counts when 22 of them agree on one line.
+    function paperEdges(a,b,lum,from=-4) {
+      const {x,y,dx,dy,nx,ny,len}=side(a,b), edges=[];
+      let hits=[];
+      for (const t of STEPS) {
+        const along=d=>at(lum,x+dx*t+d*nx,y+dy*t+d*ny);
+        let best=0, distance;
+        for (let s=from; s<=SIZE; s++) {
+          // Thin black rules have no sustained change across this strip.
+          const drop=Math.min(along(s-2),along(s-4))-Math.max(along(s+2),along(s+4));
+          const score=drop>16 ? (drop+along(s-1)-along(s+1))/2 : 0;
+          if (score>24) { if (score>best) { best=score; distance=s; } }
+          else if (best) { hits.push([t,distance,best]); best=0; }
+        }
       }
-      return convex(adjusted) || points;
+      while (edges.length<4) {
+        let inliers=[];
+        for (const [t,d] of hits) {
+          for (const [t2,d2] of hits) {
+            if (t2-t<0.4) continue;
+            const slope=(d2-d)/(t2-t);
+            if (Math.abs(slope)>0.33*len) continue;
+            const rays=new Map();
+            for (const hit of hits) if (Math.abs(hit[1]-d-(hit[0]-t)*slope)<2) rays.set(hit[0],hit);
+            if (rays.size>inliers.length) inliers=[...rays.values()];
+          }
+        }
+        if (inliers.length<22) break;
+        hits=hits.filter(hit=>!inliers.includes(hit));
+        let st=0,sd=0,stt=0,std=0;
+        for (const [t,d] of inliers) { st+=t; sd+=d; stt+=t*t; std+=t*d; }
+        const n=inliers.length, slope=(n*std-st*sd)/(n*stt-st*st), offset=(sd-st*slope)/n, end=offset+slope;
+        edges.push({distance:offset+slope/2,strength:inliers.reduce((sum,hit)=>sum+hit[2],0)/n,line:[[x+offset*nx,y+offset*ny],[x+dx+end*nx,y+dy+end*ny]]});
+      }
+      return edges.sort((p,q)=>p.distance-q.distance);
+    }
+    // A faint edge, such as white paper on a pale desk: the same small change of
+    // the ground at nearly every point of the predicted side. Paper is not much
+    // darker than what it lies on: that would be a heading above white paper.
+    function faintEdge(a,b,ground) {
+      const {x,y,dx,dy,nx,ny}=side(a,b);
+      for (let s=-4; s<=4; s++) {
+        const steps=[];
+        for (const t of STEPS) {
+          const [p,q,u,v]=[-5,-3,3,5].map(d=>colour(ground,x+dx*t+(s+d)*nx,y+dy*t+(s+d)*ny));
+          if (p && q && u && v) steps.push(p.map((_,i)=>(p[i]+q[i]-u[i]-v[i])/2));
+        }
+        const mean=[0,1,2].map(i=>steps.reduce((sum,v)=>sum+v[i],0)/steps.length), size=Math.hypot(...mean);
+        if (size>10 && mean[0]+2*mean[1]+mean[2]>-100 && steps.filter(v=>(v[0]*mean[0]+v[1]*mean[1]+v[2]*mean[2])/size>8).length>=27) return true;
+      }
+      return false;
+    }
+    function meet(lines) {
+      return lines.map(([[x,y],[x2,y2]],i)=>{
+        const [[u,v],[u2,v2]]=lines[(i+3)%4], dx=x2-x, dy=y2-y, du=u2-u, dv=v2-v;
+        const t=((u-x)*dv-(v-y)*du)/(dx*dv-dy*du);
+        return [x+t*dx,y+t*dy];
+      });
+    }
+    // Do both neighbouring paper edges carry on past this side? Then it is a
+    // coloured heading or a panel on the sheet, not the end of the sheet.
+    function carriesOn(quad,i,rgb) {
+      return [[(i+3)%4,i],[(i+2)%4,(i+1)%4]].every(([from,corner])=>{
+        const {dx,dy,nx,ny,len}=side(quad[from],quad[corner]), [x,y]=quad[corner];
+        let edge=0;
+        for (let d=4; d<=12; d++) {
+          const u=x+d*dx/len, v=y+d*dy/len;
+          edge+=[-2,0,2].some(w=>{
+            const [p,q,r,s]=[-5,-3,3,5].map(e=>colour(rgb,u+(w+e)*nx,v+(w+e)*ny));
+            return p && q && r && s && Math.min(apart(p,r),apart(p,s),apart(q,r),apart(q,s))>28;
+          });
+        }
+        return edge>=7;
+      });
+    }
+    // Small marks on an even ground, as print looks at this scale.
+    function separate(rgb,lum) {
+      // The highest (sign 1) or lowest (-1) value within 4 pixels, by rows and columns.
+      function spread(src,sign) {
+        let from=src;
+        for (const step of [1,SIZE]) {
+          const out=new Uint8Array(src.length);
+          for (let i=0; i<out.length; i++) {
+            const place=step===1 ? i%SIZE : Math.floor(i/SIZE), end=Math.min(SIZE-1-place,4);
+            let v=from[i];
+            for (let d=-Math.min(place,4); d<=end; d++) {
+              const w=from[i+d*step];
+              if (sign>0 ? w>v : w<v) v=w;
+            }
+            out[i]=v;
+          }
+          from=out;
+        }
+        return from;
+      }
+      const close=map=>spread(spread(map,1),-1), closed=close(lum), opened=spread(spread(lum,-1),1);
+      return {ground:rgb.map(close),dark:lum.map((v,i)=>closed[i]-v>22),light:lum.map((v,i)=>v-opened[i]>30)};
+    }
+    // Print beyond a side. Where an edge was seen, look only at ground that could
+    // be more of the paper. Where none was, look as far as the photo goes, and
+    // take another ground there for a part of the sheet too.
+    function printBeyond(quad,i,ink,seen) {
+      const {x,y,dx,dy,nx,ny,len}=side(quad[i],quad[(i+1)%4]);
+      const rows=new Uint16Array(2*SIZE);
+      let touching=0, other=0, rays=0;
+      for (let t=0; t<=1; t+=0.8/len) {
+        const u=x+dx*t, v=y+dy*t, paper=colour(ink.ground,u-7*nx,v-7*ny);
+        let near=0, shadow=true, change=false;
+        rays++;
+        for (let d=1; inside(u+d*nx,v+d*ny); d++) {
+          const ground=colour(ink.ground,u+d*nx,v+d*ny);
+          if (seen && d>3 && paper && apart(paper,ground)>62) break;
+          if (!seen && paper && apart(paper,ground)>62) change=true;
+          if (!at(ink.dark,u+d*nx,v+d*ny) && (seen || !at(ink.light,u+d*nx,v+d*ny))) { if (d>3) shadow=false; }
+          else if (d<4) near=1;
+          else if (!shadow) rows[d]++;
+        }
+        touching+=near; other+=change;
+      }
+      // Not print: a shadow that starts at the side, or marks all along it.
+      const print=rows.reduce((sum,n)=>n<0.7*rays ? sum+n : sum,0);
+      return print>=12 || (!seen && (other>0.2*rays || (touching>=6 && touching<0.8*rays)));
+    }
+    function settle(found,rgba) {
+      const rgb=[0,1,2].map(c=>Uint8Array.from({length:SIZE*SIZE},(_,i)=>rgba[i*4+c]));
+      const lum=rgb[0].map((v,i)=>(v+2*rgb[1][i]+rgb[2][i])/4), ink=separate(rgb,lum);
+      const scaled=quad=>quad.map(p=>p.map(v=>v/SIZE));
+      const possible=quad=>quad.every(p=>p.every(v=>v>-0.05*SIZE && v<1.05*SIZE)) && convex(scaled(quad));
+      // Move each side out to the nearest paper edge, over any edge that the
+      // sheet visibly carries on beyond.
+      function follow(quad) {
+        let seen=[];
+        for (let round=0; round<5; round++) {
+          const lines=quad.map((p,i)=>{
+            const edges=paperEdges(p,quad[(i+1)%4],lum);
+            // At first take the strongest edge close by: a pale panel on the
+            // sheet has weaker edges than the sheet. Then only settle in.
+            const close=round ? [] : edges.filter(e=>e.distance<46).sort((e,f)=>f.strength-e.strength);
+            const edge=close[0] || edges[0];
+            seen[i]=!!edge;
+            return edge ? edge.line : [p,quad[(i+1)%4]];
+          });
+          let next=meet(lines);
+          for (let i=0; i<4 && possible(next); i++) {
+            if (!seen[i] || !(carriesOn(next,i,rgb) || printBeyond(next,i,ink,true))) continue;
+            const edge=paperEdges(next[i],next[(i+1)%4],lum,6)[0];
+            seen[i]=!!edge;
+            if (edge) { lines[i]=edge.line; next=meet(lines); }
+          }
+          if (!possible(next)) return null;
+          const moved=Math.max(...next.map((p,i)=>Math.hypot(p[0]-quad[i][0],p[1]-quad[i][1])));
+          quad=next;
+          if (moved<0.7) break;
+        }
+        return {quad,seen};
+      }
+      const check=candidate=>{
+        if (!candidate) return null;
+        const {quad}=candidate, seen=candidate.seen.map((v,i)=>v || faintEdge(quad[i],quad[(i+1)%4],ink.ground));
+        return quad.some((p,i)=>carriesOn(quad,i,rgb) || printBeyond(quad,i,ink,seen[i])) ? null
+          : {quad,clear:candidate.seen.every(Boolean),outlined:seen.every(Boolean)};
+      };
+      let best=found && check(follow(found.map(p=>p.map(v=>v*SIZE))));
+      if (!best?.outlined) {
+        // Without a full outline from the prediction, look outward from the middle.
+        const wide=check(follow([[.35,.35],[.65,.35],[.65,.65],[.35,.65]].map(p=>p.map(v=>v*SIZE))));
+        if (wide?.clear) best=wide;
+      }
+      return best ? convex(scaled(best.quad).map(p=>p.map(v=>Math.min(1,Math.max(0,v))))) : null;
     }
     function corners(output) {
       const [batch,channels,h,w] = output.dims, size=h*w;
@@ -164,7 +294,7 @@
         }
         input = new self.ort.Tensor('float32',values,[1,3,256,256]);
         outputs = await session.run({img:input});
-        self.postMessage({points:refine(corners(outputs.heatmap),rgba)});
+        self.postMessage({points:settle(corners(outputs.heatmap),rgba)});
       } catch {
         self.postMessage({error:true});
       } finally {
