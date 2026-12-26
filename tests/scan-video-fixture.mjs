@@ -1,12 +1,15 @@
 // Generated test video. No sample files, camera, microphone, network or external codec tool.
 // Use this inside a trusted Chromium page via page.evaluate(videoFixture).
-export async function videoFixture(persistent=false) {
+// Pass a PNG in base64 for 2.5 seconds of that one photo lying still instead.
+export async function videoFixture(persistent=false,still) {
   const text=[
     ['第一頁  圖書清單','登記編號  2158','館藏新增紀錄','書名  自然觀察','分類  植物圖鑑','數量  十二本','存放位置  二樓','借閱期限  三十天'],
     ['第二頁  課程資料','課程代碼  3612','春季研習活動','課程  水彩入門','時間  上午九點','地點  第一教室','名額  二十人','需自備畫筆及紙張'],
     ['第三頁  會議紀錄','文件編號  7843','設計討論事項','議題  建築採光','提案  增加天窗','預算  十萬元','決議  通過','下次會議  四月十日']
   ];
-  const width=1280,height=960,fps=12,frameCount=102;
+  const photo=still && new Image();
+  if (photo) {photo.src='data:image/png;base64,'+still;await photo.decode();}
+  const width=photo?photo.naturalWidth:1280,height=photo?photo.naturalHeight:960,fps=12,frameCount=photo?30:102;
   function make(w,h) {
     const el=document.createElement('canvas');
     el.width=w;el.height=h;
@@ -25,6 +28,7 @@ export async function videoFixture(persistent=false) {
   });
   const desk=make(width,height),frame=make(width,height);
   function draw(n) {
+    if (photo) {frame.drawImage(photo,0,0);return;}
     const index=Math.floor(n/36), k=n%36;
     desk.fillStyle='#614936';desk.fillRect(0,0,width,height);
     desk.fillStyle='#5e4432';

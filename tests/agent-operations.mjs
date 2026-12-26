@@ -23,20 +23,6 @@ const call=async(tool,inputs,options,more)=>(await client.call(tool,{inputs:inpu
 const good=async(...args)=>{const result=await call(...args);assert.equal(result.ok,true,args[0]+': '+JSON.stringify(result.error));return result;};
 const bad=async(code,...args)=>{const {ok,error}=await call(...args);assert.equal(ok,false,args[0]+' must fail');assert.equal(error.code,code,JSON.stringify(error));return error;};
 const pageCount=async file=>(await client.call('inspect',{input:file})).structuredContent.pageCount;
-// Two seconds of a sheet lying still, as a camera would record it.
-async function filmSheet(png) {
-  const image=new Image();image.src='data:image/png;base64,'+png;await image.decode();
-  const canvas=document.createElement('canvas');canvas.width=image.width;canvas.height=image.height;
-  const ctx=canvas.getContext('2d'), chunks=[], recorder=new MediaRecorder(canvas.captureStream(15),{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:12000000});
-  recorder.ondataavailable=e=>chunks.push(e.data);
-  const stopped=new Promise(done=>recorder.onstop=done);
-  recorder.start();
-  for (let i=0; i<30; i++) {ctx.drawImage(image,0,0);ctx.fillStyle=i%2?'#000':'#111';ctx.fillRect(0,0,2,2);await new Promise(done=>setTimeout(done,67));}
-  recorder.stop();await stopped;
-  const bytes=new Uint8Array(await new Blob(chunks).arrayBuffer());
-  let binary='';for (let i=0; i<bytes.length; i+=8192) binary+=String.fromCharCode(...bytes.subarray(i,i+8192));
-  return btoa(binary);
-}
 let passed=0;
 async function test(name,work) {const start=Date.now();await work();passed++;console.log('PASS '+name+' ('+((Date.now()-start)/1000).toFixed(1)+' s)');}
 
@@ -95,8 +81,8 @@ try {
       await driver.ready();
       sheets=await driver.evaluate('('+printedSheets+')()');
       for (const {name,png} of sheets) await put(name+'.png',Buffer.from(png,'base64'));
-      const {png}=sheets.find(s=>s.name==='numbers at the right');
-      const {result}=await driver.cdp.send('Runtime.evaluate',{expression:'('+filmSheet+')('+JSON.stringify(png)+')',awaitPromise:true,returnByValue:true},driver.session,60000);
+      const {png}=sheets.find(s=>s.name==='Arial 26');
+      const {result}=await driver.cdp.send('Runtime.evaluate',{expression:'('+videoFixture+')(false,'+JSON.stringify(png)+')',awaitPromise:true,returnByValue:true},driver.session,60000);
       await put('printed.webm',Buffer.from(result.value,'base64'));
     } finally {await driver.dispose();}
     await test('automatic crops keep every line whole, or keep the photo and say so',async()=>{
@@ -117,11 +103,12 @@ try {
         const {outputs:[plain]}=await good('extract-text',[seen.path]);
         return (await text(plain)).split('\f');
       };
-      const [lines,numbers]=await read(['serif 26.png','numbers at the right.png']);
-      for (const n of [1,11,21]) assert.match(lines,new RegExp('line '+n+'\\b'));
-      for (const n of [1090,1468,1846]) assert.ok(numbers.includes(n),numbers);
+      // The old detector cut these. OCR takes the lone 1 of some serif fonts for
+      // a bar, even on the uncropped photo, so read other lines.
+      const [serif,arial,numbers]=await read(['serif 26.png','Arial 26.png','numbers at the right.png']);
       const [filmed]=await read(['printed.webm']);
-      for (const n of [1090,1468,1846]) assert.ok(filmed.includes(n),filmed);
+      for (const page of [serif,arial,filmed]) for (const n of [2,12,15,18]) assert.match(page,new RegExp('line '+n+'\\b'));
+      for (const n of [1090,1468,1846]) assert.ok(numbers.includes(n),numbers);
     });
     await test('a caller without vision is refused before any work, and told what to use',async()=>{
       for (const args of [['view',['sample-three-pages.pdf']],['scan',['sample.png'],{corners}],['images',['sample.png'],{imageCuts:[{y:[.5]}]}]]) {
