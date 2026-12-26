@@ -75,6 +75,7 @@ const messages = {
   ocrStartHint: ['選好原稿類型後，按「辨識並預覽文字」。', 'Choose the document type and select “Recognize and preview text”.', '原稿の種類を選び、「文字を認識してプレビュー」を押してください。'],
   ocrProgress: ['{message}', '{message}', '{message}'],
   ocrPreviewEmptyPage: ['此頁未辨識出文字。', 'No text was recognized on this page.', 'このページでは文字が認識されませんでした。'],
+  ocrDeviceResult: ['{device} · 可選取並複製辨識文字。下載的 PDF 可搜尋。','{device} · Select and copy recognized text. The downloaded PDF is searchable.','{device} · 認識した文字を選択してコピーできます。ダウンロードした PDF は検索可能です。'],
   ocrPreviewHint: ['可選取並複製辨識文字。下載的 PDF 含有可搜尋的文字層。', 'Select and copy the recognized text. The downloaded PDF includes a searchable text layer.', '認識した文字を選択してコピーできます。ダウンロードする PDF には検索可能なテキスト層が含まれます。'],
   ocrReviewTitle: ['智慧校正 · 全文已採用 {count} / {total} 字', 'Smart correction · {count} of {total} applied across all pages', 'スマート補正 · 全ページで {total} 字中 {count} 字を適用'],
   ocrReviewHint: ['按一下「原字 → 建議字」可復原或重新採用。勾選表示已採用。僅更新文字層，原圖不變。', 'Select an original → suggestion pair to undo or reapply it. A check means applied. Only the text layer changes. The scan stays intact.', '「元の字 → 候補」を押すと元に戻すか再適用できます。チェックは適用済みを示します。テキスト層だけが変わり、元の画像は保持されます。'],

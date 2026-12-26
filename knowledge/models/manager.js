@@ -43,6 +43,155 @@
     if (matching.length !== 1) throw invalid();
     return matching[0];
   }
+  // Only verified load messages may enter this adapter.
+  const assets=/* BEGIN TEXT GPU */{"qwen":{"path":"qwen-accelerator.js","integrity":"sha256-TrjD+0bE1eWROafd/S5vWnwQ+Br7XY1tf9X9bl20LLM=","hashes":["071c0c9dd45a0c53bb4051ae4cf1f16864637ca96e7e7351c5da361d60a3f008"]},"semantic":{"path":"semantic-accelerator.js","integrity":"sha256-03vZnWsPTWcYOJ/ZtaGug+7YPr4tuKxxBU7PUlbX/Iw=","hashes":["e2f6777bd17bc4048f0a2cfbeded7946c13493196ebe834ddac193dcbe0d259f","ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"]}}/* END TEXT GPU */;
+  const scriptURL=globalThis.document?.currentScript?.src;
+  const pendingAssets=new Map();
+  function gpuResources(group) {
+    if(pendingAssets.has(group))return pendingAssets.get(group);
+    const pin=assets[group];
+    const task=new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      const done=()=>{script.remove();script.onload=script.onerror=null;clearTimeout(timer)};
+      const fail=()=>{done();reject(Error('Acceleration resources unavailable'))};
+      const timer=setTimeout(fail,45000);
+      const url=new URL(pin.path,scriptURL||document.baseURI);
+      if(url.origin!==location.origin||url.protocol!==location.protocol)return fail();
+      script.src=url.href;
+      if(url.protocol!=='file:')script.integrity=pin.integrity;
+      script.onerror=fail;
+      script.onload=async()=>{
+        const encoded=script.m4aParts;
+        delete script.m4aParts;
+        done();
+        try{
+          if(encoded?.length!==pin.hashes.length)throw Error();
+          const parts=await Promise.all(encoded.map(async (data,i)=>{
+            const compressed=Uint8Array.fromBase64?Uint8Array.fromBase64(data):Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+            const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+            const bytes=await new Response(stream).arrayBuffer();
+            if(await digest(bytes)!==pin.hashes[i])throw Error();
+            return new Blob([bytes],{type:i?'application/wasm':'text/javascript'});
+          }));
+          resolve(parts);
+        }catch{reject(Error('Invalid acceleration resources'))}
+      };
+      document.head.append(script);
+    }).catch(e=>{pendingAssets.delete(group);throw e});
+    pendingAssets.set(group,task);
+    return task;
+  }
+  class RoutedWorker {
+    constructor(job,options) {
+      this.job=job;
+      this.choice=options.backend || 'auto';
+      this.actual='loading';
+      this.reason='';
+    }
+    get state(){return Object.freeze({requested:this.choice,backend:this.actual,reason:this.reason})}
+    postMessage(msg){
+      if(this.closed)return;
+      if(msg.type==='load'){
+        this.load=msg;
+        this.start().catch(()=>this.cpu('gpu-init'));
+      } else {
+        // Snapshot mutable arrays before a GPU retry can observe caller edits.
+        this.pending=msg.texts?{...msg,texts:msg.texts.slice()}:msg;
+        if(this.initialized)this.send(this.pending);
+      }
+    }
+    async start(){
+      if(this.choice==='cpu')return this.cpu('requested');
+      const llm=this.job.entry.kind==='llm';
+      // With the original int8 packs, each short input crosses the device
+      // boundary hundreds of times. Avoid this path unless explicitly selected.
+      if(!llm && this.choice==='auto')return this.cpu('int8-cpu');
+      if(!navigator.gpu || !globalThis.DecompressionStream)return this.cpu('unsupported');
+      this.arm(60000,'gpu-init');
+      const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+      if(this.closed||this.actual!=='loading')return;
+      if(!adapter||adapter.info?.isFallbackAdapter)return this.cpu('unsupported');
+      if(llm&&!adapter.features.has('shader-f16'))return this.cpu('shader-f16');
+      const [worker,wasm]=await gpuResources(llm?'qwen':'semantic');
+      if(this.closed||this.actual!=='loading')return;
+      this.url=URL.createObjectURL(worker);
+      this.actual='webgpu';
+      this.spawn(this.url,wasm?{...this.load,wasm}:this.load);
+    }
+    arm(ms,code){
+      clearTimeout(this.timer);
+      this.timer=setTimeout(()=>this.cpu(code),ms);
+    }
+    cpu(reason){
+      if(this.closed||this.actual==='cpu')return;
+      clearTimeout(this.timer);
+      this.stop();
+      this.actual='cpu';this.reason=reason;
+      // The input stays in this session only. No token from a failed GPU
+      // answer may be concatenated with the retry's cumulative response.
+      if(this.partial){
+        this.partial=false;
+        try{this.onmessage({data:{type:'text',answer:''}})}catch{/* UI callbacks cannot prevent a retry. */}
+      }
+      if(this.closed)return;
+      try{this.spawn(this.job.url,this.load)}
+      catch{this.onerror()}
+    }
+    spawn(url,msg){
+      const worker=this.worker=new Worker(url,{name:'Model4Agent-'+this.job.entry.id+'-'+this.actual});
+      const live=()=>!this.closed && this.worker===worker;
+      const fail=()=>{
+        if(!live())return;
+        if(this.actual==='webgpu')return this.cpu(this.initialized?'gpu-run':'gpu-init');
+        this.onerror();
+      };
+      worker.onerror=worker.onmessageerror=fail;
+      worker.onmessage=({data})=>{
+        if(!live())return;
+        if(data?.type==='ready'&&!this.initialized){
+          this.initialized=true;
+          clearTimeout(this.timer);
+          if(!this.job.ready)return this.onmessage({data});
+          notify('backend',this.job.entry);
+          if(live()&&this.pending)this.send(this.pending);
+          return;
+        }
+        if(!this.initialized||!this.pending)return fail();
+        if(data?.type==='text'&&this.pending.type==='generate'){
+          this.partial=true;
+          if(this.actual==='webgpu')this.arm(60000,'gpu-timeout');
+          this.onmessage({data});return;
+        }
+        if(data?.type!=='done')return fail();
+        const {type,texts}=this.pending;
+        if(type==='generate'?typeof data.answer!=='string':
+          (!Array.isArray(data.result)||data.result.length!==texts.length||!data.result.every(v=>
+          type==='rank'?Number.isFinite(v):Array.isArray(v)&&v.length===384&&v.every(Number.isFinite))))return fail();
+        clearTimeout(this.timer);
+        this.pending=null;this.partial=false;
+        this.onmessage({data});
+      };
+      worker.postMessage(msg);
+    }
+    send(msg){
+      if(this.actual==='webgpu')this.arm(120000,'gpu-timeout');
+      try{this.worker.postMessage(msg)}
+      catch{if(this.actual==='webgpu')this.cpu('gpu-run');else this.onerror()}
+    }
+    stop(){
+      this.initialized=false;
+      this.worker?.terminate();this.worker=null;
+      if(this.url)URL.revokeObjectURL(this.url);
+      this.url=null;
+    }
+    terminate(){
+      this.closed=true;
+      clearTimeout(this.timer);
+      this.stop();this.load=this.pending=null;
+    }
+  }
+  const backend=kind=>sessions.get(kind)?.worker?.state??null;
+
   function request(job,payload,token) {
     assertLive(job);
     if (job.reject) throw Error('模型使用中，請稍後再試。');
@@ -54,6 +203,7 @@
     });
   }
   async function load(file,options={}) {
+    if(!['cpu','auto','gpu',undefined].includes(options.backend))throw Error('無效的運算模式。');
     const entry = identify(file,options);
     const {kind} = entry;
     const pin = pins.find(p=>p.id === entry.id);
@@ -81,7 +231,7 @@
       if (await digest(worker)!==pin.workerSHA || await digest(wasm)!==pin.wasmSHA) throw invalid();
       progress('初始化模型',91);
       job.url = URL.createObjectURL(new Blob([worker],{type:'text/javascript'}));
-      job.worker = new Worker(job.url,{name:'Model4Agent-'+entry.id});
+      job.worker = new RoutedWorker(job,options);
       const fail=()=>dispose(job,Error(job.ready?'本機推論失敗，請縮短輸入後重新載入。':
         '模型初始化失敗。請確認可用記憶體、WebAssembly SIMD 及瀏覽器版本。'));
       job.worker.onerror=job.worker.onmessageerror=fail;
@@ -128,7 +278,7 @@
   }
   addEventListener('pagehide',()=>unload());
   globalThis.Model4Agent=Object.freeze({
-    version:'1.2.0',catalog,identify,active,load,unload,generate,
+    version:'1.7.0',catalog,identify,active,backend,load,unload,generate,
     embed:(texts,options)=>semantic('embedding',texts,undefined,options),
     rank:(query,texts,options)=>semantic('reranker',texts,query,options),
     subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);}

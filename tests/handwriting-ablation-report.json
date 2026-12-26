@@ -7,7 +7,8 @@
     "glm:release": "4bab9890e0822ef5bbce7480422cfc1e8eeb923abf776d3c9e411db68cbb1457",
     "glm:grid": "43c3ddafa9a62b5cd452fb35192f9cf4f645dab024728f4d5c196f0d30804dd5",
     "glm:block": "59a0c87b13cc3cfb92ddf3b3eb943ea24de80311ddc3ac0a1805b101d2b40cde",
-    "glm:grid-final": "11250b0e0f509748911a79801622680b3337d4c441d1e86a7994fbea705f4ef5"
+    "glm:grid-final": "11250b0e0f509748911a79801622680b3337d4c441d1e86a7994fbea705f4ef5",
+    "glm:webgpu": "21fb85582212a12adfbc54983c7ec144425efb442968506f218cade98cfae125"
   },
   "modelPackSHA256": {
     "pp": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
@@ -2277,6 +2278,66 @@
       "workerSeconds": 5.249,
       "failures": 0,
       "pages": 1
+    },
+    {
+      "split": "holdout",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "writers": [
+        {
+          "writer": "hsuyauwai",
+          "characters": 12,
+          "edits": 6,
+          "seconds": 3.441,
+          "pages": 2,
+          "failures": 0,
+          "cer": 0.5
+        },
+        {
+          "writer": "orchongshing",
+          "characters": 16,
+          "edits": 2,
+          "seconds": 4.006,
+          "pages": 2,
+          "failures": 0,
+          "cer": 0.125
+        },
+        {
+          "writer": "tamsiucheuk",
+          "characters": 45,
+          "edits": 32,
+          "seconds": 17.416,
+          "pages": 4,
+          "failures": 0,
+          "cer": 0.7111
+        },
+        {
+          "writer": "pangchisang",
+          "characters": 8,
+          "edits": 4,
+          "seconds": 1.576,
+          "pages": 2,
+          "failures": 0,
+          "cer": 0.5
+        }
+      ],
+      "layout": {
+        "annotated": 17,
+        "detected": 17,
+        "unmatchedReference": 0,
+        "splitReference": 1,
+        "orphanDetected": 1,
+        "joinedDetected": 2
+      },
+      "edits": 44,
+      "characters": 81,
+      "cer": 0.5432,
+      "macroWriterCER": 0.459,
+      "workerSeconds": 26.439,
+      "failures": 0,
+      "pages": 10
     }
   ],
   "runs": [
@@ -15628,6 +15689,598 @@
           "text": "清水加系3"
         }
       ]
+    },
+    {
+      "sample": "hsuyauwai-occupation",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 4,
+      "seconds": 2.713,
+      "lines": [
+        {
+          "box": [
+            12,
+            19,
+            236,
+            59
+          ],
+          "text": "風險管理新門法新立化"
+        }
+      ],
+      "layout": {
+        "annotated": 1,
+        "detected": 1,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          15,
+          15,
+          227,
+          57
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          12,
+          19,
+          236,
+          59
+        ]
+      ]
+    },
+    {
+      "sample": "hsuyauwai-sector",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 2,
+      "seconds": 0.728,
+      "lines": [
+        {
+          "box": [
+            12,
+            19,
+            66,
+            58
+          ],
+          "text": "贫暑"
+        }
+      ],
+      "layout": {
+        "annotated": 1,
+        "detected": 1,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          15,
+          15,
+          56,
+          56
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          12,
+          19,
+          66,
+          58
+        ]
+      ]
+    },
+    {
+      "sample": "orchongshing-position",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 0,
+      "seconds": 2.159,
+      "lines": [
+        {
+          "box": [
+            12,
+            22,
+            352,
+            104
+          ],
+          "text": "香港特別行政區立法會議員"
+        }
+      ],
+      "layout": {
+        "annotated": 2,
+        "detected": 1,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 1
+      },
+      "referenceBoxes": [
+        [
+          24,
+          15,
+          342,
+          72
+        ],
+        [
+          34,
+          66,
+          128,
+          108
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          12,
+          22,
+          352,
+          104
+        ]
+      ]
+    },
+    {
+      "sample": "orchongshing-sector",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 2,
+      "seconds": 1.847,
+      "lines": [
+        {
+          "box": [
+            12,
+            20,
+            217,
+            61
+          ],
+          "text": "在拿服務"
+        }
+      ],
+      "layout": {
+        "annotated": 1,
+        "detected": 1,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          24,
+          16,
+          206,
+          59
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          12,
+          20,
+          217,
+          61
+        ]
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-occupation",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 3,
+      "seconds": 3.889,
+      "lines": [
+        {
+          "box": [
+            30,
+            12,
+            156,
+            15
+          ],
+          "text": "---"
+        },
+        {
+          "box": [
+            12,
+            21,
+            156,
+            61
+          ],
+          "text": "項目主任"
+        }
+      ],
+      "layout": {
+        "annotated": 1,
+        "detected": 2,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 1,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          19,
+          16,
+          146,
+          60
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          30,
+          12,
+          156,
+          15
+        ],
+        [
+          12,
+          21,
+          156,
+          61
+        ]
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-sector",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 3,
+      "seconds": 2.292,
+      "lines": [
+        {
+          "box": [
+            22,
+            22,
+            25,
+            26
+          ],
+          "text": "1"
+        },
+        {
+          "box": [
+            12,
+            29,
+            146,
+            60
+          ],
+          "text": "住匣服務"
+        }
+      ],
+      "layout": {
+        "annotated": 1,
+        "detected": 2,
+        "unmatchedReference": 0,
+        "splitReference": 1,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          16,
+          16,
+          138,
+          59
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          22,
+          22,
+          25,
+          26
+        ],
+        [
+          12,
+          29,
+          146,
+          60
+        ]
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-associations",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 18,
+      "seconds": 5.867,
+      "lines": [
+        {
+          "box": [
+            12,
+            15,
+            313,
+            101
+          ],
+          "text": "彩 盈 邱 屎 民 聊 禽\n\n彩 盈 邱 屎 民 聊 禽"
+        },
+        {
+          "box": [
+            12,
+            114,
+            313,
+            151
+          ],
+          "text": "藏境民聊宴"
+        },
+        {
+          "box": [
+            12,
+            164,
+            313,
+            201
+          ],
+          "text": "九胞庄团粥宴"
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 3,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 1
+      },
+      "referenceBoxes": [
+        [
+          18,
+          15,
+          306,
+          53
+        ],
+        [
+          24,
+          57,
+          305,
+          99
+        ],
+        [
+          28,
+          109,
+          207,
+          146
+        ],
+        [
+          37,
+          162,
+          231,
+          198
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          12,
+          15,
+          313,
+          101
+        ],
+        [
+          12,
+          114,
+          313,
+          151
+        ],
+        [
+          12,
+          164,
+          313,
+          201
+        ]
+      ]
+    },
+    {
+      "sample": "tamsiucheuk-titles",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 8,
+      "seconds": 5.368,
+      "lines": [
+        {
+          "box": [
+            12,
+            20,
+            155,
+            49
+          ],
+          "text": "韩重"
+        },
+        {
+          "box": [
+            12,
+            72,
+            155,
+            99
+          ],
+          "text": "纯 醉 垂"
+        },
+        {
+          "box": [
+            12,
+            120,
+            155,
+            149
+          ],
+          "text": "郭長"
+        },
+        {
+          "box": [
+            12,
+            166,
+            155,
+            198
+          ],
+          "text": "常我理事"
+        }
+      ],
+      "layout": {
+        "annotated": 4,
+        "detected": 4,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          19,
+          15,
+          104,
+          53
+        ],
+        [
+          24,
+          64,
+          104,
+          99
+        ],
+        [
+          27,
+          115,
+          90,
+          146
+        ],
+        [
+          30,
+          166,
+          146,
+          198
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          12,
+          20,
+          155,
+          49
+        ],
+        [
+          12,
+          72,
+          155,
+          99
+        ],
+        [
+          12,
+          120,
+          155,
+          149
+        ],
+        [
+          12,
+          166,
+          155,
+          198
+        ]
+      ]
+    },
+    {
+      "sample": "pangchisang-company-suffix",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 2,
+      "seconds": 0.971,
+      "lines": [
+        {
+          "box": [
+            12,
+            21,
+            188,
+            72
+          ],
+          "text": "设计有限公司"
+        }
+      ],
+      "layout": {
+        "annotated": 1,
+        "detected": 1,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          15,
+          13,
+          180,
+          77
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          12,
+          21,
+          188,
+          72
+        ]
+      ]
+    },
+    {
+      "sample": "pangchisang-sector",
+      "mode": "glm",
+      "variant": "webgpu",
+      "scale": 1.5,
+      "crop": "auto",
+      "edits": 2,
+      "seconds": 0.605,
+      "lines": [
+        {
+          "box": [
+            12,
+            25,
+            87,
+            65
+          ],
+          "text": "设计"
+        }
+      ],
+      "layout": {
+        "annotated": 1,
+        "detected": 1,
+        "unmatchedReference": 0,
+        "splitReference": 0,
+        "orphanDetected": 0,
+        "joinedDetected": 0
+      },
+      "referenceBoxes": [
+        [
+          15,
+          19,
+          83,
+          68
+        ]
+      ],
+      "detectedBoxes": [
+        [
+          12,
+          25,
+          87,
+          65
+        ]
+      ]
     }
-  ]
+  ],
+  "webgpuRerun": {
+    "browser": "159.0.8154.108",
+    "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
+    "source": "tests/handwriting-ablation.mjs --split holdout --models glm --variant webgpu --scales 1.5 --crops auto"
+  }
 }

@@ -14,7 +14,7 @@ for(const component of inventory.software){
 const policy=JSON.parse(await readFile(path.join(root,'scripts/bricks/distribution-exclusions.json'),'utf8'));
 for(const entry of policy.entries){
   try{await access(path.join(root,'lib',entry.path));}catch(error){if(error.code==='ENOENT')continue;throw error;}
-  throw Error('Unverified legacy asset still present in published PDF snapshot: '+entry.path);
+  throw Error('Excluded asset still present in published PDF snapshot: '+entry.path);
 }
 await access(path.join(root,inventory.html2canvasBuildEvidence.preservedBundleNotices));
-console.log(`PASS Bricks third-party notices: ${inventory.software.length} entries, ${notices} full license files; ${policy.entries.length} unverified unused assets excluded.`);
+console.log(`PASS Bricks third-party notices: ${inventory.software.length} entries, ${notices} full license files; ${policy.entries.length} unused assets excluded.`);

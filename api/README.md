@@ -199,7 +199,7 @@ API progress/errors default to English independently of the UI. `options.locale`
 
 ### GLM-OCR model file
 
-Pass the release ZIP as a browser `File` or `Blob`. The host verifies it in slices. Only this model attachment has a separate 1 GiB allowance. Source PDFs and all other attachments keep their ordinary limits. A compatible WebGPU browser and a high-performance computer with sufficient memory are required. `capabilities().webGpuApi` reports whether the API exists. An adapter is requested when the job starts. The download and recognition can take substantially longer than the small handwriting model.
+Pass the release ZIP as a browser `File` or `Blob`. The host verifies it in slices. Only this model attachment has a separate 1 GiB allowance. Source PDFs and all other attachments keep their ordinary limits. A fast computer with sufficient memory is recommended. GLM uses WebGPU where possible and can retry on CPU. `capabilities().webGpuApi` reports whether the API exists. In OCR and OCR workflow steps choose ocrDevice from auto, gpu or cpu. For translation choose backend with the same values. Automatic translation uses CPU. The gpu option requests hybrid inference with CPU fallback. Health checks do not enable external services. The download and recognition can take substantially longer than the small handwriting model.
 
 ```js
 await client.run({

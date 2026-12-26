@@ -216,6 +216,9 @@ export function initStudio() {
         select(group,'layout',w('layout'),step.layout,[['auto'],['block'],['line']],update('layout'));
       }else{
         const glm=step.ocrMode==='glm', key=glm?'glmPack':'handwritingPack';
+        const device=additionalSchemas.ocr.find(item=>item.name==='ocrDevice');
+        select(group,'ocrDevice',t(device.labelKey),step.ocrDevice||device.value,
+          device.items.map(({value,labelKey})=>[value,t(labelKey)]),update('ocrDevice'));
         const config=additionalSchemas.ocr.find(item=>item.name===key);
         if(glm)el(detail,'p','flow-caution',t(config.warningKey));
         const picker=el(detail,'label','flow-drop');

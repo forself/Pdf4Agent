@@ -1,10 +1,10 @@
 {
-  "browser": "158.0.8127.38",
+  "browser": "159.0.8154.108",
   "entry": "file:",
   "webRequests": [],
   "scriptErrors": [],
-  "variant": "grid84-final",
-  "workerSHA256": "11250b0e0f509748911a79801622680b3337d4c441d1e86a7994fbea705f4ef5",
+  "variant": "webgpu",
+  "workerSHA256": "21fb85582212a12adfbc54983c7ec144425efb442968506f218cade98cfae125",
   "pages": [
     {
       "sample": "hsuyauwai-occupation",

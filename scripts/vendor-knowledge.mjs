@@ -52,10 +52,10 @@ if (!verify) {
 }
 const pin=JSON.parse(await read(root,manifest));
 assert.equal(pin.source,source);
-assert.equal(pin.version,'1.4.1');
+assert.equal(pin.version,'1.5.0');
 assert.match(pin.commit,/^[a-f0-9]{40}$/);
 assert.equal(sha(await read(root,'../portable/pdfjs.js')),pin.sharedPDF);
-for(const f of ['models/SNAPSHOT.json','models/catalog.js','models/manager.js','models/panel.js','models/panel.css',
+for(const f of ['models/SNAPSHOT.json','models/catalog.js','models/manager.js','models/semantic-accelerator.js','models/qwen-accelerator.js','models/panel.js','models/panel.css',
  'models/bridge.html','models/bridge.js','models/providers.js','models/connection.js','models/connection.css','models/relay.mjs','models/CONNECT.md',
  'models/LICENSE','models/THIRD_PARTY_NOTICES.md','models/model-notices/README.md','models/retrieval.js','model.js','models/model-notices/Qwen-original.md','models/model-notices/sources.json','knowledge.js','index.html','app.js','app.css','vendor/bricks.js','LICENSE','THIRD_PARTY_NOTICES.md'])
   assert.ok(pin.entries[f],f);

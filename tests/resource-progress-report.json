@@ -1,6 +1,6 @@
 {
   "suite": "resource-loading-progress",
-  "version": "1.31.0",
+  "version": "1.32.0",
   "cases": [
     {
       "protocol": "http:",
@@ -40,7 +40,7 @@
         },
         {
           "phase": "export",
-          "label": "Writing the searchable PDF…",
+          "label": "CPU · Writing the searchable PDF…",
           "kind": "indeterminate"
         }
       ],
@@ -97,12 +97,12 @@
         },
         {
           "phase": "font",
-          "label": "Loading the text-layer font…",
+          "label": "WebGPU · Loading the text-layer font…",
           "kind": "indeterminate"
         },
         {
           "phase": "export",
-          "label": "Writing the searchable PDF…",
+          "label": "WebGPU · Writing the searchable PDF…",
           "kind": "indeterminate"
         }
       ],
@@ -174,7 +174,7 @@
         },
         {
           "phase": "export",
-          "label": "正在寫入可搜尋的 PDF…",
+          "label": "CPU · 正在寫入可搜尋的 PDF…",
           "kind": "indeterminate"
         }
       ],
@@ -236,12 +236,12 @@
         },
         {
           "phase": "font",
-          "label": "正在載入文字層字型…",
+          "label": "WebGPU · 正在載入文字層字型…",
           "kind": "indeterminate"
         },
         {
           "phase": "export",
-          "label": "正在寫入可搜尋的 PDF…",
+          "label": "WebGPU · 正在寫入可搜尋的 PDF…",
           "kind": "indeterminate"
         }
       ],
@@ -313,7 +313,7 @@
         },
         {
           "phase": "export",
-          "label": "検索可能な PDF を書き出し中…",
+          "label": "CPU · 検索可能な PDF を書き出し中…",
           "kind": "indeterminate"
         }
       ],
@@ -375,12 +375,12 @@
         },
         {
           "phase": "font",
-          "label": "テキストレイヤーのフォントを読み込み中…",
+          "label": "WebGPU · テキストレイヤーのフォントを読み込み中…",
           "kind": "indeterminate"
         },
         {
           "phase": "export",
-          "label": "検索可能な PDF を書き出し中…",
+          "label": "WebGPU · 検索可能な PDF を書き出し中…",
           "kind": "indeterminate"
         }
       ],
@@ -457,7 +457,7 @@
     "afterSplit": 17,
     "usedToolOffline": true,
     "explicit": true,
-    "items": 1260,
+    "items": 1275,
     "intermediate": true,
     "offlineReload": true,
     "pass": true

@@ -10,6 +10,7 @@
     get url() { return current().url; },
     get sha256() { return current().sha256; },
     get ready() { return !!models.active('llm'); },
+    get backend() { return models.backend('llm'); },
     load(file,options) { return models.load(file,{...options,kind:'llm'}); },
     generate(payload,options) { return models.generate(payload,options); },
     unload() { models.unload('llm'); }

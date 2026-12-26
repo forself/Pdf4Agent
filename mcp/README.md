@@ -127,9 +127,9 @@ Omitting `scale` selects 216 dpi (3×) for PP and 108 dpi (1.5×) for print or G
 }
 ```
 
-GLM-OCR 可改用 `"ocrMode": "glm"` 與 `"glmPack": {"path": "Pdf4Agent-glm-ocr.zip"}`。請先將該版獨立 ZIP 存入工作目錄。MCP 以串流將已開啟的檔案複製到專用的瀏覽器暫存目錄，透過本機瀏覽器的選檔介面讀取，完成或取消後清除。模型有獨立的 1 GiB 上限，工作磁碟須預留一份 ZIP 的暫存空間。GLM-OCR 要求支援 WebGPU 的高效能電腦，下載和每頁辨識時間可能大幅增加。請核對原稿的連筆字及繁簡字。
+GLM-OCR 可改用 `"ocrMode": "glm"` 與 `"glmPack": {"path": "Pdf4Agent-glm-ocr.zip"}`。請先將該版獨立 ZIP 存入工作目錄。MCP 以串流將已開啟的檔案複製到專用的瀏覽器暫存目錄，透過本機瀏覽器的選檔介面讀取，完成或取消後清除。模型有獨立的 1 GiB 上限，工作磁碟須預留一份 ZIP 的暫存空間。GLM-OCR 優先使用 WebGPU。OCR 及其工作流程步驟用 ocrDevice 選擇 auto、gpu、cpu。翻譯用 backend 選擇相同的三項模式。GPU 失敗時改用 CPU，下載和每頁辨識時間可能大幅增加。請核對原稿的連筆字及繁簡字。
 
-For GLM-OCR, pass `ocrMode: "glm"` and `glmPack: {path: "Pdf4Agent-glm-ocr.zip"}`. Allow temporary disk space for one copy of the model pack. Its dedicated 1 GiB limit leaves the document limits unchanged. GLM needs WebGPU and a high-performance computer with sufficient memory. Allow substantially more time for the download and recognition. For long documents, configure the MCP server's `--timeout` in milliseconds.
+For GLM-OCR, pass `ocrMode: "glm"` and `glmPack: {path: "Pdf4Agent-glm-ocr.zip"}`. Allow temporary disk space for one copy of the model pack. Its dedicated 1 GiB limit leaves the document limits unchanged. GLM prefers WebGPU and can retry on CPU. OCR accepts ocrDevice and translation accepts backend (auto, gpu, cpu). Use a fast computer with sufficient memory. Allow substantially more time for the download and recognition. For long documents, configure the MCP server's `--timeout` in milliseconds.
 
 For horizontal handwriting, put the matching release’s model ZIP inside the workspace and pass its relative path as shown above. This mode runs offline. Review the text for cursive and similar characters. Printed OCR is the default and uses the bundled language models.
 

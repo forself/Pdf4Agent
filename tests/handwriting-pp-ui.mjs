@@ -270,6 +270,7 @@ for (const arm of ['before','after']) {
   const runtimeSHA256 = {};
   const resources = ['index.html','portable/app.js','portable/pdfjs.js','portable/font.js','js/handwriting-worker.js','js/pdf-handwriting.js','js/pdf-ocr.js'];
   if (scripts.includes('ocr-runtime.js')) resources.push('js/ocr-runtime.js');
+  if (scripts.includes('ocr-accelerator.js')) resources.push('js/ocr-accelerator.js');
   if (scripts.includes('handwriting-preprocess.js')) resources.push('js/handwriting-preprocess.js');
   if (correction) resources.push('js/handwriting-correction.js','js/handwriting-correction-data.js');
   for (const resource of resources) {

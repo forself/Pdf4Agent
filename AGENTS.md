@@ -32,7 +32,7 @@ Use workspace-relative paths. The tool returns the paths of newly created files.
 
 For PP handwriting, the default `options.smartCorrection` is `true`. Set it to `false` when preserving raw recognition or processing Simplified Chinese. To compare results, run OCR twice on the original scan and use `extract-text` on each output. Verify proper nouns before relying on corrections.
 
-For horizontal handwriting, pass `ocrMode: "handwriting"` with `handwritingPack` to use PP-OCRv6, the default handwriting model. At its default `scale: 3`, PP deskews and removes thin table rules. Set `scale: 1.5` for the faster 108 dpi path. To select GLM-OCR, pass `ocrMode: "glm"` with `glmPack`. The GLM download is about 740 MiB and needs a WebGPU-capable computer. Supply the ZIP as a local File/Blob in the browser API or a workspace-relative file in MCP. Allow extra time for verification, model loading and recognition. [Browser API example](api/README.md) · [MCP example](mcp/README.md)
+For horizontal handwriting, pass `ocrMode: "handwriting"` with `handwritingPack` to use PP-OCRv6, the default handwriting model. At its default `scale: 3`, PP deskews and removes thin table rules. Set `scale: 1.5` for the faster 108 dpi path. To select GLM-OCR, pass `ocrMode: "glm"` with `glmPack`. The GLM download is about 740 MiB and works best with WebGPU. The ocrDevice option accepts auto, gpu or cpu, including in workflows. For translation use backend with the same values. WebGPU failure falls back to CPU. Supply the ZIP as a local File/Blob in the browser API or a workspace-relative file in MCP. Allow extra time for verification, model loading and recognition. [Browser API example](api/README.md) · [MCP example](mcp/README.md)
 
 ## Scanning photos
 

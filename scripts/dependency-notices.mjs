@@ -26,11 +26,20 @@ const modelSnapshot='knowledge/models/SNAPSHOT.json';
 async function verifyModelNotices(read) {
   const sha=data=>createHash('sha256').update(data).digest('hex');
   const source=await read(modelSnapshot);
-  if (sha(source)!=='d34d75498292989a8160f7e3ff023b9dd31cb472a99a482694d15c211add6494') throw Error('Review the Model4Agent snapshot');
+  if (sha(source)!=='feb730606666da7feae051c590a3b29046e2eb29466fdd5cb7a788c1ecf30382') throw Error('Review the Model4Agent snapshot');
   const pin=JSON.parse(source);
-  if (pin.version!=='1.2.0'||pin.source!=='https://github.com/forself/Model4Agent'||!/^([a-f0-9]{40})$/.test(pin.commit))
+  if (pin.version!=='1.7.0'||pin.source!=='https://github.com/forself/Model4Agent'||!/^([a-f0-9]{40})$/.test(pin.commit))
     throw Error('Invalid Model4Agent origin');
   const required=[modelSnapshot];
+  const indexText=(await read('THIRD_PARTY_NOTICES.md')).toString('utf8');
+  for(const [path,digest] of Object.entries({
+    'licenses/Bricks4Agent-MIT.txt':'aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f',
+    'knowledge/licenses/Apache-2.0.txt':'58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd',
+    'licenses/model4agent-engine-notices.md':'a631b1d4ac4a5a71b84e5107b5aa3637eb410b7a2329d01c09d7d37cabb46737'
+  })){
+    if(sha(await read(path))!==digest || !indexText.includes(']('+path+')'))throw Error('Invalid local inference notice '+path);
+    required.push(path);
+  }
   for (const [name,digest] of Object.entries(pin.entries)){
     const file='knowledge/models/'+name;
     if (sha(await read(file))!==digest) throw Error('Model4Agent asset differs: '+file);

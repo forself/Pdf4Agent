@@ -1,6 +1,6 @@
 {
-  "version": "1.31.0",
-  "baselineSHA256": "5c1ca941c55f5b672d8c0b5ee6d23eb73567a6f6296cc01eb3a549dce6117c59",
+  "version": "1.32.0",
+  "baselineSHA256": "29925ed594f119df59eda66245bd6b257d1713d2775790d9b5583da251550ea3",
   "cases": [
     {
       "channel": "chrome",
@@ -22,8 +22,8 @@
       ],
       "external": [],
       "errors": [],
-      "hostedFiles": 565,
-      "localFiles": 585,
+      "hostedFiles": 568,
+      "localFiles": 588,
       "pass": true
     },
     {
@@ -46,8 +46,8 @@
       ],
       "external": [],
       "errors": [],
-      "hostedFiles": 565,
-      "localFiles": 585,
+      "hostedFiles": 568,
+      "localFiles": 588,
       "pass": true
     }
   ],

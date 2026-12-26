@@ -108,6 +108,9 @@
           progress?.(0.97, 'font', 'font');
           font = await global.PDFTools.fontFor(output, '繁體中文');
           charset = new Set(font.getCharacterSet());
+          // Type 3 fallback can leave a CJK subset with no glyphs at all.
+          // Keep a valid font subset without adding text to the page.
+          font.encodeText('中');
         }
         addText(output.getPage(i), font, charset, lines, page.scaleX, page.scaleY, page.height, page.matrix);
       }
@@ -147,7 +150,9 @@
     const stop = () => renderTask?.cancel();
     signal?.addEventListener('abort', stop, {once:true});
     try {
-      session = await runtime.handwriting({pack, mode, signal, resourceProgress, smartCorrection, personalTerms});
+      session = await runtime.handwriting({pack, mode, pageCount:dimensions.length,
+          documentPixels:dimensions.reduce((sum, p) => sum + Math.ceil(p.width*scale)*Math.ceil(p.height*scale), 0),
+          signal, resourceProgress, smartCorrection, personalTerms});
       signal?.throwIfAborted();
       const output = await global.PDFLib.PDFDocument.create(), pages = [];
       for (let i = 0; i < dimensions.length; i++) {

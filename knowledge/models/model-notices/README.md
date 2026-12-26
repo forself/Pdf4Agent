@@ -1,6 +1,8 @@
-# Model4Agent 1.0 · 離線包與授權 / Offline packs and licensing
+# Model4Agent · 離線包與授權 / Offline packs and licensing
 
 ## 繁體中文
+
+本機 Qwen 加速器 qwen-accelerator.js 修改 Wllama 4.1.0（MIT）工作執行緒以啟用 GPU 分層、確認實際運算並支援 CPU 回退。模型包內的 Wllama 與 llama.cpp 二進位檔不變。語意加速器 semantic-accelerator.js 整合 Microsoft ONNX Runtime Web 1.31.1（MIT）、原版 asyncify WASM 及 Hugging Face Tokenizers 0.3.0（Apache-2.0），移除未使用的 BPE、優先佇列和 LRU。程式內的 model-notices 目錄保存原始通知與授權全文，含 wllama-MIT.txt、llama.cpp.txt、ort-MIT.txt、ort-ThirdPartyNotices.txt、tokenizers.txt、Apache-2.0.txt、unicode.txt 與 esbuild-MIT.txt。各選配模型權重均未修改。
 
 在 Model4Agent 的模型管理中心或 Knowledge4Agent、Pdf4Agent 的文件問答中，選取下載的完整 ZIP。請勿解壓模型、替換內部檔案或將舊包重新壓縮。每個包有自己的 manifest.json，內含上游版本與雜湊。重新散布請保留原始授權、著作權及免責聲明。此目錄彙整所有選配模型的通知。各包只包含一個模型，適用的授權依其內容而定。
 
@@ -9,6 +11,8 @@
 - 原始程式採 MIT，第三方軟體與權重仍各依其授權。工具鏈、相依元件及原始碼出處見 sources.json、origins.json。標示之記憶體為建議預留量，實際用量依環境而異。模型可能誤判，使用結果前請核對原文。
 
 ## English
+
+The local Qwen accelerator (qwen-accelerator.js) adapts Wllama 4.1.0 (MIT) to enable GPU layers, verify dispatch and retry on CPU. Original Wllama and llama.cpp binaries remain in the model packs. The semantic accelerator (semantic-accelerator.js) bundles Microsoft ONNX Runtime Web 1.31.1 (MIT), its unmodified asyncify WASM, and Hugging Face Tokenizers 0.3.0 (Apache-2.0) without the unused BPE model, priority queue and LRU. The application includes the full upstream notices and licenses in model-notices, including wllama-MIT.txt, llama.cpp.txt, ort-MIT.txt, ort-ThirdPartyNotices.txt, tokenizers.txt, Apache-2.0.txt, unicode.txt and esbuild-MIT.txt. The optional model weights are unchanged.
 
 Select the intact ZIP locally in Model4Agent or in the Knowledge4Agent or Pdf4Agent Q&A panel. Do not unpack or repack it. Each pack has one model identified by its manifest. Keep copyright notices, licenses and disclaimers when redistributing. This directory covers all optional models, including some notices supplied for completeness.
 

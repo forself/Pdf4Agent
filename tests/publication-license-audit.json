@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "auditedAt": "2026-12-23T19:16:36.835Z",
+  "auditedAt": "2026-12-26T17:44:29.462Z",
   "passed": true,
   "scope": "Current publication candidates from Git, or a safe local traversal of a standalone extraction with the shipped ignores, plus complete vendored runtime and notices. Ignored private development folders are not publication inputs. No source repository is modified, staged, committed or pushed by this script.",
   "candidateSource": "git",
   "counts": {
-    "files": 1733,
-    "textFiles": 1450,
-    "bytes": 153577152,
+    "files": 1751,
+    "textFiles": 1468,
+    "bytes": 173074084,
     "excludedUnverifiedAssets": 112,
     "excludedOfficeNativeAssets": 4
   },
@@ -15,12 +15,12 @@
     {
       "name": "verify-licenses.mjs",
       "passed": true,
-      "detail": "PASS three fontkit CFF fixes 193798c160f3fbf490d23002775c309c647464ec99eeb35abb97e4c0bfdda8da (verified offline without node_modules)\nPASS Bricks third-party notices: 8 entries, 8 full license files; 112 unverified unused assets excluded.\nVerified handwriting pack upstream notices and zh-TW / English guides.\nPASS bilingual GLM-OCR licenses, original declarations, runtime notices and corresponding-source manifest.\nVerified UVDoc model pin, upstream licenses and bilingual notices.\nVerified offline translator source list, browser pins and bilingual notices.\nPASS 280 license/notice/metadata files; full text present, SHA-256 matches, IJG acknowledgement present."
+      "detail": "PASS three fontkit CFF fixes 193798c160f3fbf490d23002775c309c647464ec99eeb35abb97e4c0bfdda8da (verified offline without node_modules)\nPASS Bricks third-party notices: 8 entries, 8 full license files; 112 unused assets excluded.\nVerified handwriting pack upstream notices and zh-TW / English guides.\nPASS bilingual GLM-OCR licenses, original declarations, runtime notices and corresponding-source manifest.\nVerified UVDoc model pin, upstream licenses and bilingual notices.\nVerified offline translator source list, browser pins and bilingual notices.\nPASS 292 license/notice/metadata files; full text present, SHA-256 matches, IJG acknowledgement present."
     },
     {
       "name": "vendor-bricks.mjs",
       "passed": true,
-      "detail": "PASS Bricks4Agent snapshot: 767 files, 5.6 MB; base commit 0420b3d591e5db1d57f0452f74f56726f21326d0; local patches 0; excluded assets 112"
+      "detail": "PASS Bricks4Agent snapshot: 767 files, 5.6 MB; base commit 4bedb0b9cd8443a9666b8565d7e87f34af1d1be8; local patches 0; excluded assets 112"
     },
     {
       "name": "vendor-office-full.mjs",
@@ -35,7 +35,7 @@
     {
       "name": "public-file-and-privacy-scan",
       "passed": true,
-      "detail": "1733 publication candidates (git), 1450 text files; exact excluded hashes, native Office files, private development files, common credential formats and private account paths checked. Only path/line/category are emitted on failure. This is a defined-pattern audit, not proof that arbitrary credentials or copyright issues cannot exist."
+      "detail": "1751 publication candidates (git), 1468 text files; exact excluded hashes, native Office files, private development files, common credential formats and private account paths checked. Only path/line/category are emitted on failure. This is a defined-pattern audit, not proof that arbitrary credentials or copyright issues cannot exist."
     },
     {
       "name": "original-project-MIT-with-exceptions",
@@ -45,8 +45,8 @@
   ],
   "findings": [],
   "limitations": [
-    "MIT grant for included original Bricks4Agent code relies on the project owner's explicit ownership and licensing instruction. The pinned upstream tree itself has no root LICENSE; this audit does not assert ownership of every upstream contribution.",
-    "Unknown-source legacy map/icon assets are excluded, not licensed. Unused map components reference external providers; no map datasets are distributed and provider service/data terms are not covered by MIT.",
+    "The original Bricks4Agent sources retain the MIT license from the pinned upstream tree. Third-party notices apply separately.",
+    "Unused map and icon assets are excluded. Unused map components reference external providers; no map datasets are distributed and provider service/data terms are not covered by MIT.",
     "Exact Qt build/relinking provenance for the optional native Office runtime is unresolved. Native redistribution is not approved. User-initiated verified direct provider downloads are separate from this Git/ZIP distribution.",
     "Native QPDF/OCR provenance is based on published package bytes and upstream build/submodule evidence; reproducible native builds were not independently established.",
     "Generated fixtures contain original synthetic data. Public fixture passwords are test values, not user secrets. Upstream copyright contacts are intentionally retained.",

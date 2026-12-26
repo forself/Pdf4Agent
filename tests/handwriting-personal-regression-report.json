@@ -1,40 +1,42 @@
 {
   "method": "Independent fresh offline browser launches in alternating paired order. Times run from OCR button click until both the first nonempty visible text preview and the downloadable PDF are ready; includes model ZIP verification, runtime/model initialization, all-page processing and PDF generation. Excludes app/scan opening, manual file selection, saving to disk and independent reader checks. OS file cache is not cleared.",
-  "channel": "msedge",
+  "channel": "chrome",
   "cpu": "AMD Ryzen Threadripper PRO 3995WX 64-Cores",
   "modelPackSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
   "corpusSHA256": "edbd05b174e53a3231fc06aacb06dcb4acf68c1b72468b5bce4c74db09cb268f",
   "inputSHA256": "c02da9ad60b534778868217bab2c722e997ba92f5de804994c62a73e99ee7211",
   "versions": {
     "before": {
-      "version": "1.31.0",
-      "allJsDirectorySHA256": "02e8c3b12e379c78559d8550899a98ed29b92ad479f0ae68337ff20bffa121f1",
+      "version": "1.32.0",
+      "allJsDirectorySHA256": "1e8da0a2f6c0ab5fd1a4010a84a5cbe3380672e07f310bd25e3c5ea04c8a1fbd",
       "runtimeSHA256": {
-        "index.html": "e71606b0e336b5bd86d366d67306a113f7e2a18237aad3efd8d498d9c7631f5f",
-        "portable/app.js": "3d4f0cec599189316209b71ad242560d5cff4b42ca62a448acde54aabd594680",
+        "index.html": "fa8c454b3e6a26ce00646f4b7213fb0a0ecf132254ce158df4ec823d81e320ba",
+        "portable/app.js": "34af4fb2503b70b60dcc7ccdc2645377bd0ca349c5962f2a080bc333b387cf52",
         "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
         "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
-        "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
-        "js/pdf-handwriting.js": "9c22e4f4c278800f994693836f9d0f7b05ffa3af293888585fb4c3a593b0980e",
-        "js/pdf-ocr.js": "3b418588503829b22545d2c2f04b888515884285a5dcd373af78fa2b2cc94897",
-        "js/ocr-runtime.js": "84860bd8b92b61c1e985a07b82fd5fb20bcb555639842d88d6c0178ac8f0d947",
+        "js/handwriting-worker.js": "b6983bf8106f62add21bd3952a8a258b591a3fec2ddfd9742a992c9ff9c4ba4f",
+        "js/pdf-handwriting.js": "78301faf3ad65b96635320ec58b17fdde9e384cd562f9af7b1ff632512691825",
+        "js/pdf-ocr.js": "726a838711411719e8fc8d9fa3f75f1ad756c4546ba5e559d734ff27622b8bb9",
+        "js/ocr-runtime.js": "73d33d722d18fc5c974825b2c6b3bc86d11e9e8b5b590af425e7751e545fc2d3",
+        "js/ocr-accelerator.js": "d78a208e3a3a7868e16132bffc591795cf3feb487c43aea4fb53a7b6c089dac7",
         "js/handwriting-preprocess.js": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76",
         "js/handwriting-correction.js": "f0a6da2cc0beb9dcdab77369e13f2a50fa6afe75d1984ace75b84b8342e96bd2",
         "js/handwriting-correction-data.js": "8587d8d4da9438c64b7da503b47b4affdbb1006ae417f9a31b6ddcf31b8428ea"
       }
     },
     "after": {
-      "version": "1.31.0",
-      "allJsDirectorySHA256": "02e8c3b12e379c78559d8550899a98ed29b92ad479f0ae68337ff20bffa121f1",
+      "version": "1.32.0",
+      "allJsDirectorySHA256": "1e8da0a2f6c0ab5fd1a4010a84a5cbe3380672e07f310bd25e3c5ea04c8a1fbd",
       "runtimeSHA256": {
-        "index.html": "e71606b0e336b5bd86d366d67306a113f7e2a18237aad3efd8d498d9c7631f5f",
-        "portable/app.js": "3d4f0cec599189316209b71ad242560d5cff4b42ca62a448acde54aabd594680",
+        "index.html": "fa8c454b3e6a26ce00646f4b7213fb0a0ecf132254ce158df4ec823d81e320ba",
+        "portable/app.js": "34af4fb2503b70b60dcc7ccdc2645377bd0ca349c5962f2a080bc333b387cf52",
         "portable/pdfjs.js": "9d6bc190d2a458fad487a7da46b69b862b763ae750134c7c05a2cff1de6e3863",
         "portable/font.js": "442c875a521340b6c28962133ac4f78b75ad97af6450265f0fec9baee992beb8",
-        "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
-        "js/pdf-handwriting.js": "9c22e4f4c278800f994693836f9d0f7b05ffa3af293888585fb4c3a593b0980e",
-        "js/pdf-ocr.js": "3b418588503829b22545d2c2f04b888515884285a5dcd373af78fa2b2cc94897",
-        "js/ocr-runtime.js": "84860bd8b92b61c1e985a07b82fd5fb20bcb555639842d88d6c0178ac8f0d947",
+        "js/handwriting-worker.js": "b6983bf8106f62add21bd3952a8a258b591a3fec2ddfd9742a992c9ff9c4ba4f",
+        "js/pdf-handwriting.js": "78301faf3ad65b96635320ec58b17fdde9e384cd562f9af7b1ff632512691825",
+        "js/pdf-ocr.js": "726a838711411719e8fc8d9fa3f75f1ad756c4546ba5e559d734ff27622b8bb9",
+        "js/ocr-runtime.js": "73d33d722d18fc5c974825b2c6b3bc86d11e9e8b5b590af425e7751e545fc2d3",
+        "js/ocr-accelerator.js": "d78a208e3a3a7868e16132bffc591795cf3feb487c43aea4fb53a7b6c089dac7",
         "js/handwriting-preprocess.js": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76",
         "js/handwriting-correction.js": "f0a6da2cc0beb9dcdab77369e13f2a50fa6afe75d1984ace75b84b8342e96bd2",
         "js/handwriting-correction-data.js": "8587d8d4da9438c64b7da503b47b4affdbb1006ae417f9a31b6ddcf31b8428ea"
@@ -271,47 +273,47 @@
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 4.883,
+      "seconds": 6.697,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.436,
+      "seconds": 7.606,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 6.036,
+      "seconds": 6.618,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 5.35,
+      "seconds": 6.459,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "before",
       "scale": "3",
-      "seconds": 5.977,
+      "seconds": 6.796,
       "webRequests": [],
       "pageErrors": []
     },
     {
       "arm": "after",
       "scale": "3",
-      "seconds": 5.521,
+      "seconds": 7.775,
       "webRequests": [],
       "pageErrors": []
     }
   ],
-  "browser": "159.0.4402.55",
+  "browser": "159.0.8154.108",
   "treatment": "both",
   "review": {
     "individualRevert": true,
@@ -331,7 +333,7 @@
       "cer": 0.19753086419753085,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 5.35
+      "medianSeconds": 6.697
     },
     "after": {
       "errors": 4,
@@ -339,7 +341,7 @@
       "cer": 0.04938271604938271,
       "coveredRows": 17,
       "referenceRows": 17,
-      "medianSeconds": 5.521
+      "medianSeconds": 7.606
     }
   },
   "pass": true

@@ -97,7 +97,7 @@ async function exercise(browser,site,offline){
     await press('#translateOpen');
     await at('#translationDialog[open]').waitFor();
     const dialog=await auditBricks(page,'translation controls');
-    for(const [type,count] of Object.entries({Dropdown:2,Checkbox:offline?4:5,TextArea:2,FileInput:4,Disclosure:2,Progress:1,Slider:1})){
+    for(const [type,count] of Object.entries({Dropdown:3,Checkbox:offline?4:5,TextArea:2,FileInput:4,Disclosure:2,Progress:1,Slider:1})){
       assert.ok(dialog.types[type]>0,type);
       assert.equal(await at('#translationDialog [data-bricks-mounted="'+type+'"]').count(),count,type);
     }
@@ -107,6 +107,13 @@ async function exercise(browser,site,offline){
     if(offline)assert.equal(await at('#mtDownload').getAttribute('href'),null);
     await check();
 
+    assert.ok(await at('#mtComputeSelect').isVisible());
+    const processor=async value=>{
+      await press('#mtComputeSelect');
+      await press('#mtCompute [role="option"][data-value="'+value+'"]');
+      assert.equal(await at('#mtComputeHint').isVisible(),value==='gpu');
+    };
+    await processor('gpu');await processor('cpu');await processor('auto');
     await source.fill(samples['zh-Hant']);
     await action('run');await ready(true);
     await choose('select',{name:'broken.zip',mimeType:'application/zip',buffer:Buffer.from('PK incomplete')});
@@ -128,6 +135,7 @@ async function exercise(browser,site,offline){
 
     await run();
     assert.match(await result.inputValue(),expected.en);
+    assert.match(await at('#mtActual').textContent(),/CPU/);
     assert.equal((await result.inputValue()).split('\n').length,30);
     await action('reset');
     assert.equal(await source.inputValue(),'');

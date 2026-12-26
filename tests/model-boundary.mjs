@@ -10,6 +10,9 @@ await verifyModelBoundaries(read);
 const changed=new Map([
   ['scripts/model4agent.json',/share a single Model4Agent/],
   ['knowledge/models/retrieval.js',/Unverified Model4Agent retrieval/],
+  ['knowledge/models/qwen-accelerator.js',/Invalid local inference resource/],
+  ['knowledge/models/semantic-accelerator.js',/Invalid local inference resource/],
+  ['js/ocr-accelerator.js',/Invalid document engine/],
   ['js/ocr-runtime.js',/Invalid document engine/],
   ['js/translation-engine.js',/Invalid document engine/],
   ['scripts/translation-pack.mjs',/Invalid document engine/]

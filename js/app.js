@@ -731,7 +731,7 @@ async function renderCandidatePage() {
       state.pageIndex = pageIndex;
       state.rendered = { resultIndex: state.outputIndex, pageIndex, pageCount, text };
       showPageNumber(pageIndex, pageCount);
-      previewStatus(state.operationController?.signal.aborted ? 'cancelled' : 'ocrPreviewHint');
+      previewStatus(state.operationController?.signal.aborted ? 'cancelled' : result.ocrProcessor ? 'ocrDeviceResult' : 'ocrPreviewHint', {device:result.ocrProcessor});
       return true;
     }
     if (officeExport) {

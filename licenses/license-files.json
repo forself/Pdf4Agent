@@ -8,8 +8,8 @@
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
-      "bytes": 19204,
-      "sha256": "c83d974d5f8cd328d77f6b1583263489dc9ad946c5c6aae3be4ba5e4468cfcbb"
+      "bytes": 20131,
+      "sha256": "7fd0a43c4fcb462a7329dd46e00cf9200f4b2271ef3f40e03bf3d1bb367d68ed"
     },
     {
       "path": "fonts/OFL.txt",
@@ -28,8 +28,18 @@
     },
     {
       "path": "knowledge/THIRD_PARTY_NOTICES.md",
-      "bytes": 6264,
-      "sha256": "7ebad9969f63867d0183089fb07a7e25d3ce5ab31a128d5b5e749d89043072dc"
+      "bytes": 8594,
+      "sha256": "711cb438ae7e369e34bfc5ebd9f2bb35911b92c0dbc4fa5bdfad36a40c31e44a"
+    },
+    {
+      "path": "knowledge/licenses/Apache-2.0.txt",
+      "bytes": 11357,
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+    },
+    {
+      "path": "knowledge/licenses/Bricks4Agent-MIT.txt",
+      "bytes": 1082,
+      "sha256": "aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f"
     },
     {
       "path": "knowledge/licenses/Pdf4Agent-MIT.txt",
@@ -108,13 +118,23 @@
     },
     {
       "path": "knowledge/models/SNAPSHOT.json",
-      "bytes": 4788,
-      "sha256": "d34d75498292989a8160f7e3ff023b9dd31cb472a99a482694d15c211add6494"
+      "bytes": 5829,
+      "sha256": "feb730606666da7feae051c590a3b29046e2eb29466fdd5cb7a788c1ecf30382"
     },
     {
       "path": "knowledge/models/THIRD_PARTY_NOTICES.md",
-      "bytes": 3942,
-      "sha256": "9ff0782975405fcf8e97f6f84ec29cd04744b66bfc84840ae9834e5a03acc90e"
+      "bytes": 8395,
+      "sha256": "efa988346bc4da1d7974062e3259038315670787ffa2b29582d63344ddf1d814"
+    },
+    {
+      "path": "knowledge/models/licenses/Apache-2.0.txt",
+      "bytes": 11357,
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+    },
+    {
+      "path": "knowledge/models/licenses/Bricks4Agent-MIT.txt",
+      "bytes": 1082,
+      "sha256": "aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f"
     },
     {
       "path": "knowledge/models/model-notices/Apache-2.0.txt",
@@ -148,8 +168,8 @@
     },
     {
       "path": "knowledge/models/model-notices/README.md",
-      "bytes": 4068,
-      "sha256": "8b4c8c3cda29b4f261c085f4ab34cee4d0b9350003d29b20a556800d4933a985"
+      "bytes": 5436,
+      "sha256": "eb9229e1d281356dc746ddca0e884bba5b4cac34225a20111dd2090f5e8a4683"
     },
     {
       "path": "knowledge/models/model-notices/detect-browser.txt",
@@ -272,6 +292,41 @@
       "sha256": "5866e3bd7e3cbd3f7c8bea6efd8a1e7fa7cc8de68c30f428aff7c6584a0fb720"
     },
     {
+      "path": "knowledge/models/vision/NOTICES.md",
+      "bytes": 9840,
+      "sha256": "bd8cac2844336d2cf88b9f9fbd0859d65ec36a6b14f7fad720ba8dd0ece5b8db"
+    },
+    {
+      "path": "knowledge/models/vision/licenses/BiRefNet-MIT.txt",
+      "bytes": 1066,
+      "sha256": "92a7089e0915fc32bc40067560b398f1e6a7a5958abd7d04eda393629a5acefb"
+    },
+    {
+      "path": "knowledge/models/vision/licenses/PaddleSeg-Apache-2.0.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "knowledge/models/vision/licenses/nunif-MIT.txt",
+      "bytes": 1105,
+      "sha256": "813687b749276fce3ef04b0f1948298967cf333c67a214d8754127d07c412b58"
+    },
+    {
+      "path": "knowledge/models/vision/licenses/ppmatting-Apache-2.0.txt",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "path": "knowledge/models/vision/licenses/rembg-MIT.txt",
+      "bytes": 1069,
+      "sha256": "90a3215072968fd304669c5389f04f1274a587abdd0507d99dead0f5511f8999"
+    },
+    {
+      "path": "licenses/Bricks4Agent-MIT.txt",
+      "bytes": 1082,
+      "sha256": "aeb99d0202f977fd7d00f3cb409ca008b5108bad60ff1133b319b212a3fd422f"
+    },
+    {
       "path": "licenses/DEPENDENCY-NOTICES.en.md",
       "bytes": 5069,
       "sha256": "9dba45278f43837148008cdde08fbcc24ba88dfac0a8abdb7d04e3c3a9a3c272"
@@ -283,13 +338,13 @@
     },
     {
       "path": "licenses/PROJECT-LICENSE-SCOPE.md",
-      "bytes": 2385,
-      "sha256": "ff5959721e0e41beb9d7d405fef764541d61bd4b6d9a1d9093e00c3d054ac0f6"
+      "bytes": 2275,
+      "sha256": "9b44046473c2ac2a65ed1b3d863494e302f8e6ed81750afdf1cfc631a63c2cff"
     },
     {
       "path": "licenses/PUBLICATION-AUDIT.md",
-      "bytes": 9140,
-      "sha256": "aa116140883b1fa25d37e450f9a9e473602273ebcf186de213096c7d06c57301"
+      "bytes": 8954,
+      "sha256": "8d3987856a0cb94b9f68ccba75edd2db92bc280d0b1aa114a58ec4ae0ad9b9d5"
     },
     {
       "path": "licenses/bricks-third-party.json",
@@ -540,6 +595,11 @@
       "path": "licenses/handwriting-pack/nlohmann-json-MIT.txt",
       "bytes": 1076,
       "sha256": "86b998c792894ccb911a1cb7994f7a9652894e7a094c0b5e45be2f553f45cf14"
+    },
+    {
+      "path": "licenses/model4agent-engine-notices.md",
+      "bytes": 5198,
+      "sha256": "a631b1d4ac4a5a71b84e5107b5aa3637eb410b7a2329d01c09d7d37cabb46737"
     },
     {
       "path": "licenses/ocr.json",

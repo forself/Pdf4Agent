@@ -1,6 +1,6 @@
 # Pdf4Agent 與 Bricks4Agent
 
-本版鎖定 [forself/Bricks4Agent @ 0420b3d591e5db1d57f0452f74f56726f21326d0](https://github.com/forself/Bricks4Agent/commit/0420b3d591e5db1d57f0452f74f56726f21326d0)。入口維持根目錄 `index.html`，直接使用元件 API。這個專案自行維護編輯器和工具設定，沒有透過 SPA 產生器輸出整個頁面。
+本版鎖定 [forself/Bricks4Agent @ 4bedb0b9cd8443a9666b8565d7e87f34af1d1be8](https://github.com/forself/Bricks4Agent/commit/4bedb0b9cd8443a9666b8565d7e87f34af1d1be8)。入口維持根目錄 `index.html`，直接使用元件 API。這個專案自行維護編輯器和工具設定，沒有透過 SPA 產生器輸出整個頁面。
 
 ## v1.26 啟動與元件生命週期
 
@@ -27,7 +27,7 @@
 ## 更新與稽核
 
 1. 缺少的共用行為先在 Bricks4Agent 新增，執行該專案的測試、元件目錄及樣式檢查後提交。
-2. 執行 `node scripts/vendor-bricks.mjs --source ../Bricks4Agent --ref 0420b3d591e5db1d57f0452f74f56726f21326d0` 可重建本版。更新時改用通過測試的新提交，檢閱差異並同步更新說明與授權清單。
+2. 執行 `node scripts/vendor-bricks.mjs --source ../Bricks4Agent --ref 4bedb0b9cd8443a9666b8565d7e87f34af1d1be8` 可重建本版。更新時改用通過測試的新提交，檢閱差異並同步更新說明與授權清單。
 3. `npm run verify:ui` 會比對 `lib/SNAPSHOT.json`、`b4a.lock.json`、上游清單工具及實體檔案。只允許有雜湊記錄的素材排除，拒絕本機補丁、未知元件、手寫控制項、私有樣式選擇器、未定義變數和固定外觀。此專案使用根目錄專用稽核，沒有套用以 src/frontend/definitions 為前提的產生器檢查。
 4. 請依 [驗證記錄](VALIDATION.md) 執行實際瀏覽器測試。靜態掃描無法涵蓋任意動態程式碼，測試另核對 DOM 所屬實例、對話框中的子控制項與偽造標記。發布 ZIP 驗證會拒絕測試與交付檔案內容不一致的版本。
 

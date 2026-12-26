@@ -41,7 +41,7 @@ async function openBrowserBench(page,{mode,source,pin}) {
         worker.postMessage(message,transfers);
       });
     }
-    await send({type:'init',...parts},Array.from(new Set(arrays.map(v=>v.buffer))));
+    await send({type:'init',gpu:mode==='glm',...parts},Array.from(new Set(arrays.map(v=>v.buffer))));
     globalThis.diagnostic={send,stop(){worker.terminate();URL.revokeObjectURL(url);}};
   },{mode,source,pin});
 }

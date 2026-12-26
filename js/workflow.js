@@ -57,12 +57,13 @@ export function validatePlan(plan, locale='zh-TW') {
     const {type} = step;
     seen.add(type);
     if (type==='ocr') {
-      const {ocrMode='print',language='chi_tra',layout='auto',scale,smartCorrection=true}=step;
-      check(keys(step,['type','ocrMode','language','layout','scale','smartCorrection']) &&
+      const {ocrDevice,ocrMode='print',language='chi_tra',layout='auto',scale,smartCorrection=true}=step;
+      check(keys(step,['type','ocrDevice','ocrMode','language','layout','scale','smartCorrection']) &&
+        (ocrDevice===undefined || ['auto','gpu','cpu'].includes(ocrDevice)) &&
         ['print','handwriting','glm'].includes(ocrMode) && ['eng','chi_tra','jpn'].includes(language) &&
         ['auto','block','line'].includes(layout) && (scale===undefined || [1,1.5,2,3].includes(scale)) &&
         typeof smartCorrection==='boolean',t('ocr'));
-      steps.push({type,ocrMode,language,layout,smartCorrection,...(scale!==undefined?{scale}:{})});
+      steps.push({type,...(ocrDevice?{ocrDevice}:{}),ocrMode,language,layout,smartCorrection,...(scale!==undefined?{scale}:{})});
     } else if (type==='split') {
       const {pages=1}=step;
       if (keys(step,['type','pages']) && Number.isInteger(pages) && pages>0 && pages<=workflowLimits.pages) {

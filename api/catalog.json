@@ -101,6 +101,14 @@
                         "type": {
                           "const": "ocr"
                         },
+                        "ocrDevice": {
+                          "type": "string",
+                          "enum": [
+                            "auto",
+                            "gpu",
+                            "cpu"
+                          ]
+                        },
                         "ocrMode": {
                           "type": "string",
                           "enum": [
@@ -501,6 +509,14 @@
                           "properties": {
                             "type": {
                               "const": "ocr"
+                            },
+                            "ocrDevice": {
+                              "type": "string",
+                              "enum": [
+                                "auto",
+                                "gpu",
+                                "cpu"
+                              ]
                             },
                             "ocrMode": {
                               "type": "string",
@@ -961,6 +977,16 @@
               "ja"
             ]
           },
+          "backend": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "gpu",
+              "cpu"
+            ],
+            "default": "auto",
+            "description": "Local translation. Auto and cpu use the CPU. The gpu option requests hybrid WebGPU with automatic CPU fallback."
+          },
           "translationPack": {
             "type": "object",
             "additionalProperties": false,
@@ -1112,6 +1138,16 @@
                   "en",
                   "ja"
                 ]
+              },
+              "backend": {
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "gpu",
+                  "cpu"
+                ],
+                "default": "auto",
+                "description": "Local translation. Auto and cpu use the CPU. The gpu option requests hybrid WebGPU with automatic CPU fallback."
               },
               "translationPack": {
                 "type": "object",
@@ -6603,7 +6639,7 @@
     {
       "id": "ocr",
       "title": "Searchable PDF OCR",
-      "description": "Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, use handwriting (PP-OCRv6, the default handwriting model) and its offline ZIP. To use GLM-OCR Q4 instead, select glm and supply its separate ZIP. GLM needs WebGPU and a high-performance computer. Allow substantially more time for downloading and recognition.",
+      "description": "Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, use handwriting (PP-OCRv6, the default handwriting model) and its offline ZIP. To use GLM-OCR Q4 instead, select glm and supply its separate ZIP. GLM prefers WebGPU and can run slowly on the CPU. Choose ocrDevice auto, gpu (preferred) or cpu. Allow substantially more time for downloading and recognition.",
       "engine": "ocr",
       "requires": [
         "core"
@@ -6634,6 +6670,18 @@
               "glm"
             ],
             "default": "print"
+          },
+          "ocrDevice": {
+            "title": "ocrDevice",
+            "x-ui-label-key": "advanced.ocrDevice",
+            "x-ui-hint-key": "advanced.ocrDeviceHint",
+            "type": "string",
+            "enum": [
+              "auto",
+              "gpu",
+              "cpu"
+            ],
+            "default": "auto"
           },
           "smartCorrection": {
             "title": "smartCorrection",
@@ -6829,6 +6877,18 @@
                   "glm"
                 ],
                 "default": "print"
+              },
+              "ocrDevice": {
+                "title": "ocrDevice",
+                "x-ui-label-key": "advanced.ocrDevice",
+                "x-ui-hint-key": "advanced.ocrDeviceHint",
+                "type": "string",
+                "enum": [
+                  "auto",
+                  "gpu",
+                  "cpu"
+                ],
+                "default": "auto"
               },
               "smartCorrection": {
                 "title": "smartCorrection",
@@ -7043,6 +7103,7 @@
         "handwriting": {
           "network": false,
           "attachment": "handwritingPack",
+          "webGPUOptional": true,
           "requires": [
             "packs"
           ]
@@ -7050,7 +7111,7 @@
         "glm": {
           "network": false,
           "attachment": "glmPack",
-          "webGPU": true,
+          "webGPUOptional": true,
           "maxModelBytes": 1073741824,
           "requires": [
             "packs"

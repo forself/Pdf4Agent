@@ -63,6 +63,21 @@
     const specs=['下載大小','記憶體','語言','授權'].map(key=>{
       const cell=el(stats,'div');el(cell,'dt',null,key);return el(cell,'dd');
     });
+    let route='auto';
+    const compute=brick(detail,'Dropdown',{size:'large',value:route,
+      items:[{value:'auto',label:'自動選擇運算裝置'},{value:'gpu',label:'優先使用 WebGPU'},{value:'cpu',label:'只使用 CPU'}],
+      onChange:value=>{route=value}},'m4a-compute');
+    compute.selector.setAttribute('aria-label','下次載入模型使用的運算裝置');
+    controls.push(compute);
+    const guidance=el(detail,'p','m4a-desc');
+    compute.selector.setAttribute('aria-describedby',guidance.id='m4a-device-hint');
+    const deviceName=kind=>{
+      const state=api.backend(kind);
+      if(!state)return '';
+      if(state.backend==='webgpu')return 'WebGPU';
+      if(['int8-cpu','requested'].includes(state.reason))return 'CPU';
+      return 'CPU（自動切換）';
+    };
     const actions=el(detail,'div','m4a-actions');
     const download=el(actions,'a','m4a-link');
     download.id='m4a-download';
@@ -106,6 +121,7 @@
     function selectInfo() {
       const m=selected;
       title.textContent=m.name;
+      guidance.textContent='下次載入時套用。'+(m.kind==='llm'?'自動模式優先使用支援半精度的顯示卡。':'向量與重排預設使用 CPU，短文通常較快。')+'WebGPU 無法執行時會改用 CPU。';
       origin.textContent=m.publisher+' · '+m.variant;
       badge.textContent=api.active(m.kind)?.id===m.id?'已載入':labels[m.kind];
       description.textContent=m.use+(compact?' '+m.memory+'。':'');
@@ -123,7 +139,7 @@
       }
       for(const {kind,row,current,remove} of states) {
         const entry=api.active(kind);
-        current.textContent=entry?.name||'尚未載入';
+        current.textContent=entry?entry.name+' · '+deviceName(kind):'尚未載入';
         row.hidden=compact&&!entry;
         row.dataset.loaded=String(!!entry);
         remove.element.hidden=!entry;
@@ -175,14 +191,14 @@
       event('loading',entry,'核對離線包…');
       if(loading!==job)return;
       try {
-        await api.load(file,{id:entry.id,onProgress:({phase,percent})=>{
+        await api.load(file,{id:entry.id,backend:route,onProgress:({phase,percent})=>{
           if(loading!==job)return;
           progress.setValue(percent);
           announce(phase+' · '+percent+'%');
         }});
         if(loading!==job)return;
         loading=null;
-        event('ready',entry,entry.name+' 已就緒。');
+        event('ready',entry,entry.name+' 已就緒，使用 '+deviceName(entry.kind)+'。');
       } catch(e) {
         if(loading!==job)return;
         loading=null;
@@ -190,6 +206,7 @@
       }
     }
     const off=api.subscribe(({state,kind,entry})=>{
+      if(state==='backend'&&!loading)announce(entry.name+' 已改用 CPU。');
       if(!loading && state==='unload')event(state,entry,'已卸載'+kinds[kind]+'模型。');
       else selectInfo();
     });

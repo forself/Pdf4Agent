@@ -40,7 +40,7 @@ function workerForTranslation(){
   const url=URL.createObjectURL(new Blob(['(',globalThis.Pdf4AgentTranslationWorker.toString(),')()'],{type:'text/javascript'}));
   try{return new Worker(url);}finally{URL.revokeObjectURL(url);}
 }
-function request(worker,message,signal){
+function request(worker,message,signal,notify){
   signal?.throwIfAborted();
   return new Promise((resolve,reject)=>{
     const finish=(error,result)=>{
@@ -56,8 +56,10 @@ function request(worker,message,signal){
     worker.onmessage=({data})=>{
       if(message.type==='init' && data?.type==='ready')return finish();
       if(message.type==='translate' && data?.type==='result' && Array.isArray(data.translations)
-          && data.translations.length===message.sentences.length && data.translations.every(x=>(message.partial&&x===null)||(typeof x==='string'&&x.trim())))
+          && data.translations.length===message.sentences.length && data.translations.every(x=>(message.partial&&x===null)||(typeof x==='string'&&x.trim()))) {
+        notify?.(data.status);
         return finish(null,data.translations);
+      }
       failed();
     };
     try{worker.postMessage(message,Object.values(message.assets||{}));}
@@ -93,7 +95,7 @@ function units(text,locale){
   }
   return parts;
 }
-async function stage(blob,input,from,to,{signal,report,partial}){
+async function stage(blob,input,from,to,{signal,report,partial,backend,notify}){
   const direction=from+'-'+to;
   report(0,'loading');
   const entries=pack.entries.filter(e=>e.group===direction||e.group==='runtime');
@@ -104,13 +106,13 @@ async function stage(blob,input,from,to,{signal,report,partial}){
   }
   const worker=workerForTranslation();
   try{
-    await request(worker,{type:'init',direction,assets},signal);
+    await request(worker,{type:'init',direction,assets,backend},signal);
     const pages=input.map(text=>units(text??'',from));
     const work=pages.flat().filter(s=>s.text);
     report(.18,'translating');
     for(let i=0;i<work.length;i+=6){
       const group=work.slice(i,i+6);
-      const values=await request(worker,{type:'translate',partial,sentences:group.map(u=>u.text)},signal);
+      const values=await request(worker,{type:'translate',partial,sentences:group.map(u=>u.text)},signal,notify);
       group.forEach((s,j)=>s.result=values[j]?.trim()??null);
       report(.18+.82*(i+group.length)/work.length,'translating');
     }
@@ -121,8 +123,9 @@ async function stage(blob,input,from,to,{signal,report,partial}){
   }finally{worker.terminate();}
 }
 
-export async function translateUnits(pages,{source,target,translationPack,signal,onProgress=()=>{}},partial=false){
+export async function translateUnits(pages,{source,target,translationPack,signal,onProgress=()=>{},backend='auto',onBackend},partial=false){
   if(!languages.includes(source)||!languages.includes(target)||target===source)throw Error('language');
+  if(!['auto','cpu','gpu','webgpu'].includes(backend))throw Error('mode');
   const input=pages.map(p=>p.source.replace(/\0/g,''));
   if(!input.some(t=>t.trim()))throw Error('empty');
   if(pages.length>(partial?25000:200)||input.reduce((n,t)=>n+t.length,0)>500000)throw Error('limit');
@@ -131,8 +134,28 @@ export async function translateUnits(pages,{source,target,translationPack,signal
   let current=input,pivot;
   for(let i=0;i<route.length-1;i++){
     const from=route[i],to=route[i+1];
-    current=await stage(translationPack,current,from,to,{signal,partial,
-      report:(f,phase)=>onProgress(.08+.92*(i+f)/(route.length-1),phase,{from,to,step:i+1,steps:route.length-1})});
+
+    // For these int8 packs, transferring the matrices back to WASM dominates
+    // end-to-end time. Only explicitly selected WebGPU uses the JSPI bridge.
+    const prefer=backend==='gpu'||backend==='webgpu';
+    let highWater=0;
+    const run=(device,retry=false)=>stage(translationPack,current,from,to,{signal,partial,backend:device,
+      report:(f,phase)=>{
+        highWater=Math.max(highWater,f);
+        onProgress(.08+.92*(i+highWater)/(route.length-1),phase,{from,to,step:i+1,steps:route.length-1});
+      },
+      notify:state=>{
+        const detail=Object.freeze({backend:state?.backend==='webgpu'?'webgpu':'cpu',requested:prefer?'gpu':backend==='cpu'?'cpu':'auto',
+          reason:retry?'gpu-run':backend==='cpu'?'requested':state?.reason??'int8-cpu',
+          dispatch:state?.dispatch||0,from,to});
+        try{onBackend?.(detail);}catch{}
+      }});
+    try{current=await run(prefer?'gpu':'cpu');}
+    catch(error){
+      signal?.throwIfAborted();
+      if(!prefer||error?.message!=='engine')throw error;
+      current=await run('cpu',true);
+    }
     if(i===0&&route.length===3)pivot=current;
   }
   signal?.throwIfAborted();

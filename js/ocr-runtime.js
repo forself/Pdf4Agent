@@ -105,32 +105,48 @@
     return {runtime:{ortJS, wasmLoader, wasmBinary}, models};
   }
 
-  function request(worker, message, transfers, signal, t, onStage, errorKey = 'handFailure') {
+  function request(worker, message, transfers, signal, t, onStage, errorKey, gpu) {
     signal?.throwIfAborted();
     return new Promise((resolve, reject) => {
+      let timer;
       const finish = (callback, value) => {
+        clearTimeout(timer);
         worker.removeEventListener('message', reply);
         worker.removeEventListener('error', failure);
         worker.removeEventListener('messageerror', failure);
         signal?.removeEventListener('abort', abort);
         callback(value);
       };
-      const failure = () => finish(reject, Error(t(errorKey)));
+      const failure = () => finish(reject, Object.assign(Error(t(errorKey)),{canRetry:true}));
+      // Reset this watchdog on each completed band or initialization stage.
+      // CPU inference can take considerably longer on low-power devices.
+      const watch = () => {
+        clearTimeout(timer);
+        if (gpu) timer = setTimeout(failure,180000);
+      };
       const reply = ({data}) => {
-        if (data.type === 'progress' || data.type === 'stage') onStage?.(data.stage, data);
+        if (!data) return failure();
+        if (data.type === 'progress' || data.type === 'stage') {
+          watch();
+          try { onStage?.(data.stage, data); }
+          catch (e) { finish(reject, e); }
+        }
         else if (data.type === 'error') {
           const key = data.code === 'PACK_INVALID' ? 'glmIncorrect'
             : ['glmUnsupported','glmMemory','glmLimit','correctionUnavailable'].includes(data.code) ? data.code : errorKey;
-          finish(reject, Error(t(key)));
+          finish(reject, Object.assign(Error(t(key)),{canRetry:!['PACK_INVALID','glmLimit','correctionUnavailable'].includes(data.code)}));
         }
-        else finish(resolve, data);
+        else if (message.type === 'init' ? data.type === 'ready' :
+          data.type === 'result' && Array.isArray(data.lines)) finish(resolve, data);
+        else failure();
       };
       const abort = () => finish(reject, new DOMException(t('cancelled'), 'AbortError'));
       worker.addEventListener('message', reply);
       worker.addEventListener('error', failure);
       worker.addEventListener('messageerror', failure);
       signal?.addEventListener('abort', abort, {once:true});
-      try { worker.postMessage(message, transfers); } catch (error) { finish(reject, error); }
+      watch();
+      try { worker.postMessage(message, transfers); } catch { failure(); }
     });
   }
 
@@ -210,10 +226,64 @@
     return {signal, close};
   }
 
+  let ppEngine;
+  function accelerator(asset) {
+    return ppEngine ||= new Promise((resolve, reject) => {
+      const script = document.createElement('script');
+      const done = () => { clearTimeout(timer); script.onload = script.onerror = null; script.remove(); };
+      const fail = () => { done(); reject(Error('Invalid local PP accelerator')); };
+      const timer = setTimeout(fail, 45000);
+      const path = new URL(asset('js/ocr-accelerator.js'), document.baseURI);
+      if (path.protocol !== location.protocol || path.origin !== location.origin) return fail();
+      script.src = path.href;
+      if (location.protocol !== 'file:') script.integrity = /* SRI */ "sha256-14ogjjo6eGjhYTK//FkXlc8/60h8Q66k+1OntsCJ2sc=";
+      script.onerror = fail;
+      script.onload = async () => {
+        const parts = script.m4aParts;
+        delete script.m4aParts;
+        try {
+          const hashes = /* PARTS */ ["3826b4be5654b2c7c8b1f7f3b2dd6fb370ade1019e9be386b047d1f66b221568","ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"];
+          if (!Array.isArray(parts) || parts.length !== hashes.length) throw Error('Missing parts');
+          const verified = await Promise.all(parts.map(async (s, i) => {
+            const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(s) : Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+            const data = await new Response(stream).arrayBuffer();
+            const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+            if (Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('') !== hashes[i]) throw Error('Invalid part');
+            return new Blob([data],{type:i?'application/wasm':'text/javascript'});
+          }));
+          done(); resolve(verified);
+        } catch { fail(); }
+      };
+      document.head.append(script);
+    }).catch(error => { ppEngine = undefined; throw error; });
+  }
+  async function hardware() {
+    let timer;
+    try {
+      const adapter = await Promise.race([
+        global.navigator.gpu?.requestAdapter({powerPreference:'high-performance'}),
+        new Promise(resolve => { timer=setTimeout(()=>resolve(null),10000); })
+      ]);
+      return Boolean(adapter && !adapter.info?.isFallbackAdapter);
+    } catch { return false; }
+    finally { clearTimeout(timer); }
+  }
+  function gpuFailure(e, signal) {
+    return e?.canRetry && e.name !== 'AbortError' && !signal.aborted;
+  }
+
+
   function create({
+    backend = 'auto', onBackend = noop,
     asset = path => new URL(path, base).href, loadScript = scriptLoader(asset),
     assets, ocrWorker, zip = global.JSZip, t = key => key
   } = {}) {
+    if (!['auto','cpu','gpu','webgpu'].includes(backend)) throw Error(t('mode'));
+    function notify(mode, device, reason) {
+      try { onBackend(Object.freeze({mode,backend:device,reason})); }
+      catch { /* An observer cannot abort or retain a worker. */ }
+    }
     async function print({
       language = 'eng', layout = 'auto', signal: parent, resourceProgress = noop,
       onPage = noop, boxes = false
@@ -250,7 +320,8 @@
           check(signal, t);
           return result.data;
         }
-        return Object.freeze({recognize, close});
+        notify('print','cpu','wasm-only');
+        return Object.freeze({recognize, close,backend:'cpu'});
       } catch (error) {
         close();
         throw error;
@@ -276,11 +347,60 @@
 
     async function checkMode(mode) {
       if (!['handwriting','glm','print'].includes(mode)) throw Error(t('mode'));
-      if (mode === 'glm' && !await global.navigator.gpu?.requestAdapter({powerPreference:'high-performance'}).catch(() => null))
-        throw Error(t('glmUnsupported'));
     }
 
-    async function handwriting({
+    async function handwriting(options={}) {
+      const mode=options.mode || 'handwriting';
+      const {signal,close}=lifetime(options.signal, t, () => current?.close());
+      let current, gpu=false, busy=false;
+      async function start(reason) {
+        current?.close();
+        current=undefined;
+        check(signal,t);
+        current=await startHandwriting({...options,signal,gpu});
+        check(signal,t);
+        notify(mode,gpu?'webgpu':'cpu',reason);
+      }
+      try {
+        // Small PP jobs often finish on CPU before WebGPU can compile its first shaders.
+        // Provisional breakpoints from 4 small lines and a 20-line composite.
+        const small=backend==='auto' && mode==='handwriting' &&
+          options.pageCount>0 && options.pageCount<16 && options.documentPixels>0 && options.documentPixels<3000000;
+        gpu=!small && backend !== 'cpu' && await abortable(hardware(),signal,t);
+        try { await start(gpu?'hardware':small?'short-job':backend==='cpu'?'requested':'unavailable'); }
+        catch(e) {
+          if (!gpu || !gpuFailure(e,signal)) throw e;
+          gpu=false;
+          await start('gpu-init');
+        }
+      } catch(e) { close(); throw e; }
+      async function recognize(image, params) {
+        check(signal,t);
+        if (busy) throw Error(t(mode==='glm'?'glmFailure':'handFailure'));
+        busy=true;
+        try {
+          if (!gpu) return await current.recognize(image,params);
+          const {data,width,height}=image;
+          if (!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<=0||height<=0||
+              width*height>16000000||data?.byteLength!==width*height*4)
+            throw Error(t(mode==='glm'?'glmLimit':'handFailure'));
+          // Keep a private copy because posting the page transfers its backing store.
+          const retry={data:data.slice(),width,height};
+          try { return await current.recognize(image,params); }
+          catch(e) {
+            if (!gpuFailure(e,signal)) throw e;
+            gpu=false;
+            try { await start('gpu-run'); }
+            catch(error) { close(); throw error; }
+            return await current.recognize(retry,params);
+          }
+        } finally { busy=false; }
+      }
+      return Object.freeze({recognize,close,get backend(){return gpu?'webgpu':'cpu';}});
+    }
+
+
+    async function startHandwriting({gpu,
       mode='handwriting',pack,smartCorrection=true,personalTerms,signal:parent,resourceProgress=noop
     } = {}) {
       const glm = mode === 'glm', errorKey = glm ? 'glmFailure' : 'handFailure';
@@ -328,15 +448,20 @@
           }
           workerURL = URL.createObjectURL(new Blob(sources, {type:'text/javascript'}));
         }
-        worker = new Worker(workerURL || asset(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js'));
+        let ppGPU;
+        try {
+          if (gpu && !glm) ppGPU=await abortable(accelerator(asset),signal,t);
+          check(signal,t);
+          worker = new Worker(workerURL || asset(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js'));
+        } catch(e) { check(signal,t); throw Object.assign(Error(t(errorKey)),{canRetry:true}); }
         const assets = glm ? Object.values(parts.files) : [...Object.values(parts.runtime), ...Object.values(parts.models)];
         const buffers = [...new Set(assets.map(data => data.buffer))];
-        await request(worker, {type:'init', ...parts, smartCorrection, reportProgress:true}, buffers, signal, t, stage => {
+        await request(worker, {type:'init', ...parts, gpu, ppGPU, smartCorrection, reportProgress:true}, buffers, signal, t, stage => {
           if (glm && stage === 'model') resourceProgress(0.10, 'glmModel', 'glmModel');
           if (stage === 'detector') resourceProgress(0.10, stage, stage);
           if (stage === 'recognizer') resourceProgress(0.11, stage, stage);
           if (stage === 'correction') resourceProgress(0.115, stage, stage);
-        }, errorKey);
+        }, errorKey, gpu);
         check(signal, t);
         let busy = false;
         async function recognize({data:rgba,width,height}, {scale=3,onProgress} = {}) {
@@ -345,7 +470,7 @@
           busy = true;
           try {
             const {lines} = await request(worker, {type:'page',rgba,width,height,scale},
-              [rgba.buffer], signal, t, glm ? onProgress : undefined, errorKey);
+              [rgba.buffer], signal, t, glm ? onProgress : undefined, errorKey, gpu);
             check(signal, t);
             return index ? lines.map(line => personalizeLine(line,index)) : lines;
           } finally {

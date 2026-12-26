@@ -117,8 +117,8 @@ const report = { schemaVersion: 1, auditedAt: new Date().toISOString(), passed: 
   counts: { files: candidates.length, textFiles, bytes: totalBytes, excludedUnverifiedAssets: exclusions.entries.length, excludedOfficeNativeAssets: 4 },
   checks, findings,
   limitations: [
-    'MIT grant for included original Bricks4Agent code relies on the project owner\'s explicit ownership and licensing instruction. The pinned upstream tree itself has no root LICENSE; this audit does not assert ownership of every upstream contribution.',
-    'Unknown-source legacy map/icon assets are excluded, not licensed. Unused map components reference external providers; no map datasets are distributed and provider service/data terms are not covered by MIT.',
+    'The original Bricks4Agent sources retain the MIT license from the pinned upstream tree. Third-party notices apply separately.',
+    'Unused map and icon assets are excluded. Unused map components reference external providers; no map datasets are distributed and provider service/data terms are not covered by MIT.',
     'Exact Qt build/relinking provenance for the optional native Office runtime is unresolved. Native redistribution is not approved. User-initiated verified direct provider downloads are separate from this Git/ZIP distribution.',
     'Native QPDF/OCR provenance is based on published package bytes and upstream build/submodule evidence; reproducible native builds were not independently established.',
     'Generated fixtures contain original synthetic data. Public fixture passwords are test values, not user secrets. Upstream copyright contacts are intentionally retained.',

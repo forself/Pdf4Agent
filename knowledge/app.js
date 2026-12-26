@@ -669,7 +669,7 @@
     } else $('qaConnection').hidden = true;
     if (models && modelUI) {
       panel = modelUI.mount($('modelPanel'), {privateSession, compact:true, onChange({state,message}) {
-        if (clearing || !qa.element.open) return;
+        if (clearing || !qa.element.open || state === 'backend') return;
         clearAnswer();
         if (state === 'loading') return setQA('loading','正在載入模型，請查看下方進度。');
         if (state === 'abort') return setQA('cancelled','已停止載入。');
@@ -804,7 +804,8 @@
         },
         onToken:partial=>{
           if (epoch !== qaEpoch || !qaBusy) return;
-          $('qaStatus').textContent = '正在產生回答，已寫入 ' + partial.length + ' 個字…';
+          $('qaStatus').textContent = !useLink && !partial ? '已改由 CPU 重新產生回答…' :
+            '正在產生回答，已寫入 ' + partial.length + ' 個字…';
         }
       });
       if (epoch !== qaEpoch || !qa.element.open) return;
@@ -815,6 +816,11 @@
         return setQA('evidence','找到 ' + sources.length + ' 段原文。需要整理成回答時，請載入語言模型後再提問。');
       }
       if (useLink) $('answerTitle').textContent = link.label + ' 回答';
+      else {
+        const device = models.backend('llm')?.backend;
+        if (device === 'cpu' || device === 'webgpu') $('answerTitle').textContent =
+          '本機模型回答 · ' + (device === 'cpu' ? 'CPU' : 'WebGPU');
+      }
       $('answer').textContent = answer;
       if (warning) {
         $('answerTitle').textContent = '模型回覆待查證';

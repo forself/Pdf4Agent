@@ -5,7 +5,7 @@
 <a id="zh"></a>
 ## 繁體中文
 
-解壓工具箱，直接開啟 `index.html`。以下工作可斷網執行，文件在裝置上處理。印刷 OCR 已隨附。手寫須先另行下載 [PP](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) 或 [GLM](https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip) 模型，使用時選取未解壓的 ZIP。GLM 需要支援 WebGPU 的高效能電腦，下載及辨識時間可能大幅增加。
+解壓工具箱，直接開啟 `index.html`。以下工作可斷網執行，文件在裝置上處理。印刷 OCR 已隨附。手寫須先另行下載 [PP](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) 或 [GLM](https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip) 模型，使用時選取未解壓的 ZIP。GLM 優先使用 WebGPU，回退 CPU 時耗時可能大幅增加。OCR 步驟可設定 ocrDevice 為 auto、gpu 或 cpu。
 
 ### 建立並重用流程
 
@@ -75,7 +75,7 @@ Use searchable pages with a line such as `ID: A704` in the top half. If page 1 a
 <a id="en"></a>
 ## English
 
-Extract the toolkit and open `index.html` directly. These operations run offline on your device. Printed OCR is bundled. For handwriting, download the optional [PP](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) or [GLM](https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip) pack first and select its intact ZIP. GLM requires a powerful computer with WebGPU and may take much longer to download and run.
+Extract the toolkit and open `index.html` directly. These operations run offline on your device. Printed OCR is bundled. For handwriting, download the optional [PP](https://github.com/forself/Pdf4Agent/releases/download/v1.7.0/Pdf4Agent-handwriting.zip) or [GLM](https://github.com/forself/Pdf4Agent/releases/download/v1.8.0/Pdf4Agent-glm-ocr.zip) pack first and select its intact ZIP. GLM prefers WebGPU and may take much longer on CPU. Each OCR step accepts ocrDevice set to auto, gpu or cpu.
 
 ### Run a batch
 

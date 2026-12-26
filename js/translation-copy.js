@@ -51,6 +51,11 @@ const reviewCopy={
 };
 
 const copy={
+  device:['翻譯運算裝置','Translation processor','翻訳デバイス'],
+  deviceAuto:['自動選擇（CPU）','Automatic (CPU)','自動選択（CPU）'],
+  deviceGPU:['優先使用 WebGPU 混合運算','Prefer WebGPU + CPU','WebGPU と CPU を併用'],
+  deviceCPU:['只使用 CPU','CPU only','CPU のみ'],
+  deviceHint:['混合運算僅加速較大的矩陣，整體可能更慢。無法使用時會改用 CPU。','WebGPU handles larger operations and can be slower overall. CPU fallback is automatic.','WebGPU は大きな演算のみを処理し、全体では遅くなる場合があります。利用できない場合は CPU に切り替えます。'],
   previewMemory:['比對全文件記憶','Match all memories','全文書のメモリ照合'],
   memoryCount:['全部記憶比對完成，預計修改 {n} 個區塊。','All memories checked. {n} blocks to change.','全メモリ照合済み。変更予定 {n} 件。'],
   openProject:["開啟專案","Open project","プロジェクトを開く"],

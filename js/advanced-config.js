@@ -43,6 +43,7 @@ export const additionalSchemas={
  ocr:[
   // The API uses one mode. The form first selects the document type, then the handwriting model.
   {...documentType,items:[...documentType.items,{value:'glm',labelKey:'advanced.ocrGlm'}],ui:{items:documentType.items}},
+  {...ch('ocrDevice','ocrDevice',[['auto','ocrAuto'],['gpu','ocrGPU'],['cpu','ocrCPU']],'auto'),hintKey:'advanced.ocrDeviceHint',ui:{visibleWhen:{ocrMode:'handwriting'}}},
   {...ch('handwritingModel','handwritingModel',[['pp','ocrPp'],['glm','ocrGlm']],'pp'),uiOnly:true,visibleWhen:{ocrMode:'handwriting'}},
   f('smartCorrection','Checkbox','smartCorrection',{
     value:true,hintKey:'advanced.smartCorrectionHint',visibleWhen:{ocrMode:'handwriting'},

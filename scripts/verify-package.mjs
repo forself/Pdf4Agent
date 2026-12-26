@@ -131,7 +131,7 @@ if (!glm.pass || glm.version!==release.version || !glmPin || glm.packs.glm.sha25
     glm.packs.handwriting.sha256!==packPin[1] ||
     !['file:','http:'].every(protocol=>glm.cases.some(c=>c.protocol===protocol && c.pass &&
       (protocol!=='file:' || c.offline) && c.guards?.pass && c.guards.sameSizeCorruptPackRejected &&
-      c.guards.adapterNullRejectedBeforeRead && c.guards.cancelledAtPercent>0 &&
+      c.guards.invalidPackWithoutAdapter && c.guards.cancelledAtPercent>0 &&
       [390,1280].every(width=>c.guards.warnings.some(item=>item.width===width)) &&
       ['handwriting','glm'].every(mode=>c.runs.filter(r=>r.mode===mode && r.pass && r.referenceCharacters>0 &&
         r.edits<r.referenceCharacters && r.totalSeconds>0 && r.preview?.trim() &&

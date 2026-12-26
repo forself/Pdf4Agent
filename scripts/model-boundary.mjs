@@ -12,7 +12,11 @@ export async function verifyModelBoundaries(bytes) {
   const search='retrieval.js';
   if (hash(await bytes('knowledge/models/'+search))!==libraryEngines.entries[search])
     throw Error('Unverified Model4Agent retrieval engine');
-  for (const name of ['js/ocr-runtime.js','js/translation-engine.js','js/scan-detector.js','js/handwriting-worker.js']){
+  for (const name of ['manager.js','panel.js','semantic-accelerator.js','qwen-accelerator.js']){
+    if (hash(await bytes('knowledge/models/'+name))!==libraryEngines.entries[name])
+      throw Error('Invalid local inference resource '+name);
+  }
+  for (const name of ['js/ocr-runtime.js','js/ocr-accelerator.js','js/glm-worker.js','js/translation-worker.js','js/translation-engine.js','js/scan-detector.js','js/handwriting-worker.js']){
     if (!documentEngines.entries[name]) throw Error('Missing Model4Agent engine '+name);
   }
   for (const [name,expected] of Object.entries(documentEngines.entries)) {

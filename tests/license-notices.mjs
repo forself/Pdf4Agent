@@ -36,6 +36,9 @@ const modelSnapshot='knowledge/models/SNAPSHOT.json';
 const modelGuide='knowledge/models/model-notices/README.md';
 const modelLicense='knowledge/models/LICENSE';
 const modelTerms='knowledge/models/THIRD_PARTY_NOTICES.md';
+for(const path of ['licenses/Bricks4Agent-MIT.txt','knowledge/licenses/Apache-2.0.txt','licenses/model4agent-engine-notices.md']){
+  await rejectChange(path,'truncated',/Invalid local inference notice/);
+}
 await rejectChange(modelSnapshot,'{}',/Review the Model4Agent snapshot/);
 for(const file of [modelGuide,modelLicense,modelTerms,'knowledge/models/model-notices/Qwen-original.md','knowledge/models/model-notices/sources.json']){
   await rejectChange(file,null,{message:'ZIP missing '+file});

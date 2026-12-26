@@ -98,7 +98,7 @@ Bricks4Agent 為使用者自己的專案；這裡只列出其快照中另外隨�
 
 完整版本、著作權、來源網址、散布檔案與授權全文位置記錄於 [Bricks4Agent 第三方清單](licenses/bricks-third-party.json)。原 bundle 的著作權通知也保留於 `vendor/licenses/bricks-*`。
 
-快照另有 112 個與 PDF 工具無關、無法確認來源授權的舊地圖／示意圖素材，**沒有隨此交付散布**。排除路徑、原始 SHA-256 與理由記錄於 [排除政策](scripts/bricks/distribution-exclusions.json) 及 `lib/SNAPSHOT.json`；來源專案中的素材未刪除，也未替它們假設任何授權。
+快照另有 112 個與 PDF 工具無關的地圖與圖示素材，**沒有隨此交付散布**。排除路徑、原始 SHA-256 與理由記錄於 [排除政策](scripts/bricks/distribution-exclusions.json) 及 `lib/SNAPSHOT.json`；來源專案中的素材未刪除，也未替它們假設任何授權。
 
 ## 完整 Office 模式的供應商引擎
 
@@ -142,7 +142,13 @@ The optional GLM-OCR pack includes the original model cards, runtime notices and
 
 The embedded Knowledge4Agent application retains its MIT copyright notice and third-party license texts. The integrated page uses the shared PDF.js file. See the [snapshot](knowledge/SNAPSHOT.json) for exact hashes.
 
-### Model4Agent 1.2.0
+### 本機運算與元件授權 / Local inference and components
+
+本版保留 [Bricks4Agent 原創程式碼的 MIT 授權](licenses/Bricks4Agent-MIT.txt)。Google Material Design Icons 在元件中轉為路徑資料，採 [Apache-2.0](knowledge/licenses/Apache-2.0.txt)。詳見[知識庫授權](knowledge/THIRD_PARTY_NOTICES.md)。[文件引擎通知](licenses/model4agent-engine-notices.md)涵蓋 ONNX Runtime Web、GLM-OCR 的 CPU 適配及翻譯載入器修改。原翻譯包中的 MPL-2.0 授權與原始碼均應一併保留。
+
+Retain the [Bricks4Agent MIT license](licenses/Bricks4Agent-MIT.txt) and [Apache-2.0 license](knowledge/licenses/Apache-2.0.txt) for the adapted Google Material Design Icons paths. See the [document engine notices](licenses/model4agent-engine-notices.md) for ONNX Runtime Web, the GLM-OCR CPU adapter and the modified translation loader. The original translation pack includes the MPL-2.0 license and corresponding source.
+
+### Model4Agent 1.7.0
 
 工具箱採用 Model4Agent 維護的[文件處理程式](scripts/model4agent.json)。散布時請保留 Model4Agent 的授權文件，以及各辨識、掃描、翻譯與問答功能所附第三方通知。各模型及第三方程式依各自的授權條件使用。
 

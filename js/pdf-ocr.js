@@ -60,9 +60,9 @@
   messages.en.correctionUnavailable = 'Unable to load or verify the Traditional Chinese correction data. Reload the full toolkit or turn off smart correction and retry.';
   messages.ja.correctionUnavailable = '繁体字中国語の補正データを読み込めないか、検証できません。ツール一式を再読み込みするか、文字補正をオフにして再試行してください。';
   const glmMessages = {
-    'zh-TW': {glmMissing:'請選取 GLM-OCR 獨立離線包 ZIP。', glmIncorrect:'GLM-OCR 離線包版本不符或下載不完整，請重新選取本版本的 ZIP。', glmUnsupported:'GLM-OCR 需要支援 WebGPU 的瀏覽器與顯示卡。請啟用硬體加速或選擇 PP-OCRv6。', glmMemory:'GLM-OCR 可用記憶體不足，請關閉其他程式或降低辨識解析度。', glmLimit:'此頁超出 GLM-OCR 的處理上限，請分割頁面後重試。', glmFailure:'GLM-OCR 無法完成辨識，請檢查顯示卡與可用記憶體。'},
-    en: {glmMissing:'Select the separate GLM-OCR offline ZIP.', glmIncorrect:'The GLM-OCR ZIP is incomplete or belongs to a different version. Select the matching download.', glmUnsupported:'GLM-OCR needs a WebGPU browser and compatible GPU. Enable hardware acceleration or choose PP-OCRv6.', glmMemory:'GLM-OCR ran out of memory. Close other programs or lower the recognition resolution.', glmLimit:'This page exceeds the GLM-OCR processing limit. Split the page and try again.', glmFailure:'GLM-OCR could not finish. Check the GPU and available memory.'},
-    ja: {glmMissing:'GLM-OCR の独立オフライン ZIP を選択してください。', glmIncorrect:'GLM-OCR パックが不完全か、バージョンが異なります。対応する ZIP を選択してください。', glmUnsupported:'WebGPU 対応ブラウザーと GPU が必要です。ハードウェアアクセラレーションを有効にするか、PP-OCRv6 を選択してください。', glmMemory:'GLM-OCR のメモリが不足しています。他のアプリを閉じるか、認識解像度を下げてください。', glmLimit:'ページの処理上限を超えました。ページを分割して再試行してください。', glmFailure:'GLM-OCR を完了できません。GPU と空きメモリを確認してください。'}
+    'zh-TW': {glmMissing:'請選取 GLM-OCR 獨立離線包 ZIP。', glmIncorrect:'GLM-OCR 離線包版本不符或下載不完整，請重新選取本版本的 ZIP。', glmUnsupported:'無法初始化 GLM-OCR，請改用 PP-OCRv6。', glmMemory:'GLM-OCR 可用記憶體不足，請關閉其他程式或降低辨識解析度。', glmLimit:'此頁超出 GLM-OCR 的處理上限，請分割頁面後重試。', glmFailure:'GLM-OCR 無法完成辨識，請檢查顯示卡與可用記憶體。'},
+    en: {glmMissing:'Select the separate GLM-OCR offline ZIP.', glmIncorrect:'The GLM-OCR ZIP is incomplete or belongs to a different version. Select the matching download.', glmUnsupported:'GLM-OCR could not start. Try PP-OCRv6.', glmMemory:'GLM-OCR ran out of memory. Close other programs or lower the recognition resolution.', glmLimit:'This page exceeds the GLM-OCR processing limit. Split the page and try again.', glmFailure:'GLM-OCR could not finish. Check the GPU and available memory.'},
+    ja: {glmMissing:'GLM-OCR の独立オフライン ZIP を選択してください。', glmIncorrect:'GLM-OCR パックが不完全か、バージョンが異なります。対応する ZIP を選択してください。', glmUnsupported:'GLM-OCR を開始できません。PP-OCRv6 をお試しください。', glmMemory:'GLM-OCR のメモリが不足しています。他のアプリを閉じるか、認識解像度を下げてください。', glmLimit:'ページの処理上限を超えました。ページを分割して再試行してください。', glmFailure:'GLM-OCR を完了できません。GPU と空きメモリを確認してください。'}
   };
   const glmStages = {
     'zh-TW': {glmRead:'正在讀取 GLM-OCR 離線包…', glmVerify:'正在讀取並核對 GLM-OCR 離線包的 SHA-256…', glmRuntime:'正在啟動 GLM-OCR 推論引擎…', glmModel:'正在初始化 GLM-OCR 模型…', glmRecognize:'GLM-OCR 正在辨識第 {current} / {total} 頁…'},
@@ -97,7 +97,8 @@
   }
   function resourceMessage(locale, resource) {
     if (!resource || !Object.hasOwn(loadingMessages.en, resource.messageKey)) return '';
-    return translator(locale)(resource.messageKey, resource.messageArgs);
+    const label=translator(locale)(resource.messageKey, resource.messageArgs);
+    return resource.processor ? resource.processor+' · '+label : label;
   }
   function abortError(t) { return new DOMException(t('cancelled'), 'AbortError'); }
   function check(signal, t) { if (signal && signal.aborted) throw abortError(t); }
@@ -114,13 +115,13 @@
     if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength).slice();
     return null;
   }
-  async function engine(t, signal) {
+  async function engine(t, signal, backend='auto', onBackend) {
     check(signal, t);
     if (!global.Model4AgentOCR) await abortable(loadScript('js/ocr-runtime.js'), signal, t);
     check(signal, t);
     const file = global.Pdf4AgentFileEngines;
     return global.Model4AgentOCR.create({
-      asset, loadScript, t, zip:global.JSZip,
+      backend, onBackend, asset, loadScript, t, zip:global.JSZip,
       assets:file && global.Pdf4AgentAssets, ocrWorker:file?.ocrWorker
     });
   }
@@ -154,21 +155,27 @@
     if (!global.PDFLib) throw new Error(t('library'));
     const offlineReady = handwriting ? undefined : global.primeEarlyPdfAssets?.(language);
     let session, loading, document, canvas, renderTask, disposed = false, pageIndex = 0, pageCount = 1;
+    let processor='';
+    const onBackend = info => {
+      processor = info.backend === 'webgpu' ? 'WebGPU' : 'CPU';
+      global.dispatchEvent(new CustomEvent('model4agent-ocr-backend', {detail:{...info}}));
+    };
     const progress = (fraction, message, resource) => {
+      if(processor) message=processor+' · '+message;
       if (!disposed && !signal?.aborted && onProgress) {
         onProgress({ current: Math.min(1, Math.max(0, fraction)), total: 1, message, ...(resource && {resource}) });
       }
     };
     const resourceProgress = (fraction, phase, messageKey, messageArgs, measurement) => {
       progress(fraction, t(messageKey, messageArgs), {
-        phase, messageKey, ...(messageArgs && {messageArgs}), ...measurement
+        phase, messageKey, processor, ...(messageArgs && {messageArgs}), ...measurement
       });
     };
     const stop = () => { if (renderTask) renderTask.cancel(); if (loading && !document) loading.destroy().catch(() => {}); };
     if (signal) signal.addEventListener('abort', stop, { once: true });
     try {
       resourceProgress(0, 'libraries', handwriting ? 'librariesHand' : 'librariesPrint');
-      const [pdfjs, runtime] = await abortable(Promise.all([pdfLibrary(), engine(t, signal)]), signal, t);
+      const [pdfjs, runtime] = await abortable(Promise.all([pdfLibrary(), engine(t, signal, options.ocrDevice, onBackend)]), signal, t);
       check(signal, t);
       resourceProgress(0.01, 'document', 'document');
       loading = pdfjs.getDocument({ data, isEvalSupported: false, cMapUrl: asset('vendor/pdfjs/cmaps/'), cMapPacked: true, standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'), wasmUrl: asset('vendor/pdfjs/wasm/'), ...global.Pdf4AgentFileEngines?.pdfOptions });
@@ -194,7 +201,7 @@
           personalTerms:options.personalTerms, allowLearning:options.allowLearning === true
         });
         check(signal, t); progress(1, t('done'));
-        return [{ name:outputName(options, files[0]), mime:'application/pdf', ...output }];
+        return [{ name:outputName(options, files[0]), mime:'application/pdf', ocrProcessor:processor, ...output }];
       }
       session = await runtime.print({language, layout, signal, resourceProgress, onPage:value => {
         progress(0.12 + 0.85 * (pageIndex + value) / pageCount, t('page', {current:pageIndex + 1, total:pageCount}));
@@ -219,7 +226,7 @@
       check(signal, t); merged.setCreator('Offline PDF Toolbox / Tesseract.js'); merged.setProducer('pdf-lib / Tesseract');
       resourceProgress(0.98, 'export', 'export');
       const output = await merged.save(); await offlineReady; check(signal, t); progress(1, t('done'));
-      return [{ name: outputName(options, files[0]), mime: 'application/pdf', bytes: output, ocrTextPages }];
+      return [{ name: outputName(options, files[0]), mime: 'application/pdf', bytes: output, ocrProcessor:processor, ocrTextPages }];
     } catch (error) {
       if (signal && signal.aborted || error.name === 'AbortError') throw abortError(t);
       if (Object.values(messages).some(dictionary => Object.values(dictionary).includes(error.message))) throw error;

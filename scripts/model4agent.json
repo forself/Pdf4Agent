@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/forself/Model4Agent",
-  "version": "1.2.0",
-  "commit": "4f7293624736dce7201fca84ee06c62121a66f83",
+  "version": "1.7.0",
+  "commit": "01acb02a60894b537e61c60fd556de4b7848a399",
   "engines": {
     "print-ocr": [
       "js/ocr-runtime.js",
@@ -11,7 +11,8 @@
       "js/handwriting-pack-info.js",
       "js/handwriting-preprocess.js",
       "js/handwriting-correction.js",
-      "js/handwriting-worker.js"
+      "js/handwriting-worker.js",
+      "js/ocr-accelerator.js"
     ],
     "glm-ocr": [
       "js/glm-pack-info.js",
@@ -89,20 +90,21 @@
   "entries": {
     "js/glm-pack-info.js": "a5b25e2d45dcb5520dc5afdef2f370a26eefab8cf70136a1ffd81d47e0b79d69",
     "js/glm-pack.js": "52cc10ed7daac5abdeb3c0ef8a1fe9bc87d6670c57d54a48260e264289fe383a",
-    "js/glm-worker.js": "11250b0e0f509748911a79801622680b3337d4c441d1e86a7994fbea705f4ef5",
+    "js/glm-worker.js": "21fb85582212a12adfbc54983c7ec144425efb442968506f218cade98cfae125",
     "js/handwriting-correction.js": "f0a6da2cc0beb9dcdab77369e13f2a50fa6afe75d1984ace75b84b8342e96bd2",
     "js/handwriting-pack-info.js": "b5656d4a3d3e89dd844370d15dc565dda51e1012657066338f5ab70c9e897b29",
     "js/handwriting-preprocess.js": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76",
-    "js/handwriting-worker.js": "6b0c14df3f70ca37db612a2c1833eb39d1a37331060a557fa86f893f580c8663",
-    "js/ocr-runtime.js": "84860bd8b92b61c1e985a07b82fd5fb20bcb555639842d88d6c0178ac8f0d947",
+    "js/handwriting-worker.js": "b6983bf8106f62add21bd3952a8a258b591a3fec2ddfd9742a992c9ff9c4ba4f",
+    "js/ocr-accelerator.js": "d78a208e3a3a7868e16132bffc591795cf3feb487c43aea4fb53a7b6c089dac7",
+    "js/ocr-runtime.js": "73d33d722d18fc5c974825b2c6b3bc86d11e9e8b5b590af425e7751e545fc2d3",
     "js/ocr-settings.js": "01a35b47d720cad3e34a83758b7a37cbad04a0bc19fd3e3f8a6c70116a6c8b80",
-    "js/scan-detector.js": "ba48f010108096e62a26a8a6f6912133021e2599f13c3219a0071cb8dd3ab064",
+    "js/scan-detector.js": "33204b4b2a93b13476d3d81b5358d3e76e4414eefe99cc1600242fdbf08dedf9",
     "js/scan-palm-worker.js": "01de4acd32dbe62107f8272d49bda5ca98dba7ab5e97bd2f1889f33aba396c32",
     "js/scan-palm.js": "1fe0e9db7d5355ac9dabb94f7c3a579eaf69e9eb78a0ad1b05e6a90c0111e653",
     "js/scan-unwarp.js": "6fe22ce69f811bc1d2c5af87fea844b82731f9b5a3a9185c8fb45a38985bd08a",
-    "js/translation-engine.js": "c2d046cff63ae3033e24d2d968257551806ee45fe6448a13e122d8a8eb40710c",
+    "js/translation-engine.js": "5081bd36a565861a899b61fb21575e615a15b53a72723bc4b360fd75aaead2f2",
     "js/translation-pins.js": "798ed3cd3a2c9be2afba9cfeee4fc4efa569254dfcb5f6ff2f459dcf64753b28",
-    "js/translation-worker.js": "85c14dc7bbc6bd1e1d8110b5aa116e9181dac0b2910cee91cb6b80d4def7ac3d",
+    "js/translation-worker.js": "d629a63f7763c4435f87cffb6ded69fed3c1a9faac4ceaaa0f712f30291aa3a1",
     "js/uvdoc-pack.js": "da17d01d3a3f1b13a0a9e7fc1d869aac27596993bc546c69da2e39aac5accb3f",
     "scripts/build-handwriting-correction.mjs": "b06eeeaee19abe4840c18fd17896e3cfc6bafd397144906209b43b8786c319b4",
     "scripts/glm-archive.py": "3fd9fbfe9f851787ea8d750844d28c06f21f0a98426b4fb9b435f040059a8c47",
@@ -113,5 +115,6 @@
     "scripts/vendor-ocr.mjs": "e659e14ce41a5897b24a6aff8597714f1ceb991ecd440853eb79b1ec7894edc2",
     "scripts/vendor-palm.mjs": "0eacea3487d4b8fd91812a001665ff85d9714336a77e72bdb8e453b3cb4a5ff8",
     "scripts/vendor-scan.mjs": "5d46d75e8d9eac1019aa2268fdcab97ee8b96066fee6a05083ac295f09c73569"
-  }
+  },
+  "noticeSHA256": "a631b1d4ac4a5a71b84e5107b5aa3637eb410b7a2329d01c09d7d37cabb46737"
 }

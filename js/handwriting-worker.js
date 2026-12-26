@@ -1,10 +1,29 @@
 /* PP-OCRv6 inference for horizontal handwritten text. Runs in a dedicated worker. */
 function pdf4AgentHandwritingWorker() {
   'use strict';
+  let device, lost=false;
+  async function bindGPU(ort) {
+    const adapter = await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});
+    if (!adapter || adapter.info?.isFallbackAdapter) throw Error('No hardware adapter');
+    const requiredFeatures = ['shader-f16','subgroups'].filter(k=>adapter.features.has(k));
+    const requiredLimits = {};
+    for(const k of ['maxBufferSize','maxStorageBufferBindingSize','maxComputeWorkgroupStorageSize',
+      'maxComputeWorkgroupsPerDimension','maxComputeInvocationsPerWorkgroup','maxStorageBuffersPerShaderStage',
+      'maxComputeWorkgroupSizeX','maxComputeWorkgroupSizeY','maxComputeWorkgroupSizeZ'])
+      requiredLimits[k]=adapter.limits[k];
+    device = await adapter.requestDevice({requiredFeatures,requiredLimits});
+    function fail() {
+      if (!lost) { lost=true; self.postMessage({type:'error',message:'GPU device error'}); }
+    }
+    device.lost.then(fail);
+    device.addEventListener('uncapturederror',fail);
+    ort.webgpu.device=device;
+  }
+
   let detector, recognizer, characters, correction;
   let pending = Promise.resolve();
 
-  async function initialize({runtime, models, reportProgress, smartCorrection, correctionData}) {
+  async function initialize({ppGPU, runtime, models, reportProgress, smartCorrection, correctionData}) {
     if (recognizer) throw Error('Handwriting models are already loaded');
     const urls = [];
     function blobUrl(bytes, type) {
@@ -13,12 +32,15 @@ function pdf4AgentHandwritingWorker() {
       return url;
     }
     try {
-      importScripts(blobUrl(runtime.ortJS, 'text/javascript'));
+      importScripts(blobUrl(ppGPU ? ppGPU[0] : runtime.ortJS, 'text/javascript'));
       self.ort.env.logLevel = 'error';
       self.ort.env.wasm.numThreads = 1;
       self.ort.env.wasm.proxy = false;
       // Emscripten needs an explicit locateFile target when its ES module has a blob URL.
-      self.ort.env.wasm.wasmPaths = {
+      if (ppGPU) {
+        self.ort.env.wasm.wasmBinary=await ppGPU[1].arrayBuffer();
+        await bindGPU(self.ort.env);
+      } else self.ort.env.wasm.wasmPaths = {
         mjs:blobUrl(runtime.wasmLoader, 'text/javascript'),
         wasm:blobUrl(runtime.wasmBinary, 'application/wasm')
       };
@@ -27,7 +49,7 @@ function pdf4AgentHandwritingWorker() {
         throw Error('Invalid handwriting character dictionary');
       }
       characters = ['', ...table, ' ']; // CTC blank and Paddle's additional space character.
-      const options = {executionProviders:['wasm'], graphOptimizationLevel:'all'};
+      const options = {executionProviders:ppGPU?[{name:'webgpu',storageBufferCacheMode:'simple'},'wasm']:['wasm'], graphOptimizationLevel:'all'};
       if (reportProgress) self.postMessage({type:'progress', stage:'detector'});
       detector = await self.ort.InferenceSession.create(models.detector, options);
       if (reportProgress) self.postMessage({type:'progress', stage:'recognizer'});
@@ -61,7 +83,9 @@ function pdf4AgentHandwritingWorker() {
     const input = new self.ort.Tensor('float32', data, [1, 3, height, width]);
     try {
       const result = await session.run({[session.inputNames[0]]:input});
-      return result[session.outputNames[0]];
+      const out=result[session.outputNames[0]];
+      if (device && !out.data.every(Number.isFinite)) {out.dispose();throw Error('Invalid GPU output');}
+      return out;
     } finally { input.dispose(); }
   }
 
@@ -218,6 +242,7 @@ function pdf4AgentHandwritingWorker() {
 
   self.onmessage=({data})=>{
     pending=pending.then(async()=>{
+      if(lost) throw Error('GPU device lost');
       if(data.type==='init') { await initialize(data); self.postMessage({type:'ready'}); }
       else if(data.type==='page') self.postMessage({type:'result',lines:await readPage(data)});
       else throw Error('Unknown handwriting worker request');

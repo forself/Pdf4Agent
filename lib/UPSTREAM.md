@@ -1,6 +1,6 @@
 # Bricks4Agent committed snapshot
 
-Base commit: `0420b3d591e5db1d57f0452f74f56726f21326d0`. Base root tree: `0e85d75f9c7be9b70acb1e5882a26cb1c0b75bae`.
+Base commit: `4bedb0b9cd8443a9666b8565d7e87f34af1d1be8`. Base root tree: `57065915d2c87498eedf3adf4eb265c8f042bf9a`.
 
 Exported from committed Git objects; unrelated upstream uncommitted changes are excluded. No local code patches are applied. The commit and content digest are locked in b4a.lock.json. This is a root-index consumer adapter, not an invocation of official create-project/publish. No junctions, symlinks, or upstream machine paths are required at runtime.
 
@@ -15,6 +15,6 @@ The library source, documentation, manifests and vendored upstream notices are p
 
 ## Explicit distribution exclusions
 
-112 unused assets are not distributed. Policy: `scripts/bricks/distribution-exclusions.json`; SHA-256: `05ed08a58c07fda7db37a72c4cb9a5c854ffc0970efe8e1a95ce863492c28400`. Reason: Omit unused legacy/schematic binary assets with unverified redistribution provenance. PDF tool runtime components and all Leaflet distribution images remain present. Do not delete source repository files.
+112 unused assets are not distributed. Policy: `scripts/bricks/distribution-exclusions.json`; SHA-256: `4cdb935639a091b89d26683138d7fba9f61685ebd5def8d24ed58e465f5b9f95`. Reason: Exclude unused map and icon resources from the portable edition. Keep the upstream repository intact, including its credited open-data maps.
 
 Every omitted source path and SHA-256 is recorded in SNAPSHOT.json distributionExclusions. These omissions do not modify or delete upstream source assets. The effective included-file manifest is intentionally a reviewed subset of the committed base.

@@ -239,7 +239,7 @@ async function safeguards(browser,entry) {
     await select(page,'ocrMode','glm');
     const warnings=[];
     const mobile=await fresh(browser,entry,{mobile:true,gpuSetup:'no-api'});
-    let unsupported;
+    let invalidWithoutGPU;
     try {
       await select(mobile.page,'ocrMode','glm');
       for(const [width,target] of [[1280,page],[390,mobile.page]]) {
@@ -260,8 +260,8 @@ async function safeguards(browser,entry) {
       await mobile.page.locator('#glmPack').setInputFiles({name:'check-before-read.zip',mimeType:'application/zip',buffer:Buffer.from('test')});
       await mobile.page.locator('#ocrStartBtn').click();
       await mobile.page.locator('#status.error').waitFor();
-      unsupported=await mobile.page.locator('#status').innerText();
-      assert.match(unsupported,/WebGPU/);
+      invalidWithoutGPU=await mobile.page.locator('#status').innerText();
+      assert.match(invalidWithoutGPU,/GLM.*離線包/);
       assert.deepEqual(mobile.modelRequests,[]);assert.deepEqual(mobile.external,[]);assert.deepEqual(mobile.errors,[]);
     } finally {
       await mobile.context.close();
@@ -272,7 +272,7 @@ async function safeguards(browser,entry) {
       await noAdapter.page.locator('#glmPack').setInputFiles({name:'check-before-read.zip',mimeType:'application/zip',buffer:Buffer.from('test')});
       await noAdapter.page.locator('#ocrStartBtn').click();
       await noAdapter.page.locator('#status.error').waitFor();
-      assert.equal(await noAdapter.page.locator('#status').innerText(),unsupported);
+      assert.equal(await noAdapter.page.locator('#status').innerText(),invalidWithoutGPU);
       assert.ok(!(await noAdapter.page.evaluate(()=>window.timer.phases)).some(p=>p.phase==='glmRead'));
       assert.deepEqual(noAdapter.modelRequests,[]);assert.deepEqual(noAdapter.external,[]);assert.deepEqual(noAdapter.errors,[]);
     } finally {await noAdapter.context.close();}
@@ -305,7 +305,7 @@ async function safeguards(browser,entry) {
     assert.equal(await page.locator('[data-save]').count(),0);
     assert.deepEqual(external,[]);assert.deepEqual(errors,[]);
     const cancelledAtPercent=await page.evaluate(()=>window.cancelledPercent);
-    return {warnings,unsupported,adapterNullRejectedBeforeRead:true,missing,wrong,sameSizeCorruptPackRejected:true,cancelledAtPercent,noModelDownloadOnSelection:true,pass:true};
+    return {warnings,invalidWithoutGPU,invalidPackWithoutAdapter:true,missing,wrong,sameSizeCorruptPackRejected:true,cancelledAtPercent,noModelDownloadOnSelection:true,pass:true};
   } finally {await context.close();}
 }
 let browser,server;

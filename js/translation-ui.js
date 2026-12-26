@@ -23,6 +23,8 @@ function markup(){
           <div id="mtTo"></div>
         </div>
         <div id="mtVia" data-i18n="trans.via" hidden></div>
+        <div class="mt-row"><span data-i18n="trans.device"></span><div id="mtCompute"></div><small id="mtActual" role="status"></small></div>
+        <small id="mtComputeHint" data-i18n="trans.deviceHint" hidden></small>
         <div id="mtPackRow">
           <div class="mt-model-title"><strong id="mtPackLabel"></strong><a id="mtDownload" target="_blank" rel="noreferrer noopener" hidden></a></div>
           <div class="mt-pack-controls"><small id="mtPackIntro"></small>${btn('select')}</div>
@@ -144,7 +146,7 @@ export function createTranslator(){
         (k==='prevBlock'&&s.block===0)||(k==='nextBlock'&&s.block>=count-1)||
         (k==='copy'&&(!p.translation||p.keep))||(k==='run'&&!units(s).some(q=>q.source.trim())));
     }
-    for(const c of [s.fromSelect,s.toSelect,s.ocr,s.bilingual,s.layout,s.keep])c.setDisabled(busy);
+    for(const c of [s.fromSelect,s.toSelect,s.compute,s.ocr,s.bilingual,s.layout,s.keep])c.setDisabled(busy);
     s.input.setReadonly(busy||!!p.keep);
     s.result.setReadonly(busy||!s.translated||!!p.keep);
     $('Guide').hidden=command('editOriginal').hidden=!pdf||original||!s.file;
@@ -169,7 +171,7 @@ export function createTranslator(){
   }
   function route(from,to){
     const s=session;if(s.controller||s.from===from&&s.to===to)return;
-    s.from=from;s.to=to;s.other=null;
+    s.from=from;s.to=to;s.other=null; $('Actual').textContent='';
     clearTranslation();
     if(s.preserve&&!units(s).length)s.translated=true;
     s.fromSelect.setValue(from);s.toSelect.setValue(to);
@@ -189,6 +191,21 @@ export function createTranslator(){
     d.inert=false;setHTML(d,markup());
     s.editor=previewEditor(s,{dialog:d,work,status,settings,sheet,refresh:update,command});
     s.desk=projectDesk(s,{command,work,page,current,dialog:d,refresh:update,status,download,names});
+    s.backend='auto';
+    s.compute=mountComponent('Dropdown',$('Compute'),{width:'100%',clearable:false,value:s.backend,
+      items:[{value:'auto',label:w('deviceAuto')},{value:'gpu',label:w('deviceGPU')},{value:'cpu',label:w('deviceCPU')}],
+      onChange:value=>{s.backend=value;$('ComputeHint').hidden=value!=='gpu';$('Actual').textContent='';}});
+    s.compute.selector.id='mtComputeSelect';
+    s.compute.selector.setAttribute('aria-label',w('device'));
+    s.compute.selector.setAttribute('aria-describedby','mtComputeHint');
+    s.onBackend=info=>{
+      if(session!==s||s.controller?.signal.aborted)return;
+      const label=info.backend==='webgpu'?'WebGPU + CPU':'CPU';
+      if(!s.steps||info.from===s.from)s.steps=[];
+      s.steps.push(names[info.from]+' → '+names[info.to]+' · '+label);
+      $('Actual').textContent=s.steps.slice(-2).join(' / ');
+      window.dispatchEvent(new CustomEvent('model4agent-translation-backend',{detail:info}));
+    };
     s.fromSelect=schema('From','source',s.from,v=>{if(names[v])route(v,s.to===v?s.from:s.to);});
     s.toSelect=schema('To','target',s.to,v=>{if(names[v])route(s.from===v?s.to:s.from,v);});
     for(const [key,id] of [['ocr','Ocr'],['bilingual','Bilingual']]){
@@ -282,7 +299,7 @@ export function createTranslator(){
       if(session===s){s.controller=null;update();}
     }
   }
-  const settings=s=>({interactive:true,source:s.from,target:s.to,translationPack:s.pack,bilingual:s.bilingual.isChecked(),layout:s.preserve?'preserve':'reflow',original:s.original});
+  const settings=s=>({interactive:true,backend:s.backend,onBackend:s.onBackend,source:s.from,target:s.to,translationPack:s.pack,bilingual:s.bilingual.isChecked(),layout:s.preserve?'preserve':'reflow',original:s.original});
   function translate(){
     const s=session;
     if(!s.pack){status('need',{},true);command('select').focus();return;}

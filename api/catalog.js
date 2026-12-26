@@ -42,7 +42,7 @@ const metadata = {
   'extract-text': ['Extract PDF text', 'Export the selected text-layer content as UTF-8 text.'],
   'pdf-markdown': ['PDF to Markdown', 'Export inferred text structure as UTF-8 Markdown.'],
   forms: ['Fill PDF forms', 'Fill supported AcroForm fields by name and optionally flatten the widgets. Use inspectPdf to discover fields.'],
-  ocr: ['Searchable PDF OCR', 'Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, use handwriting (PP-OCRv6, the default handwriting model) and its offline ZIP. To use GLM-OCR Q4 instead, select glm and supply its separate ZIP. GLM needs WebGPU and a high-performance computer. Allow substantially more time for downloading and recognition.'],
+  ocr: ['Searchable PDF OCR', 'Create a searchable scan locally. Printed OCR uses the bundled language models. For horizontal handwriting, use handwriting (PP-OCRv6, the default handwriting model) and its offline ZIP. To use GLM-OCR Q4 instead, select glm and supply its separate ZIP. GLM prefers WebGPU and can run slowly on the CPU. Choose ocrDevice auto, gpu (preferred) or cpu. Allow substantially more time for downloading and recognition.'],
   html: ['Local HTML to PDF', 'Render restricted local HTML. Scripts, external links, styles and remote resources are omitted.'],
   scan: ['Photos to PDF', 'Combine photos with optional local edge detection, perspective correction, rotation and shadow removal. No camera permission required.'],
   'docx-pdf': ['Word to PDF', 'Convert DOCX using explicit light or full mode. Full mode has additional isolation, cache and network requirements.'],
@@ -151,6 +151,7 @@ function translationOperation() {
     properties: {
       source: { type: 'string', enum: languages },
       target: { type: 'string', enum: languages },
+      backend: { type:'string', enum:['auto','gpu','cpu'], default:'auto', description:'Local translation. Auto and cpu use the CPU. The gpu option requests hybrid WebGPU with automatic CPU fallback.' },
       translationPack: {
         type: 'object', additionalProperties: false, required: ['name', 'bytes'],
         properties: { name: copy(fileDefinition.properties.name), bytes: { type: 'object', description: 'A local File or Blob containing Pdf4Agent-translation.zip (maximum 256 MiB).' } }
@@ -192,8 +193,8 @@ export function getCatalog() {
       return { id: tool.id, title, description, engine: tool.engine, requires: needs.requires, inputTypes: mimeByInput[tool.input] || ['application/pdf'], outputTypes: outputTypes(tool.id), fileConstraints: { minFiles, maxFiles, maxFileBytes: tool.id === 'html' ? 5 * 1048576 : tool.input === 'images' ? LIMITS.maxAttachmentBytes : LIMITS.maxFileBytes, maxTotalBytes: LIMITS.maxTotalBytes }, optionsSchema,
         inputSchema: { type: 'object', additionalProperties: false, required: ['tool', 'files'], properties: { tool: { const: tool.id }, files, options: optionsSchema }, $defs: { file: copy(fileDefinition) } },
         ...(tool.id === 'ocr' ? {modeRequirements:{
-          print:{network:false}, handwriting:{network:false,attachment:'handwritingPack',requires:needs.modeModules.handwriting},
-          glm:{network:false,attachment:'glmPack',webGPU:true,maxModelBytes:LIMITS.maxGlmPackBytes,requires:needs.modeModules.glm}
+          print:{network:false}, handwriting:{network:false,attachment:'handwritingPack',webGPUOptional:true,requires:needs.modeModules.handwriting},
+          glm:{network:false,attachment:'glmPack',webGPUOptional:true,maxModelBytes:LIMITS.maxGlmPackBytes,requires:needs.modeModules.glm}
         }} : {}),
         ...(tool.engine === 'office' ? { modeRequirements: { light: { network: false }, full: { explicitNetworkOptIn: true, crossOriginIsolated: true, completeRuntimeCacheForOffline: true, initialRuntimeBytesApprox: 263000000 } } } : {}),
         ...(tool.id === 'compress' || tool.id === 'redact-raster' ? { rasterizesPages: true } : {}),

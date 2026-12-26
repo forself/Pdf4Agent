@@ -1,6 +1,25 @@
 /* Offline GLM-OCR transcription of horizontal text bands in a dedicated worker. */
 function pdf4AgentGlmWorker() {
   'use strict';
+  let device, lost=false;
+  async function bindGPU(ort) {
+    const adapter = await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});
+    if (!adapter || adapter.info?.isFallbackAdapter) throw Error('No hardware adapter');
+    const requiredFeatures = ['shader-f16','subgroups'].filter(k=>adapter.features.has(k));
+    const requiredLimits = {};
+    for(const k of ['maxBufferSize','maxStorageBufferBindingSize','maxComputeWorkgroupStorageSize',
+      'maxComputeWorkgroupsPerDimension','maxComputeInvocationsPerWorkgroup','maxStorageBuffersPerShaderStage',
+      'maxComputeWorkgroupSizeX','maxComputeWorkgroupSizeY','maxComputeWorkgroupSizeZ'])
+      requiredLimits[k]=adapter.limits[k];
+    device = await adapter.requestDevice({requiredFeatures,requiredLimits});
+    function fail() {
+      if (!lost) { lost=true; self.postMessage({type:'error',message:'GPU device error'}); }
+    }
+    device.lost.then(fail);
+    device.addEventListener('uncapturederror',fail);
+    ort.webgpu.device=device;
+  }
+
   let model, processor, library, prompt;
   function report(stage, loaded, total) {
     self.postMessage({type:'stage', stage, ...(total ? {loaded,total} : {})});
@@ -8,11 +27,9 @@ function pdf4AgentGlmWorker() {
   function failed(code, message) {
     const error = new Error(message); error.code=code; throw error;
   }
-  async function initialize(files) {
+  async function initialize(files,gpu) {
     if (model) throw Error('GLM-OCR is already loaded');
     report('runtime');
-    const adapter = await self.navigator.gpu?.requestAdapter({powerPreference:'high-performance'}).catch(()=>null);
-    if (!adapter) failed('glmUnsupported','WebGPU is unavailable');
     const prefix = 'runtime/ort-wasm-simd-threaded.asyncify';
     const urls=[];
     function source(path, type) {
@@ -36,11 +53,19 @@ function pdf4AgentGlmWorker() {
       ort.wasm.numThreads=1; ort.wasm.proxy=false;
       ort.wasm.wasmPaths={mjs:source(prefix+'.mjs','text/javascript'),wasm:source(prefix+'.wasm','application/wasm')};
       ort.wasm.wasmBinary=files[prefix+'.wasm'];
+      if(gpu) await bindGPU(ort);
+      else {
+        const p='model/onnx/embed_tokens_q4.onnx';
+        const hash=new Uint8Array(await crypto.subtle.digest('SHA-256',files[p]));
+        if(Array.from(hash,b=>b.toString(16).padStart(2,'0')).join('')!=='e65cf5c2a4c4cc11452e4559818853e9c3aed760b4043204ac27a1fe780a82cc'||files[p+'_data'].byteLength!==58441728)failed('PACK_INVALID','Unknown Q4 embedding layout');
+        // Equivalent Gather and affine Q4 unpacking with the verified external weights.
+        files[p]=Uint8Array.from(atob(/* Q4 */ 'CAo6xwkKJwoBUQoJaW5wdXRfaWRzEgJRMCIGR2F0aGVyKgsKBGF4aXMYAKABAgoZCgJRMBICUTEiBENhc3QqCQoCdG8YBqABAgoVCgJRMQoEYmFzZRIEUWxvdyIDTW9kChYKAlExCgRiYXNlEgVRaGlnaCIDRGl2ChsKBFFsb3cKBGF4ZXMSAlEyIglVbnNxdWVlemUKHAoFUWhpZ2gKBGF4ZXMSAlEzIglVbnNxdWVlemUKKgoCUTIKAlEzEgJRNCIGQ29uY2F0KhQKBGF4aXMY////////////AaABAgoZCgJRNAoGc2hhcGVREgJRNSIHUmVzaGFwZQoZCgJRNRICUUYiBENhc3QqCQoCdG8YAaABAgonCgFaCglpbnB1dF9pZHMSAlowIgZHYXRoZXIqCwoEYXhpcxgAoAECChkKAlowEgJaMSIEQ2FzdCoJCgJ0bxgGoAECChUKAloxCgRiYXNlEgRabG93IgNNb2QKFgoCWjEKBGJhc2USBVpoaWdoIgNEaXYKGwoEWmxvdwoEYXhlcxICWjIiCVVuc3F1ZWV6ZQocCgVaaGlnaAoEYXhlcxICWjMiCVVuc3F1ZWV6ZQoqCgJaMgoCWjMSAlo0IgZDb25jYXQqFAoEYXhpcxj///////////8BoAECChkKAlo0CgZzaGFwZVoSAlo1IgdSZXNoYXBlChkKAlo1EgJaRiIEQ2FzdCoJCgJ0bxgBoAECCicKAVMKCWlucHV0X2lkcxICUzAiBkdhdGhlcioLCgRheGlzGACgAQIKGQoCUzAKBGF4ZXMSAlNGIglVbnNxdWVlemUKFQoCUUYKAlpGEgZ2YWx1ZXMiA1N1YgoZCgZ2YWx1ZXMKAlNGEgZzY2FsZWQiA011bAosCgZzY2FsZWQKCnNoYXBlRmluYWwSDWlucHV0c19lbWJlZHMiB1Jlc2hhcGUSDWdsbV9xNF9nYXRoZXIqVgoFgNADgAYQAkIBUWolCghsb2NhdGlvbhIZZW1iZWRfdG9rZW5zX3E0Lm9ubnhfZGF0YWoLCgZvZmZzZXQSATBqEgoGbGVuZ3RoEgg0NTYxMzA1NnABKlwKBIDQAzAQAUIBU2olCghsb2NhdGlvbhIZZW1iZWRfdG9rZW5zX3E0Lm9ubnhfZGF0YWoSCgZvZmZzZXQSCDQ1NjEzMDU2ahIKBmxlbmd0aBIIMTE0MDMyNjRwASpbCgSA0AMYEAJCAVpqJQoIbG9jYXRpb24SGWVtYmVkX3Rva2Vuc19xNC5vbm54X2RhdGFqEgoGb2Zmc2V0Egg1NzAxNjMyMGoRCgZsZW5ndGgSBzE0MjU0MDhwASoXCgEBEAc6Cv///////////wFCBGF4ZXMqEwoBBBAHOgQAADAgQgZzaGFwZVEqEwoBBBAHOgQAADABQgZzaGFwZVoqFwoBAxAHOgQAAIAMQgpzaGFwZUZpbmFsKg4KAQEQBioBEEIEYmFzZVo0CglpbnB1dF9pZHMSJwolCAcSIQoMEgpiYXRjaF9zaXplChESD3NlcXVlbmNlX2xlbmd0aGI9Cg1pbnB1dHNfZW1iZWRzEiwKKggBEiYKDBIKYmF0Y2hfc2l6ZQoREg9zZXF1ZW5jZV9sZW5ndGgKAwiADEIECgAQFQ=='),b=>b.charCodeAt(0));
+      }
       report('model');
       const config=JSON.parse(new TextDecoder().decode(files['model/config.json']));
       // Quantized graphs have one external weight file each.
       model=await library.GlmOcrForConditionalGeneration.from_pretrained('model',{
-        config, dtype:'q4', device:'webgpu', use_external_data_format:true, local_files_only:true
+        config, dtype:'q4', device:gpu?'webgpu':'wasm', use_external_data_format:true, local_files_only:true
       });
       processor=await library.Glm46VProcessor.from_pretrained('model',{local_files_only:true});
       prompt=processor.apply_chat_template([{role:'user',content:[{type:'image'},{type:'text',text:'Text Recognition:'}]}],{add_generation_prompt:true});
@@ -140,7 +165,8 @@ function pdf4AgentGlmWorker() {
   let pending=Promise.resolve();
   self.onmessage=({data})=>{
     pending=pending.then(async()=>{
-      if(data.type==='init'){await initialize(data.files);self.postMessage({type:'ready'});}
+      if(lost) throw Error('GPU device lost');
+      if(data.type==='init'){await initialize(data.files,data.gpu);self.postMessage({type:'ready'});}
       else if(data.type==='page')self.postMessage({type:'result',lines:await page(data)});
       else throw Error('Unknown GLM-OCR request');
     }).catch(error=>{

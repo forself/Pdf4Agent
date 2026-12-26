@@ -17,7 +17,7 @@ template.description='Read electronic AcroForm values or use regions with normal
 const pattern = {...text(120),description:'One safe path component. Use {name}, {index}, {part}, {firstLine} or {field:Name} after extract.'};
 const step=(type,fields,required=[])=>object({type:{const:type},...fields},['type',...required]);
 const steps = [
-  step('ocr',{ocrMode:choice('print','handwriting','glm'),language:choice('chi_tra','eng','jpn'),
+  step('ocr',{ocrDevice:choice('auto','gpu','cpu'),ocrMode:choice('print','handwriting','glm'),language:choice('chi_tra','eng','jpn'),
     layout:choice('auto','block','line'),scale:{type:'number',enum:[1,1.5,2,3]},smartCorrection:{type:'boolean'}}),
   step('split',{pages:{type:'integer',minimum:1,maximum:1000}}),
   step('split',{keyword:text(100)},['keyword']),

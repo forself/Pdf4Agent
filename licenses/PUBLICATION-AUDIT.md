@@ -8,7 +8,7 @@ Pdf4Agent 可依本次明確授權範圍公開發行：原創程式與擁有者�
 
 前一版工具箱的 135 個授權／NOTICE／metadata 檔與 752 個 Bricks 快照檔離線核對通過，但沒有根目錄應用授權。Pdf4Agent 已補上 [MIT](../LICENSE) 及 [精確範圍](PROJECT-LICENSE-SCOPE.md)，保留所有外來通知。舊開發資料夾的私人輸出、瀏覽器狀態、node_modules、過時 Android 產物及未准重散布的 Office 原生檔案不應整包公開。
 
-Bricks4Agent 固定來源提交為 `0420b3d591e5db1d57f0452f74f56726f21326d0`，來源 [forself/Bricks4Agent](https://github.com/forself/Bricks4Agent)。該來源的根目錄及 browser package 沒有 LICENSE／license 宣告；本次 MIT 依據是擁有者對其自有程式的明確授權，沒有將此事描述成上游全庫既有的 MIT。這份稽核不能獨立證明每一筆上游貢獻的權利鏈；已辨識的外來部分一律排除於原創 MIT 之外。
+本版 Bricks4Agent 固定來源提交為 `4bedb0b9cd8443a9666b8565d7e87f34af1d1be8`。[上游原創軟體的 MIT 授權](Bricks4Agent-MIT.txt)與[外來程式及資料通知](../THIRD_PARTY_NOTICES.md)均須保留。PDF 工具未使用的地圖及圖示素材繼續依雜湊排除。
 
 ## 逐類核對與保留條件
 
