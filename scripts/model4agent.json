@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/forself/Model4Agent",
-  "version": "1.7.0",
-  "commit": "01acb02a60894b537e61c60fd556de4b7848a399",
+  "version": "1.7.1",
+  "commit": "ab2e018a17e2a808de1a0a932b42c86ff786f956",
   "engines": {
     "print-ocr": [
       "js/ocr-runtime.js",

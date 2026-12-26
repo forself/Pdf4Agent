@@ -43,9 +43,9 @@ function committed(commit){
   return {files,notices,pin:{source,version,commit,...registry,entries,noticeSHA256:hash(notices)}};
 }
 if(!process.argv.includes('--check')){
-  const {files,notices,pin}=committed(git('rev-parse','HEAD').toString().trim());
+  const {files,notices,pin}=committed(process.env.MODEL4AGENT_REF||git('rev-parse','HEAD').toString().trim());
   verifyAssets(pin.hostAssets);
-  assert.equal(pin.version,'1.7.0');
+  assert.equal(pin.version,'1.7.1');
   const previous=fs.existsSync(snapshot)?json(snapshot).entries:{};
   for(const [name,bytes] of files)if(fs.existsSync(name)){
     const current=hash(read(name));
@@ -59,7 +59,7 @@ const pin=json(snapshot);
 assert.equal(pin.source,source);
 assert.equal(pin.noticeSHA256,hash(read(notice)),notice);
 assert.match(pin.commit,/^[a-f0-9]{40}$/);
-assert.equal(pin.version,'1.7.0');
+assert.equal(pin.version,'1.7.1');
 assert.deepEqual(list(pin),Object.keys(pin.entries));
 for(const [p,digest] of Object.entries(pin.entries))assert.equal(hash(read(p)),digest,p);
 verifyAssets(pin.hostAssets);

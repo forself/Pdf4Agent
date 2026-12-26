@@ -1,5 +1,20 @@
 # 驗證紀錄
 
+## v1.32.1 內嵌知識庫 / Embedded document Q&A
+
+透過 Pdf4Agent 首頁開啟文件知識庫，匯入兩份合成測試文件。手動選擇 WebGPU，再從本機載入 MiniLM。以中文詢問法國首都，核對第一個英文來源是否為 France 和 Paris。每輪開新瀏覽器，確認回傳 384 維向量且裝置仍為 WebGPU。只看選單狀態不足以判定有使用 GPU。
+
+Run `npm run test:knowledge:gpu -- --root <extracted-directory> --pack <Model4Agent-MiniLM.zip>` with a hardware WebGPU device. The default starts three fresh profiles at each of 1440, 820 and 390 pixels. Add `--url <site/>` for a static website, and optionally `--edge` for Microsoft Edge. Tablet and phone tests emulate touch and viewport size.
+
+| 額外參數 | 驗證內容 |
+|---|---|
+| `--cpu` | 停用 GPU 仍手動要求 GPU，確認改用 CPU 並保留正確引用 |
+| `--recover` | 在第一筆 GPU 查詢成功後，對下一筆查詢模擬裝置故障，確認 CPU 接手且來源相同 |
+| `--resource interrupted` | 僅供本機 HTTP。攔截第一次加速程式請求，第二次載入須使用相同的完整性值並完成 GPU 運算 |
+| `--resource tampered` | 僅供本機 HTTP。兩次都送入改寫內容，瀏覽器須拒絕執行並改用 CPU |
+
+實測本機 HTTP 的首次連線重設後，第二次請求取得 9,647,888 位元組的加速程式，與正式檔案相同，MiniLM 回傳 384 維向量。兩次都回傳被改寫的程式時，瀏覽器的完整性檢查擋下兩次回應，沒有執行該程式，改由 CPU 查到相同段落。單看舊版的啟動失敗代碼無法斷定當時的傳輸狀況。
+
 ## v1.32.0 本機運算裝置 / Local processing
 
 - 在檔案與本機 HTTP 頁面匯入舊版翻譯 ZIP，六個語向逐項核對。Chrome 和 Edge 停用 GPU 再手動要求 WebGPU，實際回報 `gpu-unavailable` 及 CPU，繼續產生譯文與 PDF。重跑指令為 `PDF4AGENT_NO_WEBGPU=1 node tests/translation-ui.mjs chrome` 或改用 `msedge`。

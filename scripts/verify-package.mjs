@@ -63,6 +63,7 @@ if(testedCache.version!==offline.version || testedCache.workerVersion!==offline.
   throw Error('Offline browser checks do not match the packaged release');
 await bytes('tests/cache-integrity.mjs');
 await bytes('tests/model-boundary.mjs');
+await bytes('tests/knowledge-webgpu.mjs');
 const legalFileCount=await verifyArchivedNotices(bytes,offline.files);
 const descriptorBytes=await bytes(descriptor), release=await readDescriptor(descriptorBytes);
 if(!descriptorBytes.equals(await readFile(path.join(root,descriptor))))throw Error('Release descriptor differs from workspace');

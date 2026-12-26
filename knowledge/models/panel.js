@@ -76,6 +76,10 @@
       if(!state)return '';
       if(state.backend==='webgpu')return 'WebGPU';
       if(['int8-cpu','requested'].includes(state.reason))return 'CPU';
+      if(state.reason==='gpu-resource')return 'CPU（加速檔載入失敗）';
+      if(state.reason==='gpu-integrity')return 'CPU（加速檔驗證失敗）';
+      if(state.reason?.endsWith('-timeout'))return 'CPU（加速逾時）';
+      if(['gpu-worker','gpu-session','gpu-device','gpu-lost','gpu-validation','gpu-adapter','gpu-init'].includes(state.reason))return 'CPU（GPU 啟動失敗）';
       return 'CPU（自動切換）';
     };
     const actions=el(detail,'div','m4a-actions');

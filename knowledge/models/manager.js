@@ -44,23 +44,28 @@
     return matching[0];
   }
   // Only verified load messages may enter this adapter.
-  const assets=/* BEGIN TEXT GPU */{"qwen":{"path":"qwen-accelerator.js","integrity":"sha256-TrjD+0bE1eWROafd/S5vWnwQ+Br7XY1tf9X9bl20LLM=","hashes":["071c0c9dd45a0c53bb4051ae4cf1f16864637ca96e7e7351c5da361d60a3f008"]},"semantic":{"path":"semantic-accelerator.js","integrity":"sha256-03vZnWsPTWcYOJ/ZtaGug+7YPr4tuKxxBU7PUlbX/Iw=","hashes":["e2f6777bd17bc4048f0a2cfbeded7946c13493196ebe834ddac193dcbe0d259f","ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"]}}/* END TEXT GPU */;
+  const assets=/* BEGIN TEXT GPU */{"qwen":{"path":"qwen-accelerator.js","integrity":"sha256-TrjD+0bE1eWROafd/S5vWnwQ+Br7XY1tf9X9bl20LLM=","hashes":["071c0c9dd45a0c53bb4051ae4cf1f16864637ca96e7e7351c5da361d60a3f008"]},"semantic":{"path":"semantic-accelerator.js","integrity":"sha256-gVCZxN5yp/Z1sT0MrK2DGzg0tDSfpTI/aRuwRkPlKPA=","hashes":["f4e99ea8141ba550cf6b653848b2f50b1bbf17bb6211d75f29c9ffca40b42463","ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"]}}/* END TEXT GPU */;
   const scriptURL=globalThis.document?.currentScript?.src;
   const pendingAssets=new Map();
+  // A script load error is opaque (network, HTTP, CSP or SRI). Only retry
+  // the identical pinned URL. Never evaluate a response without verification.
+  const resourceError=reason=>Object.assign(Error('Acceleration resources unavailable'),{reason});
   function gpuResources(group) {
     if(pendingAssets.has(group))return pendingAssets.get(group);
     const pin=assets[group];
     const task=new Promise((resolve,reject)=>{
       const script=document.createElement('script');
-      const done=()=>{script.remove();script.onload=script.onerror=null;clearTimeout(timer)};
-      const fail=()=>{done();reject(Error('Acceleration resources unavailable'))};
-      const timer=setTimeout(fail,45000);
+      let settled=false;
+      const done=()=>{settled=true;script.remove();script.onload=script.onerror=null;clearTimeout(timer)};
+      const fail=reason=>{if(!settled){done();reject(resourceError(reason))}};
+      const timer=setTimeout(()=>fail('gpu-resource-timeout'),45000);
       const url=new URL(pin.path,scriptURL||document.baseURI);
-      if(url.origin!==location.origin||url.protocol!==location.protocol)return fail();
+      if(url.origin!==location.origin||url.protocol!==location.protocol)return fail('gpu-origin');
       script.src=url.href;
       if(url.protocol!=='file:')script.integrity=pin.integrity;
-      script.onerror=fail;
+      script.onerror=()=>fail('gpu-resource');
       script.onload=async()=>{
+        if(settled)return;
         const encoded=script.m4aParts;
         delete script.m4aParts;
         done();
@@ -74,7 +79,7 @@
             return new Blob([bytes],{type:i?'application/wasm':'text/javascript'});
           }));
           resolve(parts);
-        }catch{reject(Error('Invalid acceleration resources'))}
+        }catch{reject(resourceError('gpu-integrity'))}
       };
       document.head.append(script);
     }).catch(e=>{pendingAssets.delete(group);throw e});
@@ -88,7 +93,7 @@
       this.actual='loading';
       this.reason='';
     }
-    get state(){return Object.freeze({requested:this.choice,backend:this.actual,reason:this.reason})}
+    get state(){return Object.freeze({requested:this.choice,backend:this.actual,reason:this.reason,...(this.retried?{resourceRetried:true}:{})})}
     postMessage(msg){
       if(this.closed)return;
       if(msg.type==='load'){
@@ -107,16 +112,38 @@
       // boundary hundreds of times. Avoid this path unless explicitly selected.
       if(!llm && this.choice==='auto')return this.cpu('int8-cpu');
       if(!navigator.gpu || !globalThis.DecompressionStream)return this.cpu('unsupported');
-      this.arm(60000,'gpu-init');
-      const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
+      this.arm(15000,'gpu-adapter-timeout');
+      let adapter;
+      try{adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'})}
+      catch{return this.cpu('gpu-adapter')}
       if(this.closed||this.actual!=='loading')return;
       if(!adapter||adapter.info?.isFallbackAdapter)return this.cpu('unsupported');
       if(llm&&!adapter.features.has('shader-f16'))return this.cpu('shader-f16');
-      const [worker,wasm]=await gpuResources(llm?'qwen':'semantic');
+      // Network time must not consume the worker's initialization budget.
+      // Share both attempts across jobs but keep cancellation per consumer.
+      this.arm(60000,'gpu-resource-timeout');
+      const group=llm?'qwen':'semantic';
+      let parts;
+      while(!this.closed&&this.actual==='loading'){
+        try{parts=await gpuResources(group);break}
+        catch(error){
+          if(this.closed||this.actual!=='loading')return;
+          const reason=error?.reason;
+          if(reason!=='gpu-resource'||this.retried||!['https:','http:'].includes(location.protocol))
+            return this.cpu(['gpu-resource','gpu-resource-timeout','gpu-integrity','gpu-origin'].includes(reason)?reason:'gpu-resource');
+          this.retried=true;
+          // Give a connection reset time to settle. Re-check liveness after waiting.
+          await new Promise(resolve=>setTimeout(resolve,350));
+        }
+      }
       if(this.closed||this.actual!=='loading')return;
-      this.url=URL.createObjectURL(worker);
-      this.actual='webgpu';
-      this.spawn(this.url,wasm?{...this.load,wasm}:this.load);
+      const [worker,wasm]=parts;
+      this.arm(60000,'gpu-init-timeout');
+      try{
+        this.url=URL.createObjectURL(worker);
+        this.actual='webgpu';
+        this.spawn(this.url,wasm?{...this.load,wasm}:this.load);
+      }catch{this.cpu('gpu-worker')}
     }
     arm(ms,code){
       clearTimeout(this.timer);
@@ -140,12 +167,12 @@
     spawn(url,msg){
       const worker=this.worker=new Worker(url,{name:'Model4Agent-'+this.job.entry.id+'-'+this.actual});
       const live=()=>!this.closed && this.worker===worker;
-      const fail=()=>{
+      const fail=(code='gpu-worker')=>{
         if(!live())return;
-        if(this.actual==='webgpu')return this.cpu(this.initialized?'gpu-run':'gpu-init');
+        if(this.actual==='webgpu')return this.cpu(this.initialized?'gpu-run':code);
         this.onerror();
       };
-      worker.onerror=worker.onmessageerror=fail;
+      worker.onerror=worker.onmessageerror=()=>fail();
       worker.onmessage=({data})=>{
         if(!live())return;
         if(data?.type==='ready'&&!this.initialized){
@@ -156,7 +183,10 @@
           if(live()&&this.pending)this.send(this.pending);
           return;
         }
-        if(!this.initialized||!this.pending)return fail();
+        if(!this.initialized||!this.pending){
+          const reason=['gpu-device','gpu-lost','gpu-validation','gpu-session'].includes(data?.reason)?data.reason:'gpu-init';
+          return fail(reason);
+        }
         if(data?.type==='text'&&this.pending.type==='generate'){
           this.partial=true;
           if(this.actual==='webgpu')this.arm(60000,'gpu-timeout');
@@ -278,7 +308,7 @@
   }
   addEventListener('pagehide',()=>unload());
   globalThis.Model4Agent=Object.freeze({
-    version:'1.7.0',catalog,identify,active,backend,load,unload,generate,
+    version:'1.7.1',catalog,identify,active,backend,load,unload,generate,
     embed:(texts,options)=>semantic('embedding',texts,undefined,options),
     rank:(query,texts,options)=>semantic('reranker',texts,query,options),
     subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);}
