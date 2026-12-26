@@ -13500,7 +13500,7 @@
     {
       "id": "pdf-xlsx",
       "title": "PDF to editable Excel",
-      "description": "Infer rows and columns as real XLSX cells, preserving leading-zero identifiers and literal formula-like text.",
+      "description": "Rebuild tables as XLSX cells with merged cells, borders and shading. Amounts, percentages and dates are stored as numbers with their format; leading-zero identifiers and formula-like text stay text.",
       "engine": "officeExport",
       "requires": [
         "core"

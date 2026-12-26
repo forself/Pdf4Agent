@@ -1,6 +1,7 @@
 /* PDF -> editable OOXML. Text is extracted into real Office text/cells; a
  * verified text-free graphic layer is optional for digital PPTX pages only.
- * DOCX pages also carry colours, rulings, shapes and individual pictures. */
+ * DOCX and XLSX pages also carry colours, rulings and shapes, DOCX pages the
+ * individual pictures as well. */
 import { readGraphics, colorItems, readPicture, glyphReader, UNREADABLE } from './office-word-graphics.js';
 const MAX_BYTES = 64 * 1048576,
   MAX_PAGES = 200,
@@ -175,7 +176,8 @@ async function openPDF(data, context) {
     standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'),
     wasmUrl: asset('vendor/pdfjs/wasm/'),
     // Word pictures are read as plain pixels, the same way in every runtime.
-    ...(context.format === 'docx' ? { isOffscreenCanvasSupported: false, isImageDecoderSupported: false, fontExtraProperties: true } : {}),
+    ...(context.format === 'docx' ? { isOffscreenCanvasSupported: false, isImageDecoderSupported: false } : {}),
+    ...(context.format !== 'pptx' ? { fontExtraProperties: true } : {}),
     ...globalThis.Pdf4AgentFileEngines?.pdfOptions,
   });
   const stop = () => task.destroy().catch(() => {});
@@ -280,10 +282,10 @@ async function textPage(pdf, index, sourceNumber, context) {
       baseline: [transform[4], transform[5]],
       naturalWidth: width,
       fontHeight: height,
-      ...(context.format === 'docx' ? { spaceBefore, vertical: !!style.vertical, fontId: item.fontName } : {}),
+      ...(context.format !== 'pptx' ? { spaceBefore, vertical: !!style.vertical, fontId: item.fontName } : {}),
     });
   }
-  const extra = context.format === 'docx' ? await wordLayer(page, viewport, items, context) : { items };
+  const extra = context.format !== 'pptx' ? await wordLayer(page, viewport, items, context) : { items };
   page.cleanup();
   return {
     number: sourceNumber,
@@ -295,7 +297,8 @@ async function textPage(pdf, index, sourceNumber, context) {
     ocrApplied: false,
   };
 }
-/** Colours, font names, vector paths and pictures for one Word page. */
+/** Colours, font names, vector paths and pictures for one Word page. A
+ * worksheet takes the same without the pictures. */
 async function wordLayer(page, viewport, items, context) {
   const { OPS, AnnotationMode } = context.library,
     operators = await abortable(page.getOperatorList({ intent: 'display', annotationMode: AnnotationMode.ENABLE }), context.signal),
@@ -330,6 +333,10 @@ async function wordLayer(page, viewport, items, context) {
   }
   const layer = { items: colorItems(items, glyphs), paths, images: [] };
   if (layer.items.some((item) => item.text.includes(UNREADABLE))) context.warningKeys.add('reverse.warnings.unreadable');
+  if (context.format === 'xlsx') {
+    if (images.length) context.warningKeys.add('reverse.warnings.graphicsOmitted');
+    return layer;
+  }
   if (context.options.preserveGraphics === false || context.options.preserveGraphics === 'false') return { ...layer, paths: paths.filter((path) => path.box[2] - path.box[0] < 3 || path.box[3] - path.box[1] < 3) };
   // Hidden text over a page-sized picture is an earlier OCR layer.
   const hidden = layer.items.length > 0 && layer.items.filter((item) => item.hidden).length > layer.items.length / 2;
@@ -643,7 +650,6 @@ export async function extractDocument({ format = 'docx', file, files, options = 
         await graphicBackground(opened.pdf, editable[index], context);
         await yieldControl(signal);
       }
-    else if (format === 'xlsx') context.warningKeys.add('reverse.warnings.graphicsOmitted');
     let info = {};
     try {
       info = (await opened.pdf.getMetadata()).info || {};

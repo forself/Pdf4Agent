@@ -43,7 +43,7 @@ const FAMILIES = [
   [/garamond/i, 'Garamond'],
   [/palatino/i, 'Palatino Linotype'],
 ];
-function families(item) {
+export function families(item) {
   const name = String(item.fontName || item.fontFamily || '').replace(/^[A-Z]{6}\+/, ''),
     generic = String(item.genericFamily || item.fontFamily || ''),
     known = FAMILIES.find(([pattern]) => pattern.test(name));

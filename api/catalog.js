@@ -51,7 +51,7 @@ const metadata = {
   'xlsx-pdf': ['Excel to PDF', 'Convert XLSX sheets using explicit light or full mode. Light mode uses cached formula results.'],
   'pptx-pdf': ['PowerPoint to PDF', 'Convert PPTX using explicit light or full mode. Inspect the PDF for layout differences.'],
   'pdf-docx': ['PDF to editable Word', 'Reconstruct a PDF as an editable DOCX with flowing paragraphs, native tables, pictures, colours, columns, headings and lists. Structure is inferred from positions, so review tables without borders.'],
-  'pdf-xlsx': ['PDF to editable Excel', 'Infer rows and columns as real XLSX cells, preserving leading-zero identifiers and literal formula-like text.'],
+  'pdf-xlsx': ['PDF to editable Excel', 'Rebuild tables as XLSX cells with merged cells, borders and shading. Amounts, percentages and dates are stored as numbers with their format; leading-zero identifiers and formula-like text stay text.'],
   'pdf-pptx': ['PDF to editable PowerPoint', 'Create real editable text boxes. A verified text-free graphic layer may be retained; scans are text-only after optional OCR.'],
 };
 const mimeByInput = {

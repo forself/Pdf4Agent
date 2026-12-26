@@ -1,5 +1,6 @@
 /* Standard editable OOXML packages. Uses the already bundled JSZip only. */
 import { writeWord } from './office-word-writer.js';
+import { sheetGrid } from './office-export-sheet.js';
 
 const NS = {
   r: 'http://schemas.openxmlformats.org/officeDocument/2006/relationships',
@@ -537,37 +538,150 @@ function sheetPicture(image, relation) {
     '"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic><xdr:clientData/></xdr:oneCellAnchor>'
   );
 }
+/** Interns one part of the style sheet and returns its index. */
+function pool(...entries) {
+  const list = [...entries],
+    known = new Map(list.map((entry, index) => [entry, index]));
+  return {
+    list,
+    add(entry) {
+      if (!known.has(entry)) known.set(entry, list.push(entry) - 1);
+      return known.get(entry);
+    },
+  };
+}
+function sheetStyles() {
+  const fonts = pool(),
+    fills = pool('<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'),
+    edges = pool('<border><left/><right/><top/><bottom/><diagonal/></border>'),
+    formats = pool(),
+    records = pool();
+  const attribute = (name, value) => ' ' + name + '="' + value + '"';
+  const edge = (name, line) => {
+    if (!line) return '<' + name + '/>';
+    const width = number(line.width, 0.5),
+      style = line.dash ? (width > 1.2 ? 'mediumDashed' : 'dashed') : width > 2.4 ? 'thick' : width > 1.2 ? 'medium' : 'thin';
+    return '<' + name + attribute('style', style) + '><color rgb="FF' + color(line.color) + '"/></' + name + '>';
+  };
+  function style(cell, value) {
+    const fontId = fonts.add(
+        '<font>' +
+          (cell.bold ? '<b/>' : '') +
+          (cell.italic ? '<i/>' : '') +
+          (cell.strike ? '<strike/>' : '') +
+          (cell.underline ? '<u/>' : '') +
+          '<sz val="' +
+          clamp(number(cell.fontSize, 11), 1, 400) +
+          '"/><color rgb="FF' +
+          color(cell.color) +
+          '"/><name val="' +
+          escape(font(cell.fontFamily)) +
+          '"/></font>',
+      ),
+      fillId = cell.shade
+        ? fills.add('<fill><patternFill patternType="solid"><fgColor rgb="FF' + color(cell.shade, 'FFFFFF') + '"/><bgColor indexed="64"/></patternFill></fill>')
+        : 0,
+      { left, right, top, bottom } = cell.borders || {},
+      borderId = left || right || top || bottom ? edges.add('<border>' + edge('left', left) + edge('right', right) + edge('top', top) + edge('bottom', bottom) + '<diagonal/></border>') : 0,
+      code = value?.type === 'n' ? cell.numberFormat || value.formatCode : null,
+      formatId = code && code !== 'General' ? 164 + formats.add(code) : 0,
+      horizontal = cell.align || (value?.type === 'n' ? 'right' : 'left');
+    return records.add(
+      '<xf numFmtId="' +
+        formatId +
+        '" fontId="' +
+        fontId +
+        '" fillId="' +
+        fillId +
+        '" borderId="' +
+        borderId +
+        '" xfId="0" applyFont="1" applyAlignment="1"' +
+        (fillId ? ' applyFill="1"' : '') +
+        (borderId ? ' applyBorder="1"' : '') +
+        (formatId ? ' applyNumberFormat="1"' : '') +
+        '><alignment horizontal="' +
+        horizontal +
+        '" vertical="' +
+        (cell.valign || 'top') +
+        '"' +
+        (cell.wrap === false ? '' : ' wrapText="1"') +
+        (cell.indent ? ' indent="' + cell.indent + '"' : '') +
+        '/></xf>',
+    );
+  }
+  style({ wrap: false });
+  const group = (name, list) => '<' + name + ' count="' + list.length + '">' + list.join('') + '</' + name + '>';
+  return {
+    style,
+    xml: () =>
+      XML +
+      '<styleSheet xmlns="' +
+      NS.s +
+      '">' +
+      (formats.list.length
+        ? group('numFmts', formats.list.map((code, index) => '<numFmt numFmtId="' + (164 + index) + '" formatCode="' + escape(code) + '"/>'))
+        : '') +
+      group('fonts', fonts.list) +
+      group('fills', fills.list) +
+      group('borders', edges.list) +
+      '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+      group('cellXfs', records.list) +
+      '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+  };
+}
+/** Tables given by the caller, or the tables and texts found on the page. */
+function sheetOf(page, state) {
+  if (!page.tables?.length) {
+    state.warningKeys.add('reverse.warnings.xlsxGridInferred');
+    let found = null;
+    if (page.items.some((item) => item.x || item.y))
+      try {
+        found = sheetGrid(page, inferPage);
+      } catch (_) {
+        /* The plain grid below keeps every word. */
+      }
+    if (found) {
+      if (found.figures) state.warningKeys.add('reverse.warnings.graphicsOmitted');
+      return {
+        columns: found.columns,
+        heights: found.rows.map((row) => row.height),
+        cells: found.cells.map((cell) => ({
+          ...cell,
+          stored: cell.value
+            ? { type: 'n', value: cell.value.value, formatCode: cell.value.format }
+            : { type: 'inlineStr', value: clean(cell.text) },
+        })),
+      };
+    }
+  }
+  const grid = spreadsheetCells(page),
+    heights = grid.rows.map((row) => number(row.height, 16) * 1.2);
+  const cells = grid.cells.map((cell) => {
+    const stored = spreadsheetValue(Object.hasOwn(cell, 'value') ? cell.value : cell.text),
+      width = grid.columnWidths?.[cell.column] || 80;
+    heights[cell.row] = Math.max(
+      heights[cell.row],
+      clamp(number(cell.fontSize, 11) * 1.3, 5, 409) *
+        Math.max(String(stored.value).split('\n').length, Math.ceil(number(cell.width) / width)),
+    );
+    return { ...cell, stored, rowSpan: 1, columnSpan: 1 };
+  });
+  return {
+    columns: grid.columns.map((x, column) => grid.columnWidths?.[column] || (grid.columns[column + 1] ?? page.width) - x),
+    heights,
+    cells,
+  };
+}
 async function xlsx(zip, pages, state, context) {
   const workbookRels = [],
     sheets = [],
-    styleRecords = [
-      { fontFamily: 'Arial', fontSize: 11, bold: false, italic: false, color: '000000', numberFormat: 'General' },
-    ],
-    styleMap = new Map();
-  function styleFor(cell, value) {
-    const style = {
-        fontFamily: font(cell.fontFamily),
-        fontSize: clamp(number(cell.fontSize, 11), 1, 400),
-        bold: Boolean(cell.bold),
-        italic: Boolean(cell.italic),
-        color: color(cell.color),
-        horizontal: cell.align || (value.type === 'n' ? 'right' : 'left'),
-        numberFormat: value.type === 'n' ? cell.numberFormat || value.formatCode || 'General' : 'General',
-      },
-      key = JSON.stringify(style);
-    if (!styleMap.has(key)) {
-      styleMap.set(key, styleRecords.length);
-      styleRecords.push(style);
-    }
-    return styleMap.get(key);
-  }
+    styles = sheetStyles();
   const usedNames = new Set();
   for (let index = 0; index < pages.length; index++) {
     const page = pages[index],
-      grid = spreadsheetCells(page),
+      grid = sheetOf(page, state),
       sheetId = index + 1;
-    if (!page.tables?.length) state.warningKeys.add('reverse.warnings.xlsxGridInferred');
-    if (grid.rows.length > 1048576 || grid.columns.length > 16384)
+    if (grid.heights.length > 1048576 || grid.columns.length > 16384)
       fail('PDF_OFFICE_SHEET_LIMIT', 'Spreadsheet dimensions exceed Excel limits.');
     let name =
       clean(page.sheetName || 'Page ' + page.number)
@@ -584,33 +698,40 @@ async function xlsx(zip, pages, state, context) {
       type: NS.r + '/worksheet',
       target: 'worksheets/sheet' + sheetId + '.xml',
     });
-    const rows = Array.from({ length: grid.rows.length }, () => []),
-      heights = grid.rows.map((row) => number(row.height, 16) * 1.2);
+    const rows = Array.from({ length: grid.heights.length }, () => new Map()),
+      merges = [];
     for (const cell of grid.cells) {
-      const reference = columnName(cell.column) + (cell.row + 1),
-        value = spreadsheetValue(Object.hasOwn(cell, 'value') ? cell.value : cell.text);
-      if (value.type === 'inlineStr' && value.value.length > 32767)
+      const { stored } = cell;
+      if (stored.type === 'inlineStr' && stored.value.length > 32767)
         fail('PDF_OFFICE_SHEET_LIMIT', 'Excel cells cannot contain more than 32,767 characters.');
-      const style = styleFor(cell, value);
-      rows[cell.row].push(
-        '<c r="' +
-          reference +
-          '" s="' +
-          style +
-          '" t="' +
-          value.type +
-          '">' +
-          (value.type === 'inlineStr'
-            ? '<is><t xml:space="preserve">' + spreadsheetText(value.value) + '</t></is>'
-            : '<v>' + value.value + '</v>') +
-          '</c>',
-      );
-      const width = grid.columnWidths?.[cell.column] || 80;
-      heights[cell.row] = Math.max(
-        heights[cell.row],
-        clamp(number(cell.fontSize, 11) * 1.3, 5, 409) *
-          Math.max(String(value.value).split('\n').length, Math.ceil(number(cell.width) / width)),
-      );
+      const last = { row: cell.row + cell.rowSpan - 1, column: cell.column + cell.columnSpan - 1 };
+      if (cell.rowSpan > 1 || cell.columnSpan > 1)
+        merges.push(columnName(cell.column) + (cell.row + 1) + ':' + columnName(last.column) + (last.row + 1));
+      for (let row = cell.row; row <= last.row; row++)
+        for (let column = cell.column; column <= last.column; column++) {
+          const first = row === cell.row && column === cell.column,
+            // Each cell of a merged block draws its own part of the frame.
+            borders = cell.borders && {
+              left: column === cell.column ? cell.borders.left : null,
+              right: column === last.column ? cell.borders.right : null,
+              top: row === cell.row ? cell.borders.top : null,
+              bottom: row === last.row ? cell.borders.bottom : null,
+            },
+            start = '<c r="' + columnName(column) + (row + 1) + '" s="' + styles.style({ ...cell, borders }, stored) + '"';
+          rows[row].set(
+            column,
+            !first || stored.value === ''
+              ? start + '/>'
+              : start +
+                  ' t="' +
+                  stored.type +
+                  '">' +
+                  (stored.type === 'inlineStr'
+                    ? '<is><t xml:space="preserve">' + spreadsheetText(stored.value) + '</t></is>'
+                    : '<v>' + stored.value + '</v>') +
+                  '</c>',
+          );
+        }
     }
     const data = rows
       .map(
@@ -618,25 +739,23 @@ async function xlsx(zip, pages, state, context) {
           '<row r="' +
           (row + 1) +
           '" ht="' +
-          clamp(heights[row], 5, 409) +
+          Number(clamp(grid.heights[row], 5, 409).toFixed(2)) +
           '" customHeight="1">' +
-          cells.join('') +
+          [...cells].sort((a, b) => a[0] - b[0]).map((entry) => entry[1]).join('') +
           '</row>',
       )
       .join('');
     const cols = grid.columns
-      .map((x, column) => {
-        const span = grid.columnWidths?.[column] || (grid.columns[column + 1] ?? page.width) - x;
-        return (
+      .map(
+        (width, column) =>
           '<col min="' +
           (column + 1) +
           '" max="' +
           (column + 1) +
           '" width="' +
-          clamp(span / 5.25, 4, 255).toFixed(3) +
-          '" customWidth="1"/>'
-        );
-      })
+          clamp(width / 5.25, 2, 255).toFixed(3) +
+          '" customWidth="1"/>',
+      )
       .join('');
     let drawing = '';
     if (page.images.length) {
@@ -673,7 +792,7 @@ async function xlsx(zip, pages, state, context) {
       drawing = '<drawing r:id="rIdDrawing"/>';
     }
     const dimension = grid.cells.length
-      ? 'A1:' + columnName(Math.max(0, grid.columns.length - 1)) + Math.max(1, grid.rows.length)
+      ? 'A1:' + columnName(Math.max(0, grid.columns.length - 1)) + Math.max(1, grid.heights.length)
       : 'A1';
     zip.file(
       'xl/worksheets/sheet' + sheetId + '.xml',
@@ -688,7 +807,11 @@ async function xlsx(zip, pages, state, context) {
         (cols ? '<cols>' + cols + '</cols>' : '') +
         '<sheetData>' +
         data +
-        '</sheetData><pageMargins left="0.25" right="0.25" top="0.25" bottom="0.25" header="0" footer="0"/><pageSetup paperSize="0" paperWidth="' +
+        '</sheetData>' +
+        (merges.length
+          ? '<mergeCells count="' + merges.length + '">' + merges.map((ref) => '<mergeCell ref="' + ref + '"/>').join('') + '</mergeCells>'
+          : '') +
+        '<pageMargins left="0.25" right="0.25" top="0.25" bottom="0.25" header="0" footer="0"/><pageSetup paperSize="0" paperWidth="' +
         page.width +
         'pt" paperHeight="' +
         page.height +
@@ -718,65 +841,7 @@ async function xlsx(zip, pages, state, context) {
       '</sheets><calcPr calcId="0"/></workbook>',
   );
   zip.file('xl/_rels/workbook.xml.rels', relationships(workbookRels));
-  const fonts = styleRecords
-    .map(
-      (style) =>
-        '<font><sz val="' +
-        style.fontSize +
-        '"/><color rgb="FF' +
-        style.color +
-        '"/><name val="' +
-        escape(style.fontFamily) +
-        '"/>' +
-        (style.bold ? '<b/>' : '') +
-        (style.italic ? '<i/>' : '') +
-        '</font>',
-    )
-    .join('');
-  const formats = new Map();
-  for (const style of styleRecords)
-    if (style.numberFormat !== 'General' && !formats.has(style.numberFormat))
-      formats.set(style.numberFormat, 164 + formats.size);
-  const numFormats = formats.size
-    ? '<numFmts count="' +
-      formats.size +
-      '">' +
-      [...formats]
-        .map(([code, id]) => '<numFmt numFmtId="' + id + '" formatCode="' + escape(code) + '"/>')
-        .join('') +
-      '</numFmts>'
-    : '';
-  const xfs = styleRecords
-    .map(
-      (style, index) =>
-        '<xf numFmtId="' +
-        (formats.get(style.numberFormat) || 0) +
-        '" fontId="' +
-        index +
-        '" fillId="0" borderId="0" xfId="0" applyFont="1" applyAlignment="1"' +
-        (style.numberFormat !== 'General' ? ' applyNumberFormat="1"' : '') +
-        '><alignment horizontal="' +
-        (style.horizontal || 'left') +
-        '" vertical="top" wrapText="1"/></xf>',
-    )
-    .join('');
-  zip.file(
-    'xl/styles.xml',
-    XML +
-      '<styleSheet xmlns="' +
-      NS.s +
-      '">' +
-      numFormats +
-      '<fonts count="' +
-      styleRecords.length +
-      '">' +
-      fonts +
-      '</fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="' +
-      styleRecords.length +
-      '">' +
-      xfs +
-      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
-  );
+  zip.file('xl/styles.xml', styles.xml());
   state.overrides.push(
     {
       part: '/xl/workbook.xml',

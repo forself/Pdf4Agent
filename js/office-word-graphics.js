@@ -510,11 +510,13 @@ export function colorItems(items, glyphs) {
     if (letters) item.text = letters.join('');
     for (let i = 1; i < charX.length; i++) if (charX[i] == null) charX[i] = charX[i - 1] ?? 0;
     charX[0] ??= 0;
-    const tracking = closeUp(item, charX, colors, set);
+    // Gaps without a typed space. In a table they may divide two cells.
+    const leaps = set.filter((next, index) => index && !next.typed && next.along - set[index - 1].along - set[index - 1].advance > item.fontSize * 0.1).map(({ along }) => along),
+      tracking = closeUp(item, charX, colors, set);
     if (tracking) item.tracking = tracking;
     const unseen = found.every(({ glyph }) => glyph.hidden);
     // Text recognition puts a space after every character. Those are not typed.
-    const colored = { ...item, charX, typedSpace: found[0].glyph.typed && !unseen, hidden: unseen, bold: item.bold || (set.length > 0 && set.every(({ heavy }) => heavy)) };
+    const colored = { ...item, charX, leaps: tracking ? [] : leaps, typedSpace: found[0].glyph.typed && !unseen, hidden: unseen, bold: item.bold || (set.length > 0 && set.every(({ heavy }) => heavy)) };
     let start = 0;
     for (let i = 1; i <= item.text.length; i++) {
       const previous = colors.slice(start, i).find(Boolean);
@@ -574,6 +576,7 @@ export function cutItem(item, from, to) {
     charX: item.charX?.slice(from, to + 1).map((value) => value - left),
     spaceBefore: from ? false : item.spaceBefore,
     typedSpace: from ? false : item.typedSpace,
+    leaps: item.leaps?.map((value) => value - left).filter((value) => value > 0.01 && value < right - left),
   };
 }
 

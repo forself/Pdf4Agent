@@ -1,4 +1,5 @@
 /* Reads the same locally generated OOXML bytes handed to the download button. */
+import { showValue } from './office-export-values.js';
 const previews = new WeakMap();
 const relNS = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 const svgNS = 'http://www.w3.org/2000/svg';
@@ -331,16 +332,16 @@ async function readWorkbook(parts) {
   const numFormats = new Map(
     elements(styles, 'numFmt').map((node) => [node.getAttribute('numFmtId'), node.getAttribute('formatCode')]),
   );
-  const formats = elements(first(styles, 'cellXfs'), 'xf').map((node) =>
-    numFormats.get(node.getAttribute('numFmtId')),
-  );
+  const records = elements(first(styles, 'cellXfs'), 'xf').map((node) => ({
+    format: numFormats.get(node.getAttribute('numFmtId')),
+    align: first(node, 'alignment')?.getAttribute('horizontal'),
+  }));
   function display(cell) {
     const type = cell.getAttribute('t'),
       value = first(cell, 'v')?.textContent || '';
     if (type === 'inlineStr') return excelText(literal(cell));
     if (type === 'b') return value === '1' ? 'TRUE' : 'FALSE';
-    const decimals = /^0\.(0{1,15})$/.exec(formats[number(cell, 's')] || '');
-    return decimals && Number.isFinite(Number(value)) ? Number(value).toFixed(decimals[1].length) : value;
+    return value === '' ? '' : showValue(value, records[number(cell, 's')]?.format);
   }
   return {
     count: sheets.length,
@@ -354,6 +355,17 @@ async function readWorkbook(parts) {
       const table = tag('table');
       table.setAttribute('aria-label', name);
       const rows = elements(first(doc, 'sheetData'), 'row');
+      // The first cell of a merged block stands for all of it.
+      const merged = new Map(),
+        covered = new Set();
+      for (const block of elements(doc, 'mergeCell')) {
+        const [from, to] = block.getAttribute('ref').split(':'),
+          line = (ref) => Number(/\d+$/.exec(ref)[0]),
+          size = { rows: line(to) - line(from) + 1, columns: cellColumn(to) - cellColumn(from) + 1 };
+        merged.set(from, size);
+        for (let row = 0; row < size.rows; row++)
+          for (let column = 0; column < size.columns; column++) if (row || column) covered.add(columnLabel(cellColumn(from) + column) + (line(from) + row));
+      }
       let lastCol = 0;
       for (const row of rows)
         for (const cell of elements(row, 'c')) lastCol = Math.max(lastCol, cellColumn(cell.getAttribute('r')));
@@ -375,15 +387,27 @@ async function readWorkbook(parts) {
           line.append(th);
           let next = 1;
           for (const cell of elements(row, 'c')) {
-            const col = cellColumn(cell.getAttribute('r'));
+            const ref = cell.getAttribute('r'),
+              col = cellColumn(ref);
             if (col > next) {
               const gap = line.insertCell();
               gap.colSpan = col - next;
             }
-            const td = line.insertCell();
-            td.dataset.ref = cell.getAttribute('r');
-            td.textContent = display(cell);
             next = col + 1;
+            if (covered.has(ref)) continue;
+            const td = line.insertCell(),
+              block = merged.get(ref),
+              { align } = records[number(cell, 's')] || {};
+            if (block) {
+              td.colSpan = block.columns;
+              td.rowSpan = block.rows;
+            }
+            if (align === 'right' || align === 'center') td.style.textAlign = align;
+            const value = first(cell, 'v');
+            if (!value && !first(cell, 'is')) continue;
+            td.dataset.ref = ref;
+            if (value) td.dataset.value = value.textContent;
+            td.textContent = display(cell);
           }
         }
         element.append(table);

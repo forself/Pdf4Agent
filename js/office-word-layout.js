@@ -136,26 +136,46 @@ function fragments(line, factor = 1) {
   for (let index = 1; index < line.items.length; index++) {
     const item = line.items[index],
       gap = item.x - Math.max(...groups.at(-1).map(right));
-    if (gap > Math.max(6, item.fontSize * factor) || (item.anchor && factor <= 1 && gap > Math.max(1.2, item.fontSize * 0.1))) groups.push([item]);
+    if (gap > Math.max(6, item.fontSize * factor) || (item.anchor && factor <= 1 && gap > (item.tight ? item.fontSize * 0.06 : Math.max(1.2, item.fontSize * 0.1)))) groups.push([item]);
     else groups.at(-1).push(item);
   }
   return groups.length === 1 ? [line] : groups.map(makeLine);
 }
-/** Narrow gutters: text that starts where many other pieces start is a cell of
+/** sheet: the page goes to a worksheet, where a cell too many does less harm
+ * than two values in one. Narrow gutters: text that starts where many other pieces start is a cell of
  * its own, even when the previous cell ends just before it. */
-function markAnchors(lines) {
-  const votes = new Map();
+function markAnchors(lines, sheet) {
+  const votes = new Map(),
+    begins = new Map(),
+    ends = new Map(),
+    stops = new Map(),
+    vote = (map, x, row) => {
+      const key = Math.round(x);
+      for (const near of [key - 1, key, key + 1]) map.set(near, (map.get(near) || new Set()).add(row));
+    },
+    count = (map, x) => map.get(Math.round(x))?.size || 0;
   lines.forEach((line, row) => {
     line.items.forEach((item, index) => {
+      if (sheet) vote(begins, item.x, row);
       if (index && item.x - right(line.items[index - 1]) <= Math.max(6, item.fontSize)) return;
-      const key = Math.round(item.x);
-      for (const near of [key - 1, key, key + 1]) votes.set(near, (votes.get(near) || new Set()).add(row));
+      vote(votes, item.x, row);
     });
+    // Printed worksheets leave next to nothing between two figures.
+    if (sheet)
+      line.items.forEach((item, index) => {
+        const next = line.items[index + 1];
+        vote(stops, right(item), row);
+        if (!next || next.x - right(item) > Math.max(6, item.fontSize)) vote(ends, right(item), row);
+      });
   });
   const margin = Math.min(...lines.map((line) => line.x));
   for (const line of lines)
     line.items.forEach((item, index) => {
-      item.anchor = index > 0 && item.x > margin + 20 && (votes.get(Math.round(item.x))?.size || 0) >= 3;
+      item.anchor = index > 0 && item.x > margin + 20 && count(votes, item.x) >= (sheet ? 2 : 3);
+      item.tight = !!sheet;
+      if (!sheet || !index || item.anchor) return;
+      const before = right(line.items[index - 1]);
+      item.anchor = !!item.cell || count(ends, before) >= 2 || (count(votes, item.x) > 0 && count(begins, item.x) >= 3) || (count(ends, before) > 0 && count(stops, before) >= 3);
     });
   return lines;
 }
@@ -510,8 +530,23 @@ const bands = (list) => {
   return result;
 };
 const narrowGap = (groups, size, least = Math.max(5, size * 0.75)) => groups.some((group, index) => index && group.x - groups[index - 1].end < least);
+/** A heading set to the left of figures that are set to the right may share no
+ * point with them. Both still make one column. */
+function joinHeadings(columns, rows) {
+  const uses = columns.map((column) => new Set(rows.flatMap((row, index) => (row.parts.some((part) => part.x < column.end && right(part) > column.x) ? [index] : [])))),
+    result = [];
+  for (let index = 0; index < columns.length; index++) {
+    const [own, next] = [uses[index], uses[index + 1]],
+      heads = next && [own, next].filter((set) => set.size === 1 && set.has(0)).length;
+    if (heads === 1 && ![...own].some((row) => next.has(row))) {
+      result.push({ x: columns[index].x, end: columns[index + 1].end });
+      index++;
+    } else result.push(columns[index]);
+  }
+  return result;
+}
 /** rows: [{parts:[fragment], base}]. Returns a table or null. */
-function alignedTable(rows, { rules = [], relaxed = false, edge = 0 } = {}) {
+function alignedTable(rows, { rules = [], relaxed = false, edge = 0, sheet = false } = {}) {
   const multi = rows.filter((row) => row.parts.length > 1);
   if (multi.length < (relaxed ? 1 : 2)) return null;
   const size = median(rows.flatMap((row) => row.parts.map((part) => part.size)));
@@ -522,7 +557,8 @@ function alignedTable(rows, { rules = [], relaxed = false, edge = 0 } = {}) {
     const typical = bands(multi.filter((row) => row.parts.length >= Math.max(2, full - 0)).flatMap((row) => row.parts));
     if (typical.length > columns.length) columns = typical;
   }
-  if (columns.length < 2 || columns.length > 24 || narrowGap(columns, size, relaxed ? 2 : undefined)) return null;
+  if (sheet) columns = joinHeadings(columns, multi);
+  if (columns.length < 2 || columns.length > (sheet ? 120 : 24) || narrowGap(columns, size, sheet ? size * 0.06 : relaxed ? 2 : undefined)) return null;
   const slot = (part) => {
     const hit = columns.map((column, index) => (part.x < column.end && right(part) > column.x ? index : -1)).filter((index) => index >= 0);
     return hit.length ? [hit[0], hit.at(-1)] : null;
@@ -542,7 +578,11 @@ function alignedTable(rows, { rules = [], relaxed = false, edge = 0 } = {}) {
   const steps = rows.slice(1).map((row, index) => row.base - rows[index].base).filter((step) => step > size * 0.9),
     leading = steps.length ? Math.min(percentile(steps, 0.2), size * 1.9) : size * 1.5,
     latest = columns.map(() => null),
-    merged = [];
+    merged = [],
+    pitches = sheet ? rows.slice(1).flatMap((row, index) => (row.parts.length > 1 && rows[index].parts.length > 1 ? [row.base - rows[index].base] : [])) : [],
+    // Evenly spaced lines are rows. Two distances mean that cells hold several lines.
+    uneven = pitches.filter((step) => step > Math.min(...pitches) * 1.15).length > pitches.length * 0.3,
+    even = pitches.length && !uneven ? median(pitches) * 0.92 : Infinity;
   rows.forEach((row, index) => {
     const entries = grid[index],
       previous = merged.at(-1);
@@ -564,7 +604,8 @@ function alignedTable(rows, { rules = [], relaxed = false, edge = 0 } = {}) {
       else begins = entries.length > 1 && state.every((value) => value === 'ended');
       if (begins && !between && ruledRows) begins = false;
       // A lone first cell close below its row is more text for that row.
-      if (begins && !between && lead >= 0 && entries.length === 1 && columns.length > 1 && row.base - previous.last < leading * 1.2 && state[lead] !== 'fresh' && previous.entries.some((entry) => latest[entry.slot[0]] && entry.slot[0] > 0) && wrapping) begins = false;
+      if (begins && !between && lead >= 0 && entries.length === 1 && columns.length > 1 && row.base - previous.last < leading * 1.2 && state[lead] !== 'fresh' && previous.entries.some((entry) => latest[entry.slot[0]] && entry.slot[0] > 0) && wrapping ) begins = false;
+      if (lead >= 0 && row.base - previous.last >= even) begins = true;
     }
     if (begins) merged.push({ entries: [...entries], first: row.base, last: row.base, y: Math.min(...row.parts.map((part) => part.y)) });
     else {
@@ -580,8 +621,8 @@ function alignedTable(rows, { rules = [], relaxed = false, edge = 0 } = {}) {
     cells = merged.map((row) => new Set(row.entries.map((entry) => entry.slot[0])).size);
   if (!relaxed) {
     const occupied = sum(cells) / (count * columns.length);
-    if (count < (columns.length > 2 ? 3 : 4) || occupied < 0.6) return null;
-    if (cells.filter((value) => value >= Math.min(columns.length, 3)).length < count * 0.6) return null;
+    if (count < (columns.length > 2 ? 3 : 4) || occupied < (sheet ? 0.35 : 0.6)) return null;
+    if (cells.filter((value) => value >= Math.min(columns.length, 3)).length < count * (sheet ? 0.4 : 0.6)) return null;
     // Cells line up on one edge or on their centres.
     for (let index = 0; index < columns.length; index++) {
       const parts = grid.flat().filter((entry) => entry.slot[0] === index && entry.slot[1] === index).map((entry) => entry.part);
@@ -633,7 +674,7 @@ function alignedTable(rows, { rules = [], relaxed = false, edge = 0 } = {}) {
   return table;
 }
 /** Three-line and row-ruled tables: equal horizontal rules, no verticals. */
-function bandTables(state, lines) {
+function bandTables(state, lines, sheet) {
   const groups = [],
     tables = [];
   for (const rule of state.horizontal) {
@@ -665,6 +706,11 @@ function bandTables(state, lines) {
         if (!table) continue;
         const crowded = own.some((line) => line.width > (group[from].x1 - group[from].x0) * 0.9 && fragments(line, 0.9).length === 1);
         if (crowded) continue;
+        // Rules above the totals of a longer table do not bound a table.
+        if (sheet && [lines[lines.indexOf(own[0]) - 1], lines[lines.indexOf(own.at(-1)) + 1]].some((line, side) => {
+          const near = side ? own.at(-1) : own[0];
+          return line && Math.abs(line.base - near.base) < near.size * 2.6 && fragments(line, 0.9).length > 1 && fragments(line, 0.9).every((part) => table.xs.slice(1, -1).every((x) => right(part) < x + 2 || part.x > x - 2));
+        })) continue;
         found = { table, to };
       }
       if (!found) {
@@ -977,8 +1023,8 @@ function analysePage(page, context) {
       cells: [{ row: 0, column: 0, rowSpan: 1, columnSpan: 1, items: own, shade: box.color, borders: box.stroke ? { top: box.stroke, bottom: box.stroke, left: box.stroke, right: box.stroke } : {} }] });
   }
 
-  let lines = markAnchors(buildLines(state.items));
-  const banded = bandTables(state, lines);
+  let lines = markAnchors(buildLines(state.items), context.sheet);
+  const banded = bandTables(state, lines, context.sheet);
   taken = new Set(banded.flatMap((table) => table.items));
   if (taken.size) {
     state.items = state.items.filter((item) => !taken.has(item));
@@ -1129,7 +1175,7 @@ function analysePage(page, context) {
 /* ---------- columns ---------- */
 /** Looks for a vertical gap that many lines share. asTable accepts rows with
  * wrapped cells, otherwise the two sides must read as separate columns. */
-function findGutter(atoms, asTable) {
+function findGutter(atoms, asTable, sheet) {
   const flow = atoms.filter((atom) => atom.kind === 'line');
   if (flow.length < (asTable ? 6 : 8)) return null;
   const centres = [];
@@ -1184,7 +1230,7 @@ function findGutter(atoms, asTable) {
       const rows = tableLike(left, other);
       if (asTable) {
         if (!rows || part.some((atom) => atom.kind !== 'line')) continue;
-        const table = wrappedTable(part, atoms, size);
+        const table = wrappedTable(part, atoms, size, sheet);
         if (table) best = { part, table };
       } else if (!rows && columnLike(left, other, size)) best = { part, left, right: other };
     }
@@ -1216,7 +1262,7 @@ function tableLike(left, other) {
   const shared = sparse.restarts.filter((line) => dense.lines.some((next) => Math.abs(next.base - line.base) < 1.2)).length;
   return shared >= Math.max(1, sparse.restarts.length * 0.7) && Math.abs(a.lines[0].base - b.lines[0].base) < a.lines[0].size;
 }
-function wrappedTable(part, atoms, size) {
+function wrappedTable(part, atoms, size, sheet) {
   const rows = [];
   for (const atom of [...part].sort((a, b) => a.base - b.base || a.x - b.x)) {
     const last = rows.at(-1);
@@ -1228,7 +1274,7 @@ function wrappedTable(part, atoms, size) {
   const top = Math.min(...part.map((atom) => atom.y)),
     low = Math.max(...part.map(bottom)),
     rules = atoms.filter((atom) => atom.kind === 'rule' && atom.y > top - size && atom.y < low + size);
-  const table = alignedTable(rows, { rules: rules.map((rule) => rule.y), edge: Math.max(...atoms.map(right)) });
+  const table = alignedTable(rows, { rules: rules.map((rule) => rule.y), edge: Math.max(...atoms.map(right)), sheet });
   if (!table) return null;
   const near = (y) => {
     const rule = rules.find((entry) => Math.abs(entry.y - y) < 2);
@@ -1269,8 +1315,15 @@ function columnLike(left, other, size) {
 function regions(atoms, context, depth = 0) {
   if (!atoms.length) return [];
   for (let count = 0; count < 12; count++) {
-    const table = findGutter(atoms, true)?.table;
-    if (!table) break;
+    const spotted = findGutter(atoms, true, context.sheet);
+    if (!spotted) break;
+    let { table } = spotted;
+    if (context.sheet) {
+      // One table for the whole run keeps the worksheet columns in line.
+      const lines = atoms.filter((atom) => atom.kind === 'line'),
+        rows = tablesIn(buildLines(lines.flatMap((line) => line.items)), true).find((entry) => spotted.part.every((atom) => entry.items.includes(atom.items[0])));
+      if (rows) table = Object.assign(rows, { used: new Set(lines.filter((line) => rows.items.includes(line.items[0]))) });
+    }
     atoms = [...atoms.filter((atom) => !table.used.has(atom)), cellBlocks(table, context)];
   }
   const found = depth < 6 ? findGutter(atoms, false) : null;
@@ -1430,7 +1483,7 @@ function finish(paragraph, bounds, context) {
 }
 
 /* ---------- region to blocks ---------- */
-function tablesIn(lines) {
+function tablesIn(lines, sheet) {
   // Consecutive lines with shared gutters. Markers stay with their text.
   const rows = lines.map((line) => {
       const marker = readMarker(line);
@@ -1451,14 +1504,14 @@ function tablesIn(lines) {
         pitch = row.base - rows[to - 1].base;
       if (pitch > Math.max(row.line.size * 4.2, 40)) break;
       const joined = bands([...columns.map((column) => ({ x: column.x, width: column.end - column.x })), ...row.parts]);
-      if (joined.length < 2 || narrowGap(joined, row.line.size)) break;
+      if (joined.length < 2 || narrowGap(joined, row.line.size, sheet ? row.line.size * 0.06 : undefined)) break;
       if (row.parts.length === 1 && (pitch > row.line.size * 1.9 || row.parts[0].x < columns[0].end)) {
         // Only wrapped text may lack a first cell; a lone first cell ends it.
         if (!(row.parts[0].x < columns[0].end && rows[to + 1]?.parts.length > 1 && row.parts[0].width < 160)) break;
       }
       columns = joined;
       if (row.parts.length > 1 || row.parts[0].x > columns[0].end) {
-        const table = alignedTable(rows.slice(from, to + 1));
+        const table = alignedTable(rows.slice(from, to + 1), { sheet });
         if (table) best = { table, to };
       }
     }
@@ -1679,7 +1732,7 @@ function regionBlocks(atoms, bounds, context) {
   const solid = atoms.filter((atom) => atom.kind !== 'line');
   // Pieces of one visual line were separated for the column search.
   lines = buildLines(lines.flatMap((line) => line.items));
-  const found = tablesIn(lines).map((table) => cellBlocks(table, context)),
+  const found = tablesIn(lines, context.sheet).map((table) => cellBlocks(table, context)),
     used = new Set(found.flatMap((table) => [...table.lines]));
   lines = lines.filter((line) => !used.has(line));
   const blocks = sideBySide([...solid, ...found], lines, context);
@@ -2078,10 +2131,10 @@ function layOnSide(page) {
     }),
   };
 }
-export function layoutDocument(pagesIn) {
+export function layoutDocument(pagesIn, { sheet = false } = {}) {
   const source = pagesIn.map(layOnSide);
   const warnings = new Set(),
-    context = { warn: (key) => warnings.add(key), ...statistics(source) };
+    context = { sheet, warn: (key) => warnings.add(key), ...statistics(source) };
   const furniture = findFurniture(source, context);
   const analysed = source.map((page) => analysePage(page, context));
   // Shared text area per page size, so margins do not jump between pages.
