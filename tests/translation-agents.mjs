@@ -130,7 +130,7 @@ async function browserApi(){
         await rejected({translationPack:{name:bytes.name,bytes:new Blob([bytes,bytes])}}),
         await rejected({translationPack:{name:bytes.name,bytes:new Blob(['bad!',bytes.slice(4)])}})
       ];
-      const json=await run({format:'json'});
+      const json=await run({format:'json',backend:'gpu'});
       const translated=await run({});
       const text=await api.run({tool:'extract-text',files:[{name:'translated.pdf',bytes:translated.outputs[0].bytes}]});
       const preserved=await api.run({tool:'translate',files:[{name:table.name,bytes:table}],options:{...inPlace,translationPack}});
@@ -178,7 +178,7 @@ async function stdio(expected){
     assert.equal(file.mime.split(';')[0],mime);
     return file.path;
   }
-  const json=JSON.parse(await readFile(local(output(await run(pack,{format:'json'}),'application/json')),'utf8'));
+  const json=JSON.parse(await readFile(local(output(await run(pack,{format:'json',backend:'cpu'}),'application/json')),'utf8'));
   assert.deepEqual(json,expected);
   const translated=await run(pack);
   const text=await client.call('extract-text',{inputs:[{path:output(translated,'application/pdf')}]});
@@ -196,7 +196,7 @@ try{
   for(const source of ['zh-Hant','ja','en'])for(const target of ['zh-Hant','ja','en']){
     const options={source,target,translationPack:{name:pack,bytes:new Blob(['placeholder'])}};
     if(source===target)assert.throws(()=>normalizeOptions('translate',options),{code:'VALIDATION_ERROR'});
-    else assert.deepEqual(normalizeOptions('translate',options),{...options,ocr:true,bilingual:true,format:'pdf',layout:'reflow'});
+    else assert.deepEqual(normalizeOptions('translate',options),{...options,backend:'auto',ocr:true,bilingual:true,format:'pdf',layout:'reflow'});
   }
   await prepare();
   const result=await browserApi();

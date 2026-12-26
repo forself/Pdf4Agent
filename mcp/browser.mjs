@@ -25,8 +25,10 @@ export async function findBrowser(explicit){
   throw new PolicyError('BROWSER','Install Edge/Chrome/Chromium, or set PDF4AGENT_BROWSER to its executable. No browser is downloaded automatically.');
 }
 export class BrowserEngine {
-  constructor({browser,timeout=240000}={}){this.browser=browser;this.timeout=timeout;this.blocked=[];this.sessions=new Map();this.startPromise=null;this.stopping=false;}
+  constructor({browser,timeout=240000}={}){this.browser=browser;this.timeout=timeout;this.blocked=[];this.sessions=new Map();this.startPromise=null;this.closing=null;this.disposed=false;}
+  active(){if(this.disposed)throw new Error('The browser engine is closed.');}
   async ready(){
+    this.active();
     if(!this.startPromise)this.startPromise=this.start().catch(async error=>{await this.close();throw error;});
     return this.startPromise;
   }
@@ -34,6 +36,7 @@ export class BrowserEngine {
     const executable=await findBrowser(this.browser);
     this.assets=await serveAssets(root);
     this.profile=await fs.mkdtemp(path.join(os.tmpdir(),'pdf4agent-browser-'));
+    this.active();
     // An explicit local proxy prevents external connections even in worker targets;
     // Fetch interception additionally rejects other loopback ports and reports blocks.
     const args=['--headless=new','--no-first-run','--no-default-browser-check','--disable-extensions','--disable-sync','--disable-background-networking','--disable-component-update','--disable-default-apps','--disable-client-side-phishing-detection','--disable-domain-reliability','--disable-quic','--metrics-recording-only','--password-store=basic','--use-mock-keychain','--remote-debugging-address=127.0.0.1','--remote-debugging-port=0',`--user-data-dir=${this.profile}`,`--proxy-server=${this.assets.origin}`,'--proxy-bypass-list=127.0.0.1','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','about:blank'];
@@ -42,7 +45,7 @@ export class BrowserEngine {
     let portInfo;
     const started=Date.now();
     // Some Edge launchers exit cleanly before their child writes DevToolsActivePort.
-    while(Date.now()-started<20000){if(this.process.exitCode!==null && this.process.exitCode!==0)throw new Error('The headless browser exited during startup.');try{portInfo=(await fs.readFile(path.join(this.profile,'DevToolsActivePort'),'utf8')).trim().split(/\r?\n/);if(portInfo.length>=2)break;}catch{}await delay(60);}
+    while(Date.now()-started<20000){this.active();if(this.process.exitCode!==null && this.process.exitCode!==0)throw new Error('The headless browser exited during startup.');try{portInfo=(await fs.readFile(path.join(this.profile,'DevToolsActivePort'),'utf8')).trim().split(/\r?\n/);if(portInfo.length>=2)break;}catch{}await delay(60);}
     if(!portInfo || portInfo.length<2)throw new Error('Timed out starting the local browser.');
     this.cdp=await new CDP(`ws://127.0.0.1:${portInfo[0]}${portInfo[1]}`).connect();
     this.cdp.on(packet=>this.event(packet));
@@ -50,7 +53,7 @@ export class BrowserEngine {
     const {targetId}=await this.cdp.send('Target.createTarget',{url:'about:blank'});
     this.targetId=targetId;
     const deadline=Date.now()+10000;
-    while(!this.sessions.get(targetId)&&Date.now()<deadline)await delay(30);
+    while(!this.sessions.get(targetId)&&Date.now()<deadline){this.active();await delay(30);}
     const attachment=this.sessions.get(targetId);
     if(!attachment)throw new Error('Cannot attach to the engine browser tab.');
     await attachment.ready;this.session=attachment.id;
@@ -58,6 +61,7 @@ export class BrowserEngine {
     await this.cdp.send('Page.navigate',{url:`${this.assets.origin}/api/runner.html`},this.session);
     const pageDeadline=Date.now()+40000;
     while(Date.now()<pageDeadline){
+      this.active();
       const present=await this.evaluate('typeof window.pdf4agent?.run === "function"').catch(()=>false);
       if(present){await this.evaluate('window.pdf4agent.ready().then(()=>true)',45000);return this;}
       await delay(100);
@@ -97,45 +101,45 @@ export class BrowserEngine {
       await this.evaluate(`(()=>{const s=atob(${JSON.stringify(encoded)}),a=${target}.bytes;for(let i=0;i<s.length;i++)a[${offset}+i]=s.charCodeAt(i);})()`);
     }
   }
-  async attachModelPack(pack,filename,signal,key){
-    if(!pack.size)throw new PolicyError('VALIDATION_ERROR','The model pack is empty.');
+  async attachFile(pack,filename,signal,target){
+    if(!pack.size)throw new PolicyError('VALIDATION_ERROR','The input file is empty.');
     // Stage exactly the bounded, already-opened descriptor into our private profile.
     // CDP gives the frontend a sliceable File without exposing a workspace URL.
     await pipeline(pack.fd.createReadStream({start:0,end:pack.size-1,autoClose:false}),
       createWriteStream(filename,{flags:'wx',mode:0o600}),{signal});
-    const inputId='mcp-model';
+    const inputId='mcp-file';
     await this.evaluate(`(()=>{const e=document.createElement('input');e.type='file';e.hidden=true;e.id=${JSON.stringify(inputId)};document.body.append(e);})()`);
     try{
       const {root}=await this.cdp.send('DOM.getDocument',{},this.session);
       const {nodeId}=await this.cdp.send('DOM.querySelector',{nodeId:root.nodeId,selector:'#'+inputId},this.session);
       await this.cdp.send('DOM.setFileInputFiles',{nodeId,files:[filename]},this.session);
-      await this.evaluate(`window.__mcpJob.options[${JSON.stringify(key)}]={name:${JSON.stringify(pack.name)},bytes:document.getElementById(${JSON.stringify(inputId)}).files[0]};void 0`);
+      await this.evaluate(`${target}={name:${JSON.stringify(pack.name)},bytes:document.getElementById(${JSON.stringify(inputId)}).files[0]};void 0`);
     }finally{await this.evaluate(`document.getElementById(${JSON.stringify(inputId)})?.remove()`).catch(()=>{});}
   }
-  async execute({tool,files,options={},inspect=false},signal,onProgress=()=>{}){
+  async execute({tool,files,options={},inspect=false,vision},signal,onProgress=()=>{}){
     await this.ready();signal?.throwIfAborted();
     if(options.officeMode==='full'||options.allowNetwork===true)throw new PolicyError('OFFLINE_ONLY','This MCP server permits offline local engines only. Choose officeMode="light".');
     const wireOptions={...options};
     for(const key of attachmentKeys)if(wireOptions[key]?.bytes)delete wireOptions[key];
-    const modelKey=tool==='translate'?'translationPack':'glmPack';
+    const modelKey=tool?.startsWith('transla')?'translationPack':'glmPack';
     const modelPack=wireOptions[modelKey];delete wireOptions[modelKey];
     await this.evaluate(`window.__mcpJob={files:[],options:${JSON.stringify(wireOptions)},controller:new AbortController(),done:false,events:[]}`);
-    let invoked=false,stagedModel;
+    let invoked=false;const staged=[];
+    const stage=(file,target)=>{const filename=path.join(this.profile,`pdf4agent-input-${staged.length}`);staged.push(filename);return this.attachFile(file,filename,signal,target);};
     try{
-      if(modelPack){
-        stagedModel=path.join(this.profile,'pdf4agent-model.zip');
-        await this.attachModelPack(modelPack,stagedModel,signal,modelKey);
-      }
-      for(let i=0;i<files.length;i++){signal?.throwIfAborted();await this.upload(files[i],`window.__mcpJob.files[${i}]`,signal);}
+      if(modelPack)await stage(modelPack,`window.__mcpJob.options[${JSON.stringify(modelKey)}]`);
+      for(let i=0;i<files.length;i++){signal?.throwIfAborted();const target=`window.__mcpJob.files[${i}]`;if(files[i].fd)await stage(files[i],target);else await this.upload(files[i],target,signal);}
       for(const key of attachmentKeys)if(options[key]?.bytes)await this.upload(options[key],`window.__mcpJob.options[${JSON.stringify(key)}]`,signal);
       signal?.throwIfAborted();
-      const invocation=inspect?'window.pdf4agent.inspectPdf(j.files[0],{includeForms:true,signal:j.controller.signal,timeoutMs:0})':`window.pdf4agent.run({tool:${JSON.stringify(tool)},files:j.files,options:j.options},{signal:j.controller.signal,timeoutMs:0,onProgress:event=>{if(j.events.length<100)j.events.push(typeof event==='string'?{message:event}:event);}})`;
+      const invocation=inspect?'window.pdf4agent.inspectPdf(j.files[0],{includeForms:true,signal:j.controller.signal,timeoutMs:0})':`window.pdf4agent.run({tool:${JSON.stringify(tool)},files:j.files,options:j.options${vision===false?',vision:false':''}},{signal:j.controller.signal,timeoutMs:0,onProgress:event=>{if(j.events.length<100)j.events.push(typeof event==='string'?{message:event}:event);}})`;
       await this.evaluate(`void (async()=>{const j=window.__mcpJob;try{j.result=await ${invocation};j.done=true;}catch(e){j.error={name:e.name,message:e.message,code:e.code};j.done=true;}})()`);
       invoked=true;
-      const started=Date.now();
+      let moved=Date.now();
       while(true){
-        signal?.throwIfAborted();if(Date.now()-started>this.timeout)throw new PolicyError('TIMEOUT','Document processing exceeded the configured timeout.');
+        // Long videos and OCR jobs keep reporting. Only a silent job has stalled.
+        signal?.throwIfAborted();if(Date.now()-moved>this.timeout)throw new PolicyError('TIMEOUT','Document processing made no progress within the configured timeout.');
         const status=await this.evaluate(`(()=>{const j=window.__mcpJob;return {done:j.done,error:j.error,events:j.events.splice(0),outputs:j.done&&!j.error?(j.result.outputs||[]).map(o=>({...Object.fromEntries(Object.entries(o).filter(([k])=>k!=='bytes')),size:o.bytes.byteLength})):undefined,metadata:j.done&&!j.error?Object.fromEntries(Object.entries(j.result).filter(([k])=>k!=='outputs')):undefined};})()`);
+        if(status.events?.length)moved=Date.now();
         for(const event of status.events||[])onProgress(event);
         if(status.error)throw new PolicyError(status.error.code||status.error.name||'ENGINE',status.error.message||'Frontend document processing failed.');
         if(status.done){
@@ -164,16 +168,19 @@ export class BrowserEngine {
       throw error;
     }finally{
       await this.evaluate('window.__mcpJob=null').catch(()=>{});
-      if(stagedModel)await fs.rm(stagedModel,{force:true,maxRetries:3,retryDelay:80});
+      for(const filename of staged)await fs.rm(filename,{force:true,maxRetries:3,retryDelay:80});
     }
   }
-  async close(){
-    if(this.stopping)return;this.stopping=true;
+  /** Close for good, also while the browser is still starting. */
+  async dispose(){this.disposed=true;const starting=this.startPromise;await this.close();await starting?.catch(()=>{});}
+  close(){return this.closing??=this.release().finally(()=>{this.closing=null;});}
+  async release(){
+    const graceful=Boolean(this.cdp);
     await this.cdp?.send('Browser.close',{},undefined,2000).catch(()=>{});this.cdp?.close();
     const child=this.process;
-    if(child&&child.exitCode===null){await Promise.race([new Promise(resolve=>child.once('exit',resolve)),delay(1500)]);if(child.exitCode===null&&child.pid){if(process.platform==='win32')await new Promise(resolve=>execFile('taskkill',['/PID',String(child.pid),'/T','/F'],{windowsHide:true},()=>resolve()));else child.kill('SIGKILL');}}
+    if(child&&child.exitCode===null){await Promise.race([new Promise(resolve=>child.once('exit',resolve)),delay(graceful?1500:0)]);if(child.exitCode===null&&child.pid){if(process.platform==='win32')await new Promise(resolve=>execFile('taskkill',['/PID',String(child.pid),'/T','/F'],{windowsHide:true},()=>resolve()));else child.kill('SIGKILL');}}
     await this.assets?.close().catch(()=>{});
     if(this.profile&&path.dirname(this.profile)===path.resolve(os.tmpdir())&&path.basename(this.profile).startsWith('pdf4agent-browser-'))await fs.rm(this.profile,{recursive:true,force:true,maxRetries:5,retryDelay:200}).catch(()=>{});
-    this.cdp=null;this.session=null;this.sessions.clear();this.startPromise=null;this.process=null;this.profile=null;this.stopping=false;
+    this.cdp=null;this.session=null;this.sessions.clear();this.startPromise=null;this.process=null;this.profile=null;
   }
 }

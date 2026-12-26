@@ -28,7 +28,7 @@ await check('tiers are cumulative and the default keeps every static feature', (
 await check('catalog marks what each tool and mode needs', () => {
   const entries = [...catalog.tools, ...catalog.operations];
   assert.ok(entries.every(entry => Array.isArray(entry.requires) && entry.requires.every(name => MODULES.includes(name))));
-  assert.deepEqual(entries.filter(entry => entry.requires.join() !== 'core').map(entry => entry.id + ':' + entry.requires).sort(), ['translate:packs', 'workflow:pipeline']);
+  assert.deepEqual(entries.filter(entry => entry.requires.join() !== 'core').map(entry => entry.id + ':' + entry.requires).sort(), ['handwriting-dictionary:packs', 'ocr-review:packs', 'translate:packs', 'translation-edit:packs', 'translation-project:packs', 'workflow:pipeline']);
   const ocr = catalog.tools.find(tool => tool.id === 'ocr'), scan = catalog.tools.find(tool => tool.id === 'scan');
   assert.deepEqual(ocr.modeRequirements.handwriting.requires, ['packs']);
   assert.deepEqual(ocr.modeRequirements.glm.requires, ['packs']);
@@ -61,7 +61,10 @@ await check('a tier catalog lists only what that tier offers', () => {
     assert.equal('uvdocPack' in scan.optionsSchema.properties, tier > 1);
     assert.deepEqual(view.profile, {tier, modules: [...TIERS[tier]]});
   }
-  assert.deepEqual(counts, {1: '41:', 2: '41:translate', 3: '41:workflow+translate', 4: '41:workflow+translate', 5: '41:workflow+translate'});
+  // Tier 1 keeps the operations that need neither a model pack nor a plan.
+  const core = 'video-pages+view+analyze-images+read-blocks+edit-blocks', library = 'library-update+library-query';
+  const all = '41:workflow+translate+' + core + '+ocr-review+handwriting-dictionary+translation-project+translation-edit+' + library;
+  assert.deepEqual(counts, {1: '41:' + core + '+' + library, 2: all.replace('workflow+', ''), 3: all, 4: all, 5: all});
   assert.deepEqual(ocrModes, {1: 'print', 2: 'print+handwriting+glm', 3: 'print+handwriting+glm', 4: 'print+handwriting+glm', 5: 'print+handwriting+glm'});
   assert.equal(catalog.tools.find(tool => tool.id === 'ocr').optionsSchema.properties.ocrMode.enum.length, 3, 'the published catalog is not modified');
 });
@@ -70,7 +73,7 @@ await check('JS API runtime refuses what the tier does not include, before any e
   const one = createRuntime({profile: {tier: 1}}), two = createRuntime({profile: {tier: 2}}), three = createRuntime({profile: {tier: 3}});
   assert.deepEqual([one, two, three].map(runtime => runtime.capabilities().tier), [1, 2, 3]);
   assert.deepEqual(one.capabilities().modules, ['core']);
-  assert.deepEqual(one.getCatalog().operations, []);
+  assert.ok(one.getCatalog().operations.every(entry => entry.requires.join() === 'core'));
   const workflow = {tool: 'workflow', files: [pdf], options: {plan: {version: 1, steps: [{type: 'split'}]}}};
   const handwriting = {tool: 'ocr', files: [pdf], options: {ocrMode: 'handwriting', handwritingPack: {name: 'h.zip', bytes: new Uint8Array([1])}}};
   const translate = {tool: 'translate', files: [pdf], options: {source: 'en', target: 'ja', translationPack: {name: 't.zip', bytes: new Blob([new Uint8Array([1])])}}};
@@ -108,7 +111,7 @@ await check('local MCP lists tools per tier and cannot raise the deployment tier
     const lists = {};
     for (const tier of ['1', '2', '3']) lists[tier] = await mcpList(['--workspace', workspace, '--tier', tier]);
     const plain = await mcpList(['--workspace', workspace]);
-    assert.equal(lists[1].length, 42); assert.equal(lists[2].length, 43); assert.equal(lists[3].length, 44);
+    assert.equal(lists[1].length, 50); assert.equal(lists[2].length, 55); assert.equal(lists[3].length, 56);
     assert.deepEqual(plain, lists[3]);
     assert.ok(!lists[1].includes('pdf4agent.translate') && lists[2].includes('pdf4agent.translate'));
     assert.ok(!lists[2].includes('pdf4agent.workflow') && lists[3].includes('pdf4agent.workflow'));

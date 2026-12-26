@@ -12,6 +12,7 @@ import {getDocument} from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {chromium} from 'playwright';
 
 const repo=fileURLToPath(new URL('../',import.meta.url));
+const noGPU=process.env.PDF4AGENT_NO_WEBGPU==='1';
 const channel=process.argv[2]||'chrome',root=path.resolve(process.argv[3]||repo);
 const pack=path.join(repo,'dist/Pdf4Agent-translation.zip');
 const samples={'zh-Hant':'今天的天氣很好。',en:'The weather is nice today.',ja:'今日は天気がいいです。'};
@@ -114,6 +115,8 @@ async function exercise(browser,site,offline){
       assert.equal(await at('#mtComputeHint').isVisible(),value==='gpu');
     };
     await processor('gpu');await processor('cpu');await processor('auto');
+    if(noGPU)await processor('gpu');
+    await page.evaluate(()=>{window.selectedProcessors=[];addEventListener('model4agent-translation-backend',e=>selectedProcessors.push(e.detail));});
     await source.fill(samples['zh-Hant']);
     await action('run');await ready(true);
     await choose('select',{name:'broken.zip',mimeType:'application/zip',buffer:Buffer.from('PK incomplete')});
@@ -136,6 +139,10 @@ async function exercise(browser,site,offline){
     await run();
     assert.match(await result.inputValue(),expected.en);
     assert.match(await at('#mtActual').textContent(),/CPU/);
+    const device=await page.evaluate(()=>selectedProcessors.at(-1));
+    assert.equal(device.requested,noGPU?'gpu':'auto');
+    assert.equal(device.backend,'cpu');
+    if(noGPU){assert.equal(device.reason,'gpu-unavailable');await processor('auto');}
     assert.equal((await result.inputValue()).split('\n').length,30);
     await action('reset');
     assert.equal(await source.inputValue(),'');
@@ -218,7 +225,7 @@ async function exercise(browser,site,offline){
   }finally{await page.close();}
 }
 
-const browser=await chromium.launch({channel,ignoreDefaultArgs:['--allow-file-access-from-files']});
+const browser=await chromium.launch({channel,args:noGPU?['--disable-gpu']:[],ignoreDefaultArgs:['--allow-file-access-from-files']});
 const server=spawn(process.execPath,['scripts/serve.mjs'],{cwd:root,env:{...process.env,PORT:'0'},windowsHide:true,stdio:['ignore','pipe','inherit']});
 try{
   const [line]=await once(server.stdout,'data');

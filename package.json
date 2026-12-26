@@ -34,7 +34,7 @@
     "mcp": "node mcp/server.mjs",
     "test:ui": "node tests/ui-suites.mjs",
     "audit:publication": "node scripts/audit-publication.mjs --check",
-    "test:mcp": "node tests/mcp-smoke.mjs",
+    "test:mcp": "node tests/mcp-smoke.mjs && node tests/agent-operations.mjs",
     "test:published": "node tests/public-site.mjs",
     "test:api": "node tests/api-catalog.mjs && node tests/api-browser.mjs && node tests/api-cross-origin.mjs",
     "verify:ui": "npm run verify:bricks && node scripts/build-styles.mjs --check && node scripts/audit-ui.mjs",

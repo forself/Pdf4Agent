@@ -1,5 +1,21 @@
 # 驗證紀錄
 
+## v1.32.0 本機運算裝置 / Local processing
+
+- 在檔案與本機 HTTP 頁面匯入舊版翻譯 ZIP，六個語向逐項核對。Chrome 和 Edge 停用 GPU 再手動要求 WebGPU，實際回報 `gpu-unavailable` 及 CPU，繼續產生譯文與 PDF。重跑指令為 `PDF4AGENT_NO_WEBGPU=1 node tests/translation-ui.mjs chrome` 或改用 `msedge`。
+- PP-OCRv6 和 GLM-OCR 使用既有模型包，檢查手寫辨識、PDF 文字、原稿像素、損毀包拒絕和取消。沒有可用 GPU 時也必須拒絕損毀的 ZIP。完整數據見 [手寫對照](tests/glm-ocr-report.json) 與 [校正測試](tests/handwriting-personal-regression-report.json)。
+- 保留表單、影片、裁切及分階段代理操作更新。檢查 [41 個靜態工具](tests/api-verification-report.json)、跨來源呼叫、MCP 與新增的翻譯專案參數。可用 `node tests/api-catalog.mjs` 核對 OCR、翻譯、翻譯專案和編輯選項，`node tests/translation-agents.mjs` 檢查 API 及 MCP 匯出。
+- Chrome and Edge verified the CPU fallback with hardware acceleration disabled. The document and translation models are supplied as separate unchanged ZIPs. The tests used desktop browsers with simulated phone touch and viewports. Timing and accelerator availability depend on the device.
+
+## v1.31.0 PDF 表單中文選項與 MCP 結束處理（2026-12-25）
+
+- 有中文選項的下拉欄位沒有選取，或清空已選的值時，表單工具原本不會結束，按鈕也一直停用。原因是中文字型已經嵌入，卻沒有用到任何字，寫出字型時在 Promise 之外出錯。現在字型至少保留一個字。`npm run test:documents` 的 `document-tools` 14 項全部通過，其中一項檢查這個情況。
+- 瀏覽器複測使用兩份只有一頁的 PDF，下拉欄位選項是「臺北、高雄、臺中」，一份未選，一份已選「臺北」。各試不選、清空、選一個值，以及這三種情況加上平面化，共六種。在 Chrome 與 Edge、桌面 1440 × 960 與手機 390 × 844 觸控模擬、斷網直接開檔與本機 HTTP 下操作，48 次都能完成，按鈕恢復可按，並能再執行一次。
+- 下載檔以 pdf-lib 與 MuPDF 分別讀回。保留欄位時，選取的值與選項正確。平面化後沒有欄位，頁面上只有選取的值，不選與清空時沒有殘留文字。
+- 同一份測試在修正前的 c4eafba 上，不選與清空的四種情況都停在按鈕停用的狀態。文字欄填入中文時不會重現，因為字型已經有字，所以測試只填英文。
+- MCP 的 `server/discover` 與 `tools/list` 依規格附上 `ttlMs` 與 `cacheScope`。收到結束訊號或 stdin 關閉時，伺服器會關閉瀏覽器並刪除暫存設定檔。`npm run test:mcp` 在 Windows 上 19 項通過。Windows 無法把 SIGINT、SIGTERM 送給 Node 子程序，這裡只驗證關閉 stdin，兩種訊號的檢查只在 Linux 執行。
+- 41 項工具的直接開檔測試在 Chrome 與 Edge 的桌面及手機版重跑，隱私、離線快取、API 與 MCP 報告也一併更新。手機為觸控模擬，沒有使用實體手機。Office 完整模式、手寫與翻譯模型包這次沒有重測。
+
 ## v1.31.0-ui.1 啟動與版面位移
 
 [測試程式](tests/loading-layout.mjs)以合併工具卡可見、搜尋欄可用、載入指示結束的第一幀計時。比較修正前後同一電腦的獨立瀏覽器環境。每種尺寸的本機 HTTP 及斷網 file 各取三次中位數。另在 HTTP 測試中將主程式回應延遲 350 毫秒、其餘請求各延遲 65 毫秒，逐一檢查首次載入時的位移來源。表中箭頭由原版指向修正版，耗時單位為毫秒。
@@ -396,6 +412,7 @@ node scripts/uvdoc-pack.mjs --verify
 - 在 Chrome 與 Edge 實測本機 `index.html`（瀏覽器離線）及 HTTP 入口。掃描編輯器以繁中、英文及日文檢查 320、390、768、1024、1440 像素視窗。涵蓋觸控按鈕、滑鼠拖曳、放大鏡、方向鍵、還原全圖、重新偵測、旋轉、重拍、排序、刪頁、逐頁濾鏡、整批濾鏡與送交 OCR。核對合併後的頁數和預覽、下載兩份位元組的 SHA-256。
 - 連拍使用 Chromium 模擬攝影機，驗證連拍、撤回、加入及串流停止。使用桌面版瀏覽器的手機尺寸與觸控模擬。未涵蓋實體手機相機、廠商選檔器、iOS 與所有 EXIF 組合。
 - [四角偵測](tests/scan-detector.mjs) 用真實 DocAligner 模型處理四種已知紙邊的合成照片，包含窄票據與低對比背景。在 HTTP 及離線敏感模式下檢查四個角，另以三張單色影像驗證未裁切。最大座標差距約為對應圖片寬或高的 0.33%。這四個案例無法代表一般實拍的準確率。另測取消、重試、卸載、模型資源遺失與隱私監測。
+- [印刷紙張](tests/scan-print-fixture.mjs) 重現模型把文字區當成整張紙、切掉行尾的情形，涵蓋四種字型、旋轉、半頁文字、右側數字、色塊標題與淺色桌面，共 15 張。能找到紙邊時檢查四個角都在寬高的 2% 內，而且沒有文字落在裁切範圍外。找不到可靠紙邊時必須保留整張照片並警告。網頁、MCP 圖片與 MCP 影片都檢查，並用 OCR 確認行尾數字還在。這些仍是合成圖。
 - [影像演算法](tests/scan-image.mjs) 驗證透視映射、旋轉、透明度、陰影淡化、灰階、黑白、亮暗及模糊警示、異常輸入與取消。[瀏覽器 API 與 MCP](tests/scan-agents.mjs) 使用合成的出貨單與空白頁，從實際 PDF 回讀尺寸與標記像素。手動框選後轉 90 度的結果為 933 × 840 像素。自動偵測這份有邊框的出貨單為 799 × 914，已知紙邊為 840 × 933。自動結果可能裁去部分邊緣，請檢視並微調。未偵測到紙張時保留整頁並回報警告。
 - [掃描介面](tests/scan-ui.mjs) 沿用 Bricks4Agent 元件。Taste Skill 用於檢視層級、對齊、對比與觸控區域。既有應用沒有啟動行銷頁產生器，檢查器為 `GATE: OFF (no build active)`，動態介面採用瀏覽器測試。
 - [隱私檢查](tests/privacy-report.json) 比對網站 472 個及本機 493 個核心檔案，兩個瀏覽器另測原有 31 個離線工具與 HTTP 介面 46 個案例、28 項檢查。授權稽核納入 DocAligner 及推論引擎來源、中英文通知、雜湊與漏件測試。

@@ -16,6 +16,13 @@ assert.equal(catalog.tools.find(tool=>tool.id==='ocr').modeRequirements.glm.maxM
 assert.equal(normalizeOptions('ocr').ocrDevice,'auto');
 for (const mode of ['gpu','cpu','auto']) assert.equal(normalizeOptions('ocr',{ocrDevice:mode}).ocrDevice,mode);
 assert.throws(()=>normalizeOptions('ocr',{ocrDevice:'cuda'}),{code:'VALIDATION_ERROR'});
+for (const id of ['translate','translation-project','translation-edit']) {
+  const languages={source:'zh-Hant',target:'en'};
+  const required=id==='translation-edit'?{}:id==='translate'?{...languages,translationPack:{name:'mt.zip',bytes:new Blob(['pack'])}}:languages;
+  assert.equal(normalizeOptions(id,required).backend,'auto');
+  for(const backend of ['auto','gpu','cpu'])assert.equal(normalizeOptions(id,{...required,backend}).backend,backend);
+  assert.throws(()=>normalizeOptions(id,{...required,backend:'cuda'}),{code:'VALIDATION_ERROR'});
+}
 assert.equal(normalizeOptions('ocr').ocrMode,'print');
 assert.equal(normalizeOptions('ocr').scale,1.5);
 assert.deepEqual(catalog.tools.find(tool=>tool.id==='ocr').optionsSchema.properties.scale.enum,[1,1.5,2,3]);

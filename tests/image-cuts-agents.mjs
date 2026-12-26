@@ -58,7 +58,7 @@ try{
         assert.equal(result.outputs.length,1);
         return result.outputs[0].bytes;
       }
-      const packet=await client.request('tools/call',{name:'pdf4agent.images',arguments:{inputs,options}}).promise;
+      const packet=await client.request('tools/call',{name:'pdf4agent.images',arguments:{inputs,options,...(imageCuts?{coordinatesFrom:'user'}:{})}}).promise;
       if(packet.error)throw Object.assign(new Error(packet.error.message),{code:packet.error.code});
       const result=packet.result.structuredContent;
       if(packet.result.isError)throw Object.assign(new Error(result.error.message),{code:result.error.code});

@@ -202,6 +202,19 @@ test('merge: alternate and alternate-reverse for duplex scans', async () => {
   assert.equal((await labels({})).length, 6);
 });
 
+test('forms: Chinese choice fields finish when nothing is selected', async () => {
+  // Without a glyph in the font, saving threw outside the promise and the page waited forever.
+  const finish = work => { let stop; const late = new Promise((_, reject) => { stop = error => reject(error); process.once('uncaughtException', stop); }); return Promise.race([work, late]).finally(() => process.removeListener('uncaughtException', stop)); };
+  for (const drawn of [false, true]) for (const [chosen, values, expected] of [[false, {name: 'Colby'}, []], [true, {city: ''}, []], [true, {}, ['臺北']], [false, {city: '高雄'}, ['高雄']]]) {
+    const doc = await pages(1), form = doc.getForm(), font = await doc.embedFont(P.StandardFonts.Helvetica), city = form.createDropdown('city'), name = form.createTextField('name');
+    city.setOptions(['A']); city.addToPage(doc.getPage(0), {x: 60, y: 300, width: 160, height: 24, font}); name.addToPage(doc.getPage(0), {x: 60, y: 200, width: 160, height: 24, font});
+    city.setOptions(['臺北', '高雄']); if (chosen) city.select('臺北');
+    if (!drawn) for (const widget of city.acroField.getWidgets()) widget.dict.delete(N('AP'));
+    const [out] = await finish(run('forms', await doc.save({updateFieldAppearances: false}), {formValues: values})), back = (await reopen(out.bytes)).getForm();
+    assert.deepEqual(back.getDropdown('city').getSelected(), expected); assert.deepEqual(back.getDropdown('city').getOptions(), ['臺北', '高雄']); if (values.name) assert.equal(back.getTextField('name').getText(), 'Colby');
+  }
+});
+
 let failed = 0;
 for (const {name, run: body} of tests) {
   try { await body(); console.log('PASS', name); } catch (error) { failed++; console.log('FAIL', name); console.log(error.stack || error); }
