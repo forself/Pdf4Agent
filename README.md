@@ -32,11 +32,11 @@ The UI patch keeps the 1.31.0 engine version. The toolbox combines 16 applicatio
 
 ## 共用模型與離線處理 / Shared model engines
 
-「文件知識庫」內含 [Knowledge4Agent 1.5.0](https://github.com/forself/Knowledge4Agent/releases/tag/v1.5.0) 與 [Model4Agent 1.7.0](https://github.com/forself/Model4Agent/releases/tag/v1.7.0)，介面使用 Bricks4Agent 公開元件。兩者均隨主程式提供。**只需解壓 Pdf4Agent.zip，模型 ZIP 請保留原檔。**
+「文件知識庫」內含 [Knowledge4Agent 1.5.2](https://github.com/forself/Knowledge4Agent/releases/tag/v1.5.2) 與 [Model4Agent 1.7.2](https://github.com/forself/Model4Agent/releases/tag/v1.7.2)，介面使用 Bricks4Agent 公開元件。兩者均隨主程式提供。**只需解壓 Pdf4Agent.zip，模型 ZIP 請保留原檔。**
 
 Pdf4Agent 的文字辨識、手寫校正、影像掃描與翻譯功能，以及知識庫的文件檢索與模型問答，共用由 Model4Agent 維護的程式。內建功能可直接使用。進階功能沿用原本的選配模型 ZIP，無須搬移資料、註冊帳號或啟動模型伺服器。可在[工具箱引擎清單](scripts/model4agent.json)及[知識庫模型清單](knowledge/models/SNAPSHOT.json)核對兩邊使用的版本與檔案。
 
-Pdf4Agent and the library ship their Model4Agent code with the app. OCR, handwriting correction, page scanning, translation and document retrieval work with local resources. Existing optional model packs remain compatible. Extract the app, leave model ZIPs intact, then open `index.html` in a browser. No model server is required for offline use.
+Pdf4Agent includes [Knowledge4Agent 1.5.2](https://github.com/forself/Knowledge4Agent/releases/tag/v1.5.2) and [Model4Agent 1.7.2](https://github.com/forself/Model4Agent/releases/tag/v1.7.2). The interface uses Bricks4Agent components. OCR, handwriting correction, page scanning, translation and document retrieval work with local resources. Existing optional model packs remain compatible. Extract the app, leave model ZIPs intact, then open `index.html` in a browser. No model server is required for offline use.
 
 「文件知識庫」→「文件問答」預設在瀏覽器處理，另可自行選擇服務及模型。啟用服務前請閱讀[連線指南](knowledge/models/CONNECT.md)和[資料處理說明](PRIVACY.md)。
 
