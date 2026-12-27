@@ -468,5 +468,5 @@
     });
   }
 
-  root.Knowledge4Agent = Object.freeze({open, version: '1.5.1', limits});
+  root.Knowledge4Agent = Object.freeze({open, version: '1.5.2', limits});
 })(globalThis);

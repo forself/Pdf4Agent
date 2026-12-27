@@ -298,7 +298,7 @@ async function verifyLazyLoading(browser,url,mobile) {
     await page.route(/\/(?:js\/pdf-(?:tools|ocr|office)|vendor\/(?:pdf-lib|jszip)\.min)\.js$/,async route=>{
       const file=new URL(route.request().url()).pathname.split('/').at(-1);
       requests[file]=(requests[file]||0)+1;
-      if(file==='pdf-tools.js' && requests[file]===1) return route.fulfill({status:404,body:'Unavailable'});
+      if(file==='pdf-tools.js' && requests[file]<=2) return route.fulfill({status:404,body:'Unavailable'});
       if(['pdf-ocr.js','pdf-office.js'].includes(file)&&requests[file]===1) {
         await new Promise(resolve=>gates.set(file,resolve));
       }
@@ -318,7 +318,7 @@ async function verifyLazyLoading(browser,url,mobile) {
     assert.ok((await loading.innerText()).trim());
     assert.ok(await page.locator('#homeView').isVisible());
     await splitDocument(page);
-    assert.equal(requests['pdf-tools.js'],2);
+    assert.equal(requests['pdf-tools.js'],3);
     assert.equal(requests['pdf-lib.min.js'],1);
 
     // Click twice before a slow engine finishes, then cancel via search.
@@ -347,7 +347,7 @@ async function verifyLazyLoading(browser,url,mobile) {
     await page.locator('#backBtn').click();
     await choose('docx-pdf');
     await opened('docx-pdf');
-    assert.deepEqual(requests,{'pdf-lib.min.js':1,'pdf-tools.js':2,'pdf-ocr.js':1,'pdf-office.js':1,'jszip.min.js':1});
+    assert.deepEqual(requests,{'pdf-lib.min.js':1,'pdf-tools.js':3,'pdf-ocr.js':1,'pdf-office.js':1,'jszip.min.js':1});
     assert.deepEqual(errors,[]);
     console.log('PASS lazy engines',viewport.width,'px, 404 retry, cancellation, tool change, reuse');
     return {viewport,retry:true,cancelled:true,switched:true,requests,pass:true};

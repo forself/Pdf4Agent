@@ -1,5 +1,13 @@
 # 驗證紀錄
 
+## v1.32.2 本機資源與問答 / Local resources and document Q&A
+
+執行 `npm run test:assets`，讓不同的 PDF.js 與印刷辨識資源各中斷一次，再用實際文件與英文字樣檢驗復原結果。另測試來源限制、損壞的內容與取消等待。測試只使用合成資料。
+
+從主畫面進入內嵌知識庫，在下節的測試指令加入 `--all-models --runs 1`。除 MiniLM 外，也匯入 mMARCO 與 Qwen 0.5B、1.5B。檢查重排來源、金額、引用與實際完成的 GPU 工作。另以 `--cpu` 停用 GPU、`--recover` 模擬第二次向量計算時裝置失效，分開執行。
+
+Run `npm run test:assets` for interrupted PDF.js and Tesseract downloads, real OCR, origin checks, tampering and cancellation. For embedded document Q&A, add `--all-models --runs 1` to the command below. This tests MiniLM, mMARCO and both Qwen models with synthetic data. Check citations, amounts and completed GPU jobs. Use `--cpu` or `--recover` in separate runs for fallback checks.
+
 ## v1.32.1 內嵌知識庫 / Embedded document Q&A
 
 透過 Pdf4Agent 首頁開啟文件知識庫，匯入兩份合成測試文件。手動選擇 WebGPU，再從本機載入 MiniLM。以中文詢問法國首都，核對第一個英文來源是否為 France 和 Paris。每輪開新瀏覽器，確認回傳 384 維向量且裝置仍為 WebGPU。只看選單狀態不足以判定有使用 GPU。

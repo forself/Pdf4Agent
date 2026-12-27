@@ -4,7 +4,7 @@
   "webRequests": [],
   "scriptErrors": [],
   "variant": "webgpu",
-  "workerSHA256": "21fb85582212a12adfbc54983c7ec144425efb442968506f218cade98cfae125",
+  "workerSHA256": "7f088928628c3c474ef3a5cb62ad8ecaa0cce13f3e02110ff8fb3e0563b57d95",
   "pages": [
     {
       "sample": "hsuyauwai-occupation",

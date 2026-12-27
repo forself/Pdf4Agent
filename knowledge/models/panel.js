@@ -79,7 +79,12 @@
       if(state.reason==='gpu-resource')return 'CPU（加速檔載入失敗）';
       if(state.reason==='gpu-integrity')return 'CPU（加速檔驗證失敗）';
       if(state.reason?.endsWith('-timeout'))return 'CPU（加速逾時）';
-      if(['gpu-worker','gpu-session','gpu-device','gpu-lost','gpu-validation','gpu-adapter','gpu-init'].includes(state.reason))return 'CPU（GPU 啟動失敗）';
+      if(state.reason==='gpu-worker')return 'CPU（執行緒啟動失敗）';
+      if(state.reason==='gpu-device'||state.reason==='gpu-adapter')return 'CPU（顯示裝置未就緒）';
+      if(state.reason==='gpu-session')return 'CPU（模型初始化失敗）';
+      if(state.reason==='gpu-no-dispatch')return 'CPU（GPU 未執行運算）';
+      if(state.reason==='gpu-run')return 'CPU（GPU 運算中斷）';
+      if(['gpu-lost','gpu-validation','gpu-init'].includes(state.reason))return 'CPU（GPU 啟動失敗）';
       return 'CPU（自動切換）';
     };
     const actions=el(detail,'div','m4a-actions');

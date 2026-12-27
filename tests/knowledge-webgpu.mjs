@@ -1,9 +1,14 @@
 // Exercise a real, cold MiniLM import through the Pdf4Agent library button.
 // Use --root <unpacked ZIP> for file://, with --url <site/> for HTTP(S).
+// --all-models adds real mMARCO and Qwen 0.5B / 1.5B imports and answers.
 // --cpu tests a disabled adapter. --recover tests a failed second GPU job.
 // With a loopback site --resource interrupted simulates a failed first download.
 // --resource tampered serves altered bytes on both attempts to test SRI rejection.
 import assert from 'node:assert/strict';
+const luid=process.env.PDF4AGENT_GPU_LUID;
+if(luid&&!/^[0-9]+,[0-9]+$/.test(luid))throw Error('Invalid GPU adapter LUID');
+const gpuArgs=luid?['--use-adapter-luid='+luid]:[];
+
 import {createHash} from 'node:crypto';
 import {readFile,stat,mkdir,writeFile} from 'node:fs/promises';
 import {fileURLToPath,pathToFileURL} from 'node:url';
@@ -22,6 +27,8 @@ if(resource){
   assert(['interrupted','tampered'].includes(resource)&&['127.0.0.1','localhost'].includes(url.hostname));
   assert(!cpu&&!recover);
 }
+const full=flag('--all-models');
+if(full)assert(!resource&&!recover,'Run the resource and interruption tests separately.');
 const runs=Number(arg('--runs',3)),widths=arg('--widths','1440,820,390').split(',').map(Number);
 const channel=flag('--edge')?'msedge':'chrome';
 const pack=path.resolve(arg('--pack',path.join(project,'../Model4Agent/dist/Model4Agent-MiniLM.zip')));
@@ -33,7 +40,7 @@ const snapshot=JSON.parse(await readFile(path.join(root,'knowledge/models/SNAPSH
 const integrity='sha256-'+createHash('sha256').update(await readFile(path.join(root,'knowledge/models/semantic-accelerator.js'))).digest('base64');
 const output=path.resolve(arg('--out',path.join(project,'output','knowledge-'+channel+'-'+(offline?'file':url.hostname)
   +'-'+(resource||(cpu?'cpu':recover?'recovery':'webgpu'))+'.json')));
-const report={product:'Pdf4Agent',version:release.version,engine:snapshot.version,commit:snapshot.commit,
+const report={full,product:'Pdf4Agent',version:release.version,engine:snapshot.version,commit:snapshot.commit,
   resource,host:offline?'file:':url.href,channel,runs,widths,cpu,recover,pass:false,cases:[]};
 const save=()=>writeFile(output,JSON.stringify(report,null,2)+'\n');
 const elapsed=start=>Math.round(performance.now()-start);
@@ -41,7 +48,7 @@ const elapsed=start=>Math.round(performance.now()-start);
 async function trial(row){
   const {width}=row,touch=width<=820;
   // A separate browser profile per trial also clears workers and the HTTP cache.
-  const browser=await chromium.launch({channel,ignoreDefaultArgs:['--allow-file-access-from-files'],args:cpu?['--disable-gpu']:[]});
+  const browser=await chromium.launch({channel,ignoreDefaultArgs:['--allow-file-access-from-files'],args:cpu?['--disable-gpu']:gpuArgs});
   try{
     const context=await browser.newContext({offline,locale:'zh-TW',serviceWorkers:'block',
       viewport:{width,height:width<=420?844:width<=820?1024:900},isMobile:touch,hasTouch:touch});
@@ -98,10 +105,15 @@ async function trial(row){
         }
       }).observe(document,{childList:true,subtree:true});
       window.completedEmbeddings=0;
+      window.completedModels={};
       window.Worker=class extends Worker{
         constructor(src,options){
           super(src,options);
-          if(!options?.name?.endsWith('minilm-webgpu'))return;
+          const name=options?.name||'';
+          if(name.startsWith('Model4Agent-'))this.addEventListener('message',e=>{
+            if(e.data?.type==='done')window.completedModels[name]=(window.completedModels[name]||0)+1;
+          });
+          if(!name.endsWith('minilm-webgpu'))return;
           window.embeddingWorker=this;
           this.addEventListener('message',e=>{
             if(e.data?.type==='done'&&e.data.result?.some?.(v=>v.length===384))window.completedEmbeddings++;
@@ -123,9 +135,11 @@ async function trial(row){
     assert.equal(await tab.evaluate(()=>navigator.onLine),!offline);
     row.openMs=elapsed(start);
     const fixture=(name,text)=>({name:name+'.txt',mimeType:'text/plain',buffer:Buffer.from(text)});
-    await el('#files').setInputFiles([fixture('fruit','果園裡有芒果、鳳梨和香蕉。'),
+    const extra=full?[fixture('invoice','本期電子發票含稅總額為新臺幣 6800 元。'),
+      fixture('contract','合約規定若乙方違約，需支付新臺幣 12500 元的違約金。')]:[];
+    await el('#files').setInputFiles([...extra,fixture('fruit','果園裡有芒果、鳳梨和香蕉。'),
       fixture('france','The capital city of France is Paris, on the river Seine.')]);
-    await tab.waitForFunction(()=>document.querySelectorAll('#results [data-result]').length===2);
+    await tab.waitForFunction(n=>document.querySelectorAll('#results [data-result]').length===n,2+extra.length);
     await press(el('#ask'));
     await el('#qa[open] #m4a-import').waitFor();
     assert.equal(row.accelerators,0);
@@ -188,6 +202,59 @@ async function trial(row){
     if(!offline)assert.deepEqual(row.integrity,Array(row.accelerators).fill(integrity));
     if(expectedCPU)assert.equal(row.gpuCompletions,0);
     else assert(row.accelerator&&!row.accelerator.fallback&&row.gpuCompletions>0,'Expected a completed hardware embedding');
+    if(full){
+      const devices=await tab.evaluate(()=>Model4Agent.catalog);
+      const load=async(id,backend)=>{
+        const {kind,archive,bytes}=devices.find(e=>e.id===id);
+        const target=path.join(path.dirname(pack),archive);
+        assert.equal((await stat(target)).size,bytes);
+        await press(el('#m4a-select [role=combobox]'));
+        await press(el('#m4a-select [data-value="'+id+'"]'));
+        const begin=performance.now();
+        await el('#m4a-file').setInputFiles(target,{timeout:180000});
+        await tab.waitForFunction(({id,kind})=>{
+          const state=document.querySelector('#qaStatus').dataset.state;
+          return state==='error'||(state==='ready'&&Model4Agent.active(kind)?.id===id);
+        },{id,kind},{timeout:240000});
+        const actual=await tab.evaluate(k=>Model4Agent.backend(k),kind);
+        const expected=cpu?'cpu':'webgpu';
+        row[id]={loadMs:elapsed(begin),actual};
+        assert.equal(actual?.requested,backend,await el('#qaStatus').innerText());
+        assert.equal(actual?.backend,expected,JSON.stringify(row[id]));
+        return async()=>{
+          row[id].device=await tab.evaluate(k=>Model4Agent.backend(k),kind);
+          row[id].completions=await tab.evaluate(k=>window.completedModels[k]||0,'Model4Agent-'+id+'-'+expected);
+          assert.equal(row[id].device.backend,expected);
+          if(!cpu)assert(row[id].completions>0,'No GPU response from '+id);
+        };
+      };
+      const ranked=await load('mmarco','gpu');
+      row.ranked=await ask();
+      await ranked();
+      await press(el('#m4a-compute [role=combobox]'));
+      await press(el('#m4a-compute [data-value="auto"]'));
+      for(const [id,question,amount,reference] of [
+        ['qwen-05','發票含稅總額是多少？','6800','invoice.txt'],
+        ['qwen-15','合約的違約金是多少？','12500','contract.txt']
+      ]){
+        const generated=await load(id,'auto');
+        await el('#question').fill(question);
+        const begin=performance.now();
+        await press(el('#askSubmit'));
+        await tab.waitForFunction(()=>['answered','error','unsupported'].includes(document.querySelector('#qaStatus').dataset.state),
+          null,{timeout:180000});
+        assert.equal(await el('#qaStatus').getAttribute('data-state'),'answered',await el('#qaStatus').innerText());
+        const result=row[id];
+        result.answerMs=elapsed(begin);
+        result.answer=await el('#answer').innerText();
+        result.citation=await el('#citations [data-citation]').first().innerText();
+        assert(result.answer.replace(/[\s,，]/g,'').includes(amount),result.answer);
+        assert(result.citation.includes(reference));
+        await generated();
+        await press(el('#m4a-unload-llm'));
+      }
+      await press(el('#m4a-unload-reranker'));
+    }
     if(recover){
       // Signal device loss only after a real GPU answer, on the next embedding.
       await tab.evaluate(()=>{

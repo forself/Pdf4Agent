@@ -20,8 +20,9 @@
     }
     async function prepareRuntime(bytes) {
       if(!gpuRequested)return bytes;
+      status.reason='gpu-unavailable';
       try{runGpu=await gpuGemm();}catch{}
-      if(!runGpu){status.reason='gpu-unavailable';return bytes;}
+      if(!runGpu)return bytes;
       const bridged=new TextEncoder().encode(bridge(new TextDecoder().decode(bytes))).buffer;
       await verify(bridged,'d2bdef091df1cb7246d2a1f66c420aff923e4837197876011ccac8a0b1d00636');
       status.reason='small-batch';
@@ -35,9 +36,12 @@
     // blocks. Keep scaling and bias in WASM memory with explicit f32 rounding.
     async function gpuGemm() {
       if(!navigator.gpu || !WebAssembly.promising || !WebAssembly.Suspending)return;
+      status.reason='gpu-adapter';
       const adapter=await navigator.gpu.requestAdapter({powerPreference:'high-performance'});
-      if(!adapter || adapter.info?.isFallbackAdapter)return;
+      if(!adapter || adapter.info?.isFallbackAdapter){status.reason='gpu-unavailable';return;}
+      status.reason='gpu-device';
       const device=await adapter.requestDevice();
+      status.reason='gpu-session';
       const {queue}=device;
       const code=`
      @group(0) @binding(0) var<storage,read> a: array<u32>;
@@ -74,13 +78,13 @@
         entries:[a,b,y,shape].map((buffer,binding)=>({binding,resource:{buffer}}))
       });
       let unavailable=false;
-      function disable() {
+      function disable(reason='gpu-run') {
         unavailable=true;
         status.backend='cpu';
-        status.reason='gpu-run';
+        if(!['gpu-lost','gpu-validation'].includes(status.reason))status.reason=reason;
       }
-      device.lost.then(disable);
-      device.addEventListener('uncapturederror',disable);
+      device.lost.then(()=>disable('gpu-lost'));
+      device.addEventListener('uncapturederror',()=>disable('gpu-validation'));
 
       return function run(args,original) {
         const [aa,sa,za,bb,sb,zb,bias,mult,m,k,n,out]=args;
@@ -257,6 +261,9 @@
       } else fail('protocol');
     };
   }
-  if(typeof document==='undefined')runTranslationWorker();
+  if(typeof document==='undefined'){
+    runTranslationWorker();
+    if(self.name==='m4a-document')self.postMessage({type:'loaded'});
+  }
   else if(location.protocol==='file:')globalThis.Pdf4AgentTranslationWorker=runTranslationWorker;
 })();

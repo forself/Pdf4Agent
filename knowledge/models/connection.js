@@ -5,6 +5,7 @@
   const here=new URL('.',document.currentScript.src);
   const modes={device:'瀏覽器離線',local:'本機伺服器',cloud:'雲端 API',hybrid:'混合模式'};
   const reasons={
+    inventory:'重試後仍無法讀取模型清單，請確認本機服務已啟動。',
     pair:'請填入本機中繼程式顯示的 32 位配對碼，請勿輸入 API 金鑰。',
     auth:'服務拒絕驗證。請檢查中繼程式的金鑰或帳戶權限。',
     missing:'本機中繼程式沒有這個服務的金鑰。請設定環境變數後重新啟動。',
@@ -220,7 +221,7 @@
         const result=await exchange({provider:service.id,route,code:getCode(),action:'models'},task.signal);
         if(task!==job)return;
         fillOptions(result.models);
-        info.textContent=count?'已取得 '+count+' 個模型，請確認選用的模型支援對話。':'本機服務沒有可用的模型。';
+        info.textContent=(result.retried?'已重試一次。':'')+(count?'已取得 '+count+' 個模型，請確認選用的模型支援對話。':'本機服務沒有可用的模型。');
         onChange();
       }catch(e){if(task===job)info.textContent=e.safeMessage||reasons.connect;}
       finally{if(task===job){job=null;sync();}}

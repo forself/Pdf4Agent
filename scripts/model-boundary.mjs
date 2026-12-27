@@ -16,7 +16,7 @@ export async function verifyModelBoundaries(bytes) {
     if (hash(await bytes('knowledge/models/'+name))!==libraryEngines.entries[name])
       throw Error('Invalid local inference resource '+name);
   }
-  for (const name of ['js/ocr-runtime.js','js/ocr-accelerator.js','js/glm-worker.js','js/translation-worker.js','js/translation-engine.js','js/scan-detector.js','js/handwriting-worker.js']){
+  for (const name of ['js/document-resources.js','js/ocr-runtime.js','js/ocr-accelerator.js','js/glm-worker.js','js/translation-worker.js','js/translation-engine.js','js/scan-detector.js','js/handwriting-worker.js']){
     if (!documentEngines.entries[name]) throw Error('Missing Model4Agent engine '+name);
   }
   for (const [name,expected] of Object.entries(documentEngines.entries)) {

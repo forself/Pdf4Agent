@@ -26,9 +26,9 @@ const modelSnapshot='knowledge/models/SNAPSHOT.json';
 async function verifyModelNotices(read) {
   const sha=data=>createHash('sha256').update(data).digest('hex');
   const source=await read(modelSnapshot);
-  if (sha(source)!=='3abf7e9c5ab1703b19747545a6373e2ede2e3b54fca23882525f7fa8ac991c51') throw Error('Review the Model4Agent snapshot');
+  if (sha(source)!=='f868137d8ee5e980fab67f26ddf27c0eb2aa9a6eec98885347ac26101a8fc4b8') throw Error('Review the Model4Agent snapshot');
   const pin=JSON.parse(source);
-  if (pin.version!=='1.7.1'||pin.source!=='https://github.com/forself/Model4Agent'||!/^([a-f0-9]{40})$/.test(pin.commit))
+  if (pin.version!=='1.7.2'||pin.source!=='https://github.com/forself/Model4Agent'||!/^([a-f0-9]{40})$/.test(pin.commit))
     throw Error('Invalid Model4Agent origin');
   const required=[modelSnapshot];
   const indexText=(await read('THIRD_PARTY_NOTICES.md')).toString('utf8');

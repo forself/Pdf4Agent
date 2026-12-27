@@ -1,10 +1,10 @@
 {
-  "version": "1.32.1",
+  "version": "1.32.2",
   "modelPackSHA256": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
   "method": "Same 216 dpi PP scan twice in a network-disabled file:// browser. Explicitly disabled first, default correction second. NFC, whitespace removed, all other code points scored by edit distance per crop. The comparison group was used in prior releases.",
   "runtimeSHA256": {
     "js/handwriting-preprocess.js": "78db23c0345c183d499725614c48f862cb0181af0e6031f538e6b3ab62f57c76",
-    "js/handwriting-worker.js": "b6983bf8106f62add21bd3952a8a258b591a3fec2ddfd9742a992c9ff9c4ba4f",
+    "js/handwriting-worker.js": "08a32ea69b769bf6b17c572f308a7691cadf7cbaec2e1166a8f3d6edfff486e9",
     "js/handwriting-correction.js": "f0a6da2cc0beb9dcdab77369e13f2a50fa6afe75d1984ace75b84b8342e96bd2",
     "js/handwriting-correction-data.js": "8587d8d4da9438c64b7da503b47b4affdbb1006ae417f9a31b6ddcf31b8428ea"
   },

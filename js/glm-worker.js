@@ -1,8 +1,9 @@
 /* Offline GLM-OCR transcription of horizontal text bands in a dedicated worker. */
 function pdf4AgentGlmWorker() {
   'use strict';
-  let device, lost=false;
+  let device, lost=false, stage='gpu-session';
   async function bindGPU(ort) {
+    stage='gpu-adapter';
     const adapter = await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});
     if (!adapter || adapter.info?.isFallbackAdapter) throw Error('No hardware adapter');
     const requiredFeatures = ['shader-f16','subgroups'].filter(k=>adapter.features.has(k));
@@ -11,12 +12,14 @@ function pdf4AgentGlmWorker() {
       'maxComputeWorkgroupsPerDimension','maxComputeInvocationsPerWorkgroup','maxStorageBuffersPerShaderStage',
       'maxComputeWorkgroupSizeX','maxComputeWorkgroupSizeY','maxComputeWorkgroupSizeZ'])
       requiredLimits[k]=adapter.limits[k];
+    stage='gpu-device';
     device = await adapter.requestDevice({requiredFeatures,requiredLimits});
-    function fail() {
-      if (!lost) { lost=true; self.postMessage({type:'error',message:'GPU device error'}); }
+    function fail(reason) {
+      if (!lost) { lost=true; self.postMessage({type:'error',reason}); }
     }
-    device.lost.then(fail);
-    device.addEventListener('uncapturederror',fail);
+    device.lost.then(()=>fail('gpu-lost'));
+    device.addEventListener('uncapturederror',()=>fail('gpu-validation'));
+    stage='gpu-session';
     ort.webgpu.device=device;
   }
 
@@ -171,10 +174,13 @@ function pdf4AgentGlmWorker() {
       else throw Error('Unknown GLM-OCR request');
     }).catch(error=>{
       const message=String(error.message||error);
-      const code=error.code || (/out of memory|allocat.*fail|memory limit|insufficient memory/i.test(message) ? 'glmMemory' : 'glmFailure');
-      self.postMessage({type:'error',code,message});
+      const code=['PACK_INVALID','glmUnsupported','glmMemory','glmLimit'].includes(error?.code)?error.code:(/out of memory|allocat.*fail|memory limit|insufficient memory/i.test(message) ? 'glmMemory' : 'glmFailure');
+      self.postMessage({type:'error',code,reason:stage});
     });
   };
 }
-if (typeof document === 'undefined') pdf4AgentGlmWorker();
+if (typeof document === 'undefined') {
+  pdf4AgentGlmWorker();
+  if(self.name==='m4a-document') self.postMessage({type:'loaded'});
+}
 else globalThis.Pdf4AgentGlmWorkerSource = '(' + pdf4AgentGlmWorker.toString() + ')()';

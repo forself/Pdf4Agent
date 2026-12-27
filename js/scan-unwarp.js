@@ -114,7 +114,7 @@
         self.postMessage({grid},[grid.data.buffer]);
       } catch {
         // Keep the caller's local path, WebAssembly errors and image data out of logs.
-        self.postMessage({error:true});
+        self.postMessage({error:true,reason:session?'scan-run':'scan-session'});
       } finally {
         input?.dispose();
         for (const output of Object.values(outputs||{})) output.dispose();
@@ -122,7 +122,11 @@
     };
   }
 
-  if (typeof document==='undefined') return unwarpWorker();
+  if (typeof document==='undefined') {
+    unwarpWorker();
+    if(self.name==='m4a-document')self.postMessage({type:'loaded'});
+    return;
+  }
   const src=document.currentScript.src;
   const assetsURL=new URL('../vendor/scan/docaligner.js',src);
   const cancelled=()=>new DOMException('Cancelled','AbortError');
@@ -137,44 +141,13 @@
     active?.abort();
     release();
   }
-  function loadRuntime(signal) {
-    return new Promise((resolve,reject)=>{
-      const script=document.createElement('script');
-      const clean=()=>{
-        script.remove();
-        script.onload=script.onerror=null;
-        signal.removeEventListener('abort',abort);
-      };
-      const abort=()=>{
-        clean();
-        script.onload=()=>{ delete globalThis.Pdf4AgentScanAssets; };
-        reject(cancelled());
-      };
-      script.onerror=()=>{ clean(); reject(Error('Scan runtime unavailable')); };
-      script.onload=()=>{
-        const data=globalThis.Pdf4AgentScanAssets;
-        delete globalThis.Pdf4AgentScanAssets;
-        clean();
-        if (!data) return reject(Error('Empty scan runtime'));
-        const {ortJS,wasmLoader,wasmBinary}=data;
-        resolve({ortJS,wasmLoader,wasmBinary});
-      };
-      const pin=globalThis.Pdf4AgentPins?.hashes['vendor/scan/docaligner.js'];
-      if (location.protocol!=='file:' && pin) {
-        script.integrity='sha256-'+btoa(pin.match(/../g).map(hex=>String.fromCharCode(parseInt(hex,16))).join(''));
-      }
-      script.src=assetsURL.href;
-      signal.addEventListener('abort',abort,{once:true});
-      document.head.append(script);
-    });
-  }
-  function createWorker() {
-    if (location.protocol!=='file:') return new Worker(src);
+  async function createWorker(signal,onRetry) {
+    if(location.protocol!=='file:')return globalThis.Model4AgentResources.worker(src,signal,onRetry);
     const url=URL.createObjectURL(new Blob(['(',unwarpWorker.toString(),')()'],{type:'text/javascript'}));
     try { return new Worker(url); }
     finally { URL.revokeObjectURL(url); }
   }
-  async function run(canvas,model,signal,progress) {
+  async function run(canvas,model,signal,progress,onBackend) {
     clearTimeout(idle);
     signal.throwIfAborted();
     if (!(model instanceof ArrayBuffer) || model.byteLength!==31684150) throw Error('Choose the UVDoc model');
@@ -191,25 +164,21 @@
     ctx.drawImage(canvas,0,0,488,712);
     const rgba=ctx.getImageData(0,0,488,712).data;
     small.width=small.height=0;
-    const assets=worker?null:await loadRuntime(signal);
+    const resources=globalThis.Model4AgentResources;
+    let retried=false,assets;
+    const retry=()=>{retried=true;};
+    if(!worker) {
+      const data=await resources.scan('vendor/scan/docaligner.js',assetsURL,'Pdf4AgentScanAssets',signal,retry);
+      const {ortJS,wasmLoader,wasmBinary}=data;
+      assets={ortJS,wasmLoader,wasmBinary};
+    }
     signal.throwIfAborted();
     progress(assets?0.23:0.55);
     signal.throwIfAborted();
-    worker??=createWorker();
-    const grid=await new Promise((resolve,reject)=>{
-      signal.addEventListener('abort',()=>reject(cancelled()),{once:true});
-      const fail=()=>reject(Error('UVDoc inference unavailable'));
-      worker.onerror=worker.onmessageerror=fail;
-      worker.onmessage=({data})=>{
-        if (data.error) fail();
-        else if (data.progress) {
-          try { progress(data.progress); } catch (err) { reject(err); }
-        }
-        else resolve(data.grid);
-      };
-      // The worker receives its own model copy. Only transfer the thumbnail.
-      worker.postMessage({assets,model:assets?model:null,rgba},[rgba.buffer]);
-    });
+    worker??=await createWorker(signal,retry);
+    const grid=await resources.scanRequest(worker,{assets,model:assets?model:null,rgba},signal,progress,'grid');
+    signal.throwIfAborted();
+    resources.scanned(onBackend,retried);
     signal.throwIfAborted();
     currentModel=model;
     worker.onmessage=worker.onerror=worker.onmessageerror=null;
@@ -218,14 +187,14 @@
     signal.throwIfAborted();
     return grid;
   }
-  function infer(canvas,{model,signal,onProgress=()=>{}}={}) {
+  function infer(canvas,{model,signal,onProgress=()=>{},onBackend}={}) {
     const batch=generation;
     const job=queue.then(async()=>{
       if (signal?.aborted || generation!==batch) throw cancelled();
       const control=active=new AbortController();
       const abort=()=>control.abort();
       signal?.addEventListener('abort',abort,{once:true});
-      try { return await run(canvas,model,control.signal,onProgress); }
+      try { return await run(canvas,model,control.signal,onProgress,onBackend); }
       catch (error) { release(); throw error; }
       finally { active=null; signal?.removeEventListener('abort',abort); }
     });

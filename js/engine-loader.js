@@ -1,10 +1,11 @@
+import {installResources} from './runtime-assets.js';
 // The release builder, static-cache planner and runtime share this whitelist.
 // Keep this module free of DOM operations at import time.
 const scripts=Object.freeze({
   knowledge:'knowledge/knowledge.js',pdf:'vendor/pdf-lib.min.js',core:'js/pdf-tools.js',font:'vendor/fontkit.umd.min.js',
   zip:'vendor/jszip.min.js',security:'js/pdf-security.js',advanced:'js/pdf-advanced.js',
   html:'js/pdf-html.js',ocr:'js/pdf-ocr.js',office:'js/pdf-office.js',
-  scan:'js/scan-image.js',detector:'js/scan-detector.js',uvdoc:'js/uvdoc-pack.js',flatten:'js/scan-unwarp.js'
+  resources:'js/document-resources.js',scan:'js/scan-image.js',detector:'js/scan-detector.js',uvdoc:'js/uvdoc-pack.js',flatten:'js/scan-unwarp.js'
 });
 export const features=Object.freeze({
   officeExport:'js/pdf-office-export.js',translation:'js/translation-ui.js',pipeline:'js/studio.js',
@@ -19,7 +20,7 @@ const groups={
   translate:['translation','advanced','font','ocr','zip'],pipeline:['pipeline','advanced','font','ocr','zip']
 };
 const extras={
-  scan:['scan','detector','uvdoc','flatten','scanEditor','zip'],images:['imagesEditor'],
+  scan:['resources','scan','detector','uvdoc','flatten','scanEditor','zip'],images:['imagesEditor'],
   repair:['security'],edit:['blockEditor'],watermark:['font'],'page-numbers':['font']
 };
 export function dependencies({id,engine}){
@@ -32,33 +33,32 @@ export function dependencies({id,engine}){
 // bundles receive the original Bricks adapter through their own script node.
 // They install no second registry, shared application state or global handlers.
 export function createLoader(shared) {
-  const pending=new Map();
-  function load(key){
-    if(pending.has(key))return pending.get(key);
-    const path=paths[key];
-    const request=new Promise((resolve,reject)=>{
-      const script=document.createElement('script');
-      script.async=false;
-      if(Object.hasOwn(features,key))script.pdf4AgentContext=shared;
-      const cleanup=()=>{ delete script.pdf4AgentContext;delete script.pdf4AgentFeature;script.onload=null;script.onerror=null; };
-      script.onerror=()=>{cleanup();script.remove();reject(new Error(path));};
-      script.onload=()=>{
-        const entry=script.pdf4AgentFeature;
-        if(Object.hasOwn(features,key)&&!entry)return script.onerror();
-        cleanup();resolve(entry);
-      };
-      script.src=new URL(path,document.baseURI).href;
-      document.head.append(script);
-    }).catch(error=>{pending.delete(key);throw error;});
-    pending.set(key,request);
-    return request;
+  const assets=installResources(new URL('./',document.baseURI));
+  const active=new Map();
+  async function load(key,signal){
+    const waiting=active.get(key)||new Set();
+    active.set(key,waiting);
+    const token={signal};
+    waiting.add(token);
+    const feature=Object.hasOwn(features,key);
+    try{
+      return await assets.script(paths[key],undefined,
+        tag=>{if(feature)tag.pdf4AgentContext=shared;},
+        tag=>{
+          if(!feature)return true;
+          if(!tag.pdf4AgentFeature)throw Error();
+          return tag.pdf4AgentFeature;
+        },
+        ()=>[...waiting].some(item=>!item.signal?.aborted));
+    }finally{waiting.delete(token);}
   }
-  return async (tool,onProgress)=>{
+  return async (tool,onProgress,signal)=>{
     const keys=dependencies(tool);
     let loaded=0;
     onProgress?.(0,keys.length);
     const result=await Promise.all(keys.map(async key=>{
-      const value=await load(key);
+      const value=await load(key,signal);
+      signal?.throwIfAborted();
       onProgress?.(++loaded,keys.length);
       return [key,value];
     }));

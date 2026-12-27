@@ -44,7 +44,7 @@
     return matching[0];
   }
   // Only verified load messages may enter this adapter.
-  const assets=/* BEGIN TEXT GPU */{"qwen":{"path":"qwen-accelerator.js","integrity":"sha256-TrjD+0bE1eWROafd/S5vWnwQ+Br7XY1tf9X9bl20LLM=","hashes":["071c0c9dd45a0c53bb4051ae4cf1f16864637ca96e7e7351c5da361d60a3f008"]},"semantic":{"path":"semantic-accelerator.js","integrity":"sha256-gVCZxN5yp/Z1sT0MrK2DGzg0tDSfpTI/aRuwRkPlKPA=","hashes":["f4e99ea8141ba550cf6b653848b2f50b1bbf17bb6211d75f29c9ffca40b42463","ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"]}}/* END TEXT GPU */;
+  const assets=/* BEGIN TEXT GPU */{"qwen":{"path":"qwen-accelerator.js","integrity":"sha256-EOLnc4ANn6B21Thma/jt+9YpPqz7k2hgt8I1NhzFVRM=","hashes":["a0db1e267566361dbad29ae684461e2fc6341768aced1983077970b6ea39c0b7"]},"semantic":{"path":"semantic-accelerator.js","integrity":"sha256-gVCZxN5yp/Z1sT0MrK2DGzg0tDSfpTI/aRuwRkPlKPA=","hashes":["f4e99ea8141ba550cf6b653848b2f50b1bbf17bb6211d75f29c9ffca40b42463","ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"]}}/* END TEXT GPU */;
   const scriptURL=globalThis.document?.currentScript?.src;
   const pendingAssets=new Map();
   // A script load error is opaque (network, HTTP, CSP or SRI). Only retry
@@ -86,6 +86,9 @@
     pendingAssets.set(group,task);
     return task;
   }
+  // Only public, fixed stage codes may cross the worker boundary.
+  const knownStages=new Set(['gpu-adapter','unsupported','gpu-device','gpu-worker','gpu-lost',
+    'gpu-validation','gpu-session','gpu-no-dispatch']);
   class RoutedWorker {
     constructor(job,options) {
       this.job=job;
@@ -93,7 +96,7 @@
       this.actual='loading';
       this.reason='';
     }
-    get state(){return Object.freeze({requested:this.choice,backend:this.actual,reason:this.reason,...(this.retried?{resourceRetried:true}:{})})}
+    get state(){return Object.freeze({requested:this.choice,backend:this.actual,reason:this.reason,...(this.detail?{detail:this.detail}:{}),...(this.retried?{resourceRetried:true}:{})})}
     postMessage(msg){
       if(this.closed)return;
       if(msg.type==='load'){
@@ -169,7 +172,10 @@
       const live=()=>!this.closed && this.worker===worker;
       const fail=(code='gpu-worker')=>{
         if(!live())return;
-        if(this.actual==='webgpu')return this.cpu(this.initialized?'gpu-run':code);
+        if(this.actual==='webgpu'){
+          if(this.initialized&&knownStages.has(code))this.detail=code;
+          return this.cpu(this.initialized?'gpu-run':code);
+        }
         this.onerror();
       };
       worker.onerror=worker.onmessageerror=()=>fail();
@@ -184,7 +190,7 @@
           return;
         }
         if(!this.initialized||!this.pending){
-          const reason=['gpu-device','gpu-lost','gpu-validation','gpu-session'].includes(data?.reason)?data.reason:'gpu-init';
+          const reason=knownStages.has(data?.reason)?data.reason:'gpu-init';
           return fail(reason);
         }
         if(data?.type==='text'&&this.pending.type==='generate'){
@@ -192,7 +198,7 @@
           if(this.actual==='webgpu')this.arm(60000,'gpu-timeout');
           this.onmessage({data});return;
         }
-        if(data?.type!=='done')return fail();
+        if(data?.type!=='done')return fail(knownStages.has(data?.reason)?data.reason:'gpu-run');
         const {type,texts}=this.pending;
         if(type==='generate'?typeof data.answer!=='string':
           (!Array.isArray(data.result)||data.result.length!==texts.length||!data.result.every(v=>
@@ -308,7 +314,7 @@
   }
   addEventListener('pagehide',()=>unload());
   globalThis.Model4Agent=Object.freeze({
-    version:'1.7.1',catalog,identify,active,backend,load,unload,generate,
+    version:'1.7.2',catalog,identify,active,backend,load,unload,generate,
     embed:(texts,options)=>semantic('embedding',texts,undefined,options),
     rank:(query,texts,options)=>semantic('reranker',texts,query,options),
     subscribe(fn){listeners.add(fn);return ()=>listeners.delete(fn);}

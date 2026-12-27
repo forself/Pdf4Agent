@@ -54,13 +54,16 @@
         const best=Math.max(...logits.data);
         if (!Number.isFinite(best)) throw Error('Invalid palm output');
         self.postMessage({score:1/(1+Math.exp(-best))});
-      } catch { self.postMessage({error:true}); }
+      } catch { self.postMessage({error:true,reason:session?'scan-run':'scan-session'}); }
       finally {
         input?.dispose();
         for (const tensor of Object.values(result||{})) tensor.dispose();
       }
     };
   }
-  if (typeof document==='undefined') runPalmWorker();
+  if (typeof document==='undefined') {
+    runPalmWorker();
+    if(self.name==='m4a-document')self.postMessage({type:'loaded'});
+  }
   else if (location.protocol==='file:') globalThis.Pdf4AgentPalmWorker=runPalmWorker;
 })();

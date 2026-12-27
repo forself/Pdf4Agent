@@ -74,7 +74,8 @@
     Object.assign(messages[locale], glmMessages[locale], glmStages[locale]);
   }
   const scripts = new Map();
-  function loadScript(path) {
+  function loadScript(path,signal) {
+    if(global.Pdf4AgentResources)return global.Pdf4AgentResources.script(path,signal);
     if (!scripts.has(path)) scripts.set(path, new Promise((resolve, reject) => {
       const element = global.document.createElement('script');
       element.src = asset(path);
@@ -84,8 +85,9 @@
     }));
     return scripts.get(path);
   }
-  async function pdfLibrary() {
+  async function pdfLibrary(signal) {
     if (global.Pdf4AgentFileEngines) return global.Pdf4AgentFileEngines.pdfjs();
+    if(global.Pdf4AgentResources)return global.Pdf4AgentResources.pdfjs(signal);
     const pdfjs = await import(asset('vendor/pdfjs/pdf.mjs'));
     pdfjs.GlobalWorkerOptions.workerSrc = asset('vendor/pdfjs/pdf.worker.mjs');
     return pdfjs;
@@ -117,12 +119,12 @@
   }
   async function engine(t, signal, backend='auto', onBackend) {
     check(signal, t);
-    if (!global.Model4AgentOCR) await abortable(loadScript('js/ocr-runtime.js'), signal, t);
+    if (!global.Model4AgentOCR) await abortable(loadScript('js/ocr-runtime.js',signal), signal, t);
     check(signal, t);
     const file = global.Pdf4AgentFileEngines;
     return global.Model4AgentOCR.create({
       backend, onBackend, asset, loadScript, t, zip:global.JSZip,
-      assets:file && global.Pdf4AgentAssets, ocrWorker:file?.ocrWorker
+      assets:file ? global.Pdf4AgentAssets : global.Pdf4AgentResources?.ocr, ocrWorker:file?.ocrWorker
     });
   }
 
@@ -146,7 +148,7 @@
     if (!handwriting && !languages.has(language)) throw new Error(t('language'));
     if (!handwriting && !pageLayouts.has(layout)) throw new Error(t('layout'));
     const useDefaultScale = options.scale == null || options.scale === '';
-    if (useDefaultScale && !global.Pdf4AgentOcrScales) await loadScript('js/ocr-settings.js');
+    if (useDefaultScale && !global.Pdf4AgentOcrScales) await loadScript('js/ocr-settings.js',signal);
     const scale = useDefaultScale ? global.Pdf4AgentOcrScales[mode] : Number(options.scale);
     if (!Number.isFinite(scale) || scale < 0.5 || scale > 3) throw new Error(t('scale'));
     const data = inputBytes(files[0].bytes);
@@ -175,7 +177,7 @@
     if (signal) signal.addEventListener('abort', stop, { once: true });
     try {
       resourceProgress(0, 'libraries', handwriting ? 'librariesHand' : 'librariesPrint');
-      const [pdfjs, runtime] = await abortable(Promise.all([pdfLibrary(), engine(t, signal, options.ocrDevice, onBackend)]), signal, t);
+      const [pdfjs, runtime] = await abortable(Promise.all([pdfLibrary(signal), engine(t, signal, options.ocrDevice, onBackend)]), signal, t);
       check(signal, t);
       resourceProgress(0.01, 'document', 'document');
       loading = pdfjs.getDocument({ data, isEvalSupported: false, cMapUrl: asset('vendor/pdfjs/cmaps/'), cMapPacked: true, standardFontDataUrl: asset('vendor/pdfjs/standard_fonts/'), wasmUrl: asset('vendor/pdfjs/wasm/'), ...global.Pdf4AgentFileEngines?.pdfOptions });
@@ -193,7 +195,7 @@
       }
       if (handwriting) {
         resourceProgress(0.02, 'handwritingScripts', 'handwritingScripts');
-        await abortable(loadScript('js/pdf-handwriting.js'), signal, t);
+        await abortable(loadScript('js/pdf-handwriting.js',signal), signal, t);
         const smartCorrection = !glm && options.smartCorrection !== false && options.smartCorrection !== 'false';
         const output = await global.Pdf4AgentHandwriting.process({
           source:document, sourceBytes:files[0].bytes, dimensions, scale, pack, mode, runtime, signal, t, progress, resourceProgress,

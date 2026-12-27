@@ -1,6 +1,6 @@
 {
   "suite": "resource-loading-progress",
-  "version": "1.32.1",
+  "version": "1.32.2",
   "cases": [
     {
       "protocol": "http:",
@@ -21,6 +21,11 @@
         {
           "phase": "document",
           "label": "Reading PDF pages…",
+          "kind": "indeterminate"
+        },
+        {
+          "phase": "languageModel",
+          "label": "Loading language model eng.traineddata.gz…",
           "kind": "indeterminate"
         },
         {
@@ -422,7 +427,7 @@
       "switched": true,
       "requests": {
         "pdf-lib.min.js": 1,
-        "pdf-tools.js": 2,
+        "pdf-tools.js": 3,
         "pdf-ocr.js": 1,
         "jszip.min.js": 1,
         "pdf-office.js": 1
@@ -439,7 +444,7 @@
       "switched": true,
       "requests": {
         "pdf-lib.min.js": 1,
-        "pdf-tools.js": 2,
+        "pdf-tools.js": 3,
         "pdf-ocr.js": 1,
         "jszip.min.js": 1,
         "pdf-office.js": 1
@@ -454,10 +459,10 @@
   },
   "coldCache": {
     "shellItems": 13,
-    "afterSplit": 17,
+    "afterSplit": 18,
     "usedToolOffline": true,
     "explicit": true,
-    "items": 1286,
+    "items": 1289,
     "intermediate": true,
     "offlineReload": true,
     "pass": true

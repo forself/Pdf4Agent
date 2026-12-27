@@ -3,6 +3,10 @@
  * Supply --root for an extracted toolkit, --out for a persistent verification report.
  */
 import assert from 'node:assert/strict';
+const luid=process.env.PDF4AGENT_GPU_LUID;
+if(luid&&!/^[0-9]+,[0-9]+$/.test(luid))throw Error('Invalid GPU adapter LUID');
+const gpuArgs=luid?['--use-adapter-luid='+luid]:[];
+
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import {mkdir,readFile,writeFile} from 'node:fs/promises';
@@ -36,7 +40,7 @@ for(const sample of held) {
 }
 const scan=path.join(directory,'holdout.pdf'), result=path.join(directory,'searchable.pdf');
 await writeFile(scan,await input.save());
-const browser=await chromium.launch({channel:process.env.PDF4AGENT_BROWSER_CHANNEL||'chrome',ignoreDefaultArgs:['--allow-file-access-from-files']});
+const browser=await chromium.launch({args:gpuArgs,channel:process.env.PDF4AGENT_BROWSER_CHANNEL||'chrome',ignoreDefaultArgs:['--allow-file-access-from-files']});
 const verification={browser:browser.version(),entry:'file:',webRequests:[],scriptErrors:[],variant,workerSHA256:createHash('sha256').update(await readFile(path.join(root,'js/glm-worker.js'))).digest('hex'),pages:[]};
 try {
   const context=await browser.newContext({offline:true,serviceWorkers:'block',locale:'zh-TW'});

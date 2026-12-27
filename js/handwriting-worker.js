@@ -1,8 +1,9 @@
 /* PP-OCRv6 inference for horizontal handwritten text. Runs in a dedicated worker. */
 function pdf4AgentHandwritingWorker() {
   'use strict';
-  let device, lost=false;
+  let device, lost=false, stage='gpu-session';
   async function bindGPU(ort) {
+    stage='gpu-adapter';
     const adapter = await navigator.gpu?.requestAdapter({powerPreference:'high-performance'});
     if (!adapter || adapter.info?.isFallbackAdapter) throw Error('No hardware adapter');
     const requiredFeatures = ['shader-f16','subgroups'].filter(k=>adapter.features.has(k));
@@ -11,12 +12,14 @@ function pdf4AgentHandwritingWorker() {
       'maxComputeWorkgroupsPerDimension','maxComputeInvocationsPerWorkgroup','maxStorageBuffersPerShaderStage',
       'maxComputeWorkgroupSizeX','maxComputeWorkgroupSizeY','maxComputeWorkgroupSizeZ'])
       requiredLimits[k]=adapter.limits[k];
+    stage='gpu-device';
     device = await adapter.requestDevice({requiredFeatures,requiredLimits});
-    function fail() {
-      if (!lost) { lost=true; self.postMessage({type:'error',message:'GPU device error'}); }
+    function fail(reason) {
+      if (!lost) { lost=true; self.postMessage({type:'error',reason}); }
     }
-    device.lost.then(fail);
-    device.addEventListener('uncapturederror',fail);
+    device.lost.then(()=>fail('gpu-lost'));
+    device.addEventListener('uncapturederror',()=>fail('gpu-validation'));
+    stage='gpu-session';
     ort.webgpu.device=device;
   }
 
@@ -246,12 +249,15 @@ function pdf4AgentHandwritingWorker() {
       if(data.type==='init') { await initialize(data); self.postMessage({type:'ready'}); }
       else if(data.type==='page') self.postMessage({type:'result',lines:await readPage(data)});
       else throw Error('Unknown handwriting worker request');
-    }).catch(error=>self.postMessage({type:'error',code:error.code,message:error.message || String(error)}));
+    }).catch(error=>self.postMessage({type:'error',reason:stage,
+      code:error?.code==='correctionUnavailable'?'correctionUnavailable':'handFailure'}));
   };
 }
 
 if (typeof document === 'undefined') {
   if (typeof ppPreprocess === 'undefined') importScripts('handwriting-preprocess.js');
+  if (self.name==='m4a-document-correction') importScripts('handwriting-correction.js','handwriting-correction-data.js');
   pdf4AgentHandwritingWorker();
+  if (self.name==='m4a-document' || self.name==='m4a-document-correction') self.postMessage({type:'loaded'});
 }
 else globalThis.Pdf4AgentHandwritingWorkerSource = '(' + pdf4AgentHandwritingWorker.toString() + ')()';

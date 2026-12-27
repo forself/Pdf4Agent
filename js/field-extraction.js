@@ -156,8 +156,8 @@ const pdfAsset = file=>new URL('../vendor/pdfjs/'+file,import.meta.url).href;
 export async function openFieldPdf(bytes,signal,language='en') {
   signal?.throwIfAborted();
   const disk=globalThis.Pdf4AgentFileEngines;
-  const pdfjs=disk?await disk.pdfjs():await import(pdfAsset('pdf.mjs'));
-  if (!disk) pdfjs.GlobalWorkerOptions.workerSrc=pdfAsset('pdf.worker.mjs');
+  const pdfjs=disk?await disk.pdfjs():globalThis.Pdf4AgentResources?await globalThis.Pdf4AgentResources.pdfjs(signal):await import(pdfAsset('pdf.mjs'));
+  if (!disk&&!globalThis.Pdf4AgentResources) pdfjs.GlobalWorkerOptions.workerSrc=pdfAsset('pdf.worker.mjs');
   signal?.throwIfAborted();
   const data=bytes instanceof ArrayBuffer?new Uint8Array(bytes.slice(0)):new Uint8Array(bytes);
   const loading=pdfjs.getDocument({data,isEvalSupported:false,

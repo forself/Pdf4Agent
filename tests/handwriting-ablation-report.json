@@ -8,7 +8,7 @@
     "glm:grid": "43c3ddafa9a62b5cd452fb35192f9cf4f645dab024728f4d5c196f0d30804dd5",
     "glm:block": "59a0c87b13cc3cfb92ddf3b3eb943ea24de80311ddc3ac0a1805b101d2b40cde",
     "glm:grid-final": "11250b0e0f509748911a79801622680b3337d4c441d1e86a7994fbea705f4ef5",
-    "glm:webgpu": "21fb85582212a12adfbc54983c7ec144425efb442968506f218cade98cfae125"
+    "glm:webgpu": "7f088928628c3c474ef3a5cb62ad8ecaa0cce13f3e02110ff8fb3e0563b57d95"
   },
   "modelPackSHA256": {
     "pp": "0e35f80b3d59dad928cb820ae46ab674538b6584a86ce699f4a4a249dbca47c9",
@@ -2290,7 +2290,7 @@
           "writer": "hsuyauwai",
           "characters": 12,
           "edits": 6,
-          "seconds": 3.441,
+          "seconds": 1.94,
           "pages": 2,
           "failures": 0,
           "cer": 0.5
@@ -2299,7 +2299,7 @@
           "writer": "orchongshing",
           "characters": 16,
           "edits": 2,
-          "seconds": 4.006,
+          "seconds": 0.674,
           "pages": 2,
           "failures": 0,
           "cer": 0.125
@@ -2308,7 +2308,7 @@
           "writer": "tamsiucheuk",
           "characters": 45,
           "edits": 32,
-          "seconds": 17.416,
+          "seconds": 3.612,
           "pages": 4,
           "failures": 0,
           "cer": 0.7111
@@ -2317,7 +2317,7 @@
           "writer": "pangchisang",
           "characters": 8,
           "edits": 4,
-          "seconds": 1.576,
+          "seconds": 0.269,
           "pages": 2,
           "failures": 0,
           "cer": 0.5
@@ -2335,7 +2335,7 @@
       "characters": 81,
       "cer": 0.5432,
       "macroWriterCER": 0.459,
-      "workerSeconds": 26.439,
+      "workerSeconds": 6.495,
       "failures": 0,
       "pages": 10
     }
@@ -15697,7 +15697,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 4,
-      "seconds": 2.713,
+      "seconds": 1.777,
       "lines": [
         {
           "box": [
@@ -15741,7 +15741,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 2,
-      "seconds": 0.728,
+      "seconds": 0.163,
       "lines": [
         {
           "box": [
@@ -15785,7 +15785,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 0,
-      "seconds": 2.159,
+      "seconds": 0.419,
       "lines": [
         {
           "box": [
@@ -15835,7 +15835,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 2,
-      "seconds": 1.847,
+      "seconds": 0.255,
       "lines": [
         {
           "box": [
@@ -15879,7 +15879,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 3,
-      "seconds": 3.889,
+      "seconds": 0.605,
       "lines": [
         {
           "box": [
@@ -15938,7 +15938,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 3,
-      "seconds": 2.292,
+      "seconds": 0.499,
       "lines": [
         {
           "box": [
@@ -15997,7 +15997,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 18,
-      "seconds": 5.867,
+      "seconds": 1.592,
       "lines": [
         {
           "box": [
@@ -16089,7 +16089,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 8,
-      "seconds": 5.368,
+      "seconds": 0.916,
       "lines": [
         {
           "box": [
@@ -16196,7 +16196,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 2,
-      "seconds": 0.971,
+      "seconds": 0.16,
       "lines": [
         {
           "box": [
@@ -16240,7 +16240,7 @@
       "scale": 1.5,
       "crop": "auto",
       "edits": 2,
-      "seconds": 0.605,
+      "seconds": 0.109,
       "lines": [
         {
           "box": [

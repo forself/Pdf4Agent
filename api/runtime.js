@@ -1,28 +1,36 @@
+import {installResources} from '../js/runtime-assets.js';
 /** Same-origin browser runtime. Use client.js/host.html from another origin. */
 import { API_VERSION, PROTOCOL_VERSION, LIMITS, getCatalog as fullCatalog, getTool, normalizeOptions } from './catalog.js';
 import { resolveProfile, catalogFor, available, assertRequest } from './tiers.js';
 import { deploymentProfile } from './deployment-profile.js';
 const opsModule = () => import('./ops/run.js'), videoModule = () => import('./ops/video.js');
-const loading = new Map();
+const resources=typeof document==='undefined'?null:installResources(new URL('../',import.meta.url));
 const asset = path => new URL('../' + path, import.meta.url).href;
 export class Pdf4AgentError extends Error {
   constructor(code, message, details) { super(message); this.name = code === 'ABORTED' ? 'AbortError' : 'Pdf4AgentError'; this.code = code; if (details) this.details = details; }
 }
 function abort(signal) { if (signal?.aborted) throw new Pdf4AgentError('ABORTED', 'PDF operation cancelled.'); }
 function ensure(value, code, message, details) { if (!value) throw new Pdf4AgentError(code, message, details); }
-function loadScript(path, key) {
-  if (globalThis[key]) return Promise.resolve(globalThis[key]);
-  if (!loading.has(path)) loading.set(path, new Promise((resolve, reject) => { const script = document.createElement('script'); script.src = asset(path); script.onload = () => globalThis[key] ? resolve(globalThis[key]) : reject(new Pdf4AgentError('ENGINE_UNAVAILABLE', 'Engine did not initialize: ' + key)); script.onerror = () => { script.remove(); reject(new Pdf4AgentError('ENGINE_UNAVAILABLE', 'Local engine resource could not load: ' + path)); }; document.head.append(script); }).catch(error => { loading.delete(path); throw error; }));
-  return loading.get(path);
+async function loadScript(path,key,signal){
+  signal?.throwIfAborted();
+  if(globalThis[key])return globalThis[key];
+  try{
+    await resources.script(path,signal);
+    if(!globalThis[key])throw Object.assign(Error(),{reason:'gpu-init'});
+    return globalThis[key];
+  }catch(error){
+    abort(signal);
+    throw new Pdf4AgentError('ENGINE_UNAVAILABLE','A local engine could not start.',{reason:error.reason||'gpu-resource'});
+  }
 }
-async function base({ zip = false, font = false, core = false } = {}) {
-  await loadScript('vendor/pdf-lib.min.js', 'PDFLib');
-  if (font) await loadScript('vendor/fontkit.umd.min.js', 'fontkit');
-  if (zip) await loadScript('vendor/jszip.min.js', 'JSZip');
-  if (core) await loadScript('js/pdf-tools.js', 'PDFTools');
+async function base({ zip = false, font = false, core = false } = {}, signal) {
+  await loadScript('vendor/pdf-lib.min.js', 'PDFLib',signal);
+  if (font) await loadScript('vendor/fontkit.umd.min.js', 'fontkit',signal);
+  if (zip) await loadScript('vendor/jszip.min.js', 'JSZip',signal);
+  if (core) await loadScript('js/pdf-tools.js', 'PDFTools',signal);
 }
 // The engine reads file.scan before the shared settings, as the web workspace does.
-async function prepareScan(options, files) {
+async function prepareScan(options, files, signal) {
   const pairs = values => values && [0,2,4,6].map(i=>values.slice(i,i+2));
   const plan = settings => {
     const {autoCrop,corners,edges,filter,rotation} = settings, model = options.uvdocPack;
@@ -40,32 +48,33 @@ async function prepareScan(options, files) {
   });
   const plans = [shared, ...own].filter(Boolean);
   if (!plans.length) return;
-  await loadScript('js/scan-image.js','PdfScanImage');
-  if (plans.some(scan=>scan.autoCrop)) await loadScript('js/scan-detector.js','PdfScanDetector');
+  await loadScript('js/document-resources.js','Model4AgentResources',signal);
+  await loadScript('js/scan-image.js','PdfScanImage',signal);
+  if (plans.some(scan=>scan.autoCrop)) await loadScript('js/scan-detector.js','PdfScanDetector',signal);
   for (const {points,edges} of plans) ensure(!points || PdfScanImage.valid(points,edges),'VALIDATION_ERROR','Invalid document boundary.');
   if (own.length) files.forEach((file,i) => { const scan = own[file.source ?? i]; if (scan) file.scan = scan; });
   else options.scan = shared;
 }
-async function documentEngines() {
-  await base({zip:true,font:true,core:true});
-  await Promise.all([loadScript('js/pdf-advanced.js','PDFAdvanced'),loadScript('js/pdf-ocr.js','PDFOCR')]);
+async function documentEngines(signal) {
+  await base({zip:true,font:true,core:true},signal);
+  await Promise.all([loadScript('js/pdf-advanced.js','PDFAdvanced',signal),loadScript('js/pdf-ocr.js','PDFOCR',signal)]);
 }
-async function engineFor(tool, options, files) {
-  if (tool.id==='scan') await prepareScan(options, files);
-  if (tool.engine === 'core') { await base({ font: true, core: true }); return globalThis.PDFTools; }
-  if (tool.engine === 'security') { await base(); return loadScript('js/pdf-security.js', 'PDFSecurity'); }
-  if (tool.engine === 'advanced') { await base({ font: true }); if (tool.id === 'repair') await loadScript('js/pdf-security.js', 'PDFSecurity'); return loadScript('js/pdf-advanced.js', 'PDFAdvanced'); }
+async function engineFor(tool, options, files, signal) {
+  if (tool.id==='scan') await prepareScan(options, files, signal);
+  if (tool.engine === 'core') { await base({ font: true, core: true },signal); return globalThis.PDFTools; }
+  if (tool.engine === 'security') { await base({},signal); return loadScript('js/pdf-security.js', 'PDFSecurity',signal); }
+  if (tool.engine === 'advanced') { await base({ font: true },signal); if (tool.id === 'repair') await loadScript('js/pdf-security.js', 'PDFSecurity',signal); return loadScript('js/pdf-advanced.js', 'PDFAdvanced',signal); }
   if (tool.engine === 'workflow' || tool.engine === 'translate') {
-    await documentEngines();
+    await documentEngines(signal);
     return tool.engine === 'translate' ? import('../js/translation.js') : import('../js/workflow.js');
   }
   if (tool.engine === 'ocr') {
-    await base(['handwriting','glm'].includes(options.ocrMode) ? { zip: true, font: true, core: true } : {});
-    return loadScript('js/pdf-ocr.js', 'PDFOCR');
+    await base(['handwriting','glm'].includes(options.ocrMode) ? { zip: true, font: true, core: true } : {},signal);
+    return loadScript('js/pdf-ocr.js', 'PDFOCR',signal);
   }
-  if (tool.engine === 'html') { await base(); return loadScript('js/pdf-html.js', 'PDFHTML'); }
-  if (tool.engine === 'office') { await base({ font: true, zip: true }); return loadScript('js/pdf-office.js', 'PDFOffice'); }
-  if (tool.engine === 'officeExport') { await base({ font: true, zip: true, core: true }); return import('../js/pdf-office-export.js'); }
+  if (tool.engine === 'html') { await base({},signal); return loadScript('js/pdf-html.js', 'PDFHTML',signal); }
+  if (tool.engine === 'office') { await base({ font: true, zip: true },signal); return loadScript('js/pdf-office.js', 'PDFOffice',signal); }
+  if (tool.engine === 'officeExport') { await base({ font: true, zip: true, core: true },signal); return import('../js/pdf-office-export.js'); }
   throw new Pdf4AgentError('UNKNOWN_TOOL', 'Unsupported engine.');
 }
 export async function readBytes(value, maximum = LIMITS.maxFileBytes) {
@@ -249,7 +258,7 @@ export function createRuntime({ allowNetwork = false, profile = deploymentProfil
       }
       if (tool.engine === 'ops') {
         const { runOperation } = await opsModule();
-        const result = await runOperation(tool.id, { files, options, signal: localSignal, loadScript, base, engines: documentEngines,
+        const result = await runOperation(tool.id, { files, options, signal: localSignal, loadScript:(p,k)=>loadScript(p,k,localSignal), base:opts=>base(opts,localSignal), engines:()=>documentEngines(localSignal),
           progress: (value, message) => { if (!localSignal.aborted) onProgress?.(publicProgress(tool.id, { current: Math.round(value * 1000), total: 1000, message })); } });
         abort(localSignal);
         const { outputs = [], warnings = [], ...details } = result;
@@ -268,7 +277,7 @@ export function createRuntime({ allowNetwork = false, profile = deploymentProfil
         options.personalTerms = (await import('./ops/handwriting.js')).dictionary(file); delete options.dictionaryFile;
       }
       if (tool.id === 'ocr') options.allowLearning = options.reviewCorrections;
-      abort(localSignal); const engine = await engineFor(tool, options, files); abort(localSignal);
+      abort(localSignal); const engine = await engineFor(tool, options, files,localSignal); abort(localSignal);
       if (tool.id === 'workflow') {
         const {locale,handwritingPack,glmPack}=options;
         let plan;

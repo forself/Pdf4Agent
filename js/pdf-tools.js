@@ -10,6 +10,7 @@
   function assetURL(path) { return scriptURL ? new URL('../' + path, scriptURL).href : path; }
   async function pdfjs() {
     if (global.Pdf4AgentFileEngines) return global.Pdf4AgentFileEngines.pdfjs();
+    if (global.Pdf4AgentResources) return global.Pdf4AgentResources.pdfjs();
     if (global.pdfjsLib) return global.pdfjsLib;
     if (!pdfjsPromise) pdfjsPromise = import(assetURL('vendor/pdfjs/pdf.mjs')).then(library => {
       library.GlobalWorkerOptions.workerSrc = assetURL('vendor/pdfjs/pdf.worker.mjs');

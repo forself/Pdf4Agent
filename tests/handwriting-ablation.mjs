@@ -8,6 +8,10 @@
  */
 import {normalized,editDistance,openBrowserBench} from './handwriting-bench-helpers.mjs';
 import assert from 'node:assert/strict';
+const luid=process.env.PDF4AGENT_GPU_LUID;
+if(luid&&!/^[0-9]+,[0-9]+$/.test(luid))throw Error('Invalid GPU adapter LUID');
+const gpuArgs=luid?['--use-adapter-luid='+luid]:[];
+
 import {createHash} from 'node:crypto';
 import {readFile, writeFile, mkdir, rename} from 'node:fs/promises';
 import os from 'node:os';
@@ -97,7 +101,7 @@ async function save(report) {
   await writeFile(tmp,JSON.stringify(report,null,2)+'\n');
   await rename(tmp,out);
 }
-const browser=await chromium.launch({channel:process.env.PDF4AGENT_BROWSER_CHANNEL||'chrome',ignoreDefaultArgs:['--allow-file-access-from-files']});
+const browser=await chromium.launch({args:gpuArgs,channel:process.env.PDF4AGENT_BROWSER_CHANNEL||'chrome',ignoreDefaultArgs:['--allow-file-access-from-files']});
 const context=await browser.newContext({offline:true,serviceWorkers:'block'});
 const network=[];
 await context.route(/^https?:\/\//,route=>{network.push(route.request().url());return route.abort();});

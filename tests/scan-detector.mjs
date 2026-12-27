@@ -93,8 +93,8 @@ try {
     await page.waitForFunction(()=>!!globalThis.PdfScanDetector);
     assert.equal(loads,0,'The model must wait for a scan');
     if (!local) {
-      // The first attempt fails before a worker exists. Retry without a page reload.
-      await page.route('**/vendor/scan/docaligner.js',route=>route.abort('failed'),{times:1});
+      // The first request and its automatic retry fail before any document transfer.
+      await page.route('**/vendor/scan/docaligner.js',route=>route.abort('failed'),{times:2});
       const failed=await page.evaluate(()=>PdfScanDetector.detect(document.createElement('canvas')).then(()=>false,()=>true));
       assert.ok(failed);
     }
@@ -125,7 +125,7 @@ try {
       const error=Math.max(...corners.flatMap((p,i)=>p.map((v,j)=>Math.abs(v-outline[i][j]))));
       assert.ok(error<0.02,name+' is off by '+error);
     }
-    assert.equal(loads,local?4:5,'Reuse the model until a cancellation or disposal');
+    assert.equal(loads,local?4:6,'Reuse the model until a cancellation or disposal');
     assert.deepEqual(errors,[]);
     assert.deepEqual(network,[]);
     assert.deepEqual((await page.evaluate(()=>Pdf4AgentMonitor.snapshot())).events,[]);

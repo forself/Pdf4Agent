@@ -1,3 +1,4 @@
+import './document-resources.js';
 import './scan-palm-worker.js';
 
 // On-demand advisory palm score for a selected frame. No content is changed.
@@ -11,42 +12,11 @@ export function disposePalm() {
   active?.abort();
   release();
 }
-function createWorker() {
-  if (location.protocol!=='file:') return new Worker(new URL('js/scan-palm-worker.js',location.href));
+async function createWorker(signal,retry) {
+  if (location.protocol!=='file:')return globalThis.Model4AgentResources.worker(new URL('js/scan-palm-worker.js',location.href),signal,retry);
   const url=URL.createObjectURL(new Blob(['(',globalThis.Pdf4AgentPalmWorker.toString(),')()'],{type:'text/javascript'}));
   try { return new Worker(url); }
   finally { URL.revokeObjectURL(url); }
-}
-function asset(path,key,signal) {
-  signal.throwIfAborted();
-  return new Promise((resolve,reject)=>{
-    const script=document.createElement('script');
-    const clear=()=>{
-      script.onload=script.onerror=null;
-      script.remove();
-      signal.removeEventListener('abort',cancel);
-    };
-    const cancel=()=>{
-      clear();
-      script.onload=()=>{ delete globalThis[key]; };
-      reject(signal.reason);
-    };
-    script.onload=()=>{
-      const value=globalThis[key];
-      delete globalThis[key];
-      clear();
-      if (value) resolve(value);
-      else reject(Error('Missing palm asset'));
-    };
-    script.onerror=()=>{clear();reject(Error('Unavailable palm asset'));};
-    const pin=globalThis.Pdf4AgentPins?.hashes[path];
-    if (pin && location.protocol!=='file:') {
-      script.integrity='sha256-'+btoa(pin.match(/../g).map(n=>String.fromCharCode(parseInt(n,16))).join(''));
-    }
-    script.src=new URL(path,location.href).href;
-    signal.addEventListener('abort',cancel,{once:true});
-    document.head.append(script);
-  });
 }
 async function pixels(blob,signal) {
   const image=await createImageBitmap(blob);
@@ -63,7 +33,7 @@ async function pixels(blob,signal) {
     return ctx.getImageData(0,0,192,192).data;
   } finally { image.close();canvas.width=0; }
 }
-export async function palmScore(blob,{signal,onProgress=()=>{}}={}) {
+export async function palmScore(blob,{signal,onProgress=()=>{},onBackend}={}) {
   signal?.throwIfAborted();
   if (active) throw Error('Palm detector busy');
   clearTimeout(idle);
@@ -75,32 +45,25 @@ export async function palmScore(blob,{signal,onProgress=()=>{}}={}) {
     control.throwIfAborted();
     const rgba=await pixels(blob,control);
     control.throwIfAborted();
-    let assets;
+    const resources=globalThis.Model4AgentResources;
+    let assets,retried=false;
+    const retry=()=>{retried=true;};
+    const asset=(path,key)=>resources.scan(path,new URL(path,location.href),key,control,retry);
     if (!worker) {
       onProgress(.12);
-      const palm=await asset('vendor/scan/palm.js','Pdf4AgentPalmWeights',control);
+      const palm=await asset('vendor/scan/palm.js','Pdf4AgentPalmWeights');
       onProgress(.25);
-      const {ortJS,wasmLoader,wasmBinary}=await asset('vendor/scan/docaligner.js','Pdf4AgentScanAssets',control);
+      const {ortJS,wasmLoader,wasmBinary}=await asset('vendor/scan/docaligner.js','Pdf4AgentScanAssets');
       assets={ortJS,wasmLoader,wasmBinary,palm};
       control.throwIfAborted();
-      worker=createWorker();
+      worker=await createWorker(control,retry);
     }
     onProgress(assets?.palm ? .42 : .8);
     control.throwIfAborted();
-    const score=await new Promise((resolve,reject)=>{
-      const fail=()=>reject(Error('Palm detector unavailable'));
-      control.addEventListener('abort',()=>reject(control.reason),{once:true});
-      worker.onerror=worker.onmessageerror=fail;
-      worker.onmessage=({data})=>{
-        if (data.error) return fail();
-        if (data.progress) {
-          try { onProgress(data.progress); } catch (e) { reject(e); }
-        } else resolve(data.score);
-      };
-      worker.postMessage({assets,rgba},[rgba.buffer]);
-    });
+    const score=await resources.scanRequest(worker,{assets,rgba},control,onProgress,'score');
     control.throwIfAborted();
-    worker.onmessage=worker.onerror=worker.onmessageerror=null;
+    resources.scanned(onBackend,retried);
+    control.throwIfAborted();
     idle=setTimeout(release,60000);
     onProgress(1);
     control.throwIfAborted();

@@ -148,7 +148,7 @@ The embedded Knowledge4Agent application retains its MIT copyright notice and th
 
 Retain the [Bricks4Agent MIT license](licenses/Bricks4Agent-MIT.txt) and [Apache-2.0 license](knowledge/licenses/Apache-2.0.txt) for the adapted Google Material Design Icons paths. See the [document engine notices](licenses/model4agent-engine-notices.md) for ONNX Runtime Web, the GLM-OCR CPU adapter and the modified translation loader. The original translation pack includes the MPL-2.0 license and corresponding source.
 
-### Model4Agent 1.7.1
+### Model4Agent 1.7.2
 
 工具箱採用 Model4Agent 維護的[文件處理程式](scripts/model4agent.json)。散布時請保留 Model4Agent 的授權文件，以及各辨識、掃描、翻譯與問答功能所附第三方通知。各模型及第三方程式依各自的授權條件使用。
 

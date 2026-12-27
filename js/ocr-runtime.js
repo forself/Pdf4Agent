@@ -16,12 +16,15 @@
     try { return await Promise.race([promise, new Promise((_, reject) => { listener = () => reject(abortError(t)); signal.addEventListener('abort', listener, { once: true }); })]); }
     finally { if (listener) signal.removeEventListener('abort', listener); }
   }
+  function prepare(assets,name,signal) {
+    return assets.prepareOne ? assets.prepareOne(name,signal) : assets.prepare(name);
+  }
   async function printWorker({Tesseract, language, signal, t, resourceProgress, onPage, asset, assets, ocrWorker}) {
     let workerLanguage = language;
     const modelName = {name:language + '.traineddata.gz'};
     if (assets) {
       resourceProgress(0.02, 'languageModel', 'languageModel', modelName);
-      await abortable(assets.prepare(language), signal, t);
+      await abortable(prepare(assets,language,signal), signal, t);
       workerLanguage = [{code:language, data:assets.bytes('vendor/tesseract/lang/' + language + '.traineddata.gz')}];
     }
     check(signal, t);
@@ -117,12 +120,13 @@
         signal?.removeEventListener('abort', abort);
         callback(value);
       };
-      const failure = () => finish(reject, Object.assign(Error(t(errorKey)),{canRetry:true}));
+      const failed = reason => finish(reject, Object.assign(Error(t(errorKey)),{canRetry:true,reason}));
+      const failure = () => failed('gpu-worker');
       // Reset this watchdog on each completed band or initialization stage.
       // CPU inference can take considerably longer on low-power devices.
       const watch = () => {
         clearTimeout(timer);
-        if (gpu) timer = setTimeout(failure,180000);
+        if (gpu) timer = setTimeout(()=>failed('gpu-timeout'),180000);
       };
       const reply = ({data}) => {
         if (!data) return failure();
@@ -134,7 +138,9 @@
         else if (data.type === 'error') {
           const key = data.code === 'PACK_INVALID' ? 'glmIncorrect'
             : ['glmUnsupported','glmMemory','glmLimit','correctionUnavailable'].includes(data.code) ? data.code : errorKey;
-          finish(reject, Object.assign(Error(t(key)),{canRetry:!['PACK_INVALID','glmLimit','correctionUnavailable'].includes(data.code)}));
+          const reason = ['gpu-adapter','gpu-device','gpu-session','gpu-lost','gpu-validation'].includes(data.reason)
+            ? data.reason : 'gpu-init';
+          finish(reject, Object.assign(Error(t(key)),{reason,canRetry:!['PACK_INVALID','glmLimit','correctionUnavailable'].includes(data.code)}));
         }
         else if (message.type === 'init' ? data.type === 'ready' :
           data.type === 'result' && Array.isArray(data.lines)) finish(resolve, data);
@@ -194,19 +200,46 @@
 
   function scriptLoader(asset) {
     const pending = new Map();
-    return path => {
-      if (!pending.has(path)) pending.set(path, new Promise((resolve, reject) => {
-        const script = document.createElement('script');
-        script.src = asset(path);
-        script.onload = resolve;
-        script.onerror = () => {
-          pending.delete(path);
-          script.remove();
-          reject(Error('OCR script unavailable'));
-        };
-        document.head.append(script);
-      }));
-      return pending.get(path);
+    return async (path,signal) => {
+      if (pending.has(path)) return;
+      const url = new URL(asset(path),document.baseURI);
+      if (url.protocol !== location.protocol || url.host !== location.host || url.origin !== location.origin)
+        throw Error('OCR script unavailable');
+      if (global.Model4AgentResources) {
+        await global.Model4AgentResources.script(path,url.href,signal);
+      } else {
+        // Standalone hosts can preload the helper. Only this bootstrap runs
+        // before the document loader is available.
+        if (path !== 'js/document-resources.js') throw Error('OCR loader unavailable');
+        const pin=global.Pdf4AgentPins?.hashes?.[path];
+        const attempt=()=>new Promise((resolve,reject)=>{
+          signal?.throwIfAborted();
+          const script=document.createElement('script');
+          const finish=error=>{
+            clearTimeout(timer);
+            signal?.removeEventListener('abort',cancel);
+            script.onload=script.onerror=null;
+            script.remove();
+            if(error)reject(error);else resolve();
+          };
+          const cancel=()=>finish(signal.reason);
+          const timer=setTimeout(()=>finish(Error('OCR loader timeout')),45000);
+          signal?.addEventListener('abort',cancel,{once:true});
+          script.onload=()=>finish(global.Model4AgentResources ? null : Error('OCR loader unavailable'));
+          script.onerror=()=>finish(Object.assign(Error('OCR loader unavailable'),{resource:true}));
+          if(pin && location.protocol!=='file:')
+            script.integrity='sha256-'+btoa(pin.match(/../g).map(s=>String.fromCharCode(parseInt(s,16))).join(''));
+          script.src=url.href;
+          document.head.append(script);
+        });
+        try {await attempt();}
+        catch(e) {
+          if(!e.resource || location.protocol==='file:') throw e;
+          await new Promise(resolve=>setTimeout(resolve,350));
+          await attempt();
+        }
+      }
+      pending.set(path,true);
     };
   }
 
@@ -226,48 +259,58 @@
     return {signal, close};
   }
 
-  let ppEngine;
-  function accelerator(asset) {
-    return ppEngine ||= new Promise((resolve, reject) => {
-      const script = document.createElement('script');
-      const done = () => { clearTimeout(timer); script.onload = script.onerror = null; script.remove(); };
-      const fail = () => { done(); reject(Error('Invalid local PP accelerator')); };
-      const timer = setTimeout(fail, 45000);
-      const path = new URL(asset('js/ocr-accelerator.js'), document.baseURI);
-      if (path.protocol !== location.protocol || path.origin !== location.origin) return fail();
-      script.src = path.href;
-      if (location.protocol !== 'file:') script.integrity = /* SRI */ "sha256-14ogjjo6eGjhYTK//FkXlc8/60h8Q66k+1OntsCJ2sc=";
-      script.onerror = fail;
-      script.onload = async () => {
-        const parts = script.m4aParts;
-        delete script.m4aParts;
-        try {
-          const hashes = /* PARTS */ ["3826b4be5654b2c7c8b1f7f3b2dd6fb370ade1019e9be386b047d1f66b221568","ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"];
-          if (!Array.isArray(parts) || parts.length !== hashes.length) throw Error('Missing parts');
-          const verified = await Promise.all(parts.map(async (s, i) => {
-            const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(s) : Uint8Array.from(atob(s),c=>c.charCodeAt(0));
-            const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-            const data = await new Response(stream).arrayBuffer();
-            const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
-            if (Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('') !== hashes[i]) throw Error('Invalid part');
-            return new Blob([data],{type:i?'application/wasm':'text/javascript'});
-          }));
-          done(); resolve(verified);
-        } catch { fail(); }
-      };
-      document.head.append(script);
-    }).catch(error => { ppEngine = undefined; throw error; });
+  async function decodeAccelerator(parts) {
+    try {
+      const hashes = /* PARTS */ ["3826b4be5654b2c7c8b1f7f3b2dd6fb370ade1019e9be386b047d1f66b221568","ca319e9539cd0f1e291cf56074760121eaf39650f5dbf84b6e52c07f4b2944ec"];
+      if (!Array.isArray(parts) || parts.length !== hashes.length) throw Error();
+      return await Promise.all(parts.map(async (s, i) => {
+        const bytes = Uint8Array.fromBase64 ? Uint8Array.fromBase64(s) : Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+        const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
+        const data = await new Response(stream).arrayBuffer();
+        const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', data));
+        if (Array.from(digest,b=>b.toString(16).padStart(2,'0')).join('') !== hashes[i]) throw Error();
+        return new Blob([data],{type:i?'application/wasm':'text/javascript'});
+      }));
+    } catch {throw Object.assign(Error('Invalid acceleration resources'),{reason:'gpu-integrity'});}
+  }
+  // Share downloads, but cancelling one document must not cancel any other.
+  const accelerators = new Map();
+  async function accelerator(asset,signal,t,onRetry) {
+    check(signal,t);
+    const path='js/ocr-accelerator.js',url=new URL(asset(path),document.baseURI).href;
+    let entry=accelerators.get(url);
+    if (!entry) {
+      entry={controller:new AbortController(),users:new Set()};
+      const pin = /* SRI */ "sha256-14ogjjo6eGjhYTK//FkXlc8/60h8Q66k+1OntsCJ2sc=";
+      entry.task=global.Model4AgentResources.script(path,url,entry.controller.signal,tag=>{
+        const parts=tag.m4aParts;
+        delete tag.m4aParts;
+        return parts;
+      },()=>{for(const notify of entry.users)notify();},pin)
+        .then(decodeAccelerator).then(value=>{entry.ready=true;return value;});
+      accelerators.set(url,entry);
+    }
+    entry.users.add(onRetry);
+    try {return await abortable(entry.task,signal,t);}
+    finally {
+      entry.users.delete(onRetry);
+      if (!entry.ready && !entry.users.size && accelerators.get(url)===entry) {
+        accelerators.delete(url);
+        entry.controller.abort();
+      }
+    }
   }
   async function hardware() {
     let timer;
     try {
       const adapter = await Promise.race([
         global.navigator.gpu?.requestAdapter({powerPreference:'high-performance'}),
-        new Promise(resolve => { timer=setTimeout(()=>resolve(null),10000); })
+        new Promise(resolve => { timer=setTimeout(()=>resolve('timeout'),10000); })
       ]);
-      return Boolean(adapter && !adapter.info?.isFallbackAdapter);
-    } catch { return false; }
-    finally { clearTimeout(timer); }
+      if(adapter==='timeout')return 'gpu-adapter-timeout';
+      return adapter && !adapter.info?.isFallbackAdapter ? 'hardware' : 'unavailable';
+    } catch {return 'gpu-adapter';}
+    finally {clearTimeout(timer);}
   }
   function gpuFailure(e, signal) {
     return e?.canRetry && e.name !== 'AbortError' && !signal.aborted;
@@ -280,8 +323,8 @@
     assets, ocrWorker, zip = global.JSZip, t = key => key
   } = {}) {
     if (!['auto','cpu','gpu','webgpu'].includes(backend)) throw Error(t('mode'));
-    function notify(mode, device, reason) {
-      try { onBackend(Object.freeze({mode,backend:device,reason})); }
+    function notify(mode, device, reason, retried) {
+      try { onBackend(Object.freeze({mode,backend:device,reason,...(retried?{resourceRetried:true}:{})})); }
       catch { /* An observer cannot abort or retain a worker. */ }
     }
     async function print({
@@ -294,9 +337,9 @@
       const {signal,close} = lifetime(parent, t, () => worker?.terminate().catch(noop));
       try {
         const script = 'vendor/tesseract/tesseract.esm.min.js';
-        if (assets) await abortable(assets.prepare('ocr'), signal, t);
+        if (assets) await abortable(prepare(assets,'ocr',signal), signal, t);
         check(signal, t);
-        const {default:Tesseract} = await abortable(import(assets ? assets.url(script) : asset(script)), signal, t);
+        const {default:Tesseract} = await abortable(assets?.module ? assets.module(script,signal) : import(assets ? assets.url(script) : asset(script)), signal, t);
         check(signal, t);
         worker = await printWorker({Tesseract, language, signal, t, resourceProgress, onPage, asset, assets, ocrWorker});
         check(signal, t);
@@ -352,26 +395,28 @@
     async function handwriting(options={}) {
       const mode=options.mode || 'handwriting';
       const {signal,close}=lifetime(options.signal, t, () => current?.close());
-      let current, gpu=false, busy=false;
+      let current, gpu=false, busy=false, retried=false;
+      const onRetry=()=>{retried=true;};
       async function start(reason) {
         current?.close();
         current=undefined;
         check(signal,t);
-        current=await startHandwriting({...options,signal,gpu});
+        current=await startHandwriting({...options,signal,gpu,onRetry});
         check(signal,t);
-        notify(mode,gpu?'webgpu':'cpu',reason);
+        notify(mode,gpu?'webgpu':'cpu',reason,retried);
       }
       try {
         // Small PP jobs often finish on CPU before WebGPU can compile its first shaders.
         // Provisional breakpoints from 4 small lines and a 20-line composite.
         const small=backend==='auto' && mode==='handwriting' &&
           options.pageCount>0 && options.pageCount<16 && options.documentPixels>0 && options.documentPixels<3000000;
-        gpu=!small && backend !== 'cpu' && await abortable(hardware(),signal,t);
-        try { await start(gpu?'hardware':small?'short-job':backend==='cpu'?'requested':'unavailable'); }
+        const selected=small?'short-job':backend==='cpu'?'requested':await abortable(hardware(),signal,t);
+        gpu=selected==='hardware';
+        try {await start(selected);}
         catch(e) {
           if (!gpu || !gpuFailure(e,signal)) throw e;
           gpu=false;
-          await start('gpu-init');
+          await start(e.reason || 'gpu-init');
         }
       } catch(e) { close(); throw e; }
       async function recognize(image, params) {
@@ -400,7 +445,7 @@
     }
 
 
-    async function startHandwriting({gpu,
+    async function startHandwriting({gpu,onRetry,
       mode='handwriting',pack,smartCorrection=true,personalTerms,signal:parent,resourceProgress=noop
     } = {}) {
       const glm = mode === 'glm', errorKey = glm ? 'glmFailure' : 'handFailure';
@@ -417,16 +462,20 @@
       });
       try {
         const localFile = global.location.protocol === 'file:';
+        if (!global.Model4AgentResources)
+          await abortable(loadScript('js/document-resources.js',signal),signal,t);
+        check(signal,t);
+        const script=path=>loadScript(path,signal);
         const paths = glm ? ['js/glm-pack-info.js','js/glm-pack.js'] : ['js/handwriting-pack-info.js'];
         if (localFile) {
           paths.push(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js');
           if (!glm) paths.push('js/handwriting-preprocess.js');
         }
-        await abortable(Promise.all(paths.map(loadScript)), signal, t);
+        await abortable(Promise.all(paths.map(script)), signal, t);
         if (smartCorrection && localFile) {
           resourceProgress(0.022, 'correctionLoad', 'correctionLoad');
           try {
-            await abortable(Promise.all(['js/handwriting-correction.js','js/handwriting-correction-data.js'].map(loadScript)), signal, t);
+            await abortable(Promise.all(['js/handwriting-correction.js','js/handwriting-correction-data.js'].map(script)), signal, t);
             if (typeof global.createHandwritingCorrection !== 'function' || !global.Pdf4AgentCorrectionData) {
               throw Error('Missing correction data');
             }
@@ -449,11 +498,26 @@
           workerURL = URL.createObjectURL(new Blob(sources, {type:'text/javascript'}));
         }
         let ppGPU;
+        if (gpu && !glm) {
+          try {ppGPU=await accelerator(asset,signal,t,onRetry);}
+          catch(e) {
+            check(signal,t);
+            const reason=['gpu-origin','gpu-resource','gpu-resource-timeout','gpu-integrity'].includes(e?.reason)?e.reason:'gpu-resource';
+            throw Object.assign(Error(t(errorKey)),{canRetry:true,reason});
+          }
+        }
+        check(signal,t);
         try {
-          if (gpu && !glm) ppGPU=await abortable(accelerator(asset),signal,t);
+          worker=workerURL ? new Worker(workerURL) : await global.Model4AgentResources.worker(
+            asset(glm?'js/glm-worker.js':'js/handwriting-worker.js'),signal,onRetry,smartCorrection);
+          if(signal.aborted)worker.terminate();
           check(signal,t);
-          worker = new Worker(workerURL || asset(glm ? 'js/glm-worker.js' : 'js/handwriting-worker.js'));
-        } catch(e) { check(signal,t); throw Object.assign(Error(t(errorKey)),{canRetry:true}); }
+        } catch(e) {
+          check(signal,t);
+          // Both processors depend on this worker. Never redownload an
+          // unavailable common worker as part of a CPU retry.
+          throw Object.assign(Error(t(errorKey)),{reason:e?.reason || 'gpu-worker'});
+        }
         const assets = glm ? Object.values(parts.files) : [...Object.values(parts.runtime), ...Object.values(parts.models)];
         const buffers = [...new Set(assets.map(data => data.buffer))];
         await request(worker, {type:'init', ...parts, gpu, ppGPU, smartCorrection, reportProgress:true}, buffers, signal, t, stage => {

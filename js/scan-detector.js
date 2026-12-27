@@ -296,7 +296,7 @@
         outputs = await session.run({img:input});
         self.postMessage({points:settle(corners(outputs.heatmap),rgba)});
       } catch {
-        self.postMessage({error:true});
+        self.postMessage({error:true,reason:session?'scan-run':'scan-session'});
       } finally {
         input?.dispose();
         for (const output of Object.values(outputs||{})) output.dispose();
@@ -304,7 +304,11 @@
     };
   }
 
-  if (typeof document==='undefined') return detectorWorker();
+  if (typeof document==='undefined') {
+    detectorWorker();
+    if(self.name==='m4a-document')self.postMessage({type:'loaded'});
+    return;
+  }
   const src = document.currentScript.src;
   const assetsURL = new URL('../vendor/scan/docaligner.js',src);
   const cancelled = () => new DOMException('Cancelled','AbortError');
@@ -319,46 +323,13 @@
     active?.abort();
     release();
   }
-  function load(signal) {
-    return new Promise((resolve,reject)=>{
-      const script=document.createElement('script');
-      const clean=()=>{
-        script.remove();
-        script.onload=script.onerror=null;
-        signal.removeEventListener('abort',abort);
-      };
-      const abort=()=>{
-        clean();
-        // Removing a pending script cannot always cancel a cache read.
-        script.onload=()=>{ delete globalThis.Pdf4AgentScanAssets; };
-        reject(cancelled());
-      };
-      script.onerror=()=>{ clean(); reject(Error('Scan resource unavailable')); };
-      script.onload=()=>{
-        const assets=globalThis.Pdf4AgentScanAssets;
-        delete globalThis.Pdf4AgentScanAssets;
-        clean();
-        if (assets) resolve(assets);
-        else reject(Error('Empty scan resource'));
-      };
-      const pin=globalThis.Pdf4AgentPins?.hashes['vendor/scan/docaligner.js'];
-      if (location.protocol!=='file:' && pin) {
-        script.integrity='sha256-'+btoa(pin.match(/../g).map(hex=>String.fromCharCode(parseInt(hex,16))).join(''));
-      }
-      script.src=assetsURL.href;
-      signal.addEventListener('abort',abort,{once:true});
-      document.head.append(script);
-    });
-  }
-  function createWorker() {
-    // HTTP pages forbid blob script imports. A dedicated same-origin worker
-    // uses its own policy. For file:// the blob worker is entirely local.
-    if (location.protocol!=='file:') return new Worker(src);
+  async function createWorker(signal,onRetry) {
+    if(location.protocol!=='file:')return globalThis.Model4AgentResources.worker(src,signal,onRetry);
     const url=URL.createObjectURL(new Blob(['(',detectorWorker.toString(),')()'],{type:'text/javascript'}));
     try { return new Worker(url); }
     finally { URL.revokeObjectURL(url); }
   }
-  async function run(canvas,signal,progress) {
+  async function run(canvas,signal,progress,onBackend) {
     clearTimeout(idle);
     signal.throwIfAborted();
     const small=document.createElement('canvas');
@@ -372,36 +343,33 @@
     small.width=small.height=0;
     progress(0.05);
     signal.throwIfAborted();
-    const assets=worker ? null : await load(signal);
+    const resources=globalThis.Model4AgentResources;
+    let retried=false,assets;
+    const retry=()=>{retried=true;};
+    if(!worker) {
+      const data=await resources.scan('vendor/scan/docaligner.js',assetsURL,'Pdf4AgentScanAssets',signal,retry);
+      assets=data;
+    }
     signal.throwIfAborted();
-    progress(assets ? 0.4 : 0.8);
+    progress(assets?0.4:0.8);
     signal.throwIfAborted();
-    worker ??= createWorker();
-    const points=await new Promise((resolve,reject)=>{
-      signal.addEventListener('abort',()=>reject(cancelled()),{once:true});
-      const fail=()=>reject(Error('Scan detector unavailable'));
-      worker.onerror=worker.onmessageerror=fail;
-      worker.onmessage=({data})=>{
-        if (data.error) fail();
-        else if (data.progress) progress(data.progress);
-        else resolve(data.points);
-      };
-      worker.postMessage({assets,rgba},[rgba.buffer]);
-    });
+    worker??=await createWorker(signal,retry);
+    const points=await resources.scanRequest(worker,{assets,rgba},signal,progress,'points');
     signal.throwIfAborted();
-    worker.onmessage=worker.onerror=worker.onmessageerror=null;
+    resources.scanned(onBackend,retried);
+    signal.throwIfAborted();
     idle=setTimeout(release,60000);
     progress(1);
     return points;
   }
-  function detect(canvas,{signal,onProgress=()=>{}}={}) {
+  function detect(canvas,{signal,onProgress=()=>{},onBackend}={}) {
     const batch=generation;
     const job=queue.then(async()=>{
       if (signal?.aborted || generation!==batch) throw cancelled();
       const control=active=new AbortController();
       const abort=()=>control.abort();
       signal?.addEventListener('abort',abort,{once:true});
-      try { return await run(canvas,control.signal,onProgress); }
+      try { return await run(canvas,control.signal,onProgress,onBackend); }
       catch (error) { release(); throw error; }
       finally { active=null; signal?.removeEventListener('abort',abort); }
     });

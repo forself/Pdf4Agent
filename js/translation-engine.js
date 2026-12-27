@@ -1,3 +1,4 @@
+import './document-resources.js';
 import './translation-worker.js';
 import {translationPack as pack} from './translation-pins.js';
 export {pack};
@@ -35,8 +36,10 @@ async function member(blob,entry,signal){
   signal?.throwIfAborted();
   return data;
 }
-function workerForTranslation(){
-  if(location.protocol!=='file:')return new Worker(new URL('./translation-worker.js',import.meta.url));
+async function workerForTranslation(signal,onRetry){
+  signal?.throwIfAborted();
+  if(location.protocol!=='file:')return globalThis.Model4AgentResources.worker(
+    new URL('./translation-worker.js',import.meta.url),signal,onRetry);
   const url=URL.createObjectURL(new Blob(['(',globalThis.Pdf4AgentTranslationWorker.toString(),')()'],{type:'text/javascript'}));
   try{return new Worker(url);}finally{URL.revokeObjectURL(url);}
 }
@@ -48,11 +51,11 @@ function request(worker,message,signal,notify){
       clearTimeout(timer);signal?.removeEventListener('abort',abort);
       if(error)reject(error);else resolve(result);
     };
-    const failed=()=>finish(Error('engine'));
+    const failed=(reason='gpu-worker')=>finish(Object.assign(Error('engine'),{reason}));
     const abort=()=>finish(signal.reason);
-    const timer=setTimeout(failed,180000);
+    const timer=setTimeout(()=>failed('gpu-timeout'),180000);
     signal?.addEventListener('abort',abort,{once:true});
-    worker.onerror=worker.onmessageerror=failed;
+    worker.onerror=worker.onmessageerror=()=>failed();
     worker.onmessage=({data})=>{
       if(message.type==='init' && data?.type==='ready')return finish();
       if(message.type==='translate' && data?.type==='result' && Array.isArray(data.translations)
@@ -60,7 +63,7 @@ function request(worker,message,signal,notify){
         notify?.(data.status);
         return finish(null,data.translations);
       }
-      failed();
+      failed(message.type==='init'?'gpu-session':'gpu-run');
     };
     try{worker.postMessage(message,Object.values(message.assets||{}));}
     catch{failed();}
@@ -104,7 +107,8 @@ async function stage(blob,input,from,to,{signal,report,partial,backend,notify}){
     assets[e.type]=await member(blob,e,signal);
     report(.12*(i+1)/entries.length,'loading');
   }
-  const worker=workerForTranslation();
+  let retried=false;
+  const worker=await workerForTranslation(signal,()=>{retried=true;});
   try{
     await request(worker,{type:'init',direction,assets,backend},signal);
     const pages=input.map(text=>units(text??'',from));
@@ -112,7 +116,7 @@ async function stage(blob,input,from,to,{signal,report,partial,backend,notify}){
     report(.18,'translating');
     for(let i=0;i<work.length;i+=6){
       const group=work.slice(i,i+6);
-      const values=await request(worker,{type:'translate',partial,sentences:group.map(u=>u.text)},signal,notify);
+      const values=await request(worker,{type:'translate',partial,sentences:group.map(u=>u.text)},signal,state=>notify(state,retried));
       group.forEach((s,j)=>s.result=values[j]?.trim()??null);
       report(.18+.82*(i+group.length)/work.length,'translating');
     }
@@ -139,22 +143,27 @@ export async function translateUnits(pages,{source,target,translationPack,signal
     // end-to-end time. Only explicitly selected WebGPU uses the JSPI bridge.
     const prefer=backend==='gpu'||backend==='webgpu';
     let highWater=0;
-    const run=(device,retry=false)=>stage(translationPack,current,from,to,{signal,partial,backend:device,
+    const reasons=['int8-cpu','hybrid','small-batch','gpu-unavailable','gpu-adapter','gpu-device','gpu-validation','gpu-lost',
+      'gpu-session','gpu-run','gpu-timeout','gpu-worker'];
+    let resourceRetried=false;
+    const run=(device,retry)=>stage(translationPack,current,from,to,{signal,partial,backend:device,
       report:(f,phase)=>{
         highWater=Math.max(highWater,f);
         onProgress(.08+.92*(i+highWater)/(route.length-1),phase,{from,to,step:i+1,steps:route.length-1});
       },
-      notify:state=>{
+      notify:(state,retried)=>{
+        resourceRetried ||= retried;
+        const reason=retry || (backend==='cpu'?'requested':reasons.includes(state?.reason)?state.reason:'int8-cpu');
         const detail=Object.freeze({backend:state?.backend==='webgpu'?'webgpu':'cpu',requested:prefer?'gpu':backend==='cpu'?'cpu':'auto',
-          reason:retry?'gpu-run':backend==='cpu'?'requested':state?.reason??'int8-cpu',
-          dispatch:state?.dispatch||0,from,to});
+          reason,...(resourceRetried?{resourceRetried:true}:{}),
+          dispatch:Number.isSafeInteger(state?.dispatch)?state.dispatch:0,from,to});
         try{onBackend?.(detail);}catch{}
       }});
     try{current=await run(prefer?'gpu':'cpu');}
     catch(error){
       signal?.throwIfAborted();
       if(!prefer||error?.message!=='engine')throw error;
-      current=await run('cpu',true);
+      current=await run('cpu',reasons.includes(error.reason)?error.reason:'gpu-run');
     }
     if(i===0&&route.length===3)pivot=current;
   }

@@ -1,4 +1,4 @@
-/*! Model4Agent | MIT | One request per disposable connector. No storage or redirects. */
+/*! Model4Agent | MIT | One approved action per disposable connector. No storage or redirects. */
 (() => {
   'use strict';
   const api=globalThis.Model4AgentProviders;
@@ -19,18 +19,35 @@
       const direct=route==='direct';
       if(!direct&&!/^[a-f0-9]{32}$/.test(code))throw Error('pair');
       if(action==='chat')api.validate(service,body);
+      // Only explicit, read-only loopback discovery can repeat. Never replay chat.
+      let listRetried=false;
       async function request(url,post=false) {
         const headers={};
         if(!direct)headers.Authorization='Bearer '+code;
         if(post)headers['Content-Type']='application/json';
-        const r=await fetch(url,{method:post?'POST':'GET',headers,body:post?JSON.stringify(body):undefined,
+        const read=()=>fetch(url,{method:post?'POST':'GET',headers,body:post?JSON.stringify(body):undefined,
           signal:ctl.signal,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',cache:'no-store'});
+        let r;
+        const discovery=service.local&&action==='models'&&!post;
+        try{r=await read()}catch(error){
+          if(!discovery||ctl.signal.aborted)throw error;
+        }
+        if(discovery&&(!r||[502,503,504].includes(r.status))){
+          r?.body?.cancel().catch(()=>{});
+          await new Promise(resolve=>setTimeout(resolve,350));
+          if(ctl.signal.aborted)throw Error('timeout');
+          listRetried=true;
+          try{r=await read()}catch{throw Error(ctl.signal.aborted?'timeout':'inventory')}
+        }
         if(!r.ok) {
+          if(direct&&[401,403].includes(r.status))throw Error('auth');
+          if(direct&&r.status===429)throw Error('limit');
+          if(discovery&&[502,503,504].includes(r.status))throw Error('inventory');
           const reason=!direct?(await r.json().catch(()=>({}))).error:'';
           throw Error(['pair','auth','missing','busy','limit','model','timeout','format','upstream'].includes(reason)?reason:'upstream');
         }
         if(Number(r.headers.get('Content-Length'))>2097152)throw Error('format');
-        return r.json();
+        try{return await r.json()}catch{throw Error(ctl.signal.aborted?'timeout':'format')}
       }
       let result;
       if(!direct)result=await request(api.relay+'/'+provider+'/'+action,action==='chat');
@@ -44,9 +61,10 @@
       }
       if(action==='chat'&&(typeof result.text!=='string'||!result.text.trim()||result.text.length>65536))throw Error('format');
       if(action==='models'&&(!Array.isArray(result.models)||!result.models.every(api.validModel)))throw Error('format');
+      if(action==='models')result={models:result.models,retried:listRetried};
       port.postMessage({result});
     }catch(e){
-      const error=['auth','pair','missing','model','limit','busy','upstream','format','input','timeout'].includes(e.message)?
+      const error=['inventory','auth','pair','missing','model','limit','busy','upstream','format','input','timeout'].includes(e.message)?
         e.message:ctl.signal.aborted?'timeout':'connect';
       port.postMessage({error});
     }finally{clearTimeout(timeout);port.close();}

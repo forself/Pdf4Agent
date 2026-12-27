@@ -5,6 +5,10 @@
  * Both optional ZIPs are selected from disk; page data and weights stay on device.
  */
 import assert from 'node:assert/strict';
+const luid=process.env.PDF4AGENT_GPU_LUID;
+if(luid&&!/^[0-9]+,[0-9]+$/.test(luid))throw Error('Invalid GPU adapter LUID');
+const gpuArgs=luid?['--use-adapter-luid='+luid]:[];
+
 import {spawn, spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {createReadStream} from 'node:fs';
@@ -311,7 +315,7 @@ async function safeguards(browser,entry) {
 let browser,server;
 try {
   const version=JSON.parse(await readFile(path.join(root,'package.json'))).version;
-  browser=await chromium.launch({channel:process.env.PDF4AGENT_BROWSER_CHANNEL||'chrome',ignoreDefaultArgs:['--allow-file-access-from-files']});
+  browser=await chromium.launch({args:gpuArgs,channel:process.env.PDF4AGENT_BROWSER_CHANNEL||'chrome',ignoreDefaultArgs:['--allow-file-access-from-files']});
   const report={suite:'glm-ocr-offline-handwriting-comparison',version,browser:browser.version(),
     host:{system:os.type(),osRelease:os.release(),arch:os.arch(),cpu:os.cpus()[0]?.model?.trim(),ramGiB:Math.round(os.totalmem()/1073741824)},
     sample:{fileSHA256:await sha(pdf),rows:sample.rows.map(r=>r.text),referenceCharacters:refCount,sources:metadata.origins.filter(s=>metadata.crops.some(c=>c.sourceId===s.id && c.name.startsWith('zh-'))).map(s=>s.source)},

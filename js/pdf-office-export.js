@@ -122,6 +122,7 @@ async function abortable(promise, signal) {
 }
 async function libraries() {
   if (globalThis.Pdf4AgentFileEngines) return globalThis.Pdf4AgentFileEngines.pdfjs();
+  if (globalThis.Pdf4AgentResources) return globalThis.Pdf4AgentResources.pdfjs();
   if (!pdfjsPromise)
     pdfjsPromise = import(asset('vendor/pdfjs/pdf.mjs'))
       .then((library) => {

@@ -9,7 +9,7 @@
     {
       "path": "THIRD_PARTY_NOTICES.md",
       "bytes": 20131,
-      "sha256": "fcef2f49fdc1466febdafa288cc6494736be7ec28b1e19c923eeef7970763ace"
+      "sha256": "34cb2ace99a001efcd2996e0b4ad31e9e96b82358f1455e86f5b1e864e458f11"
     },
     {
       "path": "fonts/OFL.txt",
@@ -119,7 +119,7 @@
     {
       "path": "knowledge/models/SNAPSHOT.json",
       "bytes": 5829,
-      "sha256": "3abf7e9c5ab1703b19747545a6373e2ede2e3b54fca23882525f7fa8ac991c51"
+      "sha256": "f868137d8ee5e980fab67f26ddf27c0eb2aa9a6eec98885347ac26101a8fc4b8"
     },
     {
       "path": "knowledge/models/THIRD_PARTY_NOTICES.md",

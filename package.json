@@ -1,6 +1,6 @@
 {
   "name": "pdf4agent",
-  "version": "1.32.1",
+  "version": "1.32.2",
   "private": true,
   "type": "module",
   "description": "Private, browser-based PDF tools with a static JavaScript API and local MCP server",
@@ -48,6 +48,7 @@
     "vendor:knowledge": "node scripts/vendor-knowledge.mjs",
     "verify:knowledge": "node scripts/vendor-knowledge.mjs --verify && node tests/model-boundary.mjs",
     "test:knowledge": "node tests/knowledge.mjs",
+    "test:assets": "node tests/runtime-assets.mjs",
     "test:knowledge:gpu": "node tests/knowledge-webgpu.mjs"
   },
   "dependencies": {

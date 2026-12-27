@@ -32,14 +32,15 @@ const $ = id => document.getElementById(id);
 mountProgress($('progressArea'));
 const w = (key, params) => t(key.includes('.')?key:'work.' + key, params);
 const loadResources=createLoader({'bricks-ui':ui,'personal-dictionary':personal,tier});
-function prepare(id,onProgress) {
+function prepare(id,onProgress,signal) {
   const tool=toolDefinitions.find(item=>item.id===id) || (['translate','pipeline','zip'].includes(id)?{id,engine:id}:null);
   if(!tool) throw new Error('Unknown tool');
-  return loadResources(tool,onProgress);
+  return loadResources(tool,onProgress,signal);
 }
 window.pdfToolboxPrepare=async id=>{await prepare(id);};
-let sequence=0,hideTimer;
+let sequence=0,hideTimer,opening;
 function cancelOpening() {
+  opening?.abort();opening=null;
   sequence++;
   clearTimeout(hideTimer);
   $('toolLoading').hidden=true;
@@ -47,6 +48,7 @@ function cancelOpening() {
 }
 async function activate(id,run) {
   cancelOpening();
+  opening=new AbortController();
   const token=sequence, panel=$('toolLoading');
   $('homeView').setAttribute('aria-busy','true');
   panel.dataset.state='loading';
@@ -55,7 +57,7 @@ async function activate(id,run) {
   try {
     modules=await prepare(id,(loaded,total)=>{
       if(token===sequence) panel.textContent=w('toolLoading',{loaded,total});
-    });
+    },opening.signal);
   } catch(error) {
     if(token!==sequence)return false;
     cancelOpening();
