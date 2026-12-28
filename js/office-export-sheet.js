@@ -174,6 +174,7 @@ export function sheetGrid(page, inferPage) {
     rows = [],
     widths = [],
     strips = [],
+    outlines = [],
     notes = { figures: false };
   let expected = 0;
   const put = (cell) => {
@@ -187,7 +188,7 @@ export function sheetGrid(page, inferPage) {
     const tables = blocks.filter((block) => block.kind === 'table' && !block.frame),
       main = tables.length ? [...tables].sort((a, b) => b.cells.length - a.cells.length)[0] : null,
       texts = [];
-    let span = Math.max(1, ...tables.map((table) => table.xs.length - 1));
+    let span = Math.max(1, area.span || 1, ...tables.map((table) => table.xs.length - 1));
     const size = (column, width, own) => {
       const at = startColumn + column,
         known = widths[at];
@@ -201,8 +202,15 @@ export function sheetGrid(page, inferPage) {
       if (previous && (block.kind === 'table' || previous.kind === 'table') && (block.kind === previous.kind || block.y - bottom(previous) > 5)) rowHeight(row++, Math.min(16, Math.max(6, block.y - bottom(previous))));
       if (block.kind === 'table' && block.frame) {
         // One framed box: its words read as text on a shaded ground.
-        const [cell] = block.cells;
-        row = stack((cell.blocks || []).map((own) => ({ ...own, shade: cell.shade })), row, startColumn, { ...block, left: block.x, right: right(block), whole: area.whole });
+        const [cell] = block.cells,
+          from = row,
+          // The box covers the table columns that it stands over, or all of them.
+          edge = (x) => (main ? main.xs.findIndex((own) => Math.abs(own - x) < 6) : -1),
+          [first, last] = [edge(block.x), edge(right(block))],
+          place = first >= 0 && last > first ? { column: startColumn + first, span: last - first } : { column: startColumn, span: 0 };
+        row = stack((cell.blocks || []).map((own) => ({ ...own, shade: cell.shade })), row, place.column, { ...block, left: block.x, right: right(block), span: place.span, whole: area.whole && !place.span, framed: true });
+        if (row === from + 1) rowHeight(from, Math.min(60, block.height));
+        if (row > from && Object.values(cell.borders || {}).some(Boolean)) outlines.push({ from, to: row, column: place.column, end: () => place.column + (place.span || span), whole: area.whole && !place.span, borders: cell.borders, shade: cell.shade });
         previous = block;
       } else if (block.kind === 'table') {
         // Tables next to each other on the page stay next to each other.
@@ -236,10 +244,12 @@ export function sheetGrid(page, inferPage) {
             look = lookOf(block.lines.flatMap((line) => line.items), block.shade),
             long = block.lines.length > 1;
           expected += textLength(block.lines);
+          const over = block.align === 'left' && !area.framed && !block.marker && above(block, nearest(blocks, index));
           if (span === 1) size(0, Math.max(widths[startColumn]?.width || 0, area.right - area.left), 0.5);
-          const cell = put({ row, column: startColumn, text, ...look, align: block.align === 'both' ? 'left' : block.align, wrap: long, extent: long ? sum(block.lines.map((line) => line.width)) : 0, value: long ? null : readValue(text) });
+          const cell = put({ row, column: startColumn, text, ...look, align: over || (block.align === 'both' ? 'left' : block.align), wrap: long, extent: long ? sum(block.lines.map((line) => line.width)) : 0, value: long ? null : readValue(text) });
           // Long text, titles in the middle and coloured strips run across all columns.
-          if (long || look.shade || block.align === 'center' || block.align === 'right') texts.push(cell);
+          if (long || look.shade || area.framed || over || block.align === 'center' || block.align === 'right') texts.push(cell);
+          if (area.framed && area.height < 60 && blocks.length === 1) cell.valign = 'center';
           rowHeight(row, look.fontSize * 1.35);
           row++;
         }
@@ -313,6 +323,15 @@ export function sheetGrid(page, inferPage) {
       }
     }
   }
+  /** Text set to the middle or the end of the table beside it, not of the page. */
+  function above(block, table) {
+    if (!table) return null;
+    const size = block.size || block.lines[0].size,
+      every = (test) => block.lines.every(test);
+    if (block.lines.some((line) => line.x < table.x - 2 || right(line) > right(table) + 2) || !every((line) => line.x - table.x > size * 1.5)) return null;
+    if (every((line) => Math.abs(line.x - table.x - (right(table) - right(line))) < Math.max(4, size * 0.5))) return 'center';
+    return every((line) => Math.abs(right(table) - right(line)) < 6) ? 'right' : null;
+  }
   function nearest(blocks, index) {
     const grids = blocks.map((block, at) => ({ block, away: Math.abs(at - index) })).filter(({ block }) => block.kind === 'table' && !block.frame);
     return grids.sort((a, b) => a.away - b.away)[0]?.block;
@@ -382,7 +401,22 @@ export function sheetGrid(page, inferPage) {
 
   if (sum(cells.map((cell) => solid(cell.text))) < expected || !cells.length) return null;
   const last = Math.max(...cells.map((cell) => cell.column + cell.columnSpan));
-  for (const cell of strips) cell.columnSpan = last;
+  for (const cell of strips) cell.columnSpan = last - cell.column;
+  for (const { from, to, column, end, whole, borders, shade } of outlines) {
+    const stop = whole ? last : Math.min(last, end());
+    for (let row = from; row < to; row++) {
+      const own = cells.filter((cell) => cell.row === row && cell.column >= column && cell.column < stop);
+      for (let at = column; at < stop; at++) if (!own.some((cell) => at >= cell.column && at < cell.column + cell.columnSpan)) own.push(put({ row, column: at, text: '', value: null, shade }));
+      for (const cell of own)
+        cell.borders = {
+          ...cell.borders,
+          ...(row === from && { top: borders.top }),
+          ...(row === to - 1 && { bottom: borders.bottom }),
+          ...(cell.column === column && { left: borders.left }),
+          ...(cell.column + cell.columnSpan === stop && { right: borders.right }),
+        };
+    }
+  }
   const columns = Array.from({ length: last }, (_, index) => widths[index]?.width || 60);
   // Wrapped text needs taller rows than on the page when its column is narrower.
   const taken = new Set(cells.filter((cell) => cell.text).map((cell) => cell.row + ',' + cell.column));

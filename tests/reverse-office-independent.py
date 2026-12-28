@@ -70,7 +70,7 @@ for case in cases:
                 table = document.worksheets[1]
                 rows = [[cell for cell in record if cell.value is not None] for record in table]
                 assert any([str(cell.value) for cell in record] == ["ITEM", "QTY", "PRICE"] for record in rows), "Table headers are not three native cells"
-                alpha = next(record for record in rows if str(record[0].value) == "ALPHA")
+                alpha = next(record for record in rows if record and str(record[0].value) == "ALPHA")
                 assert alpha[1].value == 2 and Decimal(str(alpha[2].value)) == Decimal("12.50")
                 assert alpha[2].number_format == "0.00", "Original decimal precision was not retained"
                 for literal in ["00123", "=SUM(A1:A2)", "9007199254740993"]:

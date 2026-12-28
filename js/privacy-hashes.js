@@ -86,7 +86,7 @@
     ["js/office-export-config.js",1399,"65bffc1b4285e940c81f1cdbb3ff1411b9262f4cabb73b626135ad06f9a862bb"],
     ["js/office-export-copy.js",13594,"fd8c522abf497e24545308dda428b085d1d242830bc50d3c2bcb4bd6623417d6"],
     ["js/office-export-preview.js",24001,"bd2bcfe456a3396ef299f5d0951cedcea1eabfa8ea6f23173774a0098739419a"],
-    ["js/office-export-sheet.js",24886,"47abacc90bf4a019bd45933b228e8647a3a3723d82b215e11998bf489964685f"],
+    ["js/office-export-sheet.js",27414,"fe876bebca3024c6e1bd6f69cf35867c09988ff6fe9aeece2c9ff2118f3b0587"],
     ["js/office-export-values.js",6580,"28eb34ec4ff1829a3466703c0002a8b9982dc19b590185ec6961e95a87782ac4"],
     ["js/office-export-writers.js",44727,"00544a13d3f9c7e337e9a69c954fe43bad9a99260bdbef7d10ea0c15b0af488c"],
     ["js/office-full.js",10178,"028bba5bbbed114e878833207943528aeafbf5dcedaeed60bb84e2510ab55d67"],

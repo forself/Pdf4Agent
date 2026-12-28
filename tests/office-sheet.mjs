@@ -139,6 +139,16 @@ await check('a coloured cell stays in its row', async () => {
   const result = await sheet(({rows: draw, box}) => { box(140, 104, 62, 15, 'B9CDE5'); draw(rows, [50, [200], [280]], 100, 15); });
   assert.deepEqual(result.table, rows); assert.equal(result.find('120')[1].shade, 'B9CDE5'); assert.equal(result.find('150')[1].shade, undefined);
 });
+await check('a title over the table keeps its frame and its place in the middle', async () => {
+  const table = ({grid, left, right}) => { grid([50, 130, 210, 290], [140, 158, 176]); ['Item', 'Jan', 'Feb'].forEach((text, index) => left(text, 53 + index * 80, 153)); left('Pens', 53, 171); right('1,200', 207, 171); right('950', 287, 171); };
+  const framed = await sheet(tools => { tools.grid([50, 290], [90, 114]); tools.centre('Sales by region', 170, 106, 12); table(tools); });
+  assert.deepEqual(framed.merges, ['A1:C1']); assert.equal(framed.cells.A1.text, 'Sales by region'); assert.match(framed.cells.A1.alignment, /horizontal="center"/);
+  assert.match(framed.cells.A1.edges, /<left style=.*<top style=.*<bottom style=/); assert.match(framed.cells.B1.edges, /<top style=.*<bottom style=/); assert.match(framed.cells.C1.edges, /<right style=/); assert.doesNotMatch(framed.cells.B1.edges, /<left style=|<right style=/);
+  const part = await sheet(tools => { tools.grid([50, 210], [90, 114]); tools.centre('Sales', 130, 106, 12); table(tools); });
+  assert.deepEqual(part.merges, ['A1:B1'], 'a frame over two columns covers these two');
+  const plain = await sheet(tools => { tools.centre('Sales by region', 170, 106, 12); tools.right('in thousands', 289, 128); table(tools); });
+  assert.deepEqual(plain.merges, ['A1:C1', 'A2:C2']); assert.match(plain.cells.A1.alignment, /horizontal="center"/); assert.match(plain.cells.A2.alignment, /horizontal="right"/); assert.doesNotMatch(plain.cells.A1.edges, /style=/);
+});
 await check('paragraphs become one cell each and no word is lost', async () => {
   const lines = ['This paragraph is long enough to run over three lines of the page, so that the', 'converter has to join them again into a single cell instead of leaving every', 'line in a row of its own.'], rows = [['Name', 'Count', 'Share'], ['Alpha', '10', '25%'], ['Beta', '30', '75%']];
   const result = await sheet(({left, rows: draw}) => { left('Quarterly notes', 50, 80, 16); lines.forEach((text, index) => left(text, 50, 110 + index * 14, 12)); draw(rows, [50, [220], [320]], 190, 16); left('End of page', 50, 270); });

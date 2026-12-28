@@ -1,6 +1,6 @@
 {
-  "version": "1f77881ac491ced93aed",
-  "bytes": 86704899,
+  "version": "c62b1119b2898b31ba2e",
+  "bytes": 86707427,
   "shell": [
     "css/toolbox.min.css",
     "index.html",
@@ -106,7 +106,7 @@
     "js/office-export-config.js": "65bffc1b4285e940c81f1cdbb3ff1411b9262f4cabb73b626135ad06f9a862bb",
     "js/office-export-copy.js": "fd8c522abf497e24545308dda428b085d1d242830bc50d3c2bcb4bd6623417d6",
     "js/office-export-preview.js": "bd2bcfe456a3396ef299f5d0951cedcea1eabfa8ea6f23173774a0098739419a",
-    "js/office-export-sheet.js": "47abacc90bf4a019bd45933b228e8647a3a3723d82b215e11998bf489964685f",
+    "js/office-export-sheet.js": "fe876bebca3024c6e1bd6f69cf35867c09988ff6fe9aeece2c9ff2118f3b0587",
     "js/office-export-values.js": "28eb34ec4ff1829a3466703c0002a8b9982dc19b590185ec6961e95a87782ac4",
     "js/office-export-writers.js": "00544a13d3f9c7e337e9a69c954fe43bad9a99260bdbef7d10ea0c15b0af488c",
     "js/office-full.js": "028bba5bbbed114e878833207943528aeafbf5dcedaeed60bb84e2510ab55d67",
@@ -128,7 +128,7 @@
     "js/personal-dictionary.js": "ac0294d4fb0638653a92154fdb585bf365eff59558cdb0b5a1821431bbbd72af",
     "js/personal-state.js": "187cbc60f1f809e0aa4a92151d5b7657126d952d051cdf89db1241f13dd19cf5",
     "js/privacy-copy.js": "d4432f9774471426ff7943233174fd2fba075963f807ab219856627a2f3d8de8",
-    "js/privacy-hashes.js": "58817264a385f3128dcdaf74bc4fe95109383e3aea17740db010d5ca2ca3bd0e",
+    "js/privacy-hashes.js": "330d003e8b6c697d719c4e63587cefb2c24da541bc9559c5b881a8d372f8259b",
     "js/privacy-integrity.js": "def47b0b5fdb34a55ec484879531ed03114feb3062224fb82ceac9c900a637d2",
     "js/privacy-monitor.js": "e4401f2f75539dd9b4e21c7c8908ca23066583c9ecfd65278a5669e1eff6ef12",
     "js/privacy-ui.js": "2aba79024c7aedd55abcfee54229d3bb9068ea4547860507b05ed1d0414739e4",
