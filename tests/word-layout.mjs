@@ -129,6 +129,27 @@ await check('ruled table with merged cells, shading and wrapped text', async () 
   assert.match(result.tables[0], /<w:gridSpan w:val="2"\/>/);
   assert.ok(result.tables[0].includes('w:fill="1F4E79"') && result.tables[0].includes('w:val="FFFFFF"'), 'header shading keeps its white text');
 });
+await check('tables of unlike length under one framed title stay apart', async () => {
+  for (const start of [0, 2]) {
+    const result = await convert(await pdf(({page}) => {
+      const {text, line} = page(), grid = (xs, ys) => { for (const x of xs) line(x, ys[0], x, ys.at(-1)); for (const y of ys) line(xs[0], y, xs.at(-1), y); };
+      grid([50, 350], [100, 118]); text('Balance', 180, 113);
+      for (const [x, from, rows, name] of [[50, 0, 6, 'Asset'], [220, start, 4, 'Debt']]) {
+        grid([x, x + 60, x + 130], Array.from({length: rows + 1}, (_, index) => 118 + (from + index) * 18));
+        for (let index = 0; index < rows; index++) { text(name + ' ' + index, x + 3, 131 + (from + index) * 18, {size: 10}); text(String(index * 7 + 11), x + 63, 131 + (from + index) * 18, {size: 10}); }
+      }
+    }));
+    assert.equal(result.tables.length, 1); const rows = cells(result.tables[0]); assert.equal(rows.length, 7); assert.deepEqual(rows[0], ['Balance']);
+    rows.slice(1).forEach((row, index) => assert.deepEqual(row.filter(Boolean), ['Asset ' + index, String(index * 7 + 11), ...(index >= start && index < start + 4 ? ['Debt ' + (index - start), String((index - start) * 7 + 11)] : [])]));
+  }
+});
+await check('an open corner does not swallow the cell beside it', async () => {
+  const result = await convert(await pdf(({page}) => {
+    const {text, line} = page(); line(50, 100, 350, 100); line(50, 160, 350, 160); line(50, 100, 50, 160); line(350, 100, 350, 160); line(250, 100, 250, 160); line(250, 130, 350, 130); line(150, 130, 250, 130); line(150, 130, 150, 160);
+    text('Address of the buyer and of the shop', 60, 120, {size: 10}); text('Phone', 160, 150, {size: 10}); text('Fax', 260, 120, {size: 10}); text('Mail', 260, 150, {size: 10});
+  }));
+  assert.deepEqual(cells(result.tables[0]).flat().filter(Boolean), ['Address of the buyer and of the shop', 'Fax', 'Phone', 'Mail']);
+});
 await check('three-line and borderless tables, with wrapped cells', async () => {
   const bytes = await pdf(({page}) => {
     const p = page(); let y = 100;

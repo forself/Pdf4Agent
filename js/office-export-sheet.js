@@ -214,22 +214,22 @@ export function sheetGrid(page, inferPage) {
         previous = block;
       } else if (block.kind === 'table') {
         // Tables next to each other on the page stay next to each other.
-        const top = row;
-        let beside = block,
-          end = 0;
-        for (let left = startColumn; ; ) {
-          row = Math.max(row, table(withoutSlivers(beside), top, left));
-          end = left - startColumn + beside.xs.length - 1;
+        const top = row,
+          run = [block];
+        for (let next; (next = blocks[index + 1])?.kind === 'table' && !next.frame && run.every((own) => next.x > right(own) - 2 || right(next) < own.x + 2) && run.some((own) => Math.min(bottom(next), bottom(own)) - Math.max(next.y, own.y) > Math.min(next.height, own.height) * 0.5); index++) run.push(next);
+        run.sort((a, b) => a.x - b.x);
+        const high = [...run].sort((a, b) => a.y - b.y)[0],
+          // A table that starts lower keeps the row it starts beside.
+          lower = run.map((own) => Math.max(0, high.ys.findIndex((y) => Math.abs(y - own.y) < 4)));
+        let end = 0;
+        run.forEach((own, at) => {
+          const under = at ? main.xs.findIndex((x) => Math.abs(x - own.x) < 8) : 0,
+            left = startColumn + (at ? (under > end ? under : end + 1) : 0);
+          row = Math.max(row, table(withoutSlivers(own), top + lower[at], left));
+          end = left - startColumn + own.xs.length - 1;
           span = Math.max(span, end);
-          previous = !previous || bottom(beside) > bottom(previous) ? beside : previous;
-          const next = blocks[index + 1],
-            shared = next && Math.min(bottom(next), bottom(beside)) - Math.max(next.y, beside.y);
-          if (next?.kind !== 'table' || next.frame || next.x < right(beside) - 2 || !(shared > Math.min(next.height, beside.height) * 0.5)) break;
-          const under = main.xs.findIndex((x) => Math.abs(x - next.x) < 8);
-          left = startColumn + (under > end ? under : end + 1);
-          beside = next;
-          index++;
-        }
+          previous = !previous || bottom(own) > bottom(previous) ? own : previous;
+        });
       } else if (block.kind === 'p') {
         const run = [block];
         if (block.lines.some((line) => line.tabbed)) while (blocks[index + 1]?.kind === 'p' && blocks[index + 1].lines.some((line) => line.tabbed)) run.push(blocks[++index]);
@@ -244,7 +244,7 @@ export function sheetGrid(page, inferPage) {
             look = lookOf(block.lines.flatMap((line) => line.items), block.shade),
             long = block.lines.length > 1;
           expected += textLength(block.lines);
-          const over = block.align === 'left' && !area.framed && !block.marker && above(block, nearest(blocks, index));
+          const over = block.align === 'left' && !area.framed && !block.marker && above(block, ground(blocks, index));
           if (span === 1) size(0, Math.max(widths[startColumn]?.width || 0, area.right - area.left), 0.5);
           const cell = put({ row, column: startColumn, text, ...look, align: over || (block.align === 'both' ? 'left' : block.align), wrap: long, extent: long ? sum(block.lines.map((line) => line.width)) : 0, value: long ? null : readValue(text) });
           // Long text, titles in the middle and coloured strips run across all columns.
@@ -308,6 +308,11 @@ export function sheetGrid(page, inferPage) {
           align = setting(cell, first),
           step = align === 'left' && first ? first.lines[0].x - steps[cell.column] : 0;
         if (!text && !cell.shade && cell.rowSpan === 1 && cell.columnSpan === 1 && !Object.values(cell.borders || {}).some(Boolean)) continue;
+        // Empty ground beside a table is not a merged cell.
+        if (!text && cell.rowSpan * cell.columnSpan > 1 && ['top', 'bottom', 'left', 'right'].some((side) => !cell.borders?.[side])) {
+          openGround(cell, top, left);
+          continue;
+        }
         put({ row: top + cell.row, column: left + cell.column, rowSpan: cell.rowSpan, columnSpan: cell.columnSpan, text, value, ...look, borders: cell.borders, align: !value ? align : settings[cell.column] !== undefined ? settings[cell.column] : align === 'left' ? null : align, indent: value || step < 4 ? 0 : Math.min(15, Math.round(step / 7)), valign: cell.valign, wrap: lines.length > 1 });
       }
       return top + count;
@@ -323,6 +328,13 @@ export function sheetGrid(page, inferPage) {
       }
     }
   }
+  function openGround({ row, column, rowSpan, columnSpan, shade, borders = {} }, top, left) {
+    for (let y = 0; y < rowSpan; y++)
+      for (let x = 0; x < columnSpan; x++) {
+        const own = { top: y ? null : borders.top, bottom: y < rowSpan - 1 ? null : borders.bottom, left: x ? null : borders.left, right: x < columnSpan - 1 ? null : borders.right };
+        if (shade || Object.values(own).some(Boolean)) put({ row: top + row + y, column: left + column + x, text: '', value: null, shade, borders: own });
+      }
+  }
   /** Text set to the middle or the end of the table beside it, not of the page. */
   function above(block, table) {
     if (!table) return null;
@@ -331,6 +343,14 @@ export function sheetGrid(page, inferPage) {
     if (block.lines.some((line) => line.x < table.x - 2 || right(line) > right(table) + 2) || !every((line) => line.x - table.x > size * 1.5)) return null;
     if (every((line) => Math.abs(line.x - table.x - (right(table) - right(line))) < Math.max(4, size * 0.5))) return 'center';
     return every((line) => Math.abs(right(table) - right(line)) < 6) ? 'right' : null;
+  }
+  /** The width of the nearest table and of those beside it. */
+  function ground(blocks, index) {
+    const table = nearest(blocks, index);
+    if (!table) return null;
+    const run = blocks.filter((block) => block.kind === 'table' && !block.frame && block.y < bottom(table) && bottom(block) > table.y),
+      x = Math.min(...run.map((own) => own.x));
+    return { x, width: Math.max(...run.map(right)) - x };
   }
   function nearest(blocks, index) {
     const grids = blocks.map((block, at) => ({ block, away: Math.abs(at - index) })).filter(({ block }) => block.kind === 'table' && !block.frame);

@@ -337,37 +337,57 @@ function covered(lines, along, from, to, position, start, end) {
   const own = best.line.parts?.find((part) => part[from] <= (start + end) / 2 && part[to] >= (start + end) / 2) || best.line;
   return { color: own.color, width: own.width, dash: own.dash };
 }
-/** A cell list with spans, built from a grid and its present edges. */
+/** A cell list with spans, built from a grid and its present edges. Word and
+ * Excel only know rectangles. An open area of another shape, such as the gap
+ * beside and below a shorter table, becomes several of them. */
 function spanCells(xs, ys, edge) {
   const columns = xs.length - 1,
     rows = ys.length - 1,
-    owner = Array.from({ length: rows }, (_, row) => Array.from({ length: columns }, (_, column) => row * columns + column));
-  const areas = new Map();
-  for (let row = 0; row < rows; row++) for (let column = 0; column < columns; column++) areas.set(owner[row][column], [row, column, row, column]);
-  const join = (first, second) => [Math.min(first[0], second[0]), Math.min(first[1], second[1]), Math.max(first[2], second[2]), Math.max(first[3], second[3])];
-  const merge = (a, b) => {
-    if (a === b) return;
-    let area = join(areas.get(a), areas.get(b));
-    // Merged regions stay rectangular, as Word requires.
-    for (let previous; previous !== String(area); ) {
-      previous = String(area);
-      const ids = new Set();
-      for (let row = area[0]; row <= area[2]; row++) for (let column = area[1]; column <= area[3]; column++) ids.add(owner[row][column]);
-      for (const id of ids) area = join(area, areas.get(id));
+    seen = new Uint8Array(rows * columns),
+    cells = [];
+  for (let start = 0; start < seen.length; start++) {
+    if (seen[start]) continue;
+    const area = [start];
+    seen[start] = 1;
+    for (let at = 0; at < area.length; at++) {
+      const row = Math.floor(area[at] / columns),
+        column = area[at] % columns;
+      for (const [open, next] of [
+        [column + 1 < columns && !edge.vertical(row, column + 1), area[at] + 1],
+        [column && !edge.vertical(row, column), area[at] - 1],
+        [row + 1 < rows && !edge.horizontal(row + 1, column), area[at] + columns],
+        [row && !edge.horizontal(row, column), area[at] - columns],
+      ])
+        if (open && !seen[next]) {
+          seen[next] = 1;
+          area.push(next);
+        }
     }
-    for (let row = area[0]; row <= area[2]; row++)
-      for (let column = area[1]; column <= area[3]; column++) {
-        if (owner[row][column] !== a) areas.delete(owner[row][column]);
-        owner[row][column] = a;
+    const parts = rectangles(area, columns);
+    for (const part of parts) cells.push(parts.length > 1 ? { ...part, area: start } : part);
+  }
+  return cells;
+}
+/** Cuts a set of grid places into rectangles, the largest first. */
+function rectangles(area, columns) {
+  const result = [],
+    left = new Set(area);
+  while (left.size) {
+    let best = null;
+    for (const at of left) {
+      // Only a top left corner can start the largest rectangle.
+      if (at % columns && left.has(at - 1) && left.has(at - columns)) continue;
+      for (let rowSpan = 1, width = columns - (at % columns); left.has(at + (rowSpan - 1) * columns); rowSpan++) {
+        let columnSpan = 0;
+        while (columnSpan < width && left.has(at + (rowSpan - 1) * columns + columnSpan)) columnSpan++;
+        width = columnSpan;
+        if (!best || rowSpan * columnSpan > best.rowSpan * best.columnSpan) best = { row: Math.floor(at / columns), column: at % columns, rowSpan, columnSpan };
       }
-    areas.set(a, area);
-  };
-  for (let row = 0; row < rows; row++)
-    for (let column = 0; column < columns; column++) {
-      if (column + 1 < columns && !edge.vertical(row, column + 1)) merge(owner[row][column], owner[row][column + 1]);
-      if (row + 1 < rows && !edge.horizontal(row + 1, column)) merge(owner[row][column], owner[row + 1][column]);
     }
-  return [...areas.values()].map(([row, column, lastRow, lastColumn]) => ({ row, column, rowSpan: lastRow - row + 1, columnSpan: lastColumn - column + 1 }));
+    for (let row = best.row; row < best.row + best.rowSpan; row++) for (let column = best.column; column < best.column + best.columnSpan; column++) left.delete(row * columns + column);
+    result.push(best);
+  }
+  return result;
 }
 /** Cuts text that runs across a table boundary, then files it by cell. */
 function fileItems(items, xs, ys, cells) {
@@ -384,7 +404,8 @@ function fileItems(items, xs, ys, cells) {
       if (!rest.charX || edge <= rest.x + rest.fontSize * 0.4 || edge >= right(rest) - rest.fontSize * 0.4) continue;
       const before = lookup.get(row + ':' + index(xs, edge - 1)),
         after = lookup.get(row + ':' + index(xs, edge + 1));
-      if (before === after) continue;
+      // No rule stands between two parts of one open area.
+      if (before === after || (before?.area != null && before.area === after?.area)) continue;
       const at = rest.charX.findIndex((value) => rest.x + value >= edge - 1);
       if (at <= 0 || at >= rest.text.length || Math.abs(rest.x + rest.charX[at] - edge) > rest.fontSize * 1.5) continue;
       const head = refresh(cutItem(rest, 0, at));
@@ -422,6 +443,39 @@ function arrowStems({ horizontal, vertical, items }) {
   seek(horizontal, vertical, 'y', 'x0', 'x1');
   return stems;
 }
+const closed = (cell) => cell.area == null && Object.values(cell.borders).every(Boolean);
+/** Whether two grids stand on open ground of each other, such as a table that
+ * starts lower than the one beside it under the same title. Both are one grid.
+ * A closed cell keeps the table inside it. */
+function shareGround(one, two) {
+  const meet = (a, b) => Math.min(right(a), right(b)) - Math.max(a.x, b.x) > 4 && Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y) > 4;
+  if (Math.min(one.cells.length, two.cells.length) < 2 || Math.max(one.cells.length, two.cells.length) < 4 || !meet(one, two)) return false;
+  const [first, second] = [one, two].map((table, index) =>
+    table.cells
+      .map((cell) => ({ cell, x: table.xs[cell.column], y: table.ys[cell.row], width: table.xs[cell.column + cell.columnSpan] - table.xs[cell.column], height: table.ys[cell.row + cell.rowSpan] - table.ys[cell.row] }))
+      .filter((own) => meet(own, index ? one : two)),
+  );
+  if (!first.length || !second.length || first.length * second.length > 1e6) return false;
+  const free = (list, other) => list.every(({ cell }) => closed(cell) || cell.items.every((item) => inside(other, item)));
+  return free(first, two) && free(second, one) && !first.some((own) => closed(own.cell) && second.some((other) => closed(other.cell) && meet(own, other)));
+}
+/** Open ground keeps one cell per row, cut where the rules above and below it
+ * end. A larger cell would draw a rule past the end of a shorter table. */
+function cutGround(cells, level) {
+  return cells.flatMap((cell) => {
+    if (cell.area == null || cell.items.length) return [cell];
+    const result = [];
+    for (let row = cell.row; row < cell.row + cell.rowSpan; row++) {
+      const look = (column) => [row, row + 1].map((edge) => !!level(edge, column)).join();
+      for (let column = cell.column, from = column; column < cell.column + cell.columnSpan; column++)
+        if (column + 1 === cell.column + cell.columnSpan || look(column + 1) !== look(from)) {
+          result.push({ ...cell, items: [], row, column: from, rowSpan: 1, columnSpan: column + 1 - from });
+          from = column + 1;
+        }
+    }
+    return result;
+  });
+}
 function ruledTables(state) {
   const stems = arrowStems(state),
     horizontal = state.horizontal.filter((rule) => !stems.has(rule)),
@@ -444,8 +498,10 @@ function ruledTables(state) {
     if (!groups.has(id)) groups.set(id, { horizontal: [], vertical: [] });
     groups.get(id)[node.flat ? 'horizontal' : 'vertical'].push(node.line);
   });
-  const tables = [];
-  for (const group of groups.values()) {
+  const tables = [],
+    pending = [...groups.values()];
+  while (pending.length) {
+    const group = pending.shift();
     if (group.horizontal.length < 2 || group.vertical.length < 1 || group.horizontal.length + group.vertical.length < 4) continue;
     const { xs, ys } = gridOf(group.horizontal, group.vertical);
     if (xs.length < 2 || ys.length < 2 || xs.length > 64 || ys.length > 500) continue;
@@ -453,9 +509,10 @@ function ruledTables(state) {
     if (box.width < 20 || box.height < 8) continue;
     const upright = (row, column) => covered(group.vertical, 'x', 'y0', 'y1', xs[column], ys[row], ys[row + 1]),
       level = (row, column) => covered(group.horizontal, 'y', 'x0', 'x1', ys[row], xs[column], xs[column + 1]);
-    const cells = spanCells(xs, ys, { vertical: upright, horizontal: level });
+    let cells = spanCells(xs, ys, { vertical: upright, horizontal: level });
     const own = state.items.filter((item) => inside(box, item));
     fileItems(own, xs, ys, cells);
+    cells = cutGround(cells, level);
     const filled = cells.filter((cell) => cell.items.length).length;
     if (cells.length === 1) {
       // A frame round the whole page is decoration, not a table.
@@ -468,8 +525,16 @@ function ruledTables(state) {
         end = cell.row + cell.rowSpan;
       cell.borders = { top: level(cell.row, cell.column), bottom: level(end, cell.column), left: upright(cell.row, cell.column), right: upright(cell.row, last) };
     }
-    tables.push({ ...splitRows({ kind: 'table', ...box, xs, ys, cells, ruled: true, items: own, frame: cells.length === 1 }), grid: new Set([...group.horizontal, ...group.vertical]) });
+    const table = { kind: 'table', ...box, xs, ys, cells, ruled: true, items: own, frame: cells.length === 1 },
+      beside = tables.find((other) => shareGround(other, table));
+    if (beside) {
+      tables.splice(tables.indexOf(beside), 1);
+      pending.unshift({ horizontal: [...beside.group.horizontal, ...group.horizontal], vertical: [...beside.group.vertical, ...group.vertical] });
+      continue;
+    }
+    tables.push({ ...table, group });
   }
+  for (const [index, { group, ...table }] of tables.entries()) tables[index] = { ...splitRows(table), grid: new Set([...group.horizontal, ...group.vertical]) };
   // A thick frame round a grid is the border of that grid.
   for (const frame of tables.filter((table) => table.frame)) {
     const inner = tables.filter((table) => !table.frame && inside(frame, { x: table.x, y: table.y, width: table.width, height: table.height }));

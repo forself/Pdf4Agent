@@ -149,6 +149,27 @@ await check('a title over the table keeps its frame and its place in the middle'
   const plain = await sheet(tools => { tools.centre('Sales by region', 170, 106, 12); tools.right('in thousands', 289, 128); table(tools); });
   assert.deepEqual(plain.merges, ['A1:C1', 'A2:C2']); assert.match(plain.cells.A1.alignment, /horizontal="center"/); assert.match(plain.cells.A2.alignment, /horizontal="right"/); assert.doesNotMatch(plain.cells.A1.edges, /style=/);
 });
+await check('tables of unlike length under one framed title keep their cells', async () => {
+  const table = (tools, x, top, names, rows, first) => { tools.grid([x, x + 60, x + 130], Array.from({length: rows + 1}, (_, index) => top + index * 18)); tools.left(names[0], x + 3, top + 13); tools.left(names[1], x + 63, top + 13); for (let index = 1; index < rows; index++) { tools.left(names[0][0] + '-' + index, x + 3, top + 13 + index * 18); tools.right(String(first + index), x + 127, top + 13 + index * 18); } };
+  const column = (rows, start, name) => Array.from({length: 9}, (_, index) => index < start || index >= start + rows ? '' : index === start ? name : name[0] + '-' + (index - start));
+  for (const [left, right, start, below] of [[6, 4, 0], [4, 6, 0], [4, 6, 0, true], [6, 3, 2], [3, 6, 1], [6, 4, 1, true]]) {
+    const label = [left, right, start, below].join(), rows = Math.max(left, right + start), end = 118 + rows * 18;
+    const result = await sheet(tools => {
+      tools.grid([50, 350], [100, 118]); tools.centre('Balance', 200, 113);
+      table(tools, 50, 118, ['Asset', 'Sum'], left, 100); table(tools, 220, 118 + start * 18, ['Debt', 'Owed'], right, 900);
+      if (below) { tools.grid([50, 350], [end, end + 18]); tools.left('Unaudited', 53, end + 13); }
+    });
+    assert.deepEqual(result.merges.sort(), below ? ['A1:E1', `A${rows + 2}:E${rows + 2}`] : ['A1:E1'], label);
+    const body = result.table.slice(1, rows + 1).map(row => [...row, '', '', '', ''].slice(0, 5));
+    assert.deepEqual(body.map(row => row[0]), column(left, 0, 'Asset').slice(0, rows), label); assert.deepEqual(body.map(row => row[3]), column(right, start, 'Debt').slice(0, rows), label); assert.ok(body.every(row => !row[2]), label);
+    for (let index = 1; index < right; index++) assert.equal(result.cells['E' + (2 + start + index)].value, 900 + index, label);
+    assert.doesNotMatch(result.cells['C' + (rows + 1)]?.edges || '', left < rows ? /<left style=/ : /<right style=/, label + ' no rule runs on below the shorter table');
+  }
+  const apart = await sheet(tools => { table(tools, 50, 136, ['Asset', 'Sum'], 3, 100); table(tools, 220, 100, ['Debt', 'Owed'], 6, 900); });
+  assert.equal(apart.cells.A3.text, 'Asset'); assert.equal(apart.cells.D1.text, 'Debt'); assert.equal(apart.cells.E6.value, 905);
+  const open = await sheet(tools => { tools.centre('Balance', 200, 90, 12); table(tools, 50, 100, ['Asset', 'Sum'], 4, 100); table(tools, 220, 100, ['Debt', 'Owed'], 6, 900); });
+  assert.deepEqual(open.merges, ['A1:E1']); assert.match(open.cells.A1.alignment, /horizontal="center"/);
+});
 await check('paragraphs become one cell each and no word is lost', async () => {
   const lines = ['This paragraph is long enough to run over three lines of the page, so that the', 'converter has to join them again into a single cell instead of leaving every', 'line in a row of its own.'], rows = [['Name', 'Count', 'Share'], ['Alpha', '10', '25%'], ['Beta', '30', '75%']];
   const result = await sheet(({left, rows: draw}) => { left('Quarterly notes', 50, 80, 16); lines.forEach((text, index) => left(text, 50, 110 + index * 14, 12)); draw(rows, [50, [220], [320]], 190, 16); left('End of page', 50, 270); });
