@@ -191,7 +191,7 @@ async function openPDF(data, context) {
     check(context.signal);
     if (error.name === 'PasswordException' || /password|encrypt/i.test(error.name || ''))
       throw fail('PDF_OFFICE_PASSWORD');
-    throw fail('PDF_OFFICE_INVALID_INPUT');
+    throw Object.assign(fail('PDF_OFFICE_INVALID_INPUT'), { cause: error });
   }
 }
 async function closePDF(opened, context) {
@@ -674,7 +674,7 @@ export async function extractDocument({ format = 'docx', file, files, options = 
   } catch (error) {
     check(signal);
     if (error.code?.startsWith('PDF_OFFICE_')) throw error;
-    throw fail('PDF_OFFICE_INVALID_INPUT');
+    throw Object.assign(fail('PDF_OFFICE_INVALID_INPUT'), { cause: error });
   } finally {
     await closePDF(opened, context);
   }

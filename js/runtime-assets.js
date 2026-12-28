@@ -11,6 +11,14 @@ function pause(signal){
   });
 }
 
+// All documents share one worker. PDF.js would close the worker it makes for a
+// port together with each document, and refuse the next document meanwhile.
+// A worker passed in stays open.
+export function withWorker(lib,port){
+  const worker=new lib.PDFWorker({port});
+  return Object.freeze({...lib,getDocument:source=>lib.getDocument({worker,...source})});
+}
+
 export function installResources(root){
   if(globalThis.Pdf4AgentResources)return globalThis.Pdf4AgentResources;
   const disk=location.protocol==='file:';
@@ -166,8 +174,7 @@ export function installResources(root){
         worker.onmessage=({data})=>{if(data?.type==='ready')finish();else if(data?.type==='failed')finish(fail('gpu-worker'));};
         worker.postMessage({type:'pdfjs',bytes:workerBytes});
       })));
-      lib.GlobalWorkerOptions.workerPort=port;
-      return lib;
+      return withWorker(lib,port);
     });
   }
   // Tesseract creates its worker inside the SDK. Its first load message can
