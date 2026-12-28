@@ -1719,8 +1719,10 @@ function alignColumns(table) {
     const cells = table.cells.filter((cell) => cell.column === column && cell.columnSpan === 1 && cell.blocks.length === 1 && cell.blocks[0].kind === 'p' && cell.blocks[0].lines.length === 1 && !cell.blocks[0].marker),
       left = table.xs[column],
       end = table.xs[column + 1];
-    // The header row often has its own alignment.
-    const body = cells.filter((cell) => cell.row > 0);
+    // A heading often has its own alignment. It is the first cell of the column
+    // itself, below any title or group heading that spans columns.
+    const head = Math.min(...table.cells.filter((cell) => cell.column === column && cell.columnSpan === 1 && cell.area == null).map((cell) => cell.row)),
+      body = cells.filter((cell) => cell.row > head);
     if (body.length < 3) continue;
     const blocks = body.map((cell) => cell.blocks[0]),
       share = (read) => {

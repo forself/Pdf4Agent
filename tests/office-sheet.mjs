@@ -170,6 +170,18 @@ await check('tables of unlike length under one framed title keep their cells', a
   const open = await sheet(tools => { tools.centre('Balance', 200, 90, 12); table(tools, 50, 100, ['Asset', 'Sum'], 4, 100); table(tools, 220, 100, ['Debt', 'Owed'], 6, 900); });
   assert.deepEqual(open.merges, ['A1:E1']); assert.match(open.cells.A1.alignment, /horizontal="center"/);
 });
+await check('headings in the middle stay there below a title and a group heading', async () => {
+  const xs = [50, 130, 210, 290], amounts = [['1,234', '950'], ['12,963', '-1,120'], ['88', '20,400'], ['-7,005', '3']];
+  const result = await sheet(({grid, line, centre, right, left}) => {
+    grid([50, 290], [100, 118]); centre('Budget', 170, 113); line(50, 118, 50, 226); line(290, 118, 290, 226); line(130, 118, 130, 226); line(210, 136, 210, 226);
+    for (let y = 136; y <= 226; y += 18) line(y === 136 ? 130 : 50, y, 290, y);
+    centre('Code', 90, 140); centre('Income', 210, 131); centre('Gross', 170, 149); centre('Net', 250, 149);
+    amounts.forEach((row, index) => { left('0010' + index, 53, 167 + index * 18); row.forEach((text, column) => right(text, xs[column + 2] - 3, 167 + index * 18)); });
+  });
+  assert.deepEqual(result.merges.sort(), ['A1:C1', 'A2:A3', 'B2:C2']);
+  for (const ref of ['A1', 'A2', 'B2', 'B3', 'C3']) assert.match(result.cells[ref].alignment, /horizontal="center"/, ref);
+  assert.equal(result.cells.B5.value, 12963); assert.doesNotMatch(result.cells.B5.alignment || '', /horizontal="(left|center)"|indent=/);
+});
 await check('paragraphs become one cell each and no word is lost', async () => {
   const lines = ['This paragraph is long enough to run over three lines of the page, so that the', 'converter has to join them again into a single cell instead of leaving every', 'line in a row of its own.'], rows = [['Name', 'Count', 'Share'], ['Alpha', '10', '25%'], ['Beta', '30', '75%']];
   const result = await sheet(({left, rows: draw}) => { left('Quarterly notes', 50, 80, 16); lines.forEach((text, index) => left(text, 50, 110 + index * 14, 12)); draw(rows, [50, [220], [320]], 190, 16); left('End of page', 50, 270); });

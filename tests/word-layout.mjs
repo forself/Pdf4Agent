@@ -143,6 +143,15 @@ await check('tables of unlike length under one framed title stay apart', async (
     rows.slice(1).forEach((row, index) => assert.deepEqual(row.filter(Boolean), ['Asset ' + index, String(index * 7 + 11), ...(index >= start && index < start + 4 ? ['Debt ' + (index - start), String((index - start) * 7 + 11)] : [])]));
   }
 });
+await check('amounts below a title and a centred heading end at the right edge', async () => {
+  const amounts = ['1,234,560', '12,963', '-1,120'];
+  const result = await convert(await pdf(({page}) => {
+    const {text, right, line} = page(); for (let y = 100; y <= 190; y += 18) line(50, y, 200, y); for (const x of [50, 150, 200]) line(x, x === 150 ? 118 : 100, x, 190);
+    text('Budget', 107, 113, {size: 10}); text('Item', 90, 131, {size: 10}); text('Sum', 165, 131, {size: 10});
+    amounts.forEach((value, index) => { text('Row ' + index, 53, 149 + index * 18, {size: 10}); right(value, 197, 149 + index * 18, {size: 10}); });
+  }));
+  for (const value of amounts) { const cell = result.tables[0].match(/<w:tc>.*?<\/w:tc>/gs).find(xml => xml.includes('>' + value + '<')); assert.match(cell, /<w:jc w:val="right"\/>/, value); assert.doesNotMatch(cell, /w:left="[1-9]/, value); }
+});
 await check('an open corner does not swallow the cell beside it', async () => {
   const result = await convert(await pdf(({page}) => {
     const {text, line} = page(); line(50, 100, 350, 100); line(50, 160, 350, 160); line(50, 100, 50, 160); line(350, 100, 350, 160); line(250, 100, 250, 160); line(250, 130, 350, 130); line(150, 130, 250, 130); line(150, 130, 150, 160);
