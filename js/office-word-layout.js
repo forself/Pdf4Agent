@@ -175,7 +175,9 @@ function markAnchors(lines, sheet) {
       item.tight = !!sheet;
       if (!sheet || !index || item.anchor) return;
       const before = right(line.items[index - 1]);
-      item.anchor = !!item.cell || count(ends, before) >= 2 || (count(votes, item.x) > 0 && count(begins, item.x) >= 3) || (count(ends, before) > 0 && count(stops, before) >= 3);
+      item.anchor = !!item.cell || count(ends, before) >= 2 || (count(votes, item.x) > 0 && count(begins, item.x) >= 3) || (count(ends, before) > 0 && count(stops, before) >= 3) ||
+        // Codes of one length, then a gap wider than a space, on several lines.
+        (item.x - before > item.fontSize * 0.4 && count(begins, item.x) >= 4 && count(stops, before) >= 4);
     });
   return lines;
 }
@@ -610,6 +612,7 @@ function joinHeadings(columns, rows) {
   }
   return result;
 }
+const FIGURE = /^[-+$€£¥(]*[\d.,]+[)%]*$/;
 /** rows: [{parts:[fragment], base}]. Returns a table or null. */
 function alignedTable(rows, { rules = [], relaxed = false, edge = 0, sheet = false } = {}) {
   const multi = rows.filter((row) => row.parts.length > 1);
@@ -654,18 +657,25 @@ function alignedTable(rows, { rules = [], relaxed = false, edge = 0, sheet = fal
     const state = entries.map(({ part, slot: [column] }) => {
       const last = latest[column];
       if (!last || row.base - last.base > leading * 1.35) return 'fresh';
-      if (/^[-+$€£¥(]*[\d.,]+[)%]*$/.test(last.text.trim())) return 'ended';
+      if (FIGURE.test(last.text.trim())) return 'ended';
       const mixed = CJK.test(part.text.trimStart()[0]);
       return right(last) + wordWidth(part) + (mixed ? 0 : size * 0.25) > limits[column] - size * (mixed ? 0.9 : 0.3) && !(mixed && /[。！？]$/.test(last.text)) ? 'wrapped' : 'ended';
     });
     const lead = entries.findIndex((entry) => entry.slot[0] === 0),
-      others = state.filter((_, at) => at !== lead);
+      others = state.filter((_, at) => at !== lead),
+      // Figures do not continue a figure, nor the words of a heading. A year or
+      // a short number can: Phase 2.
+      figures = entries.filter(({ part, slot: [column] }) => {
+        const text = part.text.trim(),
+          last = latest[column]?.text.trim();
+        return last && FIGURE.test(text) && (FIGURE.test(last) || (/\d{3}|\d[.,%]/.test(text) && !/^(19|20)\d\d$/.test(text)));
+      }).length;
     let begins = !previous;
     if (previous) {
       const between = rules.some((y) => y > previous.last - 1 && y < row.base - row.parts[0].size * 0.5);
       if (between) begins = true;
       else if (row.base - previous.last > leading * 1.9) begins = true;
-      else if (lead >= 0) begins = state[lead] !== 'wrapped' || (others.length > 0 && others.every((value) => value === 'ended'));
+      else if (lead >= 0) begins = state[lead] !== 'wrapped' || (others.length > 0 && others.every((value) => value === 'ended')) || figures > (entries.length > 2 ? 1 : 0);
       else begins = entries.length > 1 && state.every((value) => value === 'ended');
       if (begins && !between && ruledRows) begins = false;
       // A lone first cell close below its row is more text for that row.

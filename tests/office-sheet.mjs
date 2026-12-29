@@ -182,6 +182,20 @@ await check('headings in the middle stay there below a title and a group heading
   for (const ref of ['A1', 'A2', 'B2', 'B3', 'C3']) assert.match(result.cells[ref].alignment, /horizontal="center"/, ref);
   assert.equal(result.cells.B5.value, 12963); assert.doesNotMatch(result.cells.B5.alignment || '', /horizontal="(left|center)"|indent=/);
 });
+await check('figures with bracketed negatives and their headings stay on the right', async () => {
+  const net = ['1,020', '(3,939)', '1,858', '4,777', '(2,696)', '3,615'], ys = Array.from({length: 8}, (_, index) => 100 + index * 16);
+  const ruled = await sheet(({grid, left, centre, right}) => {
+    grid([50, 120, 200], ys); centre('Item', 85, 112); centre('Net', 160, 112);
+    net.forEach((text, index) => { left('Item ' + index, 53, 128 + index * 16); right(text, text.endsWith(')') ? 197 : 193.5, 128 + index * 16); });
+  });
+  assert.match(ruled.cells.B1.alignment, /horizontal="center"/);
+  for (let row = 2; row < 8; row++) assert.doesNotMatch(ruled.cells['B' + row].alignment || '', /horizontal="(left|center)"/, 'B' + row);
+  assert.equal(ruled.cells.B3.value, -3939);
+  const plain = await sheet(({left, right}) => { left('Code', 50, 100); right('Budget', 150, 100); left('Note', 200, 100); net.forEach((text, index) => { left('0010' + index, 50, 116 + index * 16); right('1,2' + index + '0', 150, 116 + index * 16); left('checked', 200, 116 + index * 16); }); });
+  assert.match(plain.cells.B1.alignment, /horizontal="right"/);
+  const middle = await sheet(({left, right, centre}) => { centre('Code', 70, 100); centre('Budget', 125, 100); centre('Note', 220, 100); net.forEach((text, index) => { left('0010' + index, 50, 116 + index * 16); right('11,2' + index + '0', 158, 116 + index * 16); left('checked', 200, 116 + index * 16); }); });
+  for (const ref of ['A1', 'B1']) assert.match(middle.cells[ref].alignment, /horizontal="center"/, ref);
+});
 await check('paragraphs become one cell each and no word is lost', async () => {
   const lines = ['This paragraph is long enough to run over three lines of the page, so that the', 'converter has to join them again into a single cell instead of leaving every', 'line in a row of its own.'], rows = [['Name', 'Count', 'Share'], ['Alpha', '10', '25%'], ['Beta', '30', '75%']];
   const result = await sheet(({left, rows: draw}) => { left('Quarterly notes', 50, 80, 16); lines.forEach((text, index) => left(text, 50, 110 + index * 14, 12)); draw(rows, [50, [220], [320]], 190, 16); left('End of page', 50, 270); });

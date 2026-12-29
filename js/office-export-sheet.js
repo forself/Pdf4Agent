@@ -291,16 +291,34 @@ export function sheetGrid(page, inferPage) {
       const edges = [],
         settings = own.xs.slice(1).map((_, column) => {
         const list = filled.filter((entry) => entry.cell.column === column && entry.cell.columnSpan === 1 && entry.lines.length === 1 && readValue(entry.text, hints[column])).map((entry) => entry.lines[0]),
-          loose = (read) => {
-            const values = list.map(read).sort((a, b) => a - b);
-            return sum(values.map((value) => Math.min(6, Math.abs(value - values[values.length >> 1]))));
+          middle = (values) => [...values].sort((a, b) => a - b)[values.length >> 1],
+          loose = (read, own = list) => {
+            const values = own.map(read),
+              typical = middle(values);
+            return sum(values.map((value) => Math.min(6, Math.abs(value - typical))));
           };
+        // Positive figures often keep clear of the bracket that closes a negative one.
+        const bracketed = () => {
+          const [closed, open] = [true, false].map((state) => list.filter((line) => /\)\s*$/.test(lineText(line)) === state)),
+            shift = closed.length && open.length ? middle(closed.map(right)) - middle(open.map(right)) : 0;
+          return shift > 0 && shift < list[0].size * 0.6 ? loose(right, closed) + loose(right, open) : Infinity;
+        };
         if (list.length < 2) return undefined;
-        edges[column] = list.map(right).sort((a, b) => a - b)[list.length >> 1];
-        const [starts, centre, ends] = [loose((line) => line.x), loose((line) => line.x + line.width / 2), loose(right)];
+        edges[column] = middle(list.map(right));
+        const [starts, centre, ends] = [loose((line) => line.x), loose((line) => line.x + line.width / 2), Math.min(loose(right), bracketed())];
         const even = list.every((line) => Math.abs(line.x - own.xs[column] - (own.xs[column + 1] - right(line))) < 3);
         return own.ruled && even ? 'center' : ends <= Math.min(starts, centre) + 1 ? null : centre < starts ? 'center' : 'left';
       });
+      const heads = own.xs.slice(1).map((_, column) => Math.min(...filled.filter((entry) => entry.cell.column === column && entry.lines.length).map((entry) => entry.cell.row)));
+      // Without rulings only words show it: they start at the left edge of the
+      // column. When none of their headings does, all headings are centred.
+      const offsets = own.ruled ? [] : heads.flatMap((row, column) => {
+        const list = filled.filter((entry) => entry.cell.column === column && entry.cell.columnSpan === 1 && entry.lines.length === 1),
+          head = list.find((entry) => entry.cell.row === row),
+          below = list.filter((entry) => entry !== head).map((entry) => entry.lines[0].x);
+        return head && below.length > 1 && settings[column] !== null && Math.max(...below) - Math.min(...below) < 2 ? [(head.lines[0].x - below[0]) / head.lines[0].size] : [];
+      }),
+        middling = offsets.length > 0 && offsets.every((offset) => offset > 0.3);
       for (let index = 0; index < count; index++) rowHeight(top + index, own.ys[index + 1] - own.ys[index]);
       for (const { cell, lines, text, first } of filled) {
         const value = lines.length === 1 ? readValue(text, hints[cell.column]) : null,
@@ -318,9 +336,11 @@ export function sheetGrid(page, inferPage) {
       return top + count;
       function setting(cell, block) {
         const align = block?.align === 'both' ? 'left' : block?.align || 'left';
-        if (align !== 'left' || block?.lines.length !== 1) return align;
+        if (block?.lines.length !== 1 || (align !== 'left' && own.ruled)) return align;
         // A heading over figures ends where they end.
         if (settings[cell.column] === null && cell.columnSpan === 1 && Math.abs(right(block.lines[0]) - edges[cell.column]) < 4) return 'right';
+        if (align !== 'left') return align;
+        if (middling && cell.columnSpan === 1 && cell.row === heads[cell.column]) return 'center';
         if (!own.ruled) return align;
         const before = block.lines[0].x - own.xs[cell.column],
           after = own.xs[cell.column + cell.columnSpan] - right(block.lines[0]);
@@ -341,7 +361,9 @@ export function sheetGrid(page, inferPage) {
     const size = block.size || block.lines[0].size,
       every = (test) => block.lines.every(test);
     if (block.lines.some((line) => line.x < table.x - 2 || right(line) > right(table) + 2) || !every((line) => line.x - table.x > size * 1.5)) return null;
-    if (every((line) => Math.abs(line.x - table.x - (right(table) - right(line))) < Math.max(4, size * 0.5))) return 'center';
+    // Without rulings the words tell only roughly where the outer columns end.
+    const far = !table.ruled && every((line) => Math.min(line.x - table.x, right(table) - right(line)) > size * 4);
+    if (every((line) => Math.abs(line.x - table.x - (right(table) - right(line))) < Math.max(4, size * (far ? 2 : 0.5)))) return 'center';
     return every((line) => Math.abs(right(table) - right(line)) < 6) ? 'right' : null;
   }
   /** The width of the nearest table and of those beside it. */
@@ -350,7 +372,7 @@ export function sheetGrid(page, inferPage) {
     if (!table) return null;
     const run = blocks.filter((block) => block.kind === 'table' && !block.frame && block.y < bottom(table) && bottom(block) > table.y),
       x = Math.min(...run.map((own) => own.x));
-    return { x, width: Math.max(...run.map(right)) - x };
+    return { x, width: Math.max(...run.map(right)) - x, ruled: run.every((own) => own.ruled) };
   }
   function nearest(blocks, index) {
     const grids = blocks.map((block, at) => ({ block, away: Math.abs(at - index) })).filter(({ block }) => block.kind === 'table' && !block.frame);

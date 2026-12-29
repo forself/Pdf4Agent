@@ -152,6 +152,16 @@ await check('amounts below a title and a centred heading end at the right edge',
   }));
   for (const value of amounts) { const cell = result.tables[0].match(/<w:tc>.*?<\/w:tc>/gs).find(xml => xml.includes('>' + value + '<')); assert.match(cell, /<w:jc w:val="right"\/>/, value); assert.doesNotMatch(cell, /w:left="[1-9]/, value); }
 });
+await check('the headings of an unruled list keep a row of their own', async () => {
+  const body = [['000007', 'North', 'Pens', '500', '-15.0%'], ['000120', 'South', 'Notebooks', '1,477', '-11.3%'], ['000233', 'East', 'Paper clips', '2,454', '-7.6%'], ['000346', 'Central', 'Ink', '3,431', '-3.9%'], ['000459', 'North', 'Pens', '4,408', '-0.2%'], ['000572', 'South', 'Notebooks', '5,385', '3.5%']];
+  for (const heads of [['Code', 'Region', 'Product', 'Budget', 'Change'], ['編號', '地區', '品名', '預算', '差異']]) {
+    const result = await convert(await pdf(({page}) => {
+      const {text, right} = page(), font = heads[0] === 'Code' ? 'regular' : 'cjk', xs = [50, 100, 150];
+      [heads, ...body].forEach((row, line) => row.forEach((value, index) => (index < 3 ? text(value, xs[index], 100 + line * 14, {font: line ? 'regular' : font}) : right(value, index === 3 ? 262 : 318, 100 + line * 14, {font: line ? 'regular' : font}))));
+    }, {cjk: heads[0] !== 'Code'}));
+    assert.deepEqual(cells(result.tables[0]), [heads, ...body]);
+  }
+});
 await check('an open corner does not swallow the cell beside it', async () => {
   const result = await convert(await pdf(({page}) => {
     const {text, line} = page(); line(50, 100, 350, 100); line(50, 160, 350, 160); line(50, 100, 50, 160); line(350, 100, 350, 160); line(250, 100, 250, 160); line(250, 130, 350, 130); line(150, 130, 250, 130); line(150, 130, 150, 160);
