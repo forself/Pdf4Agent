@@ -1,7 +1,7 @@
 {
   "suite": "direct-file-offline-ui",
   "version": "1.32.2",
-  "started": "2026-12-27T06:32:33.771Z",
+  "started": "2026-12-29T09:20:55.041Z",
   "entryProtocol": "file:",
   "networkOffline": true,
   "networkRequests": [],
@@ -46,7 +46,7 @@
         {
           "name": "sample-three-pages_merge.pdf",
           "bytes": 2208,
-          "sha256": "e7483aebddc9d9f99de30f76adc4edb2e825febe1646505d906eaf4caa0c8054",
+          "sha256": "324a4971cded0dfa9609595a2c131831dcc47ab08975ca04ec32ddb6d237e6ca",
           "verification": {
             "pages": 5,
             "sizes": [
@@ -94,13 +94,13 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 109,
-          "instances": 102,
+          "controls": 107,
+          "instances": 101,
           "types": {
             "FileInput": 2,
             "NativeDialog": 4,
             "Disclosure": 1,
-            "Dropdown": 3,
+            "Dropdown": 2,
             "Progress": 1,
             "BasicButton": 45,
             "TextInput": 3,
@@ -132,7 +132,7 @@
         {
           "name": "sample-three-pages_split_001.pdf",
           "bytes": 1286,
-          "sha256": "707f9286c93eb468466ae7f000ae5b4eadcc064c0dea96e712eafe65eab87fb2",
+          "sha256": "67fdb6c0c0819ad11b15bfe1e55833f2625d5c86c0f16f2570a165244c685bbd",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -154,7 +154,7 @@
         {
           "name": "sample-three-pages_split_002.pdf",
           "bytes": 973,
-          "sha256": "37d8b056855c11728cc5aa95ff942a2365c605cb93a887eccce8e7657dcf646f",
+          "sha256": "7059fc31e9bceb265657b4de2ffafe3977801f37786ef4606c5e70c965617c1a",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -216,7 +216,7 @@
         {
           "name": "sample_images.pdf",
           "bytes": 10443,
-          "sha256": "b9032a5a105e94895ca720dc1cfd53339da8e547882eb8238e90414a4fcd73ca",
+          "sha256": "13f492db3164db246efc5dba73ed919f395b2f01a1c91068deb30f42f05cee93",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -254,8 +254,8 @@
           }
         },
         "result": {
-          "controls": 110,
-          "instances": 102,
+          "controls": 111,
+          "instances": 103,
           "types": {
             "FileInput": 2,
             "NativeDialog": 4,
@@ -264,6 +264,7 @@
             "Progress": 1,
             "BasicButton": 46,
             "TextInput": 3,
+            "Notification": 1,
             "FeatureCard": 41
           }
         }
@@ -328,8 +329,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_extract.pdf",
-          "bytes": 1291,
-          "sha256": "85329442a1bff7cbe2534ee1628d2a09cd27637fe31d157bca16be4e63ebbde9",
+          "bytes": 1292,
+          "sha256": "d15e2c49a3c6a3d664e12fbfa06f04d20170406a22f2feb79131beb509908671",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -391,8 +392,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_reorder.pdf",
-          "bytes": 1600,
-          "sha256": "0f3ba523a403609df89008bbcf138df8deb22ff54f1d6d3914ea6689fcc722a1",
+          "bytes": 1599,
+          "sha256": "3b03d450bcc2d7104079b94750767571e1334ad26b33cb5011faef387c04e289",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -462,7 +463,7 @@
         {
           "name": "sample-three-pages_delete.pdf",
           "bytes": 1292,
-          "sha256": "e94932f92e48698c4c41582d26c0559cf4d607337fa79e3aa60c3a44004db4b3",
+          "sha256": "e3c26f40f88d80e0ed3bdbac04ed9eb34d4e1127b924ca290b640e60f6de02f1",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -525,7 +526,7 @@
         {
           "name": "sample-three-pages_rotate.pdf",
           "bytes": 1641,
-          "sha256": "8540bfbdde6670623405fa402307d8aac8c0caebfe6d794146c327e0eeb6908a",
+          "sha256": "5f95909f3b01927d864c835db969103e9999b6602d66e6f249eff30aeb05f6d4",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -557,21 +558,6 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 117,
-          "instances": 105,
-          "types": {
-            "FileInput": 3,
-            "NativeDialog": 4,
-            "Disclosure": 1,
-            "Dropdown": 4,
-            "Progress": 1,
-            "BasicButton": 45,
-            "TextInput": 4,
-            "FeatureCard": 41,
-            "NumberInput": 2
-          }
-        },
-        "result": {
           "controls": 118,
           "instances": 106,
           "types": {
@@ -580,8 +566,25 @@
             "Disclosure": 1,
             "Dropdown": 4,
             "Progress": 1,
+            "BasicButton": 45,
+            "TextInput": 4,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 2
+          }
+        },
+        "result": {
+          "controls": 119,
+          "instances": 107,
+          "types": {
+            "FileInput": 3,
+            "NativeDialog": 4,
+            "Disclosure": 1,
+            "Dropdown": 4,
+            "Progress": 1,
             "BasicButton": 46,
             "TextInput": 4,
+            "Notification": 1,
             "FeatureCard": 41,
             "NumberInput": 2
           }
@@ -592,8 +595,8 @@
       "outputs": [
         {
           "name": "sample-three-pages_watermark.pdf",
-          "bytes": 28402,
-          "sha256": "a3e89322628c53330a88e5401edae87e18f176373a73f82b5f4a6d7e20c69e80",
+          "bytes": 28406,
+          "sha256": "a40e9da91e0fe757e4b1bf6b1980ebf92dab1efe84943a4e0c0a3b09ba764014",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -662,7 +665,7 @@
         {
           "name": "sample-three-pages_page-numbers.pdf",
           "bytes": 2508,
-          "sha256": "2699d5574da79ac26180a9120b26e6268d9fde74adeadb48880493d010b36ef8",
+          "sha256": "5449b8337c2747f1c04c834d2dfcca254be9831736639609cfdb026c0ca6093f",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -732,7 +735,7 @@
         {
           "name": "sample-three-pages_encrypt.pdf",
           "bytes": 2495,
-          "sha256": "c277a887410af9cda08f5030be5ab97b7ccbb0390b6a426520ddfb0798b369a3",
+          "sha256": "9aa449fc514fd843a9c4a2793a24bc8fd7d65f0531c03867ab772bed5ff32bab",
           "verification": {
             "encryption": "Standard V5 R6 256-bit AES",
             "pages": 3,
@@ -801,7 +804,7 @@
         {
           "name": "password-fixture_decrypt.pdf",
           "bytes": 2676,
-          "sha256": "4a28633c7e76e6eeb7dc03f2c04aff16b9637590c64747d24a3a679f5037221c",
+          "sha256": "4f0cbbaa13decc57b486fa2ddffb79ea14417ca03794783dd3b95fc4fe43e0ca",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -908,8 +911,8 @@
           }
         },
         "result": {
-          "controls": 106,
-          "instances": 100,
+          "controls": 107,
+          "instances": 101,
           "types": {
             "FileInput": 2,
             "NativeDialog": 4,
@@ -918,6 +921,7 @@
             "Progress": 1,
             "BasicButton": 46,
             "TextInput": 2,
+            "Notification": 1,
             "FeatureCard": 41
           }
         }
@@ -928,7 +932,7 @@
         {
           "name": "advanced-source_compress.pdf",
           "bytes": 9209,
-          "sha256": "69d096bc37c935c19255e2accf6a59d8cd72bc293f59fd90ea9ad3d1cd5b9fd9",
+          "sha256": "db2ba9c313bc8b94e09d504dd861331fa5703c347e8773b49b9036390105d315",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -983,7 +987,7 @@
         {
           "name": "advanced-missing-eof_repair.pdf",
           "bytes": 1195,
-          "sha256": "5424d05bb1f3f4233c0f0cde072b220287918175cf0f96412c43e2d814582dac",
+          "sha256": "d6a1c0fe80e0563857cf30739cf8af5073618a9a12f68f5fbb211262a31c3a11",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1124,21 +1128,6 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 115,
-          "instances": 103,
-          "types": {
-            "FileInput": 2,
-            "NativeDialog": 4,
-            "Disclosure": 1,
-            "Dropdown": 2,
-            "Progress": 1,
-            "BasicButton": 45,
-            "TextInput": 3,
-            "FeatureCard": 41,
-            "NumberInput": 4
-          }
-        },
-        "result": {
           "controls": 116,
           "instances": 104,
           "types": {
@@ -1147,8 +1136,25 @@
             "Disclosure": 1,
             "Dropdown": 2,
             "Progress": 1,
+            "BasicButton": 45,
+            "TextInput": 3,
+            "Notification": 1,
+            "FeatureCard": 41,
+            "NumberInput": 4
+          }
+        },
+        "result": {
+          "controls": 117,
+          "instances": 105,
+          "types": {
+            "FileInput": 2,
+            "NativeDialog": 4,
+            "Disclosure": 1,
+            "Dropdown": 2,
+            "Progress": 1,
             "BasicButton": 46,
             "TextInput": 3,
+            "Notification": 1,
             "FeatureCard": 41,
             "NumberInput": 4
           }
@@ -1160,7 +1166,7 @@
         {
           "name": "advanced-source_redact-raster.pdf",
           "bytes": 6630,
-          "sha256": "98e4a8e956988a914f9a018797b0381d02623c3d09ab759f5138150088303da5",
+          "sha256": "c94873265101866218f306bdea123a746c7f68415bd23b5d6ff2f8ab632541e7",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1220,7 +1226,7 @@
         {
           "name": "advanced-source_compare.pdf",
           "bytes": 58932,
-          "sha256": "f9aeefdacc00cbde0a816d27d586b119e5e4041a9cd284dedde8cd45468a8b00",
+          "sha256": "3629e0f09aa3ccec1bc843344482428bd8c1655c337e5f6167f273bbb5974b07",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1441,8 +1447,8 @@
       "outputs": [
         {
           "name": "advanced-scan_ocr.pdf",
-          "bytes": 35746,
-          "sha256": "4ff504235301caf5ac267abacf7c5dd00be872a2e161629d985f9d9cf12d6bd9",
+          "bytes": 35747,
+          "sha256": "b090467f308d8c202ae0d363767fdb19e3c28d3dc8991f65fe2a56446e5c999a",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1481,8 +1487,8 @@
           }
         },
         "result": {
-          "controls": 100,
-          "instances": 98,
+          "controls": 101,
+          "instances": 99,
           "types": {
             "FileInput": 2,
             "NativeDialog": 4,
@@ -1491,6 +1497,7 @@
             "Progress": 1,
             "BasicButton": 46,
             "TextInput": 2,
+            "Notification": 1,
             "FeatureCard": 41
           }
         }
@@ -1501,7 +1508,7 @@
         {
           "name": "advanced-local_html.pdf",
           "bytes": 7257,
-          "sha256": "70d67ea230c8fb9eb70c2d36331c560e29a56fa824a0f164e90f39163dfcbba1",
+          "sha256": "b35b105425e68007bd82c0553d35bf069e307aea98a08e94673ac7667b138376",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -1521,8 +1528,8 @@
       "pass": true,
       "bricks": {
         "input": {
-          "controls": 192,
-          "instances": 182,
+          "controls": 193,
+          "instances": 183,
           "types": {
             "FileInput": 5,
             "NativeDialog": 6,
@@ -1531,6 +1538,7 @@
             "Progress": 4,
             "BasicButton": 114,
             "TextInput": 2,
+            "Notification": 1,
             "FeatureCard": 41,
             "Slider": 2,
             "Checkbox": 2,
@@ -1538,8 +1546,8 @@
           }
         },
         "result": {
-          "controls": 194,
-          "instances": 184,
+          "controls": 195,
+          "instances": 185,
           "types": {
             "FileInput": 5,
             "NativeDialog": 6,
@@ -1548,6 +1556,7 @@
             "Progress": 4,
             "BasicButton": 116,
             "TextInput": 2,
+            "Notification": 1,
             "FeatureCard": 41,
             "Slider": 2,
             "Checkbox": 2,
@@ -1561,7 +1570,7 @@
         {
           "name": "advanced-ocr_scan.pdf",
           "bytes": 42774,
-          "sha256": "0c12932260f694ea1e52ff0a57e9ff655b4398ddb6659454071b9fc91b221d7d",
+          "sha256": "b0d4cceb73ee6605e083f97fc5349b53be8f4d7225261c16b074560b8df7fe1f",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1624,7 +1633,7 @@
         {
           "name": "office-sample_docx-pdf.pdf",
           "bytes": 35052,
-          "sha256": "41153cac0fa69af09ce3c70c0a7e37bf3878864fc097fc8f6c2651b02313f761",
+          "sha256": "2ff5c608432ec88e17946583be2bf7f472fd0b26d8639f1f9dd9cc343b803f6d",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1692,7 +1701,7 @@
         {
           "name": "office-sample_xlsx-pdf.pdf",
           "bytes": 29883,
-          "sha256": "06cd31d5bb70fe5070f3fff2b581c358387044b6939158b2928d611030a5418c",
+          "sha256": "8e2af67781f907ab82bfd3b523f7ab33f0087253253e5dee7ad849d30e0e7fd7",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1759,8 +1768,8 @@
       "outputs": [
         {
           "name": "office-sample_pptx-pdf.pdf",
-          "bytes": 35278,
-          "sha256": "47292100865c70a0b89081470489874d9c14f96002fdf96c98c2630f9784c6e3",
+          "bytes": 35281,
+          "sha256": "a10ae8c7b8456760a6fb934b136802962d240560a156a92628efcb2c03ed351b",
           "verification": {
             "pages": 2,
             "sizes": [
@@ -1805,8 +1814,8 @@
           }
         },
         "result": {
-          "controls": 181,
-          "instances": 175,
+          "controls": 182,
+          "instances": 176,
           "types": {
             "FileInput": 5,
             "NativeDialog": 6,
@@ -1817,6 +1826,7 @@
             "TextInput": 3,
             "Slider": 2,
             "Checkbox": 2,
+            "Notification": 1,
             "FeatureCard": 41
           }
         }
@@ -1826,8 +1836,8 @@
       "outputs": [
         {
           "name": "reverse-office-source_pdf-docx.docx",
-          "bytes": 4545,
-          "sha256": "91e5c084eceea5a1d6b6cd7cd43ec427364b91dee5bf3707c835db5b52915486",
+          "bytes": 4544,
+          "sha256": "a5f9532287e2382eb9894604254a8098bd1e9c51a9c979593b857e92d50b8a03",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -1883,8 +1893,8 @@
       "outputs": [
         {
           "name": "reverse-office-source_pdf-xlsx.xlsx",
-          "bytes": 4766,
-          "sha256": "12a8eb6581022fe371461b0b04bcd4dd00a1b5f38b0306066e5aa8efab255321",
+          "bytes": 4753,
+          "sha256": "63ae7c938926fd7015596baaff47e81b306ed733b3bc37a3c8bbd8d0090b42fe",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -1941,7 +1951,7 @@
         {
           "name": "reverse-office-source_pdf-pptx.pptx",
           "bytes": 23658,
-          "sha256": "c32b6a09f779c361aa0ab74c294762a6d2947da2302253c5af1115cca5a9b2ce",
+          "sha256": "53f0d835d8fdee129bdde61a075c01fb25a55d10a94b73f5ec33669a44caa2d2",
           "verification": {
             "markers": [
               "R3 LAST PAGE",
@@ -1976,8 +1986,8 @@
           }
         },
         "result": {
-          "controls": 190,
-          "instances": 178,
+          "controls": 191,
+          "instances": 179,
           "types": {
             "FileInput": 5,
             "NativeDialog": 6,
@@ -1988,6 +1998,7 @@
             "TextInput": 3,
             "Slider": 2,
             "Checkbox": 2,
+            "Notification": 1,
             "FeatureCard": 41,
             "NumberInput": 4
           }
@@ -2189,7 +2200,7 @@
         {
           "name": "sample-three-pages_metadata.pdf",
           "bytes": 1652,
-          "sha256": "9153921bdcba8778f2ecabedacf6f6780e360d49d5fe6f4a7752f24801817597",
+          "sha256": "c0e3f227fb170f1b2a4477991a67d528250c82c57ca6f4db62208d2d206ba2b6",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2344,7 +2355,7 @@
         {
           "name": "sample-three-pages_attachments.pdf",
           "bytes": 3132,
-          "sha256": "0a8387cae745446a9946b6a6f1b700d32f281016065e618741f0b89028d7dce9",
+          "sha256": "4381fd3f04f43b5afc05df93f866d7440066b5f755a5cfb04bb7ae2dfe2fad5c",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2418,7 +2429,7 @@
         {
           "name": "sample-three-pages_layout.pdf",
           "bytes": 3435,
-          "sha256": "d3b05341848856837e5c8150c19431441ece6cc98faf2170358407927c0df67c",
+          "sha256": "624130c8007d6aaeaa94c5d80f4bf5174842130ca5a78cc07eb4296d72871e96",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -2554,7 +2565,7 @@
         {
           "name": "blank-page-fixture_blank-pages.pdf",
           "bytes": 1745,
-          "sha256": "1ed5c8aa8e4c5a908235c748f8db3c4a427f9a346450a0c5a1c4b240e87d1365",
+          "sha256": "e3b5cc81fe8d636b832dde77138bcfaaf5de99ce521115ee49d29b908966ac13",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2626,7 +2637,7 @@
         {
           "name": "sample-three-pages_pdfa.pdf",
           "bytes": 99424,
-          "sha256": "7d9ffdd06e1c24de8c6dfa3c430c8a9e9dc00a6f743c2b3ec5bff5c5083a4586",
+          "sha256": "c8ead47812a4d8835b4ce0625548236a89464c143d647289baa19c60111a70a0",
           "verification": {
             "pages": 3,
             "sizes": [
@@ -2814,7 +2825,7 @@
         {
           "name": "sample-three-pages_merge.pdf",
           "bytes": 2208,
-          "sha256": "e7483aebddc9d9f99de30f76adc4edb2e825febe1646505d906eaf4caa0c8054",
+          "sha256": "324a4971cded0dfa9609595a2c131831dcc47ab08975ca04ec32ddb6d237e6ca",
           "verification": {
             "pages": 5,
             "sizes": [
@@ -2905,8 +2916,8 @@
           }
         },
         "result": {
-          "controls": 174,
-          "instances": 172,
+          "controls": 175,
+          "instances": 173,
           "types": {
             "FileInput": 5,
             "NativeDialog": 6,
@@ -2917,6 +2928,7 @@
             "TextInput": 2,
             "Slider": 2,
             "Checkbox": 2,
+            "Notification": 1,
             "FeatureCard": 41
           }
         }
@@ -2925,7 +2937,7 @@
         {
           "name": "advanced-local_html.pdf",
           "bytes": 7257,
-          "sha256": "6cdd6a76933f837a5319cf927107979b41812b782d9b26bb3ac87771b36aa7df",
+          "sha256": "fd0263cb70464c87b8452cd5ff0fbaa6d3f4d51de14036b7570bed506cea7966",
           "verification": {
             "pages": 1,
             "sizes": [
@@ -2959,12 +2971,12 @@
       "lib/",
       "knowledge/"
     ],
-    "count": 1350,
-    "sha256": "58328a8f82f4ac26673a12ef3b4166f3dddecdbf400ee9d276a7c6d1e0c378da"
+    "count": 1352,
+    "sha256": "26f994a9adc6471be99847043c986b04892ff87c75efeb864c633f82676b065e"
   },
   "browser": {
     "channel": "chrome",
     "version": "159.0.8154.108"
   },
-  "finished": "2026-12-27T06:35:55.698Z"
+  "finished": "2026-12-29T09:22:49.544Z"
 }

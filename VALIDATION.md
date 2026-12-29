@@ -14,6 +14,7 @@
 - `npm run test:excel` 的 15 項檢查通過，包含 20,000 個隨機數值的往返比對。
 - 網站上的 PDF 工具共用一個固定的 PDF.js worker。原本關閉一份文件時會連 worker 一起關，緊接著開啟的下一份會被誤報為無效的 PDF。`node tests/pdf-worker.mjs` 檢查關閉途中開檔、同時開兩份、取消與損壞檔案之後再開檔。
 - 15 份樣本的 PDF 轉 Word 與 PDF 轉 PowerPoint 結果，除文件屬性外逐位元組不變。
+- 在 Windows 以 Microsoft Excel 與 Word 開啟六份合成報表的轉換結果，都不需修復。儲存格文字、數值、對齊、框線、合計與日期篩選和原檔一致，Word 的表頭自成一列，金額不折行。靠左又沒有框線的標題，在 PDF 看不出原本的合併範圍，因此不合併。
 - 欄位由位置推算。相鄰兩欄幾乎相連又沒有其他列可對照時，仍可能併成一格。
 
 ## v1.32.2 本機資源與問答 / Local resources and document Q&A
