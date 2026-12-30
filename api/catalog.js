@@ -24,7 +24,7 @@ const metadata = {
   'page-numbers': ['Add page numbers', 'Add page numbers; {page} and {total} are available in the format string, and {page:6} / {total:6} zero-pad to that many digits for Bates numbering.'],
   encrypt: ['Encrypt PDF', 'Protect a PDF with an AES-256 opening password and optional print/change/copy permissions; passwords remain in memory. Permissions are advisory: they depend on the reader honoring them.'],
   decrypt: ['Decrypt PDF', 'Remove PDF encryption using the supplied original password.'],
-  compress: ['Raster PDF compression', 'Rebuild rendered pages as JPEG images; text layers, forms and vector objects are lost.'],
+  compress: ['Compress PDF', 'Recompress images and keep text, forms, links and vectors. The original is returned when nothing gets smaller. Set compressMode to raster to rebuild pages as JPEG images, which loses them.'],
   crop: ['Crop PDF view', 'Change displayed crop margins in PDF points; this does not erase hidden page content.'],
   edit: ['Overlay PDF content', 'Place text, an image or a rectangle at a displayed-page percentage position.'],
   sign: ['Place signature image', 'Place a supplied signature image; this is a visual signature, not a certificate signature.'],

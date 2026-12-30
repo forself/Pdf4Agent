@@ -29,7 +29,7 @@ const office = () => {
  ];
 };
 export const additionalSchemas={
- compress:[ch('scale','scale',[['1','dpi72'],['1.5','dpi108'],['2','dpi144']],'1.5'),ch('quality','quality',[['0.5','q50'],['0.75','q75'],['0.9','q90']],'0.75'),h('compressHelp')],
+ compress:[ch('compressMode','compressMode',[['text','compressText'],['raster','compressRaster']],'text'),ch('scale','scale',[['1','dpi72'],['1.5','dpi108'],['2','dpi144']],'1.5'),ch('quality','quality',[['0.5','q50'],['0.75','q75'],['0.9','q90']],'0.75'),h('compressHelp')],
  crop:[range(),n('left','left',20,0,2000),n('right','right',20,0,2000),n('top','top',20,0,2000),n('bottom','bottom',20,0,2000),h('cropHelp')],
  edit:[range(),ch('kind','kind',[['text','text'],['image','image'],['rectangle','rectangle']],'text'),tx('text','text',{value:'PDF',maxLength:1000,visibleWhen:{kind:'text'},required:true}),n('fontSize','fontSize',20,4,200),tx('color','color',{value:'#184e77',maxLength:7}),{...image('editImage','image'),visibleWhen:{kind:'image'}},...box(),h('editHelp')],
  sign:[range(),image('signatureImage','signatureImage'),...box(),h('signHelp')],

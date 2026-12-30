@@ -28,7 +28,8 @@
       redactImagePages: '第 {pages} 頁無法在內容層處理，已改為影像重建；這些頁面的文字無法再搜尋。', redactResidual: '內嵌字型仍保留被移除字元的字形與字元對應，其餘文字的位置也可能透露被移除內容的長度。',
       redactEdge: '有 {count} 個只碰到框邊的字元被保留；若要一併移除，請把框放大。', redactElsewhere: '被移除的文字仍出現在框外：第 {pages} 頁。',
       redactImageColors: '部分被遮住的圖片已重新編碼為 RGB，顏色可能與原圖略有差異。', redactRemoved: '為安全起見已移除：{items}。',
-      threshold: '像素通道門檻：{threshold}/255；以目前呈現結果比較，非語意比較。'
+      threshold: '像素通道門檻：{threshold}/255；以目前呈現結果比較，非語意比較。',
+      compressMode: '不支援的壓縮方式。', compressImage: '正在壓縮第 {current} / {total} 張圖片…', compressKept: '沒有可再縮小的內容，已保留原檔。若要更小，可降低解析度或品質，或改用整頁轉成圖片。', compressDone: '{before} KB → {after} KB。重新壓縮 {count} / {total} 張圖片，文字、向量與連結保留。'
     },
     en: {
       cancelled: 'Processing cancelled.', invalidBytes: 'Invalid file data.', noLibrary: 'The offline PDF library has not loaded.',
@@ -49,7 +50,8 @@
       redactImagePages: 'Pages {pages} could not be redacted at the content level and were rebuilt as images. Their text is no longer searchable.', redactResidual: 'Embedded fonts still contain the shapes and character mappings of removed characters, and the positions of the remaining text can hint at the length of what was removed.',
       redactEdge: '{count} characters that only touch a box edge were kept. Enlarge the box to remove them.', redactElsewhere: 'Removed text still appears outside the boxes on pages {pages}.',
       redactImageColors: 'Partly covered images were re-encoded as RGB. Colors may differ slightly from the original.', redactRemoved: 'Removed for safety: {items}.',
-      threshold: 'Channel threshold: {threshold}/255; compares rendered appearance, not meaning.'
+      threshold: 'Channel threshold: {threshold}/255; compares rendered appearance, not meaning.',
+      compressMode: 'Unsupported compression mode.', compressImage: 'Compressing image {current} / {total}…', compressKept: 'Nothing could be made smaller, so the original file was kept. Lower the resolution or quality, or turn pages into images.', compressDone: '{before} KB → {after} KB. Recompressed {count} of {total} images; text, vectors and links are kept.'
     },
     ja: {
       cancelled: '処理をキャンセルしました。', invalidBytes: 'ファイルデータが無効です。', noLibrary: 'オフライン PDF ライブラリが読み込まれていません。',
@@ -70,7 +72,8 @@
       redactImagePages: '{pages} ページはコンテンツ単位で処理できず、画像として再構築しました。これらのページの文字は検索できません。', redactResidual: '埋め込みフォントには削除した文字の字形と文字対応が残り、残りの文字の位置から削除内容の長さが推測される可能性があります。',
       redactEdge: '枠の端に触れているだけの {count} 文字は残しました。削除するには枠を広げてください。', redactElsewhere: '削除した文字が枠の外にも残っています：{pages} ページ。',
       redactImageColors: '一部が覆われた画像は RGB で再エンコードしました。色が元の画像とわずかに異なる場合があります。', redactRemoved: '安全のため削除しました：{items}。',
-      threshold: 'チャンネルしきい値：{threshold}/255。描画結果の比較であり、意味の比較ではありません。'
+      threshold: 'チャンネルしきい値：{threshold}/255。描画結果の比較であり、意味の比較ではありません。',
+      compressMode: '未対応の圧縮方法です。', compressImage: '画像 {current} / {total} を圧縮中…', compressKept: 'これ以上小さくできないため、元のファイルを返しました。解像度か品質を下げるか、ページ全体の画像化をお試しください。', compressDone: '{before} KB → {after} KB。画像 {total} 点中 {count} 点を再圧縮しました。文字、ベクトル、リンクは残ります。'
     }
   };
   // Document-level tools (metadata, sanitize, bookmarks, attachments, layout, size, blank pages, PDF/A).
@@ -1884,6 +1887,120 @@
     return [{ ...result(options, files[0].name, 'pdfa', data), warnings: [t('pdfaSelfOnly')], report: { conformance: 'PDF/A-2b', fixes: Array.from(new Set(fixes)), selfCheck: 'passed', formalValidation: 'not run (veraPDF)' } }];
   }
 
+  // ---- Compression that keeps the text (tool "compress") ----
+  // Only pictures change: each is redrawn alone at the resolution its largest
+  // placement needs and stored as JPEG when that is clearly smaller. Text, vector
+  // art, links and forms stay as they are. Anything uncertain is left untouched.
+  function placedPictures(doc, t, signal) {
+    const P = global.PDFLib, name = P.PDFName.of, context = doc.context, sizes = new Map(), blocked = new Set();
+    const pictures = resources => {
+      const xobjects = resources?.lookup(name('XObject'));
+      return xobjects instanceof P.PDFDict ? xobjects : null;
+    };
+    const block = (resources, depth = 0) => {
+      for (const [, ref] of pictures(resources)?.entries() || []) {
+        const object = context.lookup(ref);
+        if (!(object instanceof P.PDFRawStream) || blocked.has(ref)) continue;
+        blocked.add(ref);
+        const own = object.dict.lookup(name('Resources')); if (own instanceof P.PDFDict && depth < 8) block(own, depth + 1);
+      }
+    };
+    const walk = (code, resources, start, unit, depth) => {
+      let ctm = start; const stack = [], xobjects = pictures(resources);
+      for (const { op, args } of tokenize(code)) {
+        if (op === 'q') stack.push(ctm);
+        else if (op === 'Q') { if (stack.length) ctm = stack.pop(); }
+        else if (op === 'cm') { if (args.length !== 6 || args.some(arg => arg.type !== 'num')) unsupported('cm operands'); ctm = mul(args.map(arg => arg.v), ctm); }
+        else if (op === 'Do') {
+          const ref = xobjects?.get(name(nameOf(args[0]) || '')), object = ref && context.lookup(ref);
+          if (!(object instanceof P.PDFRawStream) || !(ref instanceof P.PDFRef)) continue;
+          const subtype = object.dict.lookup(name('Subtype'))?.toString();
+          if (subtype === '/Image') {
+            const width = Math.hypot(ctm[0], ctm[1]) * unit, height = Math.hypot(ctm[2], ctm[3]) * unit, last = sizes.get(ref);
+            sizes.set(ref, { width: Math.max(width, last?.width || 0), height: Math.max(height, last?.height || 0) });
+          } else if (subtype === '/Form') {
+            if (depth > 7) unsupported('nested form objects');
+            const matrix = object.dict.lookup(name('Matrix'))?.asArray?.().map(value => context.lookup(value).asNumber());
+            walk(P.decodePDFRawStream(object).decode(), object.dict.lookup(name('Resources')) || resources, mul(matrix || IDENTITY, ctm), unit, depth + 1);
+          }
+        }
+      }
+    };
+    for (const page of doc.getPages()) {
+      cancelled(signal, t);
+      try { walk(contentBytes(page), page.node.Resources(), IDENTITY, page.node.lookup(name('UserUnit'))?.asNumber?.() || 1, 0); }
+      catch (_) { block(page.node.Resources()); }
+    }
+    for (const ref of blocked) sizes.delete(ref);
+    return sizes;
+  }
+  /** One image object drawn alone, without its transparency. */
+  async function drawnPicture(stream, width, height, signal, t) {
+    const P = global.PDFLib, name = P.PDFName.of, single = await P.PDFDocument.create(), page = single.addPage([width, height]);
+    const dict = stream.dict.clone(stream.dict.context);
+    for (const key of ['SMask', 'Mask', 'Metadata', 'OC', 'Alternates', 'StructParent', 'StructParents', 'OPI']) dict.delete(name(key));
+    const copy = P.PDFObjectCopier.for(stream.dict.context, single.context).copy(P.PDFRawStream.of(dict, stream.contents));
+    page.node.setXObject(name('Picture'), single.context.register(copy));
+    page.node.set(name('Contents'), single.context.register(single.context.flateStream(`${width} 0 0 ${height} 0 0 cm /Picture Do`)));
+    const source = await renderDocument(await single.save(), signal, t);
+    try { return (await renderPage(source, 0, 1, signal, t)).canvas; } finally { await source.destroy(); }
+  }
+  async function shrinkPicture(doc, ref, placed, dpi, quality, signal, t) {
+    const P = global.PDFLib, name = P.PDFName.of, stream = doc.context.lookup(ref), { dict } = stream;
+    const number = (source, key) => source.lookup(name(key))?.asNumber?.();
+    const width = number(dict, 'Width'), height = number(dict, 'Height'), mask = dict.lookup(name('SMask'));
+    // Stencils, two-level scans and colour-key masks need exact pixels.
+    if (!width || !height || number(dict, 'BitsPerComponent') === 1 || dict.lookup(name('ImageMask')) === P.PDFBool.True ||
+      dict.lookup(name('Mask')) instanceof P.PDFArray || number(dict, 'SMaskInData') || mask && (!(mask instanceof P.PDFRawStream) || mask.dict.has(name('Matte')))) return 0;
+    const fit = (w, h) => {
+      let share = Math.min(1, Math.max(placed.width / 72 * dpi / w, placed.height / 72 * dpi / h)); if (share > .9) share = 1;
+      share = Math.min(share, Math.sqrt(MAX_PAGE_PIXELS / 1.01 / (w * h)), 16000 / w, 16000 / h);
+      return [Math.max(1, Math.round(w * share)), Math.max(1, Math.round(h * share))];
+    };
+    const [newWidth, newHeight] = fit(width, height), canvas = await drawnPicture(stream, newWidth, newHeight, signal, t);
+    let data; try { data = await canvasBytes(canvas, 'image/jpeg', quality, t); } finally { canvas.width = canvas.height = 0; }
+    let saved = 0, maskRef = dict.get(name('SMask'));
+    if (mask && number(mask.dict, 'BitsPerComponent') === 8 && !mask.dict.has(name('Decode'))) {
+      const [w, h] = fit(number(mask.dict, 'Width'), number(mask.dict, 'Height')), drawn = await drawnPicture(mask, w, h, signal, t);
+      const pixels = drawn.getContext('2d').getImageData(0, 0, w, h).data; drawn.width = drawn.height = 0;
+      const alpha = new Uint8Array(w * h); for (let i = 0; i < alpha.length; i++) alpha[i] = pixels[i * 4];
+      const smaller = doc.context.flateStream(alpha, { Type: 'XObject', Subtype: 'Image', Width: w, Height: h, ColorSpace: 'DeviceGray', BitsPerComponent: 8 });
+      if (smaller.contents.length < mask.contents.length * .9) { saved += mask.contents.length - smaller.contents.length; maskRef = smaller; }
+    }
+    if (data.length + stream.contents.length * .1 > stream.contents.length) return 0;
+    const next = doc.context.stream(data, { Type: 'XObject', Subtype: 'Image', Width: newWidth, Height: newHeight, ColorSpace: 'DeviceRGB', BitsPerComponent: 8, Filter: 'DCTDecode' });
+    for (const key of ['Mask', 'OC', 'Intent', 'Interpolate', 'StructParent']) if (dict.has(name(key))) next.dict.set(name(key), dict.get(name(key)));
+    if (maskRef) next.dict.set(name('SMask'), maskRef instanceof P.PDFRawStream ? doc.context.register(maskRef) : maskRef);
+    doc.context.assign(ref, next);
+    return saved + stream.contents.length - data.length;
+  }
+  async function compress(context) {
+    const mode = context.options.compressMode || 'text'; ensure(['text', 'raster'].includes(mode), context.t('compressMode'));
+    if (mode === 'raster') return rasterize(context);
+    const { options, files, t, signal } = context, P = global.PDFLib;
+    const scale = finite(options.scale, 1.5, .25, 4, 'scale', t), quality = finite(options.quality, .75, .1, 1, 'quality', t);
+    const input = bytes(files[0].bytes, t), doc = await loadPDF(input, t), pictures = Array.from(placedPictures(doc, t, signal));
+    let changed = 0, done = 0;
+    for (const [ref, placed] of pictures) {
+      cancelled(signal, t);
+      try { if (await shrinkPicture(doc, ref, placed, scale * 72, quality, signal, t)) changed++; }
+      catch (error) { cancelled(signal, t); /* An image that cannot be redrawn stays as it is. */ }
+      if (context.onProgress) context.onProgress({ current: ++done, total: pictures.length, message: t('compressImage', { current: done, total: pictures.length }) });
+      await yieldPage(signal, t);
+    }
+    for (const [ref, object] of doc.context.enumerateIndirectObjects()) {
+      if (object instanceof P.PDFRawStream && !object.dict.has(P.PDFName.of('Filter')) && object.contents.length > 128 && object.dict.lookup(P.PDFName.of('Type'))?.toString() !== '/Metadata') {
+        const packed = doc.context.flateStream(object.contents); for (const [key, value] of object.dict.entries()) if (key.toString() !== '/Length') packed.dict.set(key, value);
+        doc.context.assign(ref, packed);
+      }
+    }
+    collectGarbage(doc);
+    const saved = await doc.save({ updateFieldAppearances: false }); cancelled(signal, t);
+    const keptOriginal = saved.length >= input.length, data = keptOriginal ? input.slice() : saved, size = value => (value / 1024).toFixed(1);
+    const warnings = [keptOriginal ? t('compressKept') : t('compressDone', { before: size(input.length), after: size(data.length), count: changed, total: pictures.length })];
+    return [{ ...result(options, files[0].name, 'compressed', data), warnings, report: { originalBytes: input.length, outputBytes: data.length, images: pictures.length, recompressedImages: keptOriginal ? 0 : changed, keptOriginal } }];
+  }
+
   async function process({ tool, files = [], options = {}, onProgress, signal } = {}) {
     const t = translator(options); cancelled(signal, t);
     ensure(global.PDFLib, t('noLibrary'));
@@ -1893,7 +2010,7 @@
     if (onProgress) onProgress({ current: 0, total: 1, message: t('preparing') });
     let outputs;
     if (tool === 'crop') outputs = await crop(context);
-    else if (tool === 'compress') outputs = await rasterize(context);
+    else if (tool === 'compress') outputs = await compress(context);
     else if (tool === 'edit') outputs = await edit(context);
     else if (tool === 'sign') outputs = await edit(context, true);
     else if (tool === 'redact') outputs = await redact(context);

@@ -65,7 +65,7 @@ const scenarios = [
   ['page-numbers',simple,{start:7,format:'P{page}/{total}',position:'bottom-right'}],
   ['encrypt',simple,{password,confirmPassword:password}], ['decrypt','password-fixture.pdf',{password}],
   ['crop',advanced,{left:30,right:50,top:60,bottom:40}],
-  ['compress',advanced,{scale:1,quality:'0.5'}], ['repair','advanced-missing-eof.pdf'],
+  ['compress',advanced,{compressMode:'raster',scale:1,quality:'0.5'}], ['repair','advanced-missing-eof.pdf'],
   ['edit',advanced,{text:'EDIT 文字 2026',x:10,y:40,width:60,height:15}],
   ['sign',advanced,{signatureImage:'advanced-signature.png',x:10,y:40,width:60,height:20}],
   ['redact-raster',advanced,{x:10,y:18,width:60,height:12,scale:1}],

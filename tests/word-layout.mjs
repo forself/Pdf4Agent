@@ -340,6 +340,13 @@ await check('forms: blanks, small boxes, framed words and thick double borders',
   assert.match(text, /Applicant:\s?_{8,}\s?\(signature\)/); assert.ok(!/_\s?I agree/.test(text), 'a tick box is no blank');
   assert.match(xml, /<w:bdr [^>]*\/>.*?Form A/s); assert.equal(tables.length, 1); assert.equal(text.split('Registration').length, 2, 'stored once');
 });
+await check('rules close under aligned columns make a table, blanks and underlines stay', async () => {
+  const rows = [['SKU', 'Product', '6,310'], ['P928', 'Paper A4', '4,128'], ['P288', 'Whiteboard', '6,549'], ['P465', 'Desk lamp', '3,812']];
+  const table = await convert(await pdf(({page}) => { const p = page(); rows.forEach((row, index) => { const y = 100 + index * 15; p.text(row[0], 74, y, {size: 10}); p.text(row[1], 160, y, {size: 10}); p.right(row[2], 330, y, {size: 10}); p.line(72, y + 3, 338, y + 3); }); }));
+  assert.equal(table.tables.length, 1); assert.ok(!table.text.includes('_')); assert.equal(attributes(table.tables[0], 'w:tr').length, 4); assert.equal(attributes(table.xml, 'w:u').length, 0);
+  const form = await convert(await pdf(({page}) => { const p = page(); for (const y of [100, 124]) { p.text('Name:', 72, y); p.line(110, y + 2, 230, y + 2); p.text('Phone:', 250, y); p.line(290, y + 2, 410, y + 2); } p.text('Signed in full', 72, 160); p.line(72, 162, 142, 162); }));
+  assert.equal(form.text.match(/_{8,}/g)?.length, 4); assert.ok(attributes(form.xml, 'w:u').length >= 1);
+});
 await check('a new page starts where the source starts one', async () => {
   const {xml, filled} = await convert(await pdf(({page}) => { for (const name of ['One', 'Two', 'Three']) { const p = page(); p.text('Part ' + name, 72, 90, {size: 18, font: 'bold'}); for (let row = 0; row < 4; row++) p.text('Short entry ' + (row + 1), 72, 130 + row * 24); } }));
   assert.equal(attributes(xml, 'w:pageBreakBefore').length, 2);

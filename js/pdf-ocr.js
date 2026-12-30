@@ -138,6 +138,33 @@
   function outputName(options, file) {
     return (String(options.outputName || String(file.name || 'document').replace(/\.pdf$/i, '') + '_OCR').replace(/\.pdf$/i, '').replace(/[<>:"/\\|?*\x00-\x1f]/g, '_').replace(/^\.+/, '').slice(0, 120) || 'document_OCR') + '.pdf';
   }
+  // Map the oriented, bottom-left OCR overlay back into the copied page's
+  // original PDF coordinate system, including rotation, crop origin and UserUnit.
+  function overlayMatrix(view) {
+    const [a, b, c, d, e, f] = view.transform, det = b * c - a * d, y = view.height - f;
+    return [-d / det, b / det, -c / det, a / det, (c * y + d * e) / det, (-b * e - a * y) / det];
+  }
+
+  // Tesseract returns a page picture with invisible words over it. Move the
+  // words alone onto the source page, which keeps its own picture.
+  function moveWords(page, ocrPage, view, state) {
+    const P = global.PDFLib, context = page.doc.context, stream = ocrPage.node.Contents();
+    const code = Array.from(P.decodePDFRawStream(stream).decode(), byte => String.fromCharCode(byte)).join('');
+    const from = code.indexOf('BT'); if (from < 0) return;
+    // Every page carries the same glyphless font, so one copy is enough.
+    const fonts = ocrPage.node.Resources().lookup(P.PDFName.of('Font'), P.PDFDict).entries(), [key, font] = fonts[0];
+    if (fonts.length !== 1 || !/^BT\s+3 Tr\b/.test(code.slice(from))) throw new Error('Unexpected OCR page');
+    state.font ||= P.PDFObjectCopier.for(ocrPage.doc.context, context).copy(font);
+    const own = page.node.newFontDictionary('OCR', state.font);
+    const words = code.slice(from).replaceAll(key.asString() + ' ', own.asString() + ' ');
+    const [a, b, c, d, e, f] = overlayMatrix(view), sx = view.width / ocrPage.getWidth(), sy = view.height / ocrPage.getHeight();
+    const matrix = [a * sx, b * sx, c * sy, d * sy, e, f].map(value => Number(value.toFixed(6)));
+    page.node.normalize();
+    const [push, pop] = [P.pushGraphicsState(), P.popGraphicsState()].map(operator => context.register(context.contentStream([operator])));
+    page.node.wrapContentStreams(push, pop);
+    page.node.addContentStream(context.register(context.flateStream('q ' + matrix.join(' ') + ' cm\n' + words + 'Q\n')));
+  }
+
   async function process({ tool = 'ocr', files = [], options = {}, signal, onProgress } = {}) {
     const t = translator(options.locale), language = options.language || 'eng', layout = options.layout || 'auto';
     if (tool !== 'ocr' || files.length !== 1) throw new Error(t('file'));
@@ -209,7 +236,10 @@
         progress(0.12 + 0.85 * (pageIndex + value) / pageCount, t('page', {current:pageIndex + 1, total:pageCount}));
       }});
       const merged = await global.PDFLib.PDFDocument.create();
-      const ocrTextPages = [];
+      const ocrTextPages = [], shared = {};
+      // Files that pdf-lib cannot reopen, such as those with owner restrictions, keep the picture route.
+      const original = await global.PDFLib.PDFDocument.load(files[0].bytes).catch(() => null);
+      const reusable = original?.getPageCount() === pageCount;
       for (pageIndex = 0; pageIndex < pageCount; pageIndex++) {
         check(signal, t); progress(0.12 + 0.85 * pageIndex / pageCount, t('page', { current: pageIndex + 1, total: pageCount }));
         const page = await document.getPage(pageIndex + 1), viewport = page.getViewport({ scale });
@@ -221,8 +251,16 @@
         if (!recognized.pdf?.length) throw new Error(t('failed'));
         ocrTextPages.push(recognized.text ?? '');
         const ocrPDF = await global.PDFLib.PDFDocument.load(recognized.pdf);
-        const [ocrPage] = await merged.copyPages(ocrPDF, [0]);
-        const size = dimensions[pageIndex]; ocrPage.scale(size.width / ocrPage.getWidth(), size.height / ocrPage.getHeight()); merged.addPage(ocrPage);
+        const [content, annotations] = await Promise.all([page.getTextContent(), page.getAnnotations()]);
+        if (reusable && !content.items.some(item => item.str?.trim()) && !annotations.length) {
+          // Preserve the original scan, including its native resolution and compression.
+          const [copy] = await merged.copyPages(original, [pageIndex]);
+          merged.addPage(copy); moveWords(copy, ocrPDF.getPage(0), page.getViewport({ scale: 1 }), shared);
+        } else {
+          // Flatten prior text layers and annotations so text extraction matches the preview.
+          const [ocrPage] = await merged.copyPages(ocrPDF, [0]);
+          const size = dimensions[pageIndex]; ocrPage.scale(size.width / ocrPage.getWidth(), size.height / ocrPage.getHeight()); merged.addPage(ocrPage);
+        }
         canvas.width = canvas.height = 1; canvas = null; page.cleanup();
       }
       check(signal, t); merged.setCreator('Offline PDF Toolbox / Tesseract.js'); merged.setProducer('pdf-lib / Tesseract');

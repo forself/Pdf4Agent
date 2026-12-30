@@ -126,6 +126,16 @@ await check('a ruled table keeps merged cells, shading, borders and codes', asyn
   assert.equal(result.cells.A3.value, null); assert.equal(result.cells.E4.value, 990); assert.equal(result.cells.B4.format, '#,##0', 'one format in a column');
   assert.equal(result.cells.B1.shade, 'FFE699'); assert.match(result.cells.C1.edges, /<right style=/, 'the frame runs round the merged block'); assert.doesNotMatch(result.xml, /<f>/);
 });
+await check('rules close under the text divide rows and are no underlines', async () => {
+  const rows = [['SKU', 'Product', 'Q1', 'Change'], ['P413', 'USB hub', '6,310', '-2.6%'], ['P928', 'Paper A4', '4,128', '12.2%'], ['P288', 'Whiteboard', '6,549', '16.5%'], ['P465', 'Desk lamp', '3,812', '-1.1%']];
+  for (const gap of [1.5, 3, 5]) {
+    const result = await sheet(({line, left, right}) => rows.forEach((row, index) => {
+      const y = 100 + index * 15;
+      left(row[0], 62, y); left(row[1], 130, y); right(row[2], 300, y); right(row[3], 380, y); line(60, y + gap, 388, y + gap);
+    }));
+    assert.deepEqual(result.table, rows, 'rule ' + gap + ' pt under the baseline');
+  }
+});
 await check('tables side by side stay side by side', async () => {
   const result = await sheet(({grid, left, right}) => {
     grid([50, 130, 200], [100, 118, 136, 154]); grid([280, 360, 430], [100, 118, 136, 154]);

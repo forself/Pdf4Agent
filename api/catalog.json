@@ -7012,8 +7012,8 @@
     },
     {
       "id": "compress",
-      "title": "Raster PDF compression",
-      "description": "Rebuild rendered pages as JPEG images; text layers, forms and vector objects are lost.",
+      "title": "Compress PDF",
+      "description": "Recompress images and keep text, forms, links and vectors. The original is returned when nothing gets smaller. Set compressMode to raster to rebuild pages as JPEG images, which loses them.",
       "engine": "advanced",
       "requires": [
         "core"
@@ -7034,6 +7034,16 @@
         "type": "object",
         "additionalProperties": false,
         "properties": {
+          "compressMode": {
+            "title": "compressMode",
+            "x-ui-label-key": "advanced.compressMode",
+            "type": "string",
+            "enum": [
+              "text",
+              "raster"
+            ],
+            "default": "text"
+          },
           "scale": {
             "title": "scale",
             "x-ui-label-key": "advanced.scale",
@@ -7098,6 +7108,16 @@
             "type": "object",
             "additionalProperties": false,
             "properties": {
+              "compressMode": {
+                "title": "compressMode",
+                "x-ui-label-key": "advanced.compressMode",
+                "type": "string",
+                "enum": [
+                  "text",
+                  "raster"
+                ],
+                "default": "text"
+              },
               "scale": {
                 "title": "scale",
                 "x-ui-label-key": "advanced.scale",

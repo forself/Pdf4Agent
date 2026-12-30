@@ -748,6 +748,30 @@ function alignedTable(rows, { rules = [], relaxed = false, edge = 0, sheet = fal
   const table = { kind: 'table', x: xs[0], y: ys[0], width: xs.at(-1) - xs[0], height: ys.at(-1) - ys[0], xs, ys, cells: output, ruled: false, items: lastParts.flatMap((part) => part.items) };
   return table;
 }
+/** Rules drawn close under the text are underlines or blanks, unless rules of one
+ * length sit under lines whose words stand in the same columns. */
+function rowRules(horizontal, items) {
+  const found = new Set(),
+    groups = [];
+  for (const rule of horizontal) {
+    if (rule.x1 - rule.x0 < 60) continue;
+    const row = items.filter((item) => item.text.trim() && rule.y > item.base - item.fontSize * 0.05 && rule.y < item.base + item.fontSize * 0.42 && right(item) > rule.x0 && item.x < rule.x1).sort((a, b) => a.x - b.x),
+      parts = [];
+    for (const item of row) {
+      const last = parts.at(-1);
+      if (last && item.x - last.end < item.fontSize * 0.8) last.end = Math.max(last.end, right(item));
+      else parts.push({ x: item.x, end: right(item) });
+    }
+    if (parts.length < 2) continue;
+    const group = groups.find((entry) => Math.abs(entry[0].rule.x0 - rule.x0) < 3 && Math.abs(entry[0].rule.x1 - rule.x1) < 3);
+    if (group) group.push({ rule, parts });
+    else groups.push([{ rule, parts }]);
+  }
+  const aligned = (one, two) => one.parts.filter((part) => two.parts.some((other) => Math.abs(part.x - other.x) < 2 || Math.abs(part.end - other.end) < 2 || Math.abs(part.x + part.end - other.x - other.end) < 4)).length;
+  for (const group of groups)
+    for (const entry of group) if (group.some((other) => other !== entry && aligned(entry, other) >= 2)) found.add(entry.rule);
+  return found;
+}
 /** Three-line and row-ruled tables: equal horizontal rules, no verticals. */
 function bandTables(state, lines, sheet) {
   const groups = [],
@@ -956,8 +980,10 @@ function analysePage(page, context) {
   // Underlines and strike-throughs sit at a fixed height of a text line.
   const everything = [...state.items, ...tables.flatMap((table) => table.cells.flatMap((cell) => cell.items))];
   const marks = [];
+  // Rules of one length under lines of aligned columns divide the rows of a table.
+  const dividers = rowRules(state.horizontal, state.items);
   for (const rule of [...state.horizontal]) {
-    if (rule.width > 2.5) continue;
+    if (rule.width > 2.5 || dividers.has(rule)) continue;
     const hit = everything.filter((item) => rule.y > item.base - item.fontSize * 0.42 && rule.y < item.base + item.fontSize * 0.28 && Math.min(right(item), rule.x1) - Math.max(item.x, rule.x0) > item.fontSize * 0.3);
     if (!hit.length) continue;
     const from = Math.min(...hit.map((item) => item.x)),
@@ -971,7 +997,7 @@ function analysePage(page, context) {
   // A rule beside words on their baseline is a blank to fill in.
   const blanks = [];
   for (const rule of state.horizontal) {
-    if (rule.width > 1.5 || rule.x1 - rule.x0 < 8) continue;
+    if (rule.width > 1.5 || rule.x1 - rule.x0 < 8 || dividers.has(rule)) continue;
     // The foot of a small box is part of the box.
     if ([rule.x0, rule.x1].every((x) => state.vertical.some((side) => Math.abs(side.x - x) < 1.5 && side.y0 < rule.y - 2 && side.y1 > rule.y - 1.5))) continue;
     const cell = tables.flatMap((table) => table.cells.filter((entry) => (rule.x0 + rule.x1) / 2 > table.xs[entry.column] && (rule.x0 + rule.x1) / 2 < table.xs[entry.column + entry.columnSpan] && rule.y > table.ys[entry.row] && rule.y < table.ys[entry.row + entry.rowSpan]))[0],

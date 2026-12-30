@@ -60,7 +60,7 @@
     assert((await textOf(await doc.save())).every(text => text.includes('SECRET ALPHA')), 'crop must not claim to erase original content');
   });
   await test('compress: real JPEG reconstruction, flattened rotation, no text layer', async () => {
-    const output = await run('compress', source, { scale: .75, quality: .45 });
+    const output = await run('compress', source, { compressMode: 'raster', scale: .75, quality: .45 });
     const doc = await P.PDFDocument.load(output.bytes);
     assert(doc.getPageCount() === 4, 'page count');
     assert(doc.getPage(1).getWidth() === 360 && doc.getPage(1).getHeight() === 280 && doc.getPage(1).getRotation().angle === 0, 'displayed rotated dimensions preserved');
