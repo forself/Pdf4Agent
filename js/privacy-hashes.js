@@ -90,7 +90,7 @@
     ["js/office-export-values.js",6580,"28eb34ec4ff1829a3466703c0002a8b9982dc19b590185ec6961e95a87782ac4"],
     ["js/office-export-writers.js",44727,"00544a13d3f9c7e337e9a69c954fe43bad9a99260bdbef7d10ea0c15b0af488c"],
     ["js/office-full.js",10178,"028bba5bbbed114e878833207943528aeafbf5dcedaeed60bb84e2510ab55d67"],
-    ["js/office-lite.js",73972,"294592c7af39c3d33e94891a09c686b96caeee887b639a52779e531cf4e4c15d"],
+    ["js/office-lite.js",90078,"0944fdd462304377cfc98f561930725795e2b3e7fac125a5f87d85d9ed9e8b8b"],
     ["js/office-word-graphics.js",36994,"1c45c4d234f577f7407649e93ac027355b7e6b2b87ba185943e80a0b2f89235c"],
     ["js/office-word-layout.js",142255,"522b14eaabf73405d76e3526debccbc24d146df35891bc10c244ed35898c1dba"],
     ["js/office-word-writer.js",48666,"96957caf3467cb85b31153129304682610ce04db746b1a4a8ee5f6d35b63bb66"],

@@ -45,16 +45,16 @@ const rels = list => '<Relationships>' + list.map(([id, type, target]) => `<Rela
 async function convert(format, files, options = {}) {
   const zip = new JSZip(); for (const [name, value] of Object.entries(files)) zip.file(name, value);
   const [output] = await PDFOfficeLite.process({format, file: {name: 'case.' + format, bytes: await zip.generateAsync({type: 'uint8array'})}, options: {locale: 'en', ...options}});
-  const doc = await pdfjs.getDocument({data: output.bytes.slice(), cMapUrl: asset('cmaps'), cMapPacked: true, standardFontDataUrl: asset('standard_fonts'), verbosity: 0}).promise, pages = []; let pictures = 0;
-  for (let number = 1; number <= doc.numPages; number++) { const page = await doc.getPage(number); pages.push((await page.getTextContent()).items.filter(item => item.str.trim())); pictures += (await page.getOperatorList()).fnArray.filter(code => code === pdfjs.OPS.paintImageXObject).length; }
-  await doc.destroy(); return {output, pages, pictures, text: pages.map(items => items.map(item => item.str).join(' ')), all: pages.flat().map(item => item.str).join(' '), keys: output.warningKeys};
+  const doc = await pdfjs.getDocument({data: output.bytes.slice(), cMapUrl: asset('cmaps'), cMapPacked: true, standardFontDataUrl: asset('standard_fonts'), verbosity: 0}).promise, pages = [], sizes = [], links = []; let pictures = 0;
+  for (let number = 1; number <= doc.numPages; number++) { const page = await doc.getPage(number); sizes.push(page.view.slice(2)); links.push(...(await page.getAnnotations()).filter(item => item.subtype === 'Link').map(item => item.url || item.unsafeUrl)); pages.push((await page.getTextContent()).items.filter(item => item.str.trim())); pictures += (await page.getOperatorList()).fnArray.filter(code => code === pdfjs.OPS.paintImageXObject).length; }
+  await doc.destroy(); return {output, pages, sizes, links, pictures, text: pages.map(items => items.map(item => item.str).join(' ')), all: pages.flat().map(item => item.str).join(' '), keys: output.warningKeys};
 }
 const cell = (ref, value, style) => `<c r="${ref}"${style ? ` s="${style}"` : ''}${typeof value === 'number' ? `><v>${value}</v>` : ` t="inlineStr"><is><t>${value}</t></is>`}</c>`;
 const row = (index, cells, extra = '') => `<row r="${index}"${extra}>${Object.entries(cells).map(([col, value]) => Array.isArray(value) ? cell(col + index, ...value) : cell(col + index, value)).join('')}</row>`;
 function workbook(sheets, names = '', styles = '') {
   const files = {'xl/workbook.xml': `<workbook ${NS}><sheets>${sheets.map((sheet, i) => `<sheet name="${sheet.name}" sheetId="${i + 1}"${sheet.state ? ` state="${sheet.state}"` : ''} r:id="r${i}"/>`).join('')}</sheets>${names ? `<definedNames>${names}</definedNames>` : ''}</workbook>`, 'xl/_rels/workbook.xml.rels': rels(sheets.map((_, i) => ['r' + i, 'worksheet', `worksheets/s${i}.xml`]))};
   if (styles) files['xl/styles.xml'] = styles;
-  sheets.forEach((sheet, i) => { files[`xl/worksheets/s${i}.xml`] = `<worksheet>${sheet.format || ''}${sheet.cols ? `<cols>${sheet.cols}</cols>` : ''}<sheetData>${sheet.rows}</sheetData>${sheet.merges ? `<mergeCells>${sheet.merges.map(ref => `<mergeCell ref="${ref}"/>`).join('')}</mergeCells>` : ''}</worksheet>`; }); return files;
+  sheets.forEach((sheet, i) => { files[`xl/worksheets/s${i}.xml`] = `<worksheet>${sheet.format || ''}${sheet.cols ? `<cols>${sheet.cols}</cols>` : ''}<sheetData>${sheet.rows}</sheetData>${sheet.merges ? `<mergeCells>${sheet.merges.map(ref => `<mergeCell ref="${ref}"/>`).join('')}</mergeCells>` : ''}${sheet.after || ''}</worksheet>`; if (sheet.links) files[`xl/worksheets/_rels/s${i}.xml.rels`] = '<Relationships>' + sheet.links.map(([id, target]) => `<Relationship Id="${id}" Type="http://x/hyperlink" Target="${target}" TargetMode="External"/>`).join('') + '</Relationships>'; }); return files;
 }
 const area = (index, value) => `<definedName name="_xlnm.Print_Area" localSheetId="${index}">${value}</definedName>`;
 const tests = [], test = (name, run) => tests.push({name, run});
@@ -83,6 +83,35 @@ test('xlsx: print areas limit the output, one part after another', async () => {
 test('xlsx: merged cells follow the visible part', async () => {
   const {pages, all} = await convert('xlsx', workbook([{name: 'S', cols: '<col min="1" max="1" width="12" hidden="1"/>', rows: row(1, {A: 'Heading'}) + row(2, {A: 'Gone', B: 'b2', C: 'c2'}), merges: ['A1:C1']}]));
   assert.ok(all.includes('Heading') && !all.includes('Gone')); const at = value => pages[0].find(item => item.str === value).transform[4]; assert.ok(Math.abs(at('Heading') - at('b2')) < 1);
+});
+const fit = '<sheetPr><pageSetUpPr fitToPage="1"/></sheetPr>', setup = (extra = '', paper = 8) => `<pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="${paper}" orientation="landscape" ${extra}/>`;
+const looks = '<styleSheet><fonts><font><sz val="10"/></font></fonts><fills><fill/></fills><borders><border/></borders><cellXfs><xf/><xf><alignment wrapText="1"/></xf></cellXfs></styleSheet>';
+test('xlsx: a sheet fitted to one page across prints on its own paper', async () => {
+  const cells = Object.fromEntries('ABCDEFGHIJKLM'.split('').map(col => [col, 'Head' + col])), sheet = {name: 'Report', cols: '<col min="1" max="13" width="30"/>', rows: row(1, cells) + row(2, {A: 'x'})};
+  const plain = await convert('xlsx', workbook([sheet])); assert.ok(plain.pages.length > 2 && plain.all.includes('Report'), 'without the setting the plain table stays');
+  const {pages, sizes, all, text} = await convert('xlsx', workbook([{...sheet, format: fit, after: setup('fitToHeight="0"')}]));
+  assert.equal(pages.length, 1); assert.ok(Math.abs(sizes[0][0] - 1190.55) < 0.1 && Math.abs(sizes[0][1] - 841.89) < 0.1, String(sizes[0]));
+  assert.ok(Object.values(cells).every(value => text[0].includes(value)) && !all.includes('Report'), 'no sheet name or column letters'); assert.ok(pages[0].every(item => item.transform[4] >= 28 && item.transform[4] + item.width <= sizes[0][0] - 28));
+  const small = await convert('xlsx', workbook([{...sheet, format: fit, after: setup('', 77)}])); assert.ok(small.keys.includes('sheetPaper') && Math.abs(small.sizes[0][0] - 841.89) < 0.1, 'unknown paper is reported');
+});
+test('xlsx: print titles, page numbers and page limits', async () => {
+  const rows = row(1, {A: 'Title'}) + row(2, {A: 'Column'}) + Array.from({length: 120}, (_, index) => row(index + 3, {A: 'Line' + (index + 1)})).join(''), names = '<definedName name="_xlnm.Print_Titles" localSheetId="0">S!$A:$A,S!$2:$2</definedName>', after = extra => setup(extra) + '<headerFooter><oddHeader>&amp;L&amp;"Arial,Bold"&amp;12&amp;A &amp;&amp; more</oddHeader><oddFooter>&amp;C第 &amp;P 頁，共 &amp;N 頁</oddFooter></headerFooter>';
+  const {pages, text, all} = await convert('xlsx', workbook([{name: 'S', format: fit, rows, after: after('fitToHeight="0"')}], names)); assert.ok(pages.length > 1);
+  text.forEach((value, index) => { assert.ok(value.includes('Column') && value.replace(/\s/g, '').includes(`第${index + 1}頁，共${pages.length}頁`), value.slice(-60)); assert.ok(value.replace(/\s+/g, ' ').includes('S & more')); }); assert.equal(all.split('Title').length, 2); assert.equal(all.match(/Line\d+/g).length, 120);
+  assert.equal((await convert('xlsx', workbook([{name: 'S', format: fit, rows, after: after('')}], names))).pages.length, 1, 'fitToHeight defaults to one page');
+  const kept = await convert('xlsx', workbook([{name: 'S', format: fit, rows, merges: ['A45:A52'], after: after('fitToHeight="0"')}], names)); assert.equal(kept.all.match(/Line\d+/g).length, 120);
+});
+test('xlsx: printed text runs over empty cells and breaks where a reader expects', async () => {
+  const long = 'A heading that is far wider than its own column', print = {format: fit, after: setup('fitToHeight="0"')};
+  const {pages} = await convert('xlsx', workbook([{...print, name: 'S', cols: '<col min="1" max="1" width="6"/><col min="2" max="9" width="12"/>', rows: row(1, {A: long, I: 'end'}) + row(2, {A: long, B: 'next'})}], '', looks));
+  const lines = pages[0].filter(item => item.transform[5] > 700).map(item => item.str); assert.ok(lines.includes(long), lines.join('|')); assert.ok(!pages[0].filter(item => item.str === long)[1], 'a filled neighbour stops it');
+  for (const width of [8, 10, 12, 14, 16, 18, 20]) { const wrapped = await convert('xlsx', workbook([{...print, name: 'S', cols: `<col min="1" max="1" width="${width}"/>`, rows: row(1, {A: ['後端外部套件（NuGet），影像處理（in-process）。', 1]})}], '', looks)), at = new Map();
+    for (const item of wrapped.pages[0]) { const y = Math.round(item.transform[5]); at.set(y, (at.get(y) || '') + item.str); } const shown = [...at.values()].map(line => line.trim()); assert.ok(shown.length > 1 && shown.every(line => !/^[）。，]|（$/.test(line)), width + ': ' + shown.join('|')); assert.equal(shown.join('').replace(/\s/g, ''), '後端外部套件（NuGet），影像處理（in-process）。'); }
+});
+test('xlsx: only web and mail addresses become links on printed sheets', async () => {
+  const targets = [['a', 'https://example.com/a(1)'], ['b', 'javascript:alert(1)'], ['c', 'file:///C:/secret.txt'], ['d', 'mailto:a@example.com']], links = targets.map(([id], index) => `<hyperlink ref="A${index + 1}" r:id="${id}"/>`).join('');
+  const sheet = {name: 'S', format: fit, rows: targets.map((_, index) => row(index + 1, {A: 'link' + index})).join(''), links: targets, after: `<hyperlinks xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${links}</hyperlinks>` + setup('fitToHeight="0"')};
+  assert.deepEqual((await convert('xlsx', workbook([sheet]))).links, ['https://example.com/a%281%29', 'mailto:a@example.com']);
 });
 test('all content hidden: a clear error, no file', async () => {
   await assert.rejects(convert('xlsx', workbook([{name: 'A', rows: row(1, {A: 'Secret'}, ' hidden="1"')}])), /visible part/);
