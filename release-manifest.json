@@ -30,8 +30,8 @@
     },
     {
       "path": "CAPABILITIES.md",
-      "bytes": 24119,
-      "sha256": "e84783c6416bc73f07457a357c82023ec74dcf91b28f2ba5eb0f2c747f0f4a26"
+      "bytes": 24637,
+      "sha256": "102c0a77b990d5c12e434e2536c417b5ca9316fc2b8381784d8f1d64dac8fa71"
     },
     {
       "path": "FIELD-EXTRACTION.md",
@@ -50,8 +50,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 77612,
-      "sha256": "31c0b0e8da39805efdcd1929dc38963e5c65a6d1b0139dbac86287a3bb82ca57"
+      "bytes": 77735,
+      "sha256": "e1ea15853262b69f8c1d8503b04d4e6f93c4289a7404600bfc37b964c7e71d76"
     },
     {
       "path": "THIRD_PARTY_NOTICES.md",
@@ -60,8 +60,8 @@
     },
     {
       "path": "VALIDATION.md",
-      "bytes": 109955,
-      "sha256": "70ab319ee2cacccc4c2fc4c4f834479dc072861f4c85bb7775bd5cd8dd86d784"
+      "bytes": 113111,
+      "sha256": "23d29844f21297f0e9488d7670225093c4a8327606f246852ee66b6cc1db5632"
     },
     {
       "path": "WORKFLOWS.md",
@@ -70,8 +70,8 @@
     },
     {
       "path": "api/README.md",
-      "bytes": 27992,
-      "sha256": "71528e94a1ec511f79f81b7d3ec4f7ee2d17eecf52b337b98d230ffd1c4c1b8a"
+      "bytes": 28291,
+      "sha256": "3fb696ca825ae210f4f70cc72f1e89f132a0388fff72858f8b69bfb8aef0e223"
     },
     {
       "path": "api/build-catalog.mjs",
@@ -80,13 +80,13 @@
     },
     {
       "path": "api/catalog.js",
-      "bytes": 34590,
-      "sha256": "379f35ad46c93991e9dd60f2f24b40607ba5d6e02c540b81f68c74c9f0ef645b"
+      "bytes": 34682,
+      "sha256": "715357b0a798c9770c2dba6c3a5e36a2948764d1f84f2cf0aa9b008302a8960a"
     },
     {
       "path": "api/catalog.json",
-      "bytes": 436858,
-      "sha256": "8e5da6e257925801492f06827b9625ebb1b250372f515186dc470d65878a8c81"
+      "bytes": 437540,
+      "sha256": "a83fe34a11d01582118f471a222c15fdb6e516aad43fd3688ef016d70d77844d"
     },
     {
       "path": "api/client.js",
@@ -315,13 +315,13 @@
     },
     {
       "path": "js/advanced-config.js",
-      "bytes": 8999,
-      "sha256": "7ef389cecff59f2029142a910cb156c47462e4a7e8dd45e1f2e885c4f0271e5a"
+      "bytes": 9094,
+      "sha256": "4aa6c091ae7131f968ce9b16efeea51b4413ea6a80cd39e9addcd2454cdadd7c"
     },
     {
       "path": "js/advanced-copy.js",
-      "bytes": 38480,
-      "sha256": "8cecbbb16d91bb5a032e885eb8f72a42329f7cdbc7d6dd8442853b378cf7af37"
+      "bytes": 39077,
+      "sha256": "1e9c3e339bf581c71a204958f9f43b33adc0d8f36f483b257802209651439d8b"
     },
     {
       "path": "js/app-copy.js",
@@ -405,13 +405,13 @@
     },
     {
       "path": "js/features/officeExport.js",
-      "bytes": 181032,
-      "sha256": "71b6442fc9bc210e7c48c3f7a4fe8efa777299f20cefa3e310911cb691dcb287"
+      "bytes": 181835,
+      "sha256": "c87fb81a2df80e48409b9c8e95380add78cd6768a39926a79ddb2db2c8047cfc"
     },
     {
       "path": "js/features/pipeline.js",
-      "bytes": 213653,
-      "sha256": "439eeec94f1c211762bb75f6c6dd1732ef75e629ab5f951d4934b49cb825cc5e"
+      "bytes": 214544,
+      "sha256": "ac1e8739079bb66db3a72722714138e0acad62ffbd65ee949e29fcb3204398c5"
     },
     {
       "path": "js/features/scanEditor.js",
@@ -565,8 +565,8 @@
     },
     {
       "path": "js/office-lite.js",
-      "bytes": 73972,
-      "sha256": "294592c7af39c3d33e94891a09c686b96caeee887b639a52779e531cf4e4c15d"
+      "bytes": 91635,
+      "sha256": "2c282121fbd4d7dc5841b63fedfd18df6f2faaee52621532769a377cbd19ed0b"
     },
     {
       "path": "js/office-word-graphics.js",
@@ -575,8 +575,8 @@
     },
     {
       "path": "js/office-word-layout.js",
-      "bytes": 140641,
-      "sha256": "dd9aa53b1b648838babb4deb254f94d66b515e0e3421621200d242a1d99c5672"
+      "bytes": 142255,
+      "sha256": "522b14eaabf73405d76e3526debccbc24d146df35891bc10c244ed35898c1dba"
     },
     {
       "path": "js/office-word-writer.js",
@@ -595,8 +595,8 @@
     },
     {
       "path": "js/pdf-advanced.js",
-      "bytes": 148026,
-      "sha256": "7a4fb75a8bb6a1b7f1b1d54bf758c2a93440cf16ed36f0a72423cf0b1689440f"
+      "bytes": 158060,
+      "sha256": "27a4eec1dacf2a03cf146d946f78cfbb1870f08475dab15082d87b70fd2bbd3a"
     },
     {
       "path": "js/pdf-handwriting.js",
@@ -610,8 +610,8 @@
     },
     {
       "path": "js/pdf-ocr.js",
-      "bytes": 21872,
-      "sha256": "320731d0709b59f0cc8e93bfb2d5be8c2a7395716ca5e9f40cf7d118f5b3f93c"
+      "bytes": 24695,
+      "sha256": "80aaaeedd6db113fa7410277757e0fe76ca33ce4d10b9b5d67b6b8784136ba91"
     },
     {
       "path": "js/pdf-office-export.js",
@@ -655,8 +655,8 @@
     },
     {
       "path": "js/privacy-hashes.js",
-      "bytes": 129708,
-      "sha256": "471a15e965466996347d5063b69183d2cdd0be14f98c438150163f0198328685"
+      "bytes": 129738,
+      "sha256": "470af234563d6cb74f337b1976c85edabdefa53d2aaffb34071206cdf4f277aa"
     },
     {
       "path": "js/privacy-integrity.js",
@@ -5716,7 +5716,7 @@
     {
       "path": "offline-manifest.json",
       "bytes": 95418,
-      "sha256": "0cd20c26f2bca1a9661002f2ec0669cc06dd03dcc06683d126601ed4cb556da4"
+      "sha256": "63a16304f6135b4b6c12b1d9a474c294b3478672dc0ab32459ab18153e483bba"
     },
     {
       "path": "package-lock.json",
@@ -5725,13 +5725,13 @@
     },
     {
       "path": "package.json",
-      "bytes": 4476,
-      "sha256": "fdc9fde994ace53e164220e16ba4461693c0164ed91404a9d4444f4bf9e3c809"
+      "bytes": 4507,
+      "sha256": "65cda9948b7cb5cd06d1a952eef7f0264ce627021e0bdc57021ee1e4ceeff582"
     },
     {
       "path": "portable/app.js",
-      "bytes": 407512,
-      "sha256": "6a2db601344613844dddc39490702d2ca374a1374282601958728b03df69af63"
+      "bytes": 408203,
+      "sha256": "45720b3318eb86a7e242fdc347a1b1c75c6068c94d58053688986c640831b93f"
     },
     {
       "path": "portable/chi_tra.js",
@@ -5990,8 +5990,8 @@
     },
     {
       "path": "tests/advanced-engine.js",
-      "bytes": 19795,
-      "sha256": "1e3815927a8a792dbbd147110f78cd124a7eaa56b6ef7732243ffdb547f1d79d"
+      "bytes": 19819,
+      "sha256": "ff440bb1e1f480e5e5ae2eb74e21c87d5b8525bfcf03b737b8091a257c549910"
     },
     {
       "path": "tests/advanced-native-verification-report.json",
@@ -6000,8 +6000,8 @@
     },
     {
       "path": "tests/advanced-ui.js",
-      "bytes": 28409,
-      "sha256": "4f6274785177c16744533a4ac792a1fd270dd506654801adff06c86423268d9c"
+      "bytes": 28483,
+      "sha256": "fe249e305dacce20a1477942585997ce35ba95892c2659808929e6f41fcd6118"
     },
     {
       "path": "tests/advanced-verification-report.json",
@@ -6031,7 +6031,7 @@
     {
       "path": "tests/api-cross-origin-report.json",
       "bytes": 971,
-      "sha256": "6131821c2af7b84a416f62321dca93a8288c4bfadf2eb2714cf8774a9408d946"
+      "sha256": "ce7956b8e307c6af782d72846a7021536259bd66807d770287710b1bdeb3c6f1"
     },
     {
       "path": "tests/api-cross-origin.mjs",
@@ -6040,8 +6040,8 @@
     },
     {
       "path": "tests/api-verification-report.json",
-      "bytes": 34878,
-      "sha256": "c48b84a97b0536b261ba40f157e0ccf4ea39df90c4d315d8673a7e7e1a4ca0df"
+      "bytes": 35063,
+      "sha256": "1a9fdf6128678d9139a00f1f45e769b1f20f42c3be35bf7136c1c7e90ff11073"
     },
     {
       "path": "tests/block-editor-ui.mjs",
@@ -6216,7 +6216,7 @@
     {
       "path": "tests/file-edge-ui-report.json",
       "bytes": 71703,
-      "sha256": "7dd4b2382bec8fb665062d6db8129452a71ee11f67c46b3ef6dd23fef12632bc"
+      "sha256": "1676d1b6ac91c547c7a5432c214c478ceb55ac9519cf5b9f422bf0d8d8805c60"
     },
     {
       "path": "tests/file-inspect.py",
@@ -6225,23 +6225,23 @@
     },
     {
       "path": "tests/file-mobile-edge-ui-report.json",
-      "bytes": 70034,
-      "sha256": "7dee3451e6ca20cb37fffdac394fb5a7eebcd35c2895c521cfe9d7c57711f3de"
+      "bytes": 70035,
+      "sha256": "091f19ccb569b30de8d103b5931afa4ca597938f16efc372ea95a36cc080c031"
     },
     {
       "path": "tests/file-mobile-ui-report.json",
-      "bytes": 70035,
-      "sha256": "60df8cbdb7305cce4748eadb4255bdefb1eb8020897550caa4252ada7c75c87e"
+      "bytes": 70036,
+      "sha256": "5658dadf21fcac3b3466464b8051a81ce4888be0fdbdb1e59b8e1b3a1e510ce9"
     },
     {
       "path": "tests/file-ui-report.json",
       "bytes": 71704,
-      "sha256": "eb96e91c0dc86d66f67bc70142aeb2a16da20b1c8500a6870cf2babcd3f14ce8"
+      "sha256": "2e8dbb861d8211bfcf84abf76a86cbd1595564e59e1f7865b238191c1a13494d"
     },
     {
       "path": "tests/file-ui.mjs",
-      "bytes": 26706,
-      "sha256": "be1654980f72861fec8d5a3cf29d5296c118986341e0ce2748a559bb66f69e5d"
+      "bytes": 26728,
+      "sha256": "7a739e9d723f8fda5c98221eac1f6ef6df853ef32cd9ba2d4d7efb371612bc52"
     },
     {
       "path": "tests/fixtures/README.md",
@@ -6500,8 +6500,8 @@
     },
     {
       "path": "tests/handwriting-correction-ui-report.json",
-      "bytes": 11381,
-      "sha256": "c32d9c2d4ec6f6ed33bc2035fc69bcb060decebc034c8f0a0dd3013427d5a15f"
+      "bytes": 11790,
+      "sha256": "270b8991a68716c37478f992f793b46ba3f71daff007b671d54edc35f13276e3"
     },
     {
       "path": "tests/handwriting-correction.mjs",
@@ -6530,8 +6530,8 @@
     },
     {
       "path": "tests/handwriting-personal-regression-report.json",
-      "bytes": 11801,
-      "sha256": "739bab13d0ab6ea81a5f83a4ffa75e02c954406b4319776d5eac6d6b6ffc54a8"
+      "bytes": 11779,
+      "sha256": "f04441f55120000cb0a8a34ebdcd1640c6ecce1ee7457ab7cacba05ca653e710"
     },
     {
       "path": "tests/handwriting-pp-ui-report.json",
@@ -6599,6 +6599,11 @@
       "sha256": "8364cb801f42a2e37e4a3e68ffdd4ed729d4a8bb44fa7ff86b871457684cb130"
     },
     {
+      "path": "tests/keep-quality.mjs",
+      "bytes": 7383,
+      "sha256": "a563dfba8a235b0937c168826ad1517652b0787fe066b08aec2449f7d6276953"
+    },
+    {
       "path": "tests/knowledge-webgpu.mjs",
       "bytes": 16261,
       "sha256": "c85ab3d3f434583c8d29ca577b3119599aef6f1ebd7fb38b8aa33626bad62297"
@@ -6641,7 +6646,7 @@
     {
       "path": "tests/mcp-verification-report.json",
       "bytes": 9019,
-      "sha256": "f4813c01328702cf31ca4b58a55057867fd8dd82f8ffb04b8003d045fa6221c6"
+      "sha256": "9b57ec68763e37b348070ae2deb9e1bc0af9503275d38326b049da4649c13ac7"
     },
     {
       "path": "tests/model-boundary.mjs",
@@ -6666,7 +6671,7 @@
     {
       "path": "tests/ocr-text-preview-report.json",
       "bytes": 1935,
-      "sha256": "4aab1766e3224654cf4df3427164c968f4c4db1bef8d09a2ff9f35eaae22d624"
+      "sha256": "157bd17e09e87b24cf8bad5271d96187e9b9708c48774d50cd5723a59475e9bd"
     },
     {
       "path": "tests/ocr-text-preview.mjs",
@@ -6681,7 +6686,7 @@
     {
       "path": "tests/office-export-writers-verification-report.json",
       "bytes": 1974,
-      "sha256": "e467609facbb23ac852df61a22cfc83fc7a5e6e3665197f8a0b143412743bf7c"
+      "sha256": "e4463d97edefbaed586aaa2c36e8879587540d89f2ffd988da1c7fc2ef79dec5"
     },
     {
       "path": "tests/office-export-writers.mjs",
@@ -6730,13 +6735,13 @@
     },
     {
       "path": "tests/office-lite.mjs",
-      "bytes": 24939,
-      "sha256": "421d2a2da7406a1a889e3803d3a4e64ced38236d0e4a5a6be699295a99d5b1ea"
+      "bytes": 33053,
+      "sha256": "b32afe5846d84b66a8390d2424fad2d671cb1c649cd5a5998340dcf1765ecd90"
     },
     {
       "path": "tests/office-sheet.mjs",
-      "bytes": 21492,
-      "sha256": "844418d4144cdc4cc2d24385b016bc0615be3d95cb16421e5d9fc7a015483c8e"
+      "bytes": 22182,
+      "sha256": "0336a23702bda8f4e655c1281ffe07d9f6f4d9c7fa3b8e4e03318238616846d4"
     },
     {
       "path": "tests/office-ui.js",
@@ -6760,8 +6765,8 @@
     },
     {
       "path": "tests/offline-verification-report.json",
-      "bytes": 6889,
-      "sha256": "372c2baeb09a3b83bdcddd5ed36c71eb2a839675f32fffcb3d9aef7d6980c428"
+      "bytes": 6957,
+      "sha256": "69a0dc74b5b03f3c825d51c0e4ad4a105d9b1700d9892ca2886684a5722e19e1"
     },
     {
       "path": "tests/palm.mjs",
@@ -6826,7 +6831,7 @@
     {
       "path": "tests/privacy-report.json",
       "bytes": 1249,
-      "sha256": "35b2fff3a3b55bfa197a2d7c76d661393c4b7f2058f0232aa72fe5d7eacafa93"
+      "sha256": "2f4ade2a29908b6376f055b9b48630a32b3910a90f648623bb4e8bdef6efe54c"
     },
     {
       "path": "tests/privacy.mjs",
@@ -6896,7 +6901,7 @@
     {
       "path": "tests/reverse-office-independent-report.json",
       "bytes": 8402,
-      "sha256": "32df177fa36e9998072f56d5ce58316f916f2b17f6d9dc7450473ff9f75869c2"
+      "sha256": "46907d465c7fc3bc91d96b2274c459946514d6a0f1290cba486c3a323a4c2dde"
     },
     {
       "path": "tests/reverse-office-independent.py",
@@ -7105,8 +7110,8 @@
     },
     {
       "path": "tests/word-layout.mjs",
-      "bytes": 38964,
-      "sha256": "fa843b1dd8e074063d632cc5a38325a49ac803fe8a63eb7d14fdc97fa6fd89ad"
+      "bytes": 40076,
+      "sha256": "867cc2b0047d95aca165f56ccc7df175dc8291a7cf346d6d68e0367155777df0"
     },
     {
       "path": "tests/workflow-agents-report.json",

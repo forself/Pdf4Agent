@@ -1,5 +1,18 @@
 # 驗證紀錄
 
+## Windows 複測與 Excel 列印欄寬（2026-12-31）
+
+- 在 Windows 以 Chrome 159 與 Edge 159 複測下一節的三項修正和 Excel 列印設定。`test:excel`、`test:word`、`test:documents`、`test:office`、`test:privacy`、`test:controls`（桌面與手機各 41 項工具）、`tests/keep-quality.mjs`、進階引擎與進階介面測試通過。
+- 以 Microsoft Excel 與 Word 開啟五份只有橫線的密集表格（行距 12 與 15 點，最多 45 列 5 欄），每一格的列、欄與內容都正確。c70898b 有兩份整張併成一格或沒有表格。
+- Excel 轉 PDF 的列印欄寬改依活頁簿的預設字型換算，單位在 Excel 16 以 11 種字型、5 種字級量得。原本一律以 Calibri 11 計算，預設字型為新細明體 12 時，短編號會折成兩行。一份 240 列的活頁簿由 14 頁變成 8 頁，編號全部完整，設為一頁寬的三張工作表頁數與 Excel 相同。未量測的字型以 Calibri 的單位估算。
+- 沒有指定對齊的數字與日期改為靠右，列印版面與一般表格都適用。文字與已指定對齊的儲存格不變。
+- `npm run test:office` 的 19 項檢查通過，新增的欄寬檢查在 db6a47f 失敗。
+- 手寫校正比較以本版重測，錯誤字數仍為 16 與 4。[Chrome 紀錄](tests/handwriting-personal-regression-report.json)中位數為 5.355 與 5.476 秒，[Edge 紀錄](tests/handwriting-correction-ui-report.json)為 5.109 與 5.525 秒。Edge 紀錄原為 1.9.0 版，下方 1.9.0 一節的秒數是當時的結果。
+- 下列檢查未通過，在 c70898b 也以相同方式失敗：
+  - `tests/agent-operations.mjs` 的 `sight`：`analyze-images` 回報 `Cannot read properties of undefined (reading 'scan')`，之後的檢查沒有執行。
+  - 以 Edge 執行 `tests/api-browser.mjs` 與 `tests/api-cross-origin.mjs`：測試攔到 Edge 內建擴充功能的請求。41 項工具都有輸出，沒有其他對外請求，Chrome 通過。
+  - `tests/ocr-engine-ui.js`：OCR 進度值中途會倒退。略過這一項後，其餘檢查通過。
+
 ## 橫線表格、壓縮與 OCR 原圖（2026-12-30）
 
 - 只有橫線的表格，線貼近文字時不再當成底線或填空格。一份試算表樣本轉 Excel 由 6／156 格變成 156／156，轉 Word 由 0／156 變成 150／156，表頭仍在表格外。線與基線相距 1.5 到 5 點共 14 份樣本，Excel 與 Word 的列欄都正確。
