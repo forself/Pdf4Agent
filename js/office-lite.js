@@ -253,11 +253,26 @@
       else if (style.decimals != null) value = numeric.toLocaleString('en-US', { useGrouping: !!style.grouping, minimumFractionDigits: style.decimals, maximumFractionDigits: style.decimals });
     } if (value !== '' && (style.hide === 'all' || style.hide === 'number' && (!type || type === 'n'))) { omit(context, 'omittedCells'); value = ''; } return { text: safeText(value, context), ...style };
   }
+  /* Excel counts column widths in digits of the workbook's own default font.
+   * Pixels per digit at 9, 10, 11, 12 and 14 points, measured in Excel 16. */
+  const DIGITS = [
+    [/^(?:新細明體|PMingLiU|Times New Roman)/i, [6, 6, 7, 8, 9]],
+    [/^(?:細明體|MingLiU|標楷體|DFKai-SB)/i, [6, 7, 8, 8, 10]],
+    [/^(?:微軟正黑體|Microsoft JhengHei)/i, [7, 8, 9, 9, 11]],
+    [/^(?:Arial$|Yu Gothic|游ゴシック|Cambria)/i, [7, 7, 8, 9, 11]],
+    [/^Verdana/i, [8, 8, 10, 10, 12]],
+    [/^/, [6, 7, 7, 8, 10]] // Calibri, Aptos Narrow and fonts not measured.
+  ];
+  function digitWidth(root, fontNodes) {
+    const font = fontNodes[number(first(first(root, 'cellStyleXfs'), 'xf'), 'fontId', 0)], size = Math.max(1, Math.min(96, number(first(font, 'sz'), 'val', 11))), name = attr(first(font, 'name'), 'val'), row = DIGITS.find(([pattern]) => pattern.test(name))[1], at = [9, 10, 11, 12, 14].indexOf(size);
+    return at < 0 ? Math.max(1, Math.round(size * row[3] / 12)) : row[at];
+  }
   async function spreadsheetStyles(context) {
     const root = await context.pkg.xml('xl/styles.xml'); if (!root) return [{}]; const custom = new Map(local(first(root, 'numFmts'), 'numFmt').map(node => [number(node, 'numFmtId', 0), attr(node, 'formatCode')]));
     const fontNodes = local(first(root, 'fonts'), 'font'), fills = local(first(root, 'fills'), 'fill'), borders = local(first(root, 'borders'), 'border');
     const edges = node => { const result = {}; for (const side of ['left', 'right', 'top', 'bottom']) { const edge = first(node, side), kind = attr(edge, 'style'); if (kind && kind !== 'none') result[side] = { color: attr(first(edge, 'color'), 'rgb').slice(-6) || '000000', width: /^(?:medium|double)/.test(kind) ? 1.5 : kind === 'thick' ? 2.25 : kind === 'hair' ? 0.35 : 0.75 }; } return result; };
-    return local(first(root, 'cellXfs'), 'xf').map(node => { const id = number(node, 'numFmtId', 0), format = custom.get(id) || '', stripped = format.replace(/"[^"]*"|\[[^\]]*\]/g, ''), font = fontNodes[number(node, 'fontId', 0)], fill = fills[number(node, 'fillId', 0)]; const decimal = stripped.match(/0\.([0#]+)/); return { bold: !!first(font, 'b'), italic: !!first(font, 'i'), color: attr(first(font, 'color'), 'rgb').slice(-6), fill: attr(find(fill, 'fgColor'), 'rgb').slice(-6), date: id >= 14 && id <= 22 || /[yd]/i.test(stripped), percent: [9, 10].includes(id) || stripped.includes('%'), decimals: decimal ? Math.min(8, decimal[1].length) : id === 2 || id === 4 || id === 10 ? 2 : [1, 3, 9].includes(id) ? 0 : undefined, hide: /^\s*;\s*;\s*;\s*$/.test(format) ? 'all' : /^\s*;\s*;\s*$/.test(format) ? 'number' : '', grouping: stripped.includes(',') || [3, 4].includes(id), align: attr(first(node, 'alignment'), 'horizontal'), valign: attr(first(node, 'alignment'), 'vertical', 'bottom'), wraps: ['1', 'true'].includes(attr(first(node, 'alignment'), 'wrapText')), size: Math.max(1, Math.min(96, number(first(font, 'sz'), 'val', 11))), underline: !!first(font, 'u') && attr(first(font, 'u'), 'val') !== 'none', edges: edges(borders[number(node, 'borderId', 0)]) }; });
+    const styles = local(first(root, 'cellXfs'), 'xf').map(node => { const id = number(node, 'numFmtId', 0), format = custom.get(id) || '', stripped = format.replace(/"[^"]*"|\[[^\]]*\]/g, ''), font = fontNodes[number(node, 'fontId', 0)], fill = fills[number(node, 'fillId', 0)]; const decimal = stripped.match(/0\.([0#]+)/); return { bold: !!first(font, 'b'), italic: !!first(font, 'i'), color: attr(first(font, 'color'), 'rgb').slice(-6), fill: attr(find(fill, 'fgColor'), 'rgb').slice(-6), date: id >= 14 && id <= 22 || /[yd]/i.test(stripped), percent: [9, 10].includes(id) || stripped.includes('%'), decimals: decimal ? Math.min(8, decimal[1].length) : id === 2 || id === 4 || id === 10 ? 2 : [1, 3, 9].includes(id) ? 0 : undefined, hide: /^\s*;\s*;\s*;\s*$/.test(format) ? 'all' : /^\s*;\s*;\s*$/.test(format) ? 'number' : '', grouping: stripped.includes(',') || [3, 4].includes(id), align: attr(first(node, 'alignment'), 'horizontal'), valign: attr(first(node, 'alignment'), 'vertical', 'bottom'), wraps: ['1', 'true'].includes(attr(first(node, 'alignment'), 'wrapText')), size: Math.max(1, Math.min(96, number(first(font, 'sz'), 'val', 11))), underline: !!first(font, 'u') && attr(first(font, 'u'), 'val') !== 'none', edges: edges(borders[number(node, 'borderId', 0)]) }; });
+    styles.digit = digitWidth(root, fontNodes); return styles;
   }
   /** The print areas of one worksheet, or null without one. Zero-based, inclusive. */
   function printAreas(workbook, index, context) {
@@ -323,8 +338,8 @@
   /** Lay a sheet out at full size, then scale it onto its own paper. */
   async function printSheet(sheet, styles, printed, context) {
     const { print } = sheet, size = pageSize(print.size, context.options, context), { margins } = print, usable = size[0] - margins.left - margins.right, tall = size[1] - margins.top - margins.bottom; ensure(usable > 36 && tall > 36, context, 'paper');
-    const format = first(sheet.root, 'sheetFormatPr'), widths = sheet.cols.map(() => 5.25 * number(format, 'defaultColWidth', 9.14)), heights = sheet.rows.map(() => number(format, 'defaultRowHeight', 15)), colAt = new Map(sheet.cols.map((col, index) => [col, index])), rowAt = new Map(sheet.rows.map((row, index) => [row, index])), looks = new Map(), lead = 1.25, pad = 2.5;
-    for (const node of descendants(first(sheet.root, 'cols'), 'col')) for (let col = number(node, 'min', 1) - 1; col < Math.min(100, number(node, 'max', 1)); col++) if (colAt.has(col)) widths[colAt.get(col)] = 5.25 * Math.min(255, number(node, 'width', 9.14));
+    const format = first(sheet.root, 'sheetFormatPr'), digit = styles.digit || 7, unit = digit * 0.75, usual = Math.ceil((digit * number(format, 'baseColWidth', 8) + 5) / 8) * 8 / digit, widths = sheet.cols.map(() => unit * number(format, 'defaultColWidth', usual)), heights = sheet.rows.map(() => number(format, 'defaultRowHeight', 15)), colAt = new Map(sheet.cols.map((col, index) => [col, index])), rowAt = new Map(sheet.rows.map((row, index) => [row, index])), looks = new Map(), lead = 1.25, pad = 2.5;
+    for (const node of descendants(first(sheet.root, 'cols'), 'col')) for (let col = number(node, 'min', 1) - 1; col < Math.min(100, number(node, 'max', 1)); col++) if (colAt.has(col)) widths[colAt.get(col)] = unit * Math.min(255, number(node, 'width', usual));
     for (const row of local(first(sheet.root, 'sheetData'), 'row')) { const index = rowAt.get(number(row, 'r', 1) - 1); if (index == null) continue; heights[index] = Math.min(409, number(row, 'ht', heights[index])); for (const cell of local(row, 'c')) { const at = cellAddress(attr(cell, 'r')); if (at && colAt.has(at.col)) looks.set(index + ':' + colAt.get(at.col), styles[number(cell, 's', 0)] || {}); } }
     const x = [0]; for (const width of widths) x.push(x.at(-1) + width);
     const merged = new Map(); for (const merge of sheet.merges) for (let row = merge.from.row; row <= merge.to.row; row++) for (let col = merge.from.col; col <= merge.to.col; col++) merged.set(row + ':' + col, merge);

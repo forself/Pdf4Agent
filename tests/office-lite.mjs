@@ -108,6 +108,14 @@ test('xlsx: printed text runs over empty cells and breaks where a reader expects
   for (const width of [8, 10, 12, 14, 16, 18, 20]) { const wrapped = await convert('xlsx', workbook([{...print, name: 'S', cols: `<col min="1" max="1" width="${width}"/>`, rows: row(1, {A: ['後端外部套件（NuGet），影像處理（in-process）。', 1]})}], '', looks)), at = new Map();
     for (const item of wrapped.pages[0]) { const y = Math.round(item.transform[5]); at.set(y, (at.get(y) || '') + item.str); } const shown = [...at.values()].map(line => line.trim()); assert.ok(shown.length > 1 && shown.every(line => !/^[）。，]|（$/.test(line)), width + ': ' + shown.join('|')); assert.equal(shown.join('').replace(/\s/g, ''), '後端外部套件（NuGet），影像處理（in-process）。'); }
 });
+test('xlsx: printed columns are as wide as the default font of the workbook makes them', async () => {
+  // Points from column A to column B in Excel 16, without and with a stored width of 10.
+  for (const [name, size, usual, ten] of [['新細明體', 12, 54, 60], ['Calibri', 11, 48, 52.5], ['微軟正黑體', 12, 60, 67.5], ['Arial', 10, 48, 52.5], ['細明體', 12, 54, 60]]) for (const [cols, wide] of [['', usual], ['<col min="1" max="1" width="10"/>', ten]]) {
+    const styles = `<styleSheet><fonts><font><sz val="8"/><name val="Verdana"/></font><font><sz val="${size}"/><name val="${name}"/></font></fonts><fills><fill/></fills><borders><border/></borders><cellStyleXfs><xf fontId="1"/></cellStyleXfs><cellXfs><xf fontId="1"/></cellXfs></styleSheet>`;
+    const {pages: [items]} = await convert('xlsx', workbook([{name: 'S', format: fit, cols, rows: row(1, {A: 'S1R001', B: 'next'}), after: setup('fitToHeight="0"')}], '', styles)), [a, b] = ['S1R001', 'next'].map(value => items.find(item => item.str === value));
+    assert.ok(a && b, name + ': a code stays on one line: ' + items.map(item => item.str).join('|')); assert.ok(Math.abs(b.transform[4] - a.transform[4] - wide) < 0.1, name + ': ' + (b.transform[4] - a.transform[4]));
+  }
+});
 test('xlsx: only web and mail addresses become links on printed sheets', async () => {
   const targets = [['a', 'https://example.com/a(1)'], ['b', 'javascript:alert(1)'], ['c', 'file:///C:/secret.txt'], ['d', 'mailto:a@example.com']], links = targets.map(([id], index) => `<hyperlink ref="A${index + 1}" r:id="${id}"/>`).join('');
   const sheet = {name: 'S', format: fit, rows: targets.map((_, index) => row(index + 1, {A: 'link' + index})).join(''), links: targets, after: `<hyperlinks xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${links}</hyperlinks>` + setup('fitToHeight="0"')};
