@@ -116,6 +116,15 @@ test('xlsx: printed columns are as wide as the default font of the workbook make
     assert.ok(a && b, name + ': a code stays on one line: ' + items.map(item => item.str).join('|')); assert.ok(Math.abs(b.transform[4] - a.transform[4] - wide) < 0.1, name + ': ' + (b.transform[4] - a.transform[4]));
   }
 });
+test('xlsx: numbers without an alignment go to the right, text and chosen alignments stay', async () => {
+  const styles = '<styleSheet><fonts><font><sz val="10"/></font></fonts><fills><fill/></fills><borders><border/></borders><cellXfs><xf/><xf><alignment horizontal="left"/></xf><xf numFmtId="14"/><xf><alignment horizontal="general"/></xf></cellXfs></styleSheet>';
+  const sheet = {name: 'S', cols: '<col min="1" max="1" width="30"/>', rows: row(1, {A: 'word'}) + row(2, {A: 1234}) + row(3, {A: [77, 1]}) + row(4, {A: [45000, 2]}) + row(5, {A: [55, 3]}) + row(6, {A: '00123'})};
+  for (const extra of [{}, {format: fit, after: setup('fitToHeight="0"')}]) {
+    const {pages: [items]} = await convert('xlsx', workbook([{...sheet, ...extra}], '', styles)), at = value => { const item = items.find(entry => entry.str === value); assert.ok(item, value); return [item.transform[4], item.transform[4] + item.width]; };
+    for (const value of ['77', '00123']) assert.ok(Math.abs(at(value)[0] - at('word')[0]) < 0.1, value + ' stays left');
+    for (const value of ['2023-03-15', '55']) assert.ok(Math.abs(at(value)[1] - at('1234')[1]) < 0.1, value + ' ends with the numbers'); assert.ok(at('1234')[0] > at('word')[1] + 40);
+  }
+});
 test('xlsx: only web and mail addresses become links on printed sheets', async () => {
   const targets = [['a', 'https://example.com/a(1)'], ['b', 'javascript:alert(1)'], ['c', 'file:///C:/secret.txt'], ['d', 'mailto:a@example.com']], links = targets.map(([id], index) => `<hyperlink ref="A${index + 1}" r:id="${id}"/>`).join('');
   const sheet = {name: 'S', format: fit, rows: targets.map((_, index) => row(index + 1, {A: 'link' + index})).join(''), links: targets, after: `<hyperlinks xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">${links}</hyperlinks>` + setup('fitToHeight="0"')};

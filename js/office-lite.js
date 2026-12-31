@@ -251,8 +251,10 @@
       if (style.date) { const serial = numeric + (date1904 ? 1462 : 0), date = new Date(Date.UTC(1899, 11, 30) + serial * 86400000); if (Number.isFinite(date.getTime())) value = date.toISOString().slice(0, 10); }
       else if (style.percent) value = (numeric * 100).toFixed(style.decimals || 0) + '%';
       else if (style.decimals != null) value = numeric.toLocaleString('en-US', { useGrouping: !!style.grouping, minimumFractionDigits: style.decimals, maximumFractionDigits: style.decimals });
-    } if (value !== '' && (style.hide === 'all' || style.hide === 'number' && (!type || type === 'n'))) { omit(context, 'omittedCells'); value = ''; } return { text: safeText(value, context), ...style };
+    } if (value !== '' && (style.hide === 'all' || style.hide === 'number' && (!type || type === 'n'))) { omit(context, 'omittedCells'); value = ''; } return { text: safeText(value, context), number: (!type || type === 'n') && raw !== '' && Number.isFinite(Number(raw)), ...style };
   }
+  /** Numbers and dates without an alignment of their own go to the right, as in Excel. */
+  const sideOf = cell => cell.align && cell.align !== 'general' ? cell.align : cell.number ? 'right' : '';
   /* Excel counts column widths in digits of the workbook's own default font.
    * Pixels per digit at 9, 10, 11, 12 and 14 points, measured in Excel 16. */
   const DIGITS = [
@@ -349,7 +351,7 @@
       // Text that does not wrap runs over the empty cells on its right, as on screen.
       if (!merge && !cell.wraps && (!cell.align || cell.align === 'left' || cell.align === 'general')) { const need = Math.max(...cell.text.split(/\r\n?|\n/).map(line => rule.widthOfTextAtSize(printable(line, rule, context), size))) + pad * 2; while (end < sheet.maxCol && x[end + 1] - x[col] < need && !merged.has(row + ':' + (end + 1)) && !sheet.cells.get(row + ':' + (end + 1))?.text) end++; }
       const width = x[end + 1] - x[col], lines = breakLines(cell.text, rule, size, Math.max(size, width - pad * 2), context), required = lines.length * size * lead + 2, last = merge ? merge.to.row : row, have = heights.slice(row, last + 1).reduce((sum, height) => sum + height, 0);
-      if (have < required) heights[last] += required - have; blocks.push({ row, last, col, width, cell, lines, size, font, rule });
+      if (have < required) heights[last] += required - have; blocks.push({ row, last, col, width, cell, lines, size, font, rule, side: !merge && end > col ? cell.align : sideOf(cell) });
     }
     await yieldControl(context);
     const span = (from, to) => heights.slice(from, to + 1).reduce((sum, height) => sum + height, 0), titles = print.titles ? sheet.rows.map((row, index) => row >= print.titles[0] && row <= print.titles[1] ? index : -1).filter(index => index >= 0) : [], titleHeight = titles.reduce((sum, row) => sum + heights[row], 0);
@@ -369,8 +371,8 @@
         for (const [side, ends, inner] of [['left', [[x[col], above], [x[col], below]], merge && col > merge.from.col], ['right', [[x[col + 1], above], [x[col + 1], below]], merge && col < merge.to.col], ['top', [[x[col], above], [x[col + 1], above]], merge && row > merge.from.row], ['bottom', [[x[col], below], [x[col + 1], below]], merge && row < merge.to.row]]) { const edge = edges[side] || grid; if (edge && !inner) page.drawLine({ start: { x: left(ends[0][0]), y: level(ends[0][1]) }, end: { x: left(ends[1][0]), y: level(ends[1][1]) }, thickness: Math.max(0.2, edge.width * scale), color: rgb(edge.color, '000000') }); }
       }
       for (const block of blocks) {
-        if (!top.has(block.row)) continue; const { cell, lines, font, rule } = block, height = span(block.row, block.last), content = lines.length * block.size * lead, offset = cell.valign === 'top' ? 1 : cell.valign === 'bottom' ? height - content - 1 : (height - content) / 2, points = block.size * scale;
-        lines.forEach((line, index) => { const measured = rule.widthOfTextAtSize(line, block.size), room = block.width - pad * 2, shift = cell.align === 'right' ? room - measured : cell.align === 'center' ? (room - measured) / 2 : 0, at = left(x[block.col] + pad + shift), base = level(top.get(block.row) + offset + block.size * (1 + index * lead)), color = rgb(cell.color, '000000');
+        if (!top.has(block.row)) continue; const { cell, lines, font, rule, side } = block, height = span(block.row, block.last), content = lines.length * block.size * lead, offset = cell.valign === 'top' ? 1 : cell.valign === 'bottom' ? height - content - 1 : (height - content) / 2, points = block.size * scale;
+        lines.forEach((line, index) => { const measured = rule.widthOfTextAtSize(line, block.size), room = block.width - pad * 2, shift = side === 'right' ? room - measured : side === 'center' ? (room - measured) / 2 : 0, at = left(x[block.col] + pad + shift), base = level(top.get(block.row) + offset + block.size * (1 + index * lead)), color = rgb(cell.color, '000000');
           paint(page, line, { x: at, y: base, size: points, font, color }, context); if (cell.underline && line) page.drawLine({ start: { x: at, y: base - points * 0.12 }, end: { x: at + measured * scale, y: base - points * 0.12 }, thickness: Math.max(0.2, points * 0.05), color }); });
         const target = print.links.get(sheet.rows[block.row] + ':' + sheet.cols[block.col]); if (target) { const above = level(top.get(block.row)), { context: objects } = context.pdf; page.node.addAnnot(objects.register(objects.obj({ Type: 'Annot', Subtype: 'Link', Rect: [left(x[block.col]), above - height * scale, left(x[block.col] + block.width), above], Border: [0, 0, 0], A: { Type: 'Action', S: 'URI', URI: global.PDFLib.PDFString.of(target) } }))); }
       }
@@ -434,7 +436,7 @@
             const merge = sheet.merges.find(item => row >= item.from.row && row <= item.to.row && col >= item.from.col && col <= item.to.col); if (merge && (row !== merge.from.row || col !== merge.from.col)) continue;
             const endCol = merge ? merge.to.col : col, endRow = merge ? merge.to.row : row, cell = sheet.cells.get(row + ':' + col) || {}, left = x[col - chunk.start], top = y[row - firstRow], width = x[endCol - chunk.start + 1] - left, height = y[endRow - firstRow + 1] - top;
             page.drawRectangle({ x: left, y: size[1] - top - height, width, height, color: rgb(cell.fill, 'FFFFFF'), borderColor: rgb('C3CAD4'), borderWidth: 0.45 }); const lines = wrap(cell.text || '', fontFor(cell, context), sizeText, Math.max(4, width - 8), context);
-            for (let line = 0; line < lines.length; line++) { const measured = fontFor(cell, context).widthOfTextAtSize(lines[line], sizeText), shift = cell.align === 'right' ? width - 8 - measured : cell.align === 'center' ? (width - 8 - measured) / 2 : 0; paint(page, lines[line], { x: left + 4 + shift, y: size[1] - top - 4 - sizeText - line * lineHeight, size: sizeText, font: fontFor(cell, context), color: rgb(cell.color) }, context); }
+            for (let line = 0; line < lines.length; line++) { const measured = fontFor(cell, context).widthOfTextAtSize(lines[line], sizeText), side = sideOf(cell), shift = side === 'right' ? width - 8 - measured : side === 'center' ? (width - 8 - measured) / 2 : 0; paint(page, lines[line], { x: left + 4 + shift, y: size[1] - top - 4 - sizeText - line * lineHeight, size: sizeText, font: fontFor(cell, context), color: rgb(cell.color) }, context); }
           } firstRow = lastRow + 1; await yieldControl(context);
         }
       } report(context, sheetIndex + 1, sheets.length);
