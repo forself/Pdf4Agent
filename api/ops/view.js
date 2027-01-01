@@ -66,6 +66,7 @@ export async function view({files,options,signal,loadScript,base,progress}) {
 export async function analyzeImages({files,options,signal,loadScript,progress}) {
   const wanted=options.detect, images=[], warnings=[];
   if (wanted!=='cuts') {
+    await loadScript('js/document-resources.js','Model4AgentResources');
     await loadScript('js/scan-image.js','PdfScanImage');
     await loadScript('js/scan-detector.js','PdfScanDetector');
   }
