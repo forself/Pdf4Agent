@@ -1,6 +1,6 @@
 {
-  "version": "7c6b35ddd55efc3d0848",
-  "bytes": 86800432,
+  "version": "6eaacf294ec9e37d5a73",
+  "bytes": 86800505,
   "shell": [
     "css/toolbox.min.css",
     "index.html",
@@ -35,7 +35,7 @@
     "api/ops/sight.js": "5c01b85826f6842008c93e4607742b2752609f7d0975b21f562b66817003c5c3",
     "api/ops/translation.js": "0b9751278f7f8485b78ca8e81a034484487cc0f5491cd0403d52a634b57ab502",
     "api/ops/video.js": "12f63b92f2f20267a27c19cd6a04e81f7c4f25ec00670219441aacf2efb4f051",
-    "api/ops/view.js": "af0770fcb5374a647e28c32d8f7ef0ad58fdc67a6994e154b7f8ae38832cb34f",
+    "api/ops/view.js": "cd2b21808a33e6fc0f3789da06721dcb6f2aed0aae48e2fc0d6593736d5aad1d",
     "api/runner.html": "cacc366a77aa188f3ce6de6abc1b5867a2946757d583ea42b02d3ad4a5c2e1a5",
     "api/runner.js": "ff6d9016c3d5f98d3233e82525aabbdd6b812aef72d96413ff84e457bfb3269e",
     "api/runtime.js": "750534d2502fc7b8a75836a25998b13181a7572c3d8841eaddd4e582936a13d9",
@@ -128,7 +128,7 @@
     "js/personal-dictionary.js": "ac0294d4fb0638653a92154fdb585bf365eff59558cdb0b5a1821431bbbd72af",
     "js/personal-state.js": "187cbc60f1f809e0aa4a92151d5b7657126d952d051cdf89db1241f13dd19cf5",
     "js/privacy-copy.js": "d4432f9774471426ff7943233174fd2fba075963f807ab219856627a2f3d8de8",
-    "js/privacy-hashes.js": "470af234563d6cb74f337b1976c85edabdefa53d2aaffb34071206cdf4f277aa",
+    "js/privacy-hashes.js": "a186bb6f753132566614e2f41265cb2f492ce85a3f426428baa09c16d3d9d582",
     "js/privacy-integrity.js": "def47b0b5fdb34a55ec484879531ed03114feb3062224fb82ceac9c900a637d2",
     "js/privacy-monitor.js": "e4401f2f75539dd9b4e21c7c8908ca23066583c9ecfd65278a5669e1eff6ef12",
     "js/privacy-ui.js": "2aba79024c7aedd55abcfee54229d3bb9068ea4547860507b05ed1d0414739e4",

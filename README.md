@@ -376,7 +376,7 @@ Windows 桌面直接開檔的 Chrome、Edge 測試項目、逐項輸出與行動
 
 首頁的打包按鈕讀取 `release-manifest.json`，逐檔核對長度與 SHA-256，依固定順序與 ZIP 時間戳重新建立壓縮檔。線上版可從同站的種子 ZIP 一次取得來源。直接雙擊開啟的本機版在打包時會請你選擇含 `index.html` 的解壓資料夾，僅讀取發行清單所列檔案。本機 HTTP 版則可直接讀取同站靜態檔案。清單限於發行檔案，使用者匯入的文件與輸出都留在工作階段。可用空間足夠時，瀏覽器會保存本版離線包，供之後斷網下載。
 
-要發行修改過的版本，執行 `npm ci`、`npm test`、`npm run build`、`npm run verify:package`。將產生的清單與 `downloads/` 一起部署至 HTTPS 靜態空間。`dist/Pdf4Agent.zip` 與網站提供的檔案位元相同。
+要發行修改過的版本，執行 `npm ci`、`npm test`、`npm run build`、`npm run verify:package`。最後一項會開啟瀏覽器測試圖片分析，需要已安裝的 Chrome 或 Edge。將產生的清單與 `downloads/` 一起部署至 HTTPS 靜態空間。`dist/Pdf4Agent.zip` 與網站提供的檔案位元相同。
 
 ## 授權
 

@@ -1,5 +1,11 @@
 # 驗證紀錄
 
+## 圖片分析修正（2027-01-01）
+
+- `analyze-images` 找紙張前先載入 `js/document-resources.js`。1.32.2 起少了這一步，同一個工作階段沒有先執行過 `scan` 時，會回報 `Cannot read properties of undefined (reading 'scan')`。
+- `tests/agent-operations.mjs` 的 `sight` 在 Windows 的 Chrome 159 與 Edge 159 各 6 項通過。同一支測試的 `video`、`files`、`packs`，以及 MCP、`tests/keep-quality.mjs`、隱私與 41 項工具的桌面和手機介面，也在兩個瀏覽器通過。
+- `npm run verify:package` 加入 `sight`，沒通過就不能發行。執行時需要已安裝的 Chrome 或 Edge，可用 `PDF4AGENT_BROWSER` 指定瀏覽器執行檔。
+
 ## Windows 複測與 Excel 列印欄寬（2026-12-31）
 
 - 在 Windows 以 Chrome 159 與 Edge 159 複測下一節的三項修正和 Excel 列印設定。`test:excel`、`test:word`、`test:documents`、`test:office`、`test:privacy`、`test:controls`（桌面與手機各 41 項工具）、`tests/keep-quality.mjs`、進階引擎與進階介面測試通過。
@@ -9,7 +15,7 @@
 - `npm run test:office` 的 19 項檢查通過，新增的欄寬檢查在 db6a47f 失敗。
 - 手寫校正比較以本版重測，錯誤字數仍為 16 與 4。[Chrome 紀錄](tests/handwriting-personal-regression-report.json)中位數為 5.355 與 5.476 秒，[Edge 紀錄](tests/handwriting-correction-ui-report.json)為 5.109 與 5.525 秒。Edge 紀錄原為 1.9.0 版，下方 1.9.0 一節的秒數是當時的結果。
 - 下列檢查未通過，在 c70898b 也以相同方式失敗：
-  - `tests/agent-operations.mjs` 的 `sight`：`analyze-images` 回報 `Cannot read properties of undefined (reading 'scan')`，之後的檢查沒有執行。
+  - `tests/agent-operations.mjs` 的 `sight`：`analyze-images` 出錯，已在上一節修正。
   - 以 Edge 執行 `tests/api-browser.mjs` 與 `tests/api-cross-origin.mjs`：測試攔到 Edge 內建擴充功能的請求。41 項工具都有輸出，沒有其他對外請求，Chrome 通過。
   - `tests/ocr-engine-ui.js`：OCR 進度值中途會倒退。略過這一項後，其餘檢查通過。
 
